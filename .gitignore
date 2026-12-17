@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.vite/
+coverage/
+*.log
+.venv/
+__pycache__/
+*.pyc
+# artefactos de modelos (se enlazan desde $ASL_DATA_ROOT/release/modelos-v1.0.1; nunca en git)
+apps/web/public/artifacts/
+# datos locales de la API (contribuciones T3)
+apps/api/var/
+# pruebas: nada de capturas, vídeos, trazas ni .y4m (§0.4)
+test-results/
+playwright-report/
+blob-report/
+*.y4m
+*.webm
+*.mjpeg
+.env
+.env.*

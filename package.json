@@ -1,0 +1,24 @@
+{
+  "name": "signseal",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SignSeal — plataforma abierta para aprender ASL (integración I1 de modelos-v1.0.1)",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @signseal/web dev",
+    "build": "pnpm -r --filter ./packages/** build && pnpm --filter @signseal/web build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "models:link": "node tools/link-models.mjs",
+    "contracts:gen": "pnpm --filter @signseal/contracts gen"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
