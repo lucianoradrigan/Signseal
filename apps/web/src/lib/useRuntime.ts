@@ -1,0 +1,58 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CameraError, type CameraHandle, createRuntime, keepAwake, type Mode, openCamera, type Runtime, type Telemetry } from "@signseal/vision";
+
+export type RuntimeState =
+  | { status: "idle" }
+  | { status: "loading"; done: number; total: number }
+  | { status: "camera" }
+  | { status: "ready" }
+  | { status: "error"; kind: "camera-denied" | "camera-missing" | "camera-busy" | "integrity" | "load"; message: string };
+
+/** Descarga/arranca el runtime de un modo y abre la cámara; libera cámara y workers al salir de la ruta. */
+export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement | null>, enabled: boolean) {
+  const [state, setState] = useState<RuntimeState>({ status: "idle" });
+  const [tele, setTele] = useState<Telemetry | null>(null);
+  const rt = useRef<Runtime | null>(null);
+  const cam = useRef<CameraHandle | null>(null);
+  const [gen, setGen] = useState(0);
+  const retry = useCallback(() => setGen((g) => g + 1), []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const ac = new AbortController();
+    let release = () => {};
+    let off = () => {};
+    let alive = true;
+    (async () => {
+      try {
+        setState({ status: "loading", done: 0, total: 1 });
+        const r = await createRuntime(mode, (done, total) => alive && setState({ status: "loading", done, total }), ac.signal);
+        if (!alive) { r.close(); return; }
+        rt.current = r;
+        off = r.meter.on(setTele) as () => void;
+        setState({ status: "camera" });
+        const c = await openCamera(video.current!, "hd");
+        if (!alive) { c.stop(); return; }
+        cam.current = c;
+        release = await keepAwake();
+        setState({ status: "ready" });
+      } catch (e) {
+        if (!alive) return;
+        if (e instanceof CameraError) {
+          setState({ status: "error", kind: e.kind === "denied" || e.kind === "insecure" ? "camera-denied" : e.kind === "busy" ? "camera-busy" : "camera-missing", message: e.message });
+        } else setState({ status: "error", kind: (e as Error).name === "IntegrityError" || /SHA-256/.test(String(e)) ? "integrity" : "load", message: String(e) });
+      }
+    })();
+    return () => {
+      alive = false;
+      ac.abort();
+      off();
+      release();
+      cam.current?.stop(); cam.current = null;
+      rt.current?.close(); rt.current = null;
+      setState({ status: "idle" });
+    };
+  }, [mode, enabled, gen, video]);
+
+  return { state, tele, runtime: rt, camera: cam, retry };
+}

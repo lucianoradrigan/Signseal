@@ -1,0 +1,136 @@
+/** Runtime de un modo: descarga verificada, VisionWorker + InferenceWorker y bomba de frames de la cámara. */
+import type { Manifest } from "@signseal/asl-core";
+import { type ArtifactIndex, bundleFor, fetchBundle, loadIndex, loadManifest, type Mode, type Progress } from "./artifacts";
+import { type CameraHandle, processSize } from "./camera";
+import { Ladder } from "./ladder";
+import type { InferOut, ModelId, Ready, VisionOut, VisionTask, WorkerError } from "./protocol";
+import { Meter } from "./telemetry";
+
+function rpcWorker(w: Worker) {
+  let ready: ((r: Ready) => void) | null = null, fail: ((e: Error) => void) | null = null;
+  const pending = new Map<number, { res: (o: InferOut) => void; rej: (e: Error) => void }>();
+  let onLm: ((o: VisionOut) => void) | null = null;
+  w.onmessage = (e: MessageEvent<Ready | InferOut | VisionOut | WorkerError>) => {
+    const m = e.data;
+    if (m.type === "ready") ready?.(m);
+    else if (m.type === "result") { pending.get(m.id)?.res(m); pending.delete(m.id); }
+    else if (m.type === "landmarks") onLm?.(m);
+    else if (m.type === "error") {
+      const err = new Error(m.message);
+      if (m.id !== undefined && pending.has(m.id)) { pending.get(m.id)!.rej(err); pending.delete(m.id); } else fail?.(err);
+    }
+  };
+  w.onerror = (e) => fail?.(new Error(e.message));
+  return {
+    whenReady: () => new Promise<Ready>((res, rej) => { ready = res; fail = rej; }),
+    pending, setOnLandmarks: (f: (o: VisionOut) => void) => { onLm = f; }, onFail: (f: (e: Error) => void) => { fail = f; },
+  };
+}
+
+export class InferenceClient {
+  private w: Worker; private r: ReturnType<typeof rpcWorker>; private id = 0; info: Record<string, unknown> = {};
+  constructor() {
+    this.w = new Worker(new URL("./inference.worker.ts", import.meta.url), { type: "module", name: "inference" });
+    this.r = rpcWorker(this.w);
+  }
+  async init(ortBase: string, wasm: Uint8Array<ArrayBuffer>, models: Partial<Record<ModelId, Uint8Array<ArrayBuffer>>>) {
+    const threads = Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency ?? 2) / 2)));
+    const p = this.r.whenReady();
+    this.w.postMessage({ type: "init", ortBase, wasm, models, threads });
+    this.info = (await p).info;
+  }
+  run(model: ModelId, feeds: Record<string, { data: Float32Array | Uint8Array; dims: number[]; dtype: "float32" | "bool" }>): Promise<InferOut> {
+    const id = ++this.id;
+    return new Promise((res, rej) => { this.r.pending.set(id, { res, rej }); this.w.postMessage({ type: "run", id, model, feeds }); });
+  }
+  close() { this.w.postMessage({ type: "close" }); setTimeout(() => this.w.terminate(), 500); }
+}
+
+export class VisionClient {
+  private w: Worker; private r: ReturnType<typeof rpcWorker>; busy = 0;
+  constructor() {
+    this.w = new Worker(new URL("./vision.worker.ts", import.meta.url), { type: "module", name: "vision" });
+    this.r = rpcWorker(this.w);
+  }
+  async init(task: VisionTask, loaderUrl: string, wasm: Uint8Array<ArrayBuffer>, model: Uint8Array<ArrayBuffer>) {
+    const p = this.r.whenReady();
+    this.w.postMessage({ type: "init", task, loaderUrl, wasm, model });
+    await p;
+  }
+  onLandmarks(f: (o: VisionOut) => void) { this.r.setOnLandmarks((o) => { this.busy = Math.max(0, this.busy - 1); f(o); }); }
+  onError(f: (e: Error) => void) { this.r.onFail(f); }
+  send(bitmap: ImageBitmap, ts: number, w: number, h: number, seq: number) {
+    this.busy++;
+    this.w.postMessage({ type: "frame", bitmap, ts, w, h, seq }, [bitmap]);
+  }
+  close() { this.w.postMessage({ type: "close" }); setTimeout(() => this.w.terminate(), 500); }
+}
+
+export interface Runtime { mode: Mode; manifest: Manifest; index: ArtifactIndex; vision: VisionClient; infer: InferenceClient; meter: Meter; close: () => void }
+
+const MODELS: Record<Mode, ModelId[]> = { letters: ["m1_letras_v4"], words: ["m2_palabras_v4"], turns: ["unico_v4", "ctc_deletreo_v5"] };
+
+/** Descarga, verifica y arranca los workers de un modo. */
+export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: AbortSignal): Promise<Runtime> {
+  const [index, manifest] = await Promise.all([loadIndex(), loadManifest()]);
+  const files = bundleFor(mode, index, manifest);
+  const bytes = await fetchBundle(files, index, onProgress, signal);
+  const abs = (rel: string) => new URL(`/artifacts/${rel}`, location.origin).href;
+  const vision = new VisionClient(), infer = new InferenceClient();
+  const task: VisionTask = mode === "letters" ? "hand" : "holistic";
+  const taskFile = `${index.package}/${mode === "letters" ? manifest.extractor.hand_task.file : manifest.extractor.holistic_task.file}`;
+  const models: Partial<Record<ModelId, Uint8Array<ArrayBuffer>>> = {};
+  for (const id of MODELS[mode]) models[id] = bytes[`${index.package}/${manifest.modelos[id].file}`];
+  await Promise.all([
+    vision.init(task, abs(`${index.runtime.tasks_vision}vision_wasm_module_internal.js`),
+      bytes[`${index.runtime.tasks_vision}vision_wasm_module_internal.wasm`], bytes[taskFile]),
+    infer.init(abs(index.runtime.ort), bytes[`${index.runtime.ort}ort-wasm-simd-threaded.wasm`], models),
+  ]);
+  const meter = new Meter();
+  meter.set({ threads: Number(infer.info.threads ?? 1), isolated: Boolean(infer.info.isolated), backend: String(infer.info.backend ?? "wasm") });
+  return { mode, manifest, index, vision, infer, meter, close: () => { vision.close(); infer.close(); } };
+}
+
+/** Bomba de frames: requestVideoFrameCallback → ImageBitmap reducida → VisionWorker (como mucho 1 en vuelo). */
+export class FramePump {
+  private handle = 0; private seq = 0; private running = false; private lastT = performance.now();
+  /** seq → instante (performance.now) en que se capturó el frame: latencia de decisión */
+  readonly sentAt = new Map<number, number>();
+  constructor(private cam: CameraHandle, private vision: VisionClient, private meter: Meter, readonly ladder: Ladder,
+    private onLadder?: (step: number) => void) {}
+  start() {
+    this.running = true;
+    const v = this.cam.video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: (now: number, meta: { mediaTime: number }) => void) => number };
+    const tick = async (_now: number, meta?: { mediaTime: number }) => {
+      if (!this.running) return;
+      this.seq++;
+      const now = performance.now();
+      if (this.ladder.update(this.meter.t.fps, now - this.lastT)) { this.meter.set({ ladder: this.ladder.step }); this.onLadder?.(this.ladder.step); }
+      this.lastT = now;
+      const skip = this.vision.busy > 0 || (this.ladder.skipOdd && this.seq % 2 === 1);
+      if (skip) this.meter.drop();
+      else if (v.videoWidth > 0) {
+        const [w, h] = processSize(v.videoWidth, v.videoHeight, this.ladder.maxSide);
+        try {
+          const bmp = await createImageBitmap(v, { resizeWidth: w, resizeHeight: h, resizeQuality: "medium" });
+          const ts = meta ? meta.mediaTime * 1000 : now;
+          this.sentAt.set(this.seq, now);
+          if (this.sentAt.size > 120) this.sentAt.delete(this.sentAt.keys().next().value!);
+          this.vision.send(bmp, ts, w, h, this.seq);
+        } catch { /* vídeo aún sin frame */ }
+      }
+      schedule();
+    };
+    const schedule = () => {
+      if (!this.running) return;
+      if (v.requestVideoFrameCallback) this.handle = v.requestVideoFrameCallback(tick);
+      else this.handle = requestAnimationFrame((n) => tick(n));
+    };
+    schedule();
+  }
+  stop() {
+    this.running = false;
+    const v = this.cam.video as any;
+    if (v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(this.handle); else cancelAnimationFrame(this.handle);
+  }
+}

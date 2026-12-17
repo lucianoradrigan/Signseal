@@ -1,0 +1,103 @@
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { type HeldLetter, LETTERS24 } from "@signseal/asl-core";
+import { CameraStage } from "@/components/CameraStage";
+import { RuntimeGate } from "@/components/RuntimeGate";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { letterIndex, SPELL_WORDS } from "@/lib/letters";
+import { useLettersEngine } from "@/lib/useLetters";
+import { useRuntime } from "@/lib/useRuntime";
+import { cn } from "@/lib/utils";
+import { PracticeTabs } from "./PracticeTabs";
+
+type Rhythm = "beginner" | "fast";
+const FAST_FRAMES = 13 + 4;        // manifest: ritmos_deletreo.rapido (sostén máx. 13 + transición 4)
+
+/** Deletreo sostenido (held_letter_sequence, incremental). Principiante: sin límite por letra; rápido: metrónomo. */
+export default function PracticeSpell() {
+  const { t } = useTranslation();
+  const video = useRef<HTMLVideoElement>(null);
+  const rt = useRuntime("letters", video, true);
+  const { engine, frame } = useLettersEngine(rt);
+  const [word, setWord] = useState(SPELL_WORDS[0]);
+  const [rhythm, setRhythm] = useState<Rhythm>("beginner");
+  const [running, setRunning] = useState(false);
+  const [results, setResults] = useState<HeldLetter[]>([]);
+  const [beat, setBeat] = useState(0);
+
+  useEffect(() => {
+    if (!engine || !running) return;
+    engine.spell([...word].map(letterIndex), rhythm === "fast" ? FAST_FRAMES : null);
+    setResults([]);
+    const off = engine.on((f) => { if (f.held?.length) setResults([...engine.heldResults]); });
+    return () => { off(); engine.attempt(-1); };
+  }, [engine, running, word, rhythm]);
+  useEffect(() => { if (results.length >= word.length) setRunning(false); }, [results, word]);
+  useEffect(() => {
+    if (!running || rhythm !== "fast") return;
+    const id = setInterval(() => setBeat((b) => b + 1), (FAST_FRAMES / 30) * 1000);
+    return () => clearInterval(id);
+  }, [running, rhythm]);
+
+  const cur = results.length;
+  return (
+    <div className="space-y-6">
+      <PracticeTabs />
+      <h1 className="text-3xl font-semibold">{t("practice.spell")}</h1>
+      <RuntimeGate state={rt.state} retry={rt.retry} />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <CameraStage video={video} framing={frame?.framing ?? null} needs="hand" tele={rt.tele} />
+        <section className="space-y-4">
+          <div className="flex flex-wrap gap-4">
+            <label className="flex flex-col gap-1 text-sm font-medium">{t("practice.spellWord")}
+              <select className="min-h-12 rounded-xl border border-black/15 bg-white px-3 text-base" value={word} disabled={running}
+                onChange={(e) => setWord(e.target.value)}>
+                {SPELL_WORDS.map((w) => <option key={w}>{w}</option>)}
+              </select>
+            </label>
+            <fieldset className="flex flex-col gap-1 text-sm font-medium">
+              <legend>{t("practice.spellRhythm")}</legend>
+              <div className="flex gap-2">
+                {(["beginner", "fast"] as Rhythm[]).map((r) => (
+                  <label key={r} className={cn("flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border px-3", rhythm === r ? "border-teal-900 bg-teal-100" : "border-black/15")}>
+                    <input type="radio" name="rhythm" value={r} checked={rhythm === r} disabled={running} onChange={() => setRhythm(r)} />
+                    {t(`practice.${r}`)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+          <Card>
+            <ol className="flex flex-wrap gap-2" aria-label={t("practice.spellWord")}>
+              {[...word].map((c, i) => {
+                const r = results[i];
+                return (
+                  <li key={i} aria-current={running && i === cur ? "step" : undefined}
+                    className={cn("flex h-16 w-14 items-center justify-center rounded-xl font-display text-3xl",
+                      r?.resultado === "aceptada" ? "bg-moss-100 text-moss-700" : r ? "bg-amber-100 text-[#5c2c05]" :
+                        running && i === cur ? "bg-teal-900 text-paper animate-next" : "bg-teal-100 text-teal-950")}
+                  >
+                    {c}
+                    <span className="sr-only">{r ? (r.resultado === "aceptada" ? t("practice.spellAccepted") : t(`practice.result.${r.resultado}`)) : ""}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </Card>
+          {running && cur < word.length && (
+            <p aria-live="polite" className="text-lg">{t("practice.spellNextLetter")}: <strong key={cur} className="inline-block animate-next font-display text-3xl">{word[cur]}</strong>
+              {rhythm === "fast" && <span key={beat} aria-hidden className="metronome-beat ml-4 inline-block h-4 w-4 rounded-full bg-amber-600" />}
+            </p>
+          )}
+          {!running && results.length >= word.length && results.length > 0 && <p role="status" className="text-xl font-semibold">{t("practice.spellFinished")}</p>}
+          {!running ? (
+            <Button size="lg" disabled={rt.state.status !== "ready"} onClick={() => setRunning(true)} data-testid="start">{t("practice.start")}</Button>
+          ) : (
+            <Button variant="outline" onClick={() => setRunning(false)}>{t("practice.stop")}</Button>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

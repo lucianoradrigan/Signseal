@@ -1,0 +1,127 @@
+import { useMachine } from "@xstate/react";
+import { Link, useSearch } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { CameraStage } from "@/components/CameraStage";
+import { Feedback } from "@/components/Feedback";
+import { HandAlert } from "@/components/HandAlert";
+import { NcBadge } from "@/components/NcBadge";
+import { RuntimeGate } from "@/components/RuntimeGate";
+import { TemplatePlayer } from "@/components/TemplatePlayer";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Notice } from "@/components/ui/card";
+import { useCatalog } from "@/lib/catalog";
+import { isPhoneLike, isPortraitCamera, meteredConnection } from "@/lib/device";
+import { useContrasts, useLimitations, useSigns } from "@/lib/signs";
+import { useRuntime } from "@/lib/useRuntime";
+import { useWordsEngine } from "@/lib/useWords";
+import { MB } from "@/lib/utils";
+import { practiceMachine } from "@/machines/practice";
+import { useSettings } from "@/store/settings";
+import { PracticeTabs } from "./PracticeTabs";
+
+/** Práctica de palabras (NC): descarga diferida (D2), solo portátil (D3), compuerta de cara (D1), orden de E6. */
+export default function PracticeWords() {
+  const { t } = useTranslation();
+  const { data: cat } = useCatalog();
+  const phone = useMemo(() => isPhoneLike(), []);
+  if (cat && !cat.ncEnabled) return <Notice>{t("nc.disabled")}</Notice>;
+  if (phone) return <LaptopOnly />;
+  return <WordsInner />;
+}
+
+function LaptopOnly() {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-4" data-testid="laptop-only">
+      <PracticeTabs />
+      <Notice tone="amber">{t("practice.portrait")}</Notice>
+      <Link to="/practice/letters" className={buttonVariants()}>{t("practice.tryLetters")}</Link>
+    </div>
+  );
+}
+
+function WordsInner() {
+  const { t } = useTranslation();
+  const { data: cat } = useCatalog();
+  const search = useSearch({ strict: false }) as { sign?: string };
+  const signs = useSigns().data;
+  const lim = useLimitations().data;
+  const classes = (cat?.manifest.modelos.m2_palabras_v4.classes ?? []) as string[];
+  const [accepted, setAccepted] = useState(false);
+  const cached = cat?.modes.words.cached ?? false;
+  const go = cached || accepted;
+  const video = useRef<HTMLVideoElement>(null);
+  const rt = useRuntime("words", video, go);
+  const { engine, frame } = useWordsEngine(rt);
+  const mirrored = useSettings((s) => s.dominantHand) === "left";
+  const pick = (exclude?: number) => {
+    const pool = classes.map((c, i) => [c, i] as const).filter(([c]) => c.startsWith("ASLLEX:"));
+    let k = pool[Math.floor(Math.random() * pool.length)]?.[1] ?? 0;
+    if (k === exclude && pool.length > 1) k = pool[(pool.findIndex(([, i]) => i === k) + 1) % pool.length][1];
+    return k;
+  };
+  const initial = useMemo(() => (search.sign && classes.includes(search.sign) ? classes.indexOf(search.sign) : pick()), [classes.length, search.sign]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [state, send] = useMachine(practiceMachine, { input: { target: initial, timeoutMs: 15000 } });
+  const target = state.context.target;
+  const [handAlert, setHandAlert] = useState(false);
+  const [portrait, setPortrait] = useState(false);
+
+  useEffect(() => { if (rt.state.status === "ready") setPortrait(isPortraitCamera(rt.camera.current?.track)); }, [rt.state.status, rt.camera]);
+  useEffect(() => {
+    if (!engine) return;
+    if (state.matches("attempting")) engine.begin(target); else engine.cancel();
+    return engine.onResult((r) => { setHandAlert(r.handAlert); send({ type: "RESULT", d: r.decision }); });
+  }, [engine, state.value, target, send]);
+
+  const signId = classes[target];
+  const sign = signs?.find((s) => s.sign_id === signId);
+  const limitation = lim?.find((l) => l.sign_id === signId && l.ui_warning);
+  const res = state.context.result;
+  const otherId = res?.parecida != null ? classes[res.parecida] : null;
+  const other = signs?.find((s) => s.sign_id === otherId);
+  const contrasts = useContrasts(signId ?? null, !!cat?.ncEnabled && (res?.resultado === "casi" || res?.resultado === "se_parecio_a_otra"));
+  const pair = contrasts.data?.pares.find((p) => p.confusable_sign_id === otherId) ?? (res?.resultado === "casi" ? contrasts.data?.pares[0] : undefined);
+  const size = cat?.modes.words.size;
+
+  if (portrait) return <LaptopOnly />;
+  return (
+    <div className="space-y-6">
+      <PracticeTabs />
+      <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl font-semibold">{t("practice.words")}</h1><NcBadge /></div>
+      {!go && size && (
+        <Notice tone={meteredConnection() ? "amber" : "teal"} className="space-y-3" data-testid="words-download">
+          <p>{(meteredConnection() ? t("practice.wordsDownloadCellular", { mb: MB(size.br) }) : t("practice.wordsDownload", { mb: MB(size.br) }))}</p>
+          <Button onClick={() => setAccepted(true)}>{t("practice.download")}</Button>
+        </Notice>
+      )}
+      <RuntimeGate state={rt.state} retry={rt.retry} />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <CameraStage video={video} framing={go ? frame?.framing ?? null : null} needs="full" tele={rt.tele} />
+        <section className="space-y-4">
+          <h2 className="text-lg text-muted">{t("practice.targetWord")}</h2>
+          <p data-testid="target-word" className="font-display text-5xl font-semibold text-teal-900" aria-live="polite">{sign?.glosa ?? signId}</p>
+          {limitation && <Notice tone="amber">{t("practice.limitation", { reason: limitation.reason })}</Notice>}
+          {sign?.plantilla && cat && (
+            <TemplatePlayer url={`/artifacts/${cat.index.package}/datos/${sign.plantilla}`} mirrored={mirrored} gloss={sign.glosa} />
+          )}
+          {state.matches("waiting") && go && (
+            <Button size="lg" disabled={rt.state.status !== "ready"} onClick={() => send({ type: "START" })} data-testid="start">{t("practice.start")}</Button>
+          )}
+          {state.matches("attempting") && <Notice>{frame?.active ? "…" : t("practice.targetWord")}</Notice>}
+          {res && (state.matches("success") || state.matches("feedback")) && (
+            <>
+              <Feedback d={res} otherLabel={other?.glosa} hint={pair && cat?.ncEnabled ? t("practice.contrast", { other: pair.gloss_confusable, param: pair.param }) : null} />
+              <div className="flex flex-wrap gap-3">
+                <Button onClick={() => send({ type: "NEXT", target: pick(target) })}>{t("practice.next")}</Button>
+                <Button variant="outline" onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>
+              </div>
+            </>
+          )}
+          <HandAlert show={handAlert} />
+          <p className="text-sm text-muted">{t("practice.privacyShort")}</p>
+        </section>
+      </div>
+    </div>
+  );
+}
