@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: signseal-api
+Version: 0.1.0
+Summary: SignSeal API (FastAPI): artefactos versionados, léxico y contribuciones T3 (BACKEND.md de modelos-v1.0.1)
+Requires-Python: >=3.11
+Requires-Dist: fastapi==0.128.0
+Requires-Dist: uvicorn==0.40.0
+Requires-Dist: jsonschema==4.25.1
+Requires-Dist: python-multipart==0.0.21
+Requires-Dist: brotli==1.2.0
+Provides-Extra: test
+Requires-Dist: pytest==9.0.2; extra == "test"
+Requires-Dist: httpx==0.28.1; extra == "test"
+Requires-Dist: numpy; extra == "test"

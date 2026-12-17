@@ -1,16 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { type ArtifactIndex, bundleFor, bundleSize, isCached, loadIndex, loadManifest, type Mode } from "@signseal/vision";
 import type { Manifest } from "@signseal/asl-core";
+import { api, type ModelsOut } from "@signseal/contracts";
 import { NC_DEFAULT } from "./config";
 
 export interface ModeInfo { mode: Mode; files: string[]; size: { bytes: number; gzip: number; br: number }; nc: boolean; cached: boolean }
 export interface Catalog { ncEnabled: boolean; captureEnabled: boolean; api: boolean; index: ArtifactIndex; manifest: Manifest; modes: Record<Mode, ModeInfo> }
 
-async function apiModels(): Promise<{ nc_enabled: boolean; capture_enabled?: boolean } | null> {
+async function apiModels(): Promise<ModelsOut | null> {
   try {
-    const r = await fetch("/api/v1/models", { headers: { Accept: "application/json" } });
-    if (!r.ok) return null;
-    return await r.json();
+    const { data } = await api.GET("/api/v1/models");
+    return data ?? null;
   } catch { return null; }
 }
 

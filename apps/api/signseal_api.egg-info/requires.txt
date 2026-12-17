@@ -1,0 +1,10 @@
+fastapi==0.128.0
+uvicorn==0.40.0
+jsonschema==4.25.1
+python-multipart==0.0.21
+brotli==1.2.0
+
+[test]
+pytest==9.0.2
+httpx==0.28.1
+numpy

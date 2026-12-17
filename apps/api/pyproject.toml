@@ -1,0 +1,18 @@
+[project]
+name = "signseal-api"
+version = "0.1.0"
+description = "SignSeal API (FastAPI): artefactos versionados, léxico y contribuciones T3 (BACKEND.md de modelos-v1.0.1)"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.128.0",
+  "uvicorn==0.40.0",
+  "jsonschema==4.25.1",
+  "python-multipart==0.0.21",
+  "brotli==1.2.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.0.2", "httpx==0.28.1", "numpy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

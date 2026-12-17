@@ -1,0 +1,770 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "SignSeal API",
+  "description": "Artefactos de modelos-v1.0.1, léxico y contribuciones T3. La práctica no sube nada.",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/v1/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_api_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/models": {
+   "get": {
+    "summary": "Models",
+    "operationId": "models_api_v1_models_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelsOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/models/{mid}/manifest": {
+   "get": {
+    "summary": "Model Manifest",
+    "operationId": "model_manifest_api_v1_models__mid__manifest_get",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Mid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Model Manifest Api V1 Models  Mid  Manifest Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/models/{mid}/file": {
+   "get": {
+    "summary": "Model File",
+    "operationId": "model_file_api_v1_models__mid__file_get",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Mid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/signs": {
+   "get": {
+    "summary": "Signs",
+    "operationId": "signs_api_v1_signs_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/signs/{sid}": {
+   "get": {
+    "summary": "Sign",
+    "operationId": "sign_api_v1_signs__sid__get",
+    "parameters": [
+     {
+      "name": "sid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Sid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/signs/{sid}/template": {
+   "get": {
+    "summary": "Template",
+    "operationId": "template_api_v1_signs__sid__template_get",
+    "parameters": [
+     {
+      "name": "sid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Sid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/signs/{sid}/contrasts": {
+   "get": {
+    "summary": "Contrasts",
+    "operationId": "contrasts_api_v1_signs__sid__contrasts_get",
+    "parameters": [
+     {
+      "name": "sid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Sid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/limitations": {
+   "get": {
+    "summary": "Limitations",
+    "operationId": "limitations_api_v1_limitations_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/alphabet": {
+   "get": {
+    "summary": "Alphabet",
+    "operationId": "alphabet_api_v1_alphabet_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fingerspelling/dictionary": {
+   "get": {
+    "summary": "Fs Dictionary",
+    "operationId": "fs_dictionary_api_v1_fingerspelling_dictionary_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/capture/check": {
+   "post": {
+    "summary": "Capture Check",
+    "operationId": "capture_check_api_v1_capture_check_post",
+    "parameters": [
+     {
+      "name": "x-capture-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Capture-Key"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/contributions": {
+   "post": {
+    "summary": "Contribute",
+    "operationId": "contribute_api_v1_contributions_post",
+    "parameters": [
+     {
+      "name": "x-capture-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Capture-Key"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ContributionOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "demasiado grande"
+     },
+     "422": {
+      "description": "sesión rechazada"
+     }
+    }
+   }
+  },
+  "/api/v1/contributions/{cid}": {
+   "delete": {
+    "summary": "Delete Contribution",
+    "operationId": "delete_contribution_api_v1_contributions__cid__delete",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/consent/withdraw": {
+   "post": {
+    "summary": "Withdraw",
+    "operationId": "withdraw_api_v1_consent_withdraw_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WithdrawIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WithdrawOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ContributionOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "token_retiro": {
+      "type": "string",
+      "title": "Token Retiro",
+      "description": "se muestra una sola vez; el servidor solo guarda su hash con sal"
+     },
+     "estado": {
+      "type": "string",
+      "title": "Estado"
+     },
+     "notas": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Notas",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "token_retiro",
+     "estado"
+    ],
+    "title": "ContributionOut"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "ModeOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "estado": {
+      "type": "string",
+      "title": "Estado"
+     },
+     "dispositivos_habilitados": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Dispositivos Habilitados",
+      "default": []
+     },
+     "requiere_cara": {
+      "type": "boolean",
+      "title": "Requiere Cara",
+      "default": false
+     },
+     "comercial": {
+      "type": "boolean",
+      "title": "Comercial"
+     },
+     "licencia": {
+      "type": "string",
+      "title": "Licencia"
+     },
+     "modelos": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Modelos",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "estado",
+     "comercial",
+     "licencia"
+    ],
+    "title": "ModeOut"
+   },
+   "ModelOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "modos": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Modos"
+     },
+     "estado": {
+      "type": "string",
+      "title": "Estado"
+     },
+     "comercial": {
+      "type": "boolean",
+      "title": "Comercial"
+     },
+     "licencia": {
+      "type": "string",
+      "title": "Licencia"
+     },
+     "sha256": {
+      "type": "string",
+      "title": "Sha256"
+     },
+     "bytes": {
+      "type": "integer",
+      "title": "Bytes"
+     },
+     "bytes_gzip": {
+      "type": "integer",
+      "title": "Bytes Gzip"
+     },
+     "bytes_br": {
+      "type": "integer",
+      "title": "Bytes Br"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "version",
+     "modos",
+     "estado",
+     "comercial",
+     "licencia",
+     "sha256",
+     "bytes",
+     "bytes_gzip",
+     "bytes_br",
+     "url"
+    ],
+    "title": "ModelOut"
+   },
+   "ModelsOut": {
+    "properties": {
+     "package": {
+      "type": "string",
+      "title": "Package"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "preproc_version": {
+      "type": "string",
+      "title": "Preproc Version"
+     },
+     "nc_enabled": {
+      "type": "boolean",
+      "title": "Nc Enabled"
+     },
+     "capture_enabled": {
+      "type": "boolean",
+      "title": "Capture Enabled"
+     },
+     "aviso_no_comercial": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Aviso No Comercial"
+     },
+     "modos": {
+      "items": {
+       "$ref": "#/components/schemas/ModeOut"
+      },
+      "type": "array",
+      "title": "Modos"
+     },
+     "modelos": {
+      "items": {
+       "$ref": "#/components/schemas/ModelOut"
+      },
+      "type": "array",
+      "title": "Modelos"
+     },
+     "extractor": {
+      "items": {
+       "$ref": "#/components/schemas/ModelOut"
+      },
+      "type": "array",
+      "title": "Extractor"
+     }
+    },
+    "type": "object",
+    "required": [
+     "package",
+     "version",
+     "preproc_version",
+     "nc_enabled",
+     "capture_enabled",
+     "modos",
+     "modelos",
+     "extractor"
+    ],
+    "title": "ModelsOut"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "WithdrawIn": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "token_retiro": {
+      "type": "string",
+      "title": "Token Retiro"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "token_retiro"
+    ],
+    "title": "WithdrawIn"
+   },
+   "WithdrawOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "estado": {
+      "type": "string",
+      "title": "Estado"
+     },
+     "detalle": {
+      "type": "string",
+      "title": "Detalle"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "estado",
+     "detalle"
+    ],
+    "title": "WithdrawOut"
+   }
+  }
+ }
+}

@@ -1,0 +1,6 @@
+pyproject.toml
+signseal_api.egg-info/PKG-INFO
+signseal_api.egg-info/SOURCES.txt
+signseal_api.egg-info/dependency_links.txt
+signseal_api.egg-info/requires.txt
+signseal_api.egg-info/top_level.txt
