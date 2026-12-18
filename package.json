@@ -26,6 +26,7 @@
     "stop": "node tools/start.mjs stop",
     "test:analyze": "${ASL_PY:-/home/seven/asl/.venv/bin/python} -m pytest -q tools/analyze-log/tests",
     "contrast": "node tools/contrast-check/check.mjs",
+    "avatars:roundtrip": "tools/avatars/roundtrip.sh",
     "analyze-log": "${ASL_PY:-/home/seven/asl/.venv/bin/python} tools/analyze-log/analyze.py"
   },
   "devDependencies": {

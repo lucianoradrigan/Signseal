@@ -23,6 +23,10 @@ const LIM: Record<string, [number, number, number][]> = {
   Thumb: [[-45, 75, 60], [-20, 80, 25], [-30, 95, 15]],
   other: [[-30, 100, 30], [-10, 120, 10], [-15, 95, 10]],
 };
+/** configuración del solver (diagnóstico de la ida y vuelta); los valores por defecto son los del producto */
+export const SOLVER_CFG = { limits: true, trace: null as null | ((finger: string, seg: number, flex: number, abd: number) => void) };
+/** arco palmar (metacarpianos): desactivado (0°) porque no mejoró la ida y vuelta (D-I3-07); los huesos se conservan */
+export const PALM_ARCH_MAX = 0;
 /** ángulo máximo de la muñeca respecto del antebrazo (evita volteos por la z poco fiable) */
 const WRIST_MAX = 150 * DEG;
 
@@ -41,27 +45,58 @@ export function solveHand(pose: RigPose, side: Side, pts: V3[], parentWq: Q) {
   const local = qclampAngle(qmul(qinv(parentWq), hw), WRIST_MAX);
   pose.rot[BI[`${side}Hand`]] = local;
   const W0 = qmul(parentWq, local);
-  for (const f of FINGERS) {
-    let W = W0;
-    const segs = f === "Thumb" ? ["Metacarpal", "Proximal", "Distal"] : ["Proximal", "Intermediate", "Distal"];
-    const lim = LIM[f === "Thumb" ? "Thumb" : "other"];
-    segs.forEach((s, k) => {
-      const lm = FINGER_LM[f] + k, bi = BI[`${side}${f}${s}`];
-      const childOff = BONES[bi + 1].offset;                          // hijo inmediato: siguiente segmento o punta
-      const r = norm(childOff);
-      let n: V3 = [0, -1, 0];
-      const sd = norm(cross(r, n)); n = cross(sd, r);
-      const d = sub(pts[lm + 1], pts[lm]);
-      if (len(d) < 1e-9) { pose.rot[bi] = [...QI] as Q; return; }
-      const t = qrot(qinv(W), norm(d));
-      const ta = dot(t, r), tn = dot(t, n), ts = dot(t, sd);
-      const [fmin, fmax, amax] = lim[k];
-      const flex = clamp(Math.atan2(tn, ta), fmin * DEG, fmax * DEG);
-      const abd = clamp(Math.atan2(ts, Math.hypot(ta, tn)), -amax * DEG, amax * DEG);
-      const dir = add(scale(add(scale(r, Math.cos(flex)), scale(n, Math.sin(flex))), Math.cos(abd)), scale(sd, Math.sin(abd)));
-      const q = qfromTo(r, norm(dir));
-      pose.rot[bi] = q; W = qmul(W, q);
-    });
+  for (const f of FINGERS) solveFinger(pose, side, f, pts, W0);
+}
+
+/**
+ * Un dedo con modelo anatómico: base (MCP; CMC en el pulgar) con flexión y abducción; las dos articulaciones siguientes
+ * son bisagras alrededor del eje lateral del dedo (en el pulgar, el eje de los datos con el signo del eje por defecto).
+ * Lo que queda fuera del plano de flexión se descarta (ruido o z poco fiable), y cada ángulo respeta sus límites.
+ */
+function solveFinger(pose: RigPose, side: Side, f: (typeof FINGERS)[number], pts: V3[], W0: Q) {
+  const segs = f === "Thumb" ? ["Metacarpal", "Proximal", "Distal"] : ["Proximal", "Intermediate", "Distal"];
+  const lim = LIM[f === "Thumb" ? "Thumb" : "other"], L = SOLVER_CFG.limits ? 1 : 100;
+  const b0 = FINGER_LM[f];
+  const dirs = [0, 1, 2].map((k) => sub(pts[b0 + k + 1], pts[b0 + k]));
+  if (dirs.some((d) => len(d) < 1e-9)) return;
+  let W = W0;
+  // arco palmar: metacarpianos del índice, anular y meñique (pivote en la muñeca, ≤ 20°); el medio define la palma
+  const mc = BI[`${side}${f}Metacarpal`];
+  if (mc !== undefined && f !== "Thumb") {
+    const rest = norm(BONES[mc + 1].offset), tgt = qrot(qinv(W), norm(sub(pts[b0], pts[0])));
+    const q = qclampAngle(qfromTo(rest, tgt), (SOLVER_CFG.limits ? PALM_ARCH_MAX : 180) * DEG);
+    pose.rot[mc] = q; W = qmul(W, q);
+  }
+  // base: flexión hacia la palma (n) y abducción alrededor de n
+  const bi0 = BI[`${side}${f}${segs[0]}`];
+  const r = norm(BONES[bi0 + 1].offset);
+  let n: V3 = f === "Thumb" ? norm([-0.35 * sx(side), -1, -0.6]) : [0, -1, 0];
+  const sd = norm(cross(r, n)); n = cross(sd, r);
+  const t = qrot(qinv(W), norm(dirs[0]));
+  const ta = dot(t, r), tn = dot(t, n), ts = dot(t, sd);
+  SOLVER_CFG.trace?.(f, 0, Math.atan2(tn, Math.hypot(ta, ts)) / DEG, Math.atan2(ts, Math.abs(ta)) / DEG);
+  const flex = clamp(Math.atan2(tn, Math.hypot(ta, ts)), lim[0][0] * DEG * L, lim[0][1] * DEG * L);
+  const abd = clamp(Math.atan2(ts, Math.abs(ta)), -lim[0][2] * DEG * L, lim[0][2] * DEG * L);
+  const q0 = qmul(qaxis(n, -abd), qaxis(sd, flex));
+  pose.rot[bi0] = q0; W = qmul(W, q0);
+  // bisagras
+  let prev = qrot(W, r);
+  for (let k = 1; k < 3; k++) {
+    const bi = BI[`${side}${f}${segs[k]}`];
+    const rk = norm(BONES[bi + 1].offset);
+    let axisL = norm(cross(rk, n));                                      // eje lateral en el marco del hueso
+    const d = norm(dirs[k]);
+    if (f === "Thumb") {                                                 // pulgar: eje de los datos si el ángulo es claro
+      const c = cross(prev, d);
+      if (len(c) > Math.sin(12 * DEG)) { let a = norm(qrot(qinv(W), c)); if (dot(a, axisL) < 0) a = scale(a, -1); axisL = norm(add(scale(a, 0.7), scale(axisL, 0.3))); }
+    }
+    const axisW = qrot(W, axisL);
+    const dp = sub(d, scale(axisW, dot(d, axisW)));                       // proyección al plano de flexión
+    const ang = Math.atan2(dot(cross(prev, dp), axisW), dot(prev, dp));
+    SOLVER_CFG.trace?.(f, k, ang / DEG, Math.asin(clamp(dot(d, axisW), -1, 1)) / DEG);
+    const fl = clamp(ang, lim[k][0] * DEG * L, lim[k][1] * DEG * L);
+    const q = qaxis(axisL, fl);
+    pose.rot[bi] = q; W = qmul(W, q); prev = qrot(W, rk);
   }
 }
 
@@ -197,9 +232,26 @@ export function solveLetter(hand: number[][] | null, handAspect = 1, side: Side 
   const W = fk(pose).wq[BI[`${side}LowerArm`]];
   if (hand) {
     const pts = hand.map((p) => [p[0] * handAspect, -p[1], -p[2] * handAspect] as V3);
-    solveHand(pose, side, side === "right" ? pts : pts.map((p) => [-p[0], p[1], p[2]] as V3), W);
+    // ASL-HG mezcla manos derechas e izquierdas (o imágenes espejadas): se prueban ambas quiralidades y se queda la que
+    // el modelo anatómico reproduce con menor error (la otra obligaría a doblar los dedos hacia el dorso).
+    const flip = pts.map((p) => [-p[0], p[1], p[2]] as V3);
+    const cand = [side === "right" ? pts : flip, side === "right" ? flip : pts].map((q) => {
+      const t = { ...pose, rot: pose.rot.map((r) => [...r] as Q) };
+      solveHand(t, side, q, W);
+      return { t, err: handShapeError(t, side, q) };
+    });
+    const best = cand[0].err <= cand[1].err ? cand[0] : cand[1];
+    return best.t;
   }
   return pose;
+}
+
+/** error medio (en tamaños de mano) entre la forma de la mano del avatar y la de los puntos, en el marco de la palma */
+export function handShapeError(pose: RigPose, side: Side, pts: V3[]): number {
+  const av = avatarHandPoints(pose, side);
+  const local = (P: V3[]) => { const q = qinv(palmQ(P)), s = len(sub(P[9], P[0])) || 1; return P.map((p) => scale(qrot(q, sub(p, P[0])), 1 / s)); };
+  const a = local(av), b = local(pts);
+  return a.reduce((acc, p, j) => acc + len(sub(p, b[j])), 0) / 21;
 }
 
 // ------------------------------------------------------------------ cara (shape keys ARKit)
@@ -292,7 +344,8 @@ export function avatarHandPoints(pose: RigPose, side: Side): V3[] {
  * (cinemática directa), devueltos a la escala de la plantilla por el ancho de hombros; cabeza, caderas y cara, los
  * originales (D-I3-03). Para la prueba de ida y vuelta.
  */
-export function reconstructFrame(pose: RigPose, orig: Float32Array, aspect = TEMPLATE_ASPECT): Float32Array {
+export interface ReconstructOpts { /** diagnóstico: mano a la escala de la plantilla (por defecto, la del avatar) */ handScale?: "avatar" | "template"; /** diagnóstico: muñeca en la posición original */ wrist?: "avatar" | "template" }
+export function reconstructFrame(pose: RigPose, orig: Float32Array, aspect = TEMPLATE_ASPECT, ro: ReconstructOpts = {}): Float32Array {
   const o = new Float32Array(orig);
   if (!ok(orig, POSE + 11) || !ok(orig, POSE + 12)) return o;
   const ls = lmToAvatar(orig, POSE + 11, aspect), rs = lmToAvatar(orig, POSE + 12, aspect);
@@ -309,9 +362,18 @@ export function reconstructFrame(pose: RigPose, orig: Float32Array, aspect = TEM
     const hp = avatarHandPoints(pose, side);
     put(POSE + 17 + sideIdx, hp[17]); put(POSE + 19 + sideIdx, hp[5]); put(POSE + 21 + sideIdx, hp[2]);
     const h0 = HAND0[side];
-    if (ok(orig, h0)) for (let j = 0; j < 21; j++) {
-      const b = back(hp[j]);
-      o.set([b[0], b[1], (b[2] - back(hp[0])[2]), 1], (h0 + j) * 4);        // z de la mano relativa a su muñeca
+    if (ok(orig, h0)) {
+      const w = back(hp[0]);
+      let k = 1;
+      if (ro.handScale === "template" && ok(orig, h0 + 9)) {
+        const a9 = lmToAvatar(orig, h0 + 9, aspect), a0 = lmToAvatar(orig, h0, aspect), b9 = back(hp[9]);
+        k = Math.hypot(a9[0] - a0[0], a9[1] - a0[1]) / (Math.hypot((b9[0] - w[0]) * aspect, b9[1] - w[1]) || 1);
+      }
+      const w0: V3 = ro.wrist === "template" ? [orig[h0 * 4], orig[h0 * 4 + 1], 0] : [w[0], w[1], 0];
+      for (let j = 0; j < 21; j++) {
+        const b = back(hp[j]);
+        o.set([w0[0] + (b[0] - w[0]) * k, w0[1] + (b[1] - w[1]) * k, (b[2] - w[2]) * k, 1], (h0 + j) * 4);   // z relativa a la muñeca
+      }
     }
   }
   return o;

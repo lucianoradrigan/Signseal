@@ -169,3 +169,31 @@ La elección se recuerda en el dispositivo (zustand persistente).
 Los tokens semánticos están en `@theme`. Los nombres antiguos (`teal-*`, `amber-*`, `paper`…) pasan a ser alias de los
 nuevos, así ningún componente queda con colores viejos y no hace falta reescribir todas las clases a la vez. El
 contraste AA lo verifican `tools/contrast-check` y axe.
+
+### D-I3-06 — Ida y vuelta: dos cifras y el criterio de letras es inalcanzable tal como está escrito (2026-12-18 08:47)
+La pose original de ASL-HG solo logra **21/24** en M1, así que la meta de "≥ 22/24" no se puede cumplir aunque el avatar
+copiara la mano exacta. Resultado del avatar: **20/24**. Empeoran B, N, S y T; B, S y T ya fallaban con la pose
+original.
+
+En palabras se informan dos cifras, porque miden cosas distintas:
+
+- **Proporciones propias del avatar:** 111/189 (59 % del original). El criterio pedía ≥ 90 % y **no se cumple**. Casi
+  todo el descenso se explica por el **tamaño** de la mano: en las plantillas la mano mide 0,44 anchos de hombro (más
+  cerca de la cámara que el cuerpo); en el avatar, 0,25, que es lo anatómico.
+- **Mano reescalada al tamaño de la plantilla:** 150/189 (79 %). Esta variante aísla la fidelidad de la **forma** de la
+  mano.
+
+La lista "Avatar may not show this sign accurately" usa las señas que empeoran en la segunda variante (las de forma) y
+las letras que empeoran en M1. La primera variante indica que M2 vería al avatar fuera de su distribución: es una
+advertencia para el futuro "renderizar → MediaPipe → M2", no un fallo de legibilidad para personas.
+
+### D-I3-07 — Mano canónica = mediana agregada de 205 manos; arco palmar desactivado (2026-12-18 08:47)
+Las bases de los dedos y las longitudes de las falanges del rig son la mediana de las 205 manos de las plantillas (una
+por persona), en el marco de la palma y relativas a la distancia muñeca–nudillo medio. Es un dato agregado: no
+reproduce la mano de nadie. Con la mano inventada al principio, las letras daban 17/24; con esta mediana y las
+bisagras anatómicas, 20/24.
+
+Los metacarpianos del índice, anular y meñique existen como huesos extra (no VRM) para el arco palmar, pero el ángulo
+máximo es 0°: con 10–20° no mejoró la ida y vuelta (A empeoró). El solver elige la quiralidad de cada imagen de ASL-HG
+por el menor error de forma, porque ASL-HG mezcla manos derechas e izquierdas (en A los dedos doblados quedan en −h y
+en S en +h).
