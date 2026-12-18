@@ -74,3 +74,24 @@ Archivos: `apps/web/public/avatars/woman_comic.glb` (0,66 MB) y `man_comic.glb` 
 
 Clips en `apps/web/public/avatars/clips.json` (0,54 MB), derivados de asl-signs (CC BY 4.0). Atribución en
 `docs/clips_origen.md`.
+
+
+## I5 — Herramientas imagen → 3D (piloto; ninguna se distribuye)
+
+Licencias de código y pesos verificadas antes de usar cada herramienta, con URL y SHA-256 en
+`docs/licencias_herramientas.md`:
+
+| Herramienta | Licencia | Uso |
+|---|---|---|
+| TripoSG | MIT (código y pesos) | Forma |
+| TripoSR | MIT (código y pesos) | Forma + color de vértice |
+| DINO ViT-B/16 | Apache-2.0 | Solo la config, como dependencia de TripoSR |
+
+No se usaron:
+
+- Step1X-3D: no cabe en la VRAM.
+- RMBG de Bria: licencia no comercial.
+- Hunyuan3D, ni nada basado en SMPL, SMPL-X o MANO.
+
+Las mallas generadas, las texturas proyectadas desde las hojas y las láminas quedan en `tools/avatars/gen/`
+(`.gitignore`), porque llevan el parecido de personas reales. Solo viajan en el paquete privado.

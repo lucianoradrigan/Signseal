@@ -459,3 +459,84 @@ se veía con los ojos cerrados.
 Una leve sonrisa, ojos algo más abiertos y cejas un poco arriba, como en las hojas, se hornean en la forma base.
 `eyeBlink` excluye la apertura horneada para seguir cerrando del todo. Las expresiones de los clips se suman encima y
 se amplifican ×1,35 en la malla y ×1,4 en los clips.
+
+## I5 — Piloto comparativo de personajes 3D (2026-12-18)
+
+### D-I5-01 — Herramientas fuera del repo, en el disco de datos (13:20)
+`~/.local/gen3d` es un enlace a `/mnt/datos/gen3d`, fuera de `asl-datset`. Pesos y entornos ocupan unos 23 GB, y en `/`
+quedaban 30 GB, así que en `/` se bajaría del mínimo de 10 GiB. Cada herramienta tiene su venv (uv, Python 3.11) y la
+caché de uv también va en `/mnt/datos`.
+
+### D-I5-02 — Sin RMBG: alfa de la hoja; Step1X-3D descartado (13:19)
+- **RMBG (Bria):** tiene licencia no comercial. Las hojas ya traen canal alfa, que TripoSG acepta tal cual: el recorte
+  se hace por alfa (umbral 128) y no hay modelo de fondo.
+- **Step1X-3D:** el README pide 27–29 GB de VRAM y la GPU tiene 16 GB. Además, su textura depende de SDXL
+  (OpenRAIL++), que no está en la lista permitida.
+
+### D-I5-03 — Sin `nvcc`: marching cubes de skimage (13:25)
+`diso` (decodificador "flash" de TripoSG) y `torchmcubes` (TripoSR) solo se compilan con CUDA. Se usan:
+
+- el decodificador jerárquico propio de TripoSG, que usa skimage;
+- un shim de `torchmcubes` sobre `skimage.measure.marching_cubes`, con el mismo orden de ejes.
+
+Calidad equivalente; es más lento.
+
+### D-I5-04 — GPU ocupada por un proceso ajeno → CPU (13:31)
+`llama-server` (ollama, pid 1551918) lleva más de 3 h usando 6,9 GB y el 89–94 % de la GPU (muestreo de 20 s). Según
+la regla ("un solo proceso de GPU a la vez; si hay procesos ajenos, esperar o CPU"), TripoSG y TripoSR corren en CPU.
+Los renders de Blender también van en CPU (Cycles). TripoSG en CPU tarda ~40 s por paso (~35 min por resultado), así
+que el número de semillas se ajusta al tiempo (ver bitácora). Si la GPU se libera, se pasa a GPU.
+
+### D-I5-05 — Recortes de entrada con cortes fijos (13:30)
+La detección automática del cuello falló con el pelo largo de Woman. Los cortes de cabeza y torso se miden a ojo sobre
+una regla en % de la altura de cada hoja (`prep_inputs.py`, `CUTS`).
+
+La cabeza se amplía a 1024 px con Lanczos, sin superresolución por IA. TripoSG no admite varias vistas: solo se usa la
+vista frontal.
+
+### D-I5-06 — Escala y alineación con la hoja (13:45)
+**Escala.** Altura supuesta: Woman 1,65 m y Man 1,76 m. La hoja no da medidas absolutas: fija los píxeles por metro.
+
+**Cámaras.** Son ortográficas y se construyen para que cada píxel del render sea el mismo píxel de la mitad
+correspondiente de la hoja (frente en −Y; perfil en −X, con la cara a la derecha, como en la hoja). La métrica es el IoU
+y el % de diferencia de área de las siluetas, sin ajustes manuales.
+
+**Orientación.** Se elige automáticamente entre 4 giros sobre Z, por IoU de frente más perfil.
+
+### D-I5-07 — Proyección de colores (13:50)
+Cada téxel 2K toma color de la vista frontal y de la de perfil, con dos condiciones:
+
+- **Peso** (orientación): cos² entre la normal y la dirección de la vista.
+- **Visibilidad:** su profundidad se compara con el render de posición de esa vista, con tolerancia de 1 cm.
+
+**Lado izquierdo.** El perfil de la hoja muestra el lado derecho de la persona. El izquierdo usa la misma hoja por
+simetría (espejo).
+
+**Contorno negro.** El borde de la silueta de la hoja no se proyecta (máscara erosionada 6 px). Los trazos interiores,
+como ojos, gafas y costuras, sí: son "el dibujo de las hojas".
+
+**Zonas sin vista** (espalda, bajo los brazos): media ponderada de los 8 téxeles visibles más cercanos en 3D. Después,
+sangrado de islas para que no haya costuras al filtrar.
+
+### D-I5-08 — Remallado y variante combinada (13:50)
+**Remallado.**
+
+- **Por vóxeles**, que cierra agujeros y deja la malla estanca: 3 mm en el cuerpo y 1,2 mm en la cabeza.
+- **Decimado** a ≤ 40 k triángulos (cuerpo) y ≤ 20 k (cabeza).
+- **Piezas sueltas:** se quitan las de menos del 0,5 % de los vértices.
+
+**Variante combinada.** El cuerpo se corta en el cuello (Woman 18,5 % y Man 21,5 % de la altura desde la coronilla, con
+la regla). La cabeza de alta resolución entra 2 cm por dentro.
+
+**Sin soldar.** La costura queda para la fase de rig, que de todos modos retopologiza.
+
+### D-I5-09 — Estilo y renders (13:55)
+**Toon.** Misma fórmula que I4 (`comic.json`: rampa de 3 tonos sobre half-Lambert, rim), pero con la luz fija **en el
+espacio de la cámara**, para que todas las vistas tengan la misma iluminación.
+
+**Contorno.** Casco invertido: solidify con normales volteadas, de 2,2 mm en el cuerpo y 1,2 mm en la cabeza. Es negro
+solo en las caras traseras (`Backfacing`, porque en Cycles no hay culling).
+
+**Renders.** Cycles en CPU con fondo blanco.
+
+**GLB.** Lleva PBR con la textura (PNG 2K, sin compresión), para cualquier visor. El toon vive en el `.blend`.
