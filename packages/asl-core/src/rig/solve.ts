@@ -228,7 +228,9 @@ export function solveSequence(frames: Float32Array, aspect = TEMPLATE_ASPECT, sm
   for (let t = 0; t < T; t++) {
     const f = frames.subarray(t * FR, (t + 1) * FR);
     const p = solveFrame(f, { aspect, prev: out[t - 1] ?? null, smooth: t ? smooth : 0 });
-    p.face = faceWeights(f, fb);
+    const fw = faceWeights(f, fb), prev = out[t - 1]?.face;
+    // suavizado temporal de la cara (los pesos por frame parpadean con el ruido de los landmarks)
+    p.face = prev ? Object.fromEntries(Object.entries(fw).map(([k, x]) => [k, prev[k] + (x - prev[k]) * 0.5])) : fw;
     out.push(p);
   }
   return out;
@@ -314,17 +316,17 @@ export function faceWeights(f: Float32Array, base: FaceFeat | null): Record<stri
   const g = faceFeatures(f);
   if (!g || !base) return w;
   const c = (x: number) => clamp(x, 0, 1);
-  w.jawOpen = c((g.gap - base.gap) / 0.12 + Math.max(0, base.gap) / 0.12 * 0);
-  w.mouthClose = c((base.lipH - g.lipH) / 0.04);
-  w.mouthPucker = c((base.width - g.width) / 0.08);
+  w.jawOpen = c((g.gap - base.gap) / 0.12);
+  w.mouthClose = c((base.lipH - g.lipH) / 0.1);
+  w.mouthPucker = c((base.width - g.width) / 0.16);
   w.mouthFunnel = c(Math.min(w.mouthPucker, w.jawOpen * 2));
   w.mouthStretch_L = w.mouthStretch_R = c((g.width - base.width) / 0.1);
-  w.mouthSmile_L = c((g.cornerL - base.cornerL) / 0.03); w.mouthSmile_R = c((g.cornerR - base.cornerR) / 0.03);
-  w.mouthPress_L = w.mouthPress_R = c((base.lipH - g.lipH) / 0.05);
+  w.mouthSmile_L = c((g.cornerL - base.cornerL) / 0.06); w.mouthSmile_R = c((g.cornerR - base.cornerR) / 0.06);
+  w.mouthPress_L = w.mouthPress_R = c((base.lipH - g.lipH) / 0.1);
   w.browInnerUp = c(((g.browInL - base.browInL) + (g.browInR - base.browInR)) / 2 / 0.04);
   w.browOuterUp_L = c((g.browL - base.browL) / 0.04); w.browOuterUp_R = c((g.browR - base.browR) / 0.04);
-  w.browDown_L = c((base.browL - g.browL) / 0.03); w.browDown_R = c((base.browR - g.browR) / 0.03);
-  w.cheekPuff = c((g.cheek - base.cheek) / 0.06);
+  w.browDown_L = c((base.browL - g.browL) / 0.06); w.browDown_R = c((base.browR - g.browR) / 0.06);
+  w.cheekPuff = c((g.cheek - base.cheek) / 0.15);
   return w;
 }
 

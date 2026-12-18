@@ -1,0 +1,350 @@
+[
+ {
+  "id": "woman",
+  "file": "woman.glb",
+  "bytes": 3761432,
+  "mb": 3.76,
+  "sha256": "3c359a45e6a0e37872869be041152a2f145123c7ffbd7cb0b96ea7ff42f603ad",
+  "triangles": 26558,
+  "bones": 53,
+  "bone_names": [
+   "chest",
+   "head",
+   "hips",
+   "leftFoot",
+   "leftHand",
+   "leftIndexDistal",
+   "leftIndexIntermediate",
+   "leftIndexProximal",
+   "leftLittleDistal",
+   "leftLittleIntermediate",
+   "leftLittleProximal",
+   "leftLowerArm",
+   "leftLowerLeg",
+   "leftMiddleDistal",
+   "leftMiddleIntermediate",
+   "leftMiddleProximal",
+   "leftRingDistal",
+   "leftRingIntermediate",
+   "leftRingProximal",
+   "leftShoulder",
+   "leftThumbDistal",
+   "leftThumbMetacarpal",
+   "leftThumbProximal",
+   "leftToes",
+   "leftUpperArm",
+   "leftUpperLeg",
+   "neck",
+   "rightFoot",
+   "rightHand",
+   "rightIndexDistal",
+   "rightIndexIntermediate",
+   "rightIndexProximal",
+   "rightLittleDistal",
+   "rightLittleIntermediate",
+   "rightLittleProximal",
+   "rightLowerArm",
+   "rightLowerLeg",
+   "rightMiddleDistal",
+   "rightMiddleIntermediate",
+   "rightMiddleProximal",
+   "rightRingDistal",
+   "rightRingIntermediate",
+   "rightRingProximal",
+   "rightShoulder",
+   "rightThumbDistal",
+   "rightThumbMetacarpal",
+   "rightThumbProximal",
+   "rightToes",
+   "rightUpperArm",
+   "rightUpperLeg",
+   "root",
+   "spine",
+   "upperChest"
+  ],
+  "contract_bones_missing": [],
+  "extra_bones": [
+   "leftFoot",
+   "leftLowerLeg",
+   "leftToes",
+   "leftUpperLeg",
+   "rightFoot",
+   "rightLowerLeg",
+   "rightToes",
+   "rightUpperLeg",
+   "root",
+   "upperChest"
+  ],
+  "shape_keys": [
+   "browDown_L",
+   "browDown_R",
+   "browInnerUp",
+   "browOuterUp_L",
+   "browOuterUp_R",
+   "cheekPuff",
+   "eyeBlink_L",
+   "eyeBlink_R",
+   "jawOpen",
+   "mouthClose",
+   "mouthFunnel",
+   "mouthPress_L",
+   "mouthPress_R",
+   "mouthPucker",
+   "mouthSmile_L",
+   "mouthSmile_R",
+   "mouthStretch_L",
+   "mouthStretch_R"
+  ],
+  "arkit_missing": [],
+  "height_m": 1.631,
+  "up_axis": "Y (glTF)",
+  "facing": "+Z",
+  "extensions": [
+   "EXT_meshopt_compression",
+   "KHR_mesh_quantization"
+  ],
+  "materials": [
+   "female_body.body",
+   "female_body.eyebrow001",
+   "female_body.eyelashes01",
+   "shirt",
+   "pants",
+   "female_body.low-poly",
+   "female_body.ponytail01"
+  ],
+  "images": 5,
+  "blender_report": {
+   "blender": "4.5.18 LTS",
+   "mpfb": "2.0.18",
+   "expression_race": "african",
+   "triangles": 26558,
+   "bones": 53
+  },
+  "licenses": [
+   {
+    "asset": "MakeHuman base mesh (MPFB data/3dobjs/base.obj)",
+    "license": "CC0-1.0",
+    "evidence": "cabecera de base.obj: 'explicitly released as CC0 in september 2020'"
+   },
+   {
+    "asset": "MakeHuman expression unit targets (african) y cheek targets (MPFB data/targets)",
+    "license": "CC0-1.0",
+    "evidence": "parte de los datos de MakeHuman relicenciados CC0 en 2020; confirmar (los .target no llevan cabecera)"
+   },
+   {
+    "asset": "rig y pesos game_engine (MPFB data/rigs/standard)",
+    "license": "CC0-1.0",
+    "evidence": "\"license\": \"CC0\" en weights.*.json"
+   },
+   {
+    "asset": "eyes/low-poly/low-poly.mhclo",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json"
+   },
+   {
+    "asset": "eyelashes/eyelashes01/eyelashes01.mhclo",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json"
+   },
+   {
+    "asset": "eyebrows/eyebrow001/eyebrow001.mhclo",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json"
+   },
+   {
+    "asset": "hair/ponytail01/ponytail01.mhclo",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json"
+   },
+   {
+    "asset": "clothes/female_casualsuit01/female_casualsuit01.mhclo",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json"
+   },
+   {
+    "asset": "skins/young_african_female/young_african_female.mhmat",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json + cabecera .mhmat"
+   }
+  ],
+  "budget": {
+   "mb_le_6": true,
+   "tris_le_30k": true,
+   "bones_le_80": true
+  }
+ },
+ {
+  "id": "man",
+  "file": "man.glb",
+  "bytes": 3240992,
+  "mb": 3.24,
+  "sha256": "26033c9999fe86204d02a3ad92cfacd26d97d346444e14e2a2884e408d99ce5b",
+  "triangles": 27572,
+  "bones": 53,
+  "bone_names": [
+   "chest",
+   "head",
+   "hips",
+   "leftFoot",
+   "leftHand",
+   "leftIndexDistal",
+   "leftIndexIntermediate",
+   "leftIndexProximal",
+   "leftLittleDistal",
+   "leftLittleIntermediate",
+   "leftLittleProximal",
+   "leftLowerArm",
+   "leftLowerLeg",
+   "leftMiddleDistal",
+   "leftMiddleIntermediate",
+   "leftMiddleProximal",
+   "leftRingDistal",
+   "leftRingIntermediate",
+   "leftRingProximal",
+   "leftShoulder",
+   "leftThumbDistal",
+   "leftThumbMetacarpal",
+   "leftThumbProximal",
+   "leftToes",
+   "leftUpperArm",
+   "leftUpperLeg",
+   "neck",
+   "rightFoot",
+   "rightHand",
+   "rightIndexDistal",
+   "rightIndexIntermediate",
+   "rightIndexProximal",
+   "rightLittleDistal",
+   "rightLittleIntermediate",
+   "rightLittleProximal",
+   "rightLowerArm",
+   "rightLowerLeg",
+   "rightMiddleDistal",
+   "rightMiddleIntermediate",
+   "rightMiddleProximal",
+   "rightRingDistal",
+   "rightRingIntermediate",
+   "rightRingProximal",
+   "rightShoulder",
+   "rightThumbDistal",
+   "rightThumbMetacarpal",
+   "rightThumbProximal",
+   "rightToes",
+   "rightUpperArm",
+   "rightUpperLeg",
+   "root",
+   "spine",
+   "upperChest"
+  ],
+  "contract_bones_missing": [],
+  "extra_bones": [
+   "leftFoot",
+   "leftLowerLeg",
+   "leftToes",
+   "leftUpperLeg",
+   "rightFoot",
+   "rightLowerLeg",
+   "rightToes",
+   "rightUpperLeg",
+   "root",
+   "upperChest"
+  ],
+  "shape_keys": [
+   "browDown_L",
+   "browDown_R",
+   "browInnerUp",
+   "browOuterUp_L",
+   "browOuterUp_R",
+   "cheekPuff",
+   "eyeBlink_L",
+   "eyeBlink_R",
+   "jawOpen",
+   "mouthClose",
+   "mouthFunnel",
+   "mouthPress_L",
+   "mouthPress_R",
+   "mouthPucker",
+   "mouthSmile_L",
+   "mouthSmile_R",
+   "mouthStretch_L",
+   "mouthStretch_R"
+  ],
+  "arkit_missing": [],
+  "height_m": 1.71,
+  "up_axis": "Y (glTF)",
+  "facing": "+Z",
+  "extensions": [
+   "EXT_meshopt_compression",
+   "KHR_mesh_quantization"
+  ],
+  "materials": [
+   "male_body.body",
+   "male_body.eyebrow002",
+   "male_body.eyelashes01",
+   "male_body.low-poly",
+   "shirt",
+   "pants",
+   "male_body.short02"
+  ],
+  "images": 5,
+  "blender_report": {
+   "blender": "4.5.18 LTS",
+   "mpfb": "2.0.18",
+   "expression_race": "asian",
+   "triangles": 27572,
+   "bones": 53
+  },
+  "licenses": [
+   {
+    "asset": "MakeHuman base mesh (MPFB data/3dobjs/base.obj)",
+    "license": "CC0-1.0",
+    "evidence": "cabecera de base.obj: 'explicitly released as CC0 in september 2020'"
+   },
+   {
+    "asset": "MakeHuman expression unit targets (asian) y cheek targets (MPFB data/targets)",
+    "license": "CC0-1.0",
+    "evidence": "parte de los datos de MakeHuman relicenciados CC0 en 2020; confirmar (los .target no llevan cabecera)"
+   },
+   {
+    "asset": "rig y pesos game_engine (MPFB data/rigs/standard)",
+    "license": "CC0-1.0",
+    "evidence": "\"license\": \"CC0\" en weights.*.json"
+   },
+   {
+    "asset": "eyes/low-poly/low-poly.mhclo",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json"
+   },
+   {
+    "asset": "eyelashes/eyelashes01/eyelashes01.mhclo",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json"
+   },
+   {
+    "asset": "eyebrows/eyebrow002/eyebrow002.mhclo",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json"
+   },
+   {
+    "asset": "hair/short02/short02.mhclo",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json"
+   },
+   {
+    "asset": "clothes/male_casualsuit06/male_casualsuit06.mhclo",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json"
+   },
+   {
+    "asset": "skins/young_asian_male/young_asian_male.mhmat",
+    "license": "CC0-1.0",
+    "evidence": "packs/makehuman_system_assets.json + cabecera .mhmat"
+   }
+  ],
+  "budget": {
+   "mb_le_6": true,
+   "tris_le_30k": true,
+   "bones_le_80": true
+  }
+ }
+]

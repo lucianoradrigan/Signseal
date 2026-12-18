@@ -52,21 +52,25 @@ test("reproductor I3: vistas, qué mirar, bucle y repetir", async ({ page }) => 
   await page.goto("/look-up?q=hello");
   const player = page.getByTestId("sign-player");
   await expect(player.locator("canvas")).toBeVisible();
-  await expect(player).toHaveAttribute("data-view", "simple");
-  // Woman / Man aparecen pero deshabilitados mientras no existan los GLB
-  await expect(page.getByTestId("view-select").locator("option[value=woman]")).toBeDisabled();
+  await expect(player).toHaveAttribute("data-view", "woman");          // por defecto: avatar GLB (cae a Simple si no carga)
+  // Woman / Man: GLB del pipeline de Blender (public/avatars/index.json)
+  await expect(page.getByTestId("view-select").locator("option[value=woman]")).toBeEnabled();
   await page.getByTestId("step-mode").check();
   await expect(page.getByTestId("watch-panel")).toContainText("Active hand");
   await expect(page.getByTestId("loop")).toHaveAttribute("aria-pressed", "false");          // sin bucle con movimiento reducido
   await page.getByTestId("loop").click();
   await expect(page.getByTestId("loop")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("repeat-sign").click();
-  for (const v of ["skeleton", "classic", "simple"]) {
+  for (const v of ["woman", "man", "skeleton", "classic", "simple"]) {
     await page.getByTestId("view-select").selectOption(v);
     await expect(player).toHaveAttribute("data-view", v);
   }
   await page.getByTestId("view-select").selectOption("skeleton");
   await page.reload();
   await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", "skeleton");   // recordado en el dispositivo
+  // el GLB carga sin el mensaje de error de carga
+  await page.getByTestId("view-select").selectOption("woman");
+  await page.waitForTimeout(3000);
+  await expect(page.getByText("The 3D avatar could not be loaded")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

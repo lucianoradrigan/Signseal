@@ -1,0 +1,19 @@
+{
+ "_doc": "Generado por tools/avatars/validate.py (pnpm avatars:build).",
+ "avatars": [
+  {
+   "id": "woman",
+   "file": "woman.glb",
+   "sha256": "3c359a45e6a0e37872869be041152a2f145123c7ffbd7cb0b96ea7ff42f603ad",
+   "bytes": 3761432,
+   "license": "CC0-1.0 (MakeHuman/MPFB assets); see docs/assets_3d.md"
+  },
+  {
+   "id": "man",
+   "file": "man.glb",
+   "sha256": "26033c9999fe86204d02a3ad92cfacd26d97d346444e14e2a2884e408d99ce5b",
+   "bytes": 3240992,
+   "license": "CC0-1.0 (MakeHuman/MPFB assets); see docs/assets_3d.md"
+  }
+ ]
+}

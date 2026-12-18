@@ -170,7 +170,7 @@ Los tokens semánticos están en `@theme`. Los nombres antiguos (`teal-*`, `ambe
 nuevos, así ningún componente queda con colores viejos y no hace falta reescribir todas las clases a la vez. El
 contraste AA lo verifican `tools/contrast-check` y axe.
 
-### D-I3-06 — Ida y vuelta: dos cifras y el criterio de letras es inalcanzable tal como está escrito (2026-12-18 08:47)
+### D-I3-06 — Ida y vuelta: dos cifras y el criterio de letras es inalcanzable tal como está escrito (2026-12-18 08:38)
 La pose original de ASL-HG solo logra **21/24** en M1, así que la meta de "≥ 22/24" no se puede cumplir aunque el avatar
 copiara la mano exacta. Resultado del avatar: **20/24**. Empeoran B, N, S y T; B, S y T ya fallaban con la pose
 original.
@@ -187,7 +187,7 @@ La lista "Avatar may not show this sign accurately" usa las señas que empeoran 
 las letras que empeoran en M1. La primera variante indica que M2 vería al avatar fuera de su distribución: es una
 advertencia para el futuro "renderizar → MediaPipe → M2", no un fallo de legibilidad para personas.
 
-### D-I3-07 — Mano canónica = mediana agregada de 205 manos; arco palmar desactivado (2026-12-18 08:47)
+### D-I3-07 — Mano canónica = mediana agregada de 205 manos; arco palmar desactivado (2026-12-18 08:38)
 Las bases de los dedos y las longitudes de las falanges del rig son la mediana de las 205 manos de las plantillas (una
 por persona), en el marco de la palma y relativas a la distancia muñeca–nudillo medio. Es un dato agregado: no
 reproduce la mano de nadie. Con la mano inventada al principio, las letras daban 17/24; con esta mediana y las
@@ -197,3 +197,28 @@ Los metacarpianos del índice, anular y meñique existen como huesos extra (no V
 máximo es 0°: con 10–20° no mejoró la ida y vuelta (A empeoró). El solver elige la quiralidad de cada imagen de ASL-HG
 por el menor error de forma, porque ASL-HG mezcla manos derechas e izquierdas (en A los dedos doblados quedan en −h y
 en S en +h).
+
+### D-I3-08 — Avatares con MPFB 2 + assets CC0 de MakeHuman; Woman por defecto (2026-12-18 08:58)
+Los dos GLB salen de `tools/avatars/build.py` (Blender 4.5.18 LTS headless + MPFB 2.0.18), con el paquete
+`makehuman_system_assets_cc0`: sus 94 assets declaran CC0 en `packs/makehuman_system_assets.json`. La malla base y los
+pesos del rig son CC0 según la cabecera de `base.obj` y el campo `license` de `weights.*.json`. Los targets de expresión
+son de MakeHuman, relicenciados CC0 en 2020, pero sus archivos no llevan cabecera: queda **por confirmar** por la
+persona (ver `docs/assets_3d.md`). MPFB (GPL-3.0) es solo la herramienta y no entra en el repo.
+
+Decisiones del pipeline:
+
+- **Macros:** valores medios. No reproducen a nadie.
+- **Shape keys:** las 18 ARKit vienen de las "expression units" de MakeHuman.
+- **Rig:** `game_engine` (53 huesos) renombrado a VRM.
+- **Ropa:** camiseta en color liso (morado de la marca) y pantalón oscuro.
+- **Limpieza:** se borran las piernas bajo la rodilla y la piel oculta por la ropa.
+- **Compresión:** meshopt (`@gltf-transform/cli` 4.5.1).
+- **Texturas:** JPEG a 1024 px. **No se usa KTX2**: hace falta `toktx` (KTX-Software), que no está instalado, y el
+  presupuesto se cumple sin él (3,8 y 3,2 MB). Es una desviación registrada.
+
+En el reproductor, el reposo en A de MakeHuman no se re-posa en Blender: se corrige por hueso al cargar
+(C_b, `glbAvatar.ts`). Las extremidades alinean dirección y palma; el tronco, el cuello y la cabeza respetan su reposo
+para que la cabeza no quede mirando hacia arriba. Las shape keys se aplican al 60 %, porque los pesos derivados de
+landmarks son ruidosos.
+
+La vista por defecto pasa a **Woman**. Si el GLB no carga, el reproductor cae a Simple con un aviso.

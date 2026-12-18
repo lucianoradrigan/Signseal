@@ -28,7 +28,7 @@ interface Settings {
   reset: () => void;
 }
 const initial = { dominantHand: "right" as Hand, mirrorView: true, debug: false, speedBest: {}, handAlertDismissed: false,
-  onboarded: false, logAttempts: false, logLandmarks: false, avatarView: "simple" as AvatarView };
+  onboarded: false, logAttempts: false, logLandmarks: false, avatarView: "woman" as AvatarView };
 
 export const useSettings = create<Settings>()(persist((set, get) => ({
   ...initial,
