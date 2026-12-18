@@ -11,7 +11,7 @@ PNG, no una persona que firma ASL.
 | # | Comprobación | Woman | Man | Auto |
 |---|---|---|---|---|
 | A1 | El avatar carga en menos de 2 s y sin aviso de error | ☐ | ☐ | ✓ (headless: 0,7–1,2 s) |
-| A2 | Si se renombra `public/avatars/woman.glb`, aparece el aviso y se ve la figura Simple | ☐ | — | ✓ (lógica probada; el caso no se capturó) |
+| A2 | Si se renombra `public/avatars/woman.glb`, aparece el aviso y se ve la figura Simple | ☐ | — | ✓ (E2E: GLB con 404 → aviso + Simple) |
 | A3 | El cambio Woman ↔ Man ↔ Simple ↔ Skeleton ↔ Classic se recuerda tras recargar | ☐ | ☐ | ✓ (E2E) |
 | A4 | Pelo, cejas y pestañas sin huecos ni parpadeo de transparencia | ☐ | ☐ | dudoso: en reposo se ve bien; la nuca no se revisó |
 | A5 | La ropa no atraviesa los brazos al subirlos ("hello", "where") | ☐ | ☐ | ✓ en las capturas; hay estiramiento leve en el hombro |

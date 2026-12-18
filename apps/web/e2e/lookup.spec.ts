@@ -74,3 +74,11 @@ test("reproductor I3: vistas, qué mirar, bucle y repetir", async ({ page }) => 
   await expect(page.getByText("The 3D avatar could not be loaded")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("reproductor I3: si el GLB no carga, aviso y figura simple", async ({ page }) => {
+  await page.route("**/avatars/woman.glb", (r) => r.fulfill({ status: 404, body: "" }));
+  await page.addInitScript(() => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: "woman", onboarded: true }, version: 0 })));
+  await page.goto("/look-up?q=hello");
+  await expect(page.getByText("The 3D avatar could not be loaded; showing the simple figure.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("sign-player").locator("canvas")).toBeVisible();
+});

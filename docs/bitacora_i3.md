@@ -16,3 +16,4 @@ Hora de inicio: **2026-12-18 08:21** (reloj de la máquina). Presupuesto ≈ 2 h
 | 09:31 | docs | contrato_animacion, assets_3d, versiones, checklist_visual_i3, tokens_y_contraste, pruebas, estado; pruebas completas ✓ (E2E 64/64) |
 | 09:33 | prior de puño | probado: A mejora, E y M se rompen (letras 20→17) → desactivado (D-I3-11); reporte y paquete armados |
 | 09:40 | ajustes visuales | barra de segmentos que se salía de la tarjeta (última seña), logo, theme-color y visores de I2 al morado; capturas de rutas a página completa; E2E ui 52/52 |
+| 09:41 | avatars:build completo | reconstrucción de punta a punta: GLB idénticos byte a byte; E2E nuevo: caída a Simple con GLB 404 |
