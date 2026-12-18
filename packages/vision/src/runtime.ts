@@ -87,9 +87,25 @@ export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: 
       bytes[`${index.runtime.tasks_vision}vision_wasm_module_internal.wasm`], bytes[taskFile], opts.delegate ?? "CPU"),
     infer.init(abs(index.runtime.ort), bytes[`${index.runtime.ort}ort-wasm-simd-threaded.wasm`], models),
   ]);
+  await warmUp(infer, MODELS[mode]);
   const meter = new Meter();
   meter.set({ threads: Number(infer.info.threads ?? 1), isolated: Boolean(infer.info.isolated), backend: `${String(infer.info.backend ?? "wasm")} · MP ${vision.delegate}` });
   return { mode, manifest, index, vision, infer, meter, close: () => { vision.close(); infer.close(); } };
+}
+
+/** Primera inferencia de cada modelo durante la carga (la primera ejecución de ORT reserva memoria y compila). */
+async function warmUp(infer: InferenceClient, ids: ModelId[]) {
+  const z = (n: number) => new Float32Array(n);
+  const v = (n: number) => { const a = new Uint8Array(n); a[0] = 1; return a; };
+  type Feed = { data: Float32Array | Uint8Array; dims: number[]; dtype: "float32" | "bool" };
+  for (const id of ids) {
+    const feeds: Record<string, Feed> = id === "m1_letras_v4"
+      ? { hand: { data: z(63), dims: [1, 21, 3], dtype: "float32" as const }, mirror: { data: z(1), dims: [1], dtype: "float32" as const } }
+      : id === "ctc_deletreo_v5"
+        ? { features: { data: z(32 * 522), dims: [1, 32, 174, 3], dtype: "float32" as const }, valid: { data: v(32), dims: [1, 32], dtype: "bool" as const } }
+        : { features: { data: z(96 * 522), dims: [1, 96, 174, 3], dtype: "float32" as const }, valid: { data: v(96), dims: [1, 96], dtype: "bool" as const } };
+    await infer.run(id, feeds).catch(() => undefined);
+  }
 }
 
 /** Bomba de frames: requestVideoFrameCallback → ImageBitmap reducida → VisionWorker (como mucho 1 en vuelo). */
