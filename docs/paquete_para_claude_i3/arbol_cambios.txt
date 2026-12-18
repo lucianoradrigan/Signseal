@@ -1,67 +1,122 @@
 # git diff --stat integracion-i2..HEAD
- .gitignore                                      |    1 +
- apps/web/e2e/lookup.spec.ts                     |   34 +-
- apps/web/e2e/perf_avatar.people.spec.ts         |   66 +++
- apps/web/public/avatars/index.json              |   19 +
- apps/web/public/avatars/man.glb                 |  Bin 0 -> 3240992 bytes
- apps/web/public/avatars/woman.glb               |  Bin 0 -> 3761432 bytes
- apps/web/scripts/shot1.mjs                      |   12 +
- apps/web/scripts/shots_i3.mjs                   |   69 +++
- apps/web/src/components/CameraStage.tsx         |    2 +-
- apps/web/src/components/Feedback.tsx            |    4 +-
- apps/web/src/components/LanQr.tsx               |    2 +-
- apps/web/src/components/SignPlayer.tsx          |  342 +++++++------
- apps/web/src/components/player/classicFigure.ts |  106 +++++
- apps/web/src/components/player/glbAvatar.ts     |  111 +++++
- apps/web/src/components/player/rigFigure.ts     |  149 ++++++
- apps/web/src/components/ui/button.tsx           |    2 +-
- apps/web/src/components/ui/card.tsx             |    6 +-
- apps/web/src/lib/avatarFlags.json               |   57 +++
- apps/web/src/routes/LookUp.tsx                  |    7 +-
- apps/web/src/routes/PracticeSpell.tsx           |    2 +-
- apps/web/src/routes/PracticeWords.tsx           |    2 +-
- apps/web/src/routes/Replay.tsx                  |    2 +-
- apps/web/src/routes/capture/Consent.tsx         |    2 +-
- apps/web/src/store/settings.ts                  |    7 +-
- apps/web/src/styles/app.css                     |   50 +-
- docs/assets_3d.md                               |   48 ++
- docs/auditoria_i3.md                            |  116 +++++
- docs/avatares_validacion.json                   |  350 ++++++++++++++
- docs/avatares_validacion.md                     |   32 ++
- docs/bitacora_i3.md                             |   16 +
- docs/checklist_visual_i3.md                     |   68 +++
- docs/contraste.json                             |  228 +++++++++
- docs/contrato_animacion.md                      |   71 +++
- docs/decisiones.md                              |  104 ++++
- docs/estado_i3.md                               |   21 +
- docs/ida_y_vuelta.json                          | 3737 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- docs/ida_y_vuelta.md                            |   43 ++
- docs/ida_y_vuelta_mano_plantilla.json           | 3686 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- docs/ida_y_vuelta_mano_plantilla.md             |   43 ++
- docs/pruebas.md                                 |   35 ++
- docs/rendimiento_i3.json                        |  106 +++++
- docs/rendimiento_i3_e2e_bajo_carga.json         |   96 ++++
- docs/tokens_y_contraste.md                      |   56 +++
- docs/versiones.md                               |   12 +
- package.json                                    |    3 +
- packages/asl-core/src/index.ts                  |    1 +
- packages/asl-core/src/rig/describe.ts           |   72 +++
- packages/asl-core/src/rig/fk.ts                 |   20 +
- packages/asl-core/src/rig/index.ts              |    6 +
- packages/asl-core/src/rig/math.ts               |   69 +++
- packages/asl-core/src/rig/skeleton.ts           |   85 ++++
- packages/asl-core/src/rig/solve.ts              |  408 ++++++++++++++++
- packages/asl-core/test/rig.test.ts              |  112 +++++
- packages/asl-core/test/roundtrip.gen.test.ts    |   52 ++
- tools/avatars/avatars.json                      |   30 ++
- tools/avatars/build.py                          |  288 +++++++++++
- tools/avatars/build.sh                          |   19 +
- tools/avatars/render_poses.py                   |  132 ++++++
- tools/avatars/roundtrip.py                      |  117 +++++
- tools/avatars/roundtrip.sh                      |   14 +
- tools/avatars/validate.py                       |  115 +++++
- tools/contrast-check/check.mjs                  |   64 +++
- 62 files changed, 11356 insertions(+), 173 deletions(-)
+ .gitignore                                                                          |    2 +
+ apps/web/e2e/lookup.spec.ts                                                         |   42 +-
+ apps/web/e2e/perf_avatar.people.spec.ts                                             |   66 ++
+ apps/web/index.html                                                                 |    2 +-
+ apps/web/public/avatars/index.json                                                  |   19 +
+ apps/web/public/avatars/man.glb                                                     |  Bin 0 -> 3240992 bytes
+ apps/web/public/avatars/woman.glb                                                   |  Bin 0 -> 3761432 bytes
+ apps/web/public/favicon.svg                                                         |    2 +-
+ apps/web/scripts/shot1.mjs                                                          |   12 +
+ apps/web/scripts/shots_i3.mjs                                                       |   71 +++
+ apps/web/src/components/CameraStage.tsx                                             |    2 +-
+ apps/web/src/components/Feedback.tsx                                                |    4 +-
+ apps/web/src/components/HandViewer.tsx                                              |    2 +-
+ apps/web/src/components/LanQr.tsx                                                   |    2 +-
+ apps/web/src/components/SignPlayer.tsx                                              |  342 +++++-----
+ apps/web/src/components/TemplatePlayer.tsx                                          |    6 +-
+ apps/web/src/components/player/classicFigure.ts                                     |  106 ++++
+ apps/web/src/components/player/glbAvatar.ts                                         |  111 ++++
+ apps/web/src/components/player/rigFigure.ts                                         |  149 +++++
+ apps/web/src/components/ui/button.tsx                                               |    2 +-
+ apps/web/src/components/ui/card.tsx                                                 |    6 +-
+ apps/web/src/lib/avatarFlags.json                                                   |   57 ++
+ apps/web/src/routes/LookUp.tsx                                                      |    7 +-
+ apps/web/src/routes/PracticeSpell.tsx                                               |    2 +-
+ apps/web/src/routes/PracticeWords.tsx                                               |    2 +-
+ apps/web/src/routes/Replay.tsx                                                      |    2 +-
+ apps/web/src/routes/capture/Consent.tsx                                             |    2 +-
+ apps/web/src/store/settings.ts                                                      |    7 +-
+ apps/web/src/styles/app.css                                                         |   50 +-
+ docs/assets_3d.md                                                                   |   48 ++
+ docs/auditoria_i3.md                                                                |  116 ++++
+ docs/avatares_validacion.json                                                       |  350 ++++++++++
+ docs/avatares_validacion.md                                                         |   32 +
+ docs/bitacora_i3.md                                                                 |   19 +
+ docs/checklist_visual_i3.md                                                         |   68 ++
+ docs/contraste.json                                                                 |  228 +++++++
+ docs/contrato_animacion.md                                                          |   71 +++
+ docs/decisiones.md                                                                  |  129 ++++
+ docs/estado_i3.md                                                                   |   21 +
+ docs/ida_y_vuelta.json                                                              | 3737 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/ida_y_vuelta.md                                                                |   43 ++
+ docs/ida_y_vuelta_mano_plantilla.json                                               | 3686 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/ida_y_vuelta_mano_plantilla.md                                                 |   43 ++
+ docs/paquete_para_claude_i3/00_LEEME.md                                             |   10 +
+ docs/paquete_para_claude_i3/arbol_cambios.txt                                       |  109 ++++
+ docs/paquete_para_claude_i3/assets_3d.md                                            |   48 ++
+ docs/paquete_para_claude_i3/auditoria_i3.md                                         |  116 ++++
+ docs/paquete_para_claude_i3/avatares_validacion.json                                |  350 ++++++++++
+ docs/paquete_para_claude_i3/avatares_validacion.md                                  |   32 +
+ docs/paquete_para_claude_i3/bitacora_i3.md                                          |   16 +
+ docs/paquete_para_claude_i3/capturas/LEEME.md                                       |    6 +
+ docs/paquete_para_claude_i3/capturas/a_poses_female.png                             |  Bin 0 -> 249886 bytes
+ docs/paquete_para_claude_i3/capturas/a_poses_male.png                               |  Bin 0 -> 271537 bytes
+ docs/paquete_para_claude_i3/capturas/b_manos_man.png                                |  Bin 0 -> 162482 bytes
+ docs/paquete_para_claude_i3/capturas/b_manos_simple.png                             |  Bin 0 -> 138462 bytes
+ docs/paquete_para_claude_i3/capturas/b_manos_woman.png                              |  Bin 0 -> 160257 bytes
+ docs/paquete_para_claude_i3/capturas/c_caras.png                                    |  Bin 0 -> 284045 bytes
+ docs/paquete_para_claude_i3/capturas/d_sena_hello.png                               |  Bin 0 -> 384295 bytes
+ docs/paquete_para_claude_i3/capturas/d_sena_thank_you.png                           |  Bin 0 -> 354536 bytes
+ docs/paquete_para_claude_i3/capturas/d_sena_where.png                               |  Bin 0 -> 353311 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_dictionary.png                          |  Bin 0 -> 158023 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_dictionary_ASLLEX_A_01_027.png          |  Bin 0 -> 108300 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_home.png                                |  Bin 0 -> 228884 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_labs_turns.png                          |  Bin 0 -> 171957 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_learn_letters.png                       |  Bin 0 -> 106540 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_learn_letters_A.png                     |  Bin 0 -> 103259 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_look-up_q_hello_20my_20name.png         |  Bin 0 -> 425541 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_phone.png                               |  Bin 0 -> 235105 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_practice_letters.png                    |  Bin 0 -> 114932 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_practice_speed.png                      |  Bin 0 -> 96523 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_practice_spell.png                      |  Bin 0 -> 120964 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_practice_words_sign_ASLLEX_A_01_027.png |  Bin 0 -> 182050 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_progress.png                            |  Bin 0 -> 120010 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_replay.png                              |  Bin 0 -> 95777 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_settings.png                            |  Bin 0 -> 195841 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_status.png                              |  Bin 0 -> 165422 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_test-drive.png                          |  Bin 0 -> 214079 bytes
+ docs/paquete_para_claude_i3/capturas/e_ruta_welcome.png                             |  Bin 0 -> 121214 bytes
+ docs/paquete_para_claude_i3/checklist_visual_i3.md                                  |   68 ++
+ docs/paquete_para_claude_i3/contrato_animacion.md                                   |   71 +++
+ docs/paquete_para_claude_i3/decisiones_i3.md                                        |  113 ++++
+ docs/paquete_para_claude_i3/estado_i3.md                                            |   21 +
+ docs/paquete_para_claude_i3/git_log.txt                                             |  132 ++++
+ docs/paquete_para_claude_i3/ida_y_vuelta.json                                       | 3737 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/paquete_para_claude_i3/ida_y_vuelta.md                                         |   43 ++
+ docs/paquete_para_claude_i3/ida_y_vuelta_mano_plantilla.json                        | 3686 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/paquete_para_claude_i3/ida_y_vuelta_mano_plantilla.md                          |   43 ++
+ docs/paquete_para_claude_i3/pruebas.md                                              |   35 +
+ docs/paquete_para_claude_i3/rendimiento.json                                        |  106 ++++
+ docs/paquete_para_claude_i3/rendimiento_suite_e2e_bajo_carga.json                   |   96 +++
+ docs/paquete_para_claude_i3/reporte_i3_para_claude.md                               |  101 +++
+ docs/paquete_para_claude_i3/tokens_y_contraste.md                                   |   56 ++
+ docs/pruebas.md                                                                     |   35 +
+ docs/rendimiento_i3.json                                                            |  106 ++++
+ docs/rendimiento_i3_e2e_bajo_carga.json                                             |   96 +++
+ docs/reporte_i3_para_claude.md                                                      |  101 +++
+ docs/tokens_y_contraste.md                                                          |   56 ++
+ docs/versiones.md                                                                   |   12 +
+ package.json                                                                        |    3 +
+ packages/asl-core/src/index.ts                                                      |    1 +
+ packages/asl-core/src/rig/describe.ts                                               |   72 +++
+ packages/asl-core/src/rig/fk.ts                                                     |   20 +
+ packages/asl-core/src/rig/index.ts                                                  |    6 +
+ packages/asl-core/src/rig/math.ts                                                   |   69 ++
+ packages/asl-core/src/rig/skeleton.ts                                               |   85 +++
+ packages/asl-core/src/rig/solve.ts                                                  |  430 +++++++++++++
+ packages/asl-core/test/rig.test.ts                                                  |  112 ++++
+ packages/asl-core/test/roundtrip.gen.test.ts                                        |   52 ++
+ tools/avatars/avatars.json                                                          |   30 +
+ tools/avatars/build.py                                                              |  288 +++++++++
+ tools/avatars/build.sh                                                              |   19 +
+ tools/avatars/render_poses.py                                                       |  132 ++++
+ tools/avatars/roundtrip.py                                                          |  117 ++++
+ tools/avatars/roundtrip.sh                                                          |   14 +
+ tools/avatars/validate.py                                                           |  115 ++++
+ tools/contrast-check/check.mjs                                                      |   64 ++
+ tools/paquete_i3.sh                                                                 |   43 ++
+ 117 files changed, 20562 insertions(+), 179 deletions(-)
 
 # archivos nuevos
 A	apps/web/e2e/perf_avatar.people.spec.ts
@@ -87,9 +142,59 @@ A	docs/ida_y_vuelta.json
 A	docs/ida_y_vuelta.md
 A	docs/ida_y_vuelta_mano_plantilla.json
 A	docs/ida_y_vuelta_mano_plantilla.md
+A	docs/paquete_para_claude_i3/00_LEEME.md
+A	docs/paquete_para_claude_i3/arbol_cambios.txt
+A	docs/paquete_para_claude_i3/assets_3d.md
+A	docs/paquete_para_claude_i3/auditoria_i3.md
+A	docs/paquete_para_claude_i3/avatares_validacion.json
+A	docs/paquete_para_claude_i3/avatares_validacion.md
+A	docs/paquete_para_claude_i3/bitacora_i3.md
+A	docs/paquete_para_claude_i3/capturas/LEEME.md
+A	docs/paquete_para_claude_i3/capturas/a_poses_female.png
+A	docs/paquete_para_claude_i3/capturas/a_poses_male.png
+A	docs/paquete_para_claude_i3/capturas/b_manos_man.png
+A	docs/paquete_para_claude_i3/capturas/b_manos_simple.png
+A	docs/paquete_para_claude_i3/capturas/b_manos_woman.png
+A	docs/paquete_para_claude_i3/capturas/c_caras.png
+A	docs/paquete_para_claude_i3/capturas/d_sena_hello.png
+A	docs/paquete_para_claude_i3/capturas/d_sena_thank_you.png
+A	docs/paquete_para_claude_i3/capturas/d_sena_where.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_dictionary.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_dictionary_ASLLEX_A_01_027.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_home.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_labs_turns.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_learn_letters.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_learn_letters_A.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_look-up_q_hello_20my_20name.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_phone.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_practice_letters.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_practice_speed.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_practice_spell.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_practice_words_sign_ASLLEX_A_01_027.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_progress.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_replay.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_settings.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_status.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_test-drive.png
+A	docs/paquete_para_claude_i3/capturas/e_ruta_welcome.png
+A	docs/paquete_para_claude_i3/checklist_visual_i3.md
+A	docs/paquete_para_claude_i3/contrato_animacion.md
+A	docs/paquete_para_claude_i3/decisiones_i3.md
+A	docs/paquete_para_claude_i3/estado_i3.md
+A	docs/paquete_para_claude_i3/git_log.txt
+A	docs/paquete_para_claude_i3/ida_y_vuelta.json
+A	docs/paquete_para_claude_i3/ida_y_vuelta.md
+A	docs/paquete_para_claude_i3/ida_y_vuelta_mano_plantilla.json
+A	docs/paquete_para_claude_i3/ida_y_vuelta_mano_plantilla.md
+A	docs/paquete_para_claude_i3/pruebas.md
+A	docs/paquete_para_claude_i3/rendimiento.json
+A	docs/paquete_para_claude_i3/rendimiento_suite_e2e_bajo_carga.json
+A	docs/paquete_para_claude_i3/reporte_i3_para_claude.md
+A	docs/paquete_para_claude_i3/tokens_y_contraste.md
 A	docs/pruebas.md
 A	docs/rendimiento_i3.json
 A	docs/rendimiento_i3_e2e_bajo_carga.json
+A	docs/reporte_i3_para_claude.md
 A	docs/tokens_y_contraste.md
 A	packages/asl-core/src/rig/describe.ts
 A	packages/asl-core/src/rig/fk.ts
@@ -107,3 +212,4 @@ A	tools/avatars/roundtrip.py
 A	tools/avatars/roundtrip.sh
 A	tools/avatars/validate.py
 A	tools/contrast-check/check.mjs
+A	tools/paquete_i3.sh

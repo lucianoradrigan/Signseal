@@ -14,3 +14,7 @@ Hora de inicio: **2026-12-18 08:21** (reloj de la máquina). Presupuesto ≈ 2 h
 | 09:08 | ida y vuelta final | ancla de cara + reconstrucción coherente: letras 20/24; palabras 92/189 (propias) y 143/189 (mano a escala de plantilla); rendimiento I3 medido (carga ajena 15–17); D-I3-09 |
 | 09:25 | capturas + cámara Manos/Cara | botones Hands/Face en el reproductor (siguen la mano activa o la cara); poses de prueba y caras en Blender (Cycles CPU); 24 hojas de capturas; la A frontal queda en escorzo → primeros planos en 3/4 |
 | 09:31 | docs | contrato_animacion, assets_3d, versiones, checklist_visual_i3, tokens_y_contraste, pruebas, estado; pruebas completas ✓ (E2E 64/64) |
+| 09:33 | prior de puño | probado: A mejora, E y M se rompen (letras 20→17) → desactivado (D-I3-11); reporte y paquete armados |
+| 09:40 | ajustes visuales | barra de segmentos que se salía de la tarjeta (última seña), logo, theme-color y visores de I2 al morado; capturas de rutas a página completa; E2E ui 52/52 |
+| 09:41 | avatars:build completo | reconstrucción de punta a punta: GLB idénticos byte a byte; E2E nuevo: caída a Simple con GLB 404 |
+| 09:46 | cierre | pruebas finales ✓ (E2E 65/65, test, typecheck, build, contraste); paquete y zip; etiqueta integracion-i3 |

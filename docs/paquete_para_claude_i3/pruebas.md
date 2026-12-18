@@ -1,14 +1,14 @@
-# Pruebas I3 (2026-12-18)
+# Pruebas I3 (2026-12-18; última pasada completa 09:46)
 
 | Comando | Resultado | Notas |
 |---|---|---|
 | `pnpm lint` | **no existe** | El monorepo no tiene linter configurado desde I1. El control equivalente es `pnpm typecheck` (TS estricto) |
 | `pnpm typecheck` | ✓ | contracts, asl-core, vision, web |
 | `pnpm test` | ✓ | asl-core 113 (+1 omitido: generador de ida y vuelta, solo con `SIGNSEAL_RT_OUT`) · vision 10 · web 8 · API 20 · analyzer 5 |
-| `pnpm test:e2e` | ✓ **64/64** (4,0 min) | ui + people; incluye axe en todas las rutas, el test "reproductor I3" (vistas Woman/Man/Skeleton/Classic/Simple, qué mirar, bucle, repetir, carga del GLB sin error) y `perf_avatar.people.spec.ts` |
+| `pnpm test:e2e` | ✓ **65/65** (4,1 min, 09:46) |  ui + people; incluye axe en todas las rutas, el test "reproductor I3" (vistas Woman/Man/Skeleton/Classic/Simple, qué mirar, bucle, repetir, carga del GLB sin error) y `perf_avatar.people.spec.ts` |
 | `pnpm build` | ✓ | Los GLB se copian a `dist/avatars`. GLTFLoader, meshopt y KTX2Loader son chunks diferidos: solo se piden con Woman o Man |
 | `pnpm contrast` | ✓ 21/21 AA | `docs/tokens_y_contraste.md` |
-| `pnpm avatars:build` | ✓ | ≈ 8 s por avatar en Blender sin interfaz, más meshopt y `validate.py` |
+| `pnpm avatars:build` | ✓ (09:41, 15 s en total) | ≈ 6 s por avatar en Blender sin interfaz, más meshopt y `validate.py`. **Determinista**: la reconstrucción da GLB idénticos byte a byte (mismo SHA-256) |
 | Validación GLB (`tools/avatars/validate.py`) | ✓ presupuesto | `docs/avatares_validacion.{md,json}` |
 | `pnpm avatars:roundtrip` | ✓ se ejecuta; **criterios no cumplidos** | Letras: avatar 20/24, original 21/24. Palabras: 92/189 con proporciones propias y 143/189 con la mano a escala de plantilla (D-I3-06 y D-I3-09) |
 

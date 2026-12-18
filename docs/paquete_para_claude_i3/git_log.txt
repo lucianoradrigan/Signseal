@@ -1,4 +1,77 @@
 
+2274b2e 2026-12-18 09:41 I3: E2E de caída a Simple si el GLB no carga; avatars:build verificado (determinista)
+
+ apps/web/e2e/lookup.spec.ts | 8 ++++++++
+ docs/bitacora_i3.md         | 1 +
+ docs/checklist_visual_i3.md | 2 +-
+ docs/pruebas.md             | 4 ++--
+ 4 files changed, 12 insertions(+), 3 deletions(-)
+
+7bc4951 2026-12-18 09:40 I3: prior de puño probado y desactivado (D-I3-11), D-I3-10, barra de segmentos acotada, logo y theme-color morados, reporte I3 y script del paquete
+
+ .gitignore                                         |    1 +
+ apps/web/index.html                                |    2 +-
+ apps/web/public/favicon.svg                        |    2 +-
+ apps/web/scripts/shots_i3.mjs                      |    4 +-
+ apps/web/src/components/HandViewer.tsx             |    2 +-
+ apps/web/src/components/SignPlayer.tsx             |    2 +-
+ apps/web/src/components/TemplatePlayer.tsx         |    6 +-
+ docs/bitacora_i3.md                                |    2 +
+ docs/decisiones.md                                 |   25 +
+ docs/paquete_para_claude_i3/00_LEEME.md            |   10 +
+ docs/paquete_para_claude_i3/arbol_cambios.txt      |  109 +
+ docs/paquete_para_claude_i3/assets_3d.md           |   48 +
+ docs/paquete_para_claude_i3/auditoria_i3.md        |  116 +
+ .../avatares_validacion.json                       |  350 ++
+ docs/paquete_para_claude_i3/avatares_validacion.md |   32 +
+ docs/paquete_para_claude_i3/bitacora_i3.md         |   16 +
+ docs/paquete_para_claude_i3/capturas/LEEME.md      |    6 +
+ .../capturas/a_poses_female.png                    |  Bin 0 -> 249886 bytes
+ .../capturas/a_poses_male.png                      |  Bin 0 -> 271537 bytes
+ .../capturas/b_manos_man.png                       |  Bin 0 -> 162482 bytes
+ .../capturas/b_manos_simple.png                    |  Bin 0 -> 138462 bytes
+ .../capturas/b_manos_woman.png                     |  Bin 0 -> 160257 bytes
+ docs/paquete_para_claude_i3/capturas/c_caras.png   |  Bin 0 -> 284045 bytes
+ .../capturas/d_sena_hello.png                      |  Bin 0 -> 384295 bytes
+ .../capturas/d_sena_thank_you.png                  |  Bin 0 -> 354536 bytes
+ .../capturas/d_sena_where.png                      |  Bin 0 -> 353311 bytes
+ .../capturas/e_ruta_dictionary.png                 |  Bin 0 -> 158023 bytes
+ .../capturas/e_ruta_dictionary_ASLLEX_A_01_027.png |  Bin 0 -> 108300 bytes
+ .../capturas/e_ruta_home.png                       |  Bin 0 -> 228884 bytes
+ .../capturas/e_ruta_labs_turns.png                 |  Bin 0 -> 171957 bytes
+ .../capturas/e_ruta_learn_letters.png              |  Bin 0 -> 106540 bytes
+ .../capturas/e_ruta_learn_letters_A.png            |  Bin 0 -> 103259 bytes
+ .../e_ruta_look-up_q_hello_20my_20name.png         |  Bin 0 -> 425541 bytes
+ .../capturas/e_ruta_phone.png                      |  Bin 0 -> 235105 bytes
+ .../capturas/e_ruta_practice_letters.png           |  Bin 0 -> 114932 bytes
+ .../capturas/e_ruta_practice_speed.png             |  Bin 0 -> 96523 bytes
+ .../capturas/e_ruta_practice_spell.png             |  Bin 0 -> 120964 bytes
+ .../e_ruta_practice_words_sign_ASLLEX_A_01_027.png |  Bin 0 -> 182050 bytes
+ .../capturas/e_ruta_progress.png                   |  Bin 0 -> 120010 bytes
+ .../capturas/e_ruta_replay.png                     |  Bin 0 -> 95777 bytes
+ .../capturas/e_ruta_settings.png                   |  Bin 0 -> 195841 bytes
+ .../capturas/e_ruta_status.png                     |  Bin 0 -> 165422 bytes
+ .../capturas/e_ruta_test-drive.png                 |  Bin 0 -> 214079 bytes
+ .../capturas/e_ruta_welcome.png                    |  Bin 0 -> 121214 bytes
+ docs/paquete_para_claude_i3/checklist_visual_i3.md |   68 +
+ docs/paquete_para_claude_i3/contrato_animacion.md  |   71 +
+ docs/paquete_para_claude_i3/decisiones_i3.md       |  113 +
+ docs/paquete_para_claude_i3/estado_i3.md           |   21 +
+ docs/paquete_para_claude_i3/git_log.txt            |  132 +
+ docs/paquete_para_claude_i3/ida_y_vuelta.json      | 3737 ++++++++++++++++++++
+ docs/paquete_para_claude_i3/ida_y_vuelta.md        |   43 +
+ .../ida_y_vuelta_mano_plantilla.json               | 3686 +++++++++++++++++++
+ .../ida_y_vuelta_mano_plantilla.md                 |   43 +
+ docs/paquete_para_claude_i3/pruebas.md             |   35 +
+ docs/paquete_para_claude_i3/rendimiento.json       |  106 +
+ .../rendimiento_suite_e2e_bajo_carga.json          |   96 +
+ .../reporte_i3_para_claude.md                      |  101 +
+ docs/paquete_para_claude_i3/tokens_y_contraste.md  |   56 +
+ docs/reporte_i3_para_claude.md                     |  101 +
+ packages/asl-core/src/rig/solve.ts                 |   26 +-
+ tools/paquete_i3.sh                                |   43 +
+ 61 files changed, 9201 insertions(+), 10 deletions(-)
+
 20b3c05 2026-12-18 09:31 I3: documentación (contrato de animación, assets 3D, versiones, checklist visual, tokens y contraste, pruebas), atribución MakeHuman en Look up, rendimiento I3
 
  apps/web/src/routes/LookUp.tsx          |   2 +-

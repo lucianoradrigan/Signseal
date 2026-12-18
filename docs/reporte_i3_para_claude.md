@@ -1,6 +1,6 @@
 # Reporte I3 para Claude: avatares 3D (Woman y Man) y reproductor educativo
 
-Sesión: 2026-12-18, de 08:21 a ~09:45 (reloj de la máquina). Va de `integracion-i2` a la etiqueta `integracion-i3`.
+Sesión: 2026-12-18, de 08:21 a 09:46 (reloj de la máquina; presupuesto de 2 h 30 min, se usaron ~1 h 30 min). Va de `integracion-i2` a la etiqueta `integracion-i3`.
 Repo `signseal/`, solo commits locales; no se hizo push.
 
 ## 1. Lo que tiene que hacer la persona (en este orden)
@@ -47,7 +47,7 @@ Repo `signseal/`, solo commits locales; no se hizo push.
   - práctica de palabras: **14,8 fps p50 con la referencia en Woman, igual que con Skeleton**. El límite es MediaPipe
     (73–77 ms p50), no el avatar.
 - **Pruebas** (`pruebas.md`): `typecheck` ✓; `test` ✓ (asl-core 113 + 1 omitido, vision 10, web 8, API 20,
-  analyzer 5); **E2E 64/64** ✓; `build` ✓; `contrast` ✓. `pnpm lint` no existe.
+  analyzer 5); **E2E 65/65** ✓ (incluye la caída a Simple si el GLB no carga); `build` ✓; `contrast` ✓. `pnpm lint` no existe.
 
 ## 4. Problemas conocidos (para analizar)
 
