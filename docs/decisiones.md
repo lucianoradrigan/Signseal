@@ -714,3 +714,12 @@ Para comprobar las convenciones se hizo una prueba de humo con el GLB de I4 del 
 - **Contexto:** el spec pide textura con Step1X-3D o MV-Adapter. Ambos generan las vistas con un modelo de difusión basado en SDXL, cuyos pesos tienen licencia CreativeML OpenRAIL++-M, fuera de la lista permitida (MIT, Apache 2.0, CC0, CC BY).
 - **Decisión:** el color sale de las propias referencias A-pose (frente y espalda), proyectadas sobre la malla limpia (`assets_src/avatar_asl/scripts/e2_project.py`). Los costados se rellenan desde la vecindad 3D. No se descargó ningún modelo de textura.
 - **Costo:** los costados (cabeza, flancos del pantalón) no tienen información propia y quedan más blandos. La etapa 3 reconstruye lentes, ojos, cejas, boca y manos de todos modos.
+
+## D-I7-02 — Avatar ASL sin lentes (2026-12-18)
+**Decisión del usuario:** "creo que es mejor sacar los lentes para ver los ojos y cejas bien". El avatar se publica sin
+lentes, aunque la referencia y el paquete v5 los traen. Ojos y cejas son parte del mensaje en ASL (rasgos no manuales),
+y el marco los tapaba.
+**Cómo se hace:** el aro de los lentes que venía fundido en la malla de TripoSG se baja hasta una superficie de la cara
+ajustada de forma robusta (adelante y a los costados), y la malla se vuelve a remallar con vóxeles (`e2_clean`) para
+cerrar las láminas dobles. El marco pintado se borra de la textura del frente y del primer plano. Las reglas del
+paquete sobre los lentes (marco bajo las cejas) dejan de aplicarse; las demás siguen.
