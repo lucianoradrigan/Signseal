@@ -1,0 +1,109 @@
+{
+  "fecha": "2026-12-18T15:36:58.439Z",
+  "chromium": "160.0.8195.19",
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+  "hilos_cpu": 12,
+  "modo": "headless (SwiftShader para WebGL)",
+  "carga_maquina": {
+    "uptime": "12:36:58 up 6 days,  2:20,  1 user,  load average: 17.22, 15.80, 13.47",
+    "procesos_top": [
+      "%CPU COMMAND",
+      " 394 chrome-headless",
+      " 326 llama-server",
+      " 151 chrome-headless",
+      " 100 ps",
+      " 5.7 Discord"
+    ]
+  },
+  "lookup_woman": {
+    "fps_raf_5s": 32.5,
+    "ms_hasta_listo": 599,
+    "glb": []
+  },
+  "lookup_man": {
+    "fps_raf_5s": 33,
+    "ms_hasta_listo": 666,
+    "glb": [
+      {
+        "url": "man_comic.glb",
+        "ms": 3,
+        "bytes": 792880
+      }
+    ]
+  },
+  "lookup_simple": {
+    "fps_raf_5s": 32.2,
+    "ms_hasta_listo": 572,
+    "glb": []
+  },
+  "lookup_classic": {
+    "fps_raf_5s": 32.4,
+    "ms_hasta_listo": 564,
+    "glb": []
+  },
+  "words_ref_woman": {
+    "frames": 126,
+    "dropped": 207,
+    "ladder": 3,
+    "threads": 4,
+    "isolated": true,
+    "backend": "wasm · MP CPU",
+    "visionMs": {
+      "n": 126,
+      "p50": 110.23500001430511,
+      "p95": 129.15500003099442
+    },
+    "modelMs": {
+      "n": 5,
+      "p50": 14.370000004768372,
+      "p95": 35.3400000333786
+    },
+    "decisionMs": {
+      "n": 5,
+      "p50": 59.34999996423721,
+      "p95": 74.85999995470047
+    },
+    "fps": {
+      "n": 13,
+      "p10": 8.85938078137537,
+      "p50": 9.594094077712917
+    }
+  },
+  "words_ref_skeleton": {
+    "frames": 222,
+    "dropped": 208,
+    "ladder": 0,
+    "threads": 4,
+    "isolated": true,
+    "backend": "wasm · MP CPU",
+    "visionMs": {
+      "n": 222,
+      "p50": 73.97500002384186,
+      "p95": 81.89000004529953
+    },
+    "modelMs": {
+      "n": 5,
+      "p50": 12.299999952316284,
+      "p95": 13.384999990463257
+    },
+    "decisionMs": {
+      "n": 5,
+      "p50": 14.605000019073486,
+      "p95": 18.49500000476837
+    },
+    "fps": {
+      "n": 14,
+      "p10": 13.556905109066015,
+      "p50": 15.485669303722604
+    }
+  },
+  "gpu": {
+    "modo": "headless con GPU real (--enable-gpu --use-angle=gl)",
+    "fps_raf_5s": {
+      "woman_hello": 60.1,
+      "woman_abc": 60.1,
+      "man_hello": 60.1,
+      "man_abc": 60.1
+    }
+  }
+}

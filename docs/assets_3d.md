@@ -46,3 +46,31 @@ Los `.blend` y los GLB sin comprimir quedan en `tools/avatars/out/`, que está e
 
 Confirmar las licencias. En particular, que los targets de expresión de MakeHuman son CC0 (la cabecera falta en esos
 archivos) y que el uso de la malla de MakeHuman sirve para el producto.
+
+
+## I4 — Personajes cómic (`tools/avatars/build_comic.py`, `comic.json`)
+
+Misma base CC0 que I3, otros assets del mismo paquete. **No se agregó ningún asset de terceros nuevo.** Los accesorios
+se modelan por script y no tienen licencia de terceros: aros, hebilla, gafas, barba (cáscara de la propia malla base),
+franjas, cuadros y bolsillo como color de vértice.
+
+| Asset | Woman | Man | Licencia | Evidencia |
+|---|---|---|---|---|
+| Malla base, targets, rig `game_engine` y pesos (MPFB) | ✓ | ✓ | CC0-1.0 | Igual que I3 |
+| Ojos `eyes/high-poly` (iris y pupila repintados por vértice) | ✓ | ✓ | CC0-1.0 | Paquete CC0 |
+| Pestañas `eyelashes01`; cejas `eyebrow001` / `eyebrow002` (engrosadas) | ✓ | ✓ | CC0-1.0 | Paquete CC0 |
+| Pelo `long01` (ondas, volumen, cae detrás de los hombros) / `afro01` (rizado, volumen) | ✓ / — | — / ✓ | CC0-1.0 | Paquete CC0 |
+| Ropa `male_casualsuit05` (chaleco a franjas, suéter mostaza, jean) / `male_casualsuit03` (camisa a cuadros, pantalón) | ✓ / — | — / ✓ | CC0-1.0 | Paquete CC0 |
+| Zapatillas `shoes05` / `shoes06` | ✓ / — | — / ✓ | CC0-1.0 | Paquete CC0 |
+| Accesorios por script (aros, hebilla, gafas, barba) | ✓ | ✓ | propios del proyecto | `build_comic.py` |
+
+Archivos: `apps/web/public/avatars/woman_comic.glb` (0,66 MB) y `man_comic.glb` (0,79 MB), con meshopt.
+
+| | Woman | Man |
+|---|---|---|
+| Triángulos | 32 076 | 29 348 |
+| Huesos | 53 | 53 |
+| Shape keys | 26 | 26 |
+
+Clips en `apps/web/public/avatars/clips.json` (0,54 MB), derivados de asl-signs (CC BY 4.0). Atribución en
+`docs/clips_origen.md`.
