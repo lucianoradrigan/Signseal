@@ -5,7 +5,7 @@ blender -b tools/avatars/out/comic/<female|male>.blend --python adapt_i4_build.p
 
 - Ropa y zapatos: color base = textura (téxel de la hoja) × color de vértice (blanco).
 - Pelo: RGB de la textura nueva + el alfa de las tarjetas de pelo de I4 (recorte).
-- Piel, cara, ojos, manos, cejas, aros, lentes: como en I4.
+- Piel, cara, ojos, cejas y pestañas: texturas de face_tex.py (si existen); aros, lentes y boca como en I4.
 """
 import argparse
 import os
@@ -43,17 +43,22 @@ def alpha_image(mat):
 
 done = []
 for o in bpy.data.objects:
-    if o.type != "MESH" or "." not in o.name:
+    if o.type != "MESH":
         continue
-    short = o.name.split(".")[-1]
+    short = o.name.split(".")[-1] if "." in o.name else ("body" if o.name.endswith("_body") else None)
+    if short is None:
+        continue
     png = os.path.join(AD, f"{A.who}_{short}.png")
-    if not os.path.exists(png):
+    rgba = os.path.join(AD, f"{A.who}_{short}.rgba.png")      # cejas/pestañas: color y alfa propios (face_tex.py)
+    if not os.path.exists(png) and not os.path.exists(rgba):
         continue
-    img = load_png(png)
+    img = load_png(rgba if os.path.exists(rgba) else png)
     w, h = img.size
     mat_old = o.data.materials[0] if o.data.materials else None
     al = alpha_image(mat_old)
-    if al is not None:   # pelo: RGB nuevo + alfa de I4 (remuestreado al tamaño nuevo, vecino más cercano)
+    if os.path.exists(rgba):
+        pass
+    elif al is not None:   # pelo: RGB nuevo + alfa de I4 (remuestreado al tamaño nuevo, vecino más cercano)
         aw, ah = al.size
         ap_ = np.empty(aw * ah * 4, np.float32)
         al.pixels.foreach_get(ap_)
@@ -86,7 +91,7 @@ for o in bpy.data.objects:
     nt.links.new(tex.outputs["Color"], mul.inputs[6])
     nt.links.new(vc.outputs["Color"], mul.inputs[7])
     nt.links.new(mul.outputs[2], b.inputs["Base Color"])
-    if al is not None:
+    if al is not None or os.path.exists(rgba):
         nt.links.new(tex.outputs["Alpha"], b.inputs["Alpha"])
         if hasattr(m, "blend_method"):
             m.blend_method = "CLIP"

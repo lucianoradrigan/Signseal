@@ -86,7 +86,81 @@ hc4 = np.array([(t4[:, 0].min() + t4[:, 0].max()) / 2, (t4[:, 1].min() + t4[:, 1
 stats = {}
 
 
+SIMPLE = {"casualsuit05": (8, 5), "casualsuit03": (5, 3), "shoes": (4, 5), "long": (5, 5), "afro": (4, 5)}   # (colores, mediana px)
+
+
+def simplify(name, col, mask):
+    """ropa en pocos colores planos (estilo de la hoja, sin el ruido del tejido): mediana + k-medias + limpieza"""
+    from scipy.cluster.vq import kmeans2
+    from scipy.ndimage import median_filter
+    cfg = next((v for k_, v in SIMPLE.items() if k_ in name), None)
+    if cfg is None:
+        return col
+    k, size = cfg
+    sm = median_filter(col, size=(size, size, 1))
+    X = sm[mask].astype(np.float64)
+    cent, _ = kmeans2(X[:: max(1, len(X) // 40000)], k, minit="++", seed=0)
+
+    def snap(img):
+        Y = img[mask].astype(np.float64)
+        lab = ((Y[:, None, :] - cent[None]) ** 2).sum(-1).argmin(1)
+        out = img.copy()
+        out[mask] = cent[lab].astype(np.uint8)
+        return out
+    q = snap(sm)
+    return snap(median_filter(q, size=(size, size, 1)))
+
+
+GEO = [None, None, None]
+
+
+def bands(col):
+    """cardigan de Woman: rayas horizontales limpias (como la hoja). Cada téxel del cardigan toma el color más
+    frecuente de su franja de 1,8 cm (en el torso, por altura; en la manga, a lo largo del brazo).
+    Quedan fuera el jean (bajo la cadera) y el centro del frente (remera mostaza y tira marrón, |x| < 7 cm)."""
+    idx, P, N = GEO
+    c = col[idx].astype(np.int32)
+    key = c[:, 0] * 65536 + c[:, 1] * 256 + c[:, 2]
+    hip = 0.50 * HZ
+    xs = 0.11 * HZ
+    cardi = (P[:, 2] > hip) & ~((np.abs(P[:, 0]) < 0.07) & (N[:, 1] < 0))
+    sleeve = cardi & (np.abs(P[:, 0]) > xs)
+    coord = P[:, 2].copy()
+    part = np.where(N[:, 1] < 0, 0, 1)                              # torso: frente / espalda
+    for sg in (1, -1):
+        sm = sleeve & (np.sign(P[:, 0]) == sg)
+        if sm.sum() < 50:
+            continue
+        xz = P[sm][:, [0, 2]]
+        mu = xz.mean(0)
+        _, _, vt = np.linalg.svd(xz - mu, full_matrices=False)
+        ax = vt[0] * np.sign(vt[0][0] * sg)
+        coord[sm] = (xz - mu) @ ax
+        part[sm] = 2 if sg > 0 else 3
+    b = np.floor(coord / 0.018).astype(np.int64)
+    grp = part * 100000 + (b - b.min())
+    out = col.copy()
+    sub = np.where(cardi)[0]
+    order = np.lexsort((key[sub], grp[sub]))
+    gs, ks = grp[sub][order], key[sub][order]
+    i = 0
+    res = np.empty(len(sub), np.int64)
+    while i < len(order):
+        j = i
+        while j < len(order) and gs[j] == gs[i]:
+            j += 1
+        u, cnt = np.unique(ks[i:j], return_counts=True)
+        res[order[i:j]] = u[cnt.argmax()]
+        i = j
+    rgb = np.stack([res // 65536, (res // 256) % 256, res % 256], 1).astype(np.uint8)
+    out[idx[0][sub], idx[1][sub]] = rgb
+    return out
+
+
 def finish_tex(name, col, mask, dist, ok):
+    col = simplify(name, col, mask)
+    if who == "woman" and "casualsuit" in name:
+        col = bands(col)
     # sangrado de islas (evita costuras oscuras con el filtrado y los mipmaps)
     _, (ii, jj) = distance_transform_edt(~mask, return_indices=True)
     grow = distance_transform_edt(~mask) <= 4
@@ -141,6 +215,7 @@ for name, v0, v1, t0, t1 in objs:
     idx = np.where(mask)
     Q = img_pos[idx]
     Nq = img_nrm[idx]
+    GEO[:] = [idx, Q.copy(), Nq.copy()]
     if any(k in name for k in ("long", "hair", "afro")):
         dv = Q - hc4
         dv /= np.linalg.norm(dv, axis=1, keepdims=True) + 1e-9

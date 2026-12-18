@@ -659,3 +659,21 @@ los zapatos. Scripts: `tools/avatars/gen3d/adapt_tex.py` y `adapt_i4_build.py`.
 - La cara sigue siendo la de I4 (realista, no la del dibujo).
 - El pelo de Woman conserva la forma lacia de I4; solo cambió el color.
 - Solapas del cardigan algo manchadas.
+
+### D-I5-16 — Ropa simplificada y cara/manos en textura (pedido de la persona)
+Pedido: menos detalle en la ropa (menos ruido) y una cara mejor (labios, cejas, ojos), además de brazos y manos, porque
+importan para las señas, sin perder el estilo de la hoja.
+
+**Ropa** (`adapt_tex.py`)
+- Pocos colores planos: mediana más k-medias (Woman 8, camisa y pantalón de Man 5, zapatos 4, pelo 4–5).
+- Cardigan de Woman: rayas horizontales limpias. Cada téxel toma el color más frecuente de su franja de 1,8 cm (en el
+  torso, por altura; en la manga, a lo largo del brazo).
+
+**Cara y manos** (`face_dump.py` + `face_tex.py`)
+- Se pintan en una textura UV de 2048 px en lugar de color por vértice, porque con 8k vértices los rasgos quedaban
+  difusos. Cada rasgo se decide en 3D.
+- Labios: contorno del grupo «lips», color de la hoja, línea oscura y comisuras.
+- Ojos: delineado junto a la raíz de las pestañas; textura propia del ojo con iris, anillo, pupila y dos brillos.
+- Cejas y pestañas: alfa engrosado, casi negras.
+- Uñas con contorno.
+- Las expresiones (shape keys) siguen funcionando: la textura acompaña a la malla.
