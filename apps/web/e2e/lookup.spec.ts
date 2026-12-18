@@ -82,7 +82,7 @@ test("reproductor I3/I3.1: Woman/Man, qué mirar, bucle y repetir; vistas extra 
 });
 
 test("reproductor I3.1: con ?debug=1, si el GLB no carga, mensaje y figura simple detrás", async ({ page }) => {
-  await page.route("**/avatars/woman.glb", (r) => r.fulfill({ status: 404, body: "" }));
+  await page.route(/\/avatars\/woman(_comic)?\.glb$/, (r) => r.fulfill({ status: 404, body: "" }));
   await page.addInitScript(() => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: "woman", onboarded: true }, version: 0 })));
   await page.goto("/look-up?q=hello&debug=1");
   await expect(page.getByTestId("avatar-error")).toContainText("The 3D signer couldn't load.", { timeout: 20_000 });

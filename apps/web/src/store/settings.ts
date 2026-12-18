@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 
 export type Hand = "left" | "right";
 /** vista del reproductor (I3, D-I3-04): avatares GLB, maniquí movido por el rig, esqueleto de landmarks o maniquí de I2 */
-export type AvatarView = "woman" | "man" | "simple" | "skeleton" | "classic";
+export type AvatarView = "woman" | "man" | "woman_i3" | "man_i3" | "simple" | "skeleton" | "classic";
 interface Settings {
   dominantHand: Hand;
   mirrorView: boolean;

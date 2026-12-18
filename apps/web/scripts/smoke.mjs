@@ -33,7 +33,7 @@ for (const view of ["woman", "man"]) {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript((v) => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: v, onboarded: true }, version: 0 })), view);
   try {
-    const glb = page.waitForResponse((r) => r.url().endsWith(`/avatars/${view}.glb`), { timeout: 20000 });
+    const glb = page.waitForResponse((r) => new RegExp(`/avatars/${view}(_comic)?\\.glb$`).test(r.url()), { timeout: 20000 });
     await page.goto(`${BASE}/look-up`, { timeout: 20000 });
     const r = await glb;
     say(r.status() === 200, `${view}: GLB HTTP ${r.status()} (${r.headers()["content-length"] ?? "?"} bytes)`);

@@ -10,7 +10,13 @@ import { BONE_INDEX as BI, BONES, fk, restPose, RIG_CFG, type RigPose } from "@s
 
 /** intensidad de las shape keys en los GLB: los pesos derivados de landmarks son ruidosos; atenuar evita gestos exagerados */
 const FACE_GAIN = 0.6;
-export interface AvatarEntry { id: "woman" | "man"; file: string; sha256?: string; bytes?: number }
+export interface AvatarEntry {
+  id: string; file: string; sha256?: string; bytes?: number;
+  /** I4: "comic" (por defecto en la interfaz) o "legacy" (I3, solo ?debug=1 como woman_i3 / man_i3) */
+  style?: "comic" | "legacy";
+  proportions?: { head: number; hand: number };
+  toon?: import("./toon").ToonCfg;
+}
 let indexP: Promise<AvatarEntry[]> | null = null;
 /** lista de GLB disponibles (vacía si el pipeline aún no los produjo) */
 export function availableAvatars(): Promise<AvatarEntry[]> {
@@ -31,6 +37,23 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
   } catch { /* sin KTX2: texturas PNG/JPEG */ }
   const gltf = await loader.loadAsync(`/avatars/${entry.file}`, (e) => { if (e.total) onProgress?.(e.loaded / e.total); });
   const root = gltf.scene;
+  const comic = entry.style === "comic" && !!entry.toon;
+  if (comic) {
+    const { toonMaterial, addOutline } = await import("./toon");
+    const meshes: THREE.SkinnedMesh[] = [];
+    root.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) meshes.push(o as THREE.SkinnedMesh); });
+    for (const m of meshes) {
+      const src = m.material as THREE.MeshStandardMaterial;
+      m.material = toonMaterial(src, entry.toon!);
+      m.frustumCulled = false;
+      // contorno en todo menos lo que tiene alfa (pelo, cejas, pestañas) y los ojos
+      if (!src.map && !/eye/i.test(src.name) && !/eye/i.test(m.name)) {
+        const fb = new Set<number>(), hb = new Set<number>();
+        m.skeleton.bones.forEach((b, i) => { if (/(Thumb|Index|Middle|Ring|Little)/.test(b.name)) fb.add(i); else if (/^(head|neck)$/.test(b.name)) hb.add(i); });
+        addOutline(m, entry.toon!, fb, hb);
+      }
+    }
+  }
   root.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
@@ -38,6 +61,7 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
     const mats = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
     // piel y ropa opacas (el exportador las marca BLEND); cejas, pestañas y pelo conservan la transparencia con recorte
     for (const mt of mats) {
+      if (comic) continue;
       if (/\.body$|^shirt|^pants/i.test(mt.name)) { mt.transparent = false; mt.depthWrite = true; mt.alphaTest = 0; }
       else if (mt.transparent) { mt.alphaTest = 0.35; mt.depthWrite = /hair|ponytail|short0/i.test(mt.name); }
     }
@@ -86,6 +110,9 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
   const world = new Map<THREE.Object3D, THREE.Quaternion>();
   const dq = new THREE.Quaternion(), pw = new THREE.Quaternion();
   const handBones = order.filter((b) => b.name === "leftHand" || b.name === "rightHand");
+  const headBone = order.find((b) => b.name === "head");
+  // I4: los clips del cómic traen pesos de cara curados (sin atenuar); el solver en vivo (I3) se atenúa
+  const faceGain = comic ? 1 : FACE_GAIN;
   const apply = (pose: RigPose) => {
     const { wq } = fk(pose);
     world.clear();
@@ -105,11 +132,12 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
       world.set(b, w);
     }
     // I3.1 Fase 4 (D-I3.1-07): tamaño de la mano (1 = anatómico); escala el hueso de la mano y, con él, los dedos
-    for (const b of handBones) b.scale.setScalar(RIG_CFG.handScale);
+    for (const b of handBones) b.scale.setScalar(RIG_CFG.handScale * (entry.proportions?.hand ?? 1));
+    if (headBone && entry.proportions) headBone.scale.setScalar(entry.proportions.head);
     for (const m of morphs) {
       const dict = m.morphTargetDictionary!, inf = m.morphTargetInfluences!;
-      for (const k in pose.face) { const j = dict[k]; if (j !== undefined) inf[j] = pose.face[k] * FACE_GAIN; }
+      for (const k in pose.face) { const j = dict[k]; if (j !== undefined) inf[j] = Math.min(1, pose.face[k] * faceGain); }
     }
   };
-  return { root, apply, bones: [...bones.keys()], morphs: morphs.length, corrected: C.size };
+  return { root, apply, bones: [...bones.keys()], morphs: morphs.length, corrected: C.size, comic };
 }

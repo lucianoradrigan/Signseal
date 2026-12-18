@@ -36,7 +36,7 @@ for (const view of ["woman", "man"] as const) {
     page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource") && !/SSL certificate error/.test(m.text())) errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("response", (r) => { if (r.status() >= 400 && !r.url().includes("/api/")) bad.push(`${r.status()} ${r.url()}`); });
-    const glb = page.waitForResponse((r) => r.url().endsWith(`/avatars/${view}.glb`));
+    const glb = page.waitForResponse((r) => new RegExp(`/avatars/${view}(_comic)?\\.glb$`).test(r.url()));
     await page.addInitScript((v) => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: v, onboarded: true }, version: 0 })), view);
     // SIGNSEAL_E2E_LEGACY=1: solo para el diagnóstico contra el build de I3 (sin ejemplo ni data-avatar)
     const legacy = process.env.SIGNSEAL_E2E_LEGACY === "1";
@@ -73,7 +73,7 @@ for (const view of ["woman", "man"] as const) {
 
 test("si el GLB no carga: mensaje claro, Retry y sin cambiar de figura", async ({ page }) => {
   let fail = true;
-  await page.route("**/avatars/woman.glb", (r) => (fail ? r.fulfill({ status: 404, body: "" }) : r.continue()));
+  await page.route(/\/avatars\/woman(_comic)?\.glb$/, (r) => (fail ? r.fulfill({ status: 404, body: "" }) : r.continue()));
   await page.addInitScript(() => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: "woman", onboarded: true }, version: 0 })));
   await page.goto("/look-up");
   const player = page.getByTestId("sign-player");

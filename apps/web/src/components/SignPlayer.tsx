@@ -11,7 +11,7 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  BONE_INDEX, RIG_CFG, buildTimeline, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
+  BONE_INDEX, RIG_CFG, buildTimeline, decodeClip, resamplePoses, type ClipFile, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
   solveSequence, TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { reducedMotion } from "@/lib/device";
@@ -33,19 +33,55 @@ export interface PlayerClip {
 }
 const SPEEDS = [0.25, 0.5, 0.75, 1];
 const VIEWS: { v: AvatarView; label: string }[] = [
-  { v: "woman", label: "Woman" }, { v: "man", label: "Man" }, { v: "simple", label: "Simple figure" },
+  { v: "woman", label: "Woman" }, { v: "man", label: "Man" },
+  { v: "woman_i3", label: "Woman (I3)" }, { v: "man_i3", label: "Man (I3)" }, { v: "simple", label: "Simple figure" },
   { v: "skeleton", label: "Skeleton" }, { v: "classic", label: "Classic figure (v0.1)" },
 ];
 const FLAG_SIGNS = new Set(flags.signs), FLAG_LETTERS = new Set(flags.letters);
 const TRANS = 8;
+const isGlbView = (v: AvatarView) => v === "woman" || v === "man" || v === "woman_i3" || v === "man_i3";
+
+/** I4: clips limpios (/avatars/clips.json: idle, letter_X, sign_<id>), en el espacio del contrato */
+let clipLibP: Promise<ClipFile | null> | null = null;
+export function loadClipLib(): Promise<ClipFile | null> {
+  clipLibP ??= fetch("/avatars/clips.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    .then((j: ClipFile | null) => { if (!j) clipLibP = null; return j; });
+  return clipLibP;
+}
+const clipKey = (c: PlayerClip) => (c.kind === "letter" ? `letter_${c.label.toUpperCase()}` : `sign_${c.id ?? ""}`);
+/** ¿esta seña tiene clip limpio? (si no: "Draft animation", solver en vivo de I3) */
+export const hasCleanClip = (lib: ClipFile | null, c: PlayerClip) => !!lib?.clips[clipKey(c)];
+
+/** I4: reposo vivo en los avatares 3D: respiración (pecho, ~4 s) y parpadeo natural (irregular, 0,16 s) */
+const BLINKS = [3.4, 4.6, 2.9, 5.1, 3.8];
+function withIdle(p: RigPose, t: number): RigPose {
+  const q: RigPose = { ...p, rot: p.rot.slice(), face: { ...p.face } };
+  const ci = BONE_INDEX.chest;
+  if (ci !== undefined) q.rot[ci] = rigMath.qmul(p.rot[ci], rigMath.qaxis([1, 0, 0], Math.sin((t * 2 * Math.PI) / 4.2) * 0.012));
+  let acc = 0, k = 0;
+  while (acc + BLINKS[k % BLINKS.length] <= t) { acc += BLINKS[k % BLINKS.length]; k++; }
+  const ph = t - acc, b = ph < 0.16 ? Math.sin((ph / 0.16) * Math.PI) : 0;
+  // siempre se escribe (también 0): una clave ausente dejaría el párpado en el último valor
+  q.face.eyeBlink_L = Math.max(p.face.eyeBlink_L ?? 0, b); q.face.eyeBlink_R = Math.max(p.face.eyeBlink_R ?? 0, b);
+  return q;
+}
 
 /** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
-function buildPoses(clips: PlayerClip[]): RigPose[] {
+function buildPoses(clips: PlayerClip[], lib: ClipFile | null): RigPose[] {
   const per = clips.map((c) => {
     const n = nFrames(c.frames);
+    const clean = lib?.clips[clipKey(c)];
+    if (clean) return resamplePoses(decodeClip(clean), n);
     if (c.kind === "letter" && c.hand) { const p = solveLetter(c.hand.pts, c.hand.aspect, "right"); return Array.from({ length: n }, () => p); }
     return solveSequence(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT));
   });
+  // I4: entrada y salida desde/hacia el reposo (los clips empiezan y terminan en "idle")
+  const idle = lib?.clips.idle ? decodeClip(lib.clips.idle)[0] : null;
+  if (idle && per.length) {
+    const first = per[0], last = per[per.length - 1], K = Math.min(7, Math.floor(Math.min(first.length, last.length) / 4));
+    for (let k = 0; k < Math.min(K, first.length); k++) first[k] = slerpPose(idle, first[k], (k + 1) / (K + 1));
+    for (let k = 0; k < Math.min(K, last.length); k++) { const i = last.length - 1 - k; last[i] = slerpPose(idle, last[i], (k + 1) / (K + 1)); }
+  }
   const out: RigPose[] = [];
   per.forEach((ps, i) => {
     if (i > 0 && clips.length > 1) {
@@ -74,6 +110,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const [clipIdx, setClipIdx] = useState(0);
   const [t, setT] = useState(0);
   const [glbIds, setGlbIds] = useState<string[] | null>(null);
+  const [lib, setLib] = useState<ClipFile | null>(null);
+  useEffect(() => { void loadClipLib().then(setLib); }, []);
   const [status, setStatus] = useState<string>("");
   // estado del avatar 3D, expuesto en data-avatar para pruebas y diagnóstico (D-I3.1-02)
   const [avatar, setAvatar] = useState<"none" | "loading" | "ready" | "error">("none");
@@ -85,12 +123,12 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   useEffect(() => { void import("./player/glbAvatar").then((m) => m.availableAvatars()).then((a) => setGlbIds(a.map((x) => x.id))).catch(() => setGlbIds([])); }, []);
   // D-I3.1-01: solo Woman / Man en la interfaz; Simple, Skeleton y Classic quedan para ?debug=1
   const baseView: AvatarView = dbg ? view : view === "man" ? "man" : "woman";
-  const glbMissing = (baseView === "woman" || baseView === "man") && glbIds !== null && !glbIds.includes(baseView);
+  const glbMissing = isGlbView(baseView) && glbIds !== null && !glbIds.includes(baseView);
   const effView: AvatarView = dbg && glbMissing ? "simple" : baseView;
   const views = dbg ? VIEWS : VIEWS.filter((o) => o.v === "woman" || o.v === "man");
 
   const tl = useMemo(() => buildTimeline(clips.map((c) => c.frames), clips.length > 1 ? TRANS : 0), [clips]);
-  const poses = useMemo(() => buildPoses(clips), [clips]);
+  const poses = useMemo(() => buildPoses(clips, lib), [clips, lib]);
   const T = nFrames(tl.frames);
   const signSegs = tl.segments.filter((s) => !s.transition);
   const keys = useMemo(() => signSegs.flatMap((s) => keyframes(tl.frames.subarray(s.start * FR, s.end * FR)).map((k) => s.start + k)), [tl]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -140,7 +178,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       preset(kind(st.current.view));
       st.current.setView = async (v) => {
         preset(kind(v));
-        if ((v === "woman" || v === "man") && glb?.id !== v) {
+        if (isGlbView(v) && glb?.id !== v) {
           setStatus("Loading the 3D signer…"); setAvatar("loading"); setAvatarErr("");
           try {
             const m = await import("./player/glbAvatar");
@@ -156,7 +194,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             setAvatarErr(msg); recordAvatarError(v, msg);
             console.error(`[signseal] 3D signer "${v}" failed to load:`, e);
           }
-        } else if (v !== "woman" && v !== "man") setAvatar("none");
+        } else if (!isGlbView(v)) setAvatar("none");
       };
       void st.current.setView(st.current.view);
 
@@ -191,14 +229,14 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         }
         if (!(s.t >= 0)) s.t = 0; if (s.t > T - 1) s.t = Math.max(0, T - 1);
         const i0 = Math.min(Math.max(0, T - 1), Math.floor(s.t)), i1 = Math.min(T - 1, i0 + 1), wgt = Math.max(0, s.t - i0);
-        const v = s.view, isImg = v === "skeleton" || v === "classic", useGlb = (v === "woman" || v === "man") && glb?.id === v;
-        imgRoot.visible = isImg; rigRoot.visible = !isImg && !useGlb && (dbg || (v !== "woman" && v !== "man")); glbRoot.visible = useGlb;
+        const v = s.view, isImg = v === "skeleton" || v === "classic", useGlb = isGlbView(v) && glb?.id === v;
+        imgRoot.visible = isImg; rigRoot.visible = !isImg && !useGlb && (dbg || !isGlbView(v)); glbRoot.visible = useGlb;
         if (T > 0 && poses.length >= T) {
           if (isImg) classic.draw(wgt > 0.01 ? lerpFrame(tl.frames.subarray(i0 * FR, (i0 + 1) * FR), tl.frames.subarray(i1 * FR, (i1 + 1) * FR), wgt) : tl.frames.subarray(i0 * FR, (i0 + 1) * FR), s.mirror, v as "skeleton" | "classic");
           else {
             let p = wgt > 0.01 ? slerpPose(poses[i0], poses[i1], wgt) : poses[i0];
             if (s.mirror) p = mirrorPose(p);
-            if (useGlb) glb!.apply(p); else rig.update(p, (now - t0) / 1000, still);
+            if (useGlb) glb!.apply(withIdle(p, (now - t0) / 1000)); else rig.update(p, (now - t0) / 1000, still);
             // acercar a manos o cara: la cámara sigue el punto (manos activas o nariz) a distancia corta
             if (s.focus !== "body") {
               const tgt = new THREE.Vector3();
@@ -261,13 +299,15 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
     else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); repeatSign(); }
   };
   const cur = clips[clipIdx];
-  const flagged = cur && effView !== "skeleton" && effView !== "classic" && (cur.kind === "letter" ? FLAG_LETTERS.has(cur.label) : !!cur.id && FLAG_SIGNS.has(cur.id));
+  const draft = !!cur && cur.kind === "sign" && isGlbView(effView) && lib !== null && !hasCleanClip(lib, cur);
+  const flagged = cur && effView !== "skeleton" && effView !== "classic" && !(lib && hasCleanClip(lib, cur)) && (cur.kind === "letter" ? FLAG_LETTERS.has(cur.label) : !!cur.id && FLAG_SIGNS.has(cur.id));
   const hint = hints[clipIdx];
   const ib = "h-12 w-12";
   const tog = (on: boolean) => cn("min-h-12 gap-2 px-3", on ? "bg-brand-100 text-brand-950 ring-2 ring-brand-700" : "");
   const viewLabel = VIEWS.find((x) => x.v === effView)?.label ?? "";
   return (
-    <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView} data-avatar={avatar} data-playing={playing ? "1" : "0"}>
+    <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView} data-avatar={avatar} data-playing={playing ? "1" : "0"}
+      data-clip={cur ? (lib && hasCleanClip(lib, cur) ? "clean" : "draft") : "none"} data-clip-key={cur ? clipKey(cur) : ""}>
       <div className="relative">
         <div ref={host} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#f7f6fb_60%,#eee8fb_100%)] ring-1 ring-line" role="img"
           aria-label={cur ? `${viewLabel} signing ${cur.kind === "letter" ? `the letter ${cur.label}` : cur.label}, ${clipIdx + 1} of ${clips.length}, ${playing ? "playing" : "paused"}` : "Reference figure"} />
@@ -276,6 +316,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             {cur ? (cur.kind === "letter" ? `Letter ${cur.label}` : cur.label) : ""} <span className="text-sm font-normal text-muted">{clipIdx + 1}/{clips.length}</span>
           </p>
           {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
+          {draft && <Badge tone="amber" data-testid="draft-badge">Draft animation</Badge>}
           {flagged && <p className="hl rounded-lg px-2 py-1 text-sm" data-testid="avatar-flag">The 3D signer may not show this sign accurately.</p>}
           {status && <p className="rounded-lg bg-white/95 px-2 py-1 text-sm text-ink" role="status">{status}</p>}
         </div>
@@ -293,7 +334,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         <div className="absolute right-3 top-3 flex items-center gap-1 rounded-xl bg-white/95 pl-2 text-sm text-ink shadow-sm">
           <Eye aria-hidden className="h-4 w-4 text-brand-700" />
           <select value={effView} onChange={(e) => setView(e.target.value as AvatarView)} className="min-h-11 rounded-xl bg-transparent pr-1 font-medium" data-testid="view-select" aria-label="Signer">
-            {views.map((o) => { const off = dbg && (o.v === "woman" || o.v === "man") && glbIds !== null && !glbIds.includes(o.v);
+            {views.map((o) => { const off = dbg && isGlbView(o.v) && glbIds !== null && !glbIds.includes(o.v);
               return <option key={o.v} value={o.v} disabled={off}>{o.label}{off ? " (not built yet)" : ""}</option>; })}
           </select>
         </div>

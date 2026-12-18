@@ -394,6 +394,7 @@ if clothes is not None:
             if "pocket" in C["accessories"] and co.y < chest.y and 0.035 < co.x < 0.105 and chest.z - 0.075 < co.z < chest.z - 0.005:
                 edge = min(co.x - 0.035, 0.105 - co.x, co.z - (chest.z - 0.075), (chest.z - 0.005) - co.z)
                 return srgb(COL["pocket"]) if edge < 0.006 or abs(co.z - (chest.z - 0.022)) < 0.003 else plaid[0]
+            co = clothes.matrix_world @ p.center      # por cara: cuadros nítidos (no interpolados)
             gx = (co.x + 2 * co.y) if abs(co.x) < 0.25 else (co.y + co.z * 0.3)   # mangas: cuadros a lo largo del brazo
             hz = (co.z % 0.05) < 0.014
             vx = (gx % 0.05) < 0.014

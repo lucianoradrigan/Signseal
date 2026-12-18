@@ -1,19 +1,89 @@
 {
- "_doc": "Generado por tools/avatars/validate.py (pnpm avatars:build).",
+ "version": "i4",
  "avatars": [
   {
    "id": "woman",
-   "file": "woman.glb",
-   "sha256": "3c359a45e6a0e37872869be041152a2f145123c7ffbd7cb0b96ea7ff42f603ad",
-   "bytes": 3761432,
-   "license": "CC0-1.0 (MakeHuman/MPFB assets); see docs/assets_3d.md"
+   "file": "woman_comic.glb",
+   "sha256": "dab7679acb31138baf1dc2453f833ee28a3ff5eb2447301e2ac349953544cbe1",
+   "bytes": 659392,
+   "style": "comic",
+   "license": "CC0-1.0 (MakeHuman/MPFB assets) + geometr\u00eda por script; see docs/assets_3d.md",
+   "proportions": {
+    "head": 1.1,
+    "hand": 1.25
+   },
+   "toon": {
+    "ramp": [
+     0.62,
+     0.84,
+     1.0
+    ],
+    "light_dir": [
+     0.35,
+     0.55,
+     0.75
+    ],
+    "rim": [
+     0.18,
+     3.0
+    ],
+    "outline": {
+     "width": 0.0028,
+     "finger": 0.0011,
+     "face": 0.0016,
+     "color": "#1b1420"
+    }
+   }
   },
   {
    "id": "man",
+   "file": "man_comic.glb",
+   "sha256": "5013340fa9abce36e435343b3ab6ffedab6d462735b0af8086648e1faf7ed79d",
+   "bytes": 767860,
+   "style": "comic",
+   "license": "CC0-1.0 (MakeHuman/MPFB assets) + geometr\u00eda por script; see docs/assets_3d.md",
+   "proportions": {
+    "head": 1.1,
+    "hand": 1.25
+   },
+   "toon": {
+    "ramp": [
+     0.62,
+     0.84,
+     1.0
+    ],
+    "light_dir": [
+     0.35,
+     0.55,
+     0.75
+    ],
+    "rim": [
+     0.18,
+     3.0
+    ],
+    "outline": {
+     "width": 0.0028,
+     "finger": 0.0011,
+     "face": 0.0016,
+     "color": "#1b1420"
+    }
+   }
+  },
+  {
+   "id": "woman_i3",
+   "file": "woman.glb",
+   "sha256": "3c359a45e6a0e37872869be041152a2f145123c7ffbd7cb0b96ea7ff42f603ad",
+   "bytes": 3761432,
+   "style": "legacy",
+   "license": "CC0-1.0 (MakeHuman/MPFB assets) + geometr\u00eda por script; see docs/assets_3d.md"
+  },
+  {
+   "id": "man_i3",
    "file": "man.glb",
    "sha256": "26033c9999fe86204d02a3ad92cfacd26d97d346444e14e2a2884e408d99ce5b",
    "bytes": 3240992,
-   "license": "CC0-1.0 (MakeHuman/MPFB assets); see docs/assets_3d.md"
+   "style": "legacy",
+   "license": "CC0-1.0 (MakeHuman/MPFB assets) + geometr\u00eda por script; see docs/assets_3d.md"
   }
  ]
 }

@@ -2,7 +2,7 @@
   "name": "signseal",
   "private": true,
   "version": "0.1.0",
-  "description": "SignSeal — plataforma abierta para aprender ASL (integración I1 de modelos-v1.0.1)",
+  "description": "SignSeal \u2014 plataforma abierta para aprender ASL (integraci\u00f3n I1 de modelos-v1.0.1)",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
@@ -29,7 +29,8 @@
     "contrast": "node tools/contrast-check/check.mjs",
     "avatars:build": "tools/avatars/build.sh",
     "avatars:roundtrip": "tools/avatars/roundtrip.sh",
-    "analyze-log": "${ASL_PY:-/home/seven/asl/.venv/bin/python} tools/analyze-log/analyze.py"
+    "analyze-log": "${ASL_PY:-/home/seven/asl/.venv/bin/python} tools/analyze-log/analyze.py",
+    "avatars:build:comic": "bash tools/avatars/build_comic.sh"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
