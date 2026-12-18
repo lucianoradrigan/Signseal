@@ -267,7 +267,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
           onChange={(e) => { seek(Number(e.target.value)); setPlaying(false); }} className="w-full accent-brand-700" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1">
           {signSegs.map((s, i) => <span key={i} className={cn("absolute h-1 rounded-full", i === clipIdx ? "bg-brand-700" : "bg-brand-200")}
-            style={{ left: `${(s.start / Math.max(1, T - 1)) * 100}%`, width: `${((s.end - s.start) / Math.max(1, T - 1)) * 100}%` }} />)}
+            style={{ left: `${(s.start / Math.max(1, T - 1)) * 100}%`, width: `${((Math.min(s.end, T - 1) - s.start) / Math.max(1, T - 1)) * 100}%` }} />)}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-2" role="toolbar" aria-label="Playback">

@@ -23,6 +23,7 @@ const shotPlayer = async (p, f) => {
   await p.getByTestId("sign-player").locator("canvas").screenshot({ path: f });
 };
 
+if (!process.env.ONLY_ROUTES) {
 // (b) manos: letras A S T M N I Y K P G Q, cámara "Hands", fotograma clave medio
 const LET = "ASTMNIYKPGQ".split("");
 for (const view of ["woman", "man", "simple"]) {
@@ -53,6 +54,7 @@ for (const view of ["woman", "man", "simple", "classic"]) {
   await p.context().close();
   console.log("señas", view);
 }
+}
 // (e) rutas a 1440 y 390 px, sin cámara
 const ROUTES = ["/", "/welcome", "/learn/letters", "/learn/letters/A", "/practice/letters", "/practice/speed", "/practice/spell", "/practice/words?sign=ASLLEX:A_01_027",
   "/dictionary", "/dictionary/ASLLEX:A_01_027", "/look-up?q=hello%20my%20name", "/progress", "/settings", "/labs/turns", "/status", "/phone", "/test-drive", "/replay"];
@@ -61,7 +63,7 @@ for (const [w, h] of [[1440, 1000], [390, 844]]) {
   for (const r of ROUTES) {
     await p.goto(BASE + r); await p.waitForLoadState("networkidle").catch(() => {}); await p.waitForTimeout(1500);
     const name = r.replace(/[/?=:%&]+/g, "_").replace(/^_|_$/g, "") || "home";
-    await p.screenshot({ path: `${OUT}/raw/route_${name}_${w}.png`, fullPage: w === 390 ? false : true });
+    await p.screenshot({ path: `${OUT}/raw/route_${name}_${w}.png`, fullPage: true });
   }
   await p.context().close();
   console.log("rutas", w);

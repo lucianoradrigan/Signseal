@@ -34,11 +34,11 @@ export function TemplatePlayer({ url, fps = 30, mirrored, gloss }: { url: string
         const head = P(t, 42), ls = P(t, 42 + 11), rs = P(t, 42 + 12);
         if (head && ls && rs) {
           const r = Math.hypot(ls[0] - rs[0], ls[1] - rs[1]) * 0.28;
-          ctx.strokeStyle = "#9aa5a4"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(head[0], head[1], r, r * 1.25, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "#a59fbd"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(head[0], head[1], r, r * 1.25, 0, 0, Math.PI * 2); ctx.stroke();
         }
-        ctx.strokeStyle = "#1d6a6b"; ctx.lineWidth = 5;
+        ctx.strokeStyle = "#5b2dc4"; ctx.lineWidth = 5;
         for (const [a, b] of ARM) { const p = P(t, 42 + a), q = P(t, 42 + b); if (p && q) { ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); } }
-        for (const [h, col] of [[0, "#b45309"], [21, "#0f3d3e"]] as const) {
+        for (const [h, col] of [[0, "#b8860b"], [21, "#3d1d86"]] as const) {
           ctx.strokeStyle = col; ctx.lineWidth = 3;
           for (const [a, b] of HAND_BONES) { const p = P(t, h + a), q = P(t, h + b); if (p && q) { ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); } }
         }

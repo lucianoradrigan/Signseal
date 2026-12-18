@@ -1,0 +1,3686 @@
+{
+ "letras": {
+  "n": 24,
+  "top1_original": 21,
+  "top1_avatar": 20,
+  "criterio": "avatar ≥ 22/24 y ninguna con peor rango que la original",
+  "cumple": false,
+  "filas": [
+   {
+    "letra": "A",
+    "original": {
+     "top1": "A",
+     "rank": 1,
+     "p_target": 0.9291988015174866
+    },
+    "avatar": {
+     "top1": "A",
+     "rank": 1,
+     "p_target": 0.8370970487594604
+    },
+    "empeora": false
+   },
+   {
+    "letra": "B",
+    "original": {
+     "top1": "F",
+     "rank": 3,
+     "p_target": 0.12924857437610626
+    },
+    "avatar": {
+     "top1": "W",
+     "rank": 7,
+     "p_target": 0.04444548860192299
+    },
+    "empeora": true
+   },
+   {
+    "letra": "C",
+    "original": {
+     "top1": "C",
+     "rank": 1,
+     "p_target": 0.9246689677238464
+    },
+    "avatar": {
+     "top1": "C",
+     "rank": 1,
+     "p_target": 0.9257726073265076
+    },
+    "empeora": false
+   },
+   {
+    "letra": "D",
+    "original": {
+     "top1": "D",
+     "rank": 1,
+     "p_target": 0.9395261406898499
+    },
+    "avatar": {
+     "top1": "D",
+     "rank": 1,
+     "p_target": 0.9295017123222351
+    },
+    "empeora": false
+   },
+   {
+    "letra": "E",
+    "original": {
+     "top1": "E",
+     "rank": 1,
+     "p_target": 0.9281650185585022
+    },
+    "avatar": {
+     "top1": "E",
+     "rank": 1,
+     "p_target": 0.9253550171852112
+    },
+    "empeora": false
+   },
+   {
+    "letra": "F",
+    "original": {
+     "top1": "F",
+     "rank": 1,
+     "p_target": 0.9394695162773132
+    },
+    "avatar": {
+     "top1": "F",
+     "rank": 1,
+     "p_target": 0.9371514916419983
+    },
+    "empeora": false
+   },
+   {
+    "letra": "G",
+    "original": {
+     "top1": "G",
+     "rank": 1,
+     "p_target": 0.9416722059249878
+    },
+    "avatar": {
+     "top1": "G",
+     "rank": 1,
+     "p_target": 0.934857189655304
+    },
+    "empeora": false
+   },
+   {
+    "letra": "H",
+    "original": {
+     "top1": "H",
+     "rank": 1,
+     "p_target": 0.9328696131706238
+    },
+    "avatar": {
+     "top1": "H",
+     "rank": 1,
+     "p_target": 0.9231929779052734
+    },
+    "empeora": false
+   },
+   {
+    "letra": "I",
+    "original": {
+     "top1": "I",
+     "rank": 1,
+     "p_target": 0.9353494644165039
+    },
+    "avatar": {
+     "top1": "I",
+     "rank": 1,
+     "p_target": 0.9261956810951233
+    },
+    "empeora": false
+   },
+   {
+    "letra": "K",
+    "original": {
+     "top1": "K",
+     "rank": 1,
+     "p_target": 0.9251118302345276
+    },
+    "avatar": {
+     "top1": "K",
+     "rank": 1,
+     "p_target": 0.9409907460212708
+    },
+    "empeora": false
+   },
+   {
+    "letra": "L",
+    "original": {
+     "top1": "L",
+     "rank": 1,
+     "p_target": 0.9309350252151489
+    },
+    "avatar": {
+     "top1": "L",
+     "rank": 1,
+     "p_target": 0.9216790199279785
+    },
+    "empeora": false
+   },
+   {
+    "letra": "M",
+    "original": {
+     "top1": "M",
+     "rank": 1,
+     "p_target": 0.9327563643455505
+    },
+    "avatar": {
+     "top1": "M",
+     "rank": 1,
+     "p_target": 0.6805068254470825
+    },
+    "empeora": false
+   },
+   {
+    "letra": "N",
+    "original": {
+     "top1": "N",
+     "rank": 1,
+     "p_target": 0.9353953003883362
+    },
+    "avatar": {
+     "top1": "S",
+     "rank": 10,
+     "p_target": 0.005233184900134802
+    },
+    "empeora": true
+   },
+   {
+    "letra": "O",
+    "original": {
+     "top1": "O",
+     "rank": 1,
+     "p_target": 0.9398254752159119
+    },
+    "avatar": {
+     "top1": "O",
+     "rank": 1,
+     "p_target": 0.9270265698432922
+    },
+    "empeora": false
+   },
+   {
+    "letra": "P",
+    "original": {
+     "top1": "P",
+     "rank": 1,
+     "p_target": 0.9428578019142151
+    },
+    "avatar": {
+     "top1": "P",
+     "rank": 1,
+     "p_target": 0.9285528659820557
+    },
+    "empeora": false
+   },
+   {
+    "letra": "Q",
+    "original": {
+     "top1": "Q",
+     "rank": 1,
+     "p_target": 0.9560257792472839
+    },
+    "avatar": {
+     "top1": "Q",
+     "rank": 1,
+     "p_target": 0.9469629526138306
+    },
+    "empeora": false
+   },
+   {
+    "letra": "R",
+    "original": {
+     "top1": "R",
+     "rank": 1,
+     "p_target": 0.9362613558769226
+    },
+    "avatar": {
+     "top1": "R",
+     "rank": 1,
+     "p_target": 0.9151670932769775
+    },
+    "empeora": false
+   },
+   {
+    "letra": "S",
+    "original": {
+     "top1": "L",
+     "rank": 3,
+     "p_target": 0.010769485495984554
+    },
+    "avatar": {
+     "top1": "L",
+     "rank": 15,
+     "p_target": 0.0025684377178549767
+    },
+    "empeora": true
+   },
+   {
+    "letra": "T",
+    "original": {
+     "top1": "C",
+     "rank": 8,
+     "p_target": 0.010334862396121025
+    },
+    "avatar": {
+     "top1": "B",
+     "rank": 11,
+     "p_target": 0.010875485837459564
+    },
+    "empeora": true
+   },
+   {
+    "letra": "U",
+    "original": {
+     "top1": "U",
+     "rank": 1,
+     "p_target": 0.9260724782943726
+    },
+    "avatar": {
+     "top1": "U",
+     "rank": 1,
+     "p_target": 0.9223848581314087
+    },
+    "empeora": false
+   },
+   {
+    "letra": "V",
+    "original": {
+     "top1": "V",
+     "rank": 1,
+     "p_target": 0.9334964156150818
+    },
+    "avatar": {
+     "top1": "V",
+     "rank": 1,
+     "p_target": 0.9339085817337036
+    },
+    "empeora": false
+   },
+   {
+    "letra": "W",
+    "original": {
+     "top1": "W",
+     "rank": 1,
+     "p_target": 0.9345069527626038
+    },
+    "avatar": {
+     "top1": "W",
+     "rank": 1,
+     "p_target": 0.9279786944389343
+    },
+    "empeora": false
+   },
+   {
+    "letra": "X",
+    "original": {
+     "top1": "X",
+     "rank": 1,
+     "p_target": 0.9430951476097107
+    },
+    "avatar": {
+     "top1": "X",
+     "rank": 1,
+     "p_target": 0.9501316547393799
+    },
+    "empeora": false
+   },
+   {
+    "letra": "Y",
+    "original": {
+     "top1": "Y",
+     "rank": 1,
+     "p_target": 0.9281367063522339
+    },
+    "avatar": {
+     "top1": "Y",
+     "rank": 1,
+     "p_target": 0.9175962209701538
+    },
+    "empeora": false
+   }
+  ]
+ },
+ "palabras": {
+  "n": 205,
+  "top1_original": 189,
+  "top1_avatar": 143,
+  "ratio": 0.7566137566137566,
+  "criterio": "avatar ≥ 90 % del top-1 original",
+  "cumple": false,
+  "empeoran": [
+   "wolf",
+   "dog",
+   "cereal",
+   "hat",
+   "mouse",
+   "grass",
+   "bed",
+   "giraffe",
+   "apple",
+   "rain",
+   "bath",
+   "eat",
+   "mother",
+   "wet",
+   "time",
+   "have",
+   "cute",
+   "quiet",
+   "man",
+   "fine",
+   "jacket",
+   "jump",
+   "go",
+   "old",
+   "teeth",
+   "later",
+   "owl",
+   "ear",
+   "nut",
+   "can",
+   "lamp",
+   "gift",
+   "cut",
+   "yourself",
+   "pizza",
+   "head",
+   "tomorrow",
+   "stay",
+   "each",
+   "hate",
+   "ride",
+   "will",
+   "any",
+   "tongue",
+   "nose",
+   "close"
+  ],
+  "mejoran": [],
+  "filas": [
+   {
+    "sign_id": "ASLLEX:A_01_002",
+    "glosa": "tree",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_016",
+     "ok": false,
+     "rank": 7
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_016",
+     "ok": false,
+     "rank": 94
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_003",
+    "glosa": "night",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_003",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_003",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_017",
+    "glosa": "chair",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_017",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_017",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_022",
+    "glosa": "read",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_090",
+     "ok": false,
+     "rank": 2
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_090",
+     "ok": false,
+     "rank": 5
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_023",
+    "glosa": "cat",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_023",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_023",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_024",
+    "glosa": "room",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_024",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_024",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_027",
+    "glosa": "book",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_027",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_027",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_028",
+    "glosa": "shirt",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_028",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_028",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_029",
+    "glosa": "horse",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_029",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_029",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_033",
+    "glosa": "cow",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_033",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_033",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_036",
+    "glosa": "moon",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_036",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_036",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_038",
+    "glosa": "scissors",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_038",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_038",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_041",
+    "glosa": "bird",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_041",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_041",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_049",
+    "glosa": "wolf",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_049",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_002",
+     "ok": false,
+     "rank": 6
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:A_01_050",
+    "glosa": "tiger",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_050",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_050",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_051",
+    "glosa": "milk",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_051",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_051",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_052",
+    "glosa": "policeman",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_052",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_052",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_056",
+    "glosa": "dog",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_056",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_051",
+     "ok": false,
+     "rank": 4
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:A_01_057",
+    "glosa": "snow",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_057",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_057",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_075",
+    "glosa": "radio",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_075",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_075",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_077",
+    "glosa": "cloud",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_077",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_077",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_01_082",
+    "glosa": "drawer",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_02_025",
+     "ok": false,
+     "rank": 2
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_073",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_001",
+    "glosa": "shower",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_001",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_001",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_014",
+    "glosa": "cereal",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_014",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_040",
+     "ok": false,
+     "rank": 18
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:A_02_020",
+    "glosa": "orange",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_020",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_020",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_031",
+    "glosa": "water",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_031",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_031",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_032",
+    "glosa": "pig",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_032",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_032",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_038",
+    "glosa": "bathroom",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_038",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_038",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_045",
+    "glosa": "hat",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_045",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "NADA",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:A_02_053",
+    "glosa": "pencil",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_053",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_053",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_056",
+    "glosa": "hair",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_056",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_056",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_057",
+    "glosa": "shoes",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_057",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_057",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_059",
+    "glosa": "elephant",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_073",
+     "ok": false,
+     "rank": 17
+    },
+    "avatar": {
+     "top1": "ASLLEX:G_01_016",
+     "ok": false,
+     "rank": 59
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_083",
+    "glosa": "carrot",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_083",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_083",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_02_086",
+    "glosa": "balloon",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_086",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_086",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_03_009",
+    "glosa": "mouse",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_009",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_087",
+     "ok": false,
+     "rank": 3
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:A_03_012",
+    "glosa": "lion",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_012",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_03_012",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_03_017",
+    "glosa": "flower",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_017",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_03_017",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_03_019",
+    "glosa": "napkin",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_019",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_03_019",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_03_023",
+    "glosa": "underwear",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_023",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_03_023",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_03_025",
+    "glosa": "table",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_025",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_03_025",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_03_026",
+    "glosa": "clown",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_026",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_03_026",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_03_031",
+    "glosa": "grass",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_031",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_03_019",
+     "ok": false,
+     "rank": 17
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:A_03_037",
+    "glosa": "bed",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_037",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_01_066",
+     "ok": false,
+     "rank": 6
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:A_03_040",
+    "glosa": "fish",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_040",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_03_040",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_03_048",
+    "glosa": "stairs",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_006",
+     "ok": false,
+     "rank": 2
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_036",
+     "ok": false,
+     "rank": 22
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:A_03_049",
+    "glosa": "giraffe",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_049",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_002",
+     "ok": false,
+     "rank": 77
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:A_03_054",
+    "glosa": "apple",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_054",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_053",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:A_03_061",
+    "glosa": "rain",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_03_061",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_029",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:B_01_002",
+    "glosa": "chocolate",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_031",
+     "ok": false,
+     "rank": 2
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_012",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_01_019",
+    "glosa": "bath",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_01_019",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_007",
+     "ok": false,
+     "rank": 11
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:B_01_036",
+    "glosa": "flag",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_045",
+     "ok": false,
+     "rank": 2
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_044",
+     "ok": false,
+     "rank": 107
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_01_041",
+    "glosa": "look at",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_030",
+     "ok": false,
+     "rank": 2
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_030",
+     "ok": false,
+     "rank": 125
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_01_049",
+    "glosa": "because",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_01_049",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_01_049",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_01_065",
+    "glosa": "brother",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_01_069",
+     "ok": false,
+     "rank": 11
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_069",
+     "ok": false,
+     "rank": 37
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_01_066",
+    "glosa": "person",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_01_066",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_01_066",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_01_067",
+    "glosa": "bug",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_01_067",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_01_067",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_01_072",
+    "glosa": "sick",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_01_072",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_01_072",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_01_077",
+    "glosa": "father",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_01_077",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_01_077",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_01_086",
+    "glosa": "farm",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_01_086",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_01_086",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_002",
+    "glosa": "eat",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_002",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "NADA",
+     "ok": false,
+     "rank": 125
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:B_02_006",
+    "glosa": "black",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_006",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_006",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_007",
+    "glosa": "please",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_007",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_007",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_008",
+    "glosa": "mother",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_008",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_03_037",
+     "ok": false,
+     "rank": 26
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:B_02_009",
+    "glosa": "same",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_009",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_009",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_012",
+    "glosa": "drink",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_012",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_012",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_016",
+    "glosa": "wait",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_016",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_016",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_030",
+    "glosa": "after",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_024",
+     "ok": false,
+     "rank": 2
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_057",
+     "ok": false,
+     "rank": 16
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_035",
+    "glosa": "where",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_035",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_035",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_036",
+    "glosa": "grandfather",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_036",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_036",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_043",
+    "glosa": "other",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_043",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_043",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_053",
+    "glosa": "sad",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_053",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_053",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_063",
+    "glosa": "dance",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_063",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_063",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_065",
+    "glosa": "wet",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_065",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_071",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:B_02_080",
+    "glosa": "time",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_080",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_03_054",
+     "ok": false,
+     "rank": 11
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:B_02_082",
+    "glosa": "bad",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:J_01_081",
+     "ok": false,
+     "rank": 5
+    },
+    "avatar": {
+     "top1": "ASLLEX:J_01_081",
+     "ok": false,
+     "rank": 11
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_085",
+    "glosa": "green",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_085",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_085",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_02_090",
+    "glosa": "boy",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_090",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_090",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_03_002",
+    "glosa": "animal",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_03_002",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_002",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_03_025",
+    "glosa": "finish",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_03_025",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_025",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_03_028",
+    "glosa": "cry",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_03_028",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_028",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_03_037",
+    "glosa": "sleep",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_03_037",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_037",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_03_049",
+    "glosa": "for",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_03_049",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_049",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_03_057",
+    "glosa": "have",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_03_057",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_024",
+     "ok": false,
+     "rank": 22
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:B_03_063",
+    "glosa": "home",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_03_063",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_063",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_03_076",
+    "glosa": "find",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_03_076",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_076",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:B_03_087",
+    "glosa": "cute",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_03_087",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "NADA",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:C_01_008",
+    "glosa": "talk",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_01_008",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_01_008",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_01_010",
+    "glosa": "hungry",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_01_010",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_01_010",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_01_022",
+    "glosa": "pretty",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_01_022",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_01_022",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_01_033",
+    "glosa": "first",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_01_033",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_01_033",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_01_037",
+    "glosa": "quiet",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_01_037",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_03_045",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:C_01_040",
+    "glosa": "man",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_01_040",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_01_077",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:C_01_041",
+    "glosa": "who",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_01_041",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_01_041",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_01_043",
+    "glosa": "fine",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_01_043",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "NADA",
+     "ok": false,
+     "rank": 13
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:C_01_060",
+    "glosa": "my",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_01_060",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_01_060",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_02_003",
+    "glosa": "sun",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_003",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_003",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_02_008",
+    "glosa": "jacket",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_008",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "NADA",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:C_02_012",
+    "glosa": "morning",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_012",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_012",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_02_027",
+    "glosa": "grandmother",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_027",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_027",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_02_030",
+    "glosa": "see",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_030",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_030",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_02_038",
+    "glosa": "tv",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_038",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_038",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_02_045",
+    "glosa": "high",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_045",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_045",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_02_049",
+    "glosa": "doll",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_049",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_049",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_02_062",
+    "glosa": "blue",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:B_02_002",
+     "ok": false,
+     "rank": 14
+    },
+    "avatar": {
+     "top1": "NADA",
+     "ok": false,
+     "rank": 23
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_02_087",
+    "glosa": "mouth",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_087",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_087",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_02_089",
+    "glosa": "jump",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_089",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_003",
+     "ok": false,
+     "rank": 6
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:C_02_090",
+    "glosa": "red",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_02_090",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_02_090",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_016",
+    "glosa": "fast",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_016",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_016",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_026",
+    "glosa": "dirty",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_026",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_026",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_041",
+    "glosa": "no",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_041",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_041",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_052",
+    "glosa": "drop",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_052",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_052",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_053",
+    "glosa": "think",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_053",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_053",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_056",
+    "glosa": "go",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_056",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_049",
+     "ok": false,
+     "rank": 3
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:C_03_059",
+    "glosa": "that",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_059",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_059",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_062",
+    "glosa": "now",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_062",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_062",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_071",
+    "glosa": "thirsty",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_071",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_071",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_073",
+    "glosa": "girl",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_073",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_073",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_075",
+    "glosa": "shop",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_075",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_075",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_078",
+    "glosa": "happy",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_078",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_078",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:C_03_088",
+    "glosa": "all",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:C_03_088",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_088",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_01_007",
+    "glosa": "old",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_007",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_012",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:D_01_020",
+    "glosa": "yellow",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_020",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_020",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_01_024",
+    "glosa": "yesterday",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_024",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_024",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_01_031",
+    "glosa": "smile",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_031",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_031",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_01_040",
+    "glosa": "teeth",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_040",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:G_03_057",
+     "ok": false,
+     "rank": 3
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:D_01_049",
+    "glosa": "penny",
+    "en_m2": true,
+    "original": {
+     "top1": "NADA",
+     "ok": false,
+     "rank": 5
+    },
+    "avatar": {
+     "top1": "NADA",
+     "ok": false,
+     "rank": 6
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_01_055",
+    "glosa": "boat",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_055",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_055",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_01_056",
+    "glosa": "bedroom",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_056",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_056",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_01_067",
+    "glosa": "why",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_067",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_067",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_01_077",
+    "glosa": "later",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_077",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_035",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:D_01_079",
+    "glosa": "duck",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_079",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_079",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_01_081",
+    "glosa": "crocodile",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_081",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_081",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_01_087",
+    "glosa": "owl",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_01_087",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_090",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:D_02_007",
+    "glosa": "loud",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_02_007",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_02_007",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_02_011",
+    "glosa": "uncle",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_02_011",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_02_011",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_02_042",
+    "glosa": "helicopter",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_02_042",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_02_042",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_02_043",
+    "glosa": "car",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_02_043",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_02_043",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_02_055",
+    "glosa": "hello",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_02_055",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_02_055",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_02_060",
+    "glosa": "there",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_02_060",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_02_060",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_02_071",
+    "glosa": "ear",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_02_071",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_053",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:D_02_073",
+    "glosa": "nut",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_02_073",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_003",
+     "ok": false,
+     "rank": 64
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:D_03_027",
+    "glosa": "can",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_03_027",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_053",
+     "ok": false,
+     "rank": 109
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:D_03_037",
+    "glosa": "lamp",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_03_037",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "NADA",
+     "ok": false,
+     "rank": 7
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:D_03_045",
+    "glosa": "brown",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_03_045",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_03_045",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_03_059",
+    "glosa": "frog",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_03_059",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_03_059",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_03_065",
+    "glosa": "many",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_03_065",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_03_065",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_03_068",
+    "glosa": "airplane",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_03_068",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_03_068",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:D_03_073",
+    "glosa": "toothbrush",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_03_073",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_03_073",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_01_002",
+    "glosa": "hurt",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_01_002",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_002",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_01_015",
+    "glosa": "story",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_01_015",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_015",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_01_019",
+    "glosa": "stuck",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_01_019",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_019",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_01_053",
+    "glosa": "face",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_01_053",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_053",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_01_055",
+    "glosa": "gift",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_01_055",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_080",
+     "ok": false,
+     "rank": 3
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:E_01_058",
+    "glosa": "bye",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_01_058",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_058",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_01_069",
+    "glosa": "up",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_01_069",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_069",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_01_097",
+    "glosa": "hear",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_01_097",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_097",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_01_100",
+    "glosa": "not",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_01_100",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_100",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_02_027",
+    "glosa": "aunt",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_02_027",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_02_027",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_02_046",
+    "glosa": "cut",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_02_046",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_038",
+     "ok": false,
+     "rank": 3
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:E_02_072",
+    "glosa": "empty",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_02_072",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_02_072",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_02_081",
+    "glosa": "yourself",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_02_081",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_053",
+     "ok": false,
+     "rank": 7
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:E_02_085",
+    "glosa": "pizza",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_02_085",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_03_019",
+     "ok": false,
+     "rank": 8
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:E_02_096",
+    "glosa": "blow",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:D_03_065",
+     "ok": false,
+     "rank": 2
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_03_065",
+     "ok": false,
+     "rank": 8
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_03_004",
+    "glosa": "on",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_03_004",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_004",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_03_018",
+    "glosa": "bee",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_03_018",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_018",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_03_044",
+    "glosa": "head",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_03_044",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_063",
+     "ok": false,
+     "rank": 9
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:E_03_046",
+    "glosa": "white",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_03_046",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_046",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_03_062",
+    "glosa": "in",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_03_062",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_062",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_03_071",
+    "glosa": "outside",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_03_071",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_071",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_03_082",
+    "glosa": "clean",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_03_082",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_082",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:E_03_088",
+    "glosa": "kiss",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:E_03_088",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_088",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:F_01_023",
+    "glosa": "give",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_01_023",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:F_01_023",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:F_01_062",
+    "glosa": "better",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_01_062",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:F_01_062",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:F_01_084",
+    "glosa": "mad",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_01_084",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:F_01_084",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:F_02_040",
+    "glosa": "tomorrow",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_02_040",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_01_002",
+     "ok": false,
+     "rank": 84
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:F_02_050",
+    "glosa": "stay",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_02_050",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_062",
+     "ok": false,
+     "rank": 75
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:F_02_059",
+    "glosa": "each",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_02_059",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_016",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:F_02_078",
+    "glosa": "hate",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_02_078",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_02_008",
+     "ok": false,
+     "rank": 6
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:F_02_089",
+    "glosa": "sticky",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_02_089",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:F_02_089",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:F_02_093",
+    "glosa": "hot",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_02_093",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:F_02_093",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:F_03_005",
+    "glosa": "dry",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_03_005",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:F_03_005",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:F_03_023",
+    "glosa": "ride",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_03_023",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:C_03_041",
+     "ok": false,
+     "rank": 4
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:F_03_025",
+    "glosa": "will",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_03_025",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_004",
+     "ok": false,
+     "rank": 3
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:F_03_063",
+    "glosa": "like",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_03_063",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:F_03_063",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:F_03_097",
+    "glosa": "closet",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_03_097",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:F_03_097",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:F_03_101",
+    "glosa": "child",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:F_03_101",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:F_03_101",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:G_01_016",
+    "glosa": "any",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_01_016",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:B_03_028",
+     "ok": false,
+     "rank": 61
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:G_01_078",
+    "glosa": "awake",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_01_078",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:G_01_078",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:G_02_010",
+    "glosa": "gum",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_02_010",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:G_02_010",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:G_02_025",
+    "glosa": "hide",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_02_025",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:G_02_025",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:G_02_053",
+    "glosa": "before",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_02_053",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:G_02_053",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:G_03_017",
+    "glosa": "if",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_03_017",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:G_03_017",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:G_03_019",
+    "glosa": "we",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_03_019",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:G_03_019",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:G_03_055",
+    "glosa": "down",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_03_055",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:G_03_055",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:G_03_057",
+    "glosa": "tongue",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_03_057",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_040",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:G_03_063",
+    "glosa": "touch",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_03_063",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:G_03_063",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:G_03_074",
+    "glosa": "yes",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_02_057",
+     "ok": false,
+     "rank": 48
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_02_057",
+     "ok": false,
+     "rank": 2
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:G_03_075",
+    "glosa": "nose",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_03_075",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:D_01_040",
+     "ok": false,
+     "rank": 29
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:G_03_084",
+    "glosa": "close",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:G_03_084",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:E_03_071",
+     "ok": false,
+     "rank": 138
+    },
+    "empeora": true
+   },
+   {
+    "sign_id": "ASLLEX:G_03_088",
+    "glosa": "open",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:A_01_049",
+     "ok": false,
+     "rank": 12
+    },
+    "avatar": {
+     "top1": "ASLLEX:A_01_049",
+     "ok": false,
+     "rank": 39
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:H_02_053",
+    "glosa": "thank you",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:H_02_053",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:H_02_053",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:J_01_081",
+    "glosa": "taste",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:J_01_081",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:J_01_081",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:K_01_095",
+    "glosa": "arm",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:K_01_095",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:K_01_095",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   },
+   {
+    "sign_id": "ASLLEX:K_01_117",
+    "glosa": "listen",
+    "en_m2": true,
+    "original": {
+     "top1": "ASLLEX:K_01_117",
+     "ok": true,
+     "rank": 1
+    },
+    "avatar": {
+     "top1": "ASLLEX:K_01_117",
+     "ok": true,
+     "rank": 1
+    },
+    "empeora": false
+   }
+  ]
+ }
+}

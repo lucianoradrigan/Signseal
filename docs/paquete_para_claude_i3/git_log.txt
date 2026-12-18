@@ -1,0 +1,132 @@
+
+20b3c05 2026-12-18 09:31 I3: documentación (contrato de animación, assets 3D, versiones, checklist visual, tokens y contraste, pruebas), atribución MakeHuman en Look up, rendimiento I3
+
+ apps/web/src/routes/LookUp.tsx          |   2 +-
+ docs/assets_3d.md                       |  48 +++++++
+ docs/bitacora_i3.md                     |   1 +
+ docs/checklist_visual_i3.md             |  68 ++++++++++
+ docs/contraste.json                     | 228 ++++++++++++++++++++++++++++++++
+ docs/contrato_animacion.md              |  71 ++++++++++
+ docs/estado_i3.md                       |  23 +++-
+ docs/pruebas.md                         |  35 +++++
+ docs/rendimiento_i3.json                |  78 +++++------
+ docs/rendimiento_i3_e2e_bajo_carga.json |  96 ++++++++++++++
+ docs/tokens_y_contraste.md              |  56 ++++++++
+ docs/versiones.md                       |  12 ++
+ 12 files changed, 672 insertions(+), 46 deletions(-)
+
+710d482 2026-12-18 09:25 I3: cámara Hands/Face en el reproductor, scripts de capturas (shots_i3, render_poses con caras)
+
+ apps/web/scripts/shots_i3.mjs          | 69 ++++++++++++++++++++++++++++++++++
+ apps/web/src/components/SignPlayer.tsx | 39 +++++++++++++++++--
+ docs/bitacora_i3.md                    |  1 +
+ tools/avatars/render_poses.py          | 20 ++++++++++
+ 4 files changed, 125 insertions(+), 4 deletions(-)
+
+f9674b8 2026-12-18 09:05 I3: ida y vuelta coherente (cabeza del avatar), ancla de cara configurable, medición de rendimiento I3 (perf_avatar), avisos actualizados
+
+ apps/web/e2e/perf_avatar.people.spec.ts      |  66 ++++
+ apps/web/src/lib/avatarFlags.json            |  18 +-
+ docs/bitacora_i3.md                          |   3 +-
+ docs/decisiones.md                           |  21 +-
+ docs/ida_y_vuelta.json                       | 451 ++++++++++++++-------------
+ docs/ida_y_vuelta.md                         |   4 +-
+ docs/ida_y_vuelta_mano_plantilla.json        | 288 ++++++++---------
+ docs/ida_y_vuelta_mano_plantilla.md          |   6 +-
+ docs/rendimiento_i3.json                     | 106 +++++++
+ packages/asl-core/src/rig/solve.ts           |  15 +-
+ packages/asl-core/test/roundtrip.gen.test.ts |   1 +
+ 11 files changed, 605 insertions(+), 374 deletions(-)
+
+f9ccebf 2026-12-18 09:00 I3 2A: pipeline Blender+MPFB (avatars:build), GLB woman/man (meshopt, ≤ 3,8 MB, 53 huesos, 18 shape keys ARKit), validación, renders de poses; reproductor con corrección de reposo y Woman por defecto
+
+ apps/web/e2e/lookup.spec.ts                 |  12 +-
+ apps/web/public/avatars/index.json          |  19 ++
+ apps/web/public/avatars/man.glb             | Bin 0 -> 3240992 bytes
+ apps/web/public/avatars/woman.glb           | Bin 0 -> 3761432 bytes
+ apps/web/src/components/player/glbAvatar.ts |  97 ++++++--
+ apps/web/src/store/settings.ts              |   2 +-
+ docs/avatares_validacion.json               | 350 ++++++++++++++++++++++++++++
+ docs/avatares_validacion.md                 |  32 +++
+ docs/bitacora_i3.md                         |   6 +-
+ docs/decisiones.md                          |  29 ++-
+ package.json                                |   1 +
+ packages/asl-core/src/rig/solve.ts          |  18 +-
+ tools/avatars/avatars.json                  |  30 +++
+ tools/avatars/build.py                      | 288 +++++++++++++++++++++++
+ tools/avatars/build.sh                      |  19 ++
+ tools/avatars/render_poses.py               | 112 +++++++++
+ tools/avatars/validate.py                   | 115 +++++++++
+ 17 files changed, 1088 insertions(+), 42 deletions(-)
+
+b4755c1 2026-12-18 08:48 I3 2C/2B: reproductor rediseñado (vistas Woman/Man/Simple/Skeleton/Classic recordadas, barra grande, bucle, repetir, qué mirar, aviso de ida y vuelta), maniquí Simple movido por el rig, ancla de cara para contactos; E2E
+
+ apps/web/e2e/lookup.spec.ts                     |  30 ++-
+ apps/web/scripts/shot1.mjs                      |  12 +
+ apps/web/src/components/SignPlayer.tsx          | 309 +++++++++++++-----------
+ apps/web/src/components/player/classicFigure.ts | 106 ++++++++
+ apps/web/src/components/player/glbAvatar.ts     |  64 +++++
+ apps/web/src/components/player/rigFigure.ts     | 149 ++++++++++++
+ apps/web/src/routes/LookUp.tsx                  |   3 +-
+ apps/web/src/routes/PracticeWords.tsx           |   2 +-
+ apps/web/src/routes/Replay.tsx                  |   2 +-
+ apps/web/src/store/settings.ts                  |   7 +-
+ docs/bitacora_i3.md                             |   1 +
+ packages/asl-core/src/rig/describe.ts           |  72 ++++++
+ packages/asl-core/src/rig/index.ts              |   1 +
+ packages/asl-core/src/rig/skeleton.ts           |   3 +
+ packages/asl-core/src/rig/solve.ts              |  23 +-
+ packages/asl-core/test/rig.test.ts              |  20 ++
+ 16 files changed, 655 insertions(+), 149 deletions(-)
+
+a73b3f6 2026-12-18 08:38 I3 2B: ida y vuelta M1/M2 (pnpm avatars:roundtrip), mano canónica por mediana agregada, bisagras anatómicas, quiralidad ASL-HG; lista de señas marcadas
+
+ .gitignore                                   |    1 +
+ apps/web/src/lib/avatarFlags.json            |   51 +
+ docs/bitacora_i3.md                          |    1 +
+ docs/decisiones.md                           |   28 +
+ docs/ida_y_vuelta.json                       | 3718 ++++++++++++++++++++++++++
+ docs/ida_y_vuelta.md                         |   43 +
+ docs/ida_y_vuelta_mano_plantilla.json        | 3682 +++++++++++++++++++++++++
+ docs/ida_y_vuelta_mano_plantilla.md          |   43 +
+ package.json                                 |    1 +
+ packages/asl-core/src/rig/skeleton.ts        |   30 +-
+ packages/asl-core/src/rig/solve.ts           |  114 +-
+ packages/asl-core/test/roundtrip.gen.test.ts |   51 +
+ tools/avatars/roundtrip.py                   |  117 +
+ tools/avatars/roundtrip.sh                   |   14 +
+ 14 files changed, 7858 insertions(+), 36 deletions(-)
+
+ddbc4dc 2026-12-18 08:31 I3 2C+2B: tokens blanco/morado/amarillo con alias y verificación de contraste; solver landmarks→rig (VRM, IK, manos con límites, cara ARKit, espejo, slerp) con tests
+
+ apps/web/src/components/CameraStage.tsx |   2 +-
+ apps/web/src/components/Feedback.tsx    |   4 +-
+ apps/web/src/components/LanQr.tsx       |   2 +-
+ apps/web/src/components/ui/button.tsx   |   2 +-
+ apps/web/src/components/ui/card.tsx     |   6 +-
+ apps/web/src/routes/LookUp.tsx          |   2 +-
+ apps/web/src/routes/PracticeSpell.tsx   |   2 +-
+ apps/web/src/routes/capture/Consent.tsx |   2 +-
+ apps/web/src/styles/app.css             |  50 +++--
+ docs/auditoria_i3.md                    |   2 +-
+ docs/bitacora_i3.md                     |   3 +-
+ docs/decisiones.md                      |  10 +-
+ docs/estado_i3.md                       |   2 +-
+ package.json                            |   1 +
+ packages/asl-core/src/index.ts          |   1 +
+ packages/asl-core/src/rig/fk.ts         |  20 ++
+ packages/asl-core/src/rig/index.ts      |   5 +
+ packages/asl-core/src/rig/math.ts       |  69 +++++++
+ packages/asl-core/src/rig/skeleton.ts   |  72 ++++++++
+ packages/asl-core/src/rig/solve.ts      | 318 ++++++++++++++++++++++++++++++++
+ packages/asl-core/test/rig.test.ts      |  92 +++++++++
+ tools/contrast-check/check.mjs          |  64 +++++++
+ 22 files changed, 698 insertions(+), 33 deletions(-)
+
+e119eea 2026-12-18 08:26 I3 Fase 1: auditoría (diagnóstico del maniquí, hallazgos I2), decisiones D-I3-01…05, bitácora y estado
+
+ docs/auditoria_i3.md | 116 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/bitacora_i3.md  |   8 ++++
+ docs/decisiones.md   |  32 ++++++++++++++
+ docs/estado_i3.md    |  10 +++++
+ 4 files changed, 166 insertions(+)

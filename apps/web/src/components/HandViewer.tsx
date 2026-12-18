@@ -29,7 +29,7 @@ export function HandViewer({ points, mode, mirrored, label }: { points: number[]
         : new THREE.PerspectiveCamera(40, w / h, 0.01, 10);
       camera.position.set(0, 0, 2.2);
       const bones = new THREE.BufferGeometry().setFromPoints(HAND_BONES.flatMap(([a, b]) => [P[a], P[b]]));
-      scene.add(new THREE.LineSegments(bones, new THREE.LineBasicMaterial({ color: 0x0f3d3e, linewidth: 2 })));
+      scene.add(new THREE.LineSegments(bones, new THREE.LineBasicMaterial({ color: 0x3d1d86, linewidth: 2 })));
       const jg = new THREE.SphereGeometry(0.035, 16, 12);
       const tip = new THREE.MeshBasicMaterial({ color: 0xb45309 }), joint = new THREE.MeshBasicMaterial({ color: 0x1d6a6b });
       P.forEach((p, i) => { const m = new THREE.Mesh(jg, [4, 8, 12, 16, 20].includes(i) ? tip : joint); m.position.copy(p); scene.add(m); });

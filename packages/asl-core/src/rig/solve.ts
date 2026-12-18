@@ -4,7 +4,7 @@
  * las del rig. La mano siempre cuelga de la muñeca del antebrazo (cinemática directa), nunca de una posición copiada.
  */
 import { K } from "../layout";
-import { add, basis, clamp, cross, DEG, dot, len, norm, type Q, qfromBasis, qfromTo, qinv, qmul, qrot, qaxis, qclampAngle, QI, scale, slerp, sub, type V3 } from "./math";
+import { add, basis, clamp, cross, DEG, dot, len, norm, type Q, qangle, qfromBasis, qfromTo, qinv, qmul, qrot, qaxis, qclampAngle, QI, scale, slerp, sub, type V3 } from "./math";
 import { fk, type RigPose, restPose } from "./fk";
 import { BODY, BONE_INDEX as BI, BONES, EAR_WIDTH, FINGER_LM, FINGERS, HEAD_NOSE, handRest, SHOULDER_WIDTH, type Side } from "./skeleton";
 
@@ -24,7 +24,7 @@ const LIM: Record<string, [number, number, number][]> = {
   other: [[-30, 100, 30], [-10, 120, 10], [-15, 95, 10]],
 };
 /** configuración del solver (diagnóstico de la ida y vuelta); los valores por defecto son los del producto */
-export const SOLVER_CFG = { limits: true, faceAnchor: true, trace: null as null | ((finger: string, seg: number, flex: number, abd: number) => void) };
+export const SOLVER_CFG = { limits: true, faceAnchor: true, fistPrior: false, trace: null as null | ((finger: string, seg: number, flex: number, abd: number) => void) };
 /** arco palmar (metacarpianos): desactivado (0°) porque no mejoró la ida y vuelta (D-I3-07); los huesos se conservan */
 export const PALM_ARCH_MAX = 0;
 /** ángulo máximo de la muñeca respecto del antebrazo (evita volteos por la z poco fiable) */
@@ -260,9 +260,31 @@ export function solveLetter(hand: number[][] | null, handAspect = 1, side: Side 
       return { t, err: handShapeError(t, side, q) };
     });
     const best = cand[0].err <= cand[1].err ? cand[0] : cand[1];
+    if (SOLVER_CFG.fistPrior) fistPrior(best.t, side);
     return best.t;
   }
   return pose;
+}
+
+/**
+ * Prior de puño (solo letras; DESACTIVADO, D-I3-11: rompe E y M): las manos de ASL-HG son promedios y los puños salen flojos (nudillos a ~40°).
+ * Si la articulación media de un dedo está muy doblada (> 75°), el nudillo acompaña hasta 0,75 × esa flexión (≤ 85°).
+ * Los dedos extendidos no cambian.
+ */
+function fistPrior(pose: RigPose, side: Side) {
+  for (const f of ["Index", "Middle", "Ring", "Little"] as const) {
+    const bp = BI[`${side}${f}Proximal`], bm = BI[`${side}${f}Intermediate`];
+    const pip = qangle(pose.rot[bm]) / DEG;
+    if (pip <= 75) continue;
+    const r = norm(BONES[bp + 1].offset);
+    const sd = norm(cross(r, [0, -1, 0]));
+    const n = cross(sd, r);
+    // flexión actual del nudillo: componente de la dirección del hueso hacia la palma
+    const d = qrot(pose.rot[bp], r);
+    const flex = Math.atan2(dot(d, n), Math.hypot(dot(d, r), dot(d, sd))) / DEG;
+    const want = Math.min(85, 0.75 * pip);
+    if (want > flex) pose.rot[bp] = qmul(pose.rot[bp], qaxis(sd, (want - flex) * DEG));
+  }
 }
 
 /** error medio (en tamaños de mano) entre la forma de la mano del avatar y la de los puntos, en el marco de la palma */

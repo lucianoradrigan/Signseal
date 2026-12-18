@@ -241,3 +241,28 @@ Cifras finales de palabras, sobre 189:
 
 En la reconstrucción coherente, el ancla es claramente mejor para la forma (143 frente a 110). Ninguna configuración
 cumple el ≥ 90 % pedido. Las listas de aviso usan la ejecución final.
+
+### D-I3-10 — Cámara Hands/Face, medición de rendimiento separada y nada borrado (2026-12-18 09:32)
+- **Cámara Hands/Face:** el reproductor tiene botones **Hands** y **Face**. La cámara sigue a la mano más alta (la
+  activa) o a la cara, a corta distancia. Los primeros planos de letras se capturan en 3/4, porque de frente la flexión
+  de los dedos queda en escorzo.
+- **Nada borrado (§0.1):** el maniquí de I2 sigue como vista **Classic** (`player/classicFigure.ts`, movido sin
+  cambios de dibujo), y los landmarks como vista **Skeleton**. **Simple** es la caída si un GLB no carga.
+- **Rendimiento:** `perf_avatar.people.spec.ts` escribe `docs/rendimiento_i3.json`. La suite completa también ejecuta
+  `perf.people.spec.ts`, que pisa `docs/rendimiento.json`; su resultado bajo carga ajena se guardó aparte
+  (`docs/rendimiento_i3_e2e_bajo_carga.json`) y se restauró la referencia de I2.
+
+### D-I3-11 — Prior de puño para letras: probado y desactivado (2026-12-18 09:33)
+En las letras de puño (A, S), los nudillos se doblan unos 40° porque las manos de ASL-HG son promedios. Se probó un
+prior: si la articulación media pasa de 75°, el nudillo acompaña hasta 0,75 × esa flexión.
+
+| Letra | Sin prior | Con prior |
+|---|---|---|
+| A (p de la clase correcta) | 0,84 | 0,92 |
+| E | correcta | pasa a M (rango 21) |
+| M | correcta | pasa a N |
+| **Total de letras correctas** | **20/24** | **17/24** |
+
+E y M necesitan justamente el nudillo poco doblado, como dicen los datos. El prior queda en el código detrás de
+`SOLVER_CFG.fistPrior = false`, para un ajuste por letra en el futuro (por ejemplo, solo A y S), pero no se usa. Las
+cifras publicadas son sin prior.
