@@ -20,6 +20,9 @@ import { practiceMachine } from "@/machines/practice";
 import { useSettings } from "@/store/settings";
 import { PracticeTabs } from "./PracticeTabs";
 
+const PARAMS = { handshape: 1, minor_location: 1, movement: 1, sign_type: 1 } as const;
+type Param = keyof typeof PARAMS;   // "ninguno" (sin parámetro único) → texto sin parámetro
+
 /** Práctica de palabras (NC): descarga diferida (D2), solo portátil (D3), compuerta de cara (D1), orden de E6. */
 export default function PracticeWords() {
   const { t } = useTranslation();
@@ -112,7 +115,8 @@ function WordsInner() {
           {state.matches("attempting") && <Notice>{frame?.active ? "…" : t("practice.targetWord")}</Notice>}
           {res && (state.matches("success") || state.matches("feedback")) && (
             <>
-              <Feedback d={res} otherLabel={other?.glosa} hint={pair && cat?.ncEnabled ? t("practice.contrast", { other: pair.gloss_confusable, param: pair.param }) : null} />
+              <Feedback d={res} otherLabel={other?.glosa} hint={pair && cat?.ncEnabled ? (pair.param in PARAMS ? t("practice.contrast", { other: pair.gloss_confusable, param: t(`practice.param.${pair.param as Param}`) })
+                : t("practice.contrastNear", { other: pair.gloss_confusable })) : null} />
               <div className="flex flex-wrap gap-3">
                 <Button onClick={() => send({ type: "NEXT", target: pick(target) })}>{t("practice.next")}</Button>
                 <Button variant="outline" onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>
