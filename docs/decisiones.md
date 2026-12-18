@@ -739,3 +739,14 @@ cabeza medido desde su centro se promedia con un núcleo angular (σ = 8°). La 
 orejas se conservan, y el detalle de los rizos queda solo en la textura. Después se remalla y se vuelve a proyectar la
 textura (`stages/e2c`). También se ensanchó la transición del relleno de piel (σ = 8 px) para que no queden escalones
 de tono.
+
+## D-I7-05 — Rehacer la cabeza: dos caminos en paralelo (2026-12-18)
+**Pedido del usuario:** la cara, la nariz, los ojos y el pelo seguían sin parecerse a la referencia. Se prueban dos
+caminos a la vez:
+1. **TripoSG solo para la cabeza**, desde el primer plano sin lentes (`face_hd.png` más el alfa de BiRefNet). No usa
+   RMBG-1.4, que tiene licencia no comercial. Se generaron 3 semillas (unos 75 s cada una, 5,6 GB de VRAM máx.), con
+   rizos, barba, bigote y cejas esculpidos.
+2. **Base CC0 de MakeHuman** (`base.obj`, solo los assets; el código AGPL no se descarga), estilizada a caricatura.
+   Tiene la topología limpia de párpados, labios y orejas que se necesita para los blendshapes, pero le faltan pelo,
+   barba y ojos.
+Comparación en gris: `renders/e5_caminos_gris.png` (local, no entra a git).
