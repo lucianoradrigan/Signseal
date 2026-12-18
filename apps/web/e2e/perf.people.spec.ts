@@ -60,6 +60,7 @@ test.afterAll(async ({ browser }) => {
   const r = { fecha: new Date().toISOString(), chromium: browser.version(), cpu: os.cpus()[0]?.model, hilos_cpu: os.cpus().length,
     carga_media_1_5_15min: os.loadavg().map((x) => +x.toFixed(2)),   // otras cargas de la máquina contaminan la medición
     modo: "headless, cámara falsa y4m 30 fps (PopSign book, 1280×960 relleno), MediaPipe CPU, ORT wasm", ...out };
-  fs.writeFileSync(path.resolve("../../docs/rendimiento.json"), JSON.stringify(r, null, 1));
+  // SIGNSEAL_PERF_OUT permite no pisar la medición de referencia (docs/rendimiento.json) con una medición bajo carga
+  fs.writeFileSync(path.resolve(process.env.SIGNSEAL_PERF_OUT ?? "../../docs/rendimiento.json"), JSON.stringify(r, null, 1));
   console.log(JSON.stringify(r, null, 1));
 });

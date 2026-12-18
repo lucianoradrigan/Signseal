@@ -20,7 +20,7 @@ export function LanQr({ compact = false }: { compact?: boolean }) {
         <h2 className="text-xl font-semibold">Open on your phone</h2>
         {!compact && <p className="text-muted">Same Wi-Fi only — SignSeal is not on the internet. Letters and Text → Sign work on phones.</p>}
         <p className="font-mono">{url}</p>
-        <Link to="/phone" className="underline underline-offset-2">First time? Install the local certificate on your phone</Link>
+        <Link to="/phone" className="inline-flex min-h-12 items-center underline underline-offset-2">First time? Install the local certificate on your phone</Link>
       </div>
     </Card>
   );

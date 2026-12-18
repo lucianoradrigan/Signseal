@@ -141,7 +141,7 @@ function WordsInner({ targets, onResult }: WordsProps) {
             <>
               <Feedback d={res} otherLabel={other?.glosa} hint={pair && cat?.ncEnabled ? (pair.param in PARAMS ? t("practice.contrast", { other: pair.gloss_confusable, param: t(`practice.param.${pair.param as Param}`) })
                 : t("practice.contrastNear", { other: pair.gloss_confusable })) : null}
-                otherLink={other && <Link to="/look-up" search={{ q: other.glosa }} className="underline underline-offset-2">{t("practice.seeOther", { other: other.glosa })}</Link>}>
+                otherLink={other && <Link to="/look-up" search={{ q: other.glosa }} className="inline-flex min-h-12 items-center underline underline-offset-2">{t("practice.seeOther", { other: other.glosa })}</Link>}>
                 {(res.resultado === "casi" || res.resultado === "se_parecio_a_otra") && clips.length > 0 && (
                   <Button variant="outline" onClick={() => setSlow((x) => x + 1)} data-testid="slow">{t("practice.slow")}</Button>
                 )}

@@ -32,7 +32,7 @@ export default function Settings() {
             ))}
           </div>
         </fieldset>
-        <Link to="/welcome" className="inline-block text-sm underline underline-offset-2" data-testid="rerun-setup">Run the first-time setup again (hand, camera test)</Link>
+        <Link to="/welcome" className="inline-flex min-h-12 items-center text-sm underline underline-offset-2" data-testid="rerun-setup">Run the first-time setup again (hand, camera test)</Link>
       </Card>
       <Card className="flex items-start justify-between gap-4">
         <div><label htmlFor="mirror" className="text-xl font-semibold">{t("settings.mirror")}</label><p className="text-sm text-muted">{t("settings.mirrorHelp")}</p></div>

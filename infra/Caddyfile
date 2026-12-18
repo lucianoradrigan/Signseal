@@ -3,7 +3,7 @@
 	admin off
 	local_certs
 	# los navegadores no mandan SNI a una IP: sin esto, https://<IP> no encuentra su certificado
-	default_sni {$SIGNSEAL_LAN_ADDR:localhost}
+	default_sni {$SIGNSEAL_SNI}
 	# la redirección http → https la hace el bloque http:// de abajo (que además sirve la CA por http)
 	auto_https disable_redirects
 }

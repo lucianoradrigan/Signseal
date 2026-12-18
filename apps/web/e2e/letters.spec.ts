@@ -9,7 +9,7 @@ test("práctica de letras de punta a punta (sin mano → sin_evidencia) y libera
   const fb = page.getByTestId("feedback");
   await expect(fb).toBeVisible({ timeout: 30_000 });
   await expect(fb).toHaveAttribute("data-result", "sin_evidencia");
-  await expect(fb).toContainText("Show your hand");
+  await expect(fb).toContainText("Your hand is out of the frame");      // motivo concreto (tabla de I2.3)
   // salir de la ruta libera la cámara
   const tracks = await page.evaluate(() => (document.querySelector("video")!.srcObject as MediaStream).getTracks().length);
   expect(tracks).toBeGreaterThan(0);

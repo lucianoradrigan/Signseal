@@ -64,7 +64,7 @@ export default function Home() {
         <Link to="/test-drive" className={buttonVariants({ variant: "outline" })}>Start the test drive</Link>
       </Card>
       <LanQr />
-      <p className="text-sm text-muted"><Link to="/status" className="underline">Status &amp; diagnostics</Link></p>
+      <p className="text-sm text-muted"><Link to="/status" className="inline-flex min-h-12 items-center underline">Status &amp; diagnostics</Link></p>
     </div>
   );
 }

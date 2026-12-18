@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 test("Texto → Seña: frase con seña, deletreo y número", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });      // el reproductor arranca en pausa: pasos deterministas
   await page.goto("/look-up");
   await page.getByTestId("lookup-input").fill("Thank you, Ana! 2 dogs");
   await page.getByTestId("lookup-go").click();

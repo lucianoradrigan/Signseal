@@ -14,6 +14,8 @@ services:
     environment:
       SIGNSEAL_NC_ENABLED: ${SIGNSEAL_NC_ENABLED:-true}
       SIGNSEAL_LAN_ADDR: ${SIGNSEAL_LAN_ADDR:-}
+      # SNI por defecto (los navegadores no mandan SNI a una IP); compose resuelve el vacío, Caddy no
+      SIGNSEAL_SNI: ${SIGNSEAL_LAN_ADDR:-localhost}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./var/site:/srv:ro

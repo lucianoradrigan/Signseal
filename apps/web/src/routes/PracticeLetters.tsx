@@ -91,7 +91,7 @@ export function LetterPracticeView({ initial, pick = randomLetter, onResult }: L
           {res && (state.matches("success") || state.matches("feedback")) && (
             <>
               <Feedback d={res} otherLabel={otherLetter} hint={hint ? t(`practice.hint.${hint}`) : null}
-                otherLink={otherLetter && <Link to="/learn/letters/$letter" params={{ letter: otherLetter }} className="underline underline-offset-2">{t("practice.seeOther", { other: otherLetter })}</Link>} />
+                otherLink={otherLetter && <Link to="/learn/letters/$letter" params={{ letter: otherLetter }} className="inline-flex min-h-12 items-center underline underline-offset-2">{t("practice.seeOther", { other: otherLetter })}</Link>} />
               <div className="flex flex-wrap gap-3">
                 <Button onClick={() => send({ type: "NEXT", target: pick(target) })} data-testid="next">{t("practice.next")}</Button>
                 <Button variant="outline" onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>
