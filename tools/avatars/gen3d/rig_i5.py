@@ -303,6 +303,29 @@ for sd, sg in side_x.items():
     t = (P - W) @ u
     rad = np.linalg.norm((P - W) - np.outer(t, u), axis=1)
     dele |= (t > -0.004) & (t < 0.25 * H / 1.65) & (rad < 0.085) & (sg * P[:, 0] > sg * W[0] - 0.035)
+# color de piel de las manos del dibujo: textura de los mitones (proyectada de la hoja) antes de borrarlos
+img = next((n.image for mt in M.data.materials if mt and mt.use_nodes for n in mt.node_tree.nodes if n.type == "TEX_IMAGE" and n.image), None)
+skin = None
+if img is not None:
+    iw, ih = img.size
+    px = np.array(img.pixels[:], np.float32).reshape(ih, iw, -1)
+    uvl = M.data.uv_layers.active.data
+    cs = []
+    for poly in M.data.polygons:
+        for li in poly.loop_indices:
+            if dele[M.data.loops[li].vertex_index]:
+                u, v = uvl[li].uv
+                cs.append(px[min(ih - 1, max(0, int(v * ih))), min(iw - 1, max(0, int(u * iw))), :3])
+    if cs:
+        cs = np.array(cs)
+        lum = cs.mean(1)
+        cs = cs[(lum > np.percentile(lum, 40)) & (lum < np.percentile(lum, 95))]   # sin contornos ni brillos
+        r_, g_, b_ = cs[:, 0], cs[:, 1], cs[:, 2]
+        sk = (r_ > g_) & (g_ > b_) & (r_ - g_ > 0.08) & (r_ - g_ < 0.35) & (g_ - b_ > 0.03) & (r_ > 0.55)   # tono piel
+        if sk.sum() > 20:
+            cs = cs[sk]
+        skin = np.median(cs, 0)
+REP["piel_manos_srgb"] = None if skin is None else [round(float(x), 3) for x in skin]
 bm = bmesh.new()
 bm.from_mesh(M.data)
 bm.verts.ensure_lookup_table()
@@ -512,6 +535,14 @@ for o in (M, hands):
         mo = o.modifiers.new("Armature", "ARMATURE")
         mo.object = rig
     o.modifiers[[m.type for m in o.modifiers].index("ARMATURE")].object = rig
+# manos de I4 teñidas con la piel del dibujo (se conserva el relieve de luminancia de I4: uñas, nudillos)
+if skin is not None and hands.data.color_attributes:
+    ca_h = hands.data.color_attributes.active_color or hands.data.color_attributes[0]
+    hc = np.array([c.color_srgb[:] for c in ca_h.data], np.float32)
+    l = hc[:, :3].mean(1)
+    k = np.clip(l / max(np.median(l), 1e-3), 0.75, 1.15)
+    for c, kk in zip(ca_h.data, k):
+        c.color_srgb = (*np.clip(skin * kk, 0, 1), 1.0)
 REP["triangulos"] = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in (M, hands))
 
 # --- prueba de deformación (render) y exportación -------------------------------------------------------------------------
