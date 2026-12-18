@@ -15,3 +15,8 @@ Carga ajena al inicio ≈ 12 (GPU al 91 % por otros procesos: no se usa GPU).
 | 12:22 | F3 | 1er intento: M2 2/10 top-1. Ablación: el reemplazo de dedos lo causaba (formas con nombre salidas de letras ajustadas desde datos; B con dedos doblados). Formas con nombre reescritas como priors anatómicos + prior de B |
 | 12:24 | F3 | final: M2 6/10 top-1, 7/10 top-5 (sin limpiar: 5/10 y 9/10); suavizado sin desfase 0,6; letras 24/24 |
 | 12:28 | F3 | IK de contactos con la cara (contrato) + IK de proporciones en el GLB (ancla hombros/cara): M2 10/10 top-1 |
+| 12:47 | pulido | pecas, iris, cavidad de boca, barba; E2E avatar 9/9 |
+| 12:54 | F5 cierre | `pnpm build` ✅; typecheck ✅; `pnpm run up` (Docker) + `pnpm site`; `pnpm smoke` contra https://localhost **PASSED** (woman_comic 668 KB, man_comic 804 KB) |
+| 12:54 | Incidente | Ejecuté `pnpm up` (es el alias de *update* de pnpm, no el script) → cambió `pnpm-lock.yaml`. Se restauró con `git checkout` + `pnpm install --frozen-lockfile`; tests y typecheck verdes. Sin efecto en el repo |
+| 12:54 | P/Q | P y Q inclinadas 50° hacia abajo; M1 P 0,88, Q 0,95 (24/24 se mantiene) |
+| 12:54 | Silueta | Renders de validación con las piernas casi verticales, como la hoja: IoU Woman 0,75/0,62, Man 0,67/0,64 |
