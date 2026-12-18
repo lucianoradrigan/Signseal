@@ -1,0 +1,382 @@
+{
+ "letras_m1_top1": 24,
+ "letras_total": 24,
+ "letras": [
+  {
+   "letra": "A",
+   "top1": "A",
+   "ok": true,
+   "p": 0.930221676826477
+  },
+  {
+   "letra": "B",
+   "top1": "B",
+   "ok": true,
+   "p": 0.8562076687812805
+  },
+  {
+   "letra": "C",
+   "top1": "C",
+   "ok": true,
+   "p": 0.9244096279144287
+  },
+  {
+   "letra": "D",
+   "top1": "D",
+   "ok": true,
+   "p": 0.9154915809631348
+  },
+  {
+   "letra": "E",
+   "top1": "E",
+   "ok": true,
+   "p": 0.9261546730995178
+  },
+  {
+   "letra": "F",
+   "top1": "F",
+   "ok": true,
+   "p": 0.9322271943092346
+  },
+  {
+   "letra": "G",
+   "top1": "G",
+   "ok": true,
+   "p": 0.9374493360519409
+  },
+  {
+   "letra": "H",
+   "top1": "H",
+   "ok": true,
+   "p": 0.9233301877975464
+  },
+  {
+   "letra": "I",
+   "top1": "I",
+   "ok": true,
+   "p": 0.9278061389923096
+  },
+  {
+   "letra": "K",
+   "top1": "K",
+   "ok": true,
+   "p": 0.9327743649482727
+  },
+  {
+   "letra": "L",
+   "top1": "L",
+   "ok": true,
+   "p": 0.9221965670585632
+  },
+  {
+   "letra": "M",
+   "top1": "M",
+   "ok": true,
+   "p": 0.9182553887367249
+  },
+  {
+   "letra": "N",
+   "top1": "N",
+   "ok": true,
+   "p": 0.9344462156295776
+  },
+  {
+   "letra": "O",
+   "top1": "O",
+   "ok": true,
+   "p": 0.9307798743247986
+  },
+  {
+   "letra": "P",
+   "top1": "P",
+   "ok": true,
+   "p": 0.9296536445617676
+  },
+  {
+   "letra": "Q",
+   "top1": "Q",
+   "ok": true,
+   "p": 0.9470452666282654
+  },
+  {
+   "letra": "R",
+   "top1": "R",
+   "ok": true,
+   "p": 0.9163296222686768
+  },
+  {
+   "letra": "S",
+   "top1": "S",
+   "ok": true,
+   "p": 0.9304875135421753
+  },
+  {
+   "letra": "T",
+   "top1": "T",
+   "ok": true,
+   "p": 0.9157989025115967
+  },
+  {
+   "letra": "U",
+   "top1": "U",
+   "ok": true,
+   "p": 0.9215117692947388
+  },
+  {
+   "letra": "V",
+   "top1": "V",
+   "ok": true,
+   "p": 0.9181563854217529
+  },
+  {
+   "letra": "W",
+   "top1": "W",
+   "ok": true,
+   "p": 0.9316344261169434
+  },
+  {
+   "letra": "X",
+   "top1": "X",
+   "ok": true,
+   "p": 0.9531211256980896
+  },
+  {
+   "letra": "Y",
+   "top1": "Y",
+   "ok": true,
+   "p": 0.9247176051139832
+  }
+ ],
+ "palabras_m2_top1": 6,
+ "palabras_m2_top5": 7,
+ "palabras_original_top1": 10,
+ "palabras_total": 10,
+ "palabras": [
+  {
+   "pedida": "hello",
+   "glosa": "hello",
+   "sign_id": "ASLLEX:D_02_055",
+   "sample_id": "asl_signs:3775973300",
+   "segmentos": [
+    "flat-B"
+   ],
+   "espejado": false,
+   "contactos_o_penetraciones": 0,
+   "frames": 24,
+   "original": {
+    "top1": "ASLLEX:D_02_055",
+    "rank": 1,
+    "p": 0.9610676765441895
+   },
+   "avatar": {
+    "top1": "ASLLEX:D_02_055",
+    "rank": 1,
+    "p": 0.9229636192321777
+   }
+  },
+  {
+   "pedida": "thank you",
+   "glosa": "thank you",
+   "sign_id": "ASLLEX:H_02_053",
+   "sample_id": "asl_signs:2260139756",
+   "segmentos": [
+    "open-B"
+   ],
+   "espejado": true,
+   "contactos_o_penetraciones": 0,
+   "frames": 20,
+   "original": {
+    "top1": "ASLLEX:H_02_053",
+    "rank": 1,
+    "p": 0.9637199640274048
+   },
+   "avatar": {
+    "top1": "NADA",
+    "rank": 9,
+    "p": 0.0034287699963897467
+   }
+  },
+  {
+   "pedida": "please",
+   "glosa": "please",
+   "sign_id": "ASLLEX:B_02_007",
+   "sample_id": "asl_signs:1342120105",
+   "segmentos": [
+    "open-B"
+   ],
+   "espejado": false,
+   "contactos_o_penetraciones": 0,
+   "frames": 26,
+   "original": {
+    "top1": "ASLLEX:B_02_007",
+    "rank": 1,
+    "p": 0.9634782075881958
+   },
+   "avatar": {
+    "top1": "ASLLEX:B_02_007",
+    "rank": 1,
+    "p": 0.9720467329025269
+   }
+  },
+  {
+   "pedida": "yes",
+   "glosa": "yes",
+   "sign_id": "ASLLEX:G_03_074",
+   "sample_id": "asl_signs:1872050114",
+   "segmentos": [
+    "S"
+   ],
+   "espejado": false,
+   "contactos_o_penetraciones": 0,
+   "frames": 22,
+   "original": {
+    "top1": "ASLLEX:G_03_074",
+    "rank": 1,
+    "p": 0.9707852602005005
+   },
+   "avatar": {
+    "top1": "ASLLEX:D_03_027",
+    "rank": 9,
+    "p": 0.008548359386622906
+   }
+  },
+  {
+   "pedida": "no",
+   "glosa": "no",
+   "sign_id": "ASLLEX:C_03_041",
+   "sample_id": "asl_signs:2320312741",
+   "segmentos": [
+    "open-H",
+    "closed-H"
+   ],
+   "espejado": false,
+   "contactos_o_penetraciones": 0,
+   "frames": 26,
+   "original": {
+    "top1": "ASLLEX:C_03_041",
+    "rank": 1,
+    "p": 0.9603716135025024
+   },
+   "avatar": {
+    "top1": "ASLLEX:C_03_041",
+    "rank": 1,
+    "p": 0.9853958487510681
+   }
+  },
+  {
+   "pedida": "mom",
+   "glosa": "mother",
+   "sign_id": "ASLLEX:B_02_008",
+   "sample_id": "asl_signs:1537737859",
+   "segmentos": [
+    "5"
+   ],
+   "espejado": false,
+   "contactos_o_penetraciones": 0,
+   "frames": 16,
+   "original": {
+    "top1": "ASLLEX:B_02_008",
+    "rank": 1,
+    "p": 0.9473683834075928
+   },
+   "avatar": {
+    "top1": "ASLLEX:B_01_086",
+    "rank": 2,
+    "p": 0.22211436927318573
+   }
+  },
+  {
+   "pedida": "dad",
+   "glosa": "father",
+   "sign_id": "ASLLEX:B_01_077",
+   "sample_id": "asl_signs:2203575924",
+   "segmentos": [
+    "5"
+   ],
+   "espejado": false,
+   "contactos_o_penetraciones": 0,
+   "frames": 17,
+   "original": {
+    "top1": "ASLLEX:B_01_077",
+    "rank": 1,
+    "p": 0.9577521085739136
+   },
+   "avatar": {
+    "top1": "ASLLEX:B_01_077",
+    "rank": 1,
+    "p": 0.4399341940879822
+   }
+  },
+  {
+   "pedida": "love",
+   "glosa": "happy",
+   "sign_id": "ASLLEX:C_03_078",
+   "sample_id": "asl_signs:1219255398",
+   "segmentos": [
+    "open-B"
+   ],
+   "espejado": false,
+   "contactos_o_penetraciones": 0,
+   "frames": 22,
+   "original": {
+    "top1": "ASLLEX:C_03_078",
+    "rank": 1,
+    "p": 0.959105908870697
+   },
+   "avatar": {
+    "top1": "ASLLEX:C_03_078",
+    "rank": 1,
+    "p": 0.7020995616912842
+   }
+  },
+  {
+   "pedida": "eat",
+   "glosa": "eat",
+   "sign_id": "ASLLEX:B_02_002",
+   "sample_id": "asl_signs:145765525",
+   "segmentos": [
+    "flat-O"
+   ],
+   "espejado": true,
+   "contactos_o_penetraciones": 0,
+   "frames": 22,
+   "original": {
+    "top1": "ASLLEX:B_02_002",
+    "rank": 1,
+    "p": 0.9807815551757812
+   },
+   "avatar": {
+    "top1": "NADA",
+    "rank": 10,
+    "p": 0.0015468329656869173
+   }
+  },
+  {
+   "pedida": "drink",
+   "glosa": "drink",
+   "sign_id": "ASLLEX:B_02_012",
+   "sample_id": "asl_signs:1949288388",
+   "segmentos": [
+    "C"
+   ],
+   "espejado": false,
+   "contactos_o_penetraciones": 0,
+   "frames": 20,
+   "original": {
+    "top1": "ASLLEX:B_02_012",
+    "rank": 1,
+    "p": 0.9594666361808777
+   },
+   "avatar": {
+    "top1": "ASLLEX:B_02_012",
+    "rank": 1,
+    "p": 0.8101403713226318
+   }
+  }
+ ],
+ "nota": "Woman y Man usan el mismo esqueleto del contrato (mismas rotaciones → mismos puntos): el resultado vale para los dos personajes. Las proporciones visuales (cabeza ×1,1, manos ×1,25) son escala de hueso en la web y no cambian lo que se evalúa.",
+ "i3_referencia": {
+  "letras": "20/24",
+  "palabras": "92/189 (solver en vivo, otro conjunto)"
+ }
+}

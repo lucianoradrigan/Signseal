@@ -1,0 +1,282 @@
+[
+ {
+  "pedida": "hello",
+  "glosa": "hello",
+  "sign_id": "ASLLEX:D_02_055",
+  "en_m2": true,
+  "candidatos": 30,
+  "datasets_candidatos": [
+   "asl_signs"
+  ],
+  "probados": [
+   {
+    "sample_id": "asl_signs:3775973300",
+    "centralidad": 1,
+    "m2_rank": 1,
+    "m2_top1": "ASLLEX:D_02_055",
+    "q": 1.0
+   }
+  ],
+  "sample_id": "asl_signs:3775973300",
+  "dataset": "asl_signs",
+  "licencia": "Google asl-signs (Kaggle GISLR) — CC BY 4.0",
+  "signer_id": "asl_signs:26734",
+  "quality_score": 1.0,
+  "frames": 24,
+  "m2_rank": 1,
+  "centralidad_dtw": 1,
+  "archivo": "tools/avatars/out/words/ASLLEX_D_02_055.f32"
+ },
+ {
+  "pedida": "thank you",
+  "glosa": "thank you",
+  "sign_id": "ASLLEX:H_02_053",
+  "en_m2": true,
+  "candidatos": 30,
+  "datasets_candidatos": [
+   "asl_signs"
+  ],
+  "probados": [
+   {
+    "sample_id": "asl_signs:2260139756",
+    "centralidad": 1,
+    "m2_rank": 1,
+    "m2_top1": "ASLLEX:H_02_053",
+    "q": 0.95
+   }
+  ],
+  "sample_id": "asl_signs:2260139756",
+  "dataset": "asl_signs",
+  "licencia": "Google asl-signs (Kaggle GISLR) — CC BY 4.0",
+  "signer_id": "asl_signs:16069",
+  "quality_score": 0.95,
+  "frames": 20,
+  "m2_rank": 1,
+  "centralidad_dtw": 1,
+  "archivo": "tools/avatars/out/words/ASLLEX_H_02_053.f32"
+ },
+ {
+  "pedida": "please",
+  "glosa": "please",
+  "sign_id": "ASLLEX:B_02_007",
+  "en_m2": true,
+  "candidatos": 30,
+  "datasets_candidatos": [
+   "asl_signs"
+  ],
+  "probados": [
+   {
+    "sample_id": "asl_signs:1342120105",
+    "centralidad": 1,
+    "m2_rank": 1,
+    "m2_top1": "ASLLEX:B_02_007",
+    "q": 1.0
+   }
+  ],
+  "sample_id": "asl_signs:1342120105",
+  "dataset": "asl_signs",
+  "licencia": "Google asl-signs (Kaggle GISLR) — CC BY 4.0",
+  "signer_id": "asl_signs:2044",
+  "quality_score": 1.0,
+  "frames": 26,
+  "m2_rank": 1,
+  "centralidad_dtw": 1,
+  "archivo": "tools/avatars/out/words/ASLLEX_B_02_007.f32"
+ },
+ {
+  "pedida": "yes",
+  "glosa": "yes",
+  "sign_id": "ASLLEX:G_03_074",
+  "en_m2": true,
+  "candidatos": 30,
+  "datasets_candidatos": [
+   "asl_signs"
+  ],
+  "probados": [
+   {
+    "sample_id": "asl_signs:1872050114",
+    "centralidad": 1,
+    "m2_rank": 1,
+    "m2_top1": "ASLLEX:G_03_074",
+    "q": 1.0
+   }
+  ],
+  "sample_id": "asl_signs:1872050114",
+  "dataset": "asl_signs",
+  "licencia": "Google asl-signs (Kaggle GISLR) — CC BY 4.0",
+  "signer_id": "asl_signs:28656",
+  "quality_score": 1.0,
+  "frames": 22,
+  "m2_rank": 1,
+  "centralidad_dtw": 1,
+  "archivo": "tools/avatars/out/words/ASLLEX_G_03_074.f32"
+ },
+ {
+  "pedida": "no",
+  "glosa": "no",
+  "sign_id": "ASLLEX:C_03_041",
+  "en_m2": true,
+  "candidatos": 30,
+  "datasets_candidatos": [
+   "asl_signs"
+  ],
+  "probados": [
+   {
+    "sample_id": "asl_signs:2320312741",
+    "centralidad": 1,
+    "m2_rank": 1,
+    "m2_top1": "ASLLEX:C_03_041",
+    "q": 1.0
+   }
+  ],
+  "sample_id": "asl_signs:2320312741",
+  "dataset": "asl_signs",
+  "licencia": "Google asl-signs (Kaggle GISLR) — CC BY 4.0",
+  "signer_id": "asl_signs:26734",
+  "quality_score": 1.0,
+  "frames": 26,
+  "m2_rank": 1,
+  "centralidad_dtw": 1,
+  "archivo": "tools/avatars/out/words/ASLLEX_C_03_041.f32"
+ },
+ {
+  "pedida": "mom",
+  "glosa": "mother",
+  "sign_id": "ASLLEX:B_02_008",
+  "en_m2": true,
+  "candidatos": 30,
+  "datasets_candidatos": [
+   "asl_signs"
+  ],
+  "probados": [
+   {
+    "sample_id": "asl_signs:1537737859",
+    "centralidad": 1,
+    "m2_rank": 1,
+    "m2_top1": "ASLLEX:B_02_008",
+    "q": 1.0
+   }
+  ],
+  "sample_id": "asl_signs:1537737859",
+  "dataset": "asl_signs",
+  "licencia": "Google asl-signs (Kaggle GISLR) — CC BY 4.0",
+  "signer_id": "asl_signs:53618",
+  "quality_score": 1.0,
+  "frames": 16,
+  "m2_rank": 1,
+  "centralidad_dtw": 1,
+  "archivo": "tools/avatars/out/words/ASLLEX_B_02_008.f32"
+ },
+ {
+  "pedida": "dad",
+  "glosa": "father",
+  "sign_id": "ASLLEX:B_01_077",
+  "en_m2": true,
+  "candidatos": 30,
+  "datasets_candidatos": [
+   "asl_signs"
+  ],
+  "probados": [
+   {
+    "sample_id": "asl_signs:2203575924",
+    "centralidad": 1,
+    "m2_rank": 1,
+    "m2_top1": "ASLLEX:B_01_077",
+    "q": 1.0
+   }
+  ],
+  "sample_id": "asl_signs:2203575924",
+  "dataset": "asl_signs",
+  "licencia": "Google asl-signs (Kaggle GISLR) — CC BY 4.0",
+  "signer_id": "asl_signs:2044",
+  "quality_score": 1.0,
+  "frames": 17,
+  "m2_rank": 1,
+  "centralidad_dtw": 1,
+  "archivo": "tools/avatars/out/words/ASLLEX_B_01_077.f32"
+ },
+ {
+  "pedida": "love",
+  "glosa": "happy",
+  "sign_id": "ASLLEX:C_03_078",
+  "en_m2": true,
+  "candidatos": 30,
+  "datasets_candidatos": [
+   "asl_signs"
+  ],
+  "probados": [
+   {
+    "sample_id": "asl_signs:1219255398",
+    "centralidad": 1,
+    "m2_rank": 1,
+    "m2_top1": "ASLLEX:C_03_078",
+    "q": 1.0
+   }
+  ],
+  "sample_id": "asl_signs:1219255398",
+  "dataset": "asl_signs",
+  "licencia": "Google asl-signs (Kaggle GISLR) — CC BY 4.0",
+  "signer_id": "asl_signs:37779",
+  "quality_score": 1.0,
+  "frames": 22,
+  "m2_rank": 1,
+  "centralidad_dtw": 1,
+  "archivo": "tools/avatars/out/words/ASLLEX_C_03_078.f32"
+ },
+ {
+  "pedida": "eat",
+  "glosa": "eat",
+  "sign_id": "ASLLEX:B_02_002",
+  "en_m2": true,
+  "candidatos": 30,
+  "datasets_candidatos": [
+   "asl_signs"
+  ],
+  "probados": [
+   {
+    "sample_id": "asl_signs:145765525",
+    "centralidad": 1,
+    "m2_rank": 1,
+    "m2_top1": "ASLLEX:B_02_002",
+    "q": 1.0
+   }
+  ],
+  "sample_id": "asl_signs:145765525",
+  "dataset": "asl_signs",
+  "licencia": "Google asl-signs (Kaggle GISLR) — CC BY 4.0",
+  "signer_id": "asl_signs:22343",
+  "quality_score": 1.0,
+  "frames": 22,
+  "m2_rank": 1,
+  "centralidad_dtw": 1,
+  "archivo": "tools/avatars/out/words/ASLLEX_B_02_002.f32"
+ },
+ {
+  "pedida": "drink",
+  "glosa": "drink",
+  "sign_id": "ASLLEX:B_02_012",
+  "en_m2": true,
+  "candidatos": 30,
+  "datasets_candidatos": [
+   "asl_signs"
+  ],
+  "probados": [
+   {
+    "sample_id": "asl_signs:1949288388",
+    "centralidad": 1,
+    "m2_rank": 1,
+    "m2_top1": "ASLLEX:B_02_012",
+    "q": 1.0
+   }
+  ],
+  "sample_id": "asl_signs:1949288388",
+  "dataset": "asl_signs",
+  "licencia": "Google asl-signs (Kaggle GISLR) — CC BY 4.0",
+  "signer_id": "asl_signs:26734",
+  "quality_score": 1.0,
+  "frames": 20,
+  "m2_rank": 1,
+  "centralidad_dtw": 1,
+  "archivo": "tools/avatars/out/words/ASLLEX_B_02_012.f32"
+ }
+]

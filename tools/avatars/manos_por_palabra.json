@@ -1,0 +1,13 @@
+{
+ "_doc": "I4 F3 — tabla ESCRITA A MANO (ver docs/manos_por_palabra.md). Por palabra: configuraciones permitidas de la mano dominante en orden; el generador asigna a cada frame la más cercana a la medida (con histéresis) y la reemplaza por la de la biblioteca. ASL-LEX (CC BY-NC) solo se consultó como pista (D-I4-09).",
+ "ASLLEX:D_02_055": {"gloss": "hello", "dom": ["flat-B"], "nondom": "rest"},
+ "ASLLEX:H_02_053": {"gloss": "thank you", "dom": ["open-B"], "nondom": "rest"},
+ "ASLLEX:B_02_007": {"gloss": "please", "dom": ["open-B"], "nondom": "rest"},
+ "ASLLEX:G_03_074": {"gloss": "yes", "dom": ["S"], "nondom": "rest"},
+ "ASLLEX:C_03_041": {"gloss": "no", "dom": ["open-H", "closed-H"], "nondom": "rest"},
+ "ASLLEX:B_02_008": {"gloss": "mother", "dom": ["5"], "nondom": "rest"},
+ "ASLLEX:B_01_077": {"gloss": "father", "dom": ["5"], "nondom": "rest"},
+ "ASLLEX:C_03_078": {"gloss": "happy", "dom": ["open-B"], "nondom": "rest"},
+ "ASLLEX:B_02_002": {"gloss": "eat", "dom": ["flat-O"], "nondom": "rest"},
+ "ASLLEX:B_02_012": {"gloss": "drink", "dom": ["C"], "nondom": "rest"}
+}

@@ -4,11 +4,11 @@
  * `{ version, fps, nb, clips: { <nombre>: { n, q: number[] (n × NB × 4, 4 decimales), face?: Record<key, number[]> } } }`.
  * Nombres: `idle`, `letter_<X>`, `sign_<id>`.
  */
-import { BONE_INDEX as BI, NB, type Side } from "./skeleton";
+import { BONE_INDEX as BI, BONES, NB, type Side } from "./skeleton";
 import { clonePose, fk, restPose, type RigPose } from "./fk";
 import { add, type Q, type V3 } from "./math";
 import { applyHandshape, type Handshape, type HandOrient, setHandOrient } from "./handshape";
-import { slerpPose, solveArm, solveLetter } from "./solve";
+import { avatarHandPoints, mirrorPose, slerpPose, solveArm, solveLetter, solveSequence, TEMPLATE_ASPECT } from "./solve";
 
 export interface HandLib {
   letters: Record<string, { shape: Handshape; orient: HandOrient }>;
@@ -120,4 +120,91 @@ export function decodeClip(c: ClipData, root?: V3): RigPose[] {
     out.push(p);
   }
   return out;
+}
+
+// ------------------------------------------------------------------------------------------------ palabras (F3)
+
+export interface WordSpec { dom: string[]; nondom: "rest" | string }
+export interface WordReport { dominant: Side; mirrored: boolean; segments: { shape: string; from: number; to: number }[]; penetrations: number; frames: number }
+
+const FINGER_RE = /(Thumb|Index|Middle|Ring|Little)/;
+const isFingerOf = (n: string, side: Side) => n.startsWith(side) && FINGER_RE.test(n);
+const ARM = ["Shoulder", "UpperArm", "LowerArm", "Hand"];
+
+/** suavizado sin desfase: exponencial hacia adelante y luego hacia atrás (por hueso, slerp) */
+function zeroPhase(ps: RigPose[], a: number, bones: number[]) {
+  const sl = (x: Q, y: Q, t: number) => slerpPose({ rot: [x], root: [0, 0, 0], face: {} }, { rot: [y], root: [0, 0, 0], face: {} }, t).rot[0];
+  for (const b of bones) {
+    for (let i = 1; i < ps.length; i++) ps[i].rot[b] = sl(ps[i - 1].rot[b], ps[i].rot[b], a);
+    for (let i = ps.length - 2; i >= 0; i--) ps[i].rot[b] = sl(ps[i + 1].rot[b], ps[i].rot[b], a);
+  }
+}
+function zeroPhaseFace(ps: RigPose[], a: number) {
+  const keys = new Set(ps.flatMap((p) => Object.keys(p.face)));
+  for (const k of keys) {
+    for (let i = 1; i < ps.length; i++) ps[i].face[k] = (ps[i - 1].face[k] ?? 0) + a * ((ps[i].face[k] ?? 0) - (ps[i - 1].face[k] ?? 0));
+    for (let i = ps.length - 2; i >= 0; i--) ps[i].face[k] = (ps[i + 1].face[k] ?? 0) + a * ((ps[i].face[k] ?? 0) - (ps[i + 1].face[k] ?? 0));
+  }
+}
+
+/**
+ * Clip limpio de una palabra desde landmarks (asl-signs/PopSign): brazo, muñeca y orientación de la palma vienen de los
+ * datos (solver de I3 + filtro sin desfase); los dedos se reemplazan por las configuraciones de la biblioteca
+ * (segmentos por frame entre las permitidas, con histéresis); la mano no dominante en reposo si `nondom = "rest"`;
+ * cara de los datos ×`faceGain`; entra y sale del reposo.
+ */
+export function wordClip(frames: Float32Array, lib: HandLib, spec: WordSpec, opts: { aspect?: number; faceGain?: number; restIn?: number; restOut?: number; stages?: string } = {}): { poses: RigPose[]; aligned: RigPose[]; report: WordReport } {
+  const raw = solveSequence(frames, opts.aspect ?? TEMPLATE_ASPECT, 0);
+  const n = raw.length, idle = idlePose();
+  // dominante = la mano con más recorrido de muñeca
+  const energy = (side: Side) => { let e = 0, prev: V3 | null = null; for (const p of raw) { const w = fk(p).pos[BI[`${side}Hand`]]; if (prev) e += Math.hypot(w[0] - prev[0], w[1] - prev[1], w[2] - prev[2]); prev = w; } return e; };
+  // dominante = la mano más alta en promedio (la que signa); el recorrido engaña: el brazo sin mano detectada mete ruido
+  const height = (side: Side) => raw.reduce((a, p) => a + fk(p).pos[BI[`${side}Hand`]][1], 0) / Math.max(1, raw.length);
+  void energy;
+  const dom: Side = height("right") >= height("left") ? "right" : "left", non: Side = dom === "right" ? "left" : "right";
+  const ps = raw.map((p) => clonePose(p));
+  // 1) no dominante en reposo
+  const ST = opts.stages ?? "rest,smooth,fingers";
+  if (ST.includes("rest") && spec.nondom === "rest") for (const p of ps) for (const b of BONES) if (b.name.startsWith(non) && (ARM.some((a) => b.name === `${non}${a}`) || FINGER_RE.test(b.name))) p.rot[BI[b.name]] = [...idle.rot[BI[b.name]]] as Q;
+  // 2) brazo, muñeca, tronco y cabeza: filtro sin desfase
+  const body = BONES.map((b, i) => (FINGER_RE.test(b.name) ? -1 : i)).filter((i) => i >= 0);
+  if (ST.includes("smooth")) zeroPhase(ps, Number(process.env.SIGNSEAL_SMOOTH ?? 0.6), body);   // 0,6: corte suave (0,4 borraba el golpe de THANK YOU)
+  // 3) dedos: configuración más cercana por frame (en el marco de la muñeca suavizada) + histéresis (ventana 7)
+  const shapes = spec.dom.map((s) => lib.shapes[s]?.shape ?? lib.letters[s]?.shape).filter(Boolean) as Handshape[];
+  const pick: number[] = raw.map((p, t) => {
+    if (shapes.length === 1) return 0;
+    const meas = clonePose(ps[t]);
+    for (const b of BONES) if (isFingerOf(b.name, dom)) meas.rot[BI[b.name]] = p.rot[BI[b.name]];
+    const M = avatarHandPoints(meas, dom);
+    let best = 0, bd = Infinity;
+    const pinch = (H: V3[]) => Math.hypot(H[4][0] - H[8][0], H[4][1] - H[8][1], H[4][2] - H[8][2]) / Math.max(1e-6, Math.hypot(H[9][0] - H[0][0], H[9][1] - H[0][1], H[9][2] - H[0][2]));
+    shapes.forEach((s, k) => { const c = clonePose(ps[t]); applyHandshape(c, dom, s); const P = avatarHandPoints(c, dom); let d = 0.15 * Math.abs(pinch(P) - pinch(M)) / 0.1; for (const i of [4, 8, 12, 16, 20]) d += Math.hypot(P[i][0] - M[i][0] - (P[0][0] - M[0][0]), P[i][1] - M[i][1] - (P[0][1] - M[0][1]), P[i][2] - M[i][2] - (P[0][2] - M[0][2])); if (d < bd) { bd = d; best = k; } });
+    return best;
+  });
+  const sm = pick.map((_, t) => { const c = new Array(shapes.length).fill(0); for (let k = Math.max(0, t - 3); k <= Math.min(n - 1, t + 3); k++) c[pick[k]]++; return c.indexOf(Math.max(...c)); });
+  const segments: WordReport["segments"] = [];
+  sm.forEach((k, t) => { const last = segments[segments.length - 1]; if (last && last.shape === spec.dom[k]) last.to = t; else segments.push({ shape: spec.dom[k], from: t, to: t }); });
+  if (ST.includes("fingers")) ps.forEach((p, t) => applyHandshape(p, dom, shapes[sm[t]]));
+  if (spec.nondom !== "rest" && lib.shapes[spec.nondom]) ps.forEach((p) => applyHandshape(p, non, lib.shapes[spec.nondom].shape));
+  zeroPhase(ps, 0.5, BONES.map((b, i) => (isFingerOf(b.name, dom) ? i : -1)).filter((i) => i >= 0));   // transiciones suaves entre segmentos
+  // 4) cara: de los datos, amplificada (cómic) y suavizada; el parpadeo lo pone el reproductor
+  const g = opts.faceGain ?? 1.4;
+  for (const p of ps) for (const k in p.face) p.face[k] = Math.min(1, p.face[k] * g);
+  zeroPhaseFace(ps, 0.5);
+  // 5) penetraciones: muñeca/puntas de la dominante dentro del torso (caja) o de la cabeza (esfera)
+  let pen = 0;
+  for (const p of ps) {
+    const F = fk(p), head = F.pos[BI.head], chest = F.pos[BI.chest], H = avatarHandPoints(p, dom);
+    const inside = H.some((q) => Math.hypot(q[0] - head[0], q[1] - head[1] - 0.09, q[2] - head[2]) < 0.075 || (Math.abs(q[0] - chest[0]) < 0.13 && q[1] > chest[1] - 0.25 && q[1] < chest[1] + 0.12 && q[2] < chest[2] + 0.06));
+    if (inside) pen++;
+  }
+  // 6) reposo al inicio y al final
+  const rin = opts.restIn ?? 8, rout = opts.restOut ?? 10;
+  const pre = Array.from({ length: rin }, (_, k) => slerpPose(idle, ps[0], ease((k + 1) / (rin + 1))));
+  const post = Array.from({ length: rout }, (_, k) => slerpPose(ps[n - 1], idle, ease((k + 1) / (rout + 1))));
+  let out = [...pre, ...ps, ...post];
+  // el personaje signa siempre con la mano derecha (D-I4-10): si en el origen domina la izquierda, se espeja el clip.
+  // `aligned` (para la ida y vuelta con M2) queda con la lateralidad del origen.
+  if (dom === "left") out = out.map((p) => mirrorPose(p));
+  return { poses: out, aligned: ps, report: { dominant: dom, mirrored: dom === "left", segments, penetrations: pen, frames: n } };
 }

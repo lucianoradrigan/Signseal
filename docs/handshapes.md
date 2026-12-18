@@ -11,7 +11,7 @@ Inicio: prior escrito a mano (A, S, T, M, N, E: `tools/avatars/handshape_priors.
 | Letra | Inicio | Antes: top-1 (p) | Después: top-1 (p) | Contactos dedo-dedo | Índice | Medio | Anular | Meñique | Pulgar |
 |---|---|---|---|---|---|---|---|---|---|
 | A | prior | A (0.93) | **A** (0.93) | 0 | [87, 0, 100, 45] | [85, 0, 100, 45] | [85, 0, 100, 45] | [85, 0, 100, 45] | [-7, -8, 0, 8, 0] |
-| B | solver | W (0.06) | **B** (0.59) | 0 | [48, -25, 105, 9] | [25, -25, 110, 16] | [33, -25, 110, 33] | [12, -20, 110, 58] | [-10, 17, 0, 17, 7] |
+| B | prior | H (0.05) | **B** (0.86) | 0 | [0, -4, 3, 0] | [20, 25, 0, 0] | [-5, 16, -2, 0] | [12, 25, 5, 2] | [28, -37, 3, 20, 20] |
 | C | solver | C (0.92) | **C** (0.92) | 0 | [5, -21, 62, 23] | [1, -23, 71, 35] | [3, -21, 68, 36] | [12, -15, 47, 32] | [17, 10, 0, 22, -14] |
 | D | solver | L (0.02) | **D** (0.91) | 0 | [3, -7, 7, -5] | [21, -20, 110, 10] | [16, -23, 110, 38] | [3, -14, 110, 57] | [2, 13, 8, 46, 31] |
 | E | prior | E (0.92) | **E** (0.93) | 0 | [33, 0, 100, 75] | [37, 0, 100, 75] | [33, 0, 100, 75] | [35, 0, 100, 75] | [42, 35, 28, 45, 45] |
@@ -41,21 +41,23 @@ J y Z (con movimiento) usan I y 1 (índice) más una trayectoria: ver `tools/ava
 
 | Nombre | Descripción | Dedos (I, M, A, Me) | Pulgar |
 |---|---|---|---|
-| 5 | Mano abierta, dedos separados, pulgar afuera | [0, 0, 0, 0] [0, 0, 0, 0] [0, 0, 0, 0] [0, 0, 0, 0] | [-8, 20, 0, 2, 12] |
-| flat-O | Yemas juntas tocando el pulgar, dedos rectos (O plana) | [55, 0, 35, 10] [55, 0, 35, 10] [55, 0, 35, 10] [55, 0, 35, 10] | [13, 3, 0, 19, -21] |
-| bent-5 | 5 con los nudillos doblados ~60°, dedos rectos | [60, 0, 0, 0] [60, 0, 0, 0] [60, 0, 0, 0] [60, 0, 0, 0] | [-8, 20, 0, 2, 12] |
-| claw-5 | 5 con los dedos en garra | [10, 0, 75, 55] [10, 0, 75, 55] [10, 0, 75, 55] [10, 0, 75, 55] | [10, -20, 0, 30, 30] |
-| 1 | Índice extendido, resto en puño con el pulgar sobre el medio | [0, 0, 0, 0] [90, 2, 103, 47] [87, 0, 100, 45] [79, -2, 102, 47] | [28, 25, 36, 35, 20] |
+| 5 | Mano abierta, dedos separados, pulgar afuera | [0, 12, 0, 0] [0, 0, 0, 0] [0, -8, 0, 0] [0, -18, 0, 0] | [5, 35, 0, 5, 0] |
+| flat-O | Yemas juntas tocando el pulgar, dedos rectos (O plana) | [50, -6, 30, 10] [50, 0, 30, 10] [50, 6, 30, 10] [50, 12, 30, 10] | [35, -25, 0, 20, 10] |
+| bent-5 | 5 con los nudillos doblados ~60°, dedos rectos | [60, 12, 0, 0] [60, 0, 0, 0] [60, -8, 0, 0] [60, -18, 0, 0] | [5, 35, 0, 5, 0] |
+| claw-5 | 5 con los dedos en garra | [10, 12, 75, 55] [10, 0, 75, 55] [10, -8, 75, 55] [10, -18, 75, 55] | [10, 25, 0, 30, 30] |
+| 1 | Índice extendido, resto en puño con el pulgar sobre el medio | [0, 0, 0, 0] [90, 2, 103, 47] [87, 0, 100, 45] [79, -2, 102, 47] | [30, -25, 0, 20, 20] |
 | V | = letra V | [10, 8, 0, -4] [7, -22, 1, -5] [30, -25, 110, 21] [37, -17, 110, 15] | [4, -4, 3, 46, -9] |
-| 3 | V con el pulgar extendido | [10, 8, 0, -4] [7, -22, 1, -5] [30, -25, 110, 21] [37, -17, 110, 15] | [-8, 20, 0, 2, 12] |
+| 3 | V con el pulgar extendido | [10, 8, 0, -4] [7, -22, 1, -5] [30, -25, 110, 21] [37, -17, 110, 15] | [5, 35, 0, 5, 0] |
 | X | = letra X (índice en gancho) | [19, 4, 42, 10] [49, -22, 108, 37] [61, -18, 106, 46] [68, -16, 100, 37] | [10, -5, 0, 18, -11] |
-| open-B | B con el pulgar extendido | [48, -25, 105, 9] [25, -25, 110, 16] [33, -25, 110, 33] [12, -20, 110, 58] | [-8, 20, 0, 2, 12] |
-| bent-B | B doblada en los nudillos (~80°) | [80, 0, 0, 0] [80, 0, 0, 0] [80, 0, 0, 0] [80, 0, 0, 0] | [-10, 17, 0, 17, 7] |
-| flat-B | = letra B (dedos juntos, pulgar cruzado) | [48, -25, 105, 9] [25, -25, 110, 16] [33, -25, 110, 33] [12, -20, 110, 58] | [-10, 17, 0, 17, 7] |
+| open-B | Dedos rectos y juntos, pulgar al costado del índice | [0, -6, 0, 0] [0, 0, 0, 0] [0, 6, 0, 0] [0, 12, 0, 0] | [0, -12, 0, 0, 0] |
+| bent-B | B doblada en los nudillos (~80°) | [80, -6, 0, 0] [80, 0, 0, 0] [80, 6, 0, 0] [80, 12, 0, 0] | [30, -35, 0, 20, 20] |
+| flat-B | Dedos rectos y juntos, pulgar cruzado sobre la palma (B) | [0, -6, 0, 0] [0, 0, 0, 0] [0, 6, 0, 0] [0, 12, 0, 0] | [30, -35, 0, 20, 20] |
 | C | = letra C | [5, -21, 62, 23] [1, -23, 71, 35] [3, -21, 68, 36] [12, -15, 47, 32] | [17, 10, 0, 22, -14] |
 | O | = letra O | [27, -22, 84, 25] [21, -21, 85, 32] [16, -15, 95, 31] [14, -5, 80, 35] | [13, 3, 0, 19, -21] |
 | baby-O | Índice y pulgar en pinza, resto cerrado | [27, -22, 84, 25] [90, 2, 103, 47] [87, 0, 100, 45] [79, -2, 102, 47] | [13, 3, 0, 19, -21] |
 | Y | = letra Y | [24, 17, 110, 39] [34, 17, 110, 11] [39, 10, 110, 16] [8, -20, -5, -5] | [-16, 11, 0, 2, -12] |
-| ILY | Y con el índice extendido (I love you) | [0, 0, 0, 0] [34, 17, 110, 11] [39, 10, 110, 16] [8, -20, -5, -5] | [-16, 11, 0, 2, -12] |
+| open-H | Índice y medio extendidos juntos, pulgar afuera (NO, apertura) | [0, -3, 0, 0] [0, 3, 0, 0] [87, 0, 100, 45] [79, -2, 102, 47] | [5, 35, 0, 5, 0] |
+| closed-H | Índice y medio cerrados sobre el pulgar (NO, cierre) | [50, -3, 30, 12] [50, 3, 30, 12] [87, 0, 100, 45] [79, -2, 102, 47] | [30, -20, 0, 20, 10] |
+| ILY | Y con el índice extendido (I love you) | [0, 0, 0, 0] [34, 17, 110, 11] [39, 10, 110, 16] [8, -20, -5, -5] | [5, 35, 0, 5, 0] |
 
 **Aviso**: el ajuste maximiza lo que M1 reconoce; que la mano *se vea* bien lo decide la revisión visual (capturas `c_manos_*`). Las letras de puño partieron de priors anatómicos para que el ajuste no invente formas raras.

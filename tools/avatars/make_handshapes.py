@@ -11,23 +11,31 @@ FI = ["Index", "Middle", "Ring", "Little"]
 def mk(fingers, thumb): return {"fingers": fingers, "thumb": thumb}
 fist = S("S")["fingers"]
 thumb_out = S("L")["thumb"]
+TOG = {"Index": -6, "Middle": 0, "Ring": 6, "Little": 12}      # dedos juntos (abducción + = hacia el pulgar)
+SPR = {"Index": 12, "Middle": 0, "Ring": -8, "Little": -18}    # dedos separados
+def fin(flex, abd, pip, dip): return {f: [flex, abd[f], pip, dip] for f in FI}
+T_OUT, T_SIDE, T_ACROSS = [5, 35, 0, 5, 0], [0, -12, 0, 0, 0], [30, -35, 0, 20, 20]
+# I4 (corrección): las formas con nombre son priors anatómicos escritos a mano; antes salían de letras ajustadas desde
+# datos (p. ej. la B ajustada tenía los dedos doblados) y al reemplazar los dedos de las palabras M2 dejaba de reconocerlas
 named = {
-  "5": (mk({f: [0, 0, 0, 0] for f in FI}, thumb_out), "Mano abierta, dedos separados, pulgar afuera"),
-  "flat-O": (mk({f: [55, 0, 35, 10] for f in FI}, S("O")["thumb"]), "Yemas juntas tocando el pulgar, dedos rectos (O plana)"),
-  "bent-5": (mk({f: [60, 0, 0, 0] for f in FI}, thumb_out), "5 con los nudillos doblados ~60°, dedos rectos"),
-  "claw-5": (mk({f: [10, 0, 75, 55] for f in FI}, [10, -20, 0, 30, 30]), "5 con los dedos en garra"),
-  "1": (mk({"Index": [0, 0, 0, 0], **{f: fist[f] for f in ["Middle", "Ring", "Little"]}}, S("S")["thumb"]), "Índice extendido, resto en puño con el pulgar sobre el medio"),
+  "5": (mk(fin(0, SPR, 0, 0), T_OUT), "Mano abierta, dedos separados, pulgar afuera"),
+  "flat-O": (mk(fin(50, TOG, 30, 10), [35, -25, 0, 20, 10]), "Yemas juntas tocando el pulgar, dedos rectos (O plana)"),
+  "bent-5": (mk(fin(60, SPR, 0, 0), T_OUT), "5 con los nudillos doblados ~60°, dedos rectos"),
+  "claw-5": (mk(fin(10, SPR, 75, 55), [10, 25, 0, 30, 30]), "5 con los dedos en garra"),
+  "1": (mk({"Index": [0, 0, 0, 0], **{f: fist[f] for f in ["Middle", "Ring", "Little"]}}, [30, -25, 0, 20, 20]), "Índice extendido, resto en puño con el pulgar sobre el medio"),
   "V": (S("V"), "= letra V"),
-  "3": (mk({**S("V")["fingers"]}, thumb_out), "V con el pulgar extendido"),
+  "3": (mk({**S("V")["fingers"]}, T_OUT), "V con el pulgar extendido"),
   "X": (S("X"), "= letra X (índice en gancho)"),
-  "open-B": (mk(S("B")["fingers"], thumb_out), "B con el pulgar extendido"),
-  "bent-B": (mk({f: [80, 0, 0, 0] for f in FI}, S("B")["thumb"]), "B doblada en los nudillos (~80°)"),
-  "flat-B": (S("B"), "= letra B (dedos juntos, pulgar cruzado)"),
+  "open-B": (mk(fin(0, TOG, 0, 0), T_SIDE), "Dedos rectos y juntos, pulgar al costado del índice"),
+  "bent-B": (mk(fin(80, TOG, 0, 0), T_ACROSS), "B doblada en los nudillos (~80°)"),
+  "flat-B": (mk(fin(0, TOG, 0, 0), T_ACROSS), "Dedos rectos y juntos, pulgar cruzado sobre la palma (B)"),
   "C": (S("C"), "= letra C"),
   "O": (S("O"), "= letra O"),
   "baby-O": (mk({"Index": S("O")["fingers"]["Index"], **{f: fist[f] for f in ["Middle", "Ring", "Little"]}}, S("O")["thumb"]), "Índice y pulgar en pinza, resto cerrado"),
   "Y": (S("Y"), "= letra Y"),
-  "ILY": (mk({**S("Y")["fingers"], "Index": [0, 0, 0, 0]}, S("Y")["thumb"]), "Y con el índice extendido (I love you)"),
+  "open-H": (mk({"Index": [0, -3, 0, 0], "Middle": [0, 3, 0, 0], "Ring": fist["Ring"], "Little": fist["Little"]}, T_OUT), "Índice y medio extendidos juntos, pulgar afuera (NO, apertura)"),
+  "closed-H": (mk({"Index": [50, -3, 30, 12], "Middle": [50, 3, 30, 12], "Ring": fist["Ring"], "Little": fist["Little"]}, [30, -20, 0, 20, 10]), "Índice y medio cerrados sobre el pulgar (NO, cierre)"),
+  "ILY": (mk({**S("Y")["fingers"], "Index": [0, 0, 0, 0]}, T_OUT), "Y con el índice extendido (I love you)"),
 }
 LIMF = [[-20, 95], [-25, 25], [-5, 110], [-5, 90]]; LIMT = [[-40, 75], [-45, 60], [-60, 60], [-20, 80], [-25, 90]]
 def clampshape(sh):
