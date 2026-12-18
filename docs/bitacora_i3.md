@@ -1,0 +1,8 @@
+# Bitácora I3 — Avatares 3D y rediseño educativo
+
+Hora de inicio: **2026-12-18 08:21** (reloj de la máquina). Presupuesto ≈ 2 h 30 min; corte de tareas nuevas a las **10:36**.
+
+| Hora | Paso | Nota |
+|---|---|---|
+| 08:21 | Inicio | Disco / 38 GB libres; carga media ~4 (procesos ajenos); Blender no instalado. |
+| 08:45 | Fase 1 hecha | auditoria_i3.md; D-I3-01…05. Hallazgo: z de pose y aspecto 9:16 sin aplicar causan la mano flotante |
