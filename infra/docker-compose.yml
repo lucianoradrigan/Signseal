@@ -9,9 +9,11 @@ services:
   caddy:
     image: caddy:2.11.9
     restart: unless-stopped
-    ports: ["127.0.0.1:443:443", "127.0.0.1:80:80"]
+    # SIGNSEAL_BIND=0.0.0.0 solo con pnpm start --lan (red local; el router no expone estos puertos a internet)
+    ports: ["${SIGNSEAL_BIND:-127.0.0.1}:443:443", "${SIGNSEAL_BIND:-127.0.0.1}:80:80"]
     environment:
       SIGNSEAL_NC_ENABLED: ${SIGNSEAL_NC_ENABLED:-true}
+      SIGNSEAL_LAN_ADDR: ${SIGNSEAL_LAN_ADDR:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./var/site:/srv:ro
@@ -32,6 +34,7 @@ services:
       SIGNSEAL_ARTIFACTS_URL: /artifacts
       # captura T3: sin clave la API responde 403 (deshabilitada); definirla solo para una sesión invitada
       SIGNSEAL_CAPTURE_KEY: ${SIGNSEAL_CAPTURE_KEY:-}
+      SIGNSEAL_LAN_URL: ${SIGNSEAL_LAN_URL:-}
     volumes:
       - type: bind
         source: *release

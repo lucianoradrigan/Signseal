@@ -7,10 +7,11 @@ import { PACKAGE } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { to: "/learn/letters", key: "learn" },
-  { to: "/practice/letters", key: "practice" },
-  { to: "/dictionary", key: "dictionary" },
-  { to: "/settings", key: "settings" },
+  { to: "/look-up", label: "Look up" },
+  { to: "/learn/letters", label: "Alphabet" },
+  { to: "/practice/letters", label: "Practice" },
+  { to: "/progress", label: "Progress" },
+  { to: "/settings", label: "Settings" },
 ] as const;
 
 export function Layout() {
@@ -23,7 +24,7 @@ export function Layout() {
     <>
       {NAV.map((n) => (
         <Link key={n.to} to={n.to} className="flex min-h-12 items-center rounded-xl px-4 font-medium text-teal-950 hover:bg-teal-100"
-          activeProps={{ className: "bg-teal-100", "aria-current": "page" }}>{t(`nav.${n.key}`)}</Link>
+          activeProps={{ className: "bg-teal-100", "aria-current": "page" }}>{n.label}</Link>
       ))}
       {cat?.ncEnabled && (
         <Link to="/labs/turns" className="flex min-h-12 items-center rounded-xl px-4 font-medium text-teal-950 hover:bg-teal-100"

@@ -101,7 +101,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/v1/health")
     def health():
-        return {"ok": True, "package": pkg.name, "version": __version__}
+        return {"ok": True, "package": pkg.name, "version": __version__, "nc_enabled": s.nc_enabled,
+                "capture_enabled": s.capture_key is not None, "lan_url": s.lan_url}
 
     @app.get("/api/v1/models", response_model=ModelsOut)
     def models():

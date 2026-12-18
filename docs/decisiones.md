@@ -72,3 +72,9 @@ Decisiones tomadas antes de la sesión (no se reabren) y las nuevas, con fecha.
   alerta "¿mano equivocada?" de letras; la decisión no depende de ella. Verificar con personas reales (T3).
 - **D-I1-13 (2026-12-17) Puertos.** La API de desarrollo usa 8787 (el 8000 lo ocupa otro proceso de la máquina).
   En Docker la API solo es accesible a través de Caddy.
+
+## Sesión I2 (SignSeal v0.1)
+
+- **D-I2-01 (2026-12-17) Sin PDF de UI/UX.** `SignSeal_UI_UX_Consolidated_EN_v1.1.pdf` (§14) y
+  `definiciones_frontend_pendientes.md` no están en `signseal/docs/` ni en el disco. Los mensajes de la práctica siguen
+  la tabla de §I2.3 del prompt de I2; si el PDF aparece y difiere, manda el PDF.

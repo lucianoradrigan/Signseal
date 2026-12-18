@@ -21,6 +21,15 @@ const labs = createRoute({ ...parent, path: "/labs/turns", component: lazyRouteC
 const capture = createRoute({ ...parent, path: "/capture", component: lazyRouteComponent(() => import("./routes/capture/Capture")),
   validateSearch: (s: Record<string, unknown>): { plan?: string } => ({ plan: str(s.plan) }) });
 
-const routeTree = root.addChildren([home, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture]);
+const status = createRoute({ ...parent, path: "/status", component: lazyRouteComponent(() => import("./routes/Status")) });
+const phone = createRoute({ ...parent, path: "/phone", component: lazyRouteComponent(() => import("./routes/Phone")) });
+const welcome = createRoute({ ...parent, path: "/welcome", component: lazyRouteComponent(() => import("./routes/Welcome")) });
+const lookUp = createRoute({ ...parent, path: "/look-up", component: lazyRouteComponent(() => import("./routes/LookUp")),
+  validateSearch: (s: Record<string, unknown>): { q?: string } => ({ q: typeof s.q === "string" && s.q.length <= 200 ? s.q : undefined }) });
+const progress = createRoute({ ...parent, path: "/progress", component: lazyRouteComponent(() => import("./routes/Progress")) });
+const testDrive = createRoute({ ...parent, path: "/test-drive", component: lazyRouteComponent(() => import("./routes/TestDrive")) });
+
+const routeTree = root.addChildren([home, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture,
+  status, phone, welcome, lookUp, progress, testDrive]);
 export const router = createRouter({ routeTree, defaultPreload: "intent", scrollRestoration: true });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }

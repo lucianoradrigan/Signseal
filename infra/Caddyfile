@@ -2,9 +2,14 @@
 {
 	admin off
 	local_certs
+	# los navegadores no mandan SNI a una IP: sin esto, https://<IP> no encuentra su certificado
+	default_sni {$SIGNSEAL_LAN_ADDR:localhost}
+	# la redirección http → https la hace el bloque http:// de abajo (que además sirve la CA por http)
+	auto_https disable_redirects
 }
 
-localhost {
+# SIGNSEAL_LAN_ADDR = IP de la máquina en la red local (pnpm start --lan); vacío = solo localhost
+localhost {$SIGNSEAL_LAN_ADDR} {
 	tls internal
 
 	# Aislamiento entre orígenes (SharedArrayBuffer → hilos de ORT wasm) y política de recursos
@@ -22,6 +27,15 @@ localhost {
 	@nc {
 		path_regexp nc (?i)^/artifacts/[^/]+/(modelos/(m2_palabras_v4|unico_v4|ctc_deletreo_v5)[^/]*|datos/[^/]*_nc\.json|datos/diccionario_ctc\.json|fichas/(m2_palabras_v4|unico_v4|ctc_deletreo_v5)[^/]*)$
 		expression `"{$SIGNSEAL_NC_ENABLED:true}" == "false"`
+	}
+
+	# certificado raíz de la CA local, para instalarlo en el celular (también por http, abajo)
+	handle /signseal-ca.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type "application/x-x509-ca-cert"
+		header Content-Disposition "attachment; filename=signseal-local-ca.crt"
+		file_server
 	}
 
 	handle /api/* {
@@ -50,6 +64,15 @@ localhost {
 	}
 }
 
-http://localhost {
-	redir https://localhost{uri} permanent
+http:// {
+	handle /signseal-ca.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type "application/x-x509-ca-cert"
+		header Content-Disposition "attachment; filename=signseal-local-ca.crt"
+		file_server
+	}
+	handle {
+		redir https://{host}{uri} permanent
+	}
 }

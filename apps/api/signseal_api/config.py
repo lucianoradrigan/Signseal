@@ -21,6 +21,8 @@ class Settings:
     capture_key: str | None = field(default_factory=lambda: os.environ.get("SIGNSEAL_CAPTURE_KEY") or None)
     max_upload_mb: int = field(default_factory=lambda: int(os.environ.get("SIGNSEAL_MAX_UPLOAD_MB", "50")))
     max_upload_video_mb: int = field(default_factory=lambda: int(os.environ.get("SIGNSEAL_MAX_UPLOAD_VIDEO_MB", "500")))
+    # URL en la red local (pnpm start --lan); la página de inicio muestra un QR. Nunca una dirección pública.
+    lan_url: str | None = field(default_factory=lambda: os.environ.get("SIGNSEAL_LAN_URL") or None)
     artifacts_url: str = field(default_factory=lambda: os.environ.get("SIGNSEAL_ARTIFACTS_URL", "/artifacts"))
     cache_dir: Path | None = field(default_factory=lambda: Path(os.environ["SIGNSEAL_CACHE_DIR"]) if os.environ.get("SIGNSEAL_CACHE_DIR") else None)
     retention_days: int = field(default_factory=lambda: int(os.environ.get("SIGNSEAL_RETENTION_DAYS", "30")))

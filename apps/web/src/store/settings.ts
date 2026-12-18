@@ -8,6 +8,14 @@ interface Settings {
   debug: boolean;
   speedBest: Record<string, number>;       // letra → mejor tiempo (s), solo en este dispositivo
   handAlertDismissed: boolean;
+  /** primera vez completada (mano, cámara, privacidad) */
+  onboarded: boolean;
+  /** registro local de intentos (I2.6): apagado por defecto; landmarks con casilla aparte */
+  logAttempts: boolean;
+  logLandmarks: boolean;
+  setOnboarded: (v: boolean) => void;
+  setLogAttempts: (v: boolean) => void;
+  setLogLandmarks: (v: boolean) => void;
   setHand: (h: Hand) => void;
   setMirror: (m: boolean) => void;
   setDebug: (d: boolean) => void;
@@ -15,12 +23,16 @@ interface Settings {
   dismissHandAlert: () => void;
   reset: () => void;
 }
-const initial = { dominantHand: "right" as Hand, mirrorView: true, debug: false, speedBest: {}, handAlertDismissed: false };
+const initial = { dominantHand: "right" as Hand, mirrorView: true, debug: false, speedBest: {}, handAlertDismissed: false,
+  onboarded: false, logAttempts: false, logLandmarks: false };
 
 export const useSettings = create<Settings>()(persist((set, get) => ({
   ...initial,
   setHand: (dominantHand) => set({ dominantHand, handAlertDismissed: false }),
   setMirror: (mirrorView) => set({ mirrorView }),
+  setOnboarded: (onboarded) => set({ onboarded }),
+  setLogAttempts: (logAttempts) => set(logAttempts ? { logAttempts } : { logAttempts, logLandmarks: false }),
+  setLogLandmarks: (logLandmarks) => set({ logLandmarks }),
   setDebug: (debug) => set({ debug }),
   recordSpeed: (letter, s) => {
     const prev = get().speedBest[letter];

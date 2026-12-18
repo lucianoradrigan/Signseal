@@ -21,7 +21,9 @@
     "test:api": "cd apps/api && .venv/bin/python -m pytest -q",
     "test:e2e": "pnpm --filter @signseal/web e2e",
     "test:parity": "tools/parity/ci.sh",
-    "test:all": "pnpm test && pnpm test:e2e && pnpm test:parity"
+    "test:all": "pnpm test && pnpm test:e2e && pnpm test:parity",
+    "start": "node tools/start.mjs",
+    "stop": "node tools/start.mjs stop"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
