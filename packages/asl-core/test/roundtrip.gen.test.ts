@@ -6,7 +6,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "vitest";
-import { SOLVER_CFG, avatarHandPoints, FR, reconstructFrame, solveLetter, solveSequence, TEMPLATE_ASPECT } from "../src";
+import { RIG_CFG, SOLVER_CFG, avatarHandPoints, FR, reconstructFrame, solveLetter, solveSequence, TEMPLATE_ASPECT } from "../src";
 
 const OUT = process.env.SIGNSEAL_RT_OUT;
 /** variantes de diagnóstico: SIGNSEAL_RT_VARIANT = "hand", "wrist" o "hand,wrist" */
@@ -25,6 +25,7 @@ function f16(buf: Buffer): Float32Array {
 
 if (VAR.includes("nolimits")) SOLVER_CFG.limits = false;
 if (VAR.includes("noanchor")) SOLVER_CFG.faceAnchor = false;
+if (process.env.SIGNSEAL_RT_HANDSCALE) RIG_CFG.handScale = Number(process.env.SIGNSEAL_RT_HANDSCALE);
 describe.skipIf(!OUT)("ida y vuelta: generador", () => {
   it("letras y plantillas → landmarks reconstruidos", () => {
     mkdirSync(join(OUT!, "words"), { recursive: true });

@@ -11,7 +11,7 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  BONE_INDEX, buildTimeline, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
+  BONE_INDEX, RIG_CFG, buildTimeline, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
   solveSequence, TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { reducedMotion } from "@/lib/device";
@@ -79,6 +79,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const [avatar, setAvatar] = useState<"none" | "loading" | "ready" | "error">("none");
   const [avatarErr, setAvatarErr] = useState("");
   const dbg = useMemo(() => debugFromUrl(), []);
+  // I3.1 Fase 4 (D-I3.1-07): ?hand=1.2 → tamaño de la mano del avatar (0,8–1,5; por defecto 1 = anatómico)
+  useMemo(() => { const h = Number(new URLSearchParams(location.search).get("hand")); RIG_CFG.handScale = h >= 0.8 && h <= 1.5 ? h : 1; }, []);
   useEffect(() => setMirror(mirrored), [mirrored]);
   useEffect(() => { void import("./player/glbAvatar").then((m) => m.availableAvatars()).then((a) => setGlbIds(a.map((x) => x.id))).catch(() => setGlbIds([])); }, []);
   // D-I3.1-01: solo Woman / Man en la interfaz; Simple, Skeleton y Classic quedan para ?debug=1

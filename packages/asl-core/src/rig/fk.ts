@@ -1,6 +1,6 @@
 /** Cinemática directa del rig de referencia (I3). */
-import { add, type Q, qmul, qrot, type V3, QI } from "./math";
-import { BONES, NB } from "./skeleton";
+import { add, type Q, qmul, qrot, scale, type V3, QI } from "./math";
+import { BONES, IN_HAND, NB, RIG_CFG } from "./skeleton";
 
 /** Pose del rig: rotaciones locales por hueso (respecto del reposo en T), posición de la cadera y pesos de la cara. */
 export interface RigPose { rot: Q[]; root: V3; face: Record<string, number> }
@@ -13,7 +13,7 @@ export function fk(p: RigPose): { pos: V3[]; wq: Q[] } {
   BONES.forEach((b, i) => {
     if (b.parent < 0) { pos[i] = p.root; wq[i] = p.rot[i]; return; }
     const pq = wq[b.parent];
-    pos[i] = add(pos[b.parent], qrot(pq, b.offset));
+    pos[i] = add(pos[b.parent], qrot(pq, IN_HAND[i] && RIG_CFG.handScale !== 1 ? scale(b.offset, RIG_CFG.handScale) : b.offset));
     wq[i] = qmul(pq, p.rot[i]);
   });
   return { pos, wq };

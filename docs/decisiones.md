@@ -325,3 +325,16 @@ reutilizarlos por heurística.
 **Desviación consciente:** la caché `signseal-artifacts-v1` **no** se renombra por build. Está direccionada por
 SHA-256 (`?sha256=…`), así que no puede servir contenido viejo, y vaciarla en cada build obligaría a volver a
 descargar los modelos (unos 20 MB). La página comparte ese nombre (`packages/vision`).
+
+### D-I3.1-07 — Tamaño de mano configurable; el valor por defecto sigue en 1,0 (2026-12-18 11:15)
+`RIG_CFG.handScale` (en `packages/asl-core/src/rig/skeleton.ts`) escala dedos y palma en la FK. En los GLB escala los
+huesos `leftHand` y `rightHand`. En el reproductor se prueba con `?hand=k` (0,8–1,5), y en la ida y vuelta con
+`SIGNSEAL_RT_HANDSCALE=k`.
+
+| Factor | 1,0 | 1,1 | 1,2 | 1,3 |
+|---|---|---|---|---|
+| Palabras (sobre 189) | 92 | 100 | 110 | 124 |
+
+Las letras quedan en 20/24 con cualquier factor (`docs/ida_y_vuelta_escala_mano.md`). Lo que pidió la persona es que
+el valor por defecto no cambie: elige ella mirando las capturas `f4_escala_mano_*.png`. Para fijarlo basta con cambiar
+el valor inicial de `RIG_CFG.handScale` y regenerar la lista de avisos con `pnpm avatars:roundtrip`.

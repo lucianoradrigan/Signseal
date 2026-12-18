@@ -83,3 +83,14 @@ export const NB = BONES.length;
 export const VRM_BONES = BONES.map((b) => b.name).filter((n) => !n.endsWith("Tip") && !/(Index|Ring|Little)Metacarpal$/.test(n));
 /** huesos extra (no VRM) que el contrato también anima: metacarpianos del arco palmar */
 export const EXTRA_BONES = BONES.map((b) => b.name).filter((n) => /(Index|Ring|Little)Metacarpal$/.test(n));
+
+/**
+ * I3.1 Fase 4 (D-I3.1-07): factor de tamaño de la mano respecto del anatómico (1 = proporciones MakeHuman/mediana).
+ * Escala los desplazamientos de dedos y puntas en la FK (no la muñeca). Configurable; el valor por defecto NO cambia.
+ */
+export const RIG_CFG = { handScale: 1 };
+/** huesos dentro de una mano (descendientes de leftHand/rightHand, sin incluirlos) */
+export const IN_HAND: boolean[] = (() => {
+  const hands = new Set([BONE_INDEX.leftHand, BONE_INDEX.rightHand]);
+  return BONES.map((b) => { for (let p = b.parent; p >= 0; p = BONES[p].parent) if (hands.has(p)) return true; return false; });
+})();

@@ -6,7 +6,7 @@
  * por nombre en las mallas con morph targets.
  */
 import * as THREE from "three";
-import { BONE_INDEX as BI, BONES, fk, restPose, type RigPose } from "@signseal/asl-core";
+import { BONE_INDEX as BI, BONES, fk, restPose, RIG_CFG, type RigPose } from "@signseal/asl-core";
 
 /** intensidad de las shape keys en los GLB: los pesos derivados de landmarks son ruidosos; atenuar evita gestos exagerados */
 const FACE_GAIN = 0.6;
@@ -85,6 +85,7 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
   root.traverse((o) => { if ((o as THREE.Bone).isBone) order.push(o as THREE.Bone); });
   const world = new Map<THREE.Object3D, THREE.Quaternion>();
   const dq = new THREE.Quaternion(), pw = new THREE.Quaternion();
+  const handBones = order.filter((b) => b.name === "leftHand" || b.name === "rightHand");
   const apply = (pose: RigPose) => {
     const { wq } = fk(pose);
     world.clear();
@@ -103,6 +104,8 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
       }
       world.set(b, w);
     }
+    // I3.1 Fase 4 (D-I3.1-07): tamaño de la mano (1 = anatómico); escala el hueso de la mano y, con él, los dedos
+    for (const b of handBones) b.scale.setScalar(RIG_CFG.handScale);
     for (const m of morphs) {
       const dict = m.morphTargetDictionary!, inf = m.morphTargetInfluences!;
       for (const k in pose.face) { const j = dict[k]; if (j !== undefined) inf[j] = pose.face[k] * FACE_GAIN; }
