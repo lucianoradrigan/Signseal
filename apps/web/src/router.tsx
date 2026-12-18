@@ -28,8 +28,9 @@ const lookUp = createRoute({ ...parent, path: "/look-up", component: lazyRouteCo
   validateSearch: (s: Record<string, unknown>): { q?: string } => ({ q: typeof s.q === "string" && s.q.length <= 200 ? s.q : undefined }) });
 const progress = createRoute({ ...parent, path: "/progress", component: lazyRouteComponent(() => import("./routes/Progress")) });
 const testDrive = createRoute({ ...parent, path: "/test-drive", component: lazyRouteComponent(() => import("./routes/TestDrive")) });
+const replay = createRoute({ ...parent, path: "/replay", component: lazyRouteComponent(() => import("./routes/Replay")) });
 
 const routeTree = root.addChildren([home, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture,
-  status, phone, welcome, lookUp, progress, testDrive]);
+  status, phone, welcome, lookUp, progress, testDrive, replay]);
 export const router = createRouter({ routeTree, defaultPreload: "intent", scrollRestoration: true });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }

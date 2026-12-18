@@ -6,6 +6,7 @@ import { RuntimeGate } from "@/components/RuntimeGate";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { letterIndex, SPELL_WORDS } from "@/lib/letters";
+import { logHeld } from "@/lib/logBuilders";
 import { useLettersEngine } from "@/lib/useLetters";
 import { useRuntime } from "@/lib/useRuntime";
 import { cn } from "@/lib/utils";
@@ -30,9 +31,14 @@ export default function PracticeSpell() {
     if (!engine || !running) return;
     engine.spell([...word].map(letterIndex), rhythm === "fast" ? FAST_FRAMES : null);
     setResults([]);
-    const off = engine.on((f) => { if (f.held?.length) setResults([...engine.heldResults]); });
+    const off = engine.on((f) => {
+      if (!f.held?.length) return;
+      const all = engine.heldResults;
+      setResults([...all]);
+      if (rt.runtime.current) for (const h of f.held) void logHeld(engine, rt.runtime.current, word, all.indexOf(h), h);
+    });
     return () => { off(); engine.attempt(-1); };
-  }, [engine, running, word, rhythm]);
+  }, [engine, running, word, rhythm]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (results.length >= word.length) setRunning(false); }, [results, word]);
   useEffect(() => {
     if (!running || rhythm !== "fast") return;

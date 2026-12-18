@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "signseal-attempt-log/1",
+  "title": "SignSeal attempt log (export, version 1)",
+  "description": "Registro local de intentos exportado por el usuario (I2.6). Nunca contiene vídeo ni imágenes. Los landmarks (opcionales) van en archivos aparte dentro del zip: landmarks/<id>.f32, float32 little-endian [T,132,4] (x, y, z, visibilidad) en coordenadas de imagen normalizadas, imagen sin espejar.",
+  "type": "object",
+  "required": ["schema", "exported_at", "app_version", "package", "attempts"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "signseal-attempt-log/1" },
+    "exported_at": { "type": "string", "format": "date-time" },
+    "app_version": { "type": "string" },
+    "package": { "type": "string" },
+    "device": { "$ref": "#/$defs/device" },
+    "test_drive": {
+      "description": "respuestas del test drive (/test-drive), si se hizo",
+      "type": ["object", "null"],
+      "additionalProperties": true
+    },
+    "attempts": { "type": "array", "items": { "$ref": "#/$defs/attempt" } }
+  },
+  "$defs": {
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "user_agent": { "type": "string" },
+        "platform": { "type": "string" },
+        "cores": { "type": ["integer", "null"] },
+        "memory_gb": { "type": ["number", "null"] },
+        "screen": { "type": "string" },
+        "phone_like": { "type": "boolean" },
+        "isolated": { "type": "boolean" }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["label", "p"],
+      "additionalProperties": false,
+      "properties": { "label": { "type": "string" }, "p": { "type": "number", "minimum": 0, "maximum": 1 } }
+    },
+    "attempt": {
+      "type": "object",
+      "required": ["id", "ts", "mode", "target", "result", "app_version", "package"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]{6,40}$" },
+        "ts": { "type": "string", "format": "date-time" },
+        "mode": { "enum": ["letters", "speed", "spell", "words", "turns"] },
+        "session": { "type": ["string", "null"], "description": "etiqueta de sesión, p. ej. test-drive:2-letters" },
+        "target": { "type": ["string", "null"], "description": "letra (A–Y), sign_id o null (turnos)" },
+        "target_label": { "type": ["string", "null"] },
+        "result": { "type": "string", "description": "letras/palabras: correcto | casi | se_parecio_a_otra | necesita_ajuste | sin_evidencia | aceptada; turnos: palabra | deletreo | no_entendido | nada" },
+        "reason": { "type": ["string", "null"], "description": "motivo de sin_evidencia / no_entendido" },
+        "other": { "type": ["string", "null"], "description": "se_parecio_a_otra: la otra letra/seña" },
+        "output": { "type": ["string", "null"], "description": "turnos: palabra o deletreo leído" },
+        "top5": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/candidate" } },
+        "target_rank": { "type": ["integer", "null"], "minimum": 1 },
+        "temperature": { "type": ["number", "null"] },
+        "thresholds": { "type": ["object", "null"], "additionalProperties": { "type": ["number", "string", "boolean", "null"] } },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "face_rate": { "type": ["number", "null"] },
+            "fps": { "type": ["number", "null"] },
+            "vision_ms": { "type": ["number", "null"] },
+            "model_ms": { "type": ["number", "null"] },
+            "decision_ms": { "type": ["number", "null"] },
+            "latency_ms": { "type": ["number", "null"] },
+            "frames": { "type": ["integer", "null"] },
+            "seconds": { "type": ["number", "null"] },
+            "ladder": { "type": ["integer", "null"] }
+          }
+        },
+        "dominant_hand": { "enum": ["left", "right"] },
+        "hand_alert": { "type": ["boolean", "null"] },
+        "app_version": { "type": "string" },
+        "package": { "type": "string" },
+        "report": {
+          "type": ["object", "null"],
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["app_wrong", "i_did_wrong", "other"] },
+            "comment": { "type": "string", "maxLength": 2000 },
+            "ts": { "type": "string", "format": "date-time" }
+          }
+        },
+        "landmarks": {
+          "type": ["object", "null"],
+          "required": ["file", "shape"],
+          "additionalProperties": false,
+          "properties": {
+            "file": { "type": "string", "pattern": "^landmarks/[a-z0-9-]+\\.f32$" },
+            "shape": { "type": "array", "prefixItems": [{ "type": "integer" }, { "const": 132 }, { "const": 4 }], "minItems": 3, "maxItems": 3 },
+            "fps": { "type": "number" },
+            "width": { "type": "integer" },
+            "height": { "type": "integer" },
+            "source": { "enum": ["hand", "holistic"], "description": "hand: solo la mano (HandLandmarker) en el hueco de la mano dominante declarada; holistic: 132 puntos" },
+            "window": { "type": ["array", "null"], "items": { "type": "integer" }, "description": "letras: [inicio, fin) de la ventana decidida" },
+            "probs": { "type": ["array", "null"], "description": "letras: probabilidades de M1 por frame de la ventana [N,24] (paridad)" }
+          }
+        }
+      }
+    }
+  }
+}

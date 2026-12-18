@@ -1,7 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { clearCache } from "@signseal/vision";
+import { LogSettings } from "@/components/LogSettings";
 import { NcBadge } from "@/components/NcBadge";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Switch } from "@/components/ui/card";
 import { useCatalog } from "@/lib/catalog";
@@ -30,6 +32,7 @@ export default function Settings() {
             ))}
           </div>
         </fieldset>
+        <Link to="/welcome" className="inline-block text-sm underline underline-offset-2" data-testid="rerun-setup">Run the first-time setup again (hand, camera test)</Link>
       </Card>
       <Card className="flex items-start justify-between gap-4">
         <div><label htmlFor="mirror" className="text-xl font-semibold">{t("settings.mirror")}</label><p className="text-sm text-muted">{t("settings.mirrorHelp")}</p></div>
@@ -52,6 +55,7 @@ export default function Settings() {
         </table>
         <Button variant="outline" onClick={async () => { await clearCache(); await qc.invalidateQueries({ queryKey: ["catalog"] }); }}>{t("settings.clear")}</Button>
       </Card>
+      <LogSettings />
       <Card className="flex items-start justify-between gap-4">
         <label htmlFor="debug" className="text-xl font-semibold">{t("settings.debug")}</label>
         <Switch id="debug" checked={s.debug} onChange={s.setDebug} label={t("settings.debug")} />

@@ -106,5 +106,8 @@ export class WordsEngine {
     this.emit({ ...base, decision, probs, faceRate, latencyMs: lat, top });
   }
   private emit(r: WordResultEv) { for (const l of this.resultL) l(r); }
+  /** registro de intentos (I2.6): frames crudos [132×4] del último intento/turno */
+  get rawFrames() { return this.raw; }
+  get dims(): [number, number] { return [this.cam.width, this.cam.height]; }
   close() { this.stop(); this.frameL.clear(); this.resultL.clear(); }
 }

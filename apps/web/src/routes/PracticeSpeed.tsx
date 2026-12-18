@@ -7,6 +7,7 @@ import { RuntimeGate } from "@/components/RuntimeGate";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/card";
 import { randomLetter } from "@/lib/letters";
+import { logLetter } from "@/lib/logBuilders";
 import { useLettersEngine } from "@/lib/useLetters";
 import { useRuntime } from "@/lib/useRuntime";
 import { practiceMachine } from "@/machines/practice";
@@ -39,6 +40,8 @@ export default function PracticeSpeed() {
     const s = state.matches("success") ? state.context.seconds : null;
     const best = s !== null && record(letter, s);
     setTimes((x) => [...x, { letter, s, best }]);
+    const r = state.context.result;
+    if (engine && r && rt.runtime.current) void logLetter(engine, rt.runtime.current, "speed", target, r, s, null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.value]);
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { LogOffer } from "./LogSettings";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -48,7 +49,7 @@ export function Layout() {
         </div>
         <nav id="mobile-nav" aria-label="Main" className={cn("flex-col gap-1 px-4 pb-3 md:hidden", open ? "flex" : "hidden")}>{links}</nav>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:py-10"><Outlet /></main>
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-6 lg:py-10"><LogOffer /><Outlet /></main>
       <footer className="border-t border-black/5 bg-white/60">
         <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-sm text-muted">
           <p>{t("footer.privacy")}</p>

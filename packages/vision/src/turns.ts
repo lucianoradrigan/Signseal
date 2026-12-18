@@ -19,6 +19,7 @@ export interface TurnFrame { framing: FramingIssue; open: boolean; frames: numbe
 export interface TurnResult {
   decision: TurnDecision; raw: string | null; adjusted: string | null; typeProbs: number[]; faceRate: number;
   gate: { block: boolean; frac: number }; frames: number; latencyMs: number; word: { id: string; p: number } | null;
+  /** probabilidades de unico_v4 (registro de intentos, I2.6) */ probs?: number[];
 }
 const has = (f: Float32Array, a: number, b: number) => { for (let k = a; k < b; k++) if (f[k * 4] === f[k * 4]) return true; return false; };
 const softmax = (x: ArrayLike<number>) => { const m = Math.max(...Array.from(x)); const e = Array.from(x, (v) => Math.exp(v - m)); const s = e.reduce((a, b) => a + b, 0); return e.map((v) => v / s); };
@@ -115,9 +116,12 @@ export class TurnsEngine {
       probs.forEach((p, i) => { const c = this.classes[i]; if (c !== "NADA" && !c.startsWith("LETTER:") && (j < 0 || p > probs[j])) j = i; });
       const lat = performance.now() - t0;
       this.rt.meter.sample("decisionMs", lat);
-      this.emit({ decision, raw, adjusted, typeProbs, faceRate, gate: { block, frac }, frames: n, latencyMs: lat, word: j >= 0 ? { id: this.classes[j], p: probs[j] } : null });
+      this.emit({ decision, raw, adjusted, typeProbs, faceRate, gate: { block, frac }, frames: n, latencyMs: lat, word: j >= 0 ? { id: this.classes[j], p: probs[j] } : null, probs });
     } finally { this.busy = false; }
   }
   private emit(r: TurnResult) { for (const l of this.resultL) l(r); }
+  /** registro de intentos (I2.6): frames crudos [132×4] del último intento/turno */
+  get rawFrames() { return this.raw; }
+  get dims(): [number, number] { return [this.cam.width, this.cam.height]; }
   close() { this.stop(); this.frameL.clear(); this.resultL.clear(); }
 }

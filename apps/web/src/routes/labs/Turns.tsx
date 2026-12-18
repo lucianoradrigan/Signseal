@@ -11,6 +11,8 @@ import { CtcDictionary } from "@signseal/asl-core";
 import { TurnsEngine, type TurnFrame, type TurnResult } from "@signseal/vision";
 import { CameraStage } from "@/components/CameraStage";
 import { NcBadge } from "@/components/NcBadge";
+import { ReportProblem } from "@/components/ReportProblem";
+import { logTurn } from "@/lib/logBuilders";
 import { RuntimeGate } from "@/components/RuntimeGate";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
@@ -66,7 +68,10 @@ function TurnsInner({ head }: { head: React.ReactNode }) {
   const [result, setResult] = useState<TurnResult | null>(null);
   const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
   const [portrait, setPortrait] = useState(false);
+  const [logId, setLogId] = useState<string | null>(null);
+  const [history, setHistory] = useState<{ text: string; kind: string; answer: "yes" | "no" | null }[]>([]);
   const size = cat?.modes.turns.size;
+  const glossRef = useRef<(id: string) => string>((id) => id);
 
   useEffect(() => { if (rt.state.status === "ready") setPortrait(isPortraitCamera(rt.camera.current?.track)); }, [rt.state.status, rt.camera]);
   useEffect(() => {
@@ -74,7 +79,13 @@ function TurnsInner({ head }: { head: React.ReactNode }) {
     const e = new TurnsEngine(rt.runtime.current, rt.camera.current, { dominant, dict: dict.data ?? null });
     let last = 0;
     const offF = e.onFrame((f) => { const now = performance.now(); if (now - last > 120 || f.open !== e.isOpen) { last = now; setFrame(f); } });
-    const offR = e.onResult((r) => { setResult(r); setFrame((f) => f && { ...f, open: false }); });
+    const offR = e.onResult((r) => {
+      setResult(r); setFrame((f) => f && { ...f, open: false }); setLogId(null);
+      const dd = r.decision;
+      setHistory((h) => [...h.slice(-49), { text: dd.tipo === "palabra" ? glossRef.current(dd.contenido!) : dd.tipo === "deletreo" ? `${r.raw}${r.adjusted && r.adjusted !== r.raw ? ` → ${r.adjusted}?` : ""}` : "—",
+        kind: dd.tipo === "palabra" ? "word" : dd.tipo === "deletreo" ? "fingerspelling" : "not understood", answer: null }]);
+      if (rt.runtime.current) void logTurn(e, rt.runtime.current, r).then(setLogId);
+    });
     e.start(); setEngine(e);
     return () => { offF(); offR(); e.close(); setEngine(null); };
   }, [rt.state.status, rt.runtime, rt.camera, dominant, dict.isPending, dict.data]);
@@ -95,6 +106,8 @@ function TurnsInner({ head }: { head: React.ReactNode }) {
   });
 
   const gloss = (id: string) => signs?.find((s) => s.sign_id === id)?.glosa ?? id;
+  glossRef.current = gloss;
+  const answerTurn = (a: "yes" | "no") => { setAnswer(a); setHistory((h) => h.map((x, i) => (i === h.length - 1 ? { ...x, answer: a } : x))); };
   const d = result?.decision;
   if (portrait) return <div className="space-y-4">{head}<LaptopOnly /></div>;
   return (
@@ -141,8 +154,8 @@ function TurnsInner({ head }: { head: React.ReactNode }) {
                   </dl>
                   {answer === null ? (
                     <div className="flex gap-3">
-                      <Button onClick={() => setAnswer("yes")} data-testid="confirm-yes">{t("labs.confirm")}</Button>
-                      <Button variant="outline" onClick={() => setAnswer("no")}>{t("labs.reject")}</Button>
+                      <Button onClick={() => answerTurn("yes")} data-testid="confirm-yes">{t("labs.confirm")}</Button>
+                      <Button variant="outline" onClick={() => answerTurn("no")}>{t("labs.reject")}</Button>
                     </div>
                   ) : (
                     <p className="font-semibold">{answer === "yes" ? t("labs.confirmed", { text: result!.adjusted ?? result!.raw }) : t("labs.rejected")}</p>
@@ -154,6 +167,21 @@ function TurnsInner({ head }: { head: React.ReactNode }) {
                   d.motivo === "palabra_baja" ? t("labs.lowWord") : d.motivo === "deletreo_bajo" ? t("labs.lowSpelling")
                     : d.motivo === "sin_senal" ? t("labs.noSign") : d.motivo /* compuerta de cara: "Keep your face in view" */}</p>
               )}
+              <ReportProblem key={logId ?? "none"} attemptId={logId} />
+            </Card>
+          )}
+          {history.length > 0 && (
+            <Card className="space-y-2" data-testid="turn-history">
+              <h2 className="text-lg font-semibold">This session</h2>
+              <ol className="space-y-1" reversed>
+                {[...history].reverse().map((h, i) => (
+                  <li key={history.length - i} className="flex items-baseline justify-between gap-3 border-t border-black/5 pt-1">
+                    <span className="font-mono">{h.text}</span>
+                    <span className="text-sm text-muted">{h.kind}{h.answer ? ` · ${h.answer === "yes" ? "confirmed" : "rejected"}` : ""}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="text-xs text-muted">Kept only while this page is open.</p>
             </Card>
           )}
           <p className="text-sm text-muted">{t("practice.privacyShort")}</p>

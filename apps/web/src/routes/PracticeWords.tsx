@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { CameraStage } from "@/components/CameraStage";
 import { Feedback } from "@/components/Feedback";
 import { HandAlert } from "@/components/HandAlert";
+import { ReportProblem } from "@/components/ReportProblem";
+import { logWord } from "@/lib/logBuilders";
 import { NcBadge } from "@/components/NcBadge";
 import { RuntimeGate } from "@/components/RuntimeGate";
 import { SignPlayer } from "@/components/SignPlayer";
@@ -70,12 +72,17 @@ function WordsInner() {
   const target = state.context.target;
   const [handAlert, setHandAlert] = useState(false);
   const [portrait, setPortrait] = useState(false);
+  const [logId, setLogId] = useState<string | null>(null);
 
   useEffect(() => { if (rt.state.status === "ready") setPortrait(isPortraitCamera(rt.camera.current?.track)); }, [rt.state.status, rt.camera]);
   useEffect(() => {
     if (!engine) return;
     if (state.matches("attempting")) engine.begin(target); else engine.cancel();
-    return engine.onResult((r) => { setHandAlert(r.handAlert); send({ type: "RESULT", d: r.decision }); });
+    return engine.onResult((r) => {
+      setHandAlert(r.handAlert); send({ type: "RESULT", d: r.decision });
+      setLogId(null);
+      if (rt.runtime.current) void logWord(engine, rt.runtime.current, classes, target, r, (id) => signs?.find((x) => x.sign_id === id)?.glosa ?? id).then(setLogId);
+    });
   }, [engine, state.value, target, send]);
 
   const signId = classes[target];
@@ -132,6 +139,7 @@ function WordsInner() {
                 <Button onClick={() => send({ type: "NEXT", target: pick(target) })}>{t("practice.next")}</Button>
                 <Button variant="outline" onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>
               </div>
+              <ReportProblem key={logId ?? "none"} attemptId={logId} />
             </>
           )}
           <HandAlert show={handAlert} />

@@ -6,6 +6,8 @@ import { LETTERS24 } from "@signseal/asl-core";
 import { CameraStage } from "@/components/CameraStage";
 import { Feedback } from "@/components/Feedback";
 import { HandAlert } from "@/components/HandAlert";
+import { ReportProblem } from "@/components/ReportProblem";
+import { logLetter } from "@/lib/logBuilders";
 import { RuntimeGate } from "@/components/RuntimeGate";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/card";
@@ -34,11 +36,15 @@ export default function PracticeLetters() {
     if (state.matches("attempting")) engine.attempt(target); else engine.attempt(-1);
     return engine.on((f) => { if (f.decision) send({ type: "DECISION", d: f.decision, seconds: engine.elapsed }); });
   }, [engine, state.value, target, send]);
+  const [logId, setLogId] = useState<string | null>(null);
   useEffect(() => {
-    if (!engine || !(state.matches("success") || state.matches("feedback"))) return;
+    if (!engine || !(state.matches("success") || state.matches("feedback"))) { setLogId(null); return; }
     const h = engine.handSeen;
-    setHandAlert(h.other >= 30 && h.other > 4 * h.declared);
-  }, [engine, state.value]);
+    const alert = h.other >= 30 && h.other > 4 * h.declared;
+    setHandAlert(alert);
+    const r = state.context.result;
+    if (r && rt.runtime.current) void logLetter(engine, rt.runtime.current, "letters", target, r, engine.elapsed, alert).then(setLogId);
+  }, [engine, state.value]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const res = state.context.result;
   const otherLetter = res?.parecida != null ? LETTERS24[res.parecida] : undefined;
@@ -78,6 +84,7 @@ export default function PracticeLetters() {
                 <Button onClick={() => send({ type: "NEXT", target: randomLetter(target) })} data-testid="next">{t("practice.next")}</Button>
                 <Button variant="outline" onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>
               </div>
+              <ReportProblem key={logId ?? "none"} attemptId={logId} />
             </>
           )}
           <HandAlert show={handAlert} />

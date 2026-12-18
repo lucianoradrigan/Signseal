@@ -1,5 +1,5 @@
 // Genera los contratos TS: OpenAPI de la API (manage.py openapi) → src/generated/api.d.ts;
-// JSON Schema asl-t3-session/2 del paquete → src/generated/session.ts. Ejecutar tras cambiar la API o el esquema.
+// JSON Schema asl-t3-session/2 del paquete → src/generated/session.ts; schemas/signseal-attempt-log-1 → src/generated/attemptLog.ts. Ejecutar tras cambiar la API o el esquema.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -21,4 +21,6 @@ fs.writeFileSync(path.join(OUT, "api.d.ts"), "// Generado por scripts/gen.mjs de
 const schema = JSON.parse(fs.readFileSync(path.join(PKG, "t3/session.schema.json"), "utf8"));
 const ts = await compile(schema, "T3Session", { bannerComment: "// Generado por scripts/gen.mjs desde t3/session.schema.json (asl-t3-session/2). No editar.", additionalProperties: false, strictIndexSignatures: true });
 fs.writeFileSync(path.join(OUT, "session.ts"), ts);
+const logSchema = JSON.parse(fs.readFileSync(path.join(HERE, "../schemas/signseal-attempt-log-1.schema.json"), "utf8"));
+fs.writeFileSync(path.join(OUT, "attemptLog.ts"), await compile(logSchema, "AttemptLogExport", { bannerComment: "// Generado por scripts/gen.mjs desde schemas/signseal-attempt-log-1.schema.json (signseal-attempt-log/1). No editar.", additionalProperties: false, strictIndexSignatures: true }));
 console.log("contratos generados en", path.relative(ROOT, OUT));
