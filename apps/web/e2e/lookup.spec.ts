@@ -54,7 +54,8 @@ test("reproductor I3/I3.1: Woman/Man, qué mirar, bucle y repetir; vistas extra 
   await expect(player.locator("canvas")).toBeVisible();
   await expect(player).toHaveAttribute("data-view", "woman");          // por defecto: Woman
   // I3.1 (D-I3.1-01): en la interfaz solo Woman y Man
-  await expect(page.getByTestId("view-select").locator("option")).toHaveCount(2);
+  // las vistas privadas de I5 ("likeness") solo aparecen si su GLB está en esta máquina (fuera de git)
+  await expect(page.getByTestId("view-select").locator("option").filter({ hasNotText: "likeness" })).toHaveCount(2);
   await page.getByTestId("step-mode").check();
   await expect(page.getByTestId("watch-panel")).toContainText("Active hand");
   await expect(page.getByTestId("loop")).toHaveAttribute("aria-pressed", "false");          // sin bucle con movimiento reducido

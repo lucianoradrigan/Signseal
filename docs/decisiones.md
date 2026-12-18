@@ -677,3 +677,35 @@ importan para las señas, sin perder el estilo de la hoja.
 - Cejas y pestañas: alfa engrosado, casi negras.
 - Uñas con contorno.
 - Las expresiones (shape keys) siguen funcionando: la textura acompaña a la malla.
+
+## I6 — Visor 3D y API de animación ASL (paquete v5)
+
+### D-I6-01 — El visor nuevo es opt-in hasta el Control 2 de I7
+Pedido del usuario: la web pública sigue con los avatares actuales.
+- El visor nuevo se ve solo en `/dev/avatar`, que existe solo en el servidor de desarrollo, y en el reproductor con `?avatar=asl`.
+- `?avatar=legacy` y la ausencia del parámetro dan el comportamiento actual. No se borró código.
+
+### D-I6-02 — Una sola corrección de reposo
+`src/avatar/retarget.ts` se extrajo de `glbAvatar.ts` (W = D · C⁻¹ · Wr). La usan los avatares I3–I5 y el controlador nuevo. Así el solver de I3 alimenta los dos visores sin duplicarse. El solver ya produce nombres VRM 1.0; solo cambian las caras: `_L/_R` pasan a `Left/Right` de ARKit con `toArkit`.
+
+### D-I6-03 — Esqueleto sintético en lugar de un modelo de prueba descargado
+Pedido del usuario. Las pruebas de la API corren sobre un esqueleto VRM sintético en A-pose (`src/avatar/synthetic.ts`). Las capturas de presets y manos esperan al GLB de I7.
+
+Para comprobar las convenciones se hizo una prueba de humo con el GLB de I4 del propio repo, mediante `?model=`, que solo existe en dev.
+
+### D-I6-04 — Convenciones de la API
+- **Formas de mano:**
+  - flexión hacia la palma (la normal de la palma se mide en el reposo del GLB);
+  - abducción **absoluta**: 0° = paralelo al dedo medio, + hacia el meñique, medida en el plano de la palma;
+  - pulgar: [flexión del metacarpo, abducción radial, flexión proximal, flexión distal];
+  - límites de `joint_limits_deg`: lo que se pasa se recorta y se registra.
+- **IK de brazo:** 2 huesos con el polo atrás-abajo y flexión de codo ≤ 150°. La pronación hacia la palma pedida se reparte 60 % antebrazo y 40 % muñeca; el resto de la inclinación lo toma la muñeca, hasta 80°.
+- **Cabeza:** pitch + = abajo, yaw + = izquierda del personaje, roll = giro en Z. El total queda dentro de `neck_head_total`.
+- **Capas:** idle → seña → marcadores no manuales; en la cara manda la capa más alta que define cada nombre.
+- **Parpadeo:** se omite mientras el idle está atenuado por debajo de 0,5. Un parpadeo al 20 % se vería como un tic.
+- **Alias de blendshapes:** si un GLB no tiene el nombre ARKit exacto, se acepta el alias `_L/_R` (por ejemplo, en los GLB de I4).
+
+### D-I6-05 — Encuadre por huesos
+- **Alto:** desde la cadera hasta la caja de la malla sobre la cabeza (o cabeza + 1,3 × cuello→cabeza), más 12 % de margen.
+- **Ancho:** hombros + 0,75 × (brazo + 0,55 × antebrazo).
+- **Cámara:** fov 32°, a la altura del esternón alto y mirando al centro del cuadro.

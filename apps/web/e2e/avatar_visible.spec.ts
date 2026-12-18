@@ -86,3 +86,48 @@ test("si el GLB no carga: mensaje claro, Retry y sin cambiar de figura", async (
   await expect(player).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
   await expect(page.getByTestId("avatar-error")).toHaveCount(0);
 });
+
+/** I6: visor ASL (?avatar=asl, /models/avatar_asl.glb). Con el GLB: ocupa > 25 % del lienzo y la cabeza queda en el
+ * tercio superior. Sin el GLB (hasta I7): tarjeta con el mensaje y Retry, sin muñeco de reemplazo. */
+async function cover(page: Page, a: Buffer) {
+  return page.evaluate(async (a64) => {
+    const bm = await createImageBitmap(await (await fetch(`data:image/png;base64,${a64}`)).blob());
+    const c = new OffscreenCanvas(bm.width, bm.height), g = c.getContext("2d")!; g.drawImage(bm, 0, 0);
+    const { data: D, width: W, height: H } = g.getImageData(0, 0, bm.width, bm.height);
+    const bgAt = (x: number, y: number) => [0, 1, 2].map((k) => D[(y * W + x) * 4 + k]);
+    const bgs = [bgAt(2, 2), bgAt(W - 3, 2), bgAt(2, H - 3), bgAt(W - 3, H - 3)];
+    let fg = 0, top = H;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (bgs.every((b) => Math.abs(D[i] - b[0]) + Math.abs(D[i + 1] - b[1]) + Math.abs(D[i + 2] - b[2]) > 80)) { fg++; if (y < top) top = y; }   // > 80: el degradado del fondo no cuenta
+    }
+    return { fg: fg / (W * H), top: top / H };
+  }, a.toString("base64"));
+}
+test("I6 ?avatar=asl: con avatar_asl.glb ocupa > 25 % y la cabeza queda arriba; sin él, mensaje y Retry", async ({ page, request }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  const h = await request.head("/models/avatar_asl.glb").catch(() => null);
+  const has = !!h && h.ok() && !/text\/html/.test(h.headers()["content-type"] ?? "");
+  await page.addInitScript(() => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: "man", onboarded: true }, version: 0 })));
+  await page.goto("/look-up?avatar=asl");
+  const player = page.getByTestId("sign-player");
+  if (!has) {
+    await expect(player).toHaveAttribute("data-avatar", "error", { timeout: 60_000 });
+    await expect(page.getByTestId("avatar-error")).toContainText("not available yet");
+    await expect(page.getByTestId("avatar-retry")).toBeVisible();
+    const canvas = player.locator("canvas");
+    await canvas.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
+    await page.getByTestId("avatar-error").evaluate((e) => { (e as HTMLElement).style.visibility = "hidden"; });   // solo el lienzo
+    expect((await cover(page, await canvas.screenshot())).fg, "sin muñeco de reemplazo").toBeLessThan(0.005);
+    test.info().annotations.push({ type: "asl", description: "avatar_asl.glb todavía no existe (I7): se probó el estado de error" });
+  } else {
+    await expect(player).toHaveAttribute("data-avatar", "ready", { timeout: 90_000 });
+    const canvas = player.locator("canvas");
+    await canvas.scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
+    const c = await cover(page, await canvas.screenshot());
+    expect(c.fg, "el avatar ocupa > 25 % del lienzo").toBeGreaterThan(0.25);
+    expect(c.top, "la cabeza en el tercio superior").toBeLessThan(1 / 3);
+  }
+  expect(errors).toEqual([]);
+});

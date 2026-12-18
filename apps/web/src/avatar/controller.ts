@@ -1,0 +1,394 @@
+/**
+ * avatarController (I6): API de animación ASL sobre un esqueleto VRM 1.0 cualquiera (GLB del avatar o esqueleto
+ * sintético en los tests). No contiene geometría del personaje.
+ *
+ * Capas, en este orden (cada una se escribe encima de la anterior):
+ *   1. idle: respiración (pecho ±0,6° a 0,25 Hz), parpadeo cada 2–6 s (150 ms, ambos ojos) y microsacadas de mirada.
+ *      Se atenúa al 20 % mientras hay una seña o un preset activo y vuelve en 400 ms.
+ *   2. seña (cuerpo y manos): clip del GLB, poses del solver de I3 (playSign / setSignPose), IK de brazo y formas de mano.
+ *   3. marcadores no manuales (cara y cabeza): presets y setBlendshape.
+ * En la cara, el valor final de cada blendshape lo da la capa más alta que lo define: el idle nunca pisa a las otras.
+ */
+import * as THREE from "three";
+import { solveSequence, TEMPLATE_ASPECT, type RigPose } from "@signseal/asl-core";
+import { makeRetarget } from "./retarget";
+import { ARKIT_52, arkitAliases, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
+
+export type Side = "left" | "right";
+export interface AslModel { root: THREE.Object3D; bones: Map<string, THREE.Bone>; meshes: THREE.Mesh[]; clips: THREE.AnimationClip[]; missingBones: string[] }
+export interface ControllerOpts { log?: (msg: string) => void; random?: () => number }
+
+const DEG = Math.PI / 180;
+const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
+const FINGERS: FingerName[] = ["thumb", "index", "middle", "ring", "little"];
+const SEG: Record<FingerName, string[]> = {
+  thumb: ["ThumbMetacarpal", "ThumbProximal", "ThumbDistal"], index: ["IndexProximal", "IndexIntermediate", "IndexDistal"],
+  middle: ["MiddleProximal", "MiddleIntermediate", "MiddleDistal"], ring: ["RingProximal", "RingIntermediate", "RingDistal"],
+  little: ["LittleProximal", "LittleIntermediate", "LittleDistal"],
+};
+/** nombres canónicos que el visor busca (VRM 1.0 + los del contrato de asl-core) */
+const KNOWN = new Set([...REQUIRED_BONES, "leftUpperLeg", "leftLowerLeg", "leftFoot", "leftToes", "rightUpperLeg", "rightLowerLeg", "rightFoot", "rightToes"]);
+
+/** busca cada hueso canónico por su nombre real (bone_map.json: canónico → real; sin mapa, el nombre VRM tal cual) */
+export function resolveBones(root: THREE.Object3D, boneMap?: Record<string, string> | null) {
+  const byName = new Map<string, THREE.Bone>();
+  root.traverse((o) => { if ((o as THREE.Bone).isBone) { byName.set(o.name, o as THREE.Bone); } });
+  const bones = new Map<string, THREE.Bone>();
+  const names = new Set([...KNOWN, ...Object.keys(boneMap ?? {})]);
+  for (const c of names) {
+    const real = boneMap?.[c] ?? c;
+    const b = byName.get(real) ?? byName.get(THREE.PropertyBinding.sanitizeNodeName(real));
+    if (b) bones.set(c, b);
+  }
+  const missing = REQUIRED_BONES.filter((n) => !bones.has(n));
+  return { bones, missing };
+}
+
+export function modelFromScene(root: THREE.Object3D, clips: THREE.AnimationClip[] = [], boneMap?: Record<string, string> | null): AslModel {
+  const { bones, missing } = resolveBones(root, boneMap);
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.morphTargetDictionary) meshes.push(m); });
+  return { root, bones, meshes, clips, missingBones: missing };
+}
+
+interface Track { from: number; to: number; t: number; dur: number }
+const tv = (k: Track) => k.from + (k.to - k.from) * ease(k.dur > 0 ? k.t / k.dur : 1);
+
+export function createAvatarController(model: AslModel, opts: ControllerOpts = {}) {
+  const log = opts.log ?? ((m: string) => console.warn(`[avatar] ${m}`));
+  const rnd = opts.random ?? Math.random;
+  const { root, bones } = model;
+  const B = (n: string) => bones.get(n);
+  const rt = makeRetarget(root, bones);
+  root.updateMatrixWorld(true);
+
+  // ---------------------------------------------------------------- blendshapes
+  const slots = new Map<string, [number[], number][]>();        // nombre ARKit → (influencias, índice) en cada malla
+  for (const name of ARKIT_52) {
+    const s: [number[], number][] = [];
+    for (const m of model.meshes) {
+      const dict = m.morphTargetDictionary!;
+      const key = arkitAliases(name).find((a) => dict[a] !== undefined);
+      if (key !== undefined) s.push([m.morphTargetInfluences!, dict[key]]);
+    }
+    if (s.length) slots.set(name, s);
+  }
+  const missingBlendshapes = ARKIT_52.filter((n) => !slots.has(n));
+  const warned = new Set<string>();
+  const known = (name: string) => {
+    if (slots.has(name)) return true;
+    if (!warned.has(name)) { warned.add(name); log(`blendshape "${name}" ${ARKIT_52.includes(name) ? "is not in this model" : "is not an ARKit name"}; ignored`); }
+    return false;
+  };
+  const nmm = new Map<string, Track>();
+  const setTrack = (map: Map<string, Track>, name: string, to: number, ms: number) => {
+    const cur = map.get(name);
+    map.set(name, { from: cur ? tv(cur) : 0, to: clamp(to, 0, 1), t: 0, dur: Math.max(0, ms) / 1000 });
+  };
+  let signFace: Record<string, number> = {};
+
+  // ---------------------------------------------------------------- cabeza (preset)
+  const head = { pitch: null as Track | null, yaw: null as Track | null, roll: null as Track | null };
+  let motion: { fn: (t: number) => { pitch: number; yaw: number; roll: number }; t: number; gain: Track } | null = null;
+  const timers: { at: number; fn: () => void }[] = [];
+  let clock = 0;
+  const L = LIMITS.neck_head_total;
+
+  // ---------------------------------------------------------------- manos (formas de prueba con límites)
+  const palm: Record<Side, { n: THREE.Vector3; t: THREE.Vector3 } | null> = { left: null, right: null };
+  /** ejes locales de flexión y abducción por hueso de dedo (calculados en el reposo del GLB) */
+  const fingerAxes = new Map<string, { flex: THREE.Vector3; abd: THREE.Vector3; abd0: number }>();
+  for (const side of ["left", "right"] as Side[]) {
+    const P = (n: string) => rt.restP.get(`${side}${n}`);
+    const w = P("Hand"), m = P("MiddleProximal"), i = P("IndexProximal"), l = P("LittleProximal");
+    if (!w || !m || !i || !l) continue;
+    const v1 = m.clone().sub(w), across = i.clone().sub(l).normalize();
+    // palma: dedos rectos que se flexionan hacia aquí (izquierda: (dedos × índice-meñique); derecha: el opuesto)
+    const n = new THREE.Vector3().crossVectors(v1, across).normalize().multiplyScalar(side === "left" ? 1 : -1);
+    palm[side] = { n, t: across };
+    // abducción absoluta: 0° = paralelo al dedo medio (el reposo del GLB puede traer los dedos separados)
+    const mDir0 = (() => { const a = P("MiddleProximal"), b = P("MiddleIntermediate"); return a && b ? b.clone().sub(a).normalize() : v1.clone().normalize(); })();
+    const mDir = mDir0.clone().sub(n.clone().multiplyScalar(mDir0.dot(n))).normalize();
+    const perp = new THREE.Vector3().crossVectors(n, mDir).normalize();          // en el plano de la palma, hacia el meñique
+    if (perp.dot(across) > 0) perp.negate();
+    const abdAxis = new THREE.Vector3().crossVectors(mDir, perp).normalize();   // girar +θ lleva el medio hacia el meñique
+    for (const f of FINGERS) {
+      const names = SEG[f].map((s) => `${side}${s}`);
+      names.forEach((bn, k) => {
+        const b = B(bn); if (!b) return;
+        const here = rt.restP.get(bn)!;
+        const next = k < 2 ? rt.restP.get(names[k + 1]) : undefined;
+        const prev = k > 0 ? rt.restP.get(names[k - 1]) : w;
+        const d = (next ? next.clone().sub(here) : here.clone().sub(prev!)).normalize();
+        const flexW = new THREE.Vector3().crossVectors(d, n).normalize();
+        const abdW = f === "thumb" ? new THREE.Vector3().crossVectors(d, across).normalize() : abdAxis.clone();
+        const inv = rt.restW.get(bn)!.clone().invert();
+        let abd0 = 0;
+        if (k === 0 && f !== "thumb") {     // ángulo de reposo hacia el meñique (+) alrededor de la normal de la palma
+          const pr = (x: THREE.Vector3) => x.clone().sub(n.clone().multiplyScalar(x.dot(n))).normalize();
+          const a = pr(mDir), c = pr(d);
+          abd0 = Math.atan2(c.dot(perp), c.dot(a)) / DEG;
+        }
+        fingerAxes.set(bn, { flex: flexW.applyQuaternion(inv), abd: abdW.applyQuaternion(inv), abd0 });
+      });
+    }
+  }
+  const zeroHand = (): HandAngles => ({ thumb: [0, 0, 0, 0], index: [0, 0, 0, 0], middle: [0, 0, 0, 0], ring: [0, 0, 0, 0], little: [0, 0, 0, 0] });
+  const hands: Record<Side, { from: HandAngles; to: HandAngles; t: number; dur: number; on: Track } | null> = { left: null, right: null };
+  const handNow = (side: Side): HandAngles => {
+    const h = hands[side]; if (!h) return zeroHand();
+    const k = ease(h.dur > 0 ? h.t / h.dur : 1), o = zeroHand();
+    for (const f of FINGERS) for (let j = 0; j < 4; j++) o[f][j] = h.from[f][j] + (h.to[f][j] - h.from[f][j]) * k;
+    return o;
+  };
+  /** aplica los límites del spec; devuelve los valores recortados ("index[0]: 120→95") */
+  const limitHand = (a: HandAngles) => {
+    const out = zeroHand(), clipped: string[] = [];
+    const lim = (f: FingerName, j: number): [number, number] => f === "thumb"
+      ? [LIMITS.thumb_metacarpal.flexion, LIMITS.thumb_metacarpal.abduction, LIMITS.thumb_proximal.flexion, LIMITS.thumb_distal.flexion][j] as [number, number]
+      : [LIMITS.finger_proximal.flexion, LIMITS.finger_intermediate.flexion, LIMITS.finger_distal.flexion, LIMITS.finger_proximal.abduction][j] as [number, number];
+    for (const f of FINGERS) for (let j = 0; j < 4; j++) {
+      const v = a[f]?.[j] ?? 0, [lo, hi] = lim(f, j), c = clamp(v, lo, hi);
+      out[f][j] = c; if (c !== v) clipped.push(`${f}[${j}]: ${v}→${c}`);
+    }
+    return { angles: out, clipped };
+  };
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+  const applyHand = (side: Side) => {
+    const h = hands[side]; if (!h) return;
+    const w = tv(h.on); if (w <= 0) return;
+    const a = handNow(side);
+    for (const f of FINGERS) SEG[f].forEach((s, k) => {
+      const bn = `${side}${s}`, b = B(bn), ax = fingerAxes.get(bn); if (!b || !ax) return;
+      // pulgar: [flex mc, abd mc, flex prox, flex dist]; dedos: [flex prox, flex int, flex dist, abd prox]
+      const flex = f === "thumb" ? [a.thumb[0], a.thumb[2], a.thumb[3]][k] : a[f][k];
+      const abd = k === 0 ? (f === "thumb" ? a.thumb[1] : a[f][3] - ax.abd0) : 0;
+      const q = rt.restLocal.get(bn)!.clone().multiply(qa.setFromAxisAngle(ax.abd, abd * DEG)).multiply(qb.setFromAxisAngle(ax.flex, flex * DEG));
+      b.quaternion.slerp(q, w);
+    });
+  };
+
+  // ---------------------------------------------------------------- brazo: IK de 2 huesos + muñeca (pronación 60/40)
+  const arms: Record<Side, { target: THREE.Vector3; palm: THREE.Vector3 | null; on: Track } | null> = { left: null, right: null };
+  const palmLocal: Record<Side, THREE.Vector3 | null> = { left: null, right: null };
+  for (const s of ["left", "right"] as Side[]) if (palm[s] && B(`${s}Hand`)) palmLocal[s] = palm[s]!.n.clone().applyQuaternion(rt.restW.get(`${s}Hand`)!.clone().invert());
+  const wpos = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
+  const wquat = (o: THREE.Object3D) => o.getWorldQuaternion(new THREE.Quaternion());
+  const setWorldQ = (b: THREE.Object3D, w: THREE.Quaternion) => { const p = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.copy(p.invert().multiply(w)); b.updateMatrixWorld(true); };
+  const rotW = (b: THREE.Object3D, q: THREE.Quaternion) => setWorldQ(b, q.clone().multiply(wquat(b)));
+  const minElbow = Math.PI - LIMITS.lowerArm.flexion[1] * DEG;           // ángulo interior mínimo (flexión máx. 150°)
+  const palmWorld = (side: Side) => palmLocal[side]!.clone().applyQuaternion(wquat(B(`${side}Hand`)!)).normalize();
+  const solveArm = (side: Side) => {
+    const a_ = arms[side]; if (!a_) return null;
+    const w = tv(a_.on); if (w <= 0) return null;
+    const ua = B(`${side}UpperArm`), la = B(`${side}LowerArm`), hd = B(`${side}Hand`);
+    if (!ua || !la || !hd) return null;
+    const before = [ua, la, hd].map((b) => b.quaternion.clone());
+    const S = wpos(ua), E = wpos(la), W = wpos(hd);
+    const a = E.distanceTo(S), b = W.distanceTo(E);
+    const dMin = Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow)));
+    const toT = a_.target.clone().sub(S);
+    const d = clamp(toT.length(), Math.max(Math.abs(a - b) + 1e-4, dMin), a + b - 1e-4);
+    const u = toT.lengthSq() > 1e-12 ? toT.normalize() : new THREE.Vector3(0, -1, 0);
+    // polo atrás-abajo, en los ejes del personaje
+    const pole = new THREE.Vector3(0, -1, -1).normalize().applyQuaternion(wquat(root));
+    let v = pole.clone().sub(u.clone().multiplyScalar(pole.dot(u)));
+    if (v.lengthSq() < 1e-8) v = new THREE.Vector3(0, 0, -1).applyQuaternion(wquat(root)).sub(u.clone().multiplyScalar(u.z));
+    v.normalize();
+    const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
+    const e = S.clone().add(u.clone().multiplyScalar(a * ca)).add(v.clone().multiplyScalar(a * Math.sqrt(1 - ca * ca)));
+    rotW(ua, new THREE.Quaternion().setFromUnitVectors(E.clone().sub(S).normalize(), e.clone().sub(S).normalize()));
+    const E2 = wpos(la), W2 = wpos(hd), T = S.clone().add(u.clone().multiplyScalar(d));
+    rotW(la, new THREE.Quaternion().setFromUnitVectors(W2.clone().sub(E2).normalize(), T.clone().sub(E2).normalize()));
+    let twist = 0;
+    if (a_.palm && palmLocal[side]) {
+      const f = wpos(hd).sub(wpos(la)).normalize();
+      const proj = (x: THREE.Vector3) => x.clone().sub(f.clone().multiplyScalar(x.dot(f))).normalize();
+      const c = proj(palmWorld(side)), g = proj(a_.palm);
+      twist = Math.atan2(new THREE.Vector3().crossVectors(c, g).dot(f), c.dot(g));
+      const lim = LIMITS.lowerArm.pronation_supination[1] * DEG;
+      const tf = clamp(0.6 * twist, -lim, lim);
+      rotW(la, new THREE.Quaternion().setFromAxisAngle(f, tf));
+      rotW(hd, new THREE.Quaternion().setFromAxisAngle(f, twist - tf));
+      // resto (inclinación de la palma): en la muñeca, hasta 80°
+      const cur = palmWorld(side), want = a_.palm.clone().normalize();
+      const sw = new THREE.Quaternion().setFromUnitVectors(cur, want);
+      const ang = 2 * Math.acos(clamp(Math.abs(sw.w), 0, 1));
+      if (ang > 1e-4) rotW(hd, new THREE.Quaternion().slerp(sw, Math.min(1, (LIMITS.hand.flexion[1] * DEG) / ang)));
+    }
+    if (w < 1) [ua, la, hd].forEach((bn, k) => { const ik = bn.quaternion.clone(); bn.quaternion.copy(before[k]).slerp(ik, w); bn.updateMatrixWorld(true); });
+    return { twistDeg: twist / DEG, lowerArmShareDeg: (0.6 * twist) / DEG };
+  };
+
+  // ---------------------------------------------------------------- seña
+  let mixer: THREE.AnimationMixer | null = null;
+  let seq: { poses: RigPose[]; t: number; fps: number; done: () => void } | null = null;
+  let clipDone: (() => void) | null = null;
+  let extPose: RigPose | null = null;
+  let curPose: RigPose | null = null;
+
+  // ---------------------------------------------------------------- idle
+  let idleOn = true, idleW = 1;
+  let nextBlink = 2 + 4 * rnd(), blinkT = -1;
+  let sacc = { yaw: 0, pitch: 0, next: 0.6 + 1.4 * rnd() };
+
+  const nmmActive = () => [...nmm.values()].some((k) => tv(k) > 1e-3 || k.to > 0) || !!motion || [head.pitch, head.yaw, head.roll].some((k) => k && (Math.abs(tv(k)) > 1e-3 || k.to !== 0));
+  const signActive = () => !!seq || !!clipDone || !!extPose || (["left", "right"] as Side[]).some((s) => (arms[s] && arms[s]!.on.to > 0) || (hands[s] && hands[s]!.on.to > 0));
+
+  const api = {
+    model, missingBlendshapes, missingBones: model.missingBones,
+    availableBlendshapes: ARKIT_52.filter((n) => slots.has(n)),
+    /** interpolado; nombre ARKit exacto (si el modelo no lo tiene, se ignora y se registra una vez) */
+    setBlendshape(name: string, weight: number, o: { ms?: number } = {}) {
+      if (!known(name)) return false;
+      setTrack(nmm, name, weight, o.ms ?? 120); return true;
+    },
+    setBlendshapes(map: Record<string, number>, o: { ms?: number } = {}) {
+      return Object.entries(map).map(([k, v]) => api.setBlendshape(k, v, o)).every(Boolean);
+    },
+    /** presets asl_presets del spec: blendshapes + cabeza (+ movimiento). holdMs: después, vuelve al neutro en `ms` */
+    applyPreset(name: string, o: { ms?: number; holdMs?: number } = {}) {
+      const p = PRESETS[name]; if (!p) { log(`unknown preset "${name}"`); return false; }
+      const ms = o.ms ?? 150;
+      timers.length = 0;
+      for (const k of nmm.keys()) if (!(k in p.blend)) setTrack(nmm, k, 0, ms);
+      for (const [k, v] of Object.entries(p.blend)) if (known(k)) setTrack(nmm, k, v, ms);
+      const hd = p.head ?? {};
+      const ht = (cur: Track | null, to: number, lim: number[]) => ({ from: cur ? tv(cur) : 0, to: clamp(to, lim[0], lim[1]), t: 0, dur: ms / 1000 });
+      head.pitch = ht(head.pitch, hd.pitch ?? 0, L.pitch); head.yaw = ht(head.yaw, hd.yaw ?? 0, L.yaw); head.roll = ht(head.roll, hd.roll ?? 0, L.roll);
+      const fn = parseHeadMotion(p.head_motion);
+      motion = fn ? { fn, t: 0, gain: { from: 0, to: 1, t: 0, dur: ms / 1000 } } : null;
+      if (p.then_after_ms && p.blend_release) {
+        const rel = p.blend_release;
+        timers.push({ at: clock + p.then_after_ms / 1000, fn: () => {
+          for (const k of nmm.keys()) if (!(k in rel)) setTrack(nmm, k, 0, ms);
+          for (const [k, v] of Object.entries(rel)) if (known(k)) setTrack(nmm, k, v, ms);
+        } });
+      }
+      if (o.holdMs !== undefined) timers.push({ at: clock + o.holdMs / 1000 + (p.then_after_ms ?? 0) / 1000, fn: () => api.clearPreset({ ms }) });
+      return true;
+    },
+    clearPreset(o: { ms?: number } = {}) {
+      const ms = o.ms ?? 150;
+      for (const k of nmm.keys()) setTrack(nmm, k, 0, ms);
+      for (const ax of ["pitch", "yaw", "roll"] as const) { const c = head[ax]; head[ax] = { from: c ? tv(c) : 0, to: 0, t: 0, dur: ms / 1000 }; }
+      if (motion) motion.gain = { from: tv(motion.gain), to: 0, t: 0, dur: ms / 1000 };
+    },
+    /** forma de mano (nombre de hand_test_shapes o ángulos); null la suelta. Devuelve los ángulos recortados por límites */
+    setHandShape(side: Side, shape: string | HandAngles | null, o: { ms?: number } = {}) {
+      const ms = o.ms ?? 200;
+      if (shape === null) { const h = hands[side]; if (h) h.on = { from: tv(h.on), to: 0, t: 0, dur: ms / 1000 }; return { clipped: [] as string[] }; }
+      const src = typeof shape === "string" ? HAND_SHAPES[shape] : shape;
+      if (!src) { log(`unknown hand shape "${String(shape)}"`); return { clipped: [] as string[] }; }
+      const { angles, clipped } = limitHand(src);
+      if (clipped.length) log(`hand ${side}: clamped to joint limits (${clipped.join(", ")})`);
+      const h = hands[side];
+      hands[side] = { from: handNow(side), to: angles, t: 0, dur: ms / 1000, on: { from: h ? tv(h.on) : 0, to: 1, t: 0, dur: (h && h.on.to > 0 ? 0 : ms) / 1000 } };
+      return { clipped };
+    },
+    /** IK: la muñeca va a `worldPos`; palmNormal (mundo) orienta la palma (60 % antebrazo, 40 % muñeca). null suelta */
+    setArmTarget(side: Side, worldPos: THREE.Vector3 | null, o: { palmNormal?: THREE.Vector3; ms?: number } = {}) {
+      const ms = o.ms ?? 250, cur = arms[side];
+      if (!worldPos) { if (cur) cur.on = { from: tv(cur.on), to: 0, t: 0, dur: ms / 1000 }; return; }
+      arms[side] = { target: worldPos.clone(), palm: o.palmNormal ? o.palmNormal.clone().normalize() : null, on: { from: cur ? tv(cur.on) : 0, to: 1, t: 0, dur: ms / 1000 } };
+    },
+    lastArm: { left: null as null | { twistDeg: number; lowerArmShareDeg: number }, right: null as null | { twistDeg: number; lowerArmShareDeg: number } },
+    /** (a) AnimationClip del GLB, (b) landmarks de las plantillas (solver de I3) o (c) poses del rig ya resueltas */
+    playSign(input: THREE.AnimationClip | Float32Array | RigPose[], o: { fps?: number; aspect?: number } = {}): Promise<void> {
+      api.stopSign();
+      if (input instanceof THREE.AnimationClip) {
+        mixer ??= new THREE.AnimationMixer(root);
+        const act = mixer.clipAction(input); act.reset(); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.play();
+        return new Promise((res) => {
+          clipDone = () => { clipDone = null; res(); };
+          const onF = (e: { action: THREE.AnimationAction }) => { if (e.action === act) { mixer!.removeEventListener("finished", onF); act.stop(); clipDone?.(); } };
+          mixer!.addEventListener("finished", onF);
+        });
+      }
+      const poses = input instanceof Float32Array ? solveSequence(input, o.aspect ?? TEMPLATE_ASPECT) : input;
+      if (!poses.length) return Promise.resolve();
+      return new Promise((res) => { seq = { poses, t: 0, fps: o.fps ?? 30, done: () => { seq = null; res(); } }; });
+    },
+    stopSign() { if (seq) seq.done(); if (clipDone) { mixer?.stopAllAction(); clipDone(); } },
+    /** pose del rig de este frame (el reproductor de Look up la entrega ya interpolada); null: sin seña */
+    setSignPose(p: RigPose | null) { extPose = p; },
+    setIdle(on: boolean) { idleOn = on; },
+    get idleWeight() { return idleW; },
+    /** avanza `dt` segundos y escribe huesos y blendshapes */
+    update(dt: number) {
+      dt = clamp(dt, 0, 0.1); clock += dt;
+      for (const k of [...timers]) if (clock >= k.at) { timers.splice(timers.indexOf(k), 1); k.fn(); }
+      for (const k of nmm.values()) k.t += dt;
+      for (const ax of ["pitch", "yaw", "roll"] as const) if (head[ax]) head[ax]!.t += dt;
+      if (motion) { motion.t += dt; motion.gain.t += dt; if (motion.gain.to === 0 && motion.gain.t >= motion.gain.dur) motion = null; }
+      for (const s of ["left", "right"] as Side[]) { const h = hands[s]; if (h) { h.t += dt; h.on.t += dt; if (h.on.to === 0 && h.on.t >= h.on.dur) hands[s] = null; } const a = arms[s]; if (a) { a.on.t += dt; if (a.on.to === 0 && a.on.t >= a.on.dur) arms[s] = null; } }
+      // idle: 20 % con seña o preset, 100 % sin; 400 ms para el cambio
+      const want = !idleOn ? 0 : signActive() || nmmActive() ? 0.2 : 1;
+      idleW += clamp(want - idleW, -dt / 0.4, dt / 0.4);
+
+      // 2. seña: pose del cuerpo
+      let pose: RigPose | null = extPose;
+      if (seq) {
+        seq.t += dt * seq.fps;
+        const i = Math.min(seq.poses.length - 1, Math.floor(seq.t));
+        pose = seq.poses[i];
+        if (seq.t >= seq.poses.length) seq.done();
+      }
+      curPose = pose;
+      if (pose) rt.apply(pose);
+      else { for (const [n, b] of bones) b.quaternion.copy(rt.restLocal.get(n)!); }
+      if (mixer) mixer.update(dt);
+      // 1. idle (aditivo, bajo la seña manual: el IK compensa la respiración)
+      const chest = B("upperChest") ?? B("chest");
+      if (chest && idleW > 0) {
+        const a = Math.sin(clock * 2 * Math.PI * 0.25) * 0.6 * DEG * idleW;
+        const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(wquat(root));
+        root.updateMatrixWorld(true); rotW(chest, new THREE.Quaternion().setFromAxisAngle(ax, a));
+      }
+      sacc.next -= dt;
+      if (sacc.next <= 0) { sacc = { yaw: (rnd() * 2 - 1) * 2, pitch: (rnd() * 2 - 1) * 1.2, next: 0.6 + 1.4 * rnd() }; }
+      for (const e of ["leftEye", "rightEye"]) {
+        const b = B(e); if (!b) continue;
+        root.updateMatrixWorld(true);
+        rotW(b, new THREE.Quaternion().setFromEuler(new THREE.Euler(sacc.pitch * DEG * idleW, sacc.yaw * DEG * idleW, 0)).premultiply(wquat(root)).multiply(wquat(root).invert()));
+      }
+      // 2b. seña manual: IK de brazo y formas de mano
+      root.updateMatrixWorld(true);
+      api.lastArm.left = solveArm("left"); api.lastArm.right = solveArm("right");
+      applyHand("left"); applyHand("right");
+      // 3. marcadores no manuales: cabeza
+      const hb = B("head");
+      if (hb) {
+        let p = head.pitch ? tv(head.pitch) : 0, y = head.yaw ? tv(head.yaw) : 0, r = head.roll ? tv(head.roll) : 0;
+        if (motion) { const m = motion.fn(motion.t), g = tv(motion.gain); p += m.pitch * g; y += m.yaw * g; r += m.roll * g; }
+        p = clamp(p, L.pitch[0], L.pitch[1]); y = clamp(y, L.yaw[0], L.yaw[1]); r = clamp(r, L.roll[0], L.roll[1]);
+        if (p || y || r) {
+          const rq = wquat(root);
+          const dq = new THREE.Quaternion().setFromEuler(new THREE.Euler(p * DEG, y * DEG, r * DEG, "YXZ"));
+          root.updateMatrixWorld(true); rotW(hb, rq.clone().multiply(dq).multiply(rq.clone().invert()));
+        }
+      }
+      // cara: nmm > seña > idle
+      signFace = {};
+      if (curPose) for (const [k, v] of Object.entries(curPose.face)) signFace[toArkit(k)] = v;
+      if (blinkT >= 0) blinkT += dt; else { nextBlink -= dt; if (nextBlink <= 0) { nextBlink = 2 + 4 * rnd(); if (idleW >= 0.5) blinkT = 0; } }
+      const blink = blinkT >= 0 && blinkT < 0.15 ? Math.sin((blinkT / 0.15) * Math.PI) : 0;
+      if (blinkT >= 0.15) blinkT = -1;
+      for (const [name, s] of slots) {
+        const n = nmm.get(name);
+        let v: number;
+        if (n && (n.to > 0 || tv(n) > 1e-4)) v = tv(n);
+        else if (name in signFace) v = signFace[name];
+        else v = name === "eyeBlinkLeft" || name === "eyeBlinkRight" ? blink * (idleOn ? 1 : 0) : 0;
+        for (const [inf, j] of s) inf[j] = clamp(v, 0, 1);
+      }
+      for (const [k, n] of [...nmm]) if (n.to === 0 && n.t >= n.dur) nmm.delete(k);
+      root.updateMatrixWorld(true);
+    },
+    /** valor actual de un blendshape (primera malla que lo tiene) */
+    blendshape(name: string) { const s = slots.get(name); return s ? s[0][0][s[0][1]] : undefined; },
+  };
+  return api;
+}
+export type AvatarController = ReturnType<typeof createAvatarController>;

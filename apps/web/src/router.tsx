@@ -30,7 +30,10 @@ const progress = createRoute({ ...parent, path: "/progress", component: lazyRout
 const testDrive = createRoute({ ...parent, path: "/test-drive", component: lazyRouteComponent(() => import("./routes/TestDrive")) });
 const replay = createRoute({ ...parent, path: "/replay", component: lazyRouteComponent(() => import("./routes/Replay")) });
 
+// I6: banco de pruebas del avatar ASL, solo en desarrollo (no existe en el build de producción)
+const devAvatar = import.meta.env.DEV ? [createRoute({ ...parent, path: "/dev/avatar", component: lazyRouteComponent(() => import("./routes/DevAvatar")) })] : [];
+
 const routeTree = root.addChildren([home, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture,
-  status, phone, welcome, lookUp, progress, testDrive, replay]);
+  status, phone, welcome, lookUp, progress, testDrive, replay, ...devAvatar]);
 export const router = createRouter({ routeTree, defaultPreload: "intent", scrollRestoration: true });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }

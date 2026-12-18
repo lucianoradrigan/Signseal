@@ -1,0 +1,27 @@
+/** Carga de /models/avatar_asl.glb (+ bone_map.json si existe), con Meshopt, Draco y KTX2 si el GLB los usa. */
+import * as THREE from "three";
+import { modelFromScene, type AslModel } from "./controller";
+
+export const ASL_MODEL_URL = "/models/avatar_asl.glb";
+
+export async function loadAslModel(renderer: THREE.WebGLRenderer, url = ASL_MODEL_URL, onProgress?: (f: number) => void): Promise<AslModel> {
+  const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+  const { MeshoptDecoder } = await import("three/examples/jsm/libs/meshopt_decoder.module.js");
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  try {
+    const { DRACOLoader } = await import("three/examples/jsm/loaders/DRACOLoader.js");
+    loader.setDRACOLoader(new DRACOLoader().setDecoderPath("/models/draco/"));
+  } catch { /* sin Draco */ }
+  try {
+    const { KTX2Loader } = await import("three/examples/jsm/loaders/KTX2Loader.js");
+    loader.setKTX2Loader(new KTX2Loader().setTranscoderPath("/avatars/basis/").detectSupport(renderer));
+  } catch { /* sin KTX2 */ }
+  const head = await fetch(url, { method: "HEAD", cache: "no-cache" }).catch(() => null);
+  if (!head || !head.ok || /text\/html/.test(head.headers.get("content-type") ?? "")) throw new Error(`The signer model (${url}) is not available yet.`);
+  const mapUrl = url.replace(/[^/]+$/, "bone_map.json");
+  const boneMap = await fetch(mapUrl, { cache: "no-cache" }).then((r) => (r.ok && /json/.test(r.headers.get("content-type") ?? "") ? r.json() : null)).catch(() => null);
+  const gltf = await loader.loadAsync(url, (e) => { if (e.total) onProgress?.(e.loaded / e.total); });
+  gltf.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.frustumCulled = false; });
+  return modelFromScene(gltf.scene, gltf.animations, boneMap as Record<string, string> | null);
+}

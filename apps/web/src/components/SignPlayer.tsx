@@ -128,6 +128,9 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const [avatar, setAvatar] = useState<"none" | "loading" | "ready" | "error">("none");
   const [avatarErr, setAvatarErr] = useState("");
   const dbg = useMemo(() => debugFromUrl(), []);
+  // I6: ?avatar=asl → visor nuevo (src/avatar, /models/avatar_asl.glb) en lugar de los GLB de I3–I5. Opt-in hasta el
+  // Control 2 de I7; sin el parámetro (o con ?avatar=legacy) todo sigue como antes.
+  const aslMode = useMemo(() => new URLSearchParams(location.search).get("avatar") === "asl", []);
   // I3.1 Fase 4 (D-I3.1-07): ?hand=1.2 → tamaño de la mano del avatar (0,8–1,5; por defecto 1 = anatómico)
   useMemo(() => { const h = Number(new URLSearchParams(location.search).get("hand")); RIG_CFG.handScale = h >= 0.8 && h <= 1.5 ? h : 1; }, []);
   useEffect(() => setMirror(mirrored), [mirrored]);
@@ -179,6 +182,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const key = new THREE.DirectionalLight(0xfff3e8, 2.3); key.position.set(0.7, 2.1, 1.6); scene.add(key);
       const fill = new THREE.DirectionalLight(0xeef0ff, 0.9); fill.position.set(-1.2, 1.4, 1.0); scene.add(fill);
       const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(0, 2.0, -1.6); scene.add(rim);
+      const aslScene = aslMode ? await import("@/avatar/scene") : null;
+      if (aslScene) { scene.clear(); aslScene.setupRenderer(renderer); aslScene.addAslLights(scene); }
       const camera = new THREE.PerspectiveCamera(compact ? 34 : 30, w / h, 0.01, 20);
       const presets = { rig: { pos: new THREE.Vector3(0, 1.4, 1.75), target: new THREE.Vector3(0, 1.36, 0.08) }, img: { pos: new THREE.Vector3(0, 0.05, 2.1), target: new THREE.Vector3(0, 0.05, 0) } };
       const controls = new OrbitControls(camera, renderer.domElement);
@@ -186,15 +191,28 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const rigRoot = new THREE.Group(), imgRoot = new THREE.Group(), glbRoot = new THREE.Group();
       scene.add(rigRoot, imgRoot, glbRoot);
       const rig = createRigFigure(rigRoot), classic = createClassic(imgRoot);
-      let glb: { apply: (p: RigPose) => void; id: string } | null = null;
+      let glb: { apply: (p: RigPose) => void; id: string; tick?: (dt: number) => void } | null = null;
       const preset = (k: "rig" | "img") => { camera.position.copy(presets[k].pos); controls.target.copy(presets[k].target); };
       const kind = (v: AvatarView) => (v === "skeleton" || v === "classic" ? "img" : "rig");
       preset(kind(st.current.view));
       st.current.setView = async (v) => {
         preset(kind(v));
         if (isGlbView(v) && glb?.id !== v) {
-          setStatus("Loading the 3D signer…"); setAvatar("loading"); setAvatarErr("");
+          setStatus(aslMode ? "Loading signer…" : "Loading the 3D signer…"); setAvatar("loading"); setAvatarErr("");
           try {
+            if (aslScene) {
+              const { loadAslModel } = await import("@/avatar/load");
+              const { createAvatarController } = await import("@/avatar/controller");
+              const model = await loadAslModel(renderer, undefined, (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
+              if (disposed) return;
+              const ctl = createAvatarController(model);
+              glbRoot.clear(); glbRoot.add(model.root);
+              const f = aslScene.computeFraming(model, w / h);
+              camera.fov = f.fov; camera.updateProjectionMatrix(); camera.position.copy(f.position); controls.target.copy(f.target);
+              presets.rig = { pos: f.position.clone(), target: f.target.clone() };
+              glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), id: v }; setStatus(""); setAvatar("ready"); clearAvatarError();
+              return;
+            }
             const m = await import("./player/glbAvatar");
             const entry = (await m.availableAvatars()).find((a) => a.id === v);
             if (!entry) throw new Error(`${v}.glb is not listed in /avatars/index.json`);
@@ -251,7 +269,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
           else {
             let p = wgt > 0.01 ? slerpPose(poses[i0], poses[i1], wgt) : poses[i0];
             if (s.mirror) p = mirrorPose(p);
-            if (useGlb) glb!.apply(withIdle(p, idleT)); else rig.update(p, (now - t0) / 1000, still);
+            if (useGlb) { glb!.apply(glb!.tick ? p : withIdle(p, idleT)); glb!.tick?.(dt); } else rig.update(p, (now - t0) / 1000, still);
             // acercar a manos o cara: la cámara sigue el punto (manos activas o nariz) a distancia corta
             if (s.focus !== "body") {
               const tgt = new THREE.Vector3();
