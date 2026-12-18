@@ -731,3 +731,11 @@ paquete sobre los lentes (marco bajo las cejas) dejan de aplicarse; las demás s
 - **Ojos:** iris un 22 % más grande y más oscuro, esclerótica menos blanca y abertura un 17 % más ancha, para que se
   vean como los ojos de caricatura de la referencia y no como una mirada fija.
 - **Piel:** filtro bilateral sobre la piel de la cara, que borra las manchas de tono del relleno.
+
+## D-I7-04 — Cabeza redonda: el sombreado no es volumen (2026-12-18)
+**Observación del usuario:** la cabeza se veía irregular y con bultos porque se confundió sombreado con volumen.
+TripoSG convirtió las sombras pintadas de los rizos y de la cara en relieve. Ahora, antes de remallar, el radio de la
+cabeza medido desde su centro se promedia con un núcleo angular (σ = 8°). La cara (ojos, nariz, boca, mentón) y las
+orejas se conservan, y el detalle de los rizos queda solo en la textura. Después se remalla y se vuelve a proyectar la
+textura (`stages/e2c`). También se ensanchó la transición del relleno de piel (σ = 8 px) para que no queden escalones
+de tono.
