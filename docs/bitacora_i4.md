@@ -20,3 +20,4 @@ Carga ajena al inicio ≈ 12 (GPU al 91 % por otros procesos: no se usa GPU).
 | 12:54 | Incidente | Ejecuté `pnpm up` (es el alias de *update* de pnpm, no el script) → cambió `pnpm-lock.yaml`. Se restauró con `git checkout` + `pnpm install --frozen-lockfile`; tests y typecheck verdes. Sin efecto en el repo |
 | 12:54 | P/Q | P y Q inclinadas 50° hacia abajo; M1 P 0,88, Q 0,95 (24/24 se mantiene) |
 | 12:54 | Silueta | Renders de validación con las piernas casi verticales, como la hoja: IoU Woman 0,75/0,62, Man 0,67/0,64 |
+| 12:56 | Cierre | tag integracion-i4 (7d3ff2b); paquete docs/paquete_para_claude_i4.zip 16,7 MB (50 archivos, 26 PNG, ignorado por git); vite pid 1677525 detenido |
