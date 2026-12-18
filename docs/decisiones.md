@@ -117,3 +117,23 @@ Decisiones tomadas antes de la sesión (no se reabren) y las nuevas, con fecha.
   letras nunca dependió de esta etiqueta. La alerta sigue exigiendo ≥ 30 frames y 4× más frames de la otra mano.
 - Límite: la verdad sale de la pose del mismo fotograma (coherencia entre modelos, no anotación humana). Verificar en
   el test drive (paso "otra mano") y en T3.
+
+### D-I2-06 — Medición de rendimiento con cabeza: no repetida (2026-12-17)
+- Durante toda la tarde corrían dos procesos ajenos a la sesión (`llama-s…`, ~900 % de CPU entre ambos; carga media
+  ≈ 27 con 12 hilos). La E2E de rendimiento sin interfaz bajo esa carga dio letras 8,6 fps (I1: 24,7), con la escalera
+  hasta el escalón 3: sirve como prueba de que la degradación funciona, no como medida. Se guardó aparte en
+  `docs/rendimiento_i2_bajo_carga.json` (variable `SIGNSEAL_PERF_OUT`) para no pisar `docs/rendimiento.json` (I1).
+- Con cabeza habría abierto ventanas con el vídeo de prueba en el escritorio de la persona y con la misma carga: no
+  se hizo. Queda para cuando la máquina esté libre: `SIGNSEAL_PERF_OUT=… pnpm test:e2e -- --project=people perf` con
+  `headless: false`.
+- Aun bajo carga, el modelo de turnos quedó en p95 110 ms por turno (objetivo ≤ 300 ms, D-I2-04).
+
+### D-I2-07 — Registro, progreso y test drive (2026-12-17)
+- El progreso (I2.5) es siempre local y no depende del interruptor del registro: guarda solo contadores por letra y por
+  seña (ni probabilidades ni landmarks). El registro de intentos (I2.6) va desactivado por defecto.
+- Landmarks de letras en el registro: HandLandmarker solo da una mano; se guardan en el hueco [T,132,4] de la mano
+  dominante declarada (campo `source: "hand"`), con la ventana decidida y las probabilidades de M1 por frame para la
+  re-ejecución en Python. Tope: 60 s por intento. El zip es "stored" (sin compresión) y lo escribe un ZIP mínimo propio.
+- Test drive: la velocidad se hace por tiempo (30 s) en vez de por 5 letras; cada paso de práctica se puede omitir
+  (queda registrado como omitido); palabras y Labs se saltan solos en teléfono o con NC apagado.
+- El historial de turnos de Labs vive solo en la página (no se guarda).
