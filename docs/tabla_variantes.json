@@ -1,0 +1,660 @@
+[
+ {
+  "variante": "woman_sg_body_s0_proj",
+  "personaje": "woman",
+  "herramienta": "TripoSG",
+  "color": "proyectado",
+  "tipo": "body",
+  "origen": [
+   "woman_body_s0"
+  ],
+  "parametros": [
+   {
+    "semilla": 0,
+    "pasos": 50,
+    "cfg": 7.0,
+    "octree": 9,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9337,
+  "silueta_frente_dif_pct": 7.0,
+  "silueta_perfil_iou": 0.6961,
+  "silueta_perfil_dif_pct": 38.7,
+  "triangulos": 39796,
+  "triangulos_crudo": [
+   810868
+  ],
+  "tiempo_gen_s": 6215.9,
+  "vram_max_gb": null,
+  "glb_mb": 3.45,
+  "nota_cara": 4,
+  "nota_pelo": 4,
+  "nota_ropa": 4,
+  "motivo": "La mejor: volumen real de pelo ondulado y perfil con nariz y mentón; de frente reproduce el dibujo. Defectos: ¾ con algo de mezcla en la mejilla, espalda rellenada (franjas corridas), manos en mitón"
+ },
+ {
+  "variante": "woman_sr_body_fr75_own",
+  "personaje": "woman",
+  "herramienta": "TripoSR",
+  "color": "propio",
+  "tipo": "body",
+  "origen": [
+   "woman_body_fr75"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.75,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.946,
+  "silueta_frente_dif_pct": 5.6,
+  "silueta_perfil_iou": 0.7115,
+  "silueta_perfil_dif_pct": 33.0,
+  "triangulos": 39799,
+  "triangulos_crudo": [
+   94890
+  ],
+  "tiempo_gen_s": 213.2,
+  "vram_max_gb": null,
+  "glb_mb": 1.45,
+  "nota_cara": 1,
+  "nota_pelo": 2,
+  "nota_ropa": 2,
+  "motivo": "Color propio de TripoSR: borroso y lavado, sin rasgos; solo sirve como línea base"
+ },
+ {
+  "variante": "woman_sr_body_fr75_proj",
+  "personaje": "woman",
+  "herramienta": "TripoSR",
+  "color": "proyectado",
+  "tipo": "body",
+  "origen": [
+   "woman_body_fr75"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.75,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.946,
+  "silueta_frente_dif_pct": 5.6,
+  "silueta_perfil_iou": 0.7115,
+  "silueta_perfil_dif_pct": 33.0,
+  "triangulos": 39799,
+  "triangulos_crudo": [
+   94890
+  ],
+  "tiempo_gen_s": 213.2,
+  "vram_max_gb": null,
+  "glb_mb": 4.1,
+  "nota_cara": 3,
+  "nota_pelo": 2,
+  "nota_ropa": 4,
+  "motivo": "De frente muy fiel (IoU 0,95), pero la forma es casi un relieve: la cabeza es plana de perfil y el pelo es un casco; en ¾ se ve la cara estirada"
+ },
+ {
+  "variante": "woman_sr_body_fr85_own",
+  "personaje": "woman",
+  "herramienta": "TripoSR",
+  "color": "propio",
+  "tipo": "body",
+  "origen": [
+   "woman_body_fr85"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.85,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.939,
+  "silueta_frente_dif_pct": 6.3,
+  "silueta_perfil_iou": 0.6697,
+  "silueta_perfil_dif_pct": 39.8,
+  "triangulos": 39798,
+  "triangulos_crudo": [
+   91592
+  ],
+  "tiempo_gen_s": 172.7,
+  "vram_max_gb": null,
+  "glb_mb": 1.6,
+  "nota_cara": 1,
+  "nota_pelo": 2,
+  "nota_ropa": 2,
+  "motivo": "Igual que fr75_own"
+ },
+ {
+  "variante": "woman_sr_body_fr85_proj",
+  "personaje": "woman",
+  "herramienta": "TripoSR",
+  "color": "proyectado",
+  "tipo": "body",
+  "origen": [
+   "woman_body_fr85"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.85,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.939,
+  "silueta_frente_dif_pct": 6.3,
+  "silueta_perfil_iou": 0.6697,
+  "silueta_perfil_dif_pct": 39.8,
+  "triangulos": 39798,
+  "triangulos_crudo": [
+   91592
+  ],
+  "tiempo_gen_s": 172.7,
+  "vram_max_gb": null,
+  "glb_mb": 4.23,
+  "nota_cara": 3,
+  "nota_pelo": 2,
+  "nota_ropa": 4,
+  "motivo": "Igual que fr75, con la silueta algo peor"
+ },
+ {
+  "variante": "woman_sr_combinada_proj",
+  "personaje": "woman",
+  "herramienta": "TripoSR",
+  "color": "proyectado",
+  "tipo": "combinada",
+  "origen": [
+   "woman_body_fr75",
+   "woman_head_fr85"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.75,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   },
+   {
+    "foreground_ratio": 0.85,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.941,
+  "silueta_frente_dif_pct": 6.1,
+  "silueta_perfil_iou": 0.7273,
+  "silueta_perfil_dif_pct": 31.0,
+  "triangulos": 49666,
+  "triangulos_crudo": [
+   94890,
+   333828
+  ],
+  "tiempo_gen_s": 515.4,
+  "vram_max_gb": null,
+  "glb_mb": 6.38,
+  "nota_cara": 3,
+  "nota_pelo": 2,
+  "nota_ropa": 4,
+  "motivo": "Cuerpo fr75 + cabeza fr85: mejora la cara de frente (IoU 0,95), pero se ve la unión y el perfil sigue plano"
+ },
+ {
+  "variante": "woman_sr_head_fr85_own",
+  "personaje": "woman",
+  "herramienta": "TripoSR",
+  "color": "propio",
+  "tipo": "head",
+  "origen": [
+   "woman_head_fr85"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.85,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9007,
+  "silueta_frente_dif_pct": 9.9,
+  "silueta_perfil_iou": 0.8297,
+  "silueta_perfil_dif_pct": 17.9,
+  "triangulos": 19900,
+  "triangulos_crudo": [
+   333828
+  ],
+  "tiempo_gen_s": 302.2,
+  "vram_max_gb": null,
+  "glb_mb": 0.86,
+  "nota_cara": 2,
+  "nota_pelo": 2,
+  "nota_ropa": null,
+  "motivo": "Color propio: rasgos borrosos"
+ },
+ {
+  "variante": "woman_sr_head_fr85_proj",
+  "personaje": "woman",
+  "herramienta": "TripoSR",
+  "color": "proyectado",
+  "tipo": "head",
+  "origen": [
+   "woman_head_fr85"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.85,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9007,
+  "silueta_frente_dif_pct": 9.9,
+  "silueta_perfil_iou": 0.8297,
+  "silueta_perfil_dif_pct": 17.9,
+  "triangulos": 19900,
+  "triangulos_crudo": [
+   333828
+  ],
+  "tiempo_gen_s": 302.2,
+  "vram_max_gb": null,
+  "glb_mb": 2.63,
+  "nota_cara": 4,
+  "nota_pelo": 3,
+  "nota_ropa": null,
+  "motivo": "Cabeza aislada: de frente casi idéntica a la hoja; de perfil y de espalda se nota que es un relieve"
+ },
+ {
+  "variante": "woman_sr_head_fr95_own",
+  "personaje": "woman",
+  "herramienta": "TripoSR",
+  "color": "propio",
+  "tipo": "head",
+  "origen": [
+   "woman_head_fr95"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.95,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9369,
+  "silueta_frente_dif_pct": 6.4,
+  "silueta_perfil_iou": 0.7228,
+  "silueta_perfil_dif_pct": 30.9,
+  "triangulos": 19899,
+  "triangulos_crudo": [
+   368544
+  ],
+  "tiempo_gen_s": 256.2,
+  "vram_max_gb": null,
+  "glb_mb": 0.86,
+  "nota_cara": 2,
+  "nota_pelo": 2,
+  "nota_ropa": null,
+  "motivo": "Color propio: rasgos borrosos"
+ },
+ {
+  "variante": "woman_sr_head_fr95_proj",
+  "personaje": "woman",
+  "herramienta": "TripoSR",
+  "color": "proyectado",
+  "tipo": "head",
+  "origen": [
+   "woman_head_fr95"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.95,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9369,
+  "silueta_frente_dif_pct": 6.4,
+  "silueta_perfil_iou": 0.7228,
+  "silueta_perfil_dif_pct": 30.9,
+  "triangulos": 19899,
+  "triangulos_crudo": [
+   368544
+  ],
+  "tiempo_gen_s": 256.2,
+  "vram_max_gb": null,
+  "glb_mb": 2.61,
+  "nota_cara": 3,
+  "nota_pelo": 3,
+  "nota_ropa": null,
+  "motivo": "Como fr85, con más relleno incorrecto en ¾"
+ },
+ {
+  "variante": "man_sg_body_s0_proj",
+  "personaje": "man",
+  "herramienta": "TripoSG",
+  "color": "proyectado",
+  "tipo": "body",
+  "origen": [
+   "man_body_s0"
+  ],
+  "parametros": [
+   {
+    "semilla": 0,
+    "pasos": 30,
+    "cfg": 7.0,
+    "octree": 8,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9344,
+  "silueta_frente_dif_pct": 6.9,
+  "silueta_perfil_iou": 0.7751,
+  "silueta_perfil_dif_pct": 25.7,
+  "triangulos": 39800,
+  "triangulos_crudo": [
+   131620
+  ],
+  "tiempo_gen_s": 1930.1,
+  "vram_max_gb": null,
+  "glb_mb": 3.61,
+  "nota_cara": 4,
+  "nota_pelo": 4,
+  "nota_ropa": 4,
+  "motivo": "La mejor de Man: volumen de rizos, gafas y barba en frente, ¾ y perfil (tras corregir el perfil hacia la izquierda, D-I5-13); espalda creíble. Defectos: piel proyectada en la entrepierna (hueco de manos en la hoja), ¾ con la montura de las gafas duplicada, manos en mitón"
+ },
+ {
+  "variante": "man_sr_body_fr75_own",
+  "personaje": "man",
+  "herramienta": "TripoSR",
+  "color": "propio",
+  "tipo": "body",
+  "origen": [
+   "man_body_fr75"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.75,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.956,
+  "silueta_frente_dif_pct": 4.5,
+  "silueta_perfil_iou": 0.707,
+  "silueta_perfil_dif_pct": 32.8,
+  "triangulos": 39800,
+  "triangulos_crudo": [
+   95296
+  ],
+  "tiempo_gen_s": 236.6,
+  "vram_max_gb": null,
+  "glb_mb": 1.34,
+  "nota_cara": 1,
+  "nota_pelo": 2,
+  "nota_ropa": 2,
+  "motivo": "Color propio: borroso"
+ },
+ {
+  "variante": "man_sr_body_fr75_proj",
+  "personaje": "man",
+  "herramienta": "TripoSR",
+  "color": "proyectado",
+  "tipo": "body",
+  "origen": [
+   "man_body_fr75"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.75,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.956,
+  "silueta_frente_dif_pct": 4.5,
+  "silueta_perfil_iou": 0.707,
+  "silueta_perfil_dif_pct": 32.8,
+  "triangulos": 39800,
+  "triangulos_crudo": [
+   95296
+  ],
+  "tiempo_gen_s": 236.6,
+  "vram_max_gb": null,
+  "glb_mb": 3.61,
+  "nota_cara": 3,
+  "nota_pelo": 2,
+  "nota_ropa": 4,
+  "motivo": "Igual que fr85, silueta algo peor"
+ },
+ {
+  "variante": "man_sr_body_fr85_own",
+  "personaje": "man",
+  "herramienta": "TripoSR",
+  "color": "propio",
+  "tipo": "body",
+  "origen": [
+   "man_body_fr85"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.85,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.931,
+  "silueta_frente_dif_pct": 7.3,
+  "silueta_perfil_iou": 0.8302,
+  "silueta_perfil_dif_pct": 18.1,
+  "triangulos": 39799,
+  "triangulos_crudo": [
+   89328
+  ],
+  "tiempo_gen_s": 260.2,
+  "vram_max_gb": null,
+  "glb_mb": 1.41,
+  "nota_cara": 1,
+  "nota_pelo": 2,
+  "nota_ropa": 2,
+  "motivo": "Color propio: borroso"
+ },
+ {
+  "variante": "man_sr_body_fr85_proj",
+  "personaje": "man",
+  "herramienta": "TripoSR",
+  "color": "proyectado",
+  "tipo": "body",
+  "origen": [
+   "man_body_fr85"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.85,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.931,
+  "silueta_frente_dif_pct": 7.3,
+  "silueta_perfil_iou": 0.8302,
+  "silueta_perfil_dif_pct": 18.1,
+  "triangulos": 39799,
+  "triangulos_crudo": [
+   89328
+  ],
+  "tiempo_gen_s": 260.2,
+  "vram_max_gb": null,
+  "glb_mb": 3.82,
+  "nota_cara": 3,
+  "nota_pelo": 2,
+  "nota_ropa": 4,
+  "motivo": "Camisa, bolsillo y pantalón bien; cara reconocible de frente pero blanda y algo estirada; pelo sin volumen real; perfil plano detrás de la cara"
+ },
+ {
+  "variante": "man_sr_combinada_proj",
+  "personaje": "man",
+  "herramienta": "TripoSR",
+  "color": "proyectado",
+  "tipo": "combinada",
+  "origen": [
+   "man_body_fr85",
+   "man_head_fr95"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.85,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   },
+   {
+    "foreground_ratio": 0.95,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9306,
+  "silueta_frente_dif_pct": 7.3,
+  "silueta_perfil_iou": 0.7759,
+  "silueta_perfil_dif_pct": 24.2,
+  "triangulos": 49553,
+  "triangulos_crudo": [
+   89328,
+   378048
+  ],
+  "tiempo_gen_s": 1265.3,
+  "vram_max_gb": null,
+  "glb_mb": 5.84,
+  "nota_cara": 2,
+  "nota_pelo": 2,
+  "nota_ropa": 4,
+  "motivo": "La cabeza-relieve no tapa la cabeza del cuerpo: en ¾ y perfil se ven dos piezas"
+ },
+ {
+  "variante": "man_sr_head_fr85_own",
+  "personaje": "man",
+  "herramienta": "TripoSR",
+  "color": "propio",
+  "tipo": "head",
+  "origen": [
+   "man_head_fr85"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.85,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9705,
+  "silueta_frente_dif_pct": 3.0,
+  "silueta_perfil_iou": 0.5475,
+  "silueta_perfil_dif_pct": 48.0,
+  "triangulos": 19898,
+  "triangulos_crudo": [
+   318110
+  ],
+  "tiempo_gen_s": 462.6,
+  "vram_max_gb": null,
+  "glb_mb": 0.86,
+  "nota_cara": 2,
+  "nota_pelo": 2,
+  "nota_ropa": null,
+  "motivo": "Color propio: borroso"
+ },
+ {
+  "variante": "man_sr_head_fr85_proj",
+  "personaje": "man",
+  "herramienta": "TripoSR",
+  "color": "proyectado",
+  "tipo": "head",
+  "origen": [
+   "man_head_fr85"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.85,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9705,
+  "silueta_frente_dif_pct": 3.0,
+  "silueta_perfil_iou": 0.5475,
+  "silueta_perfil_dif_pct": 48.0,
+  "triangulos": 19898,
+  "triangulos_crudo": [
+   318110
+  ],
+  "tiempo_gen_s": 462.6,
+  "vram_max_gb": null,
+  "glb_mb": 2.55,
+  "nota_cara": 3,
+  "nota_pelo": 3,
+  "nota_ropa": null,
+  "motivo": "Como fr95, silueta algo peor"
+ },
+ {
+  "variante": "man_sr_head_fr95_own",
+  "personaje": "man",
+  "herramienta": "TripoSR",
+  "color": "propio",
+  "tipo": "head",
+  "origen": [
+   "man_head_fr95"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.95,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9361,
+  "silueta_frente_dif_pct": 6.7,
+  "silueta_perfil_iou": 0.5962,
+  "silueta_perfil_dif_pct": 45.8,
+  "triangulos": 19900,
+  "triangulos_crudo": [
+   378048
+  ],
+  "tiempo_gen_s": 1005.1,
+  "vram_max_gb": null,
+  "glb_mb": 0.81,
+  "nota_cara": 2,
+  "nota_pelo": 2,
+  "nota_ropa": null,
+  "motivo": "Color propio: gafas y barba apenas visibles"
+ },
+ {
+  "variante": "man_sr_head_fr95_proj",
+  "personaje": "man",
+  "herramienta": "TripoSR",
+  "color": "proyectado",
+  "tipo": "head",
+  "origen": [
+   "man_head_fr95"
+  ],
+  "parametros": [
+   {
+    "foreground_ratio": 0.95,
+    "mc_resolucion": 384,
+    "dispositivo": "cpu"
+   }
+  ],
+  "silueta_frente_iou": 0.9361,
+  "silueta_frente_dif_pct": 6.7,
+  "silueta_perfil_iou": 0.5962,
+  "silueta_perfil_dif_pct": 45.8,
+  "triangulos": 19900,
+  "triangulos_crudo": [
+   378048
+  ],
+  "tiempo_gen_s": 1005.1,
+  "vram_max_gb": null,
+  "glb_mb": 2.42,
+  "nota_cara": 4,
+  "nota_pelo": 3,
+  "nota_ropa": null,
+  "motivo": "Cabeza aislada: gafas, barba y rizos nítidos de frente; relieve de perfil; la nuca se rellena con colores de la barba"
+ }
+]

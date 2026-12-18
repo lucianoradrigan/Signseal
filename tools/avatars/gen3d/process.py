@@ -41,8 +41,10 @@ for who in ("woman", "man"):
     for tool in ("triposg", "triposr"):
         if A.tool and tool != A.tool:
             continue
-        raws = sorted((G / "raw" / who / tool).glob("*.glb"))
+        raws = sorted((G / "raw" / who / tool).glob("*.glb"), key=lambda r: "_head_" in r.stem)   # cuerpos primero
         best = {}
+        rf = G / "clean" / f"rot_{tool}.json"      # convención de ejes de la herramienta (fija): la da el primer cuerpo
+        rot = json.loads(rf.read_text()) if rf.exists() else None
         for raw in raws:
             kind = "head" if "_head_" in raw.stem else "body"
             base = cdir / f"{SH[tool]}_{raw.stem.replace(who + '_', '')}"
@@ -51,9 +53,14 @@ for who in ("woman", "man"):
                 cmd = BL + [str(ROOT / "tools/avatars/gen3d/clean.py"), "--", "--mesh", str(raw), "--who", who, "--kind", kind, "--out", str(base)]
                 if tool == "triposr":
                     cmd.append("--keep-color")
+                if rot is not None:   # misma convención de ejes para todas las mallas de la herramienta
+                    cmd += ["--rot", json.dumps(rot)]
                 if not run(cmd):
                     continue
             j = json.loads(Path(str(base) + ".json").read_text())
+            if kind == "body" and rot is None:
+                rot = j["rotacion"]
+                rf.write_text(json.dumps(rot))
             best.setdefault(kind, []).append((score(j), base))
         sel = {}
         for kind, lst in best.items():

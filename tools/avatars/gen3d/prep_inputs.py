@@ -73,6 +73,15 @@ for who, names in SHEETS.items():
         rec[view] = {"bbox_hoja": [int(v) + (x0 if k % 2 == 0 else 0) for k, v in enumerate(bx)], "alto_figura_px": int(fh),
                      "corte_cabeza": hc, "torso": [t0, t1], "cabeza_px": list(head.size), "torso_px": list(torso.size),
                      "cabeza_ampliacion": round(1024 / (max(head.size) * 1.24), 2)}
+    # hacia dónde mira el perfil: las punteras de los zapatos sobresalen hacia adelante respecto de las canillas
+    sm = np.asarray(sheet.crop((cut, 0, W, sheet.height)))[..., 3] > 128
+    ys = np.where(sm.any(1))[0]
+    y0_, y1_ = ys.min(), ys.max()
+    hh = y1_ - y0_
+    shin = np.where(sm[int(y0_ + 0.80 * hh): int(y0_ + 0.88 * hh)].any(0))[0]
+    foot = np.where(sm[int(y0_ + 0.975 * hh): y1_].any(0))[0]
+    c = np.median(shin)
+    rec["perfil_mira"] = "derecha" if (foot.max() - c) > (c - foot.min()) else "izquierda"
     info[who] = rec
 (OUT / "inputs.json").write_text(json.dumps(info, indent=1, default=int))
 print(json.dumps(info, indent=1, default=int))

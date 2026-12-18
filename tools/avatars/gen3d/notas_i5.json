@@ -1,0 +1,123 @@
+{
+ "_doc": "Notas propias 1–5 (parecido con la hoja) mirando las láminas de F4. Cara / pelo / ropa; null = no aplica.",
+ "woman_sg_body_s0_proj": {
+  "cara": 4,
+  "pelo": 4,
+  "ropa": 4,
+  "motivo": "La mejor: volumen real de pelo ondulado y perfil con nariz y mentón; de frente reproduce el dibujo. Defectos: ¾ con algo de mezcla en la mejilla, espalda rellenada (franjas corridas), manos en mitón"
+ },
+ "woman_sr_body_fr75_proj": {
+  "cara": 3,
+  "pelo": 2,
+  "ropa": 4,
+  "motivo": "De frente muy fiel (IoU 0,95), pero la forma es casi un relieve: la cabeza es plana de perfil y el pelo es un casco; en ¾ se ve la cara estirada"
+ },
+ "woman_sr_body_fr85_proj": {
+  "cara": 3,
+  "pelo": 2,
+  "ropa": 4,
+  "motivo": "Igual que fr75, con la silueta algo peor"
+ },
+ "woman_sr_body_fr75_own": {
+  "cara": 1,
+  "pelo": 2,
+  "ropa": 2,
+  "motivo": "Color propio de TripoSR: borroso y lavado, sin rasgos; solo sirve como línea base"
+ },
+ "woman_sr_body_fr85_own": {
+  "cara": 1,
+  "pelo": 2,
+  "ropa": 2,
+  "motivo": "Igual que fr75_own"
+ },
+ "woman_sr_head_fr85_proj": {
+  "cara": 4,
+  "pelo": 3,
+  "ropa": null,
+  "motivo": "Cabeza aislada: de frente casi idéntica a la hoja; de perfil y de espalda se nota que es un relieve"
+ },
+ "woman_sr_head_fr95_proj": {
+  "cara": 3,
+  "pelo": 3,
+  "ropa": null,
+  "motivo": "Como fr85, con más relleno incorrecto en ¾"
+ },
+ "woman_sr_head_fr85_own": {
+  "cara": 2,
+  "pelo": 2,
+  "ropa": null,
+  "motivo": "Color propio: rasgos borrosos"
+ },
+ "woman_sr_head_fr95_own": {
+  "cara": 2,
+  "pelo": 2,
+  "ropa": null,
+  "motivo": "Color propio: rasgos borrosos"
+ },
+ "woman_sr_combinada_proj": {
+  "cara": 3,
+  "pelo": 2,
+  "ropa": 4,
+  "motivo": "Cuerpo fr75 + cabeza fr85: mejora la cara de frente (IoU 0,95), pero se ve la unión y el perfil sigue plano"
+ },
+ "man_sr_body_fr85_proj": {
+  "cara": 3,
+  "pelo": 2,
+  "ropa": 4,
+  "motivo": "Camisa, bolsillo y pantalón bien; cara reconocible de frente pero blanda y algo estirada; pelo sin volumen real; perfil plano detrás de la cara"
+ },
+ "man_sr_body_fr75_proj": {
+  "cara": 3,
+  "pelo": 2,
+  "ropa": 4,
+  "motivo": "Igual que fr85, silueta algo peor"
+ },
+ "man_sr_body_fr85_own": {
+  "cara": 1,
+  "pelo": 2,
+  "ropa": 2,
+  "motivo": "Color propio: borroso"
+ },
+ "man_sr_body_fr75_own": {
+  "cara": 1,
+  "pelo": 2,
+  "ropa": 2,
+  "motivo": "Color propio: borroso"
+ },
+ "man_sr_head_fr95_proj": {
+  "cara": 4,
+  "pelo": 3,
+  "ropa": null,
+  "motivo": "Cabeza aislada: gafas, barba y rizos nítidos de frente; relieve de perfil; la nuca se rellena con colores de la barba"
+ },
+ "man_sr_head_fr85_proj": {
+  "cara": 3,
+  "pelo": 3,
+  "ropa": null,
+  "motivo": "Como fr95, silueta algo peor"
+ },
+ "man_sr_head_fr95_own": {
+  "cara": 2,
+  "pelo": 2,
+  "ropa": null,
+  "motivo": "Color propio: gafas y barba apenas visibles"
+ },
+ "man_sr_head_fr85_own": {
+  "cara": 2,
+  "pelo": 2,
+  "ropa": null,
+  "motivo": "Color propio: borroso"
+ },
+ "man_sr_combinada_proj": {
+  "cara": 2,
+  "pelo": 2,
+  "ropa": 4,
+  "motivo": "La cabeza-relieve no tapa la cabeza del cuerpo: en ¾ y perfil se ven dos piezas"
+ },
+ "man_sg_body_s0_proj": {
+  "cara": 4,
+  "pelo": 4,
+  "ropa": 4,
+  "motivo": "La mejor de Man: volumen de rizos, gafas y barba en frente, ¾ y perfil (tras corregir el perfil hacia la izquierda, D-I5-13); espalda creíble. Defectos: piel proyectada en la entrepierna (hueco de manos en la hoja), ¾ con la montura de las gafas duplicada, manos en mitón"
+ }
+}

@@ -540,3 +540,60 @@ solo en las caras traseras (`Backfacing`, porque en Cycles no hay culling).
 **Renders.** Cycles en CPU con fondo blanco.
 
 **GLB.** Lleva PBR con la textura (PNG 2K, sin compresión), para cualquier visor. El toon vive en el `.blend`.
+
+### D-I5-10 — TripoSG en CPU: 1 semilla y 30 pasos para las entradas restantes (14:27)
+La primera corrida en CPU (Woman, cuerpo, semilla 0, 50 pasos) tardó 54 min de difusión, más la decodificación. Con la
+GPU todavía ocupada por el proceso ajeno, las otras 3 entradas (Man cuerpo, Woman cabeza, Man cabeza) se corren con:
+
+- 1 semilla cada una;
+- **30 pasos** en vez de 50 (≈ 0,6× el tiempo; el muestreador de flujo de TripoSG suele converger antes).
+
+Si la GPU se libera antes, la cola pasa sola a GPU con 50 pasos y 3 semillas. Todo queda registrado en
+`tabla_variantes`.
+Agregado (14:40): la decodificación de la primera corrida en CPU superó los 15 min, por la pasada densa a 256³
+(16,7 M consultas al decodificador). En las siguientes, la pasada densa es a 128³ (`--dense 7`) y se refina hasta la
+profundidad 9 (512³) solo cerca de la superficie, como hace TripoSG. La resolución final es la misma; el riesgo es
+perder partes muy finas (dedos) en la pasada gruesa.
+Agregado (15:08): la primera corrida en CPU llevaba ~45 min **solo decodificando** la malla a 512³: el remuestreo
+cúbico de la rejilla a 512³ y las consultas cerca de la superficie, en CPU. Para las 3 restantes, en CPU, la malla
+final es de 256³ (`--depth 8`, con la pasada densa a 128³): ≈ 6,5 mm por celda en el cuerpo y ≈ 1 mm en la cabeza. El
+remallado posterior es de 3 mm y 1,2 mm, así que la pérdida se nota en dedos y en mechones finos, no en la silueta.
+
+### D-I5-11 — Orientación por herramienta y prioridad del frente en la proyección (15:00)
+**Orientación.** La búsqueda de orientación por silueta falló dos veces: una cabeza casi esférica y un cuerpo de Man
+con el eje "arriba" mal podado. La convención de ejes es fija por herramienta, así que la da el primer cuerpo bien
+alineado y se aplica a todas sus mallas (`rot_<herramienta>.json`):
+
+- TripoSR: (x, y, z) → (z, −x, −y);
+- TripoSG: identidad.
+
+**Ubicación de las cabezas.** Las cabezas aisladas se ubican en el sistema del cuerpo:
+
+- en x, por el centro de la cabeza en la hoja;
+- en el perfil, por el punto más adelantado de la cara, porque las cabezas de TripoSR son relieves y el centro de su
+  caja no es el centro de la cabeza.
+
+**Proyección.**
+
+- **Prioridad del frente:** peso ×8, porque es la vista de la que salió la geometría. Gana hasta unos 51° de
+  inclinación y evita que el perfil de la hoja pinte rasgos (gafas, boca) desplazados sobre la cara.
+- **Tolerancia de visibilidad:** 5 mm en las cabezas, para que la cara no se pinte también en la nuca de los relieves
+  finos.
+- **Normales:** se fuerzan hacia afuera.
+
+### D-I5-12 — Alcance real de la generación (15:20)
+Con la GPU ocupada todo el tiempo por el proceso ajeno, TripoSG solo pudo correr en CPU. Dio para 2 resultados:
+
+- Woman cuerpo: 50 pasos, malla a 512³, 1 h 44 min;
+- Man cuerpo: 30 pasos, malla a 256³.
+
+No hubo cabezas TripoSG ni más semillas, así que tampoco hay variante combinada TripoSG.
+
+TripoSR (CPU, ~3 min cada uno) cubrió las 12 entradas: 3 encuadres × cuerpo/cabeza × 2 personajes.
+
+### D-I5-13 — Perfil de la hoja hacia la izquierda (Man) (16:02)
+La hoja de Man tiene el perfil mirando a la izquierda. El sentido se detecta por los zapatos (las punteras sobresalen
+hacia adelante) y queda en `inputs.json` (`perfil_mira`).
+
+- **Limpieza y proyección:** la mitad de perfil se espeja internamente, para trabajar siempre con la cara a la derecha.
+- **Renders de perfil:** salen del mismo lado que la hoja (+X), para compararlos sin espejar el dibujo.

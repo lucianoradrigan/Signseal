@@ -56,7 +56,7 @@ def fit(img, maxw=2000):
     return img
 
 
-names = sys.argv[3:] or sorted(p.stem for p in FIN.glob("*.json"))
+names = sys.argv[3:] or sorted(p.stem for p in FIN.glob("*.json") if "renders" in json.loads(p.read_text()))
 for v in names:
     j = json.loads((FIN / f"{v}.json").read_text())
     who = j["personaje"]

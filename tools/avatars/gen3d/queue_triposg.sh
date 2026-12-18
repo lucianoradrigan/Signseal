@@ -13,8 +13,8 @@ gpu_free() {
   done
   return 0
 }
-for job in woman_head:$G/input/woman/head_front.png:$G/raw/woman/triposg \
-           man_body:$G/input/man/front.png:$G/raw/man/triposg \
+for job in man_body:$G/input/man/front.png:$G/raw/man/triposg \
+           woman_head:$G/input/woman/head_front.png:$G/raw/woman/triposg \
            man_head:$G/input/man/head_front.png:$G/raw/man/triposg \
            woman_body:$G/input/woman/front.png:$G/raw/woman/triposg; do
   name=${job%%:*}
@@ -24,8 +24,9 @@ for job in woman_head:$G/input/woman/head_front.png:$G/raw/woman/triposg \
     $PY tools/avatars/gen3d/run_triposg.py --device cuda --seeds $seeds --log $G/logs/triposg.jsonl --job $job
   else
     [ "$name" = woman_body ] && { echo "$(date +%H:%M) woman_body: ya hay s0 (CPU); GPU ocupada, se omiten s1–s2"; continue; }
-    echo "$(date +%H:%M) $name CPU seed=0 (GPU ocupada por un proceso ajeno)"
-    CUDA_VISIBLE_DEVICES="" $PY tools/avatars/gen3d/run_triposg.py --device cpu --threads 10 --seeds 0 --log $G/logs/triposg.jsonl --job $job
+    # CPU: 30 pasos (no 50), pasada densa 128³ y malla final 256³ (D-I5-10) para que las 3 entradas que faltan quepan en el presupuesto (D-I5-10)
+    echo "$(date +%H:%M) $name CPU seed=0 steps=30 (GPU ocupada por un proceso ajeno)"
+    CUDA_VISIBLE_DEVICES="" $PY tools/avatars/gen3d/run_triposg.py --device cpu --threads 11 --steps 30 --dense 7 --depth 8 --seeds 0 --log $G/logs/triposg.jsonl --job $job
   fi
 done
 echo "$(date +%H:%M) cola terminada"

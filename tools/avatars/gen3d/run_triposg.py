@@ -23,6 +23,7 @@ ap.add_argument("--steps", type=int, default=50)
 ap.add_argument("--cfg", type=float, default=7.0)
 ap.add_argument("--depth", type=int, default=9)
 ap.add_argument("--tokens", type=int, default=2048)
+ap.add_argument("--dense", type=int, default=8, help="profundidad de la pasada densa (7 = 128³; se refina hasta --depth cerca de la superficie)")
 ap.add_argument("--log", required=True)
 ap.add_argument("--device", default="cuda")
 ap.add_argument("--threads", type=int, default=8)
@@ -54,14 +55,14 @@ for job in A.job:
         im = prepare_image(img, bg_color=np.array([1.0, 1.0, 1.0]), rmbg_net=None)
         out = pipe(image=im, generator=torch.Generator(device=dev).manual_seed(seed), num_inference_steps=A.steps,
                    guidance_scale=A.cfg, num_tokens=A.tokens, use_flash_decoder=False,
-                   dense_octree_depth=8, hierarchical_octree_depth=A.depth).samples[0]
+                   dense_octree_depth=A.dense, hierarchical_octree_depth=A.depth).samples[0]
         mesh = trimesh.Trimesh(out[0].astype(np.float32), np.ascontiguousarray(out[1]))
         dtm = time.time() - t0
         var = f"{name}_s{seed}"
         f = Path(outdir) / f"{var}.glb"
         mesh.export(f)
         rec = {"variante": var, "herramienta": "TripoSG", "commit": commit, "entrada": Path(img).name, "semilla": seed,
-               "pasos": A.steps, "cfg": A.cfg, "tokens": A.tokens, "octree": A.depth, "decodificador": "jerárquico (skimage)",
+               "pasos": A.steps, "cfg": A.cfg, "tokens": A.tokens, "octree": A.depth, "octree_denso": A.dense, "decodificador": "jerárquico (skimage)",
                "dtype": str(dt).split(".")[1], "dispositivo": dev, "tiempo_s": round(dtm, 1),
                "vram_max_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2) if dev == "cuda" else None,
                "triangulos": int(len(mesh.faces)), "estanco": bool(mesh.is_watertight), "archivo": str(f)}

@@ -33,6 +33,7 @@ ap.add_argument("--tris", type=int, default=0)
 ap.add_argument("--voxel", type=float, default=0.0)
 ap.add_argument("--tex", type=int, default=2048)
 ap.add_argument("--keep-color", action="store_true")
+ap.add_argument("--rot", help="rotación fija (JSON 3×3); la convención de ejes es fija por herramienta: las cabezas usan la del cuerpo")
 ap.add_argument("--no-remesh", action="store_true")   # solo para probar con mallas abiertas
 A = ap.parse_args(argv)
 OUT = Path(A.out)
@@ -53,6 +54,9 @@ W, H = img.size
 px = np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)[::-1]      # fila 0 = arriba
 cut = INP["corte_x"]
 SH = {"front": px[:, :cut], "side": px[:, cut:]}
+FLIP = INP.get("perfil_mira", "derecha") == "izquierda"
+if FLIP:   # todo el pipeline trabaja con la cara a la derecha en el perfil: se espeja la mitad de perfil de la hoja
+    SH["side"] = SH["side"][:, ::-1]
 MASK = {k: v[..., 3] > 0.5 for k, v in SH.items()}
 
 
@@ -210,6 +214,9 @@ for k, M in enumerate(ROTS):
     ups.setdefault(up, (abs(np.log(r / sheet_ratio)), k))
 cands = sorted(ups.values())[:2]          # los 2 ejes "arriba" más plausibles
 cand_ks = [k for k, M in enumerate(ROTS) if tuple(M[2]) in {tuple(ROTS[c[1]][2]) for c in cands}]
+if A.rot:
+    RF = np.array(json.loads(A.rot), dtype=float)
+    cand_ks = [k for k, M in enumerate(ROTS) if np.allclose(M, RF)]
 best = None
 for k in cand_ks:
     R = mathutils.Matrix(ROTS[k].tolist()).to_4x4()
@@ -253,7 +260,14 @@ if A.kind == "body":
 else:
     hb = bbox(MASK["front"][: fb[1] + int(CUTS[A.who][0] * fig_h)])
     ztop_head = ALTURA[A.who] - (hb[1] - fb[1]) / PPM
-    ob.data.transform(mathutils.Matrix.Translation((-(v[:, 0].min() + v[:, 0].max()) / 2, -(v[:, 1].min() + v[:, 1].max()) / 2, ztop_head - v[:, 2].max())))
+    # en el sistema del cuerpo: x = 0 en el centro de la figura de frente, y = 0 en el centro de la figura de perfil
+    sb_ = bbox(MASK["side"])
+    hs_ = bbox(MASK["side"][: fb[1] + int(CUTS[A.who][0] * fig_h)])
+    hx = ((hb[0] + hb[2]) / 2 - (fb[0] + fb[2]) / 2) / PPM
+    # perfil (píxel = (y0 − y)·PPM, cara a la derecha): el punto más adelantado de la malla (y mínima) va al borde
+    # derecho de la cabeza en la hoja; con relieves finos (TripoSR) el centro de la caja no es el centro de la cabeza
+    y_face = ((sb_[0] + sb_[2]) / 2 - hs_[2]) / PPM
+    ob.data.transform(mathutils.Matrix.Translation((hx - (v[:, 0].min() + v[:, 0].max()) / 2, y_face - v[:, 1].min(), ztop_head - v[:, 2].max())))
 
 # ------------------------------------------------------------------ remallado limpio: voxel (cierra agujeros) + decimado
 if A.keep_color and ob.data.color_attributes:
@@ -276,6 +290,10 @@ if nt_ > TRIS:
     md.ratio = TRIS / nt_ * 0.995
     md.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier="dec")
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.normals_make_consistent(inside=False)   # normales hacia afuera (la proyección depende de ellas)
+bpy.ops.object.mode_set(mode="OBJECT")
 bpy.ops.object.shade_smooth()
 if src:   # TripoSR: el color de vértice original pasa al remallado (para la variante "color propio")
     # color propio → vértice más cercano de la malla original (kd-tree); el modificador DataTransfer no dejaba nada
@@ -307,11 +325,6 @@ xc_px = (fb[0] + fb[2]) / 2
 x0 = 0 - xc_px / PPM                                          # el cuerpo está centrado en x = 0
 sb = bbox(MASK["side"])
 y0 = 0 + (sb[0] + sb[2]) / 2 / PPM
-if A.kind == "head":   # la cabeza se alinea con el centro de su zona en la hoja
-    hb_f = bbox(MASK["front"][: fb[1] + int(CUTS[A.who][0] * fig_h)])
-    hb_s = bbox(MASK["side"][: fb[1] + int(CUTS[A.who][0] * fig_h)])
-    x0 = 0 - (hb_f[0] + hb_f[2]) / 2 / PPM
-    y0 = 0 + (hb_s[0] + hb_s[2]) / 2 / PPM
 # perfil derecho (+X): mismo centro que el izquierdo; su render se espeja al guardarlo para que la columna i
 # corresponda a y = y0 − i/PPM en las dos vistas de perfil (la hoja de perfil vale para los dos lados por simetría)
 cams = {"front": cam_for("front", x0, ztop_fig), "side": cam_for("side", 0, ztop_fig, y0w=y0),
@@ -394,6 +407,6 @@ info = {"variante": OUT.name, "personaje": A.who, "tipo": A.kind, "malla_origen"
         "escala": round(S, 5), "altura_m": ALTURA[A.who], "px_por_metro": round(PPM, 2),
         "piezas": n_parts, "piezas_quitadas": n_kill, "triangulos_crudo": tri_raw, "voxel_m": VOX, "triangulos": tri,
         "silueta": metric, "textura": A.tex,
-        "cam": {"x0": x0, "y0": y0, "ztop": ztop_fig, "ppm": PPM, "corte_x": cut, "alto_px": H}, "color_propio": bool(A.keep_color)}
+        "cam": {"x0": x0, "y0": y0, "ztop": ztop_fig, "ppm": PPM, "corte_x": cut, "alto_px": H, "perfil_espejado": bool(FLIP)}, "color_propio": bool(A.keep_color)}
 Path(str(OUT) + ".json").write_text(json.dumps(info, indent=1))
 print("[gen3d]", json.dumps(info), flush=True)

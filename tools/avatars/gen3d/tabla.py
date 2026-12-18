@@ -48,7 +48,7 @@ for who in ("woman", "man"):
     for r in rows:
         if r["personaje"] != who:
             continue
-        L.append(f"| `{r['variante']}` | {r['herramienta']} | {r['tipo']} | {r['color']} | {', '.join(str(o) for o in r['origen'])} | {r['silueta_frente_iou']:.2f} | {r['silueta_perfil_iou']:.2f} | {r['silueta_frente_dif_pct']} | {r['silueta_perfil_dif_pct']} | {r['triangulos']:,} | {r['tiempo_gen_s']} | {r['vram_max_gb'] or 'CPU'} | {r['glb_mb']} | {r['nota_cara'] or '—'} | {r['nota_pelo'] or '—'} | {r['nota_ropa'] or '—'} | {r['motivo']} |".replace(",", "."))
+        L.append(f"| `{r['variante']}` | {r['herramienta']} | {r['tipo']} | {r['color']} | {', '.join(str(o) for o in r['origen'])} | {r['silueta_frente_iou']:.2f} | {r['silueta_perfil_iou']:.2f} | {r['silueta_frente_dif_pct']} | {r['silueta_perfil_dif_pct']} | {format(r['triangulos'], ',').replace(',', '.')} | {r['tiempo_gen_s']} | {r['vram_max_gb'] or 'CPU'} | {r['glb_mb']} | {r['nota_cara'] or '—'} | {r['nota_pelo'] or '—'} | {r['nota_ropa'] or '—'} | {r['motivo']} |")
     L.append("")
 (ROOT / "docs/tabla_variantes.md").write_text("\n".join(L))
 E = ["# Elección de personajes (I5)", "",

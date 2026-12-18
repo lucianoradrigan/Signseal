@@ -4,8 +4,9 @@ blender -b --factory-startup --python finish.py -- --name VARIANTE --out DIR --w
     --part BASE[:tex.png|own] [--part BASE2[:...]] [--neck]
   --part   salida de clean.py (BASE.blend/.json) con su textura (por defecto BASE_tex.png; "own" = color de vértice
            propio de la herramienta).
-  --neck   variante combinada: el primer --part es el cuerpo, el segundo la cabeza; corte en el cuello (la cabeza
-           baja 2 cm por dentro del cuerpo para no dejar hueco; sin soldar: eso queda para la fase de rig).
+  --neck   variante combinada: el primer --part es el cuerpo, el segundo la cabeza. La cabeza se corta 2 cm bajo el
+           cuello; del cuerpo se quita lo que está sobre el cuello dentro de la huella de la cabeza (sin soldar: eso
+           queda para la fase de rig).
 Salida: DIR/VARIANTE.glb (PBR con la textura, para visores), DIR/VARIANTE.blend (toon), DIR/VARIANTE.json (métricas),
 DIR/r/VARIANTE_*.png (renders con fondo blanco).
 Toon (misma fórmula que I4, comic.json): color × rampa 3 tonos(half-Lambert con luz fija en la cámara) + rim.
@@ -66,9 +67,19 @@ def cut_plane(ob, z, keep_above):
 
 
 if A.neck:
+    import bmesh
     zn = ALT * (1 - NECK[A.who])
-    cut_plane(parts[0][0], zn, keep_above=False)        # cuerpo: se queda lo de abajo del cuello
-    cut_plane(parts[1][0], zn - 0.02, keep_above=True)  # cabeza: hasta 2 cm por dentro
+    cut_plane(parts[1][0], zn - 0.02, keep_above=True)  # cabeza: hasta 2 cm por dentro del cuerpo
+    # cuerpo: se quita lo que está sobre el cuello Y dentro de la huella x–y de la cabeza (+1 cm); el pelo largo que la
+    # cabeza aislada no cubre se conserva (un corte plano dejaba un "bloque" de pelo con el borde recto)
+    hv = np.array([parts[1][0].matrix_world @ v.co for v in parts[1][0].data.vertices])
+    lo, hi = hv.min(0) - 0.01, hv.max(0) + 0.01
+    bm = bmesh.new()
+    bm.from_mesh(parts[0][0].data)
+    kill = [v for v in bm.verts if v.co.z > zn and lo[0] < v.co.x < hi[0] and lo[1] < v.co.y < hi[1]]
+    bmesh.ops.delete(bm, geom=kill, context="VERTS")
+    bm.to_mesh(parts[0][0].data)
+    bm.free()
 
 
 def srgb_img(path):
@@ -240,7 +251,11 @@ if infos[0]["tipo"] == "head" and not A.neck:
 renders = {}
 c = ortho_cam("front", (x0 + wf / 2 / ppm, -20, zt - H / 2 / ppm), (math.pi / 2, 0, 0), max(wf, H) / ppm, wf, H)
 renders["front"] = shot("front")
-c = ortho_cam("side", (-20, y0 - ws / 2 / ppm, zt - H / 2 / ppm), (math.pi / 2, 0, -math.pi / 2), max(ws, H) / ppm, ws, H)
+FLIP = bool(cam.get("perfil_espejado"))
+if FLIP:   # el perfil de la hoja mira a la izquierda: cámara en +X (cara a la izquierda), mismo centro
+    c = ortho_cam("side", (20, y0 - ws / 2 / ppm, zt - H / 2 / ppm), (math.pi / 2, 0, math.pi / 2), max(ws, H) / ppm, ws, H)
+else:
+    c = ortho_cam("side", (-20, y0 - ws / 2 / ppm, zt - H / 2 / ppm), (math.pi / 2, 0, -math.pi / 2), max(ws, H) / ppm, ws, H)
 renders["side"] = shot("side")
 
 # encuadres: cabeza, espalda, manos
@@ -262,20 +277,25 @@ def orbit(tag, ang_deg, center, size, rx=800, ry=800, elev=0.0):
     return shot(tag)
 
 
-for tag, ang in (("head_front", 0), ("head_34", 45), ("head_side", 90), ("head_back", 180)):
+SG = -1 if FLIP else 1   # ¾ y perfil del lado que muestra la hoja
+for tag, ang in (("head_front", 0), ("head_34", 45 * SG), ("head_side", 90 * SG), ("head_back", 180)):
     renders[tag] = orbit(tag, ang, hc, hs)
 if is_body:
     bc = ((V[:, 0].min() + V[:, 0].max()) / 2, (V[:, 1].min() + V[:, 1].max()) / 2, (zmax + zmin) / 2)
-    for tag, ang in (("back", 180), ("back_34", 135), ("front_34", 45)):
+    for tag, ang in (("back", 180), ("back_34", 135 * SG), ("front_34", 45 * SG)):
         renders[tag] = orbit(tag, ang, bc, (zmax - zmin) * 1.08, 640, 1000)
-    # manos: el punto más externo de cada lado en la franja 35–70 % de la altura (brazos abajo o en T) y su entorno
+    # manos: punta = punto más bajo del brazo (vértices en el 25 % más externo de cada lado, entre el 33 y el 75 % de la altura); el centro
+    # del encuadre sube 6 cm desde la punta (el punto "más externo" caía en el puño de la manga)
     for side, sgn in (("hand_R", -1), ("hand_L", 1)):
-        band = V[(V[:, 2] > 0.35 * ALT) & (V[:, 2] < 0.70 * ALT) & (sgn * V[:, 0] > 0)]
+        band = V[(sgn * V[:, 0] > 0) & (V[:, 2] > 0.33 * ALT) & (V[:, 2] < 0.75 * ALT)]
         if len(band) < 20:
             continue
-        tip = band[np.argmax(sgn * band[:, 0])]
-        hand = V[np.linalg.norm(V - tip, axis=1) < 0.11]
-        ctr = (hand.min(0) + hand.max(0)) / 2
+        arm = band[sgn * band[:, 0] > 0.75 * (sgn * band[:, 0]).max()]   # brazo = el 25 % más externo del lado
+        if len(arm) < 20:
+            continue
+        tip = arm[np.argmin(arm[:, 2])]
+        hand = V[np.linalg.norm(V - tip, axis=1) < 0.12]
+        ctr = (hand[:, 0].mean(), hand[:, 1].mean(), tip[2] + 0.06)
         renders[side] = orbit(side, 0, ctr, 0.26, 600, 600)
         renders[side + "_lado"] = orbit(side + "_lado", 90 if sgn < 0 else -90, ctr, 0.26, 600, 600)
 
