@@ -106,7 +106,7 @@ function WordsInner({ targets, onResult }: WordsProps) {
   const pair = contrasts.data?.pares.find((p) => p.confusable_sign_id === otherId) ?? (res?.resultado === "casi" ? contrasts.data?.pares[0] : undefined);
   const size = cat?.modes.words.size;
   const tpl = useTemplate(sign, cat?.index.package);
-  const clips = useMemo(() => (tpl.data && sign ? [{ label: sign.glosa, kind: "sign" as const, frames: tpl.data }] : []), [tpl.data, sign]);
+  const clips = useMemo(() => (tpl.data && sign ? [{ label: sign.glosa, kind: "sign" as const, frames: tpl.data, id: sign.sign_id }] : []), [tpl.data, sign]);
   const [slow, setSlow] = useState(0);
 
   if (portrait) return <LaptopOnly />;

@@ -6,7 +6,7 @@
 import { K } from "../layout";
 import { add, basis, clamp, cross, DEG, dot, len, norm, type Q, qfromBasis, qfromTo, qinv, qmul, qrot, qaxis, qclampAngle, QI, scale, slerp, sub, type V3 } from "./math";
 import { fk, type RigPose, restPose } from "./fk";
-import { BODY, BONE_INDEX as BI, BONES, FINGER_LM, FINGERS, handRest, SHOULDER_WIDTH, type Side } from "./skeleton";
+import { BODY, BONE_INDEX as BI, BONES, EAR_WIDTH, FINGER_LM, FINGERS, HEAD_NOSE, handRest, SHOULDER_WIDTH, type Side } from "./skeleton";
 
 const FR = K * 4;
 const HAND0: Record<Side, number> = { left: 0, right: 21 };
@@ -158,7 +158,7 @@ export function solveFrame(f: Float32Array, opts: SolveOpts = {}): RigPose {
   const ls = P(POSE + 11), rs = P(POSE + 12);
   if (ls && rs) {
     const v = sub(ls, rs);
-    const roll = clamp(Math.atan2(v[1], v[0]), -15 * DEG, 15 * DEG), yaw = clamp(Math.atan2(-v[2] * 0.3, v[0]), -20 * DEG, 20 * DEG);
+    const roll = clamp(Math.atan2(v[1], v[0]), -8 * DEG, 8 * DEG), yaw = clamp(Math.atan2(-v[2] * 0.3, v[0]), -15 * DEG, 15 * DEG);
     pose.rot[BI.chest] = qmul(qaxis([0, 1, 0], yaw), qaxis([0, 0, 1], roll));
     // cabeza: orejas (balanceo), nariz respecto del punto medio de las orejas (giro y cabeceo)
     const e1 = P(POSE + 7), e2 = P(POSE + 8), nose = P(POSE + 0);
@@ -174,6 +174,12 @@ export function solveFrame(f: Float32Array, opts: SolveOpts = {}): RigPose {
     const Ct = scale(add(ls, rs), 0.5), wt = Math.hypot(v[0], v[1]) || 1, s = SHOULDER_WIDTH / wt;
     const base = fk(pose).pos;
     const Ca = scale(add(base[BI.leftUpperArm], base[BI.rightUpperArm]), 0.5);
+    // ancla de la cara: cerca de la cara, la mano se coloca respecto de la nariz (escala de la cara), no de los hombros,
+    // para conservar los contactos (mentón, frente, boca) aunque las proporciones de cabeza y cuello difieran
+    const fk0 = fk(pose), hq = fk0.wq[BI.head];
+    const noseA = add(fk0.pos[BI.head], qrot(hq, HEAD_NOSE));
+    const noseT = P(POSE + 0), ear1 = P(POSE + 7), ear2 = P(POSE + 8);
+    const earW = ear1 && ear2 ? Math.hypot(ear1[0] - ear2[0], ear1[1] - ear2[1]) : 0;
     for (const side of ["left", "right"] as const) {
       const h0 = HAND0[side], pw = side === "left" ? 15 : 16, pe = side === "left" ? 13 : 14, ps = side === "left" ? 11 : 12;
       const wristT = P(h0) ?? P(POSE + pw);
@@ -181,11 +187,22 @@ export function solveFrame(f: Float32Array, opts: SolveOpts = {}): RigPose {
       const S = fk(pose).pos[BI[`${side}UpperArm`]];
       const rel = sub(wristT, Ct);
       let tgt: V3 = add(Ca, [rel[0] * s, rel[1] * s, 0]);
+      if (noseT && earW > 1e-4) {
+        const cpts = ok(f, h0) ? [0, 4, 5, 8, 9, 12, 13, 17].map((j) => lmToAvatar(f, h0 + j, a)) : [wristT];
+        const cen = scale(cpts.reduce((acc, p) => add(acc, p), [0, 0, 0] as V3), 1 / cpts.length);
+        const dface = Math.hypot(cen[0] - noseT[0], cen[1] - noseT[1]) / earW;
+        const wf = clamp((2.2 - dface) / 1.2, 0, 1);
+        if (wf > 0) {
+          const k = EAR_WIDTH / earW, rf = sub(wristT, noseT);
+          const ft: V3 = [noseA[0] + rf[0] * k, noseA[1] + rf[1] * k, 0];
+          tgt = [tgt[0] + (ft[0] - tgt[0]) * wf, tgt[1] + (ft[1] - tgt[1]) * wf, 0];
+        }
+      }
       // profundidad: la z de la pose es poco fiable; se acota por el alcance y se mantiene la mano delante del cuerpo
       let D = sub(tgt, S);
       const L = (BODY.upperLen + BODY.lowerLen) * 0.97, dxy = Math.hypot(D[0], D[1]);
       if (dxy > L) { D = scale([D[0], D[1], 0], L / dxy); }
-      else { const zmax = Math.sqrt(L * L - dxy * dxy), zd = rel[2] * s * 0.35; D = [D[0], D[1], clamp(Math.max(zd, 0.16), Math.min(0.16, zmax), zmax)]; }
+      else { const zmax = Math.sqrt(L * L - dxy * dxy), zd = rel[2] * s * 0.35; D = [D[0], D[1], clamp(Math.max(zd, 0.11), Math.min(0.11, zmax), zmax)]; }
       tgt = add(S, D);
       const E = P(POSE + pe), Sh = P(POSE + ps);
       const def: V3 = [0.5 * sx(side), -0.6, -0.6];

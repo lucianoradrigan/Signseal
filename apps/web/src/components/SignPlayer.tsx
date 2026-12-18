@@ -1,39 +1,59 @@
 /**
- * Reproductor Texto → Seña (I2.2). Dibuja una secuencia [T,132,4] (plantillas de referencia y letras del alfabeto) como
- * un maniquí estilizado (cápsulas y esferas: torso, brazos, manos con dedos, cabeza con cejas y boca) o como esqueleto.
- * Reproducción normal con transiciones interpoladas, paso a paso (pausa al final de cada seña, 0,25×–1×), avance y
- * retroceso por seña y por keyframe, espejo, cámara orbitable con botones equivalentes. three.js se carga aquí.
+ * Reproductor Texto → Seña (I2.2, rediseñado en I3). Vistas (D-I3-04):
+ * - Woman / Man: avatares GLB, si el pipeline los produjo;
+ * - Simple: maniquí movido por el rig de asl-core (por defecto);
+ * - Skeleton: landmarks crudos;
+ * - Classic: el maniquí de I2.
+ * Las vistas con rig reciben rotaciones (solver landmarks → rig), con transiciones por slerp y espejo del esqueleto para
+ * zurdos. Barra de reproducción grande; en paso a paso, el panel "What to watch". three.js y el solver se cargan aquí,
+ * en diferido: solo Look up y la referencia de práctica lo usan.
  */
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { buildTimeline, FR, HAND_BONES, keyframes, lerpFrame, nFrames, type Frames } from "@signseal/asl-core";
+import {
+  buildTimeline, describeSign, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
+  solveSequence, TEMPLATE_ASPECT, type WatchHints,
+} from "@signseal/asl-core";
 import { reducedMotion } from "@/lib/device";
 import { cn } from "@/lib/utils";
+import { type AvatarView, useSettings } from "@/store/settings";
+import flags from "@/lib/avatarFlags.json";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/card";
 
-export interface PlayerClip { label: string; kind: "sign" | "letter"; frames: Frames; note?: string }
-type View = "figure" | "skeleton";
+export interface PlayerClip {
+  label: string; kind: "sign" | "letter"; frames: Frames; note?: string;
+  /** sign_id o letra: para la lista de señas que el avatar podría no mostrar bien (ida y vuelta, D-I3-06) */
+  id?: string;
+  /** letras: mano ASL-HG (21×3 de imagen) y su aspecto, para la pose de deletreo del rig */
+  hand?: { pts: number[][]; aspect: number };
+  /** aspecto de las coordenadas de `frames` (plantillas de asl-signs: 9/16; letras sobre el cuerpo neutro: 1) */
+  aspect?: number;
+}
 const SPEEDS = [0.25, 0.5, 0.75, 1];
-const ARMS: [number, number][] = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12], [23, 24], [11, 23], [12, 24]];
-const LIP_UP = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], LIP_LO = [0, 11, 12, 13, 14, 15, 16, 17, 18, 19, 10];
+const VIEWS: { v: AvatarView; label: string }[] = [
+  { v: "woman", label: "Woman" }, { v: "man", label: "Man" }, { v: "simple", label: "Simple figure" },
+  { v: "skeleton", label: "Skeleton" }, { v: "classic", label: "Classic figure (v0.1)" },
+];
+const FLAG_SIGNS = new Set(flags.signs), FLAG_LETTERS = new Set(flags.letters);
+const TRANS = 8;
 
-/** posición 3D de un punto (null si falta). x,y de imagen; profundidad acotada por parte (ver arquitectura.md). */
-function makePos(f: Float32Array, mirror: boolean) {
-  const ok = (k: number) => f[k * 4] === f[k * 4];
-  const zref = ok(53) && ok(54) ? (f[53 * 4 + 2] + f[54 * 4 + 2]) / 2 : 0;
-  const poseZ = (k: number) => -(f[k * 4 + 2] - zref) * 0.25;
-  return (k: number): [number, number, number] | null => {
-    if (!ok(k)) return null;
-    const x = (f[k * 4] - 0.5) * (mirror ? -1 : 1), y = -(f[k * 4 + 1] - 0.5);
-    let z: number;
-    if (k < 42) {                                   // mano: z relativa a la muñeca, sobre la profundidad de la muñeca de la pose
-      const wristPose = k < 21 ? 42 + 15 : 42 + 16, w0 = k < 21 ? 0 : 21;
-      z = (ok(wristPose) ? poseZ(wristPose) : 0.05) - (f[k * 4 + 2] - f[w0 * 4 + 2]);
-    } else if (k < 67) z = poseZ(k);
-    else z = 0;                                     // cara: se dibuja sobre el frente de la cabeza (abajo)
-    return [x, y, z];
-  };
+/** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
+function buildPoses(clips: PlayerClip[]): RigPose[] {
+  const per = clips.map((c) => {
+    const n = nFrames(c.frames);
+    if (c.kind === "letter" && c.hand) { const p = solveLetter(c.hand.pts, c.hand.aspect, "right"); return Array.from({ length: n }, () => p); }
+    return solveSequence(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT));
+  });
+  const out: RigPose[] = [];
+  per.forEach((ps, i) => {
+    if (i > 0 && clips.length > 1) {
+      const a = per[i - 1][per[i - 1].length - 1], b = ps[0];
+      for (let k = 1; k <= TRANS; k++) out.push(slerpPose(a, b, k / (TRANS + 1)));
+    }
+    out.push(...ps);
+  });
+  return out;
 }
 
 /**
@@ -42,129 +62,89 @@ function makePos(f: Float32Array, mirror: boolean) {
  */
 export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<View>("figure");
+  const view = useSettings((s) => s.avatarView);
+  const setView = useSettings((s) => s.setAvatarView);
+  const still = reducedMotion();
   const [mirror, setMirror] = useState(mirrored);
-  const [playing, setPlaying] = useState(!reducedMotion());
+  const [playing, setPlaying] = useState(!still);
   const [speed, setSpeed] = useState(1);
   const [step, setStep] = useState(false);
+  const [loop, setLoop] = useState(!still);
   const [clipIdx, setClipIdx] = useState(0);
   const [t, setT] = useState(0);
+  const [glbIds, setGlbIds] = useState<string[]>([]);
+  const [status, setStatus] = useState<string>("");
   useEffect(() => setMirror(mirrored), [mirrored]);
+  useEffect(() => { void import("./player/glbAvatar").then((m) => m.availableAvatars()).then((a) => setGlbIds(a.map((x) => x.id))); }, []);
+  const glbMissing = (view === "woman" || view === "man") && !glbIds.includes(view);
+  const effView: AvatarView = glbMissing ? "simple" : view;
 
-  const tl = useMemo(() => buildTimeline(clips.map((c) => c.frames), clips.length > 1 ? 8 : 0), [clips]);
+  const tl = useMemo(() => buildTimeline(clips.map((c) => c.frames), clips.length > 1 ? TRANS : 0), [clips]);
+  const poses = useMemo(() => buildPoses(clips), [clips]);
   const T = nFrames(tl.frames);
   const signSegs = tl.segments.filter((s) => !s.transition);
   const keys = useMemo(() => signSegs.flatMap((s) => keyframes(tl.frames.subarray(s.start * FR, s.end * FR)).map((k) => s.start + k)), [tl]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hints = useMemo<(WatchHints | null)[]>(() => clips.map((c) => (c.kind === "letter"
+    ? { hand: mirror ? "left" : "right", palm: "Toward the viewer (fingerspelling position)", movement: "Holds still", handshape: `The letter ${c.label}` }
+    : describeSign(c.frames, c.aspect ?? TEMPLATE_ASPECT, mirror))), [clips, mirror]);
 
   // estado compartido con el bucle de render (sin re-render por frame)
-  const st = useRef({ t: 0, playing, speed, step, view, mirror, seek: null as number | null, orbit: null as null | ((d: string) => void) });
-  st.current.playing = playing; st.current.speed = speed; st.current.step = step; st.current.view = view; st.current.mirror = mirror;
+  const st = useRef({ t: 0, playing, speed, step, loop, view: effView, mirror, seek: null as number | null, orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
+  Object.assign(st.current, { playing, speed, step, loop, mirror });
   const seek = (f: number) => { st.current.seek = Math.max(0, Math.min(T - 1, f)); };
   useEffect(() => { st.current.t = 0; setT(0); setClipIdx(0); }, [tl]);
   useEffect(() => { if (slow > 0) { setSpeed(0.25); st.current.seek = 0; setPlaying(true); } }, [slow]);
+  useEffect(() => { st.current.view = effView; st.current.setView?.(effView); }, [effView]);
 
   useEffect(() => {
     let disposed = false, cleanup = () => {};
     (async () => {
       const THREE = await import("three");
       const { OrbitControls } = await import("three/examples/jsm/controls/OrbitControls.js");
+      const { createRigFigure } = await import("./player/rigFigure");
+      const { createClassic } = await import("./player/classicFigure");
       if (disposed || !host.current) return;
       const el = host.current;
-      const w = el.clientWidth, h = Math.max(compact ? 240 : 300, Math.round(w * 0.75));
+      const w = el.clientWidth, h = Math.max(compact ? 260 : 320, Math.round(w * (compact ? 0.8 : 0.72)));
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, h);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
       renderer.domElement.setAttribute("aria-hidden", "true");
       el.appendChild(renderer.domElement);
       const scene = new THREE.Scene();
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.2));
-      const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(0.5, 1, 1.5); scene.add(dl);
-      const camera = new THREE.PerspectiveCamera(35, w / h, 0.01, 20);
-      const home = new THREE.Vector3(0, 0.05, 2.1);
-      camera.position.copy(home);
+      // luz suave de tres puntos + cielo neutro
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xe7e1f4, 1.5));
+      const key = new THREE.DirectionalLight(0xfff3e8, 2.3); key.position.set(0.7, 2.1, 1.6); scene.add(key);
+      const fill = new THREE.DirectionalLight(0xeef0ff, 0.9); fill.position.set(-1.2, 1.4, 1.0); scene.add(fill);
+      const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(0, 2.0, -1.6); scene.add(rim);
+      const camera = new THREE.PerspectiveCamera(compact ? 34 : 30, w / h, 0.01, 20);
+      const presets = { rig: { pos: new THREE.Vector3(0, 1.4, 1.75), target: new THREE.Vector3(0, 1.36, 0.08) }, img: { pos: new THREE.Vector3(0, 0.05, 2.1), target: new THREE.Vector3(0, 0.05, 0) } };
       const controls = new OrbitControls(camera, renderer.domElement);
-      controls.target.set(0, 0.05, 0); controls.enablePan = false; controls.minDistance = 0.8; controls.maxDistance = 4;
-
-      const M = (c: number) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 });
-      const mats = { skin: M(0xd9b48f), body: M(0x2f7d7e), left: M(0xc2771f), right: M(0x1d6a6b), head: M(0xe5c4a1), brow: M(0x3a2a20), lip: M(0xa8434f) };
-      const cyl = new THREE.CylinderGeometry(1, 1, 1, 12), sph = new THREE.SphereGeometry(1, 16, 12);
-      const torsoGeo = new THREE.CylinderGeometry(1, 0.85, 1, 20);
-      const group = new THREE.Group(); scene.add(group);
-      const pool: Record<string, InstanceType<typeof THREE.Mesh>[]> = {};
-      const take = (key: string, i: number, geo: InstanceType<typeof THREE.CylinderGeometry> | InstanceType<typeof THREE.SphereGeometry>, mat: InstanceType<typeof THREE.Material>) => {
-        const arr = (pool[key] ??= []);
-        if (!arr[i]) { arr[i] = new THREE.Mesh(geo, mat); group.add(arr[i]); }
-        arr[i].visible = true; return arr[i];
-      };
-      const up = new THREE.Vector3(0, 1, 0), va = new THREE.Vector3(), vb = new THREE.Vector3(), dir = new THREE.Vector3();
-      const bone = (key: string, i: number, a: number[] | null, b: number[] | null, r: number, mat: InstanceType<typeof THREE.Material>) => {
-        if (!a || !b) return;
-        va.set(a[0], a[1], a[2]); vb.set(b[0], b[1], b[2]); dir.subVectors(vb, va);
-        const len = dir.length(); if (len < 1e-5) return;
-        const m = take(key, i, cyl, mat);
-        m.position.addVectors(va, vb).multiplyScalar(0.5); m.scale.set(r, len, r);
-        m.quaternion.setFromUnitVectors(up, dir.normalize());
-      };
-      const ball = (key: string, i: number, p: number[] | null, r: number, mat: InstanceType<typeof THREE.Material>) => {
-        if (!p) return; const m = take(key, i, sph, mat); m.position.set(p[0], p[1], p[2]); m.scale.setScalar(r);
-      };
-      // esqueleto (vista "skeleton"): segmentos de línea
-      const skelGeo = new THREE.BufferGeometry(); const skel = new THREE.LineSegments(skelGeo, new THREE.LineBasicMaterial({ color: 0x0f3d3e }));
-      scene.add(skel);
-
-      const draw = (f: Float32Array) => {
-        for (const k in pool) for (const m of pool[k]) if (m) m.visible = false;
-        const P = makePos(f, st.current.mirror);
-        const figure = st.current.view === "figure";
-        group.visible = figure; skel.visible = !figure;
-        if (!figure) {
-          const seg: number[] = [];
-          const push = (a: number[] | null, b: number[] | null) => { if (a && b) seg.push(...a, ...b); };
-          for (const [a, b] of ARMS) push(P(42 + a), P(42 + b));
-          for (const h0 of [0, 21]) for (const [a, b] of HAND_BONES) push(P(h0 + a), P(h0 + b));
-          skelGeo.setAttribute("position", new THREE.Float32BufferAttribute(seg, 3));
-          return;
-        }
-        const ls = P(42 + 11), rs = P(42 + 12), lh = P(42 + 23), rh = P(42 + 24);
-        const sw = ls && rs ? Math.hypot(ls[0] - rs[0], ls[1] - rs[1]) : 0.3;
-        // torso: tronco de cono aplanado entre hombros y caderas
-        if (ls && rs) {
-          const top = [(ls[0] + rs[0]) / 2, (ls[1] + rs[1]) / 2, (ls[2] + rs[2]) / 2];
-          const bot = lh && rh ? [(lh[0] + rh[0]) / 2, (lh[1] + rh[1]) / 2, (lh[2] + rh[2]) / 2] : [top[0], top[1] - 0.55, top[2]];
-          const m = take("torso", 0, torsoGeo, mats.body);
-          va.set(top[0], top[1], top[2]); vb.set(bot[0], bot[1], bot[2]); dir.subVectors(va, vb);
-          m.position.addVectors(va, vb).multiplyScalar(0.5); m.scale.set(sw / 2, dir.length(), sw / 4.5);
-          m.quaternion.setFromUnitVectors(up, dir.normalize());
-          bone("neck", 0, top, [top[0], top[1] + sw * 0.25, top[2]], sw * 0.1, mats.skin);
-        }
-        // brazos
-        ARMS.slice(0, 4).forEach(([a, b], i) => bone("arm", i, P(42 + a), P(42 + b), 0.028, mats.body));
-        [11, 12, 13, 14].forEach((k, i) => ball("joint", i, P(42 + k), 0.032, mats.body));
-        // antebrazo hasta la muñeca de la mano (si la mano está, enlaza con su muñeca)
-        bone("fore", 0, P(42 + 15), P(0), 0.022, mats.skin); bone("fore", 1, P(42 + 16), P(21), 0.022, mats.skin);
-        // manos: falanges (cilindros) y articulaciones (esferas); color por mano
-        for (const [h0, mat, key] of [[0, mats.left, "L"], [21, mats.right, "R"]] as const) {
-          HAND_BONES.forEach(([a, b], i) => bone(`hb${key}`, i, P(h0 + a), P(h0 + b), 0.0075, mats.skin));
-          for (let j = 0; j < 21; j++) ball(`hj${key}`, j, P(h0 + j), [4, 8, 12, 16, 20].includes(j) ? 0.0105 : 0.0085, j === 0 ? mat : mats.skin);
-        }
-        // cabeza: elipsoide entre las orejas (o sobre la nariz); cejas y boca dibujadas en su frente
-        const e1 = P(42 + 7), e2 = P(42 + 8), nose = P(42 + 0);
-        const c = e1 && e2 ? [(e1[0] + e2[0]) / 2, (e1[1] + e2[1]) / 2, (e1[2] + e2[2]) / 2] : nose;
-        if (c) {
-          const r = e1 && e2 ? Math.max(0.05, Math.hypot(e1[0] - e2[0], e1[1] - e2[1]) * 0.62) : sw * 0.28;
-          const hm = take("head", 0, sph, mats.head); hm.position.set(c[0], c[1], c[2]); hm.scale.set(r, r * 1.22, r * 0.95);
-          const front = (k: number): number[] | null => {
-            const p = P(k); if (!p) return null;
-            const dx = (p[0] - c[0]) / r, dy = (p[1] - c[1]) / (r * 1.22);
-            return [p[0], p[1], c[2] + r * 0.95 * Math.sqrt(Math.max(0.05, 1 - dx * dx - dy * dy)) + 0.004];
-          };
-          for (let i = 0; i < 20; i++) ball("brow", i, front(67 + 40 + i), 0.0065, mats.brow);
-          LIP_UP.slice(1).forEach((j, i) => bone("lipU", i, front(67 + LIP_UP[i]), front(67 + j), 0.0045, mats.lip));
-          LIP_LO.slice(1).forEach((j, i) => bone("lipL", i, front(67 + LIP_LO[i]), front(67 + j), 0.0045, mats.lip));
+      controls.enablePan = false; controls.minDistance = 0.6; controls.maxDistance = 4;
+      const rigRoot = new THREE.Group(), imgRoot = new THREE.Group(), glbRoot = new THREE.Group();
+      scene.add(rigRoot, imgRoot, glbRoot);
+      const rig = createRigFigure(rigRoot), classic = createClassic(imgRoot);
+      let glb: { apply: (p: RigPose) => void; id: string } | null = null;
+      const preset = (k: "rig" | "img") => { camera.position.copy(presets[k].pos); controls.target.copy(presets[k].target); };
+      const kind = (v: AvatarView) => (v === "skeleton" || v === "classic" ? "img" : "rig");
+      preset(kind(st.current.view));
+      st.current.setView = async (v) => {
+        preset(kind(v));
+        if ((v === "woman" || v === "man") && glb?.id !== v) {
+          setStatus("Loading avatar…");
+          try {
+            const m = await import("./player/glbAvatar");
+            const entry = (await m.availableAvatars()).find((a) => a.id === v);
+            if (!entry) throw new Error("not available");
+            const g = await m.loadGlb(entry, renderer, (f) => setStatus(`Loading avatar… ${Math.round(f * 100)}%`));
+            glbRoot.clear(); glbRoot.add(g.root); glb = { apply: g.apply, id: v }; setStatus("");
+          } catch { glb = null; setStatus("The 3D avatar could not be loaded; showing the simple figure."); }
         }
       };
+      void st.current.setView(st.current.view);
 
       st.current.orbit = (d: string) => {
-        if (d === "reset") { camera.position.copy(home); controls.target.set(0, 0.05, 0); return; }
+        if (d === "reset") { preset(kind(st.current.view)); return; }
         const off = camera.position.clone().sub(controls.target);
         const s = new THREE.Spherical().setFromVector3(off);
         if (d === "left") s.theta -= Math.PI / 9; if (d === "right") s.theta += Math.PI / 9;
@@ -173,6 +153,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       };
 
       let raf = 0, last = performance.now(), lastUi = 0;
+      const t0 = performance.now();
       const loop = (now: number) => {
         const s = st.current, dt = Math.min(0.1, (now - last) / 1000); last = now;
         if (s.seek !== null) { s.t = s.seek; s.seek = null; }
@@ -183,22 +164,31 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             const seg = signSegs.find((g) => prev >= g.start && prev < g.end - 1);
             if (seg && s.t >= seg.end - 1) { s.t = seg.end - 1; s.playing = false; setPlaying(false); }
           }
-          if (s.t >= T - 1) { if (s.step) { s.t = T - 1; s.playing = false; setPlaying(false); } else s.t = 0; }
+          if (s.t >= T - 1) { if (s.step || !s.loop) { s.t = T - 1; s.playing = false; setPlaying(false); } else s.t = 0; }
         }
         const i0 = Math.floor(s.t), i1 = Math.min(T - 1, i0 + 1), wgt = s.t - i0;
-        if (T > 0) draw(wgt > 0.01 ? lerpFrame(tl.frames.subarray(i0 * FR, (i0 + 1) * FR), tl.frames.subarray(i1 * FR, (i1 + 1) * FR), wgt) : tl.frames.subarray(i0 * FR, (i0 + 1) * FR));
+        const v = s.view, isImg = v === "skeleton" || v === "classic", useGlb = (v === "woman" || v === "man") && glb?.id === v;
+        imgRoot.visible = isImg; rigRoot.visible = !isImg && !useGlb; glbRoot.visible = useGlb;
+        if (T > 0) {
+          if (isImg) classic.draw(wgt > 0.01 ? lerpFrame(tl.frames.subarray(i0 * FR, (i0 + 1) * FR), tl.frames.subarray(i1 * FR, (i1 + 1) * FR), wgt) : tl.frames.subarray(i0 * FR, (i0 + 1) * FR), s.mirror, v as "skeleton" | "classic");
+          else {
+            let p = wgt > 0.01 ? slerpPose(poses[i0], poses[i1], wgt) : poses[i0];
+            if (s.mirror) p = mirrorPose(p);
+            if (useGlb) glb!.apply(p); else rig.update(p, (now - t0) / 1000, still);
+          }
+        }
         controls.update(); renderer.render(scene, camera);
         if (now - lastUi > 100) { lastUi = now; setT(s.t); const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg) setClipIdx(seg.clip); }
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);
       cleanup = () => {
-        cancelAnimationFrame(raf); controls.dispose(); renderer.dispose(); cyl.dispose(); sph.dispose(); torsoGeo.dispose(); skelGeo.dispose();
-        Object.values(mats).forEach((m) => m.dispose()); el.removeChild(renderer.domElement); st.current.orbit = null;
+        cancelAnimationFrame(raf); controls.dispose(); rig.dispose(); classic.dispose(); renderer.dispose();
+        el.removeChild(renderer.domElement); st.current.orbit = null; st.current.setView = null;
       };
     })();
     return () => { disposed = true; cleanup(); };
-  }, [tl]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tl, poses]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { onClip?.(clipIdx); }, [clipIdx]); // eslint-disable-line react-hooks/exhaustive-deps
   const goSign = (d: number) => { const i = Math.max(0, Math.min(signSegs.length - 1, clipIdx + d)); seek(signSegs[i].start); setPlaying(false); };
@@ -207,51 +197,88 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
     const k = d > 0 ? keys.find((x) => x > cur + 0.5) : [...keys].reverse().find((x) => x < cur - 0.5);
     if (k !== undefined) seek(k); setPlaying(false);
   };
+  const repeatSign = () => { const s = signSegs[clipIdx]; if (s) { seek(s.start); setPlaying(true); } };
   const onKey = (e: React.KeyboardEvent) => {
-    if ((e.target as HTMLElement).tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
+    const tag = (e.target as HTMLElement).tagName;
+    if (tag === "SELECT" || (tag === "INPUT" && (e.target as HTMLInputElement).type !== "checkbox")) return;
+    if ((tag === "BUTTON" || tag === "INPUT") && (e.key === " " || e.key === "Enter")) return;
     if (e.key === " ") { e.preventDefault(); setPlaying((p) => !p); }
     else if (e.key === "ArrowRight") { e.preventDefault(); e.shiftKey ? goSign(1) : goKey(1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); e.shiftKey ? goSign(-1) : goKey(-1); }
+    else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); repeatSign(); }
   };
   const cur = clips[clipIdx];
+  const flagged = cur && effView !== "skeleton" && effView !== "classic" && (cur.kind === "letter" ? FLAG_LETTERS.has(cur.label) : !!cur.id && FLAG_SIGNS.has(cur.id));
+  const hint = hints[clipIdx];
   const ib = "h-12 w-12";
+  const tog = (on: boolean) => cn("min-h-12 gap-2 px-3", on ? "bg-brand-100 text-brand-950 ring-2 ring-brand-700" : "");
+  const viewLabel = VIEWS.find((x) => x.v === effView)?.label ?? "";
   return (
-    <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player">
+    <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView}>
       <div className="relative">
-        <div ref={host} className="w-full overflow-hidden rounded-2xl bg-gradient-to-b from-white to-teal-100 ring-1 ring-black/5" role="img"
-          aria-label={cur ? `Reference figure signing ${cur.label}` : "Reference figure"} />
-        <div className="absolute left-3 top-3 flex flex-col gap-1">
-          <p className="rounded-full bg-white/90 px-3 py-1 text-lg font-semibold text-teal-950" aria-live="polite" data-testid="player-label">
+        <div ref={host} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#f7f6fb_60%,#eee8fb_100%)] ring-1 ring-line" role="img"
+          aria-label={cur ? `${viewLabel} signing ${cur.kind === "letter" ? `the letter ${cur.label}` : cur.label}, ${clipIdx + 1} of ${clips.length}, ${playing ? "playing" : "paused"}` : "Reference figure"} />
+        <div className="pointer-events-none absolute left-3 top-3 flex max-w-[65%] flex-col items-start gap-1">
+          <p className="rounded-xl bg-white/95 px-3 py-1 text-lg font-semibold text-brand-950 shadow-sm" aria-live="polite" data-testid="player-label">
             {cur ? (cur.kind === "letter" ? `Letter ${cur.label}` : cur.label) : ""} <span className="text-sm font-normal text-muted">{clipIdx + 1}/{clips.length}</span>
           </p>
           {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
+          {flagged && <p className="hl rounded-lg px-2 py-1 text-sm" data-testid="avatar-flag">Avatar may not show this sign accurately; see skeleton view.</p>}
+          {status && <p className="rounded-lg bg-white/95 px-2 py-1 text-sm text-ink" role="status">{status}</p>}
+        </div>
+        <div className="absolute right-3 top-3 flex items-center gap-1 rounded-xl bg-white/95 pl-2 text-sm text-ink shadow-sm">
+          <Eye aria-hidden className="h-4 w-4 text-brand-700" />
+          <select value={view} onChange={(e) => setView(e.target.value as AvatarView)} className="min-h-11 rounded-xl bg-transparent pr-1 font-medium" data-testid="view-select" aria-label="Figure view">
+            {VIEWS.map((o) => { const off = (o.v === "woman" || o.v === "man") && !glbIds.includes(o.v);
+              return <option key={o.v} value={o.v} disabled={off}>{o.label}{off ? " (not built yet)" : ""}</option>; })}
+          </select>
         </div>
       </div>
-      <input type="range" min={0} max={Math.max(0, T - 1)} step={1} value={Math.round(t)} aria-label="Position"
-        onChange={(e) => { seek(Number(e.target.value)); setPlaying(false); }} className="w-full accent-teal-800" />
-      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Playback">
+      <div className="relative pb-1">
+        <input type="range" min={0} max={Math.max(0, T - 1)} step={1} value={Math.round(t)} aria-label="Position"
+          aria-valuetext={cur ? `${cur.kind === "letter" ? `Letter ${cur.label}` : cur.label}, sign ${clipIdx + 1} of ${clips.length}` : undefined}
+          onChange={(e) => { seek(Number(e.target.value)); setPlaying(false); }} className="w-full accent-brand-700" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1">
+          {signSegs.map((s, i) => <span key={i} className={cn("absolute h-1 rounded-full", i === clipIdx ? "bg-brand-700" : "bg-brand-200")}
+            style={{ left: `${(s.start / Math.max(1, T - 1)) * 100}%`, width: `${((s.end - s.start) / Math.max(1, T - 1)) * 100}%` }} />)}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-2" role="toolbar" aria-label="Playback">
         <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(-1)} aria-label="Previous sign"><ChevronsLeft aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(-1)} aria-label="Previous keyframe"><ChevronLeft aria-hidden /></Button>
-        <Button size="icon" className={ib} onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} data-testid="play">
+        <Button size="icon" className="h-14 w-14 rounded-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} data-testid="play">
           {playing ? <Pause aria-hidden /> : <Play aria-hidden />}</Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(1)} aria-label="Next keyframe" data-testid="next-key"><ChevronRight aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(1)} aria-label="Next sign" data-testid="next-sign"><ChevronsRight aria-hidden /></Button>
-        <label className="ml-2 flex items-center gap-2 text-sm">Speed
-          <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="min-h-12 rounded-lg border border-black/15 bg-white px-2" data-testid="speed">
-            {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
-          </select></label>
-        <label className="flex min-h-12 items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={step} onChange={(e) => setStep(e.target.checked)} data-testid="step-mode" />Step by step</label>
-        <label className="flex min-h-12 items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={mirror} onChange={(e) => setMirror(e.target.checked)} />Mirror</label>
-        <label className="flex items-center gap-2 text-sm">View
-          <select value={view} onChange={(e) => setView(e.target.value as View)} className="min-h-12 rounded-lg border border-black/15 bg-white px-2">
-            <option value="figure">Figure</option><option value="skeleton">Skeleton</option></select></label>
+        <Button variant="ghost" size="icon" className={ib} onClick={repeatSign} aria-label="Repeat this sign" data-testid="repeat-sign"><Repeat1 aria-hidden /></Button>
+        <Button variant="ghost" className={tog(loop)} onClick={() => setLoop((l) => !l)} aria-pressed={loop} data-testid="loop"><Repeat aria-hidden className="h-5 w-5" />Loop</Button>
+        <div role="radiogroup" aria-label="Speed" className="flex items-center rounded-xl bg-white p-1 ring-1 ring-line" data-testid="speed">
+          {SPEEDS.map((s) => <button key={s} type="button" role="radio" aria-checked={speed === s} onClick={() => setSpeed(s)} data-testid={`speed-${s}`}
+            className={cn("min-h-10 min-w-12 rounded-lg px-2 text-sm font-medium", speed === s ? "bg-brand-900 text-white" : "text-brand-900 hover:bg-brand-100")}>{s}×</button>)}
+        </div>
+        <label className={cn("flex cursor-pointer items-center rounded-xl text-sm font-medium text-brand-900", tog(step))}>
+          <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={step} onChange={(e) => setStep(e.target.checked)} data-testid="step-mode" /><Footprints aria-hidden className="h-5 w-5" />Step by step</label>
+        <label className={cn("flex cursor-pointer items-center rounded-xl text-sm font-medium text-brand-900", tog(mirror))}>
+          <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={mirror} onChange={(e) => setMirror(e.target.checked)} data-testid="mirror" /><FlipHorizontal2 aria-hidden className="h-5 w-5" />Mirror</label>
       </div>
+      {step && hint && (
+        <aside className="hl space-y-1 rounded-xl px-4 py-3" aria-label="What to watch" data-testid="watch-panel">
+          <p className="font-semibold">What to watch{cur ? ` — ${cur.kind === "letter" ? `letter ${cur.label}` : cur.label}` : ""}</p>
+          <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+            <li><strong>Active hand:</strong> {hint.hand === "both" ? "both hands" : `the ${hint.hand} hand on screen`}</li>
+            <li><strong>Handshape:</strong> {hint.handshape}</li>
+            <li><strong>Palm:</strong> {hint.palm}</li>
+            <li><strong>Movement:</strong> {hint.movement}</li>
+          </ul>
+          <p className="text-xs">A guide computed from the reference, not a linguistic description.</p>
+        </aside>
+      )}
       {!compact && <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Camera">
         <span className="mr-1 text-sm text-muted">Camera</span>
         {([["left", ArrowLeft, "Rotate left"], ["right", ArrowRight, "Rotate right"], ["up", ArrowUp, "Look from above"], ["down", ArrowDown, "Look from below"], ["reset", RotateCcw, "Reset view"]] as const).map(([d, I, l]) => (
           <Button key={d} variant="ghost" size="icon" className={ib} onClick={() => st.current.orbit?.(d)} aria-label={l}><I aria-hidden /></Button>
         ))}
-        <span className="ml-auto text-xs text-muted">Space: play/pause · ←/→: keyframe · Shift+←/→: sign · drag to rotate</span>
+        <span className="ml-auto text-xs text-muted">Space: play/pause · ←/→: keyframe · Shift+←/→: sign · R: repeat sign · drag to rotate</span>
       </div>}
     </section>
   );

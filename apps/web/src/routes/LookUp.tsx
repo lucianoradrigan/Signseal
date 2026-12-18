@@ -50,10 +50,11 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
       for (const [ci, c] of chips.entries()) {
         if (c.kind === "sign") {
           const s = signs!.find((x) => x.sign_id === c.sign_id)!;
-          out.push({ label: c.gloss, kind: "sign", frames: await template(s, cat!.index.package), chip: ci });
+          out.push({ label: c.gloss, kind: "sign", frames: await template(s, cat!.index.package), chip: ci, id: s.sign_id });
         } else for (const L of c.letters) {
           const a = alpha!.find((x) => x.letra === L);
           out.push({ label: L, kind: "letter", chip: ci, frames: holdClip(letterFrame(a?.mano ?? null, a ? a.ancho / a.alto : 1), LETTER_FRAMES),
+            id: L, aspect: 1, hand: a ? { pts: a.mano, aspect: a.ancho / a.alto } : undefined,
             note: c.moving.includes(L) ? "Letter with movement, shown as static for now" : undefined });
         }
       }

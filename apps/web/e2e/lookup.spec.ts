@@ -19,7 +19,8 @@ test("Texto → Seña: frase con seña, deletreo y número", async ({ page }) =>
   await expect(page.getByTestId("player-label")).toContainText("thank you");
   // paso a paso: siguiente seña → letra A, con su botón de práctica
   await page.getByTestId("step-mode").check();
-  await page.getByTestId("speed").selectOption("0.25");
+  await page.getByTestId("speed-0.25").click();
+  await expect(page.getByTestId("speed-0.25")).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("next-sign").click();
   await expect(page.getByTestId("player-label")).toContainText("Letter A");
   await expect(page.getByTestId("practice-this")).toHaveAttribute("href", /letters\?letter=A/);
@@ -41,4 +42,31 @@ test("diccionario integrado: buscar → ver", async ({ page }) => {
   await page.getByRole("button", { name: "mother", exact: true }).click();
   await expect(page).toHaveURL(/look-up\?q=mother/);
   await expect(page.getByTestId("practice-this")).toHaveAttribute("href", /practice\/words\?sign=ASLLEX/);
+});
+
+/** I3: selector de vista recordado en el dispositivo, panel "What to watch" y controles nuevos de la barra. */
+test("reproductor I3: vistas, qué mirar, bucle y repetir", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/look-up?q=hello");
+  const player = page.getByTestId("sign-player");
+  await expect(player.locator("canvas")).toBeVisible();
+  await expect(player).toHaveAttribute("data-view", "simple");
+  // Woman / Man aparecen pero deshabilitados mientras no existan los GLB
+  await expect(page.getByTestId("view-select").locator("option[value=woman]")).toBeDisabled();
+  await page.getByTestId("step-mode").check();
+  await expect(page.getByTestId("watch-panel")).toContainText("Active hand");
+  await expect(page.getByTestId("loop")).toHaveAttribute("aria-pressed", "false");          // sin bucle con movimiento reducido
+  await page.getByTestId("loop").click();
+  await expect(page.getByTestId("loop")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("repeat-sign").click();
+  for (const v of ["skeleton", "classic", "simple"]) {
+    await page.getByTestId("view-select").selectOption(v);
+    await expect(player).toHaveAttribute("data-view", v);
+  }
+  await page.getByTestId("view-select").selectOption("skeleton");
+  await page.reload();
+  await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", "skeleton");   // recordado en el dispositivo
+  expect(errors).toEqual([]);
 });

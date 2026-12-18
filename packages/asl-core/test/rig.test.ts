@@ -90,3 +90,23 @@ describe("rig (I3)", () => {
     expect(solveFrame(f).rot.every((q) => q.every(Number.isFinite))).toBe(true);
   });
 });
+
+describe("describeSign (I3)", () => {
+  it("una mano derecha quieta con la palma hacia la cámara", async () => {
+    const { describeSign, NEUTRAL_POSE } = await import("../src");
+    const T = 10, f = new Float32Array(T * FR).fill(NaN);
+    // mano derecha (ranura 21) en una imagen sin espejo, palma hacia la cámara: dedos arriba, pulgar hacia el centro
+    const hand = Array.from({ length: 21 }, (_, j) => [0.3, 0.7, 0] as number[]);
+    hand[9] = [0.3, 0.6, 0]; hand[5] = [0.33, 0.6, 0]; hand[17] = [0.26, 0.61, 0];
+    for (const j of [6, 7, 8]) hand[j] = [0.33, 0.6 - 0.02 * (j - 5), 0];
+    for (const j of [10, 11, 12]) hand[j] = [0.3, 0.6 - 0.02 * (j - 9), 0];
+    for (let t = 0; t < T; t++) {
+      NEUTRAL_POSE.forEach((p, j) => f.set([p[0], p[1], p[2], 1], (t * 132 + 42 + j) * 4));
+      hand.forEach((p, j) => f.set([p[0], p[1], p[2], 1], (t * 132 + 21 + j) * 4));
+    }
+    const d = describeSign(f, 1)!;
+    expect(d.hand).toBe("right");
+    expect(d.movement).toBe("Holds mostly still");
+    expect(["Palm faces you", "Palm faces away from you"]).toContain(d.palm);
+  });
+});

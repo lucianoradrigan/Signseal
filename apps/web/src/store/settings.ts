@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 export type Hand = "left" | "right";
+/** vista del reproductor (I3, D-I3-04): avatares GLB, maniquí movido por el rig, esqueleto de landmarks o maniquí de I2 */
+export type AvatarView = "woman" | "man" | "simple" | "skeleton" | "classic";
 interface Settings {
   dominantHand: Hand;
   mirrorView: boolean;
@@ -13,6 +15,8 @@ interface Settings {
   /** registro local de intentos (I2.6): apagado por defecto; landmarks con casilla aparte */
   logAttempts: boolean;
   logLandmarks: boolean;
+  avatarView: AvatarView;
+  setAvatarView: (v: AvatarView) => void;
   setOnboarded: (v: boolean) => void;
   setLogAttempts: (v: boolean) => void;
   setLogLandmarks: (v: boolean) => void;
@@ -24,13 +28,14 @@ interface Settings {
   reset: () => void;
 }
 const initial = { dominantHand: "right" as Hand, mirrorView: true, debug: false, speedBest: {}, handAlertDismissed: false,
-  onboarded: false, logAttempts: false, logLandmarks: false };
+  onboarded: false, logAttempts: false, logLandmarks: false, avatarView: "simple" as AvatarView };
 
 export const useSettings = create<Settings>()(persist((set, get) => ({
   ...initial,
   setHand: (dominantHand) => set({ dominantHand, handAlertDismissed: false }),
   setMirror: (mirrorView) => set({ mirrorView }),
   setOnboarded: (onboarded) => set({ onboarded }),
+  setAvatarView: (avatarView) => set({ avatarView }),
   setLogAttempts: (logAttempts) => set(logAttempts ? { logAttempts } : { logAttempts, logLandmarks: false }),
   setLogLandmarks: (logLandmarks) => set({ logLandmarks }),
   setDebug: (debug) => set({ debug }),

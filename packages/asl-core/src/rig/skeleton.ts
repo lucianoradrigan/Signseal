@@ -41,6 +41,9 @@ export const BODY = {
   upperArm: [0.165, 0.02, -0.01] as V3,      // articulación del hombro desde la clavícula
   upperLen: 0.28, lowerLen: 0.25,
 };
+/** punta de la nariz y ancho entre orejas del avatar, en el marco de la cabeza (anclas para contactos con la cara) */
+export const HEAD_NOSE: V3 = [0, 0.03, 0.1];
+export const EAR_WIDTH = 0.17;
 /** ancho entre articulaciones de hombro (≈ biacromial) */
 export const SHOULDER_WIDTH = 2 * (BODY.shoulder[0] + BODY.upperArm[0]);
 
