@@ -110,3 +110,23 @@ for pose, fn in POSES.items():
         scene.render.filepath = os.path.join(OUT, f"{avatar}_{pose}_{vname}.png")
         bpy.ops.render.render(write_still=True)
         print(f"[poses] {scene.render.filepath}", flush=True)
+
+# caras: neutra, cejas arriba, cejas abajo, boca abierta (shape keys ARKit), primer plano frontal
+reset()
+bpy.context.view_layer.update()
+head = rig.matrix_world @ pb["head"].head
+FACES = {"neutral": {}, "brows_up": {"browInnerUp": 1, "browOuterUp_L": 1, "browOuterUp_R": 1},
+         "brows_down": {"browDown_L": 1, "browDown_R": 1}, "mouth_open": {"jawOpen": 1}}
+keyed = [o for o in bpy.data.objects if o.type == "MESH" and o.data.shape_keys]
+scene.render.resolution_x = scene.render.resolution_y = 400
+cam.data.lens = 85
+for fname, w in FACES.items():
+    for o in keyed:
+        for kb in o.data.shape_keys.key_blocks[1:]:
+            kb.value = w.get(kb.name, 0.0)
+    loc = (head.x, head.y - 0.75, head.z + 0.1)
+    cam.location = loc
+    cam.rotation_euler = (mathutils.Vector((head.x, head.y, head.z + 0.09)) - mathutils.Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    scene.render.filepath = os.path.join(OUT, f"{avatar}_face_{fname}.png")
+    bpy.ops.render.render(write_still=True)
+    print(f"[poses] {scene.render.filepath}", flush=True)

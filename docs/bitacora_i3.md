@@ -12,3 +12,4 @@ Hora de inicio: **2026-12-18 08:21** (reloj de la máquina). Presupuesto ≈ 2 h
 | 08:49 | 2A inicio | Blender 4.5.18 LTS descargado (sha256 verificado contra blender-4.5.18.sha256); disco / 28 GB libres (el consumo extra no es de esta sesión: syslog de ollama, procesos ajenos) |
 | 09:00 | 2A GLB | woman.glb 3,76 MB / 26 558 tris, man.glb 3,24 MB / 27 572 tris, 53 huesos, 18 shape keys; reproductor con corrección de reposo; renders de poses (Cycles CPU 4 hilos); D-I3-08 |
 | 09:08 | ida y vuelta final | ancla de cara + reconstrucción coherente: letras 20/24; palabras 92/189 (propias) y 143/189 (mano a escala de plantilla); rendimiento I3 medido (carga ajena 15–17); D-I3-09 |
+| 09:25 | capturas + cámara Manos/Cara | botones Hands/Face en el reproductor (siguen la mano activa o la cara); poses de prueba y caras en Blender (Cycles CPU); 24 hojas de capturas; la A frontal queda en escorzo → primeros planos en 3/4 |

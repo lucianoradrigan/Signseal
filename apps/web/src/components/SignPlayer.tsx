@@ -8,10 +8,10 @@
  * zurdos. Barra de reproducción grande; en paso a paso, el panel "What to watch". three.js y el solver se cargan aquí,
  * en diferido: solo Look up y la referencia de práctica lo usan.
  */
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  buildTimeline, describeSign, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
+  BONE_INDEX, buildTimeline, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
   solveSequence, TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { reducedMotion } from "@/lib/device";
@@ -89,7 +89,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
     : describeSign(c.frames, c.aspect ?? TEMPLATE_ASPECT, mirror))), [clips, mirror]);
 
   // estado compartido con el bucle de render (sin re-render por frame)
-  const st = useRef({ t: 0, playing, speed, step, loop, view: effView, mirror, seek: null as number | null, orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
+  const st = useRef({ t: 0, playing, speed, step, loop, view: effView, mirror, seek: null as number | null, focus: "body" as "body" | "hands" | "face", orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
   Object.assign(st.current, { playing, speed, step, loop, mirror });
   const seek = (f: number) => { st.current.seek = Math.max(0, Math.min(T - 1, f)); };
   useEffect(() => { st.current.t = 0; setT(0); setClipIdx(0); }, [tl]);
@@ -144,6 +144,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       void st.current.setView(st.current.view);
 
       st.current.orbit = (d: string) => {
+        if (d === "hands" || d === "face") { st.current.focus = d; return; }
+        st.current.focus = "body";
         if (d === "reset") { preset(kind(st.current.view)); return; }
         const off = camera.position.clone().sub(controls.target);
         const s = new THREE.Spherical().setFromVector3(off);
@@ -175,6 +177,31 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             let p = wgt > 0.01 ? slerpPose(poses[i0], poses[i1], wgt) : poses[i0];
             if (s.mirror) p = mirrorPose(p);
             if (useGlb) glb!.apply(p); else rig.update(p, (now - t0) / 1000, still);
+            // acercar a manos o cara: la cámara sigue el punto (manos activas o nariz) a distancia corta
+            if (s.focus !== "body") {
+              const tgt = new THREE.Vector3();
+              if (useGlb) {
+                glbRoot.updateMatrixWorld(true);
+                const names = s.focus === "face" ? ["head"] : ["leftHand", "rightHand"];
+                const ps = names.map((n) => glbRoot.getObjectByName(n)?.getWorldPosition(new THREE.Vector3())).filter(Boolean) as InstanceType<typeof THREE.Vector3>[];
+                if (s.focus === "face") ps.forEach((q) => q.y += 0.07);
+                // manos: la más alta (la activa); si están a la par, el punto medio
+                const pick = s.focus === "hands" && ps.length === 2 && Math.abs(ps[0].y - ps[1].y) > 0.08 ? [ps[0].y > ps[1].y ? ps[0] : ps[1]] : ps;
+                pick.forEach((q) => tgt.add(q)); if (pick.length) tgt.divideScalar(pick.length);
+              } else {
+                const w = fk(p).pos;
+                const ids = s.focus === "face" ? [BONE_INDEX.head] : [BONE_INDEX.leftHand, BONE_INDEX.rightHand];
+                const vs = ids.map((i) => new THREE.Vector3(...w[i]));
+                const pick = vs.length === 2 && Math.abs(vs[0].y - vs[1].y) > 0.08 ? [vs[0].y > vs[1].y ? vs[0] : vs[1]] : vs;
+                pick.forEach((q) => tgt.add(q)); tgt.divideScalar(pick.length);
+                if (s.focus === "face") tgt.y += 0.07;
+                tgt.applyMatrix4(rigRoot.matrixWorld);
+              }
+              const d0 = s.focus === "face" ? 0.5 : 0.6;
+              controls.target.lerp(tgt, s.seek === null && s.playing ? 0.15 : 1);
+              const dir = camera.position.clone().sub(controls.target).normalize();
+              camera.position.copy(controls.target).addScaledVector(dir, d0);
+            }
           }
         }
         controls.update(); renderer.render(scene, camera);
@@ -275,7 +302,11 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       )}
       {!compact && <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Camera">
         <span className="mr-1 text-sm text-muted">Camera</span>
-        {([["left", ArrowLeft, "Rotate left"], ["right", ArrowRight, "Rotate right"], ["up", ArrowUp, "Look from above"], ["down", ArrowDown, "Look from below"], ["reset", RotateCcw, "Reset view"]] as const).map(([d, I, l]) => (
+        {!(effView === "skeleton" || effView === "classic") && <>
+          <Button variant="ghost" size="md" onClick={() => st.current.orbit?.("hands")} data-testid="cam-hands"><Hand aria-hidden className="h-5 w-5" />Hands</Button>
+          <Button variant="ghost" size="md" onClick={() => st.current.orbit?.("face")} data-testid="cam-face"><Smile aria-hidden className="h-5 w-5" />Face</Button>
+        </>}
+        {([["left", ArrowLeft, "Rotate left"], ["right", ArrowRight, "Rotate right"], ["up", ArrowUp, "Look from above"], ["down", ArrowDown, "Look from below"], ["reset", RotateCcw, "Whole body"]] as const).map(([d, I, l]) => (
           <Button key={d} variant="ghost" size="icon" className={ib} onClick={() => st.current.orbit?.(d)} aria-label={l}><I aria-hidden /></Button>
         ))}
         <span className="ml-auto text-xs text-muted">Space: play/pause · ←/→: keyframe · Shift+←/→: sign · R: repeat sign · drag to rotate</span>
