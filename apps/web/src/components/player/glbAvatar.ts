@@ -6,7 +6,7 @@
  * por nombre en las mallas con morph targets.
  */
 import * as THREE from "three";
-import { BONE_INDEX as BI, BONES, fk, restPose, RIG_CFG, type RigPose } from "@signseal/asl-core";
+import { BONE_INDEX as BI, BONES, fk, HEAD_NOSE, restPose, RIG_CFG, type RigPose } from "@signseal/asl-core";
 
 /** intensidad de las shape keys en los GLB: los pesos derivados de landmarks son ruidosos; atenuar evita gestos exagerados */
 const FACE_GAIN = 0.6;
@@ -113,8 +113,48 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
   const headBone = order.find((b) => b.name === "head");
   // I4: los clips del cómic traen pesos de cara curados (sin atenuar); el solver en vivo (I3) se atenúa
   const faceGain = comic ? 1 : FACE_GAIN;
+  // I4 (D-I4-11): contactos. El GLB no tiene las proporciones del contrato; copiar solo rotaciones deja la mano lejos de
+  // la cara (THANK YOU en el pecho). IK de dos huesos: la muñeca del GLB va al punto equivalente respecto de la cara
+  // (si en el contrato está cerca de ella) o del pecho, escalado por el ancho de hombros; la orientación de la mano se conserva.
+  const B = (n: string) => bones.get(n);
+  const cRest = contractRest.pos;
+  const cSW = Math.hypot(...([0, 1, 2].map((k) => cRest[BI.leftUpperArm][k] - cRest[BI.rightUpperArm][k]) as [number, number, number]));
+  const gSW = B("leftUpperArm") && B("rightUpperArm") ? restP.get("leftUpperArm")!.distanceTo(restP.get("rightUpperArm")!) : cSW;
+  const kS = gSW / cSW;
+  const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
+  const wpos = (b: THREE.Object3D) => b.getWorldPosition(new THREE.Vector3());
+  const wquat = (b: THREE.Object3D) => b.getWorldQuaternion(new THREE.Quaternion());
+  const setWorldQ = (b: THREE.Object3D, w: THREE.Quaternion) => { b.parent!.getWorldQuaternion(tmpQ); b.quaternion.copy(tmpQ.invert().multiply(w)); b.updateMatrixWorld(true); };
+  const reach = (side: "left" | "right", F: { pos: number[][]; wq: number[][] }) => {
+    const ua = B(`${side}UpperArm`), la = B(`${side}LowerArm`), hd = B(`${side}Hand`), head = B("head");
+    if (!ua || !la || !hd || !head || !B("leftUpperArm") || !B("rightUpperArm")) return;
+    const cW = V(F.pos[BI[`${side}Hand`]]);
+    const hq = F.wq[BI.head];
+    const cFace = V(F.pos[BI.head]).add(new THREE.Vector3(...HEAD_NOSE).applyQuaternion(new THREE.Quaternion(hq[0], hq[1], hq[2], hq[3])));
+    // ancla del cuerpo: punto medio de los hombros (upperChest del GLB está ~20 cm más abajo que el del contrato)
+    const cChest = V(F.pos[BI.leftUpperArm]).add(V(F.pos[BI.rightUpperArm])).multiplyScalar(0.5);
+    const gHeadQ = wquat(head), gFace = wpos(head).add(new THREE.Vector3(...HEAD_NOSE).multiplyScalar(kS * (entry.proportions?.head ?? 1)).applyQuaternion(gHeadQ));
+    const gChest = wpos(B("leftUpperArm")!).add(wpos(B("rightUpperArm")!)).multiplyScalar(0.5);
+    const w = THREE.MathUtils.clamp(1 - (cW.distanceTo(cFace) - 0.15) / 0.2, 0, 1);
+    const T = gChest.clone().add(cW.clone().sub(cChest).multiplyScalar(kS)).lerp(gFace.clone().add(cW.clone().sub(cFace).multiplyScalar(kS)), w);
+    const handW = wquat(hd);
+    const S = wpos(ua), E = wpos(la), Wp = wpos(hd);
+    const a = E.distanceTo(S), b = Wp.distanceTo(E);
+    const d = THREE.MathUtils.clamp(T.distanceTo(S), Math.abs(a - b) + 1e-3, a + b - 1e-3);
+    // codo: ángulo interior deseado por ley de cosenos, alrededor de la bisagra actual
+    let n = tmpV.crossVectors(E.clone().sub(S), Wp.clone().sub(E));
+    if (n.lengthSq() < 1e-10) n = new THREE.Vector3(0, side === "left" ? 1 : -1, 0).cross(E.clone().sub(S));
+    n.normalize();
+    const cur = E.clone().sub(S).normalize().angleTo(Wp.clone().sub(E).normalize());
+    const want = Math.PI - Math.acos(THREE.MathUtils.clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
+    setWorldQ(la, new THREE.Quaternion().setFromAxisAngle(n, want - cur).multiply(wquat(la)));
+    const W2 = wpos(hd);
+    setWorldQ(ua, new THREE.Quaternion().setFromUnitVectors(W2.sub(S).normalize(), T.clone().sub(S).normalize()).multiply(wquat(ua)));
+    setWorldQ(hd, handW);
+  };
   const apply = (pose: RigPose) => {
-    const { wq } = fk(pose);
+    const F0 = fk(pose);
+    const { wq } = F0;
     world.clear();
     for (const b of order) {
       const par = b.parent;
@@ -134,6 +174,7 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
     // I3.1 Fase 4 (D-I3.1-07): tamaño de la mano (1 = anatómico); escala el hueso de la mano y, con él, los dedos
     for (const b of handBones) b.scale.setScalar(RIG_CFG.handScale * (entry.proportions?.hand ?? 1));
     if (headBone && entry.proportions) headBone.scale.setScalar(entry.proportions.head);
+    if (comic) { root.updateMatrixWorld(true); reach("left", F0); reach("right", F0); }
     for (const m of morphs) {
       const dict = m.morphTargetDictionary!, inf = m.morphTargetInfluences!;
       for (const k in pose.face) { const j = dict[k]; if (j !== undefined) inf[j] = Math.min(1, pose.face[k] * faceGain); }

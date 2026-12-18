@@ -66,6 +66,12 @@ function withIdle(p: RigPose, t: number): RigPose {
   return q;
 }
 
+function resampleFrames(f: Frames, n: number): Frames {
+  const m = nFrames(f), out = new Float32Array(n * FR);
+  for (let i = 0; i < n; i++) { const j = Math.min(m - 1, Math.round((i * (m - 1)) / Math.max(1, n - 1))); out.set(f.subarray(j * FR, (j + 1) * FR), i * FR); }
+  return out as Frames;
+}
+
 /** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
 function buildPoses(clips: PlayerClip[], lib: ClipFile | null): RigPose[] {
   const per = clips.map((c) => {
@@ -78,9 +84,11 @@ function buildPoses(clips: PlayerClip[], lib: ClipFile | null): RigPose[] {
   // I4: entrada y salida desde/hacia el reposo (los clips empiezan y terminan en "idle")
   const idle = lib?.clips.idle ? decodeClip(lib.clips.idle)[0] : null;
   if (idle && per.length) {
+    const cleanFirst = !!lib?.clips[clipKey(clips[0])] && (lib?.clips[clipKey(clips[0])]?.n ?? 0) > 1;
+    const cleanLast = !!lib?.clips[clipKey(clips[clips.length - 1])] && (lib?.clips[clipKey(clips[clips.length - 1])]?.n ?? 0) > 1;
     const first = per[0], last = per[per.length - 1], K = Math.min(7, Math.floor(Math.min(first.length, last.length) / 4));
-    for (let k = 0; k < Math.min(K, first.length); k++) first[k] = slerpPose(idle, first[k], (k + 1) / (K + 1));
-    for (let k = 0; k < Math.min(K, last.length); k++) { const i = last.length - 1 - k; last[i] = slerpPose(idle, last[i], (k + 1) / (K + 1)); }
+    if (!cleanFirst) for (let k = 0; k < Math.min(K, first.length); k++) first[k] = slerpPose(idle, first[k], (k + 1) / (K + 1));
+    if (!cleanLast) for (let k = 0; k < Math.min(K, last.length); k++) { const i = last.length - 1 - k; last[i] = slerpPose(idle, last[i], (k + 1) / (K + 1)); }
   }
   const out: RigPose[] = [];
   per.forEach((ps, i) => {
@@ -127,8 +135,10 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const effView: AvatarView = dbg && glbMissing ? "simple" : baseView;
   const views = dbg ? VIEWS : VIEWS.filter((o) => o.v === "woman" || o.v === "man");
 
-  const tl = useMemo(() => buildTimeline(clips.map((c) => c.frames), clips.length > 1 ? TRANS : 0), [clips]);
-  const poses = useMemo(() => buildPoses(clips, lib), [clips, lib]);
+  // I4: si hay clip limpio, su duración manda (los frames de la plantilla se remuestrean a esa longitud)
+  const eff = useMemo(() => clips.map((c) => { const k = lib?.clips[clipKey(c)]; return k && k.n > 1 ? { ...c, frames: resampleFrames(c.frames, k.n) } : c; }), [clips, lib]);
+  const tl = useMemo(() => buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? TRANS : 0), [eff]);
+  const poses = useMemo(() => buildPoses(eff, lib), [eff, lib]);
   const T = nFrames(tl.frames);
   const signSegs = tl.segments.filter((s) => !s.transition);
   const keys = useMemo(() => signSegs.flatMap((s) => keyframes(tl.frames.subarray(s.start * FR, s.end * FR)).map((k) => s.start + k)), [tl]); // eslint-disable-line react-hooks/exhaustive-deps

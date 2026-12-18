@@ -14,3 +14,4 @@ Carga ajena al inicio ≈ 12 (GPU al 91 % por otros procesos: no se usa GPU).
 | 12:20 | F3 | selección: 10/10 medoide DTW reconocido por M2 top-1 (todos asl-signs) |
 | 12:22 | F3 | 1er intento: M2 2/10 top-1. Ablación: el reemplazo de dedos lo causaba (formas con nombre salidas de letras ajustadas desde datos; B con dedos doblados). Formas con nombre reescritas como priors anatómicos + prior de B |
 | 12:24 | F3 | final: M2 6/10 top-1, 7/10 top-5 (sin limpiar: 5/10 y 9/10); suavizado sin desfase 0,6; letras 24/24 |
+| 12:28 | F3 | IK de contactos con la cara (contrato) + IK de proporciones en el GLB (ancla hombros/cara): M2 10/10 top-1 |
