@@ -723,3 +723,11 @@ y el marco los tapaba.
 ajustada de forma robusta (adelante y a los costados), y la malla se vuelve a remallar con vóxeles (`e2_clean`) para
 cerrar las láminas dobles. El marco pintado se borra de la textura del frente y del primer plano. Las reglas del
 paquete sobre los lentes (marco bajo las cejas) dejan de aplicarse; las demás siguen.
+
+## D-I7-03 — Facciones suavizadas: cejas pintadas, iris grande, piel lisa (2026-12-18)
+**Pedido del usuario:** "igual se ve aterrador… suaviza las facciones para que se parezca más a la referencia".
+- **Cejas:** se usan las cejas pintadas de la referencia (la textura del primer plano ya no las borra). Los mechones
+  3D quedan opcionales (`--cejas-3d`). Las cejas se mueven con la piel cuando se agreguen los blendshapes.
+- **Ojos:** iris un 22 % más grande y más oscuro, esclerótica menos blanca y abertura un 17 % más ancha, para que se
+  vean como los ojos de caricatura de la referencia y no como una mirada fija.
+- **Piel:** filtro bilateral sobre la piel de la cara, que borra las manchas de tono del relleno.
