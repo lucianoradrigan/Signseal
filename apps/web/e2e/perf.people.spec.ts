@@ -6,7 +6,7 @@ import path from "node:path";
 /**
  * Rendimiento real en ESTA máquina (I9): Chromium sin interfaz, cámara falsa = vídeo PopSign "book" (CC BY 4.0) a 30 fps,
  * MediaPipe en CPU (delegate de la paridad), ORT wasm con hilos. Solo números (ningún frame) → docs/rendimiento.json.
- * Objetivos: ≥ 20 fps; modelo ≤ 20 ms (letras ≤ 5 ms); decisión ≤ 300 ms.
+ * Objetivos: ≥ 20 fps (palabras: se mantiene, D-I2-03); modelo ≤ 20 ms por frame (letras ≤ 5 ms); turnos ≤ 300 ms por turno (D-I2-04); decisión ≤ 300 ms.
  */
 const out: Record<string, unknown> = {};
 const report = (page: Page) => page.evaluate(() => (window as any).__signsealMeter.report());

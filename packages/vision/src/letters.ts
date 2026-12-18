@@ -37,9 +37,10 @@ export class LettersEngine {
     rt.vision.onLandmarks((o) => {
       rt.meter.frame(); rt.meter.sample("visionMs", o.ms);
       const sent = this.pump.sentAt.get(o.seq);
-      // la etiqueta de MediaPipe supone imagen espejada (selfie); nuestros frames no lo están → se invierte
+      // D-I2-05: medido con los vídeos de paridad (tools/parity/handedness.py): sobre la imagen SIN espejo que manda la
+      // app, la etiqueta de HandLandmarker JS coincide con el lado anatómico (96 %); no se invierte (corrige D-I1-12)
       if (o.handLabel) {
-        const actual = o.handLabel === "Left" ? "right" : "left";
+        const actual = o.handLabel === "Left" ? "left" : "right";
         if (actual === this.opts.dominant) this.handSeen.declared++; else this.handSeen.other++;
       }
       for (const g of this.res.push(o.ts, o.hand!)) this.chain = this.chain.then(() => this.step(g, o.w, o.h, sent));

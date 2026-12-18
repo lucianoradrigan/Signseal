@@ -78,3 +78,42 @@ Decisiones tomadas antes de la sesión (no se reabren) y las nuevas, con fecha.
 - **D-I2-01 (2026-12-17) Sin PDF de UI/UX.** `SignSeal_UI_UX_Consolidated_EN_v1.1.pdf` (§14) y
   `definiciones_frontend_pendientes.md` no están en `signseal/docs/` ni en el disco. Los mensajes de la práctica siguen
   la tabla de §I2.3 del prompt de I2; si el PDF aparece y difiere, manda el PDF.
+
+### D-I2-02 — Regla preregistrada fps ↔ tracking (registrada 2026-12-17 22:54, antes de correr el barrido completo)
+- Barrido: `tools/parity/fps_sweep.py` sobre la lista con hash `paridad/videos_ci_distribuibles.json` (20 vídeos PopSign
+  piloto, split val, CC BY 4.0). La lista con hash del paquete no incluye WLASL val; no se añaden vídeos ad hoc para no
+  elegir la muestra después de ver datos. MediaPipe Python 1.1.0 (CPU, modo VIDEO, marcas reales); todos los frames,
+  1 de 2 (≈ 15 fps) y 1 de 3 (≈ 10 fps); remuestreo a 30 fps como el navegador (TimeResampler); preprocesado online + M2.
+- Regla: si a 15 fps el acuerdo de top-1 con la pasada completa es ≥ 0,95 **y** el top-1 frente a la etiqueta pierde
+  ≤ 1 punto, el objetivo de palabras pasa a ≥ 15 fps y la escalera de degradación de palabras usa ese umbral; si no, se
+  queda en 20 fps y se documenta. Con n = 20, perder un solo vídeo son 5 puntos: la regla exige no perder ninguno.
+- Prueba de humo con 1 vídeo antes de registrar la regla: solo para comprobar que el script corre (resultado no usado).
+
+### D-I2-03 — Resultado del barrido fps ↔ tracking: la regla NO se cumple; palabras sigue en ≥ 20 fps (2026-12-17)
+- `tools/parity/out/fps_sweep.json` (20 vídeos, 206 s): a ≈ 15 fps el acuerdo de top-1 de M2 con la pasada completa es
+  **0,90** (18/20) < 0,95; top-1 frente a la etiqueta 0,85 → 0,85 (pierde 0 puntos). A ≈ 10 fps: acuerdo 0,90, top-1
+  0,95 (+10 puntos, ruido con n = 20).
+- Los 2 desacuerdos a 15 fps son vídeos que M2 ya fallaba a 30 fps (p del top-1 ≈ 0,3–0,4): cambia una respuesta
+  equivocada por otra. Diferencia de landmarks a 15 fps (mediana de medianas, en tamaños de mano): manos 0,03–0,05,
+  pose 0,05, cara 0,004; tasas de detección iguales (± 0,03).
+- Consecuencia: el objetivo de palabras/turnos se queda en **≥ 20 fps**. La escalera de degradación no se toca (sigue
+  subiendo de escalón con < 15 fps sostenidos 3 s): subir el disparo a 20 llevaría al portátil de referencia
+  (≈ 16,5 fps en palabras, I1) al mensaje de "tu equipo no llega" en cada sesión. Queda abierto (backlog): repetir el
+  barrido con más vídeos de validación con hash para decidir con un intervalo útil.
+
+### D-I2-04 — Objetivos actualizados (I2.8) (2026-12-17)
+- Descarga de letras: **≤ 13 MB** comprimidos (Brotli) en la primera carga; medido 12,44 MB (I1). Sustituye a "≤ 12 MB" de D2.
+- Turnos: latencia del modelo **≤ 300 ms por turno** (único + CTC, tras cerrar el turno), no por frame.
+
+### D-I2-05 — Lateralidad de HandLandmarker JS medida: NO se invierte (corrige D-I1-12) (2026-12-17)
+- `tools/parity/handedness.py` (+ `handedness.mjs`, código real de `packages/vision` en Chromium): 20 vídeos de
+  paridad con hash, originales y espejados; verdad = muñeca de la pose (Holistic Python) más cercana a la mano que
+  ve HandLandmarker (≤ 0,15, margen ≥ 0,05). Resultado en `tools/parity/out/handedness.json`:
+  - imagen original (como la manda la app, sin espejo): la etiqueta coincide con el lado anatómico en 624/647
+    frames (96,4 %); invertida en 23 (3,6 %);
+  - imagen espejada: invertida en 617/621 (99,4 %), es decir, la etiqueta sigue a la imagen.
+- La heurística de I1 (invertir porque "MediaPipe supone imagen selfie") era errónea: la alerta "¿mano equivocada?"
+  habría saltado con la mano correcta. Se quita la inversión en `packages/vision/src/letters.ts`. La decisión de
+  letras nunca dependió de esta etiqueta. La alerta sigue exigiendo ≥ 30 frames y 4× más frames de la otra mano.
+- Límite: la verdad sale de la pose del mismo fotograma (coherencia entre modelos, no anotación humana). Verificar en
+  el test drive (paso "otra mano") y en T3.

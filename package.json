@@ -14,7 +14,7 @@
     "site": "node infra/build-site.mjs",
     "up": "docker compose -f infra/docker-compose.yml up -d --build",
     "down": "docker compose -f infra/docker-compose.yml down",
-    "test": "pnpm -r test && pnpm test:api",
+    "test": "pnpm -r test && pnpm test:api && pnpm test:analyze",
     "typecheck": "pnpm -r typecheck",
     "models:link": "node tools/link-models.mjs",
     "contracts:gen": "pnpm --filter @signseal/contracts gen",
@@ -23,7 +23,9 @@
     "test:parity": "tools/parity/ci.sh",
     "test:all": "pnpm test && pnpm test:e2e && pnpm test:parity",
     "start": "node tools/start.mjs",
-    "stop": "node tools/start.mjs stop"
+    "stop": "node tools/start.mjs stop",
+    "test:analyze": "${ASL_PY:-/home/seven/asl/.venv/bin/python} -m pytest -q tools/analyze-log/tests",
+    "analyze-log": "${ASL_PY:-/home/seven/asl/.venv/bin/python} tools/analyze-log/analyze.py"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

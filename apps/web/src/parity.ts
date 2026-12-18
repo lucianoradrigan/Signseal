@@ -46,3 +46,22 @@ async function client(task: Vid["task"]) {
 };
 (window as any).ready = true;
 document.getElementById("log")!.textContent = "ready";
+
+/** I2.8 (D-I1-12): etiqueta de lateralidad de HandLandmarker JS por frame → [{label, wrist:[x,y]} | null]. */
+(window as any).runHandLabels = async (v: Vid) => {
+  clients.hand?.close();
+  const c = (clients.hand = await client("hand"));
+  const out: ({ label: string | null; wrist: [number, number] } | null)[] = [];
+  let resolve: (o: VisionOut) => void = () => {};
+  c.onLandmarks((o) => resolve(o));
+  const get = async (u: string) => { for (let k = 0; ; k++) { try { return await (await fetch(u)).blob(); } catch (e) { if (k >= 4) throw e; await new Promise((r) => setTimeout(r, 500)); } } };
+  for (let i = 0; i < v.n_frames; i++) {
+    const blob = await get(`/__parity_frames/${v.id}/${String(i).padStart(5, "0")}.png`);
+    const bmp = await createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+    const done = new Promise<VisionOut>((r) => (resolve = r));
+    c.send(bmp, v.ts[i], v.width, v.height, i);
+    const o = await done;
+    out.push(o.hand && o.hand[0] === o.hand[0] ? { label: o.handLabel ?? null, wrist: [o.hand[0], o.hand[1]] } : null);
+  }
+  return out;
+};

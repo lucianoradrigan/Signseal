@@ -13,6 +13,33 @@ público.
 
 `SIGNSEAL_NC_ENABLED=false` apaga todo lo no comercial en la API, en la UI y en Caddy (404).
 
+## Arrancar (un comando)
+
+```bash
+pnpm start          # compila si hace falta, levanta API + sitio (Docker/Caddy en https://localhost; si no hay Docker, vite preview + API en http://localhost:4173) y abre el navegador
+pnpm start --lan    # además en la red local (https://<IP de la máquina>): la portada muestra un QR para el teléfono e instrucciones para instalar la CA
+pnpm stop           # para todo lo que arrancó pnpm start
+```
+`/status` muestra versiones, modos disponibles, si NC está activo, si el navegador puede practicar y qué modelos están en caché.
+
+## Cómo usar SignSeal v0.1
+
+- **Primera vez** (`/welcome`, se puede repetir desde Settings): mano dominante, prueba de cámara con la silueta y una frase de privacidad.
+- **Look up (Texto → Seña)**: escribe inglés; cada palabra del léxico se muestra como seña y el resto se deletrea con el
+  alfabeto. Reproductor con maniquí 3D o esqueleto, paso a paso (pausa al final de cada seña, 0,25×–1×, ← → por
+  keyframe, Shift+← → por seña), espejo y cámara orbitable. Es seña palabra por palabra, **no gramática de ASL**, y las
+  referencias no están validadas por una persona sorda.
+- **Practice (Seña → Texto)**: letras (también en el teléfono), velocidad, deletreo sostenido y palabras (portátil).
+  La referencia aparece junto a la cámara; en "casi" o "se pareció a otra" hay cámara lenta.
+- **Labs → Free recognition (beta)**: abre un turno, haz una seña o deletrea, ciérralo; historial de la sesión.
+- **My progress**: intentos y aciertos por letra y por seña, solo en este dispositivo; se borra desde la misma página.
+- **Registro para mejorar la app** (Settings, desactivado por defecto; `?debug=1` lo ofrece): guarda cada intento en
+  este navegador; landmarks solo con su casilla aparte (incluyen la cara); nunca vídeo. "Report a problem" en cada
+  resultado. **Export .signseal-log.zip** y analízalo con
+  `/home/seven/asl/.venv/bin/python tools/analyze-log/analyze.py <zip> -o informe_uso.md [--rerun]`; `/replay` reproduce los landmarks del zip.
+- **Test drive** (`/test-drive`, ~15 min): recorre todo con el registro activado (con consentimiento en pantalla) y
+  termina con la exportación.
+
 ## Estructura
 
 ```

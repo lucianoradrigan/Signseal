@@ -28,3 +28,5 @@
 | Docker / Compose | 29.1.3 / v5.8.1 |
 | Navegador de la medición de rendimiento | Chromium 160 de Playwright, sin interfaz (Chrome 159 no se usó: la medición es automática) |
 | Paquete de modelos | modelos-v1.0.1 (pesos de modelos-v1.0 byte a byte) |
+| qrcode · @types/qrcode (I2.0, QR de la URL de la red local) | 1.5.4 · 1.5.6 |
+| Analizador del registro (`tools/analyze-log`) | Python de `/home/seven/asl/.venv` · numpy · jsonschema 4.26.0 · onnxruntime 1.31.0 (solo `--rerun`) |
