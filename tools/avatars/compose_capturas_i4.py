@@ -30,6 +30,12 @@ def label(im, text):
 
 def grid(ims, cols, h=360, pad=6, bg=(245, 243, 250)):
     ims = [i.resize((int(i.width * h / i.height), h)) for i in ims]
+    if len(ims) <= cols:   # una fila: celdas a su ancho
+        s = Image.new("RGB", (sum(i.width for i in ims) + pad * (len(ims) + 1), h + 2 * pad), bg)
+        x = pad
+        for i in ims:
+            s.paste(i, (x, pad)); x += i.width + pad
+        return s
     w = max(i.width for i in ims)
     rows = (len(ims) + cols - 1) // cols
     s = Image.new("RGB", (cols * (w + pad) + pad, rows * (h + pad) + pad), bg)

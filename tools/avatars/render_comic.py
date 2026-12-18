@@ -189,6 +189,15 @@ for s, sg in (("left", 1), ("right", -1)):
         cur = (b.bone.tail_local - b.bone.head_local).normalized()
         tgt = mathutils.Vector((sg * math.sin(math.radians(9)), 0.02, -math.cos(math.radians(9))))
         b.rotation_quaternion = M.inverted() @ cur.rotation_difference(tgt) @ M
+# piernas casi verticales, como en la hoja (el reposo de MakeHuman las abre)
+for s_, sg in (("left", 1), ("right", -1)):
+    b = pb.get(f"{s_}UpperLeg")
+    if b:
+        b.rotation_mode = "QUATERNION"
+        M = b.bone.matrix_local.to_quaternion()
+        cur = (b.bone.tail_local - b.bone.head_local).normalized()
+        tgt = mathutils.Vector((sg * math.sin(math.radians(1.5)), cur.y, -math.cos(math.radians(1.5)))).normalized()
+        b.rotation_quaternion = M.inverted() @ cur.rotation_difference(tgt) @ M
 if A.pose:
     P = json.load(open(A.pose))
     for n, q in P.items():

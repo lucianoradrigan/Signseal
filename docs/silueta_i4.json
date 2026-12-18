@@ -1,27 +1,27 @@
 {
  "female_front": {
-  "iou": 0.593,
+  "iou": 0.752,
   "area_hoja_px": 70941,
-  "area_personaje_px": 72528,
-  "personaje_cubre_hoja": 0.753
+  "area_personaje_px": 72113,
+  "personaje_cubre_hoja": 0.866
  },
  "female_side": {
-  "iou": 0.617,
+  "iou": 0.624,
   "area_hoja_px": 46399,
-  "area_personaje_px": 42266,
-  "personaje_cubre_hoja": 0.729
+  "area_personaje_px": 42234,
+  "personaje_cubre_hoja": 0.734
  },
  "male_front": {
-  "iou": 0.55,
+  "iou": 0.674,
   "area_hoja_px": 75908,
-  "area_personaje_px": 72863,
-  "personaje_cubre_hoja": 0.696
+  "area_personaje_px": 72540,
+  "personaje_cubre_hoja": 0.787
  },
  "male_side": {
   "iou": 0.639,
   "area_hoja_px": 46663,
-  "area_personaje_px": 43953,
-  "personaje_cubre_hoja": 0.757
+  "area_personaje_px": 43900,
+  "personaje_cubre_hoja": 0.756
  },
  "_doc": "IoU de siluetas a la misma altura (gris = coinciden, rojo = solo hoja, azul = solo personaje). Pose de hoja: brazos abajo."
 }
