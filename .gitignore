@@ -22,3 +22,4 @@ blob-report/
 apps/web/.artifacts/
 tools/parity/out/
 infra/var/
+*.tsbuildinfo
