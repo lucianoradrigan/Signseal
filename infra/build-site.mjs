@@ -1,0 +1,54 @@
+// Prepara infra/var/site para Caddy: la SPA construida (apps/web/dist) y /artifacts con DIRECTORIOS REALES y enlaces
+// por archivo a la release (montada en el contenedor en la misma ruta, solo lectura), más .br y .gz precomprimidos al
+// lado (Caddy estándar no comprime en Brotli al vuelo). Nunca escribe en asl-datset/: solo en infra/var/site.
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const SITE = path.join(ROOT, "infra/var/site");
+const DIST = path.join(ROOT, "apps/web/dist");
+const ART = path.join(ROOT, "apps/web/.artifacts");
+const RELEASE = fs.realpathSync(path.join(ART, "modelos-v1.0.1", "manifest.json")).replace(/\/manifest\.json$/, "");
+const COMPRESS = /\.(js|mjs|css|html|json|wasm|onnx|task|md|f16|svg|txt|map)$/i;
+if (!fs.existsSync(path.join(DIST, "index.html"))) throw new Error("falta apps/web/dist: ejecutar `pnpm build`");
+if (!fs.existsSync(path.join(ART, "index.json"))) throw new Error("falta apps/web/.artifacts: ejecutar `pnpm models:link`");
+
+fs.rmSync(path.join(SITE, "assets"), { recursive: true, force: true });
+fs.mkdirSync(SITE, { recursive: true });
+let n = 0, saved = 0;
+
+function precompress(file, real) {
+  if (!COMPRESS.test(file)) return;
+  const st = fs.statSync(real);
+  for (const [ext, fn] of [[".br", (b) => zlib.brotliCompressSync(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: b.length } })],
+                           [".gz", (b) => zlib.gzipSync(b, { level: 9 })]]) {
+    const out = file + ext;
+    if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= st.mtimeMs) continue;
+    const buf = fs.readFileSync(real), z = fn(buf);
+    if (z.length < buf.length * 0.95) { fs.writeFileSync(out, z); saved += buf.length - z.length; } else fs.rmSync(out, { force: true });
+  }
+}
+
+// 1) SPA: copia (archivos pequeños)
+for (const e of fs.readdirSync(DIST, { recursive: true, withFileTypes: true })) {
+  if (!e.isFile()) continue;
+  const src = path.join(e.parentPath, e.name), dst = path.join(SITE, path.relative(DIST, src));
+  fs.mkdirSync(path.dirname(dst), { recursive: true });
+  fs.copyFileSync(src, dst);
+  precompress(dst, dst); n++;
+}
+// 2) artefactos: directorios reales; cada archivo, un enlace a su ruta real (release o runtime copiado)
+const walk = (dir, rel = "") => {
+  for (const name of fs.readdirSync(dir)) {
+    const p = path.join(dir, name), real = fs.realpathSync(p), r = path.join(rel, name), dst = path.join(SITE, "artifacts", r);
+    if (fs.statSync(real).isDirectory()) { fs.mkdirSync(dst, { recursive: true }); walk(real, r); continue; }
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    // solo la release se monta en el contenedor: lo demás (index.json, runtime de ORT y tasks-vision) se copia
+    fs.rmSync(dst, { force: true });
+    if (real.startsWith(RELEASE + path.sep)) fs.symlinkSync(real, dst); else fs.copyFileSync(real, dst);
+    precompress(dst, real); n++;
+  }
+};
+walk(ART);
+console.log(`site: ${n} archivos; precompresión ahorra ${(saved / 1e6).toFixed(1)} MB → ${SITE}`);

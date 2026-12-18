@@ -12,4 +12,5 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={qc}><RouterProvider router={router} /></QueryClientProvider>
   </StrictMode>,
 );
-if ("serviceWorker" in navigator && import.meta.env.PROD) void navigator.serviceWorker.register("/sw.js");
+// sin SW (p. ej. certificado no confiable) la app funciona igual: los artefactos siguen en Cache Storage
+if ("serviceWorker" in navigator && import.meta.env.PROD) navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("service worker:", e?.message ?? e));

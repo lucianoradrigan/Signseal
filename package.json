@@ -10,7 +10,10 @@
   },
   "scripts": {
     "dev": "pnpm --filter @signseal/web dev",
-    "build": "pnpm -r --filter ./packages/** build && pnpm --filter @signseal/web build",
+    "build": "pnpm --filter @signseal/web build",
+    "site": "node infra/build-site.mjs",
+    "up": "docker compose -f infra/docker-compose.yml up -d --build",
+    "down": "docker compose -f infra/docker-compose.yml down",
     "test": "pnpm -r test && pnpm test:api",
     "typecheck": "pnpm -r typecheck",
     "models:link": "node tools/link-models.mjs",

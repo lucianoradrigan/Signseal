@@ -1,0 +1,55 @@
+# SignSeal local (I10): https://localhost con TLS interno. Nada de despliegue público.
+{
+	admin off
+	local_certs
+}
+
+localhost {
+	tls internal
+
+	# Aislamiento entre orígenes (SharedArrayBuffer → hilos de ORT wasm) y política de recursos
+	header {
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Embedder-Policy "require-corp"
+		Cross-Origin-Resource-Policy "same-origin"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Todo lo no comercial (palabras, turnos, *_nc.json, diccionario CTC) → 404 si SIGNSEAL_NC_ENABLED=false
+	@nc {
+		path_regexp nc (?i)^/artifacts/[^/]+/(modelos/(m2_palabras_v4|unico_v4|ctc_deletreo_v5)[^/]*|datos/[^/]*_nc\.json|datos/diccionario_ctc\.json|fichas/(m2_palabras_v4|unico_v4|ctc_deletreo_v5)[^/]*)$
+		expression `"{$SIGNSEAL_NC_ENABLED:true}" == "false"`
+	}
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle /artifacts/* {
+		respond @nc 404                     # dentro del handle: el orden de directivas pone respond antes de file_server
+		root * /srv
+		@versioned path_regexp ^/artifacts/(modelos-v[^/]+|runtime)/
+		header @versioned Cache-Control "public, max-age=31536000, immutable"
+		header /artifacts/index.json Cache-Control "no-cache"
+		file_server {
+			precompressed br gzip
+		}
+	}
+
+	handle {
+		root * /srv
+		header /sw.js Cache-Control "no-cache"
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server {
+			precompressed br gzip
+		}
+	}
+}
+
+http://localhost {
+	redir https://localhost{uri} permanent
+}

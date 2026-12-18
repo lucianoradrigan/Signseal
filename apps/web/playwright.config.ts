@@ -11,6 +11,7 @@ process.env.SIGNSEAL_E2E_TMP = TMP;
 const Y4M = path.join(TMP, "camera.y4m");
 const API_DATA = path.join(TMP, "api");
 export const CAPTURE_KEY = "e2e-capture-key";
+const BASE = process.env.SIGNSEAL_E2E_BASE;
 const off = { screenshot: "off", video: "off", trace: "off" } as const;
 const fake = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"];
 
@@ -24,13 +25,14 @@ export default defineConfig({
   outputDir: "test-results",          // solo metadatos de la ejecución (sin capturas, vídeo ni trazas)
   globalSetup: "./e2e/global-setup.ts",
   globalTeardown: "./e2e/global-teardown.ts",
-  use: { baseURL: "http://localhost:5173", ...off, permissions: ["camera"] },
+  // SIGNSEAL_E2E_BASE=https://localhost → contra el stack de Docker (build de producción + Caddy); sin servidores propios
+  use: { baseURL: BASE ?? "http://localhost:5173", ...off, permissions: ["camera"], ignoreHTTPSErrors: !!BASE },
   projects: [
     { name: "ui", testIgnore: /people\./, use: { ...devices["Desktop Chrome"], ...off, launchOptions: { args: fake } } },
-    { name: "people", testMatch: /people\./, use: { ...devices["Desktop Chrome"], ...off,
+    { name: "people", testMatch: /people\./, testIgnore: BASE ? /capture\./ : undefined, use: { ...devices["Desktop Chrome"], ...off,
       launchOptions: { args: [...fake, `--use-file-for-fake-video-capture=${Y4M}`] } } },
   ],
-  webServer: [
+  webServer: BASE ? [] : [
     { command: "npx vite --port 5173 --strictPort", url: "http://localhost:5173", reuseExistingServer: true, timeout: 60_000 },
     { command: `../api/.venv/bin/uvicorn asgi:app --app-dir ../api --port 8787`, url: "http://127.0.0.1:8787/api/v1/health",
       reuseExistingServer: false, timeout: 120_000,

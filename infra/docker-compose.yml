@@ -1,0 +1,44 @@
+# SignSeal local: Caddy (https://localhost, COOP/COEP/CORP, Brotli precomprimido) + API. Solo localhost.
+#   pnpm build && pnpm models:link && node infra/build-site.mjs
+#   docker compose -f infra/docker-compose.yml up -d --build
+# SIGNSEAL_NC_ENABLED=false apaga palabras, turnos y *_nc.json en la API y en Caddy (404).
+name: signseal
+x-release: &release ${SIGNSEAL_MODELS_DIR:-/mnt/datos/asl-datset/release/modelos-v1.0.1}
+
+services:
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    ports: ["127.0.0.1:443:443", "127.0.0.1:80:80"]
+    environment:
+      SIGNSEAL_NC_ENABLED: ${SIGNSEAL_NC_ENABLED:-true}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./var/site:/srv:ro
+      # los enlaces de /srv/artifacts apuntan a la release en su ruta absoluta: se monta igual, solo lectura
+      - type: bind
+        source: *release
+        target: *release
+        read_only: true
+      - caddy_data:/data
+    depends_on: [api]
+
+  api:
+    build: { context: .., dockerfile: infra/api.Dockerfile }
+    restart: unless-stopped
+    environment:
+      SIGNSEAL_MODELS_DIR: /models
+      SIGNSEAL_NC_ENABLED: ${SIGNSEAL_NC_ENABLED:-true}
+      SIGNSEAL_ARTIFACTS_URL: /artifacts
+      # captura T3: sin clave la API responde 403 (deshabilitada); definirla solo para una sesión invitada
+      SIGNSEAL_CAPTURE_KEY: ${SIGNSEAL_CAPTURE_KEY:-}
+    volumes:
+      - type: bind
+        source: *release
+        target: /models
+        read_only: true
+      - api_data:/data
+
+volumes:
+  caddy_data:
+  api_data:

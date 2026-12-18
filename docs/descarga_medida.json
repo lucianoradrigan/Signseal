@@ -1,0 +1,44 @@
+{
+ "brotli": {
+  "letras_modelos": 12232063,
+  "letras_js": 212265,
+  "palabras_modelos": 20259840,
+  "palabras_js": 368380,
+  "turnos_modelos": 24874997,
+  "primera_carga_js": 137886,
+  "letras_total": 12444328,
+  "palabras_total": 20628220
+ },
+ "gzip": {
+  "letras_modelos": 15238476,
+  "letras_js": 244289,
+  "palabras_modelos": 23656811,
+  "palabras_js": 435030,
+  "turnos_modelos": 28329871,
+  "primera_carga_js": 158708,
+  "letras_total": 15482765,
+  "palabras_total": 24091841
+ },
+ "nota": "medido con curl contra https://localhost (Caddy 2.11.9, precompresi\u00f3n br q11 / gzip 9); JS de palabras incluye three.js del visor de plantillas",
+ "archivos_js_letras": [
+  "index-CkPX1Wew.js",
+  "index-DiKbg9Re.css",
+  "PracticeLetters-BRouSR8m.js",
+  "PracticeTabs-D05e4ukK.js",
+  "inference.worker-BVGYWgRn.js",
+  "practice-Cbt3Zc0e.js",
+  "vision.worker-Cjzs-ubE.js"
+ ],
+ "archivos_js_palabras": [
+  "index-CkPX1Wew.js",
+  "index-DiKbg9Re.css",
+  "PracticeTabs-D05e4ukK.js",
+  "PracticeWords-GYL3emLH.js",
+  "TemplatePlayer-6OcA5Cok.js",
+  "inference.worker-BVGYWgRn.js",
+  "practice-Cbt3Zc0e.js",
+  "three.core-Cj_N4fgv.js",
+  "three.module-DZ0aDo9t.js",
+  "vision.worker-Cjzs-ubE.js"
+ ]
+}
