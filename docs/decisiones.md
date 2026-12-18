@@ -709,3 +709,8 @@ Para comprobar las convenciones se hizo una prueba de humo con el GLB de I4 del 
 - **Alto:** desde la cadera hasta la caja de la malla sobre la cabeza (o cabeza + 1,3 × cuello→cabeza), más 12 % de margen.
 - **Ancho:** hombros + 0,75 × (brazo + 0,55 × antebrazo).
 - **Cámara:** fov 32°, a la altura del esternón alto y mirando al centro del cuadro.
+
+## D-I7-01 — Textura por proyección de las referencias, sin Step1X-3D ni MV-Adapter (2026-12-18)
+- **Contexto:** el spec pide textura con Step1X-3D o MV-Adapter. Ambos generan las vistas con un modelo de difusión basado en SDXL, cuyos pesos tienen licencia CreativeML OpenRAIL++-M, fuera de la lista permitida (MIT, Apache 2.0, CC0, CC BY).
+- **Decisión:** el color sale de las propias referencias A-pose (frente y espalda), proyectadas sobre la malla limpia (`assets_src/avatar_asl/scripts/e2_project.py`). Los costados se rellenan desde la vecindad 3D. No se descargó ningún modelo de textura.
+- **Costo:** los costados (cabeza, flancos del pantalón) no tienen información propia y quedan más blandos. La etapa 3 reconstruye lentes, ojos, cejas, boca y manos de todos modos.
