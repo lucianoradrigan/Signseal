@@ -739,17 +739,18 @@
    },
    "orient": {
     "fingers": [
-     -0.974,
-     0.097,
-     0.207
+     -0.699,
+     -0.7,
+     0.149
     ],
     "palm": [
-     0.034,
-     -0.835,
-     0.55
+     0.688,
+     -0.599,
+     0.411
     ]
    },
-   "from": "solver I3 (ASL-HG)"
+   "from": "solver I3 (ASL-HG)",
+   "orient_note": "inclinada 50° hacia abajo respecto del ajuste (orientación ASL)"
   },
   "Q": {
    "shape": {
@@ -789,17 +790,18 @@
    },
    "orient": {
     "fingers": [
-     -0.987,
-     -0.155,
-     0.036
+     -0.516,
+     -0.856,
+     0.019
     ],
     "palm": [
-     0.158,
-     -0.929,
-     0.333
+     0.817,
+     -0.485,
+     0.309
     ]
    },
-   "from": "solver I3 (ASL-HG)"
+   "from": "solver I3 (ASL-HG)",
+   "orient_note": "inclinada 50° hacia abajo respecto del ajuste (orientación ASL)"
   },
   "R": {
    "shape": {

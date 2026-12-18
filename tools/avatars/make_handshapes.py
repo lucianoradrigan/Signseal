@@ -2,6 +2,7 @@
 """I4 F2: arma tools/avatars/handshapes.json (letras ajustadas con M1 + configuraciones con nombre) y docs/handshapes.md.
 Uso: make_handshapes.py <letters_fit.json>"""
 import copy, json, sys
+import numpy as np
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 fit = json.loads(Path(sys.argv[1]).read_text())
@@ -44,6 +45,16 @@ def clampshape(sh):
     return sh
 for k in L: clampshape(L[k]["shape"])
 for k in named: clampshape(named[k][0])
+# P y Q apuntan hacia abajo (K y G giradas): se inclinan 50° hacia abajo; M1 las sigue reconociendo (P 0,88, Q 0,95)
+def pitch_down(o, deg):
+    f, pa = np.array(o["fingers"]), np.array(o["palm"])
+    ax = np.cross(f, [0, -1, 0]); ax /= np.linalg.norm(ax)
+    t = np.radians(deg)
+    R = lambda v: v * np.cos(t) + np.cross(ax, v) * np.sin(t) + ax * np.dot(ax, v) * (1 - np.cos(t))  # noqa: E731
+    return {"fingers": [round(float(x), 3) for x in R(f)], "palm": [round(float(x), 3) for x in R(pa)]}
+for k, d in (("P", 50), ("Q", 50)):
+    L[k]["orient"] = pitch_down(L[k]["orient"], d)
+    L[k]["orient_note"] = f"inclinada {d}° hacia abajo respecto del ajuste (orientación ASL)"
 out = {"_doc": "I4 F2. Ángulos en grados. Dedos: [flexión MCP, abducción, flexión PIP, flexión DIP]; pulgar: [flexión CMC, abducción CMC, giro, flexión MCP, flexión IP]. Convención: packages/asl-core/src/rig/handshape.ts. 'orient' (solo letras): dirección de los dedos y normal de la palma en el espacio del avatar (+Z cámara, +Y arriba).",
        "letters": {k: L[k] for k in sorted(L)}, "shapes": {k: {"shape": v[0], "desc": v[1]} for k, v in named.items()}}
 for k in out["letters"]: out["shapes"].setdefault(k, {"shape": out["letters"][k]["shape"], "desc": f"= letra {k}"})
