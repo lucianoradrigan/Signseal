@@ -9,4 +9,4 @@ trap 'rm -rf "$TMP" "$HERE/out/python" "$HERE/out/navegador"' EXIT   # frames y 
 "$PY" "$HERE/prep.py" --frames "$TMP" --out "$HERE/out" "$@"
 node "$HERE/run.mjs" --frames "$TMP" --out "$HERE/out" --url "${SIGNSEAL_WEB_URL:-http://localhost:5173}"
 "$PY" "$HERE/eval.py" --out "$HERE/out"
-cp "$HERE/out/paridad.json" "$HERE/../../docs/paridad_ci.json"
+cp "$HERE/out/paridad.json" "$HERE/../../docs/paridad_ci${PARITY_DELEGATE:+_$PARITY_DELEGATE}.json"

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { debugFromUrl, useSettings } from "@/store/settings";
 import { CameraError, type CameraHandle, createRuntime, keepAwake, type Mode, openCamera, type Runtime, type Telemetry } from "@signseal/vision";
 
 export type RuntimeState =
@@ -30,6 +31,7 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
         if (!alive) { r.close(); return; }
         rt.current = r;
         off = r.meter.on(setTele) as () => void;
+        if (debugFromUrl() || useSettings.getState().debug) (window as unknown as { __signsealMeter?: unknown }).__signsealMeter = r.meter;  // solo depuración/rendimiento
         setState({ status: "camera" });
         const c = await openCamera(video.current!, "hd");
         if (!alive) { c.stop(); return; }

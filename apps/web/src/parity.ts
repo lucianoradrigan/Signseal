@@ -18,7 +18,9 @@ async function client(task: Vid["task"]) {
       idx.files[rel(task === "hand" ? man.extractor.hand_task.file : man.extractor.holistic_task.file)].sha256),
   ]);
   const c = new VisionClient();      // un worker nuevo por vídeo: marcas de tiempo desde cero, como en Python
-  await c.init(task, new URL(`/artifacts/${tv}vision_wasm_module_internal.js`, location.origin).href, wasm, model);
+  const delegate = new URLSearchParams(location.search).get("delegate") === "GPU" ? "GPU" : "CPU";
+  await c.init(task, new URL(`/artifacts/${tv}vision_wasm_module_internal.js`, location.origin).href, wasm, model, delegate);
+  (window as any).delegate = c.delegate;
   return c;
 }
 

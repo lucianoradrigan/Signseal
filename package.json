@@ -11,10 +11,14 @@
   "scripts": {
     "dev": "pnpm --filter @signseal/web dev",
     "build": "pnpm -r --filter ./packages/** build && pnpm --filter @signseal/web build",
-    "test": "pnpm -r test",
+    "test": "pnpm -r test && pnpm test:api",
     "typecheck": "pnpm -r typecheck",
     "models:link": "node tools/link-models.mjs",
-    "contracts:gen": "pnpm --filter @signseal/contracts gen"
+    "contracts:gen": "pnpm --filter @signseal/contracts gen",
+    "test:api": "cd apps/api && .venv/bin/python -m pytest -q",
+    "test:e2e": "pnpm --filter @signseal/web e2e",
+    "test:parity": "tools/parity/ci.sh",
+    "test:all": "pnpm test && pnpm test:e2e && pnpm test:parity"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -3,7 +3,7 @@ import type { Manifest } from "@signseal/asl-core";
 import { type ArtifactIndex, bundleFor, fetchBundle, loadIndex, loadManifest, type Mode, type Progress } from "./artifacts";
 import { type CameraHandle, processSize } from "./camera";
 import { Ladder } from "./ladder";
-import type { InferOut, ModelId, Ready, VisionOut, VisionTask, WorkerError } from "./protocol";
+import type { Delegate, InferOut, ModelId, Ready, VisionOut, VisionTask, WorkerError } from "./protocol";
 import { Meter } from "./telemetry";
 
 function rpcWorker(w: Worker) {
@@ -52,10 +52,11 @@ export class VisionClient {
     this.w = new Worker(new URL("./vision.worker.ts", import.meta.url), { type: "module", name: "vision" });
     this.r = rpcWorker(this.w);
   }
-  async init(task: VisionTask, loaderUrl: string, wasm: Uint8Array<ArrayBuffer>, model: Uint8Array<ArrayBuffer>) {
+  delegate: Delegate = "CPU";
+  async init(task: VisionTask, loaderUrl: string, wasm: Uint8Array<ArrayBuffer>, model: Uint8Array<ArrayBuffer>, delegate: Delegate = "CPU") {
     const p = this.r.whenReady();
-    this.w.postMessage({ type: "init", task, loaderUrl, wasm, model });
-    await p;
+    this.w.postMessage({ type: "init", task, loaderUrl, wasm, model, delegate });
+    this.delegate = ((await p).info?.delegate as Delegate) ?? "CPU";
   }
   onLandmarks(f: (o: VisionOut) => void) { this.r.setOnLandmarks((o) => { this.busy = Math.max(0, this.busy - 1); f(o); }); }
   onError(f: (e: Error) => void) { this.r.onFail(f); }
@@ -71,7 +72,7 @@ export interface Runtime { mode: Mode; manifest: Manifest; index: ArtifactIndex;
 const MODELS: Record<Mode, ModelId[]> = { letters: ["m1_letras_v4"], words: ["m2_palabras_v4"], turns: ["unico_v4", "ctc_deletreo_v5"] };
 
 /** Descarga, verifica y arranca los workers de un modo. */
-export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: AbortSignal): Promise<Runtime> {
+export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: AbortSignal, opts: { delegate?: Delegate } = {}): Promise<Runtime> {
   const [index, manifest] = await Promise.all([loadIndex(), loadManifest()]);
   const files = bundleFor(mode, index, manifest);
   const bytes = await fetchBundle(files, index, onProgress, signal);
@@ -83,17 +84,19 @@ export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: 
   for (const id of MODELS[mode]) models[id] = bytes[`${index.package}/${manifest.modelos[id].file}`];
   await Promise.all([
     vision.init(task, abs(`${index.runtime.tasks_vision}vision_wasm_module_internal.js`),
-      bytes[`${index.runtime.tasks_vision}vision_wasm_module_internal.wasm`], bytes[taskFile]),
+      bytes[`${index.runtime.tasks_vision}vision_wasm_module_internal.wasm`], bytes[taskFile], opts.delegate ?? "CPU"),
     infer.init(abs(index.runtime.ort), bytes[`${index.runtime.ort}ort-wasm-simd-threaded.wasm`], models),
   ]);
   const meter = new Meter();
-  meter.set({ threads: Number(infer.info.threads ?? 1), isolated: Boolean(infer.info.isolated), backend: String(infer.info.backend ?? "wasm") });
+  meter.set({ threads: Number(infer.info.threads ?? 1), isolated: Boolean(infer.info.isolated), backend: `${String(infer.info.backend ?? "wasm")} · MP ${vision.delegate}` });
   return { mode, manifest, index, vision, infer, meter, close: () => { vision.close(); infer.close(); } };
 }
 
 /** Bomba de frames: requestVideoFrameCallback → ImageBitmap reducida → VisionWorker (como mucho 1 en vuelo). */
 export class FramePump {
-  private handle = 0; private seq = 0; private running = false; private lastT = performance.now();
+  private handle = 0; private seq = 0; private running = false; private lastT = performance.now(); private preparing = false;
+  /** frames en vuelo: 2 deja uno listo en la cola del worker mientras corre el otro (Holistic ≈ 70 ms en CPU) */
+  maxInFlight = 1;
   /** seq → instante (performance.now) en que se capturó el frame: latencia de decisión */
   readonly sentAt = new Map<number, number>();
   constructor(private cam: CameraHandle, private vision: VisionClient, private meter: Meter, readonly ladder: Ladder,
@@ -107,17 +110,18 @@ export class FramePump {
       const now = performance.now();
       if (this.ladder.update(this.meter.t.fps, now - this.lastT)) { this.meter.set({ ladder: this.ladder.step }); this.onLadder?.(this.ladder.step); }
       this.lastT = now;
-      const skip = this.vision.busy > 0 || (this.ladder.skipOdd && this.seq % 2 === 1);
+      const skip = this.preparing || this.vision.busy >= this.maxInFlight || (this.ladder.skipOdd && this.seq % 2 === 1);
       if (skip) this.meter.drop();
       else if (v.videoWidth > 0) {
         const [w, h] = processSize(v.videoWidth, v.videoHeight, this.ladder.maxSide);
+        this.preparing = true;
         try {
           const bmp = await createImageBitmap(v, { resizeWidth: w, resizeHeight: h, resizeQuality: "medium" });
           const ts = meta ? meta.mediaTime * 1000 : now;
           this.sentAt.set(this.seq, now);
           if (this.sentAt.size > 120) this.sentAt.delete(this.sentAt.keys().next().value!);
           this.vision.send(bmp, ts, w, h, this.seq);
-        } catch { /* vídeo aún sin frame */ }
+        } catch { /* vídeo aún sin frame */ } finally { this.preparing = false; }
       }
       schedule();
     };

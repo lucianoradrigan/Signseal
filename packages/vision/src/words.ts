@@ -31,6 +31,7 @@ export class WordsEngine {
     this.th = modo?.perfiles?.[modo.perfil_por_defecto]?.thresholds_extended ?? GANA_EL_OBJETIVO;
     this.noneIdx = rt.manifest.modelos.m2_palabras_v4.none_index ?? 205;
     this.pump = new FramePump(cam, rt.vision, rt.meter, new Ladder("words"), onLadder);
+    this.pump.maxInFlight = 2;
     rt.vision.onLandmarks((o) => {
       rt.meter.frame(); rt.meter.sample("visionMs", o.ms);
       for (const g of this.res.push(o.ts, o.frame!)) this.step(g, o.w, o.h);

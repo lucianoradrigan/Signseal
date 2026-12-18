@@ -38,6 +38,7 @@ export class TurnsEngine {
     const { y_cintura, x_lim, v_muneca, v_dedos, n_quieto, rho } = modo?.compuerta ?? {};
     this.gate = { y_cintura, x_lim: x_lim ?? null, v_muneca, v_dedos, n_quieto, rho };
     this.pump = new FramePump(cam, rt.vision, rt.meter, new Ladder("words"), onLadder);
+    this.pump.maxInFlight = 2;
     rt.vision.onLandmarks((o) => {
       rt.meter.frame(); rt.meter.sample("visionMs", o.ms);
       for (const g of this.res.push(o.ts, o.frame!)) this.step(g);

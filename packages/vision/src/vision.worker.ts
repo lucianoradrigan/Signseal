@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
-/** VisionWorker: MediaPipe tasks-vision 1.1.0 (CPU, VIDEO, umbrales por defecto; igual que la referencia de paridad). */
+/** VisionWorker: MediaPipe tasks-vision 1.1.0 (VIDEO, umbrales por defecto). Delegate CPU = referencia de paridad;
+ *  GPU (WebGL2 en OffscreenCanvas) solo si se pide y si su paridad está verificada (docs/decisiones.md D-I1-07). */
 import { HandLandmarker, HolisticLandmarker } from "@mediapipe/tasks-vision";
 import { handToFrame, holisticToFrame } from "@signseal/asl-core";
 import type { VisionFrame, VisionInit, VisionOut } from "./protocol";
@@ -16,10 +17,18 @@ self.onmessage = async (e: MessageEvent<VisionInit | VisionFrame | { type: "clos
       task = m.task;
       const wasmUrl = URL.createObjectURL(new Blob([m.wasm], { type: "application/wasm" }));
       const fileset = { wasmLoaderPath: m.loaderUrl, wasmBinaryPath: wasmUrl };
-      const base = { baseOptions: { modelAssetBuffer: m.model, delegate: "CPU" as const }, runningMode: "VIDEO" as const };
-      lm = m.task === "holistic" ? await HolisticLandmarker.createFromOptions(fileset, base)
-        : await HandLandmarker.createFromOptions(fileset, { ...base, numHands: 1 });
-      self.postMessage({ type: "ready", info: { task: m.task } });
+      const make = async (delegate: "CPU" | "GPU") => {
+        const base = { baseOptions: { modelAssetBuffer: m.model.slice(), delegate }, runningMode: "VIDEO" as const,
+          ...(delegate === "GPU" ? { canvas: new OffscreenCanvas(1, 1) } : {}) };
+        return m.task === "holistic" ? await HolisticLandmarker.createFromOptions(fileset, base)
+          : await HandLandmarker.createFromOptions(fileset, { ...base, numHands: 1 });
+      };
+      let delegate: "CPU" | "GPU" = m.delegate ?? "CPU";
+      try { lm = await make(delegate); } catch (err) {
+        if (delegate === "CPU") throw err;
+        delegate = "CPU"; lm = await make("CPU");        // sin WebGL2 utilizable → CPU
+      }
+      self.postMessage({ type: "ready", info: { task: m.task, delegate } });
     } else if (m.type === "frame") {
       if (!lm) { m.bitmap.close(); return; }
       const ts = Math.max(m.ts, lastTs + 1);           // detectForVideo exige marcas de tiempo crecientes

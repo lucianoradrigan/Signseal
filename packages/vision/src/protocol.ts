@@ -1,6 +1,7 @@
 /** Mensajes entre la página y los workers. */
 export type VisionTask = "hand" | "holistic";
-export interface VisionInit { type: "init"; task: VisionTask; loaderUrl: string; wasm: Uint8Array<ArrayBuffer>; model: Uint8Array<ArrayBuffer> }
+export type Delegate = "CPU" | "GPU";
+export interface VisionInit { type: "init"; task: VisionTask; loaderUrl: string; wasm: Uint8Array<ArrayBuffer>; model: Uint8Array<ArrayBuffer>; delegate?: Delegate }
 export interface VisionFrame { type: "frame"; bitmap: ImageBitmap; ts: number; w: number; h: number; seq: number }
 export interface VisionOut { type: "landmarks"; seq: number; ts: number; w: number; h: number; ms: number;
   hand?: Float32Array; frame?: Float32Array; handLabel?: "Left" | "Right" | null }

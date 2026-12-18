@@ -14,7 +14,9 @@ const NAV = path.join(OUT, "navegador");
 fs.mkdirSync(NAV, { recursive: true });
 const videos = JSON.parse(fs.readFileSync(path.join(FRAMES, "videos.json"), "utf8"));
 
-const browser = await chromium.launch();
+const DELEGATE = process.env.PARITY_DELEGATE === "GPU" ? "GPU" : "CPU";
+// GPU: Chromium sin interfaz usa SwiftShader salvo que se pida la GPU real (ANGLE/Vulkan)
+const browser = await chromium.launch({ args: DELEGATE === "GPU" ? ["--enable-gpu", "--use-angle=vulkan", "--enable-features=Vulkan"] : [] });
 const ctx = await browser.newContext();          // sin recordVideo ni tracing
 const page = await ctx.newPage();
 const CORS = { "Cross-Origin-Resource-Policy": "same-origin" };
@@ -30,14 +32,16 @@ await page.route("**/__parity_out/**", async (r) => {
   return r.fulfill({ status: 200, body: "ok", headers: CORS });
 });
 page.on("console", (m) => { if (m.type() === "error") console.error("[page]", m.text()); });
-await page.goto(`${URL_}/parity.html`);
+await page.goto(`${URL_}/parity.html?delegate=${DELEGATE}`);
 await page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
 const timing = {};
 for (const v of videos) {
   timing[v.id] = await page.evaluate((vv) => window.runVideo(vv), v);
   console.log(v.id, v.n_frames, timing[v.id].toFixed(1), "ms/frame");
 }
-const env = { chromium: browser.version(), playwright: req("@playwright/test/package.json").version, delegate: "CPU", ms_per_frame: timing,
+const renderer = await page.evaluate(() => { const c = document.createElement("canvas").getContext("webgl2"); const e = c?.getExtension("WEBGL_debug_renderer_info"); return e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : null; });
+const env = { chromium: browser.version(), playwright: req("@playwright/test/package.json").version, delegate_pedido: DELEGATE,
+  delegate: await page.evaluate(() => window.delegate), webgl: renderer, ms_per_frame: timing,
   codigo: "packages/vision (VisionClient + vision.worker.ts) + @signseal/asl-core adapter" };
 fs.writeFileSync(path.join(NAV, "entorno.json"), JSON.stringify(env, null, 1));
 await browser.close();
