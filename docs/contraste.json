@@ -1,0 +1,228 @@
+{
+  "rows": [
+    {
+      "fg": "ink",
+      "bg": "paper",
+      "fg_hex": "#1b1530",
+      "bg_hex": "#ffffff",
+      "ratio": 17.55,
+      "min": 4.5,
+      "pass": true,
+      "use": "texto principal sobre blanco"
+    },
+    {
+      "fg": "ink",
+      "bg": "surface",
+      "fg_hex": "#1b1530",
+      "bg_hex": "#f7f6fb",
+      "ratio": 16.32,
+      "min": 4.5,
+      "pass": true,
+      "use": "texto sobre superficie"
+    },
+    {
+      "fg": "muted",
+      "bg": "paper",
+      "fg_hex": "#5a5470",
+      "bg_hex": "#ffffff",
+      "ratio": 7.15,
+      "min": 4.5,
+      "pass": true,
+      "use": "texto secundario sobre blanco"
+    },
+    {
+      "fg": "muted",
+      "bg": "surface",
+      "fg_hex": "#5a5470",
+      "bg_hex": "#f7f6fb",
+      "ratio": 6.65,
+      "min": 4.5,
+      "pass": true,
+      "use": "texto secundario sobre superficie"
+    },
+    {
+      "fg": "muted",
+      "bg": "brand-100",
+      "fg_hex": "#5a5470",
+      "bg_hex": "#eee8fb",
+      "ratio": 5.98,
+      "min": 4.5,
+      "pass": true,
+      "use": "texto secundario sobre estado seleccionado"
+    },
+    {
+      "fg": "paper",
+      "bg": "brand-900",
+      "fg_hex": "#ffffff",
+      "bg_hex": "#3d1d86",
+      "ratio": 12.22,
+      "min": 4.5,
+      "pass": true,
+      "use": "botón principal (texto blanco sobre morado)"
+    },
+    {
+      "fg": "paper",
+      "bg": "brand-700",
+      "fg_hex": "#ffffff",
+      "bg_hex": "#5b2dc4",
+      "ratio": 8.02,
+      "min": 4.5,
+      "pass": true,
+      "use": "texto blanco sobre morado medio (pasos, chips activos)"
+    },
+    {
+      "fg": "brand-900",
+      "bg": "paper",
+      "fg_hex": "#3d1d86",
+      "bg_hex": "#ffffff",
+      "ratio": 12.22,
+      "min": 4.5,
+      "pass": true,
+      "use": "botón fantasma / enlaces morados"
+    },
+    {
+      "fg": "brand-700",
+      "bg": "paper",
+      "fg_hex": "#5b2dc4",
+      "bg_hex": "#ffffff",
+      "ratio": 8.02,
+      "min": 4.5,
+      "pass": true,
+      "use": "texto morado medio sobre blanco"
+    },
+    {
+      "fg": "brand-950",
+      "bg": "brand-100",
+      "fg_hex": "#24124f",
+      "bg_hex": "#eee8fb",
+      "ratio": 13.79,
+      "min": 4.5,
+      "pass": true,
+      "use": "badge / aviso morado"
+    },
+    {
+      "fg": "brand-950",
+      "bg": "brand-200",
+      "fg_hex": "#24124f",
+      "bg_hex": "#ddd2f7",
+      "ratio": 11.48,
+      "min": 4.5,
+      "pass": true,
+      "use": "hover de superficies moradas"
+    },
+    {
+      "fg": "brand-900",
+      "bg": "brand-100",
+      "fg_hex": "#3d1d86",
+      "bg_hex": "#eee8fb",
+      "ratio": 10.23,
+      "min": 4.5,
+      "pass": true,
+      "use": "botón fantasma en hover"
+    },
+    {
+      "fg": "brand-700",
+      "bg": "paper",
+      "fg_hex": "#5b2dc4",
+      "bg_hex": "#ffffff",
+      "ratio": 8.02,
+      "min": 3,
+      "pass": true,
+      "use": "foco visible (contorno) sobre blanco"
+    },
+    {
+      "fg": "brand-700",
+      "bg": "surface",
+      "fg_hex": "#5b2dc4",
+      "bg_hex": "#f7f6fb",
+      "ratio": 7.46,
+      "min": 3,
+      "pass": true,
+      "use": "foco visible sobre superficie"
+    },
+    {
+      "fg": "hl-ink",
+      "bg": "hl-100",
+      "fg_hex": "#4a3800",
+      "bg_hex": "#fff4c2",
+      "ratio": 10.22,
+      "min": 4.5,
+      "pass": true,
+      "use": "pista educativa: texto oscuro sobre amarillo"
+    },
+    {
+      "fg": "hl-ink",
+      "bg": "hl-300",
+      "fg_hex": "#4a3800",
+      "bg_hex": "#ffe066",
+      "ratio": 8.67,
+      "min": 4.5,
+      "pass": true,
+      "use": "resaltado fuerte"
+    },
+    {
+      "fg": "ok-700",
+      "bg": "ok-100",
+      "fg_hex": "#2f6a1d",
+      "bg_hex": "#e3f1d8",
+      "ratio": 5.57,
+      "min": 4.5,
+      "pass": true,
+      "use": "resultado correcto (con ícono y texto)"
+    },
+    {
+      "fg": "bad-700",
+      "bg": "bad-100",
+      "fg_hex": "#b4233c",
+      "bg_hex": "#fbe3e7",
+      "ratio": 5.31,
+      "min": 4.5,
+      "pass": true,
+      "use": "error / revisar"
+    },
+    {
+      "fg": "paper",
+      "bg": "bad-700",
+      "fg_hex": "#ffffff",
+      "bg_hex": "#b4233c",
+      "ratio": 6.47,
+      "min": 4.5,
+      "pass": true,
+      "use": "botón de peligro"
+    },
+    {
+      "fg": "ink",
+      "bg": "neutral-100",
+      "fg_hex": "#1b1530",
+      "bg_hex": "#ecebf0",
+      "ratio": 14.8,
+      "min": 4.5,
+      "pass": true,
+      "use": "sin evidencia"
+    },
+    {
+      "fg": "ink",
+      "bg": "hl-100",
+      "fg_hex": "#1b1530",
+      "bg_hex": "#fff4c2",
+      "ratio": 15.86,
+      "min": 4.5,
+      "pass": true,
+      "use": "texto principal dentro de una pista"
+    }
+  ],
+  "forbidden": [
+    {
+      "fg": "hl-500",
+      "bg": "paper",
+      "ratio": 1.68,
+      "note": "prohibido como texto"
+    },
+    {
+      "fg": "hl-300",
+      "bg": "paper",
+      "ratio": 1.3,
+      "note": "prohibido como texto"
+    }
+  ]
+}

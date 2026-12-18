@@ -93,7 +93,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
               <SignPlayer clips={clips} mirrored={mirrored} onClip={setActive} />
               <aside className="space-y-3">
                 <Badge tone="amber">Reference not yet validated by a Deaf signer</Badge>
-                <p className="text-sm text-muted">The figure is rebuilt from motion-capture points of one signer (asl-signs, CC BY 4.0) and hand shapes from ASL-HG (CC BY 4.0). Signs are short clips; use Step by step and 0.25× to study them.</p>
+                <p className="text-sm text-muted">The figure is rebuilt from motion-capture points of one signer (asl-signs, CC BY 4.0) and hand shapes from ASL-HG (CC BY 4.0). The Woman and Man avatars are built with MPFB 2 from MakeHuman assets (CC0). Signs are short clips; use Step by step and 0.25× to study them.</p>
                 <PracticeLink clip={clips[active]} chip={chips[activeChip]} nc={!!cat?.ncEnabled} />
               </aside>
             </div>

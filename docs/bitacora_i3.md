@@ -13,3 +13,4 @@ Hora de inicio: **2026-12-18 08:21** (reloj de la máquina). Presupuesto ≈ 2 h
 | 09:00 | 2A GLB | woman.glb 3,76 MB / 26 558 tris, man.glb 3,24 MB / 27 572 tris, 53 huesos, 18 shape keys; reproductor con corrección de reposo; renders de poses (Cycles CPU 4 hilos); D-I3-08 |
 | 09:08 | ida y vuelta final | ancla de cara + reconstrucción coherente: letras 20/24; palabras 92/189 (propias) y 143/189 (mano a escala de plantilla); rendimiento I3 medido (carga ajena 15–17); D-I3-09 |
 | 09:25 | capturas + cámara Manos/Cara | botones Hands/Face en el reproductor (siguen la mano activa o la cara); poses de prueba y caras en Blender (Cycles CPU); 24 hojas de capturas; la A frontal queda en escorzo → primeros planos en 3/4 |
+| 09:31 | docs | contrato_animacion, assets_3d, versiones, checklist_visual_i3, tokens_y_contraste, pruebas, estado; pruebas completas ✓ (E2E 64/64) |

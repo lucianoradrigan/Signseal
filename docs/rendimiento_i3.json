@@ -1,106 +1,106 @@
 {
-  "fecha": "2026-12-18T12:03:27.657Z",
+  "fecha": "2026-12-18T12:29:36.044Z",
   "chromium": "160.0.8195.19",
   "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
   "hilos_cpu": 12,
   "modo": "headless (SwiftShader para WebGL)",
   "carga_maquina": {
-    "uptime": "09:03:27 up 5 days, 22:47,  1 user,  load average: 14.78, 17.30, 15.23",
+    "uptime": "09:29:36 up 5 days, 23:13,  1 user,  load average: 15.11, 17.00, 18.18",
     "procesos_top": [
       "%CPU COMMAND",
       " 325 llama-server",
-      " 150 chrome-headless",
-      " 120 MainThread",
-      "66.1 chrome-headless",
-      "57.7 MainThread"
+      " 149 chrome-headless",
+      "49.2 chrome-headless",
+      " 4.9 chrome-headless",
+      " 2.9 chrome-headless"
     ]
   },
   "lookup_woman": {
     "fps_raf_5s": 60.3,
-    "ms_hasta_listo": 784,
+    "ms_hasta_listo": 1164,
     "glb": [
       {
         "url": "woman.glb",
-        "ms": 12,
+        "ms": 13,
         "bytes": 3761732
       }
     ]
   },
   "lookup_man": {
-    "fps_raf_5s": 60.2,
-    "ms_hasta_listo": 678,
+    "fps_raf_5s": 60.3,
+    "ms_hasta_listo": 673,
     "glb": [
       {
         "url": "man.glb",
-        "ms": 12,
+        "ms": 7,
         "bytes": 3241292
       }
     ]
   },
   "lookup_simple": {
-    "fps_raf_5s": 60.3,
-    "ms_hasta_listo": 557,
+    "fps_raf_5s": 60.4,
+    "ms_hasta_listo": 574,
     "glb": []
   },
   "lookup_classic": {
-    "fps_raf_5s": 59.8,
-    "ms_hasta_listo": 607,
+    "fps_raf_5s": 60,
+    "ms_hasta_listo": 639,
     "glb": []
   },
   "words_ref_woman": {
-    "frames": 220,
-    "dropped": 209,
+    "frames": 230,
+    "dropped": 214,
     "ladder": 0,
     "threads": 4,
     "isolated": true,
     "backend": "wasm · MP CPU",
     "visionMs": {
-      "n": 220,
-      "p50": 71.56000000238419,
-      "p95": 82.69500005245209
+      "n": 230,
+      "p50": 72.6700000166893,
+      "p95": 81.99000000953674
     },
     "modelMs": {
       "n": 5,
-      "p50": 13.070000052452087,
-      "p95": 17.82499998807907
+      "p50": 11.174999952316284,
+      "p95": 12.774999976158142
     },
     "decisionMs": {
       "n": 5,
-      "p50": 13.814999997615814,
-      "p95": 20.179999947547913
+      "p50": 15.280000030994415,
+      "p95": 19.024999976158142
     },
     "fps": {
-      "n": 14,
-      "p10": 13.675248307021882,
-      "p50": 15.303155510703522
+      "n": 15,
+      "p10": 13.21877065448938,
+      "p50": 14.84613770045061
     }
   },
   "words_ref_skeleton": {
-    "frames": 202,
-    "dropped": 215,
+    "frames": 210,
+    "dropped": 222,
     "ladder": 0,
     "threads": 4,
     "isolated": true,
     "backend": "wasm · MP CPU",
     "visionMs": {
-      "n": 202,
-      "p50": 75.72500002384186,
-      "p95": 86.44499999284744
+      "n": 210,
+      "p50": 76.81000000238419,
+      "p95": 84.98000001907349
     },
     "modelMs": {
       "n": 5,
-      "p50": 12.185000002384186,
-      "p95": 18.594999969005585
+      "p50": 14.485000014305115,
+      "p95": 21.494999945163727
     },
     "decisionMs": {
       "n": 5,
-      "p50": 15.549999952316284,
-      "p95": 19.764999985694885
+      "p50": 16.14000004529953,
+      "p95": 30.024999976158142
     },
     "fps": {
-      "n": 13,
-      "p10": 13.676079523869824,
-      "p50": 14.275226364321128
+      "n": 14,
+      "p10": 13.628964072618386,
+      "p50": 14.793691766104018
     }
   }
 }

@@ -30,3 +30,15 @@
 | Paquete de modelos | modelos-v1.0.1 (pesos de modelos-v1.0 byte a byte) |
 | qrcode · @types/qrcode (I2.0, QR de la URL de la red local) | 1.5.4 · 1.5.6 |
 | Analizador del registro (`tools/analyze-log`) | Python de `/home/seven/asl/.venv` · numpy · jsonschema 4.26.0 · onnxruntime 1.31.0 (solo `--rerun`) |
+
+## I3 — avatares 3D (2026-12-18)
+
+| Herramienta | Versión | Origen y SHA-256 | Licencia | Uso |
+|---|---|---|---|---|
+| Blender | 4.5.18 LTS (linux-x64) | https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz · `1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad`, verificado contra `blender-4.5.18.sha256` oficial | GPL-2.0-or-later | Herramienta, sin interfaz; instalado en `~/.local/blender/` y fuera del repo |
+| MPFB (extensión de Blender) | 2.0.18 | https://extensions.blender.org/download/sha256:c075b3e9…/add-on-mpfb-v2.0.18.zip · `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad` | GPL-3.0 (código) | Herramienta; instalada con `BLENDER_USER_RESOURCES=~/.local/blender/user` |
+| Paquete MakeHuman system assets (CC0) | makehuman_system_assets_cc0 | http://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip · `b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107` (280 MB) | CC0-1.0 | Datos (ropa, pelo, ojos, piel); descomprimido en `~/.local/blender/mh_assets` |
+| @gltf-transform/cli | 4.5.1 (vía `npx -y`) | npm | MIT | Compresión meshopt de los GLB |
+| meshoptimizer (decodificador de three) | el de three 0.187 (`three/examples/jsm/libs/meshopt_decoder.module.js`) | — | MIT | Decodificar en el navegador |
+
+No se instaló KTX-Software (`toktx`): las texturas quedan en JPEG ≤ 1024 px (D-I3-08).
