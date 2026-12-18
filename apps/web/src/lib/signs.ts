@@ -34,3 +34,16 @@ export function decodeF16(buf: ArrayBuffer): Float32Array {
   }
   return out;
 }
+
+/** Plantilla de una seña → Float32Array (API; si no responde, el archivo estático del paquete). */
+export function useTemplate(sign: Sign | undefined, pkg: string | undefined) {
+  return useQuery({
+    queryKey: ["template", sign?.sign_id, pkg], enabled: !!sign?.plantilla && !!pkg, staleTime: Infinity, retry: false,
+    queryFn: async () => {
+      for (const url of [`/api/v1/signs/${encodeURIComponent(sign!.sign_id)}/template`, `/artifacts/${pkg}/datos/${sign!.plantilla}`]) {
+        try { const r = await fetch(url); if (r.ok) return decodeF16(await r.arrayBuffer()); } catch { /* siguiente */ }
+      }
+      throw new Error(`no template for ${sign!.glosa}`);
+    },
+  });
+}

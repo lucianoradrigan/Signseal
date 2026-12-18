@@ -9,7 +9,10 @@ import { HandAlert } from "@/components/HandAlert";
 import { RuntimeGate } from "@/components/RuntimeGate";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/card";
-import { letterIndex, randomLetter, watchHint } from "@/lib/letters";
+import { HandViewer } from "@/components/HandViewer";
+import { useDatos } from "@/lib/catalog";
+import { useSettings } from "@/store/settings";
+import { letterIndex, randomLetter, watchHint, watchPairFor } from "@/lib/letters";
 import { useLettersEngine } from "@/lib/useLetters";
 import { useRuntime } from "@/lib/useRuntime";
 import { practiceMachine } from "@/machines/practice";
@@ -41,6 +44,10 @@ export default function PracticeLetters() {
   const otherLetter = res?.parecida != null ? LETTERS24[res.parecida] : undefined;
   const hint = res && (res.resultado === "casi" || res.resultado === "se_parecio_a_otra") ? watchHint(LETTERS24[target], otherLetter) : null;
   const live = state.matches("attempting") ? state.context.live : null;
+  const alpha = useDatos<{ letra: string; mano: number[][] }[]>("alfabeto.json").data;
+  const ref = alpha?.find((a) => a.letra === LETTERS24[target]);
+  const left = useSettings((s) => s.dominantHand) === "left";
+  const pre = watchPairFor(LETTERS24[target]);
 
   return (
     <div className="space-y-6">
@@ -51,17 +58,22 @@ export default function PracticeLetters() {
         <CameraStage video={video} framing={frame?.framing ?? null} needs="hand" tele={rt.tele} />
         <section aria-labelledby="target-h" className="space-y-4">
           <h2 id="target-h" className="text-lg text-muted">{t("practice.target")}</h2>
-          <p data-testid="target-letter" className="font-display text-8xl font-semibold leading-none text-teal-900" aria-live="polite">{LETTERS24[target]}</p>
+          <div className="flex items-center gap-4">
+            <p data-testid="target-letter" key={target} className="animate-next font-display text-8xl font-semibold leading-none text-teal-900" aria-live="polite">{LETTERS24[target]}</p>
+            {ref && <div className="w-40 shrink-0" data-testid="reference"><HandViewer points={ref.mano} mode="3d" mirrored={left} label={`${t("practice.reference")}: ${LETTERS24[target]}`} /></div>}
+          </div>
+          {pre && !res && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pre}`) })}</Notice>}
           <p className="text-sm"><Link to="/learn/letters/$letter" params={{ letter: LETTERS24[target] }} className="underline underline-offset-2">{t("learn.title")}: {LETTERS24[target]}</Link></p>
           {state.matches("waiting") && (
             <Button size="lg" disabled={rt.state.status !== "ready"} onClick={() => send({ type: "START" })} data-testid="start">{t("practice.start")}</Button>
           )}
           {state.matches("attempting") && (
-            <Notice>{live?.motivo ? t(`practice.motivo.${live.motivo}`) : t("practice.hold")}</Notice>
+            <Notice>{live?.motivo ? t(`practice.live.${live.motivo}`, { defaultValue: t("practice.hold") }) : t("practice.hold")}</Notice>
           )}
           {res && (state.matches("success") || state.matches("feedback")) && (
             <>
-              <Feedback d={res} otherLabel={otherLetter} hint={hint ? t(`practice.hint.${hint}`) : null} />
+              <Feedback d={res} otherLabel={otherLetter} hint={hint ? t(`practice.hint.${hint}`) : null}
+                otherLink={otherLetter && <Link to="/learn/letters/$letter" params={{ letter: otherLetter }} className="underline underline-offset-2">{t("practice.seeOther", { other: otherLetter })}</Link>} />
               <div className="flex flex-wrap gap-3">
                 <Button onClick={() => send({ type: "NEXT", target: randomLetter(target) })} data-testid="next">{t("practice.next")}</Button>
                 <Button variant="outline" onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>

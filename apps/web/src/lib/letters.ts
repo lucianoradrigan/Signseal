@@ -18,3 +18,7 @@ export function watchHint(target: string, other?: string): "IY" | "MN" | "DCO" |
 /** palabras de práctica de deletreo (solo letras estáticas; sin J ni Z) */
 export const SPELL_WORDS = ["CAT", "DOG", "SUN", "BOOK", "HELLO", "WATER", "FRIEND", "HOME", "BLUE", "MILK", "TREE", "FISH",
   "MOTHER", "FATHER", "SCHOOL", "APPLE", "HAPPY", "COFFEE", "PIANO", "TEACHER"];
+/** Aviso previo (I2.3) cuando la letra pedida es de un watch_pair del manifiesto: I/Y, M/N, D (vs C/O). */
+export function watchPairFor(target: string): "IY" | "MN" | "DCO" | null {
+  return target === "I" || target === "Y" ? "IY" : target === "M" || target === "N" ? "MN" : target === "D" ? "DCO" : null;
+}

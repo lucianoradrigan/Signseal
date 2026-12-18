@@ -7,12 +7,12 @@ import { Feedback } from "@/components/Feedback";
 import { HandAlert } from "@/components/HandAlert";
 import { NcBadge } from "@/components/NcBadge";
 import { RuntimeGate } from "@/components/RuntimeGate";
-import { TemplatePlayer } from "@/components/TemplatePlayer";
+import { SignPlayer } from "@/components/SignPlayer";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Notice } from "@/components/ui/card";
+import { Badge, Notice } from "@/components/ui/card";
 import { useCatalog } from "@/lib/catalog";
 import { isPhoneLike, isPortraitCamera, meteredConnection } from "@/lib/device";
-import { useContrasts, useLimitations, useSigns } from "@/lib/signs";
+import { useContrasts, useLimitations, useSigns, useTemplate } from "@/lib/signs";
 import { useRuntime } from "@/lib/useRuntime";
 import { useWordsEngine } from "@/lib/useWords";
 import { MB } from "@/lib/utils";
@@ -87,6 +87,9 @@ function WordsInner() {
   const contrasts = useContrasts(signId ?? null, !!cat?.ncEnabled && (res?.resultado === "casi" || res?.resultado === "se_parecio_a_otra"));
   const pair = contrasts.data?.pares.find((p) => p.confusable_sign_id === otherId) ?? (res?.resultado === "casi" ? contrasts.data?.pares[0] : undefined);
   const size = cat?.modes.words.size;
+  const tpl = useTemplate(sign, cat?.index.package);
+  const clips = useMemo(() => (tpl.data && sign ? [{ label: sign.glosa, kind: "sign" as const, frames: tpl.data }] : []), [tpl.data, sign]);
+  const [slow, setSlow] = useState(0);
 
   if (portrait) return <LaptopOnly />;
   return (
@@ -106,8 +109,11 @@ function WordsInner() {
           <h2 className="text-lg text-muted">{t("practice.targetWord")}</h2>
           <p data-testid="target-word" className="font-display text-5xl font-semibold text-teal-900" aria-live="polite">{sign?.glosa ?? signId}</p>
           {limitation && <Notice tone="amber">{t("practice.limitation", { reason: limitation.reason })}</Notice>}
-          {sign?.plantilla && cat && (
-            <TemplatePlayer url={`/artifacts/${cat.index.package}/datos/${sign.plantilla}`} mirrored={mirrored} gloss={sign.glosa} />
+          {clips.length > 0 && (
+            <div className="space-y-1" data-testid="reference">
+              <SignPlayer clips={clips} mirrored={mirrored} slow={slow} compact />
+              <Badge tone="amber">{t("practice.referenceNote")}</Badge>
+            </div>
           )}
           {state.matches("waiting") && go && (
             <Button size="lg" disabled={rt.state.status !== "ready"} onClick={() => send({ type: "START" })} data-testid="start">{t("practice.start")}</Button>
@@ -116,7 +122,12 @@ function WordsInner() {
           {res && (state.matches("success") || state.matches("feedback")) && (
             <>
               <Feedback d={res} otherLabel={other?.glosa} hint={pair && cat?.ncEnabled ? (pair.param in PARAMS ? t("practice.contrast", { other: pair.gloss_confusable, param: t(`practice.param.${pair.param as Param}`) })
-                : t("practice.contrastNear", { other: pair.gloss_confusable })) : null} />
+                : t("practice.contrastNear", { other: pair.gloss_confusable })) : null}
+                otherLink={other && <Link to="/look-up" search={{ q: other.glosa }} className="underline underline-offset-2">{t("practice.seeOther", { other: other.glosa })}</Link>}>
+                {(res.resultado === "casi" || res.resultado === "se_parecio_a_otra") && clips.length > 0 && (
+                  <Button variant="outline" onClick={() => setSlow((x) => x + 1)} data-testid="slow">{t("practice.slow")}</Button>
+                )}
+              </Feedback>
               <div className="flex flex-wrap gap-3">
                 <Button onClick={() => send({ type: "NEXT", target: pick(target) })}>{t("practice.next")}</Button>
                 <Button variant="outline" onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>

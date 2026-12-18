@@ -55,7 +55,7 @@ export default function PracticeSpeed() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <CameraStage video={video} framing={frame?.framing ?? null} needs="hand" tele={rt.tele} />
         <section className="space-y-4">
-          {!done && <p data-testid="target-letter" aria-live="polite" className="font-display text-8xl font-semibold text-teal-900">{LETTERS24[target]}</p>}
+          {!done && <p data-testid="target-letter" key={target} aria-live="polite" className="animate-next font-display text-8xl font-semibold text-teal-900">{LETTERS24[target]}</p>}
           {state.matches("waiting") && (
             <Button size="lg" disabled={rt.state.status !== "ready"} onClick={() => { setTimes([]); send({ type: "START" }); }}>{t("practice.speedGo")}</Button>
           )}

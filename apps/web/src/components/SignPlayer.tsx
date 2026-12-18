@@ -36,7 +36,11 @@ function makePos(f: Float32Array, mirror: boolean) {
   };
 }
 
-export function SignPlayer({ clips, mirrored, onClip, className }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string }) {
+/**
+ * `slow`: al cambiar a un valor > 0 reproduce desde el inicio a 0,25× (botón "slow motion" de la devolución, I2.3).
+ * `compact`: sin barra de cámara ni ayuda de teclado (junto a la cámara del usuario).
+ */
+export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>("figure");
   const [mirror, setMirror] = useState(mirrored);
@@ -57,6 +61,7 @@ export function SignPlayer({ clips, mirrored, onClip, className }: { clips: Play
   st.current.playing = playing; st.current.speed = speed; st.current.step = step; st.current.view = view; st.current.mirror = mirror;
   const seek = (f: number) => { st.current.seek = Math.max(0, Math.min(T - 1, f)); };
   useEffect(() => { st.current.t = 0; setT(0); setClipIdx(0); }, [tl]);
+  useEffect(() => { if (slow > 0) { setSpeed(0.25); st.current.seek = 0; setPlaying(true); } }, [slow]);
 
   useEffect(() => {
     let disposed = false, cleanup = () => {};
@@ -65,7 +70,7 @@ export function SignPlayer({ clips, mirrored, onClip, className }: { clips: Play
       const { OrbitControls } = await import("three/examples/jsm/controls/OrbitControls.js");
       if (disposed || !host.current) return;
       const el = host.current;
-      const w = el.clientWidth, h = Math.max(300, Math.round(w * 0.75));
+      const w = el.clientWidth, h = Math.max(compact ? 240 : 300, Math.round(w * 0.75));
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, h);
       renderer.domElement.setAttribute("aria-hidden", "true");
@@ -241,13 +246,13 @@ export function SignPlayer({ clips, mirrored, onClip, className }: { clips: Play
           <select value={view} onChange={(e) => setView(e.target.value as View)} className="min-h-12 rounded-lg border border-black/15 bg-white px-2">
             <option value="figure">Figure</option><option value="skeleton">Skeleton</option></select></label>
       </div>
-      <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Camera">
+      {!compact && <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Camera">
         <span className="mr-1 text-sm text-muted">Camera</span>
         {([["left", ArrowLeft, "Rotate left"], ["right", ArrowRight, "Rotate right"], ["up", ArrowUp, "Look from above"], ["down", ArrowDown, "Look from below"], ["reset", RotateCcw, "Reset view"]] as const).map(([d, I, l]) => (
           <Button key={d} variant="ghost" size="icon" className={ib} onClick={() => st.current.orbit?.(d)} aria-label={l}><I aria-hidden /></Button>
         ))}
         <span className="ml-auto text-xs text-muted">Space: play/pause · ←/→: keyframe · Shift+←/→: sign · drag to rotate</span>
-      </div>
+      </div>}
     </section>
   );
 }
