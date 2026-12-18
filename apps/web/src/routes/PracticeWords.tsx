@@ -26,14 +26,21 @@ const PARAMS = { handshape: 1, minor_location: 1, movement: 1, sign_type: 1 } as
 type Param = keyof typeof PARAMS;   // "ninguno" (sin parámetro único) → texto sin parámetro
 
 /** Práctica de palabras (NC): descarga diferida (D2), solo portátil (D3), compuerta de cara (D1), orden de E6. */
-export default function PracticeWords() {
+export default function PracticeWords() { return <WordsPracticeView />; }
+
+export interface WordsProps {
+  /** secuencia de sign_id (test drive); al terminar la lista se vuelve al azar */
+  targets?: string[];
+  onResult?: (r: { resultado: string; motivo?: string }, signId: string, faceRate: number) => void;
+}
+export function WordsPracticeView(props: WordsProps) {
   const { t } = useTranslation();
   const { data: cat } = useCatalog();
   const phone = useMemo(() => isPhoneLike(), []);
   if (cat && !cat.ncEnabled) return <Notice>{t("nc.disabled")}</Notice>;
   if (phone) return <LaptopOnly />;
   if (!cat) return <PracticeTabs />;            // el objetivo inicial necesita las clases del manifiesto
-  return <WordsInner />;
+  return <WordsInner {...props} />;
 }
 
 function LaptopOnly() {
@@ -47,7 +54,7 @@ function LaptopOnly() {
   );
 }
 
-function WordsInner() {
+function WordsInner({ targets, onResult }: WordsProps) {
   const { t } = useTranslation();
   const { data: cat } = useCatalog();
   const search = useSearch({ strict: false }) as { sign?: string };
@@ -61,13 +68,16 @@ function WordsInner() {
   const rt = useRuntime("words", video, go);
   const { engine, frame } = useWordsEngine(rt);
   const mirrored = useSettings((s) => s.dominantHand) === "left";
+  const seq = useRef(0);
   const pick = (exclude?: number) => {
+    if (targets && seq.current < targets.length - 1) { seq.current++; const k = classes.indexOf(targets[seq.current]); if (k >= 0) return k; }
     const pool = classes.map((c, i) => [c, i] as const).filter(([c]) => c.startsWith("ASLLEX:"));
     let k = pool[Math.floor(Math.random() * pool.length)]?.[1] ?? 0;
     if (k === exclude && pool.length > 1) k = pool[(pool.findIndex(([, i]) => i === k) + 1) % pool.length][1];
     return k;
   };
-  const initial = useMemo(() => (search.sign && classes.includes(search.sign) ? classes.indexOf(search.sign) : pick()), [classes.length, search.sign]); // eslint-disable-line react-hooks/exhaustive-deps
+  const initial = useMemo(() => (targets?.length && classes.includes(targets[0]) ? classes.indexOf(targets[0])
+    : search.sign && classes.includes(search.sign) ? classes.indexOf(search.sign) : pick()), [classes.length, search.sign]); // eslint-disable-line react-hooks/exhaustive-deps
   const [state, send] = useMachine(practiceMachine, { input: { target: initial, timeoutMs: 15000 } });
   const target = state.context.target;
   const [handAlert, setHandAlert] = useState(false);
@@ -80,6 +90,7 @@ function WordsInner() {
     if (state.matches("attempting")) engine.begin(target); else engine.cancel();
     return engine.onResult((r) => {
       setHandAlert(r.handAlert); send({ type: "RESULT", d: r.decision });
+      onResult?.(r.decision, classes[target], r.faceRate);
       setLogId(null);
       if (rt.runtime.current) void logWord(engine, rt.runtime.current, classes, target, r, (id) => signs?.find((x) => x.sign_id === id)?.glosa ?? id).then(setLogId);
     });

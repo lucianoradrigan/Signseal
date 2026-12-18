@@ -23,7 +23,7 @@ import { useRuntime } from "@/lib/useRuntime";
 import { MB } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 
-export default function Turns() {
+export default function Turns({ onTurn }: { onTurn?: (tipo: string) => void } = {}) {
   const { t } = useTranslation();
   const { data: cat } = useCatalog();
   const phone = useMemo(() => isPhoneLike(), []);
@@ -31,7 +31,7 @@ export default function Turns() {
   if (cat && !cat.ncEnabled) return <div className="space-y-4">{head}<Notice>{t("nc.disabled")}</Notice></div>;
   if (phone) return <div className="space-y-4">{head}<LaptopOnly /></div>;
   if (!cat) return head;
-  return <TurnsInner head={head} />;
+  return <TurnsInner head={head} onTurn={onTurn} />;
 }
 
 function LaptopOnly() {
@@ -53,7 +53,7 @@ function useDictionary(enabled: boolean) {
     } });
 }
 
-function TurnsInner({ head }: { head: React.ReactNode }) {
+function TurnsInner({ head, onTurn }: { head: React.ReactNode; onTurn?: (tipo: string) => void }) {
   const { t } = useTranslation();
   const { data: cat } = useCatalog();
   const dominant = useSettings((s) => s.dominantHand);
@@ -72,6 +72,7 @@ function TurnsInner({ head }: { head: React.ReactNode }) {
   const [history, setHistory] = useState<{ text: string; kind: string; answer: "yes" | "no" | null }[]>([]);
   const size = cat?.modes.turns.size;
   const glossRef = useRef<(id: string) => string>((id) => id);
+  const onTurnRef = useRef(onTurn); onTurnRef.current = onTurn;
 
   useEffect(() => { if (rt.state.status === "ready") setPortrait(isPortraitCamera(rt.camera.current?.track)); }, [rt.state.status, rt.camera]);
   useEffect(() => {
@@ -82,6 +83,7 @@ function TurnsInner({ head }: { head: React.ReactNode }) {
     const offR = e.onResult((r) => {
       setResult(r); setFrame((f) => f && { ...f, open: false }); setLogId(null);
       const dd = r.decision;
+      onTurnRef.current?.(dd.tipo);
       setHistory((h) => [...h.slice(-49), { text: dd.tipo === "palabra" ? glossRef.current(dd.contenido!) : dd.tipo === "deletreo" ? `${r.raw}${r.adjusted && r.adjusted !== r.raw ? ` → ${r.adjusted}?` : ""}` : "—",
         kind: dd.tipo === "palabra" ? "word" : dd.tipo === "deletreo" ? "fingerspelling" : "not understood", answer: null }]);
       if (rt.runtime.current) void logTurn(e, rt.runtime.current, r).then(setLogId);

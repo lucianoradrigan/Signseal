@@ -16,12 +16,17 @@ type Rhythm = "beginner" | "fast";
 const FAST_FRAMES = 13 + 4;        // manifest: ritmos_deletreo.rapido (sostén máx. 13 + transición 4)
 
 /** Deletreo sostenido (held_letter_sequence, incremental). Principiante: sin límite por letra; rápido: metrónomo. */
-export default function PracticeSpell() {
+export default function PracticeSpell() { return <SpellView />; }
+
+const okWord = (w: string) => /^[A-IK-Y]{2,10}$/.test(w);
+/** `words`: lista de palabras ofrecidas; siempre se puede escribir una propia (solo letras estáticas: sin J ni Z). */
+export function SpellView({ words = SPELL_WORDS, onDone }: { words?: string[]; onDone?: (word: string, results: HeldLetter[]) => void }) {
   const { t } = useTranslation();
+  const [custom, setCustom] = useState("");
   const video = useRef<HTMLVideoElement>(null);
   const rt = useRuntime("letters", video, true);
   const { engine, frame } = useLettersEngine(rt);
-  const [word, setWord] = useState(SPELL_WORDS[0]);
+  const [word, setWord] = useState(words[0]);
   const [rhythm, setRhythm] = useState<Rhythm>("beginner");
   const [running, setRunning] = useState(false);
   const [results, setResults] = useState<HeldLetter[]>([]);
@@ -39,7 +44,7 @@ export default function PracticeSpell() {
     });
     return () => { off(); engine.attempt(-1); };
   }, [engine, running, word, rhythm]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (results.length >= word.length) setRunning(false); }, [results, word]);
+  useEffect(() => { if (results.length >= word.length && running) { setRunning(false); onDone?.(word, results); } }, [results, word]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!running || rhythm !== "fast") return;
     const id = setInterval(() => setBeat((b) => b + 1), (FAST_FRAMES / 30) * 1000);
@@ -59,9 +64,18 @@ export default function PracticeSpell() {
             <label className="flex flex-col gap-1 text-sm font-medium">{t("practice.spellWord")}
               <select className="min-h-12 rounded-xl border border-black/15 bg-white px-3 text-base" value={word} disabled={running}
                 onChange={(e) => setWord(e.target.value)}>
-                {SPELL_WORDS.map((w) => <option key={w}>{w}</option>)}
+                {[...new Set([...words, ...(okWord(word) && !words.includes(word) ? [word] : [])])].map((w) => <option key={w}>{w}</option>)}
               </select>
             </label>
+            <form className="flex flex-col gap-1 text-sm font-medium" onSubmit={(e) => { e.preventDefault(); const w = custom.toUpperCase(); if (okWord(w)) { setWord(w); setCustom(""); } }}>
+              <label htmlFor="spell-custom">Or type your own word</label>
+              <div className="flex gap-2">
+                <input id="spell-custom" value={custom} onChange={(e) => setCustom(e.target.value.replace(/[^a-zA-Z]/g, "").slice(0, 10))} disabled={running}
+                  className="min-h-12 w-36 rounded-xl border border-black/15 bg-white px-3 text-base uppercase" data-testid="spell-custom" aria-describedby="spell-custom-help" />
+                <Button type="submit" variant="outline" disabled={running || !okWord(custom.toUpperCase())} data-testid="spell-use">Use</Button>
+              </div>
+              <span id="spell-custom-help" className="text-xs font-normal text-muted">2–10 letters, no J or Z (they need movement).</span>
+            </form>
             <fieldset className="flex flex-col gap-1 text-sm font-medium">
               <legend>{t("practice.spellRhythm")}</legend>
               <div className="flex gap-2">

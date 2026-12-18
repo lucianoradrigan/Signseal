@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/learn/letters", "/learn/letters/A", "/practice/letters", "/practice/spell", "/practice/words", "/dictionary", "/dictionary/ASLLEX:A_01_027", "/settings", "/labs/turns", "/capture"];
+const ROUTES = ["/", "/learn/letters", "/learn/letters/A", "/practice/letters", "/practice/spell", "/practice/words", "/dictionary", "/dictionary/ASLLEX:A_01_027", "/settings", "/labs/turns", "/capture",
+  "/look-up?q=thank%20you%20Ana", "/status", "/phone", "/welcome", "/progress", "/test-drive", "/replay"];
 for (const r of ROUTES) {
   test(`WCAG 2.2 AA: ${r}`, async ({ page }) => {
     await page.goto(r);

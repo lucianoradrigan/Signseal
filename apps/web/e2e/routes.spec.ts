@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 const ROUTES = ["/", "/learn/letters", "/learn/letters/B", "/practice/letters", "/practice/speed", "/practice/spell", "/practice/words",
-  "/dictionary", "/dictionary/ASLLEX:A_01_002", "/settings", "/labs/turns", "/capture"];
+  "/dictionary", "/dictionary/ASLLEX:A_01_002", "/settings", "/labs/turns", "/capture", "/look-up", "/look-up?q=thank%20you", "/status", "/phone",
+  "/welcome", "/progress", "/test-drive", "/replay"];
 
 for (const r of ROUTES) {
   test(`ruta ${r}`, async ({ page }) => {

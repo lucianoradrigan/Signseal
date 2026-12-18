@@ -1,1 +1,65 @@
-export default function Progress() { return <h1 className="text-3xl font-semibold">Progress</h1>; }
+import { Link } from "@tanstack/react-router";
+import { Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { LETTERS24 } from "@signseal/asl-core";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { clearProgress, listProgress, mastered, type ProgressItem } from "@/lib/progress";
+import { cn } from "@/lib/utils";
+
+const ago = (iso: string) => { const d = (Date.now() - Date.parse(iso)) / 86400000; return d < 1 ? "today" : d < 2 ? "yesterday" : `${Math.floor(d)} days ago`; };
+const ok = (p: ProgressItem) => (p.results.correcto ?? 0) + (p.results.aceptada ?? 0);
+
+/** My progress (I2.5): solo este dispositivo. */
+export default function Progress() {
+  const [items, setItems] = useState<ProgressItem[] | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    const f = () => { listProgress().then(setItems).catch(() => setItems([])); };
+    f(); window.addEventListener("signseal-progress", f);
+    return () => window.removeEventListener("signseal-progress", f);
+  }, []);
+  const letters = new Map((items ?? []).filter((x) => x.kind === "letter").map((x) => [x.id, x]));
+  const signs = (items ?? []).filter((x) => x.kind === "sign").sort((a, b) => b.last.localeCompare(a.last));
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1"><h1 className="text-3xl font-semibold">My progress</h1>
+        <p className="text-muted">Saved only on this device. Nothing is uploaded.</p></div>
+      <Card className="space-y-3">
+        <h2 className="text-xl font-semibold">Letters</h2>
+        <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8" data-testid="progress-letters">
+          {LETTERS24.map((L) => {
+            const p = letters.get(L);
+            return (
+              <li key={L}>
+                <Link to="/practice/letters" search={{ letter: L }} className={cn("flex min-h-16 flex-col items-center justify-center rounded-xl ring-1 ring-black/10",
+                  !p ? "bg-white" : mastered(p) ? "bg-moss-100" : "bg-amber-100")}
+                  aria-label={p ? `${L}: ${ok(p)} right of ${p.attempts} attempts, last ${ago(p.last)}` : `${L}: not practiced yet`}>
+                  <span className="font-display text-2xl">{L}</span>
+                  <span className="text-xs text-muted">{p ? `${ok(p)}/${p.attempts}` : "—"}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="text-sm text-muted">Green: right at least twice and in at least half of the attempts. Amber: keep practicing. J and Z are not checked yet.</p>
+      </Card>
+      <Card className="space-y-3">
+        <h2 className="text-xl font-semibold">Signs</h2>
+        {signs.length === 0 ? <p className="text-muted">No word practice yet. <Link to="/look-up" className="underline">Look up a sign</Link> and press "Practice this sign".</p> : (
+          <table className="w-full text-left text-sm">
+            <thead><tr><th className="py-1">Sign</th><th>Attempts</th><th>Right</th><th>Close</th><th>Last</th></tr></thead>
+            <tbody>{signs.map((p) => (
+              <tr key={p.key} className="border-t border-black/5">
+                <th className="py-2 font-medium"><Link to="/practice/words" search={{ sign: p.id }} className="underline underline-offset-2">{p.label}</Link></th>
+                <td>{p.attempts}</td><td>{ok(p)}</td><td>{p.results.casi ?? 0}</td><td>{ago(p.last)}</td>
+              </tr>))}</tbody>
+          </table>
+        )}
+      </Card>
+      {!confirm ? <Button variant="ghost" disabled={!items?.length} onClick={() => setConfirm(true)}><Trash2 aria-hidden className="h-4 w-4" /> Delete all progress</Button>
+        : <div className="flex gap-2"><Button variant="danger" onClick={async () => { await clearProgress(); setConfirm(false); }} data-testid="progress-delete">Yes, delete all progress</Button>
+          <Button variant="ghost" onClick={() => setConfirm(false)}>Cancel</Button></div>}
+    </div>
+  );
+}

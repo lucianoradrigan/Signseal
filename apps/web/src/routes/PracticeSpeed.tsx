@@ -16,8 +16,12 @@ import { PracticeTabs } from "./PracticeTabs";
 
 const ROUND = 5;
 /** Modo velocidad: speed_drill_time (fin de la primera ventana "correcto" / 30 fps). Mejor marca solo en este dispositivo. */
-export default function PracticeSpeed() {
+export default function PracticeSpeed() { return <SpeedView />; }
+
+/** `seconds`: ronda por tiempo (test drive: 30 s) en vez de 5 letras; `onDone` recibe los tiempos. */
+export function SpeedView({ seconds, onDone }: { seconds?: number; onDone?: (times: { letter: string; s: number | null }[]) => void }) {
   const { t } = useTranslation();
+  const [timeUp, setTimeUp] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const rt = useRuntime("letters", video, true);
   const { engine, frame } = useLettersEngine(rt);
@@ -26,7 +30,12 @@ export default function PracticeSpeed() {
   const record = useSettings((s) => s.recordSpeed);
   const bests = useSettings((s) => s.speedBest);
   const target = state.context.target;
-  const done = times.length >= ROUND;
+  const done = seconds ? timeUp && !state.matches("attempting") : times.length >= ROUND;
+  useEffect(() => { if (done) onDone?.(times); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+  const startRound = () => {
+    setTimes([]); setTimeUp(false); send({ type: "START" });
+    if (seconds) setTimeout(() => setTimeUp(true), seconds * 1000);
+  };
 
   useEffect(() => {
     if (!engine) return;
@@ -60,7 +69,7 @@ export default function PracticeSpeed() {
         <section className="space-y-4">
           {!done && <p data-testid="target-letter" key={target} aria-live="polite" className="animate-next font-display text-8xl font-semibold text-teal-900">{LETTERS24[target]}</p>}
           {state.matches("waiting") && (
-            <Button size="lg" disabled={rt.state.status !== "ready"} onClick={() => { setTimes([]); send({ type: "START" }); }}>{t("practice.speedGo")}</Button>
+            <Button size="lg" disabled={rt.state.status !== "ready"} onClick={startRound} data-testid="start">{t("practice.speedGo")}</Button>
           )}
           {state.matches("attempting") && !done && <p className="text-muted">{t("practice.hold")}</p>}
           {bests[LETTERS24[target]] !== undefined && !done && (
@@ -77,7 +86,9 @@ export default function PracticeSpeed() {
               ))}
             </ol>
           </Card>
-          {done && <Button onClick={() => { setTimes([]); send({ type: "NEXT", target: randomLetter(target) }); }}>{t("practice.retry")}</Button>}
+          {seconds && state.matches("attempting") && !timeUp && <p className="text-sm text-muted" aria-live="off">Round of {seconds} s: sign as many letters as you can.</p>}
+          {done && !seconds && <Button onClick={() => { setTimes([]); send({ type: "NEXT", target: randomLetter(target) }); }}>{t("practice.retry")}</Button>}
+          {done && seconds && <p role="status" className="text-xl font-semibold" data-testid="speed-done">Time! {times.filter((x) => x.s !== null).length} letters signed.</p>}
         </section>
       </div>
     </div>

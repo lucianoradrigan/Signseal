@@ -5,7 +5,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { type Chip, holdClip, LETTERS24, letterFrame, lexIndex, resolveText } from "@signseal/asl-core";
 import { type PlayerClip, SignPlayer } from "@/components/SignPlayer";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -25,11 +25,15 @@ async function template(sign: Sign, pkg: string): Promise<Float32Array> {
   throw new Error(`no template for ${sign.glosa}`);
 }
 
-export default function LookUp() {
+export default function LookUp() { return <LookUpView />; }
+
+/** `embedded` (test drive): el texto no va a la URL y no se muestra el diccionario; `onShown` avisa de cada frase. */
+export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; onShown?: (q: string, chips: Chip[]) => void }) {
   const search = useSearch({ strict: false }) as { q?: string };
   const nav = useNavigate();
-  const [text, setText] = useState(search.q ?? "");
-  const q = search.q ?? "";
+  const [text, setText] = useState(embedded ? "" : search.q ?? "");
+  const [localQ, setLocalQ] = useState("");
+  const q = embedded ? localQ : search.q ?? "";
   const signs = useSigns().data;
   const alpha = useDatos<AlphaEntry[]>("alfabeto.json").data;
   const { data: cat } = useCatalog();
@@ -58,14 +62,15 @@ export default function LookUp() {
   });
   const clips = clipsQ.data ?? [];
   const activeChip = clips[active]?.chip ?? -1;
-  const submit = (v: string) => { void nav({ to: "/look-up", search: { q: v.trim() || undefined } }); setActive(0); };
+  const submit = (v: string) => { if (embedded) setLocalQ(v.trim()); else void nav({ to: "/look-up", search: { q: v.trim() || undefined } }); setActive(0); };
+  useEffect(() => { if (q && chips.length) onShown?.(q, chips); }, [q, chips.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const hasNumber = chips.some((c) => c.kind === "spell" && c.reason === "number");
   const hasMoving = chips.some((c) => c.kind === "spell" && c.moving.length > 0);
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1"><h1 className="text-3xl font-semibold">Look up <span className="text-xl font-normal text-muted">Text → Sign</span></h1>
-        <p className="text-muted">Type English words or a short sentence. Known signs are shown; anything else is fingerspelled.</p></div>
+      {!embedded && <div className="space-y-1"><h1 className="text-3xl font-semibold">Look up <span className="text-xl font-normal text-muted">Text → Sign</span></h1>
+        <p className="text-muted">Type English words or a short sentence. Known signs are shown; anything else is fingerspelled.</p></div>}
       <form role="search" className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); submit(text); }}>
         <label htmlFor="lookup-text" className="sr-only">English text</label>
         <input id="lookup-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={200} placeholder="e.g. Thank you, mother. My name is Ana"
@@ -94,7 +99,7 @@ export default function LookUp() {
           )}
         </section>
       )}
-      <Dictionary signs={signs} onPick={(g) => { setText(g); submit(g); }} />
+      {!embedded && <Dictionary signs={signs} onPick={(g) => { setText(g); submit(g); }} />}
     </div>
   );
 }

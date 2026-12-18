@@ -5,6 +5,7 @@ import { LETTERS24 } from "@signseal/asl-core";
 import type { LettersEngine, Runtime, TurnResult, TurnsEngine, WordResultEv, WordsEngine } from "@signseal/vision";
 import { type Attempt, type AttemptInput, handToFrames, logAttempt, topK } from "./attemptLog";
 import { useSettings } from "@/store/settings";
+import { recordProgress } from "./progress";
 
 type Mode = "letters" | "speed" | "spell";
 const r3 = (x: number | null | undefined) => (x === null || x === undefined || !Number.isFinite(x) ? null : Math.round(x * 1000) / 1000);
@@ -23,6 +24,7 @@ export function logLetter(e: LettersEngine, rt: Runtime, mode: Mode, target: num
   const p = win ? mean(win.probs) : null;
   const tk = p ? topK(p, (i) => LETTERS24[i], target) : { top5: [] as Attempt["top5"], target_rank: null };
   const dominant = useSettings.getState().dominantHand;
+  void recordProgress("letter", LETTERS24[target], LETTERS24[target], d.resultado);
   return logAttempt({
     mode, target: LETTERS24[target], target_label: LETTERS24[target], result: d.resultado, reason: d.motivo || null,
     other: d.parecida != null ? LETTERS24[d.parecida] : null, output: null, ...tk,
@@ -35,6 +37,7 @@ export function logLetter(e: LettersEngine, rt: Runtime, mode: Mode, target: num
 
 /** Deletreo sostenido: una entrada por letra cerrada (sin landmarks por letra; el registro de la palabra los lleva). */
 export function logHeld(e: LettersEngine, rt: Runtime, word: string, k: number, h: { letra: number; resultado: string; parecida: number | null; t_s?: number }) {
+  void recordProgress("letter", LETTERS24[h.letra], LETTERS24[h.letra], h.resultado === "aceptada" ? "correcto" : h.resultado);
   return logAttempt({
     mode: "spell", target: LETTERS24[h.letra], target_label: `${word}[${k}]`, result: h.resultado, reason: null,
     other: h.parecida != null ? LETTERS24[h.parecida] : null, output: null, top5: [], target_rank: null,
@@ -46,6 +49,7 @@ export function logHeld(e: LettersEngine, rt: Runtime, word: string, k: number, 
 
 export function logWord(e: WordsEngine, rt: Runtime, classes: string[], target: number, r: WordResultEv, label: (id: string) => string) {
   const tk = r.probs ? topK(r.probs, (i) => classes[i], target) : { top5: [] as Attempt["top5"], target_rank: null };
+  void recordProgress("sign", classes[target], label(classes[target]), r.decision.resultado);
   return logAttempt({
     mode: "words", target: classes[target], target_label: label(classes[target]), result: r.decision.resultado, reason: r.decision.motivo || null,
     other: r.decision.parecida != null ? classes[r.decision.parecida] : null, output: null, ...tk,

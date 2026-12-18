@@ -1,10 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useCatalog } from "@/lib/catalog";
+import { useEmbedded } from "@/lib/embed";
 
 export function PracticeTabs() {
   const { t } = useTranslation();
   const { data } = useCatalog();
+  const embedded = useEmbedded();
+  if (embedded) return null;
   const tabs = [["/practice/letters", "letters"], ["/practice/speed", "speed"], ["/practice/spell", "spell"],
     ...(data?.ncEnabled ? [["/practice/words", "words"]] : [])] as [string, string][];
   return (

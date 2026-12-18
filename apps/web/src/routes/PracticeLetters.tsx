@@ -21,9 +21,20 @@ import { practiceMachine } from "@/machines/practice";
 import { PracticeTabs } from "./PracticeTabs";
 
 export default function PracticeLetters() {
-  const { t } = useTranslation();
   const search = useSearch({ strict: false }) as { letter?: string };
   const initial = useMemo(() => { const i = search.letter ? letterIndex(search.letter) : -1; return i >= 0 ? i : randomLetter(); }, [search.letter]);
+  return <LetterPracticeView key={initial} initial={initial} />;
+}
+
+export interface LetterPracticeProps {
+  initial: number;
+  /** siguiente objetivo (por defecto, al azar) */
+  pick?: (current: number) => number;
+  /** se llama con cada resultado final (test drive) */
+  onResult?: (r: { resultado: string; parecida?: number | null }, target: number, handAlert: boolean) => void;
+}
+export function LetterPracticeView({ initial, pick = randomLetter, onResult }: LetterPracticeProps) {
+  const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
   const rt = useRuntime("letters", video, true);
   const { engine, frame } = useLettersEngine(rt);
@@ -44,6 +55,7 @@ export default function PracticeLetters() {
     setHandAlert(alert);
     const r = state.context.result;
     if (r && rt.runtime.current) void logLetter(engine, rt.runtime.current, "letters", target, r, engine.elapsed, alert).then(setLogId);
+    if (r) onResult?.(r, target, alert);
   }, [engine, state.value]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const res = state.context.result;
@@ -81,7 +93,7 @@ export default function PracticeLetters() {
               <Feedback d={res} otherLabel={otherLetter} hint={hint ? t(`practice.hint.${hint}`) : null}
                 otherLink={otherLetter && <Link to="/learn/letters/$letter" params={{ letter: otherLetter }} className="underline underline-offset-2">{t("practice.seeOther", { other: otherLetter })}</Link>} />
               <div className="flex flex-wrap gap-3">
-                <Button onClick={() => send({ type: "NEXT", target: randomLetter(target) })} data-testid="next">{t("practice.next")}</Button>
+                <Button onClick={() => send({ type: "NEXT", target: pick(target) })} data-testid="next">{t("practice.next")}</Button>
                 <Button variant="outline" onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>
               </div>
               <ReportProblem key={logId ?? "none"} attemptId={logId} />
