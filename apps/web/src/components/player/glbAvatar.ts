@@ -47,7 +47,7 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
       m.material = toonMaterial(src, entry.toon!);
       m.frustumCulled = false;
       // contorno en todo menos lo que tiene alfa (pelo, cejas, pestañas) y los ojos
-      if (!src.map && !/eye/i.test(src.name) && !/eye/i.test(m.name)) {
+      if (!src.map && !/eye|mouth/i.test(src.name) && !/eye|mouth/i.test(m.name)) {
         const fb = new Set<number>(), hb = new Set<number>();
         m.skeleton.bones.forEach((b, i) => { if (/(Thumb|Index|Middle|Ring|Little)/.test(b.name)) fb.add(i); else if (/^(head|neck)$/.test(b.name)) hb.add(i); });
         addOutline(m, entry.toon!, fb, hb);

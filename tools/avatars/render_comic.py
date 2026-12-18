@@ -141,7 +141,7 @@ for o in meshes:
     if any(o.name.endswith(s) for s in ("_alpha",)) or srcm is None:
         continue
     alpha = srcm.use_nodes and any(n.type == "TEX_IMAGE" and n.image and n.image.name.endswith("_alpha") for n in srcm.node_tree.nodes)
-    if alpha or "eye" in o.name.lower():
+    if alpha or "eye" in o.name.lower() or "mouth" in o.name.lower():
         continue
     # grosor por vértice: más fino en dedos y cara
     g = o.vertex_groups.get("outline_w") or o.vertex_groups.new(name="outline_w")

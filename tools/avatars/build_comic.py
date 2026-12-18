@@ -234,6 +234,28 @@ chin_z = mouth.z - 0.055
 REPORT["face_refs"] = {"eyeL": list(eyeL), "eyeR": list(eyeR), "eye_r": eye_r, "mouth": list(mouth), "nose": list(nose)}
 step(f"referencias de la cara: ojos a {eyeL.z:.3f} m, boca {mouth.z:.3f}, nariz y={nose.y:.3f}, radio ojo {eye_r * 1000:.1f} mm")
 
+# cáscara a 3–5 mm de la piel en mejillas bajas, mandíbula, mentón y bigote (sin labios: línea de labio visible)
+ear_y = sum(p.y for p in earsv) / len(earsv) if earsv else nose.y + 0.09
+ear_x = max(abs(p.x) for p in earsv) if earsv else 0.075
+lip_lo = min(p.z for p in lipsv) if lipsv else mouth.z - 0.01
+lip_hi = max(p.z for p in lipsv) if lipsv else mouth.z + 0.01
+lip_x = max(abs(p.x) for p in lipsv) if lipsv else 0.025
+
+def in_beard(co, vi):
+    if vi in lips_set:
+        return False
+    if co.y > ear_y - 0.005 or abs(co.x) > ear_x - 0.006:
+        return False
+    if co.z > nose.z - 0.012 and not (abs(co.x) > 0.048 and co.z < eyeL.z - 0.022 and co.y > nose.y + 0.03):
+        return False
+    if co.z < chin_z - 0.045:
+        return False
+    if co.z < lip_hi + 0.003 and co.z > lip_lo - 0.004 and abs(co.x) < lip_x + 0.004:
+        return False      # margen alrededor de la boca
+    if co.z < chin_z - 0.012 and co.y > nose.y + 0.075:
+        return False      # cuello por detrás
+    return True
+
 # ---------------------------------------------------------------- 2. piel
 skin, lipc, blush, freck = srgb(COL["skin"]), srgb(COL["lips"]), srgb(COL["blush"]), srgb(COL["freckle"])
 cheeks = [eyeL + mathutils.Vector((0.012, 0, -0.03)), eyeR + mathutils.Vector((-0.012, 0, -0.03))]
@@ -252,9 +274,12 @@ def skin_fn(p, vi, co):
         for ch in cheeks:
             d2 = (co.x - ch.x) ** 2 + (co.z - ch.z) ** 2
             c = mix(c, blush, 0.45 * math.exp(-d2 / (2 * 0.011 ** 2)))
-        if freckles and nose.z - 0.01 < co.z < eyeL.z - 0.012 and abs(co.x) < 0.045 and abs(co.x) > 0.006:
-            if (math.sin(vi * 12.9898) * 43758.5453) % 1.0 < 0.035:
-                c = mix(c, freck, 0.45)
+        if freckles and nose.z - 0.01 < co.z < eyeL.z - 0.012 and abs(co.x) < 0.045 and abs(co.x) > 0.008:
+            # pecas por CARA (triángulos pequeños nítidos), no por vértice (manchas interpoladas)
+            if (math.sin(p.index * 12.9898) * 43758.5453) % 1.0 < 0.06 and p.area < 2.5e-5:
+                c = mix(c, freck, 0.55)
+    if "beard" in C["accessories"] and in_beard(co, vi):
+        c = mix(c, srgb(COL["beard"]), 0.7)     # sombra de barba bajo la cáscara: el borde escalonado no deja ver piel clara
     w = lipw.get(vi, 0.0)
     if w > 0.05:
         c = mix(c, lipc, min(1.0, w * 1.3))
@@ -278,11 +303,11 @@ def eye_fn(p, vi, co):
     hlx = mathutils.Vector((hl.x if co.x > 0 else hl.x, hl.y, hl.z))
     if d.dot(hlx) > 0.985:
         return [1, 1, 1]
-    if k > 0.955:
+    if k > 0.95:
         return pupil
-    if k > 0.78:
-        return mix(iris, pupil, 0.25 * (k - 0.78) / 0.175)
-    if k > 0.755:
+    if k > 0.73:
+        return mix(iris, pupil, 0.25 * (k - 0.73) / 0.22)
+    if k > 0.70:
         return pupil  # anillo oscuro del iris (cómic)
     return sclera
 
@@ -459,6 +484,15 @@ if "belt" in C["accessories"] and clothes is not None:
         paint(o, lambda p, vi, co: srgb(COL["gold"]))
         acc.append(o.name)
 
+# cavidad de la boca: elipsoide oscuro detrás de los labios (con la boca abierta se veía el interior blanco)
+bm = bmesh.new()
+bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1.0)
+for v in bm.verts:
+    v.co = mathutils.Vector((mouth.x + v.co.x * 0.024, mouth.y + 0.024 + v.co.y * 0.016, mouth.z - 0.006 + v.co.z * 0.022))
+cav = rigid_object("mouth_cavity", bm, "head", white_material("mouth"))
+paint(cav, lambda p, vi, co: srgb("#3a1a1c"))
+acc.append(cav.name)
+
 if "glasses" in C["accessories"]:
     bm = bmesh.new()
 
@@ -487,27 +521,6 @@ if "glasses" in C["accessories"]:
     acc.append(o.name)
 
 if "beard" in C["accessories"]:
-    # cáscara a 3–5 mm de la piel en mejillas bajas, mandíbula, mentón y bigote (sin labios: línea de labio visible)
-    ear_y = sum(p.y for p in earsv) / len(earsv) if earsv else nose.y + 0.09
-    ear_x = max(abs(p.x) for p in earsv) if earsv else 0.075
-    lip_lo = min(p.z for p in lipsv) if lipsv else mouth.z - 0.01
-    lip_hi = max(p.z for p in lipsv) if lipsv else mouth.z + 0.01
-    lip_x = max(abs(p.x) for p in lipsv) if lipsv else 0.025
-
-    def in_beard(co, vi):
-        if vi in lips_set:
-            return False
-        if co.y > ear_y - 0.005 or abs(co.x) > ear_x - 0.006:
-            return False
-        if co.z > nose.z - 0.012 and not (abs(co.x) > 0.048 and co.z < eyeL.z - 0.022 and co.y > nose.y + 0.03):
-            return False
-        if co.z < chin_z - 0.045:
-            return False
-        if co.z < lip_hi + 0.003 and co.z > lip_lo - 0.004 and abs(co.x) < lip_x + 0.004:
-            return False      # margen alrededor de la boca
-        if co.z < chin_z - 0.012 and co.y > nose.y + 0.075:
-            return False      # cuello por detrás
-        return True
     bo = basemesh.copy()
     bo.data = basemesh.data.copy()
     bo.name = "beard"
@@ -517,12 +530,13 @@ if "beard" in C["accessories"]:
     bm = bmesh.new()
     bm.from_mesh(bo.data)
     bm.verts.ensure_lookup_table()
-    kill = [f for f in bm.faces if not all(v.index in keep for v in f.verts)]
+    kill = [f for f in bm.faces if sum(v.index in keep for v in f.verts) < 3]   # ≥ 3 vértices dentro: borde menos escalonado
     bmesh.ops.delete(bm, geom=kill, context="FACES")
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     bm.normal_update()
     for v in bm.verts:
-        v.co += v.normal * (0.0042 if (mwb @ v.co).z < mouth.z - 0.015 else 0.003)
+        edge = v.index not in keep
+        v.co += v.normal * (0.0008 if edge else (0.0042 if (mwb @ v.co).z < mouth.z - 0.015 else 0.003))   # borde afinado
     bm.to_mesh(bo.data)
     bm.free()
     for m in list(bo.modifiers):

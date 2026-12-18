@@ -12,16 +12,16 @@
   "personaje_cubre_hoja": 0.729
  },
  "male_front": {
-  "iou": 0.551,
+  "iou": 0.55,
   "area_hoja_px": 75908,
-  "area_personaje_px": 72902,
+  "area_personaje_px": 72863,
   "personaje_cubre_hoja": 0.696
  },
  "male_side": {
-  "iou": 0.64,
+  "iou": 0.639,
   "area_hoja_px": 46663,
-  "area_personaje_px": 44006,
-  "personaje_cubre_hoja": 0.758
+  "area_personaje_px": 43953,
+  "personaje_cubre_hoja": 0.757
  },
  "_doc": "IoU de siluetas a la misma altura (gris = coinciden, rojo = solo hoja, azul = solo personaje). Pose de hoja: brazos abajo."
 }

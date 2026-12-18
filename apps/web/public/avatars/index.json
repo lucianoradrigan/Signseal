@@ -4,8 +4,8 @@
   {
    "id": "woman",
    "file": "woman_comic.glb",
-   "sha256": "dab7679acb31138baf1dc2453f833ee28a3ff5eb2447301e2ac349953544cbe1",
-   "bytes": 659392,
+   "sha256": "8ab0bbaf963407fdd160b4d136d61e55115b412610b469d8309b6dcb0cbe05e0",
+   "bytes": 668280,
    "style": "comic",
    "license": "CC0-1.0 (MakeHuman/MPFB assets) + geometr\u00eda por script; see docs/assets_3d.md",
    "proportions": {
@@ -38,8 +38,8 @@
   {
    "id": "man",
    "file": "man_comic.glb",
-   "sha256": "9b9b4d5bcccc7b1f0924ffb853017bd3f77b6532b426879f6d3297d94d7e8bef",
-   "bytes": 792580,
+   "sha256": "eaa402163d2746843e9f1b758e4a0808c6e5e8f2d64105b55d557d385e4d2538",
+   "bytes": 804012,
    "style": "comic",
    "license": "CC0-1.0 (MakeHuman/MPFB assets) + geometr\u00eda por script; see docs/assets_3d.md",
    "proportions": {
