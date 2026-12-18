@@ -107,8 +107,20 @@ ARKIT = {
     "mouthPress_L": ([(U("mouth-compression"), 1)], "L"), "mouthPress_R": ([(U("mouth-compression"), 1)], "R"),
     "cheekPuff": ([(os.path.join(CHEEK, "l-cheek-volume-incr.target.gz"), 1), (os.path.join(CHEEK, "r-cheek-volume-incr.target.gz"), 1)], None),
 }
+if C.get("extra_arkit"):   # I4: claves extra para el estilo cómic (no cambia I3)
+    ARKIT.update({
+        "eyeWide_L": ([(U("eye-left-opened-up"), 1)], None), "eyeWide_R": ([(U("eye-right-opened-up"), 1)], None),
+        "eyeSquint_L": ([(U("eye-left-slit"), 1)], None), "eyeSquint_R": ([(U("eye-right-slit"), 1)], None),
+        "mouthRollLower": ([(U("mouth-depression"), 0.5), (U("mouth-compression"), 0.5)], None),
+        "mouthShrugUpper": ([(U("mouth-elevation"), 1)], None),
+        "noseSneer_L": ([(U("nose-left-elevation"), 1)], None), "noseSneer_R": ([(U("nose-right-elevation"), 1)], None),
+    })
+GAIN = C.get("expr_gain", 1.0)
 for name, (parts, side) in ARKIT.items():
-    combine(name, parts, side)
+    if name.startswith(("eyeBlink", "eyeSquint", "mouthClose")):
+        combine(name, parts, side)        # cerrar el ojo/boca: amplitud exacta (no atravesar)
+    else:
+        combine(name, [(p, w * GAIN) for p, w in parts], side)
 step(f"{len(ARKIT)} shape keys ARKit desde expression units ({race})")
 REPORT["licenses"].append({"asset": f"MakeHuman expression unit targets ({race}) y cheek targets (MPFB data/targets)", "license": "CC0-1.0",
                            "evidence": "parte de los datos de MakeHuman relicenciados CC0 en 2020; confirmar (los .target no llevan cabecera)"})
@@ -140,6 +152,7 @@ lashes = asset(C["eyelashes"], "Eyelashes")
 brows = asset(C["eyebrows"], "Eyebrows")
 hair = asset(C["hair"], "Hair")
 clothes = asset(C["clothes"], "Clothes")
+shoes = asset(C["shoes"], "Clothes") if C.get("shoes") else None
 HumanService.set_character_skin(os.path.join(ASSETS, C["skin"]), basemesh, skin_type="GAMEENGINE", material_instances=False)
 REPORT["licenses"].append({"asset": C["skin"], "license": "CC0-1.0", "evidence": "packs/makehuman_system_assets.json + cabecera .mhmat"})
 step("ojos, pestañas, cejas, pelo, ropa y piel del paquete CC0")

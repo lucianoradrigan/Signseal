@@ -1,0 +1,48 @@
+{
+ "_doc": "I4: personajes estilo cómic. Se reutiliza el pipeline de I3 (build.py: humano MPFB, rig VRM, shape keys) con estas claves y luego build_comic.py estiliza (colores planos por vértice, accesorios por script). Los rasgos salen solo de las hojas de referencia (docs/referencia/, fuera del repo) de dos personas que consintieron (docs/consentimiento_parecido.md).",
+ "toon": {"ramp": [0.62, 0.84, 1.0], "light_dir": [0.35, 0.55, 0.75], "rim": [0.18, 3.0], "outline": {"width": 0.0028, "finger": 0.0011, "face": 0.0016, "color": "#1b1420"}},
+ "common": {
+  "rig": "game_engine", "expression_race": "auto", "texture_max": 512,
+  "eyes": "eyes/high-poly/high-poly.mhclo", "eyelashes": "eyelashes/eyelashes01/eyelashes01.mhclo",
+  "pants_color": "#3a5f95", "shirt_color": "#c8962e",
+  "delete_below_knee": false, "extra_arkit": true, "expr_gain": 1.35,
+  "proportions": {"head": 1.1, "hand": 1.25}
+ },
+ "female": {
+  "out_name": "woman",
+  "macro": {"gender": 0.0, "age": 0.45, "muscle": 0.45, "weight": 0.38, "proportions": 0.65, "height": 0.5, "cupsize": 0.4, "firmness": 0.55,
+            "race": {"african": 0.15, "asian": 0.15, "caucasian": 0.7}},
+  "skin": "skins/young_caucasian_female/young_caucasian_female.mhmat",
+  "eyebrows": "eyebrows/eyebrow001/eyebrow001.mhclo",
+  "hair": "hair/long01/long01.mhclo",
+  "clothes": "clothes/male_casualsuit05/male_casualsuit05.mhclo",
+  "shoes": "clothes/shoes05/shoes05.mhclo",
+  "colors": {
+   "skin": "#e8b48e", "lips": "#c46a62", "blush": "#e58f7e", "freckle": "#b97a58",
+   "iris": "#5a3418", "hair": "#4a2c1b", "brows": "#3a2216", "lashes": "#1b1420",
+   "top": "#c98f22", "pants": "#4f6f9c", "shoes": "#efe6d2", "sole": "#fbf7ee",
+   "vest_stripes": ["#a8463c", "#c9a24a", "#7b8a99", "#e6dcc5", "#7a5a43", "#e6dcc5"], "vest_trim": "#6b4a35",
+   "belt": "#5e3b22", "gold": "#d9a92b"
+  },
+  "accessories": ["earrings", "belt"],
+  "base_face": {"mouthSmile_L": 0.45, "mouthSmile_R": 0.45, "eyeWide_L": 0.6, "eyeWide_R": 0.6, "browInnerUp": 0.15, "browOuterUp_L": 0.2, "browOuterUp_R": 0.2}
+ },
+ "male": {
+  "out_name": "man",
+  "macro": {"gender": 1.0, "age": 0.5, "muscle": 0.5, "weight": 0.5, "proportions": 0.6, "height": 0.5, "cupsize": 0.5, "firmness": 0.5,
+            "race": {"african": 0.15, "asian": 0.15, "caucasian": 0.7}},
+  "skin": "skins/young_caucasian_male/young_caucasian_male.mhmat",
+  "eyebrows": "eyebrows/eyebrow002/eyebrow002.mhclo",
+  "hair": "hair/afro01/afro01.mhclo",
+  "clothes": "clothes/male_casualsuit03/male_casualsuit03.mhclo",
+  "shoes": "clothes/shoes06/shoes06.mhclo",
+  "colors": {
+   "skin": "#e0aa84", "lips": "#b86a5e", "blush": "#d98d78", "freckle": "#b97a58",
+   "iris": "#4a2c16", "hair": "#3a2418", "brows": "#2e1c12", "lashes": "#1b1420", "beard": "#3a2418",
+   "top": "#6a4630", "plaid": ["#6a4630", "#4a2f20", "#8a6248", "#2f1d14"], "pocket": "#4a2f20",
+   "pants": "#4a3426", "shoes": "#7a5032", "sole": "#f4f0e8", "glasses": "#141014"
+  },
+  "accessories": ["beard", "glasses", "pocket"],
+  "base_face": {"mouthSmile_L": 0.25, "mouthSmile_R": 0.25, "eyeWide_L": 0.25, "eyeWide_R": 0.25, "browOuterUp_L": 0.15, "browOuterUp_R": 0.15}
+ }
+}
