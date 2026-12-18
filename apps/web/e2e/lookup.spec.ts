@@ -66,9 +66,11 @@ test("reproductor I3/I3.1: Woman/Man, qué mirar, bucle y repetir; vistas extra 
   await page.reload();
   await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", "man");        // recordado en el dispositivo
   await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
-  // ?debug=1: Simple, Skeleton y Classic siguen accesibles (no se borraron)
+  // ?debug=1: Simple, Skeleton y Classic siguen accesibles (no se borraron); I4: también los avatares de I3
   await page.goto("/look-up?q=hello&debug=1");
-  await expect(page.getByTestId("view-select").locator("option")).toHaveCount(5);
+  await expect(page.getByTestId("view-select").locator("option")).toHaveCount(7);
+  await page.getByTestId("view-select").selectOption("woman_i3");
+  await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
   for (const v of ["skeleton", "classic", "simple", "woman"]) {
     await page.getByTestId("view-select").selectOption(v);
     await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", v);

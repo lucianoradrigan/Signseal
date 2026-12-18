@@ -219,7 +219,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));
       };
 
-      let raf = 0, last = performance.now(), lastUi = 0;
+      let raf = 0, last = performance.now(), lastUi = 0, idleT = 0;
       const t0 = performance.now();
       const loop = (now: number) => {
         // el primer `now` de rAF puede ser ANTERIOR al performance.now() guardado: dt negativo → t < 0 → poses[-1]
@@ -227,6 +227,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         const s = st.current, dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
         raf = requestAnimationFrame(loop);
         try {
+        if (s.playing) idleT += dt;     // respiración y parpadeo solo al reproducir: en pausa la imagen queda quieta (estudio)
         if (s.seek !== null) { s.t = s.seek; s.seek = null; }
         else if (s.playing && T > 1) {
           const prev = s.t;
@@ -246,7 +247,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
           else {
             let p = wgt > 0.01 ? slerpPose(poses[i0], poses[i1], wgt) : poses[i0];
             if (s.mirror) p = mirrorPose(p);
-            if (useGlb) glb!.apply(withIdle(p, (now - t0) / 1000)); else rig.update(p, (now - t0) / 1000, still);
+            if (useGlb) glb!.apply(withIdle(p, idleT)); else rig.update(p, (now - t0) / 1000, still);
             // acercar a manos o cara: la cámara sigue el punto (manos activas o nariz) a distancia corta
             if (s.focus !== "body") {
               const tgt = new THREE.Vector3();
