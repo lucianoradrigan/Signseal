@@ -750,3 +750,13 @@ caminos a la vez:
    Tiene la topología limpia de párpados, labios y orejas que se necesita para los blendshapes, pero le faltan pelo,
    barba y ojos.
 Comparación en gris: `renders/e5_caminos_gris.png` (local, no entra a git).
+
+## D-I7-06 — Textura multivista con MV-Adapter (SD2.1) (2026-12-18)
+**Decisión del usuario:** con la opción 2 se levanta la restricción de "NO descargues todavía MV-Adapter" y se acepta
+la licencia CreativeML OpenRAIL++-M de la base Stable Diffusion 2.1. Esa licencia permite uso comercial con
+restricciones de uso y está fuera de la lista MIT, Apache 2.0, CC0, CC BY.
+**Qué se usa:** la variante imagen + geometría a multivista en SD2.1 (menos de 10 GB de VRAM). La versión SDXL pide
+más de 16 GB y no alcanza. Esta variante pinta vistas consistentes (costados y nuca) de la cabeza de TripoSG a partir
+del primer plano de la referencia.
+**Qué no se usa:** nvdiffrast (licencia NVIDIA no comercial). Los mapas de geometría que pide MV-Adapter se generan
+con Blender. Step1X-3D sigue sin descargarse.
