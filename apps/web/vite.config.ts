@@ -49,7 +49,7 @@ function dropBundledOrtWasm(): Plugin {
     generateBundle(_o, bundle) { for (const k of Object.keys(bundle)) if (/ort-wasm-simd-threaded.*\.wasm$/.test(k)) delete bundle[k]; } };
 }
 
-const API = process.env.SIGNSEAL_API_URL ?? "http://127.0.0.1:8000";
+const API = process.env.SIGNSEAL_API_URL ?? "http://127.0.0.1:8787";
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), artifacts(), dropBundledOrtWasm()],

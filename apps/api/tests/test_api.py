@@ -192,7 +192,7 @@ def test_purga_30_dias(client):
 
 
 T3_INGEST = Path(os.environ.get("ASL_REPO", "/home/seven/asl")) / "scripts" / "t3_ingest.py"
-T3_PY = os.environ.get("T3_INGEST_PYTHON")
+T3_PY = os.environ.get("T3_INGEST_PYTHON") or next((str(p) for p in [T3_INGEST.parents[1] / ".venv/bin/python"] if p.exists()), None)
 
 
 @pytest.mark.skipif(not T3_PY or not T3_INGEST.exists(), reason="definir T3_INGEST_PYTHON para probar con t3_ingest.py")

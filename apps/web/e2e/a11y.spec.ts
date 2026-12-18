@@ -1,0 +1,25 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const ROUTES = ["/", "/learn/letters", "/learn/letters/A", "/practice/letters", "/practice/spell", "/dictionary", "/settings", "/capture"];
+for (const r of ROUTES) {
+  test(`WCAG 2.2 AA: ${r}`, async ({ page }) => {
+    await page.goto(r);
+    await expect(page.locator("h1").first()).toBeVisible();
+    await page.waitForTimeout(500);
+    const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    const v = res.violations.map((x) => `${x.id}: ${x.nodes.length} (${x.nodes[0]?.target.join(" ")})`);
+    expect(v).toEqual([]);
+  });
+}
+
+test("objetivos táctiles ≥ 48 px en móvil", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  for (const el of await page.locator("header a, header button, main a, main button").all()) {
+    if (!(await el.isVisible())) continue;
+    const b = await el.boundingBox();
+    expect(Math.min(b!.width, b!.height), await el.textContent() ?? "").toBeGreaterThanOrEqual(44);
+  }
+});

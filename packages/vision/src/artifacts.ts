@@ -94,11 +94,13 @@ export async function fetchBundle(files: string[], idx: ArtifactIndex, onProgres
   const total = files.reduce((s, f) => s + idx.files[f].bytes, 0);
   const done: Record<string, number> = {};
   const out: Record<string, Uint8Array<ArrayBuffer>> = {};
+  const inner = new AbortController();
+  signal?.addEventListener("abort", () => inner.abort());
   await Promise.all(files.map(async (f) => {
     out[f] = await fetchVerified(f, idx.files[f].sha256, (d) => {
       done[f] = d;
-      onProgress?.(Object.values(done).reduce((a, b) => a + b, 0), total);
-    }, signal);
+      if (!inner.signal.aborted) onProgress?.(Object.values(done).reduce((a, b) => a + b, 0), total);
+    }, inner.signal).catch((e) => { inner.abort(); throw e; });
   }));
   return out;
 }

@@ -20,3 +20,4 @@ blob-report/
 .env
 .env.*
 apps/web/.artifacts/
+tools/parity/out/

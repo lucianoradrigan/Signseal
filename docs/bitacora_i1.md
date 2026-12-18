@@ -19,3 +19,8 @@ Horas reales (reloj de la máquina, America/Santiago, UTC−3). Fecha: 2026-12-1
 | 20:14 | I2 | asl-core: preproc, segment, letters, guided (experimental), words (E6, compuerta de cara), turns, ctc, adapter, manifest. 37 casos dorados en verde (13 preproc + 9 segment + v3–v6 + cobertura del índice) |
 | 20:15 | I2 | Paridad de modelos: onnxruntime-node Δ = 0 exacto en los 4 modelos; onnxruntime-web (wasm) m1 1.8e-7, m2 6.7e-6, único 2.9e-6; CTC 1.84e-4 en log-prob (2/77 597 valores > 1e-4) → D-I1-03 |
 | 20:16 | I2 | E2E sin cámara (E6 palabras 4 casos, E7 letras 3 casos): 54/54 tests, tsc OK |
+| 20:22 | I1 | `tools/link-models.mjs`: enlaces a modelos-v1.0.1 + runtime (ORT 1.31.1, tasks-vision 1.1.0) con sha256/gzip/Brotli reales. Letras: 15.24 MB gzip / 12.23 MB Brotli (meta 12 MB, D2: se mide y se reporta) |
+| 20:25 | I2 | `OnlinePreprocessor` en streaming ≡ preprocess online en lote (40 tests; fps 15–60) |
+| 20:33 | I1/I3 | App web: rutas, ajustes, i18n, vista de cámara con silueta, workers (MediaPipe módulo, ORT wasm multihilo), descarga verificada + Cache Storage; JS de primera carga 459 KB (150 KB gzip) |
+| 20:38 | I3 | Humo en Chromium headless con cámara falsa: crossOriginIsolated = true, ORT 4 hilos, cadena completa → `sin_evidencia` "Show your hand" (correcto: el patrón falso no tiene mano). Playwright chromium 1259 instalado |
+| 20:45 | I4 | API FastAPI + contratos TS generados; pytest 20/20 (incluye `t3_ingest.py --dry-run` sobre lo guardado) |

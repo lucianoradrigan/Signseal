@@ -134,3 +134,15 @@ export class FramePump {
     if (v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(this.handle); else cancelAnimationFrame(this.handle);
   }
 }
+
+/** Runtime solo de visión (captura T3): un extractor, sin modelos ONNX. */
+export interface VisionRuntime { task: VisionTask; manifest: Manifest; index: ArtifactIndex; vision: VisionClient; meter: Meter; close: () => void }
+export async function createVisionRuntime(task: VisionTask, onProgress?: Progress, signal?: AbortSignal): Promise<VisionRuntime> {
+  const [index, manifest] = await Promise.all([loadIndex(), loadManifest()]);
+  const taskFile = `${index.package}/${task === "hand" ? manifest.extractor.hand_task.file : manifest.extractor.holistic_task.file}`;
+  const files = [`${index.runtime.tasks_vision}vision_wasm_module_internal.js`, `${index.runtime.tasks_vision}vision_wasm_module_internal.wasm`, taskFile];
+  const bytes = await fetchBundle(files, index, onProgress, signal);
+  const vision = new VisionClient();
+  await vision.init(task, new URL(`/artifacts/${files[0]}`, location.origin).href, bytes[files[1]], bytes[taskFile]);
+  return { task, manifest, index, vision, meter: new Meter(), close: () => vision.close() };
+}

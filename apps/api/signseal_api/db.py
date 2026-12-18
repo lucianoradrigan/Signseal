@@ -39,10 +39,15 @@ class DB:
 
     @contextmanager
     def conn(self):
+        fresh = not self.path.exists()
+        if fresh:                                    # borrado bajo el servidor (p. ej. limpieza de pruebas): se recrea vacío
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         c = sqlite3.connect(self.path, isolation_level=None)
         c.row_factory = sqlite3.Row
         c.execute("PRAGMA foreign_keys = ON")
         c.execute("PRAGMA journal_mode = WAL")
+        if fresh:
+            c.executescript(SCHEMA)
         try:
             yield c
         finally:

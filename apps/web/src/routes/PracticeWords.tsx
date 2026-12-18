@@ -27,6 +27,7 @@ export default function PracticeWords() {
   const phone = useMemo(() => isPhoneLike(), []);
   if (cat && !cat.ncEnabled) return <Notice>{t("nc.disabled")}</Notice>;
   if (phone) return <LaptopOnly />;
+  if (!cat) return <PracticeTabs />;            // el objetivo inicial necesita las clases del manifiesto
   return <WordsInner />;
 }
 

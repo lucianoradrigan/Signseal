@@ -26,7 +26,7 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
     (async () => {
       try {
         setState({ status: "loading", done: 0, total: 1 });
-        const r = await createRuntime(mode, (done, total) => alive && setState({ status: "loading", done, total }), ac.signal);
+        const r = await createRuntime(mode, (done, total) => { if (alive && !ac.signal.aborted) setState({ status: "loading", done, total }); }, ac.signal);
         if (!alive) { r.close(); return; }
         rt.current = r;
         off = r.meter.on(setTele) as () => void;
@@ -37,6 +37,7 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
         release = await keepAwake();
         setState({ status: "ready" });
       } catch (e) {
+        ac.abort();                                   // corta las demás descargas: su progreso no debe tapar el error
         if (!alive) return;
         if (e instanceof CameraError) {
           setState({ status: "error", kind: e.kind === "denied" || e.kind === "insecure" ? "camera-denied" : e.kind === "busy" ? "camera-busy" : "camera-missing", message: e.message });
