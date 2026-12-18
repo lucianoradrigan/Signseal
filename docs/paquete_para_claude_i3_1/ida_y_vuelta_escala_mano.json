@@ -1,0 +1,64 @@
+{
+ "_doc": "I3.1 Fase 4: ida y vuelta (solver → FK del avatar → M1/M2) con la mano del avatar escalada; RIG_CFG.handScale / SIGNSEAL_RT_HANDSCALE",
+ "filas": [
+  {
+   "factor": 1.0,
+   "letras_avatar": 20,
+   "letras_original": 21,
+   "palabras_avatar": 92,
+   "palabras_original": 189,
+   "letras_empeoran": [
+    "B",
+    "N",
+    "S",
+    "T"
+   ],
+   "palabras_empeoran": 97
+  },
+  {
+   "factor": 1.1,
+   "letras_avatar": 20,
+   "letras_original": 21,
+   "palabras_avatar": 100,
+   "palabras_original": 189,
+   "letras_empeoran": [
+    "B",
+    "N",
+    "S",
+    "T"
+   ],
+   "palabras_empeoran": 89
+  },
+  {
+   "factor": 1.2,
+   "letras_avatar": 20,
+   "letras_original": 21,
+   "palabras_avatar": 110,
+   "palabras_original": 189,
+   "letras_empeoran": [
+    "B",
+    "N",
+    "S",
+    "T"
+   ],
+   "palabras_empeoran": 79
+  },
+  {
+   "factor": 1.3,
+   "letras_avatar": 20,
+   "letras_original": 21,
+   "palabras_avatar": 124,
+   "palabras_original": 189,
+   "letras_empeoran": [
+    "B",
+    "N",
+    "S",
+    "T"
+   ],
+   "palabras_empeoran": 65
+  }
+ ],
+ "referencia_mano_a_escala_de_plantilla": {
+  "palabras_avatar": 143
+ }
+}
