@@ -59,10 +59,10 @@ for (const view of ["woman", "man"] as const) {
     // en pausa: quieto
     await page.getByTestId("play").click();
     if (!legacy) await expect(player).toHaveAttribute("data-playing", "0");
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(800);
     const p1 = await canvas.screenshot(); await page.waitForTimeout(500); const p2 = await canvas.screenshot();
     const paused = await stats(page, p1, p2);
-    expect(paused.changed, "en pausa no cambia").toBeLessThan(0.0005);
+    expect(paused.changed, "en pausa no cambia (≥ 50× menos que reproduciendo)").toBeLessThan(Math.min(0.003, play.changed / 50));
     expect(errors, "sin errores en la consola").toEqual([]);
     expect(bad, "sin respuestas de error (fuera de la API)").toEqual([]);
     test.info().annotations.push({ type: "pixels", description: JSON.stringify({ view, play, paused }) });

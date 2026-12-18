@@ -45,40 +45,47 @@ test("diccionario integrado: buscar → ver", async ({ page }) => {
 });
 
 /** I3: selector de vista recordado en el dispositivo, panel "What to watch" y controles nuevos de la barra. */
-test("reproductor I3: vistas, qué mirar, bucle y repetir", async ({ page }) => {
+test("reproductor I3/I3.1: Woman/Man, qué mirar, bucle y repetir; vistas extra solo con ?debug=1", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/look-up?q=hello");
   const player = page.getByTestId("sign-player");
   await expect(player.locator("canvas")).toBeVisible();
-  await expect(player).toHaveAttribute("data-view", "woman");          // por defecto: avatar GLB (cae a Simple si no carga)
-  // Woman / Man: GLB del pipeline de Blender (public/avatars/index.json)
-  await expect(page.getByTestId("view-select").locator("option[value=woman]")).toBeEnabled();
+  await expect(player).toHaveAttribute("data-view", "woman");          // por defecto: Woman
+  // I3.1 (D-I3.1-01): en la interfaz solo Woman y Man
+  await expect(page.getByTestId("view-select").locator("option")).toHaveCount(2);
   await page.getByTestId("step-mode").check();
   await expect(page.getByTestId("watch-panel")).toContainText("Active hand");
   await expect(page.getByTestId("loop")).toHaveAttribute("aria-pressed", "false");          // sin bucle con movimiento reducido
   await page.getByTestId("loop").click();
   await expect(page.getByTestId("loop")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("repeat-sign").click();
-  for (const v of ["woman", "man", "skeleton", "classic", "simple"]) {
-    await page.getByTestId("view-select").selectOption(v);
-    await expect(player).toHaveAttribute("data-view", v);
-  }
-  await page.getByTestId("view-select").selectOption("skeleton");
+  await page.getByTestId("view-select").selectOption("man");
+  await expect(player).toHaveAttribute("data-view", "man");
   await page.reload();
-  await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", "skeleton");   // recordado en el dispositivo
-  // el GLB carga sin el mensaje de error de carga
-  await page.getByTestId("view-select").selectOption("woman");
-  await page.waitForTimeout(3000);
-  await expect(page.getByText("The 3D avatar could not be loaded")).toHaveCount(0);
+  await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", "man");        // recordado en el dispositivo
+  await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
+  // ?debug=1: Simple, Skeleton y Classic siguen accesibles (no se borraron)
+  await page.goto("/look-up?q=hello&debug=1");
+  await expect(page.getByTestId("view-select").locator("option")).toHaveCount(5);
+  for (const v of ["skeleton", "classic", "simple", "woman"]) {
+    await page.getByTestId("view-select").selectOption(v);
+    await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", v);
+  }
+  // una vista de depuración guardada no aparece fuera de ?debug=1: se ve Woman
+  await page.getByTestId("view-select").selectOption("skeleton");
+  await page.goto("/look-up?q=hello");
+  await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", "woman");
+  await expect(page.getByTestId("avatar-error")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test("reproductor I3: si el GLB no carga, aviso y figura simple", async ({ page }) => {
+test("reproductor I3.1: con ?debug=1, si el GLB no carga, mensaje y figura simple detrás", async ({ page }) => {
   await page.route("**/avatars/woman.glb", (r) => r.fulfill({ status: 404, body: "" }));
   await page.addInitScript(() => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: "woman", onboarded: true }, version: 0 })));
-  await page.goto("/look-up?q=hello");
-  await expect(page.getByText("The 3D avatar could not be loaded; showing the simple figure.")).toBeVisible({ timeout: 20_000 });
+  await page.goto("/look-up?q=hello&debug=1");
+  await expect(page.getByTestId("avatar-error")).toContainText("The 3D signer couldn't load.", { timeout: 20_000 });
+  await expect(page.getByTestId("avatar-error")).toContainText("Debug: showing the simple figure");
   await expect(page.getByTestId("sign-player").locator("canvas")).toBeVisible();
 });
