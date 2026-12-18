@@ -72,7 +72,7 @@ function AvatarsCard() {
             const h = await fetch(`/avatars/${a.file}`, { method: "HEAD", cache: "no-cache" });
             const len = Number(h.headers.get("content-length") ?? 0);
             const ok = h.ok && (!a.bytes || !len || len === a.bytes);
-            return { id: a.id, ok, v: `${h.ok ? "available" : `HTTP ${h.status}`} · ${MB(a.bytes ?? len)} MB · v${(a.sha256 ?? "?").slice(0, 8)}${ok ? "" : " · size mismatch"}` };
+            return { id: a.id, ok, v: `${h.ok ? "available" : `HTTP ${h.status}`} · ${MB(a.bytes ?? len)} MB · v${(a.sha256 ?? "?").slice(0, 8)}${h.ok && !ok ? " · size mismatch" : ""}` };
           } catch (e) { return { id: a.id, ok: false, v: `error: ${e instanceof Error ? e.message : e}` }; }
         })));
       } catch (e) { setRows([{ id: "index", ok: false, v: `error: ${e instanceof Error ? e.message : e}` }]); }
@@ -81,7 +81,7 @@ function AvatarsCard() {
   return (
     <Card><h2 className="mb-2 text-xl font-semibold">3D signers</h2><dl>
       {rows ? rows.map((r) => <Row key={r.id} k={r.id === "woman" ? "Woman" : r.id === "man" ? "Man" : r.id} v={r.v} ok={r.ok} id={`status-avatar-${r.id}`} />) : <p>…</p>}
-      <Row k="Last load error on this device" v={err ? `${err.id}: ${err.message} (${err.at.slice(0, 16).replace("T", " ")})` : "none"} ok={!err} id="status-avatar-error" />
+      <Row k="Last load error on this device" v={err ? `${err.id}: ${err.message} (${new Date(err.at).toLocaleString()})` : "none"} ok={!err} id="status-avatar-error" />
     </dl></Card>
   );
 }
