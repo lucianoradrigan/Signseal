@@ -57,6 +57,9 @@ localhost {$SIGNSEAL_LAN_ADDR} {
 		root * /srv
 		header /sw.js Cache-Control "no-cache"
 		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+		# I3.1 (D-I3.1-06): la SPA y los avatares sin hash en el nombre se revalidan siempre (ETag): nadie ve un build viejo
+		@revalidate not path /assets/* /sw.js
+		header @revalidate Cache-Control "no-cache"
 		try_files {path} /index.html
 		file_server {
 			precompressed br gzip

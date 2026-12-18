@@ -38,6 +38,16 @@ for (const e of fs.readdirSync(DIST, { recursive: true, withFileTypes: true })) 
   fs.copyFileSync(src, dst);
   precompress(dst, dst); n++;
 }
+// 1b) I3.1: versión del build en el service worker (hash del bundle principal de index.html)
+{
+  const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+  const build = (html.match(/assets\/index-([\w-]+)\.js/) ?? [])[1] ?? String(Date.now());
+  const swp = path.join(SITE, "sw.js");
+  fs.writeFileSync(swp, fs.readFileSync(swp, "utf8").replace(/const BUILD = "[^"]*";/, `const BUILD = "${build}";`));
+  for (const ext of [".br", ".gz"]) fs.rmSync(swp + ext, { force: true });
+  precompress(swp, swp);
+  console.log(`service worker: BUILD=${build}`);
+}
 // 2) artefactos: directorios reales; cada archivo, un enlace a su ruta real (release o runtime copiado)
 const walk = (dir, rel = "") => {
   for (const name of fs.readdirSync(dir)) {

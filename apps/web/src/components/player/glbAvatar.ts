@@ -14,8 +14,9 @@ export interface AvatarEntry { id: "woman" | "man"; file: string; sha256?: strin
 let indexP: Promise<AvatarEntry[]> | null = null;
 /** lista de GLB disponibles (vacía si el pipeline aún no los produjo) */
 export function availableAvatars(): Promise<AvatarEntry[]> {
-  indexP ??= fetch("/avatars/index.json").then((r) => (r.ok ? r.json() : { avatars: [] })).then((j) => j.avatars ?? []).catch(() => []);
-  return indexP;
+  indexP ??= fetch("/avatars/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { avatars: [] })).then((j) => j.avatars ?? []).catch(() => []);
+  // una lista vacía (red caída, 404) no se recuerda: "Retry" vuelve a pedirla
+  return indexP.then((a: AvatarEntry[]) => { if (!a.length) indexP = null; return a; });
 }
 
 export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer, onProgress?: (f: number) => void) {

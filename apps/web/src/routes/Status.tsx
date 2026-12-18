@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { lastAvatarError } from "@/lib/avatarStatus";
 import { Badge, Card } from "@/components/ui/card";
 import { LanQr } from "@/components/LanQr";
 import { useCatalog } from "@/lib/catalog";
@@ -49,8 +50,38 @@ export default function Status() {
             ok={cat.modes[m].cached} id={`status-cache-${m}`} />
         )) : <p>…</p>}
       </dl></Card>
+      <AvatarsCard />
       <LanQr />
       <p className="break-all text-xs text-muted">{s.userAgent}</p>
     </div>
+  );
+}
+
+/** I3.1 (D-I3.1-04): avatares 3D — listado en index.json, el servidor los entrega (HEAD), versión y último error. */
+function AvatarsCard() {
+  const [rows, setRows] = useState<{ id: string; ok: boolean; v: string }[] | null>(null);
+  const err = useMemo(lastAvatarError, []);
+  useEffect(() => {
+    void (async () => {
+      try {
+        const r = await fetch("/avatars/index.json", { cache: "no-cache" });
+        if (!r.ok) throw new Error(`index.json: HTTP ${r.status}`);
+        const list = ((await r.json()).avatars ?? []) as { id: string; file: string; sha256?: string; bytes?: number }[];
+        setRows(await Promise.all(list.map(async (a) => {
+          try {
+            const h = await fetch(`/avatars/${a.file}`, { method: "HEAD", cache: "no-cache" });
+            const len = Number(h.headers.get("content-length") ?? 0);
+            const ok = h.ok && (!a.bytes || !len || len === a.bytes);
+            return { id: a.id, ok, v: `${h.ok ? "available" : `HTTP ${h.status}`} · ${MB(a.bytes ?? len)} MB · v${(a.sha256 ?? "?").slice(0, 8)}${ok ? "" : " · size mismatch"}` };
+          } catch (e) { return { id: a.id, ok: false, v: `error: ${e instanceof Error ? e.message : e}` }; }
+        })));
+      } catch (e) { setRows([{ id: "index", ok: false, v: `error: ${e instanceof Error ? e.message : e}` }]); }
+    })();
+  }, []);
+  return (
+    <Card><h2 className="mb-2 text-xl font-semibold">3D signers</h2><dl>
+      {rows ? rows.map((r) => <Row key={r.id} k={r.id === "woman" ? "Woman" : r.id === "man" ? "Man" : r.id} v={r.v} ok={r.ok} id={`status-avatar-${r.id}`} />) : <p>…</p>}
+      <Row k="Last load error on this device" v={err ? `${err.id}: ${err.message} (${err.at.slice(0, 16).replace("T", " ")})` : "none"} ok={!err} id="status-avatar-error" />
+    </dl></Card>
   );
 }

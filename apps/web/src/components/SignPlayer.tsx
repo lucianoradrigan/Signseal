@@ -16,7 +16,8 @@ import {
 } from "@signseal/asl-core";
 import { reducedMotion } from "@/lib/device";
 import { cn } from "@/lib/utils";
-import { type AvatarView, useSettings } from "@/store/settings";
+import { type AvatarView, debugFromUrl, useSettings } from "@/store/settings";
+import { clearAvatarError, recordAvatarError } from "@/lib/avatarStatus";
 import flags from "@/lib/avatarFlags.json";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/card";
@@ -72,12 +73,19 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const [loop, setLoop] = useState(!still);
   const [clipIdx, setClipIdx] = useState(0);
   const [t, setT] = useState(0);
-  const [glbIds, setGlbIds] = useState<string[]>([]);
+  const [glbIds, setGlbIds] = useState<string[] | null>(null);
   const [status, setStatus] = useState<string>("");
+  // estado del avatar 3D, expuesto en data-avatar para pruebas y diagnóstico (D-I3.1-02)
+  const [avatar, setAvatar] = useState<"none" | "loading" | "ready" | "error">("none");
+  const [avatarErr, setAvatarErr] = useState("");
+  const dbg = useMemo(() => debugFromUrl(), []);
   useEffect(() => setMirror(mirrored), [mirrored]);
-  useEffect(() => { void import("./player/glbAvatar").then((m) => m.availableAvatars()).then((a) => setGlbIds(a.map((x) => x.id))); }, []);
-  const glbMissing = (view === "woman" || view === "man") && !glbIds.includes(view);
-  const effView: AvatarView = glbMissing ? "simple" : view;
+  useEffect(() => { void import("./player/glbAvatar").then((m) => m.availableAvatars()).then((a) => setGlbIds(a.map((x) => x.id))).catch(() => setGlbIds([])); }, []);
+  // D-I3.1-01: solo Woman / Man en la interfaz; Simple, Skeleton y Classic quedan para ?debug=1
+  const baseView: AvatarView = dbg ? view : view === "man" ? "man" : "woman";
+  const glbMissing = (baseView === "woman" || baseView === "man") && glbIds !== null && !glbIds.includes(baseView);
+  const effView: AvatarView = dbg && glbMissing ? "simple" : baseView;
+  const views = dbg ? VIEWS : VIEWS.filter((o) => o.v === "woman" || o.v === "man");
 
   const tl = useMemo(() => buildTimeline(clips.map((c) => c.frames), clips.length > 1 ? TRANS : 0), [clips]);
   const poses = useMemo(() => buildPoses(clips), [clips]);
@@ -131,15 +139,22 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       st.current.setView = async (v) => {
         preset(kind(v));
         if ((v === "woman" || v === "man") && glb?.id !== v) {
-          setStatus("Loading avatar…");
+          setStatus("Loading the 3D signer…"); setAvatar("loading"); setAvatarErr("");
           try {
             const m = await import("./player/glbAvatar");
             const entry = (await m.availableAvatars()).find((a) => a.id === v);
-            if (!entry) throw new Error("not available");
-            const g = await m.loadGlb(entry, renderer, (f) => setStatus(`Loading avatar… ${Math.round(f * 100)}%`));
-            glbRoot.clear(); glbRoot.add(g.root); glb = { apply: g.apply, id: v }; setStatus("");
-          } catch { glb = null; setStatus("The 3D avatar could not be loaded; showing the simple figure."); }
-        }
+            if (!entry) throw new Error(`${v}.glb is not listed in /avatars/index.json`);
+            const g = await m.loadGlb(entry, renderer, (f) => setStatus(`Loading the 3D signer… ${Math.round(f * 100)}%`));
+            if (disposed) return;
+            glbRoot.clear(); glbRoot.add(g.root); glb = { apply: g.apply, id: v }; setStatus(""); setAvatar("ready"); clearAvatarError();
+          } catch (e) {
+            // D-I3.1-03: nunca cambiar en silencio a otra figura; con ?debug=1 se sigue viendo la figura simple
+            glb = null; setStatus(""); setAvatar("error");
+            const msg = e instanceof Error ? e.message : String(e);
+            setAvatarErr(msg); recordAvatarError(v, msg);
+            console.error(`[signseal] 3D signer "${v}" failed to load:`, e);
+          }
+        } else if (v !== "woman" && v !== "man") setAvatar("none");
       };
       void st.current.setView(st.current.view);
 
@@ -157,7 +172,11 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       let raf = 0, last = performance.now(), lastUi = 0;
       const t0 = performance.now();
       const loop = (now: number) => {
-        const s = st.current, dt = Math.min(0.1, (now - last) / 1000); last = now;
+        // el primer `now` de rAF puede ser ANTERIOR al performance.now() guardado: dt negativo → t < 0 → poses[-1]
+        // indefinida → excepción → el bucle moría y el lienzo quedaba en blanco (D-I3.1-01, diagnóstico I3.1)
+        const s = st.current, dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
+        raf = requestAnimationFrame(loop);
+        try {
         if (s.seek !== null) { s.t = s.seek; s.seek = null; }
         else if (s.playing && T > 1) {
           const prev = s.t;
@@ -168,10 +187,11 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
           }
           if (s.t >= T - 1) { if (s.step || !s.loop) { s.t = T - 1; s.playing = false; setPlaying(false); } else s.t = 0; }
         }
-        const i0 = Math.floor(s.t), i1 = Math.min(T - 1, i0 + 1), wgt = s.t - i0;
+        if (!(s.t >= 0)) s.t = 0; if (s.t > T - 1) s.t = Math.max(0, T - 1);
+        const i0 = Math.min(Math.max(0, T - 1), Math.floor(s.t)), i1 = Math.min(T - 1, i0 + 1), wgt = Math.max(0, s.t - i0);
         const v = s.view, isImg = v === "skeleton" || v === "classic", useGlb = (v === "woman" || v === "man") && glb?.id === v;
-        imgRoot.visible = isImg; rigRoot.visible = !isImg && !useGlb; glbRoot.visible = useGlb;
-        if (T > 0) {
+        imgRoot.visible = isImg; rigRoot.visible = !isImg && !useGlb && (dbg || (v !== "woman" && v !== "man")); glbRoot.visible = useGlb;
+        if (T > 0 && poses.length >= T) {
           if (isImg) classic.draw(wgt > 0.01 ? lerpFrame(tl.frames.subarray(i0 * FR, (i0 + 1) * FR), tl.frames.subarray(i1 * FR, (i1 + 1) * FR), wgt) : tl.frames.subarray(i0 * FR, (i0 + 1) * FR), s.mirror, v as "skeleton" | "classic");
           else {
             let p = wgt > 0.01 ? slerpPose(poses[i0], poses[i1], wgt) : poses[i0];
@@ -206,8 +226,12 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         }
         controls.update(); renderer.render(scene, camera);
         if (now - lastUi > 100) { lastUi = now; setT(s.t); const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg) setClipIdx(seg.clip); }
-        raf = requestAnimationFrame(loop);
+        } catch (e) {
+          // un frame malo no debe parar la animación: se informa una vez y el bucle sigue
+          if (!loopErr) { loopErr = true; console.error("[signseal] player frame error:", e); }
+        }
       };
+      let loopErr = false;
       raf = requestAnimationFrame(loop);
       cleanup = () => {
         cancelAnimationFrame(raf); controls.dispose(); rig.dispose(); classic.dispose(); renderer.dispose();
@@ -241,7 +265,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const tog = (on: boolean) => cn("min-h-12 gap-2 px-3", on ? "bg-brand-100 text-brand-950 ring-2 ring-brand-700" : "");
   const viewLabel = VIEWS.find((x) => x.v === effView)?.label ?? "";
   return (
-    <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView}>
+    <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView} data-avatar={avatar} data-playing={playing ? "1" : "0"}>
       <div className="relative">
         <div ref={host} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#f7f6fb_60%,#eee8fb_100%)] ring-1 ring-line" role="img"
           aria-label={cur ? `${viewLabel} signing ${cur.kind === "letter" ? `the letter ${cur.label}` : cur.label}, ${clipIdx + 1} of ${clips.length}, ${playing ? "playing" : "paused"}` : "Reference figure"} />
@@ -250,13 +274,24 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             {cur ? (cur.kind === "letter" ? `Letter ${cur.label}` : cur.label) : ""} <span className="text-sm font-normal text-muted">{clipIdx + 1}/{clips.length}</span>
           </p>
           {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
-          {flagged && <p className="hl rounded-lg px-2 py-1 text-sm" data-testid="avatar-flag">Avatar may not show this sign accurately; see skeleton view.</p>}
+          {flagged && <p className="hl rounded-lg px-2 py-1 text-sm" data-testid="avatar-flag">The 3D signer may not show this sign accurately.</p>}
           {status && <p className="rounded-lg bg-white/95 px-2 py-1 text-sm text-ink" role="status">{status}</p>}
         </div>
+        {avatar === "error" && (
+          <div className="absolute inset-x-6 top-1/3 mx-auto max-w-sm space-y-3 rounded-2xl bg-white p-5 text-center shadow-lg ring-1 ring-bad-700" role="alert" data-testid="avatar-error">
+            <p className="text-lg font-semibold text-ink">The 3D signer couldn't load.</p>
+            {avatarErr && <p className="break-words text-sm text-muted">{avatarErr}</p>}
+            <div className="flex items-center justify-center gap-3">
+              <Button onClick={() => void st.current.setView?.(effView)} data-testid="avatar-retry">Retry</Button>
+              <a href="/status" className="font-medium text-brand-900 underline">Check status</a>
+            </div>
+            {dbg && <p className="text-xs text-muted">Debug: showing the simple figure behind this message.</p>}
+          </div>
+        )}
         <div className="absolute right-3 top-3 flex items-center gap-1 rounded-xl bg-white/95 pl-2 text-sm text-ink shadow-sm">
           <Eye aria-hidden className="h-4 w-4 text-brand-700" />
-          <select value={view} onChange={(e) => setView(e.target.value as AvatarView)} className="min-h-11 rounded-xl bg-transparent pr-1 font-medium" data-testid="view-select" aria-label="Figure view">
-            {VIEWS.map((o) => { const off = (o.v === "woman" || o.v === "man") && !glbIds.includes(o.v);
+          <select value={effView} onChange={(e) => setView(e.target.value as AvatarView)} className="min-h-11 rounded-xl bg-transparent pr-1 font-medium" data-testid="view-select" aria-label="Signer">
+            {views.map((o) => { const off = dbg && (o.v === "woman" || o.v === "man") && glbIds !== null && !glbIds.includes(o.v);
               return <option key={o.v} value={o.v} disabled={off}>{o.label}{off ? " (not built yet)" : ""}</option>; })}
           </select>
         </div>

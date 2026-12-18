@@ -20,6 +20,7 @@
     "contracts:gen": "pnpm --filter @signseal/contracts gen",
     "test:api": "cd apps/api && .venv/bin/python -m pytest -q",
     "test:e2e": "pnpm --filter @signseal/web e2e",
+    "smoke": "node apps/web/scripts/smoke.mjs",
     "test:parity": "tools/parity/ci.sh",
     "test:all": "pnpm test && pnpm test:e2e && pnpm test:parity",
     "start": "node tools/start.mjs",

@@ -17,6 +17,8 @@ import { useSettings } from "@/store/settings";
 
 interface AlphaEntry { letra: string; mano: number[][]; ancho: number; alto: number }
 const LETTER_FRAMES = 15;                         // 0,5 s por letra a 1×
+/** I3.1 (D-I3.1-05): Look up sin texto muestra al avatar signando una seña de ejemplo (pasa la ida y vuelta M2) */
+const EXAMPLE = "hello";
 
 async function template(sign: Sign, pkg: string): Promise<Float32Array> {
   for (const url of [`/api/v1/signs/${encodeURIComponent(sign.sign_id)}/template`, `/artifacts/${pkg}/datos/${sign.plantilla}`]) {
@@ -39,12 +41,14 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
   const { data: cat } = useCatalog();
   const mirrored = useSettings((s) => s.dominantHand) === "left";
   const idx = useMemo(() => (signs ? lexIndex(signs) : null), [signs]);
-  const chips = useMemo(() => (idx && q ? resolveText(q, idx) : []), [idx, q]);
+  const example = !embedded && !q;
+  const shownQ = q || (example ? EXAMPLE : "");
+  const chips = useMemo(() => (idx && shownQ ? resolveText(shownQ, idx) : []), [idx, shownQ]);
   const [active, setActive] = useState(0);
 
   // clips: una plantilla por seña; cada letra de un deletreo, sostenida 0,5 s sobre el cuerpo neutro
   const clipsQ = useQuery({
-    queryKey: ["lookup-clips", q, !!alpha, !!signs], enabled: !!alpha && !!signs && !!cat && chips.length > 0, staleTime: Infinity,
+    queryKey: ["lookup-clips", shownQ, !!alpha, !!signs], enabled: !!alpha && !!signs && !!cat && chips.length > 0, staleTime: Infinity,
     queryFn: async () => {
       const out: (PlayerClip & { chip: number })[] = [];
       for (const [ci, c] of chips.entries()) {
@@ -80,6 +84,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
       </form>
       {chips.length > 0 && (
         <section className="space-y-3" aria-label="Result">
+          {example && <p className="text-lg" data-testid="lookup-example">Example: the 3D signer showing <strong>{EXAMPLE}</strong>. Type any English words above to see them signed.</p>}
           <Notice tone="amber">Word-by-word signing, not ASL grammar. Real ASL sentences use a different word order, facial grammar and space.</Notice>
           <ul className="flex flex-wrap gap-2" data-testid="chips">
             {chips.map((c, i) => <ChipView key={i} c={c} active={i === activeChip} onShow={() => setActive(clips.findIndex((x) => x.chip === i))} nc={!!cat?.ncEnabled} />)}
