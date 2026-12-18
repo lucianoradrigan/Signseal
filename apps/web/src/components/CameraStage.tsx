@@ -20,7 +20,7 @@ export function CameraStage({ video, framing, needs, children, tele, overlay }: 
       <Silhouette needs={needs} ok={ok} />
       {overlay}
       <div aria-live="polite" className={cn("absolute left-3 top-3 rounded-full px-3 py-1 text-sm font-medium",
-        ok ? "bg-moss-100 text-moss-700" : "bg-amber-100 text-[#5c2c05]", framing === null && "hidden")}>
+        ok ? "bg-moss-100 text-moss-700" : "bg-amber-100 text-hl-ink", framing === null && "hidden")}>
         {framing ? t(`practice.framing.${framing}`) : ""}
       </div>
       {children}

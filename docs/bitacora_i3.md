@@ -5,4 +5,5 @@ Hora de inicio: **2026-12-18 08:21** (reloj de la máquina). Presupuesto ≈ 2 h
 | Hora | Paso | Nota |
 |---|---|---|
 | 08:21 | Inicio | Disco / 38 GB libres; carga media ~4 (procesos ajenos); Blender no instalado. |
-| 08:45 | Fase 1 hecha | auditoria_i3.md; D-I3-01…05. Hallazgo: z de pose y aspecto 9:16 sin aplicar causan la mano flotante |
+| 08:26 | Fase 1 hecha | auditoria_i3.md; D-I3-01…05. Hallazgo: z de pose y aspecto 9:16 sin aplicar causan la mano flotante |
+| 08:32 | 2C tokens + 2B solver base | tokens morado/amarillo + tools/contrast-check (21/21 AA); asl-core/src/rig (VRM, FK, IK 2 huesos, mano con límites, cara ARKit, espejo, slerp); 7 tests verdes |

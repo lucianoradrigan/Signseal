@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
  */
 export function Feedback({ d, otherLabel, otherLink, hint, children }: { d: Decision; otherLabel?: string; otherLink?: ReactNode; hint?: string | null; children?: ReactNode }) {
   const { t } = useTranslation();
-  const tone = { correcto: "bg-moss-100 text-moss-700", casi: "bg-teal-100 text-teal-950", se_parecio_a_otra: "bg-amber-100 text-[#5c2c05]",
-    necesita_ajuste: "bg-amber-100 text-[#5c2c05]", sin_evidencia: "bg-[#ecebe8] text-ink" }[d.resultado];
+  const tone = { correcto: "bg-moss-100 text-moss-700", casi: "bg-teal-100 text-teal-950", se_parecio_a_otra: "bg-amber-100 text-hl-ink",
+    necesita_ajuste: "bg-amber-100 text-hl-ink", sin_evidencia: "bg-neutral-100 text-ink" }[d.resultado];
   const Icon = { correcto: CheckCircle2, casi: Sparkles, se_parecio_a_otra: HelpCircle, necesita_ajuste: RefreshCw, sin_evidencia: CircleDashed }[d.resultado];
   const motivo = d.resultado === "sin_evidencia" && d.motivo ? t(`practice.motivo.${d.motivo}`, { defaultValue: "" }) : "";
   const title = motivo || t(`practice.result.${d.resultado}`, { other: otherLabel ?? "another sign" });

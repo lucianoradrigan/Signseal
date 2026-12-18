@@ -10,7 +10,7 @@ export function LanQr({ compact = false }: { compact?: boolean }) {
   const [svg, setSvg] = useState("");
   const url = data?.lan_url ?? null;
   useEffect(() => {
-    if (url) QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0b3b3c", light: "#ffffff" } }).then(setSvg);
+    if (url) QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#24124f", light: "#ffffff" } }).then(setSvg);
   }, [url]);
   if (!url || location.origin === url) return null;
   return (

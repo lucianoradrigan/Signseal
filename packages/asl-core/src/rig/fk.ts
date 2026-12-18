@@ -1,0 +1,20 @@
+/** Cinemática directa del rig de referencia (I3). */
+import { add, type Q, qmul, qrot, type V3, QI } from "./math";
+import { BONES, NB } from "./skeleton";
+
+/** Pose del rig: rotaciones locales por hueso (respecto del reposo en T), posición de la cadera y pesos de la cara. */
+export interface RigPose { rot: Q[]; root: V3; face: Record<string, number> }
+export const restPose = (): RigPose => ({ rot: Array.from({ length: NB }, () => [...QI] as Q), root: [...BONES[0].offset] as V3, face: {} });
+export const clonePose = (p: RigPose): RigPose => ({ rot: p.rot.map((q) => [...q] as Q), root: [...p.root] as V3, face: { ...p.face } });
+
+/** posiciones y rotaciones de mundo de cada articulación */
+export function fk(p: RigPose): { pos: V3[]; wq: Q[] } {
+  const pos: V3[] = new Array(NB), wq: Q[] = new Array(NB);
+  BONES.forEach((b, i) => {
+    if (b.parent < 0) { pos[i] = p.root; wq[i] = p.rot[i]; return; }
+    const pq = wq[b.parent];
+    pos[i] = add(pos[b.parent], qrot(pq, b.offset));
+    wq[i] = qmul(pq, p.rot[i]);
+  });
+  return { pos, wq };
+}

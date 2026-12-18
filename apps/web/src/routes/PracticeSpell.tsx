@@ -95,7 +95,7 @@ export function SpellView({ words = SPELL_WORDS, onDone }: { words?: string[]; o
                 return (
                   <li key={i} aria-current={running && i === cur ? "step" : undefined}
                     className={cn("flex h-16 w-14 items-center justify-center rounded-xl font-display text-3xl",
-                      r?.resultado === "aceptada" ? "bg-moss-100 text-moss-700" : r ? "bg-amber-100 text-[#5c2c05]" :
+                      r?.resultado === "aceptada" ? "bg-moss-100 text-moss-700" : r ? "bg-amber-100 text-hl-ink" :
                         running && i === cur ? "bg-teal-900 text-paper animate-next" : "bg-teal-100 text-teal-950")}
                   >
                     {c}

@@ -22,7 +22,7 @@ export function ConsentText({ lang }: { lang: "en" | "es" }) {
   flush();
   return (
     <div lang={lang} className="space-y-3 text-[0.95rem] leading-relaxed">
-      <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-[#5c2c05]">{inline(note)}</p>
+      <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-hl-ink">{inline(note)}</p>
       {out}
     </div>
   );

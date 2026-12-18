@@ -13,3 +13,4 @@ export * from "./online";
 export * from "./text";
 export * from "./sequence";
 export * from "./neutral";
+export * from "./rig";

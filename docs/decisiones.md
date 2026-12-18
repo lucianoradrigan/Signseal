@@ -140,7 +140,7 @@ Decisiones tomadas antes de la sesión (no se reabren) y las nuevas, con fecha.
 
 ## Sesión I3 (avatares y frontend educativo)
 
-### D-I3-01 — Retargeting por rotaciones con proporciones propias (2026-12-18 08:45)
+### D-I3-01 — Retargeting por rotaciones con proporciones propias (2026-12-18 08:26)
 El avatar recibe **direcciones y rotaciones**, no posiciones. Los huesos miden lo del rig del avatar. Para asl-signs se
 aplica el aspecto 9:16 de `asl_preproc_SPEC` §3 antes de medir direcciones. El brazo se resuelve con IK de dos huesos
 hacia la muñeca de la plantilla, escalada al ancho de hombros del avatar respecto de su centro de hombros, con el codo
@@ -148,16 +148,16 @@ de la plantilla como pole. Motivo: la auditoría (§2) muestra que copiar posici
 deja desproporcionada. Impacto: la vista nueva "Simple" y los GLB. La vista Skeleton sigue dibujando los landmarks
 crudos.
 
-### D-I3-02 — Nombres de huesos: VRM Humanoid 1.0 (2026-12-18 08:45)
+### D-I3-02 — Nombres de huesos: VRM Humanoid 1.0 (2026-12-18 08:26)
 `hips, spine, chest, neck, head, {left,right}{Shoulder,UpperArm,LowerArm,Hand}` y
 `{left,right}{Thumb{Metacarpal,Proximal,Distal},Index,Middle,Ring,Little}{Proximal,Intermediate,Distal}`. El
 contrato (`docs/contrato_animacion.md`) usa estos nombres. Un GLB se adapta con un mapa de nombres.
 
-### D-I3-03 — Cara por shape keys con nombres ARKit; en la ida y vuelta se usa la cara original (2026-12-18 08:45)
+### D-I3-03 — Cara por shape keys con nombres ARKit; en la ida y vuelta se usa la cara original (2026-12-18 08:26)
 Los pesos se derivan de los 65 puntos y se normalizan por plantilla (respecto de su mediana). En la ida y vuelta de M2,
 la cara es la de la plantilla original: el criterio mide manos y cuerpo, que es lo que cambia el solver.
 
-### D-I3-04 — Vistas del reproductor (2026-12-18 08:45)
+### D-I3-04 — Vistas del reproductor (2026-12-18 08:26)
 - **Woman / Man**: GLB.
 - **Simple**: maniquí movido por el rig. Es la vista por defecto si no hay GLB.
 - **Skeleton**: landmarks crudos, como en I2.
@@ -165,7 +165,7 @@ la cara es la de la plantilla original: el criterio mide manos y cuerpo, que es 
 
 La elección se recuerda en el dispositivo (zustand persistente).
 
-### D-I3-05 — Paleta blanco/morado/amarillo con alias de compatibilidad (2026-12-18 08:45)
+### D-I3-05 — Paleta blanco/morado/amarillo con alias de compatibilidad (2026-12-18 08:26)
 Los tokens semánticos están en `@theme`. Los nombres antiguos (`teal-*`, `amber-*`, `paper`…) pasan a ser alias de los
 nuevos, así ningún componente queda con colores viejos y no hace falta reescribir todas las clases a la vez. El
 contraste AA lo verifican `tools/contrast-check` y axe.

@@ -1,0 +1,318 @@
+/**
+ * Solver landmarks → rig (I3, D-I3-01). Entrada: frames [132×4] en coordenadas de imagen (formato del paquete). Salida:
+ * RigPose (rotaciones locales VRM + pesos de la cara ARKit). Se transfieren direcciones y rotaciones; las longitudes son
+ * las del rig. La mano siempre cuelga de la muñeca del antebrazo (cinemática directa), nunca de una posición copiada.
+ */
+import { K } from "../layout";
+import { add, basis, clamp, cross, DEG, dot, len, norm, type Q, qfromBasis, qfromTo, qinv, qmul, qrot, qaxis, qclampAngle, QI, scale, slerp, sub, type V3 } from "./math";
+import { fk, type RigPose, restPose } from "./fk";
+import { BODY, BONE_INDEX as BI, BONES, FINGER_LM, FINGERS, handRest, SHOULDER_WIDTH, type Side } from "./skeleton";
+
+const FR = K * 4;
+const HAND0: Record<Side, number> = { left: 0, right: 21 };
+const POSE = 42, FACE = 67;
+/** aspecto por defecto de las plantillas de asl-signs (asl_preproc_SPEC §3: vídeo vertical 9:16) */
+export const TEMPLATE_ASPECT = 9 / 16;
+
+const ok = (f: Float32Array, k: number) => f[k * 4] === f[k * 4];
+/** punto k → espacio del avatar (isótropo, Y arriba, +Z hacia la cámara, izquierda de la persona en +X) */
+export const lmToAvatar = (f: Float32Array, k: number, a: number): V3 => [(f[k * 4] - 0.5) * a, -(f[k * 4 + 1] - 0.5), -f[k * 4 + 2] * a];
+
+/** límites anatómicos (grados): [flexión mín, máx, abducción máx] por dedo y segmento */
+const LIM: Record<string, [number, number, number][]> = {
+  Thumb: [[-45, 75, 60], [-20, 80, 25], [-30, 95, 15]],
+  other: [[-30, 100, 30], [-10, 120, 10], [-15, 95, 10]],
+};
+/** ángulo máximo de la muñeca respecto del antebrazo (evita volteos por la z poco fiable) */
+const WRIST_MAX = 150 * DEG;
+
+const palmQ = (p: V3[]): Q => { const [x, y, z] = basis(sub(p[9], p[0]), sub(p[5], p[17])); return qfromBasis(x, y, z); };
+const REST_PALM: Record<Side, Q> = { left: palmQ(handRest("left")), right: palmQ(handRest("right")) };
+
+/** rotación de mundo de la palma a partir de 21 puntos (en el espacio del avatar) */
+export const handWorldQ = (side: Side, pts: V3[]): Q => qmul(palmQ(pts), qinv(REST_PALM[side]));
+
+/**
+ * Mano: rotación local de la muñeca (respecto de `parentWq`, el antebrazo) y de cada falange, con límites. `pts` en el
+ * espacio del avatar (cualquier escala). Escribe en `pose`.
+ */
+export function solveHand(pose: RigPose, side: Side, pts: V3[], parentWq: Q) {
+  const hw = handWorldQ(side, pts);
+  const local = qclampAngle(qmul(qinv(parentWq), hw), WRIST_MAX);
+  pose.rot[BI[`${side}Hand`]] = local;
+  const W0 = qmul(parentWq, local);
+  for (const f of FINGERS) {
+    let W = W0;
+    const segs = f === "Thumb" ? ["Metacarpal", "Proximal", "Distal"] : ["Proximal", "Intermediate", "Distal"];
+    const lim = LIM[f === "Thumb" ? "Thumb" : "other"];
+    segs.forEach((s, k) => {
+      const lm = FINGER_LM[f] + k, bi = BI[`${side}${f}${s}`];
+      const childOff = BONES[bi + 1].offset;                          // hijo inmediato: siguiente segmento o punta
+      const r = norm(childOff);
+      let n: V3 = [0, -1, 0];
+      const sd = norm(cross(r, n)); n = cross(sd, r);
+      const d = sub(pts[lm + 1], pts[lm]);
+      if (len(d) < 1e-9) { pose.rot[bi] = [...QI] as Q; return; }
+      const t = qrot(qinv(W), norm(d));
+      const ta = dot(t, r), tn = dot(t, n), ts = dot(t, sd);
+      const [fmin, fmax, amax] = lim[k];
+      const flex = clamp(Math.atan2(tn, ta), fmin * DEG, fmax * DEG);
+      const abd = clamp(Math.atan2(ts, Math.hypot(ta, tn)), -amax * DEG, amax * DEG);
+      const dir = add(scale(add(scale(r, Math.cos(flex)), scale(n, Math.sin(flex))), Math.cos(abd)), scale(sd, Math.sin(abd)));
+      const q = qfromTo(r, norm(dir));
+      pose.rot[bi] = q; W = qmul(W, q);
+    });
+  }
+}
+
+const sx = (side: Side) => (side === "left" ? 1 : -1);
+/** IK de dos huesos: brazo y antebrazo hacia `target` (mundo), con `pole` como dirección preferida del codo. */
+export function solveArm(pose: RigPose, side: Side, target: V3, pole: V3) {
+  const { pos, wq } = fk(pose);
+  const ui = BI[`${side}UpperArm`], li = BI[`${side}LowerArm`];
+  const S = pos[ui], L1 = BODY.upperLen, L2 = BODY.lowerLen;
+  let D = sub(target, S);
+  const d = clamp(len(D), Math.abs(L1 - L2) + 1e-3, L1 + L2 - 1e-3);
+  const dirD = norm(D, [sx(side), 0, 0]);
+  D = scale(dirD, d);
+  const a = (L1 * L1 + d * d - L2 * L2) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  let pp = sub(pole, scale(dirD, dot(pole, dirD)));
+  pp = norm(pp, norm(cross(dirD, [0, 0, 1]), [0, -1, 0]));
+  const E = add(add(S, scale(dirD, a)), scale(pp, h));
+  const dU = norm(sub(E, S)), dF = norm(sub(add(S, D), E));
+  let hinge = cross(dU, dF);
+  if (len(hinge) < 1e-4) hinge = cross(dU, pp.map((x) => -x) as V3);
+  hinge = norm(hinge, [0, -sx(side), 0]);
+  const r: V3 = [sx(side), 0, 0], hr: V3 = [0, -sx(side), 0];
+  const [rx, ry, rz] = basis(r, hr), [tx, ty, tz] = basis(dU, hinge);
+  const QU = qmul(qfromBasis(tx, ty, tz), qinv(qfromBasis(rx, ry, rz)));
+  const QF = qmul(qfromTo(dU, dF), QU);
+  const parentW = wq[BONES[ui].parent];
+  pose.rot[ui] = qmul(qinv(parentW), QU);
+  pose.rot[li] = qmul(qinv(QU), QF);
+}
+
+/** brazo relajado (sin datos): hacia abajo, un poco adelante */
+function relaxArm(pose: RigPose, side: Side) {
+  const { pos } = fk(pose);
+  const S = pos[BI[`${side}UpperArm`]];
+  solveArm(pose, side, add(S, [0.06 * sx(side), -0.48, 0.12]), [0.3 * sx(side), -0.2, -1]);
+  pose.rot[BI[`${side}Hand`]] = qaxis([sx(side), 0, 0], -sx(side) * 70 * DEG);    // palma hacia el muslo
+  relaxFingers(pose, side);
+}
+
+/** dedos ligeramente flexionados (mano en reposo) */
+export function relaxFingers(pose: RigPose, side: Side, amount = 1) {
+  for (const f of FINGERS) {
+    const segs = f === "Thumb" ? ["Metacarpal", "Proximal", "Distal"] : ["Proximal", "Intermediate", "Distal"];
+    segs.forEach((s, k) => {
+      const bi = BI[`${side}${f}${s}`], r = norm(BONES[bi + 1].offset);
+      const axis = norm(cross(r, [0, -1, 0]));
+      pose.rot[bi] = qaxis(axis, (f === "Thumb" ? 8 : [18, 22, 12][k]) * DEG * amount);
+    });
+  }
+}
+
+export interface SolveOpts { aspect?: number; prev?: RigPose | null; smooth?: number }
+
+/** un frame [132×4] → pose del rig */
+export function solveFrame(f: Float32Array, opts: SolveOpts = {}): RigPose {
+  const a = opts.aspect ?? TEMPLATE_ASPECT;
+  const pose = restPose();
+  const P = (k: number): V3 | null => (ok(f, k) ? lmToAvatar(f, k, a) : null);
+  const ls = P(POSE + 11), rs = P(POSE + 12);
+  if (ls && rs) {
+    const v = sub(ls, rs);
+    const roll = clamp(Math.atan2(v[1], v[0]), -15 * DEG, 15 * DEG), yaw = clamp(Math.atan2(-v[2] * 0.3, v[0]), -20 * DEG, 20 * DEG);
+    pose.rot[BI.chest] = qmul(qaxis([0, 1, 0], yaw), qaxis([0, 0, 1], roll));
+    // cabeza: orejas (balanceo), nariz respecto del punto medio de las orejas (giro y cabeceo)
+    const e1 = P(POSE + 7), e2 = P(POSE + 8), nose = P(POSE + 0);
+    if (e1 && e2 && nose) {
+      const e = sub(e1, e2), mid = scale(add(e1, e2), 0.5), ew = Math.hypot(e[0], e[1]) || 1;
+      const hroll = clamp(Math.atan2(e[1], e[0]) - roll, -25 * DEG, 25 * DEG);
+      const hyaw = clamp(Math.asin(clamp(((nose[0] - mid[0]) / ew) * 2, -1, 1)), -35 * DEG, 35 * DEG);
+      const hpitch = clamp(((mid[1] - nose[1]) / ew - 0.12) * 1.5, -25 * DEG, 25 * DEG);
+      const hq = qmul(qmul(qaxis([0, 1, 0], hyaw), qaxis([1, 0, 0], hpitch)), qaxis([0, 0, 1], hroll));
+      const half = slerp(QI, hq, 0.5);
+      pose.rot[BI.neck] = half; pose.rot[BI.head] = half;
+    }
+    const Ct = scale(add(ls, rs), 0.5), wt = Math.hypot(v[0], v[1]) || 1, s = SHOULDER_WIDTH / wt;
+    const base = fk(pose).pos;
+    const Ca = scale(add(base[BI.leftUpperArm], base[BI.rightUpperArm]), 0.5);
+    for (const side of ["left", "right"] as const) {
+      const h0 = HAND0[side], pw = side === "left" ? 15 : 16, pe = side === "left" ? 13 : 14, ps = side === "left" ? 11 : 12;
+      const wristT = P(h0) ?? P(POSE + pw);
+      if (!wristT) { relaxArm(pose, side); continue; }
+      const S = fk(pose).pos[BI[`${side}UpperArm`]];
+      const rel = sub(wristT, Ct);
+      let tgt: V3 = add(Ca, [rel[0] * s, rel[1] * s, 0]);
+      // profundidad: la z de la pose es poco fiable; se acota por el alcance y se mantiene la mano delante del cuerpo
+      let D = sub(tgt, S);
+      const L = (BODY.upperLen + BODY.lowerLen) * 0.97, dxy = Math.hypot(D[0], D[1]);
+      if (dxy > L) { D = scale([D[0], D[1], 0], L / dxy); }
+      else { const zmax = Math.sqrt(L * L - dxy * dxy), zd = rel[2] * s * 0.35; D = [D[0], D[1], clamp(Math.max(zd, 0.16), Math.min(0.16, zmax), zmax)]; }
+      tgt = add(S, D);
+      const E = P(POSE + pe), Sh = P(POSE + ps);
+      const def: V3 = [0.5 * sx(side), -0.6, -0.6];
+      const pole = E && Sh ? norm(add(scale(norm([E[0] - Sh[0], E[1] - Sh[1], (E[2] - Sh[2]) * 0.2]), 0.7), scale(norm(def), 0.3))) : norm(def);
+      solveArm(pose, side, tgt, pole);
+      if (ok(f, h0)) {
+        const pts = Array.from({ length: 21 }, (_, j) => lmToAvatar(f, h0 + j, a));
+        solveHand(pose, side, pts, fk(pose).wq[BI[`${side}LowerArm`]]);
+      } else if (opts.prev) {
+        for (const b of BONES.map((x, i) => [x, i] as const).filter(([x]) => x.name.startsWith(side) && /Thumb|Index|Middle|Ring|Little|Hand$/.test(x.name)))
+          pose.rot[b[1]] = [...opts.prev.rot[b[1]]] as Q;
+      }
+    }
+  } else { relaxArm(pose, "left"); relaxArm(pose, "right"); }
+  if (opts.prev && opts.smooth) for (let i = 0; i < pose.rot.length; i++) pose.rot[i] = slerp(opts.prev.rot[i], pose.rot[i], 1 - opts.smooth);
+  return pose;
+}
+
+/** secuencia [T,132,4] → poses (con suavizado temporal ligero) y pesos de cara normalizados por plantilla */
+export function solveSequence(frames: Float32Array, aspect = TEMPLATE_ASPECT, smooth = 0.3): RigPose[] {
+  const T = frames.length / FR, out: RigPose[] = [];
+  const fb = faceBaseline(frames);
+  for (let t = 0; t < T; t++) {
+    const f = frames.subarray(t * FR, (t + 1) * FR);
+    const p = solveFrame(f, { aspect, prev: out[t - 1] ?? null, smooth: t ? smooth : 0 });
+    p.face = faceWeights(f, fb);
+    out.push(p);
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ deletreo
+
+/**
+ * Pose de deletreo: brazo dominante canónico (mano frente al hombro, a la altura del pecho), mano con la orientación y
+ * los dedos de la imagen ASL-HG (`hand` 21×3 de imagen, aspecto `handAspect`). El otro brazo, relajado.
+ */
+export function solveLetter(hand: number[][] | null, handAspect = 1, side: Side = "right"): RigPose {
+  const pose = restPose();
+  const other: Side = side === "right" ? "left" : "right";
+  relaxArm(pose, other);
+  const S = fk(pose).pos[BI[`${side}UpperArm`]];
+  solveArm(pose, side, add(S, [0.07 * -sx(side), -0.2, 0.3]), [0.6 * sx(side), -0.7, -0.4]);
+  const W = fk(pose).wq[BI[`${side}LowerArm`]];
+  if (hand) {
+    const pts = hand.map((p) => [p[0] * handAspect, -p[1], -p[2] * handAspect] as V3);
+    solveHand(pose, side, side === "right" ? pts : pts.map((p) => [-p[0], p[1], p[2]] as V3), W);
+  }
+  return pose;
+}
+
+// ------------------------------------------------------------------ cara (shape keys ARKit)
+
+export const FACE_KEYS = ["browInnerUp", "browDown_L", "browDown_R", "browOuterUp_L", "browOuterUp_R", "jawOpen", "mouthClose",
+  "mouthFunnel", "mouthPucker", "mouthSmile_L", "mouthSmile_R", "mouthStretch_L", "mouthStretch_R", "mouthPress_L", "mouthPress_R",
+  "cheekPuff", "eyeBlink_L", "eyeBlink_R"] as const;
+type FaceFeat = { gap: number; width: number; browL: number; browR: number; browInL: number; browInR: number; cornerL: number; cornerR: number; cheek: number; lipH: number };
+
+function faceFeatures(f: Float32Array): FaceFeat | null {
+  const F = (j: number) => FACE + j;
+  for (const j of [0, 5, 10, 25, 35, 61, 62, 63, 64]) if (!ok(f, F(j))) return null;
+  const y = (j: number) => f[F(j) * 4 + 1], x = (j: number) => f[F(j) * 4];
+  const H = Math.abs(y(61) - y(62)) || 1;
+  const mean = (js: number[], c: (j: number) => number) => js.reduce((s, j) => s + c(j), 0) / js.length;
+  // en la imagen sin espejo, la izquierda de la persona está a la derecha (x mayor)
+  const b1 = [40, 41, 42, 43, 44, 45, 46, 47, 48, 49], b2 = [50, 51, 52, 53, 54, 55, 56, 57, 58, 59];
+  const leftFirst = mean(b1, x) > mean(b2, x);
+  const bl = leftFirst ? b1 : b2, br = leftFirst ? b2 : b1;
+  const inner = (b: number[]) => [...b].sort((p, q) => Math.abs(x(p) - x(60)) - Math.abs(x(q) - x(60))).slice(0, 3);
+  const nose = y(60);
+  const cL = x(0) > x(10) ? 0 : 10, cR = cL === 0 ? 10 : 0;
+  return {
+    gap: (mean([34, 35, 36], y) - mean([24, 25, 26], y)) / H,
+    width: Math.abs(x(0) - x(10)) / H,
+    lipH: (mean([14, 15, 16], y) - mean([4, 5, 6], y)) / H,
+    browL: (nose - mean(bl, y)) / H, browR: (nose - mean(br, y)) / H,
+    browInL: (nose - mean(inner(bl), y)) / H, browInR: (nose - mean(inner(br), y)) / H,
+    cornerL: (y(5) - y(cL)) / H, cornerR: (y(5) - y(cR)) / H,
+    cheek: Math.abs(x(63) - x(64)) / H,
+  };
+}
+/** mediana de cada rasgo de la cara en la plantilla (normalización por persona) */
+export function faceBaseline(frames: Float32Array): FaceFeat | null {
+  const T = frames.length / FR, all: FaceFeat[] = [];
+  for (let t = 0; t < T; t++) { const g = faceFeatures(frames.subarray(t * FR, (t + 1) * FR)); if (g) all.push(g); }
+  if (!all.length) return null;
+  const med = (k: keyof FaceFeat) => { const s = all.map((g) => g[k]).sort((p, q) => p - q); return s[Math.floor(s.length / 2)]; };
+  return Object.fromEntries((Object.keys(all[0]) as (keyof FaceFeat)[]).map((k) => [k, med(k)])) as FaceFeat;
+}
+export function faceWeights(f: Float32Array, base: FaceFeat | null): Record<string, number> {
+  const w: Record<string, number> = Object.fromEntries(FACE_KEYS.map((k) => [k, 0]));
+  const g = faceFeatures(f);
+  if (!g || !base) return w;
+  const c = (x: number) => clamp(x, 0, 1);
+  w.jawOpen = c((g.gap - base.gap) / 0.12 + Math.max(0, base.gap) / 0.12 * 0);
+  w.mouthClose = c((base.lipH - g.lipH) / 0.04);
+  w.mouthPucker = c((base.width - g.width) / 0.08);
+  w.mouthFunnel = c(Math.min(w.mouthPucker, w.jawOpen * 2));
+  w.mouthStretch_L = w.mouthStretch_R = c((g.width - base.width) / 0.1);
+  w.mouthSmile_L = c((g.cornerL - base.cornerL) / 0.03); w.mouthSmile_R = c((g.cornerR - base.cornerR) / 0.03);
+  w.mouthPress_L = w.mouthPress_R = c((base.lipH - g.lipH) / 0.05);
+  w.browInnerUp = c(((g.browInL - base.browInL) + (g.browInR - base.browInR)) / 2 / 0.04);
+  w.browOuterUp_L = c((g.browL - base.browL) / 0.04); w.browOuterUp_R = c((g.browR - base.browR) / 0.04);
+  w.browDown_L = c((base.browL - g.browL) / 0.03); w.browDown_R = c((base.browR - g.browR) / 0.03);
+  w.cheekPuff = c((g.cheek - base.cheek) / 0.06);
+  return w;
+}
+
+// ------------------------------------------------------------------ espejo, transiciones, reconstrucción
+
+const SWAP = BONES.map((b) => BI[b.name.startsWith("left") ? "right" + b.name.slice(4) : b.name.startsWith("right") ? "left" + b.name.slice(5) : b.name]);
+/** reflexión del esqueleto en el plano X = 0 (zurdos, D-I2-05): intercambia lados y refleja las rotaciones */
+export function mirrorPose(p: RigPose): RigPose {
+  const rot = p.rot.map((_, i) => { const q = p.rot[SWAP[i]]; return [q[0], -q[1], -q[2], q[3]] as Q; });
+  const face = { ...p.face };
+  for (const k of Object.keys(face)) {
+    const m = k.endsWith("_L") ? k.slice(0, -2) + "_R" : k.endsWith("_R") ? k.slice(0, -2) + "_L" : k;
+    face[k] = p.face[m] ?? 0;
+  }
+  return { rot, root: [-p.root[0], p.root[1], p.root[2]], face };
+}
+export function slerpPose(a: RigPose, b: RigPose, t: number): RigPose {
+  const face: Record<string, number> = {};
+  for (const k of new Set([...Object.keys(a.face), ...Object.keys(b.face)])) face[k] = (a.face[k] ?? 0) * (1 - t) + (b.face[k] ?? 0) * t;
+  return { rot: a.rot.map((q, i) => slerp(q, b.rot[i], t)), root: [a.root[0] + (b.root[0] - a.root[0]) * t, a.root[1] + (b.root[1] - a.root[1]) * t, a.root[2] + (b.root[2] - a.root[2]) * t], face };
+}
+
+/** 21 puntos de una mano del avatar (mundo) */
+export function avatarHandPoints(pose: RigPose, side: Side): V3[] {
+  const { pos } = fk(pose);
+  const out: V3[] = new Array(21);
+  out[0] = pos[BI[`${side}Hand`]];
+  BONES.forEach((b, i) => { if (b.landmark !== undefined && b.landmark > 0 && b.name.startsWith(side)) out[b.landmark] = pos[i]; });
+  return out;
+}
+
+/**
+ * Reconstruye un frame [132×4] en el espacio de imagen de la plantilla original: manos y brazos desde el avatar
+ * (cinemática directa), devueltos a la escala de la plantilla por el ancho de hombros; cabeza, caderas y cara, los
+ * originales (D-I3-03). Para la prueba de ida y vuelta.
+ */
+export function reconstructFrame(pose: RigPose, orig: Float32Array, aspect = TEMPLATE_ASPECT): Float32Array {
+  const o = new Float32Array(orig);
+  if (!ok(orig, POSE + 11) || !ok(orig, POSE + 12)) return o;
+  const ls = lmToAvatar(orig, POSE + 11, aspect), rs = lmToAvatar(orig, POSE + 12, aspect);
+  const v = sub(ls, rs), s = SHOULDER_WIDTH / (Math.hypot(v[0], v[1]) || 1), Ct = scale(add(ls, rs), 0.5);
+  const { pos } = fk(pose);
+  const Ca = scale(add(pos[BI.leftUpperArm], pos[BI.rightUpperArm]), 0.5);
+  const back = (p: V3): V3 => { const r = add(Ct, scale(sub(p, Ca), 1 / s)); return [r[0] / aspect + 0.5, -r[1] + 0.5, -r[2] / aspect]; };
+  const put = (k: number, p: V3) => { const b = back(p); o.set([b[0], b[1], b[2], 1], k * 4); };
+  for (const side of ["left", "right"] as const) {
+    const sideIdx = side === "left" ? 0 : 1;
+    put(POSE + 11 + sideIdx, pos[BI[`${side}UpperArm`]]);
+    put(POSE + 13 + sideIdx, pos[BI[`${side}LowerArm`]]);
+    put(POSE + 15 + sideIdx, pos[BI[`${side}Hand`]]);
+    const hp = avatarHandPoints(pose, side);
+    put(POSE + 17 + sideIdx, hp[17]); put(POSE + 19 + sideIdx, hp[5]); put(POSE + 21 + sideIdx, hp[2]);
+    const h0 = HAND0[side];
+    if (ok(orig, h0)) for (let j = 0; j < 21; j++) {
+      const b = back(hp[j]);
+      o.set([b[0], b[1], (b[2] - back(hp[0])[2]), 1], (h0 + j) * 4);        // z de la mano relativa a su muñeca
+    }
+  }
+  return o;
+}

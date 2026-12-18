@@ -1,20 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #12201f;
-  --color-paper: #f7f3ec;
+  /* I3 (D-I3-05): tokens semánticos blanco / morado / amarillo. Contraste AA verificado por tools/contrast-check. */
+  --color-surface: #f7f6fb;          /* superficies */
+  --color-line: #e4e0ef;             /* bordes suaves */
+  --color-ink: #1b1530;              /* texto */
+  --color-muted: #5a5470;            /* texto secundario (AA sobre blanco y surface) */
+  --color-paper: #ffffff;            /* fondo de página */
   --color-card: #ffffff;
-  --color-teal-950: #0b2b2c;
-  --color-teal-900: #0f3d3e;
-  --color-teal-700: #1d6a6b;
-  --color-teal-100: #d9ecea;
-  --color-amber-600: #b45309;
-  --color-amber-100: #fdf0d5;
-  --color-rose-700: #b4233c;
-  --color-rose-100: #fbe3e7;
-  --color-moss-700: #3c6e1f;
-  --color-moss-100: #e3f1d8;
-  --color-muted: #5b6766;
+  --color-brand-950: #24124f;        /* morado profundo: texto de marca */
+  --color-brand-900: #3d1d86;        /* acción principal (texto blanco) */
+  --color-brand-700: #5b2dc4;        /* navegación activa, foco, progreso */
+  --color-brand-200: #ddd2f7;        /* hover de superficies moradas */
+  --color-brand-100: #eee8fb;        /* fondos de estado seleccionado */
+  --color-brand-50: #f6f3fd;
+  --color-hl-100: #fff4c2;           /* resaltado educativo: fondo amarillo */
+  --color-hl-300: #ffe066;
+  --color-hl-500: #f2c200;           /* borde / marca amarilla (nunca texto) */
+  --color-hl-ink: #4a3800;           /* texto sobre amarillo */
+  --color-ok-700: #2f6a1d;  --color-ok-100: #e3f1d8;
+  --color-bad-700: #b4233c; --color-bad-100: #fbe3e7;
+  --color-neutral-100: #ecebf0;
+  /* alias de compatibilidad (nombres de I1/I2 → tokens nuevos) */
+  --color-teal-950: var(--color-brand-950);
+  --color-teal-900: var(--color-brand-900);
+  --color-teal-800: var(--color-brand-900);
+  --color-teal-700: var(--color-brand-700);
+  --color-teal-100: var(--color-brand-100);
+  --color-amber-800: var(--color-hl-ink);
+  --color-amber-600: var(--color-hl-500);
+  --color-amber-100: var(--color-hl-100);
+  --color-rose-700: var(--color-bad-700);
+  --color-rose-100: var(--color-bad-100);
+  --color-moss-700: var(--color-ok-700);
+  --color-moss-100: var(--color-ok-100);
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, serif;
   --radius-xl: 1rem;
@@ -23,7 +42,7 @@
 @layer base {
   html { color: var(--color-ink); background: var(--color-paper); -webkit-text-size-adjust: 100%; }
   body { @apply font-sans antialiased min-h-dvh; }
-  :focus-visible { outline: 3px solid var(--color-amber-600); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--color-brand-700); outline-offset: 2px; }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -37,3 +56,6 @@
 .animate-next { animation: slide-in 280ms ease-out; }
 @keyframes pulse-beat { 0% { transform: scale(1); } 15% { transform: scale(1.25); } 100% { transform: scale(1); } }
 .metronome-beat { animation: pulse-beat 400ms ease-out; }
+
+/* I3: resaltado educativo ("qué mirar"): fondo amarillo con borde, texto oscuro */
+.hl { background: var(--color-hl-100); color: var(--color-hl-ink); border-left: 4px solid var(--color-hl-500); }

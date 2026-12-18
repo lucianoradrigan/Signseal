@@ -1,6 +1,6 @@
 # Auditoría I3: avatares y frontend educativo (Fase 1, solo lectura)
 
-Fecha: 2026-12-18, 08:22–08:45. Base: `b7eebc8` (tags `v0.1`, `integracion-i2`).
+Fecha: 2026-12-18, 08:22–08:26. Base: `b7eebc8` (tags `v0.1`, `integracion-i2`).
 Fuentes leídas:
 
 - `docs/reporte_i2_para_claude.md`, `docs/reporte_i1_para_claude.md`, `docs/decisiones.md` y `docs/arquitectura.md`;

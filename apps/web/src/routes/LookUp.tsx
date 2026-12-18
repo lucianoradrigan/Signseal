@@ -140,7 +140,7 @@ function Dictionary({ signs, onPick }: { signs?: Sign[]; onPick: (gloss: string)
         <input value={f} onChange={(e) => setF(e.target.value)} placeholder="Filter…" className="min-h-12 w-full rounded-xl border border-black/15 bg-white px-3" /></label>
       <ul className="flex flex-wrap gap-2" aria-label="Signs">
         {list.map((s) => (
-          <li key={s.sign_id}><button className="min-h-12 rounded-lg bg-teal-100 px-3 hover:bg-[#c7e2df]" onClick={() => onPick(s.glosa)}>{s.glosa}</button></li>
+          <li key={s.sign_id}><button className="min-h-12 rounded-lg bg-teal-100 px-3 hover:bg-brand-200" onClick={() => onPick(s.glosa)}>{s.glosa}</button></li>
         ))}
       </ul>
     </Card>
