@@ -25,7 +25,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--who", required=True)
 ap.add_argument("--mesh", required=True)
 ap.add_argument("--out", required=True)
-ap.add_argument("--headcut", type=float, default=0.22)   # fracción de la altura (desde arriba) donde termina la cabeza
+ap.add_argument("--headcut", type=float, default=0.22)
+ap.add_argument("--dump-proxy", default=None, help="npz con la ropa/pelo/piel de I4 llevados a la malla nueva (para adapt_tex.py)")   # fracción de la altura (desde arriba) donde termina la cabeza
 A = ap.parse_args(a)
 REP = {"variante": A.mesh, "personaje": A.who}
 
@@ -71,6 +72,7 @@ log("manos I4", len(hands.data.vertices), "vértices")
 BN = [b.name for b in rig.data.bones]
 BI_ = {n: i for i, n in enumerate(BN)}
 PXv, PXt, PXw = [], [], []
+PXo, PXuv = [], []   # por objeto: (nombre, desde, hasta); UV por esquina de triángulo
 for o in bpy.data.objects:
     if o.type != "MESH" or o is hands or not o.vertex_groups:
         continue
@@ -88,6 +90,9 @@ for o in bpy.data.objects:
     off = sum(len(x) for x in PXv)
     PXv.append(np.array([(o.matrix_world @ v.co)[:] for v in me.vertices]))
     PXt.append(np.array([t.vertices[:] for t in me.loop_triangles]) + off)
+    uvd = me.uv_layers.active.data if me.uv_layers.active else None
+    PXuv.append(np.array([[uvd[l].uv[:] for l in t.loops] for t in me.loop_triangles], np.float32) if uvd else np.zeros((len(me.loop_triangles), 3, 2), np.float32))
+    PXo.append((o.name, off, off + len(me.vertices), len(np.concatenate(PXuv[:-1])) if len(PXuv) > 1 else 0, len(np.concatenate(PXuv))))
     PXw.append(w)
 PXv, PXt, PXw = np.concatenate(PXv), np.concatenate(PXt), np.concatenate(PXw)
 PXw /= np.maximum(PXw.sum(1, keepdims=True), 1e-6)
@@ -292,6 +297,9 @@ log("ajuste", json.dumps(fits))
 Tb = np.array([np.array(NEW[n] @ OLD[n].inverted()) for n in BN])          # (B, 4, 4)
 Ph = np.c_[PXv, np.ones(len(PXv))]
 PXd = np.einsum("vb,bij,vj->vi", PXw, Tb, Ph)[:, :3]
+if A.dump_proxy:
+    np.savez_compressed(A.dump_proxy, pos=PXd, rest=PXv / s, tris=PXt, uv=np.concatenate(PXuv), objs=np.array(json.dumps(PXo)))
+    log("proxy guardado en", A.dump_proxy)
 
 # --- borrar las manos-mitón de la malla nueva ----------------------------------------------------------------------------
 bones = rig.data.bones

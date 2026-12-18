@@ -34,7 +34,7 @@ export interface PlayerClip {
 const SPEEDS = [0.25, 0.5, 0.75, 1];
 const VIEWS: { v: AvatarView; label: string }[] = [
   { v: "woman", label: "Woman" }, { v: "man", label: "Man" },
-  { v: "woman_3d", label: "Woman 3D (preview)" }, { v: "man_3d", label: "Man 3D (preview)" },
+  { v: "woman_3d", label: "Woman (likeness)" }, { v: "man_3d", label: "Man (likeness)" },
   { v: "woman_i3", label: "Woman (I3)" }, { v: "man_i3", label: "Man (I3)" }, { v: "simple", label: "Simple figure" },
   { v: "skeleton", label: "Skeleton" }, { v: "classic", label: "Classic figure (v0.1)" },
 ];

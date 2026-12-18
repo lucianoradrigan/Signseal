@@ -633,3 +633,29 @@ quedaba muy grueso para separar la manga). Script: `tools/avatars/gen3d/rig_i5.p
 - Al levantar el brazo se ve el costado abierto.
 - La piel proyectada en el pantalón sigue ahí.
 - Las manos de I4 son de color plano.
+
+### D-I5-15 — I4 adaptado a las referencias (pedido de la persona, tras ver el preview generado)
+La malla generada animada se veía mal: superficie blanda, costados abiertos, proporciones del dibujo. Se adapta I4
+(misma geometría, esqueleto, manos, cara con expresiones y clips) con **texturas del dibujo** para la ropa, el pelo y
+los zapatos. Scripts: `tools/avatars/gen3d/adapt_tex.py` y `adapt_i4_build.py`.
+
+**Correspondencia**
+- Base: las prendas de I4, deformadas sobre la malla generada (`rig_i5.py --dump-proxy`).
+- **Ropa:** cada téxel de I4 toma el color del punto más cercano de la superficie generada, con normal compatible.
+- **Pelo:** proyección radial desde el centro de la cabeza, con el promedio de las 5 muestras más exteriores.
+
+**Reglas por zona**
+- Sin color de piel en la ropa ni en el pelo; bajo el 49 % de la altura, tampoco piel en sombra ni lo que está a menos
+  de 3 cm de la mano dibujada.
+- Espalda de la camisa de Man = frente espejado (la espalda generada era un relleno).
+- Escote de Man: muestreo 10 cm más abajo, porque la barba generada tapa el pecho.
+
+**Web**
+- GLB privados `avatars/private/{woman,man}_adapt.glb`, publicados como "Woman (likeness)" y "Man (likeness)" (ids
+  `woman_3d` / `man_3d`).
+- La malla generada animada queda en disco, fuera del menú.
+
+**Límites**
+- La cara sigue siendo la de I4 (realista, no la del dibujo).
+- El pelo de Woman conserva la forma lacia de I4; solo cambió el color.
+- Solapas del cardigan algo manchadas.
