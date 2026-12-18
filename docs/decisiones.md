@@ -597,3 +597,39 @@ hacia adelante) y queda en `inputs.json` (`perfil_mira`).
 
 - **Limpieza y proyección:** la mitad de perfil se espeja internamente, para trabajar siempre con la cara a la derecha.
 - **Renders de perfil:** salen del mismo lado que la hoja (+X), para compararlos sin espejar el dibujo.
+
+### D-I5-14 — Animar las variantes TripoSG en la plataforma (pedido de la persona, 16:40)
+Pedido: "animalos". Se usaron las dos recomendadas (`*_sg_body_s0`), remalladas a ~150 k triángulos (a 40 k el torso
+quedaba muy grueso para separar la manga). Script: `tools/avatars/gen3d/rig_i5.py`.
+
+**Esqueleto**
+- Se usa el de I4 (53 huesos), escalado y ajustado a la malla:
+  - **profundidad:** desfase en y medido en la cadera; el pelo sesgaba el centrado;
+  - **hombros:** bajo el mentón;
+  - **codo y muñeca:** sobre el eje real de la manga;
+  - **rodillas y tobillos:** por cortes de la malla.
+- Los huesos se mueven con rotaciones mínimas.
+
+**Manos:** las manos-mitón se borran y se reemplazan por las de I4, con dedos y pesos, llevadas rígidamente a la muñeca.
+
+**Pesos**
+1. **Base:** se transfieren de la piel, ropa y pelo de I4, llevados a la pose nueva (punto más cercano, baricéntrico).
+   El calor fallaba y la distancia confundía manga con costado.
+2. **Brazo:** elipse por corte, medida con la cuerda de la mitad exterior y con ventana de profundidad sin el pelo.
+   También cuenta como brazo lo que el proxy da como antebrazo con más de 60 %.
+3. **Corte:** la manga, fundida con el costado en la malla generada, se separa del torso por caras debajo de la
+   axila.
+4. **Limpieza:** se borran restos y piezas sueltas.
+
+**Web (privado)**
+- GLB en `apps/web/public/avatars/private/` (gitignored) con su propio `index.json`. La web lo suma al índice público
+  si existe.
+- Opciones "Woman 3D (preview)" y "Man 3D (preview)", solo si el archivo existe. Contorno también en mallas texturadas
+  (`outline_textured`).
+- Los avatares de I4 no cambian; `avatar_visible.spec` pasa 3/3.
+
+**Límites**
+- Sin shape keys de cara: no parpadean ni gesticulan.
+- Al levantar el brazo se ve el costado abierto.
+- La piel proyectada en el pantalón sigue ahí.
+- Las manos de I4 son de color plano.

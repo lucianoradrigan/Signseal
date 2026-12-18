@@ -34,12 +34,15 @@ export interface PlayerClip {
 const SPEEDS = [0.25, 0.5, 0.75, 1];
 const VIEWS: { v: AvatarView; label: string }[] = [
   { v: "woman", label: "Woman" }, { v: "man", label: "Man" },
+  { v: "woman_3d", label: "Woman 3D (preview)" }, { v: "man_3d", label: "Man 3D (preview)" },
   { v: "woman_i3", label: "Woman (I3)" }, { v: "man_i3", label: "Man (I3)" }, { v: "simple", label: "Simple figure" },
   { v: "skeleton", label: "Skeleton" }, { v: "classic", label: "Classic figure (v0.1)" },
 ];
 const FLAG_SIGNS = new Set(flags.signs), FLAG_LETTERS = new Set(flags.letters);
 const TRANS = 8;
-const isGlbView = (v: AvatarView) => v === "woman" || v === "man" || v === "woman_i3" || v === "man_i3";
+const isGlbView = (v: AvatarView) => v === "woman" || v === "man" || v === "woman_3d" || v === "man_3d" || v === "woman_i3" || v === "man_i3";
+/** I5: vistas privadas (solo aparecen si su GLB está en /avatars/private/) */
+const PRIVATE_VIEWS = new Set<AvatarView>(["woman_3d", "man_3d"]);
 
 /** I4: clips limpios (/avatars/clips.json: idle, letter_X, sign_<id>), en el espacio del contrato */
 let clipLibP: Promise<ClipFile | null> | null = null;
@@ -130,10 +133,11 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   useEffect(() => setMirror(mirrored), [mirrored]);
   useEffect(() => { void import("./player/glbAvatar").then((m) => m.availableAvatars()).then((a) => setGlbIds(a.map((x) => x.id))).catch(() => setGlbIds([])); }, []);
   // D-I3.1-01: solo Woman / Man en la interfaz; Simple, Skeleton y Classic quedan para ?debug=1
-  const baseView: AvatarView = dbg ? view : view === "man" ? "man" : "woman";
+  const baseView: AvatarView = dbg ? view : view === "man" ? "man" : PRIVATE_VIEWS.has(view) && glbIds?.includes(view) ? view : "woman";
   const glbMissing = isGlbView(baseView) && glbIds !== null && !glbIds.includes(baseView);
   const effView: AvatarView = dbg && glbMissing ? "simple" : baseView;
-  const views = dbg ? VIEWS : VIEWS.filter((o) => o.v === "woman" || o.v === "man");
+  const views = (dbg ? VIEWS : VIEWS.filter((o) => o.v === "woman" || o.v === "man" || PRIVATE_VIEWS.has(o.v)))
+    .filter((o) => !PRIVATE_VIEWS.has(o.v) || !!glbIds?.includes(o.v));
 
   // I4: si hay clip limpio, su duración manda (los frames de la plantilla se remuestrean a esa longitud)
   const eff = useMemo(() => clips.map((c) => { const k = lib?.clips[clipKey(c)]; return k && k.n > 1 ? { ...c, frames: resampleFrames(c.frames, k.n) } : c; }), [clips, lib]);

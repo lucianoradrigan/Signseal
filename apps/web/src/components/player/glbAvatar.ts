@@ -16,11 +16,15 @@ export interface AvatarEntry {
   style?: "comic" | "legacy";
   proportions?: { head: number; hand: number };
   toon?: import("./toon").ToonCfg;
+  /** I5: contorno también en mallas con textura (los personajes generados son una sola malla texturada) */
+  outline_textured?: boolean;
 }
 let indexP: Promise<AvatarEntry[]> | null = null;
 /** lista de GLB disponibles (vacía si el pipeline aún no los produjo) */
 export function availableAvatars(): Promise<AvatarEntry[]> {
-  indexP ??= fetch("/avatars/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { avatars: [] })).then((j) => j.avatars ?? []).catch(() => []);
+  const get = (u: string) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { avatars: [] })).then((j) => (j.avatars ?? []) as AvatarEntry[]).catch(() => [] as AvatarEntry[]);
+  // I5: /avatars/private/index.json (fuera de git, solo en esta máquina) se suma si existe
+  indexP ??= Promise.all([get("/avatars/index.json"), get("/avatars/private/index.json")]).then(([a, b]) => [...a, ...b]);
   // una lista vacía (red caída, 404) no se recuerda: "Retry" vuelve a pedirla
   return indexP.then((a: AvatarEntry[]) => { if (!a.length) indexP = null; return a; });
 }
@@ -47,7 +51,7 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
       m.material = toonMaterial(src, entry.toon!);
       m.frustumCulled = false;
       // contorno en todo menos lo que tiene alfa (pelo, cejas, pestañas) y los ojos
-      if (!src.map && !/eye|mouth/i.test(src.name) && !/eye|mouth/i.test(m.name)) {
+      if ((!src.map || entry.outline_textured) && !/eye|mouth/i.test(src.name) && !/eye|mouth/i.test(m.name)) {
         const fb = new Set<number>(), hb = new Set<number>();
         m.skeleton.bones.forEach((b, i) => { if (/(Thumb|Index|Middle|Ring|Little)/.test(b.name)) fb.add(i); else if (/^(head|neck)$/.test(b.name)) hb.add(i); });
         addOutline(m, entry.toon!, fb, hb);

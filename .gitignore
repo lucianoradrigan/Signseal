@@ -32,3 +32,6 @@ docs/referencia/
 docs/paquete_para_claude_i4.zip
 tools/avatars/gen/
 docs/paquete_para_claude_i5.zip
+
+# I5: avatares con el parecido de personas reales (privados, solo local)
+apps/web/public/avatars/private/
