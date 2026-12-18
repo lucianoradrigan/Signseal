@@ -34,3 +34,41 @@ Decisiones tomadas antes de la sesión (no se reabren) y las nuevas, con fecha.
 - **D-I1-05 (2026-12-17) Aritmética.** asl-core calcula en float64 y redondea con `Math.fround` donde numpy opera en
   float32 (normalización, One Euro, remuestreo, medianas); la tolerancia de los casos de preprocesado es 1e-4, la del
   arnés Python (asl_preproc_SPEC §0).
+
+- **D-I1-06 (2026-12-17) ORT sin WebGPU.** onnxruntime-web se usa con el backend wasm (SIMD, hasta 4 hilos con
+  `crossOriginIsolated`). La paridad de los casos dorados se verificó en wasm; WebGPU queda fuera hasta medir su
+  paridad con el mismo criterio. Con el calentamiento al cargar, los modelos ya cumplen ≤ 20 ms (M2 p95 ≈ 12 ms).
+- **D-I1-07 (2026-12-17) MediaPipe en CPU; GPU probada y no adoptada.** El delegate GPU (WebGL2 en OffscreenCanvas,
+  RTX 5060 Ti por ANGLE/Vulkan) se probó con el arnés de paridad sobre los 20 vídeos PopSign distribuibles:
+  M2 igual 0.850 (CPU 0.950), manos 0.107 (CPU 0.088),
+  cara 0.013 (CPU 0.001). No cumple la referencia v6 → se mantiene CPU, la referencia
+  del entrenamiento. La opción queda en el código (`delegate: "GPU"`), apagada (`docs/paridad_ci_GPU.json`).
+- **D-I1-08 (2026-12-17) Criterio de la paridad del extractor en CI.** El criterio original del paquete (manos < 2 %,
+  M2 ≥ 98 %) no lo cumplía ni v6 en el subconjunto PopSign (vídeos verticales con la mano pequeña: v6 midió manos
+  0,063/0,098 y M2 0,933). La CI compara contra esa referencia: manos ≤ 0,10 y M2 ≥ 0,90 en los 20 vídeos. Resultado
+  con el código real de `packages/vision`: manos 0.088, M2 0.950 (19/20), cara
+  0.001. Se informan ambos criterios en `docs/paridad_ci.json`.
+- **D-I1-09 (2026-12-17) Presupuesto de descarga medido (D2).** Medido contra Caddy con Brotli (q11) y gzip:
+  letras 12,44 MB Brotli / 15,48 MB gzip (modelos y wasm 12,23 + JS 0,21) → **0,44 MB por encima** de la meta de
+  12 MB; la mayor parte son los dos wasm (ORT 2,45, MediaPipe 2,68) y `hand_landmarker.task` (5,37, incomprimible).
+  Sin tocar el extractor ni los pesos no hay margen; fp16 del extractor sigue en el backlog. Palabras 20,63 MB
+  Brotli / 24,09 gzip (meta 25: cumple); turnos 24,87 Brotli. JS de primera carga: 0,14 MB Brotli
+  (`docs/descarga_medida.json`).
+- **D-I1-10 (2026-12-17) Rendimiento: Holistic en CPU limita palabras y turnos.** En esta máquina (Ryzen 5 5600X,
+  Chromium 160 sin interfaz, cámara falsa a 30 fps), con la máquina en reposo: letras 24,7 fps, M1 0,36 ms, decisión
+  p95 34 ms (cumple todo); palabras 16,5 fps (meta 20: no cumple), Holistic 69 ms/frame, M2 p95 11,9 ms, decisión
+  p95 17 ms; turnos 17,1 fps, modelos 20,6 ms (único + CTC), decisión p95 38 ms. Mitigaciones aplicadas: 2 frames en
+  vuelo para Holistic (+15 % de fps) y calentamiento de los modelos. El remuestreo temporal a 30 fps (E14) mantiene
+  las decisiones correctas a 16 fps (E2E de palabras: `correcto` con el vídeo de "book"). La "decisión" de palabras
+  se mide desde el cierre del segmento (`docs/rendimiento.json`).
+- **D-I1-11 (2026-12-17) Diseño de /capture.** Página aparte de la práctica, con clave de captura (`X-Capture-Key`,
+  sin clave la API responde 403), consentimiento EN/ES v1.1 (marcado como borrador pendiente de revisión legal),
+  seudónimo, plan v1.1 con semilla (reanudable en localStorage), un runtime de visión por extractor, repetición del
+  ítem si la mano se ve en < 50 % de los frames (hasta 3), intervalos de preparación guardados como R solo con su
+  casilla, vídeo solo con su casilla (MediaRecorder WebM), subida multiparte con reintentos y respaldo de
+  exportación `.tar`, token de retiro mostrado una sola vez (en la API solo su hash con sal).
+- **D-I1-12 (2026-12-17) Lateralidad de MediaPipe (heurística sin verificar).** La etiqueta Left/Right de
+  HandLandmarker supone imagen espejada; la app manda la imagen sin espejo, así que se invierte. Solo se usa para la
+  alerta "¿mano equivocada?" de letras; la decisión no depende de ella. Verificar con personas reales (T3).
+- **D-I1-13 (2026-12-17) Puertos.** La API de desarrollo usa 8787 (el 8000 lo ocupa otro proceso de la máquina).
+  En Docker la API solo es accesible a través de Caddy.

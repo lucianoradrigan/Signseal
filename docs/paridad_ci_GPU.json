@@ -1,0 +1,475 @@
+{
+ "entorno_navegador": {
+  "chromium": "160.0.8195.19",
+  "playwright": "1.66.0",
+  "delegate_pedido": "GPU",
+  "delegate": "GPU",
+  "webgl": "ANGLE (NVIDIA, Vulkan 1.4.329 (NVIDIA NVIDIA GeForce RTX 5060 Ti (0x00002D04)), NVIDIA)",
+  "codigo": "packages/vision (VisionClient + vision.worker.ts) + @signseal/asl-core adapter"
+ },
+ "videos": 20,
+ "manos_dif_media": 0.10679369570658252,
+ "manos_dif_p95": 0.4600332528352734,
+ "m2_argmax_igual": 0.85,
+ "m2_clips": 20,
+ "m2_wilson95": [
+  0.6395767041130426,
+  0.9476322080405041
+ ],
+ "por_video": [
+  {
+   "id": "popsign_book_4a.7002-book-2022_12_18_22_49_13.287-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.309,
+     0.309
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_book_4a.7002-book-2022_12_19_23_42_29.119-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.279,
+     0.291
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_book_4a.7002-book-2022_12_25_00_42_06.835-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.27,
+     0.284
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_book_4a.8005-book-2022_12_18_13_02_11.133-0",
+   "det": {
+    "mano_izq": [
+     0.005,
+     0.0
+    ],
+    "mano_der": [
+     0.444,
+     0.46
+    ],
+    "pose": [
+     0.979,
+     0.995
+    ],
+    "cara": [
+     0.979,
+     0.995
+    ]
+   },
+   "m2_igual": false
+  },
+  {
+   "id": "popsign_book_4a.8015-book-2023_01_25_01_22_13.339-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.003
+    ],
+    "mano_der": [
+     0.25,
+     0.236
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_book_4a.8018-book-2023_01_11_14_32_19.935-0",
+   "det": {
+    "mano_izq": [
+     0.071,
+     0.048
+    ],
+    "mano_der": [
+     0.452,
+     0.476
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_book_4a.8051-book-2023_01_29_21_08_52.690-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.167,
+     0.185
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": false
+  },
+  {
+   "id": "popsign_book_gtsignstudy4a.8047-book-2023_01_30_17_21_15.288-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.172,
+     0.19
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_4a.7002-night-2022_12_25_01_46_42.699-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.225,
+     0.239
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_4a.8005-night-2022_12_15_16_51_58.357-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.524,
+     0.444
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_4a.8005-night-2022_12_29_08_33_58.874-0",
+   "det": {
+    "mano_izq": [
+     0.021,
+     0.0
+    ],
+    "mano_der": [
+     0.667,
+     0.688
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_4a.8013-night-2023_01_11_16_53_32.128-0",
+   "det": {
+    "mano_izq": [
+     0.397,
+     0.397
+    ],
+    "mano_der": [
+     0.0,
+     0.0
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_4a.8013-night-2023_01_12_11_44_48.134-0",
+   "det": {
+    "mano_izq": [
+     0.421,
+     0.439
+    ],
+    "mano_der": [
+     0.0,
+     0.0
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_4a.8013-night-2023_01_19_12_49_09.345-0",
+   "det": {
+    "mano_izq": [
+     0.355,
+     0.355
+    ],
+    "mano_der": [
+     0.0,
+     0.0
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_4a.8015-night-2023_01_28_02_54_18.318-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.141,
+     0.205
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_4a.8018-night-2023_01_11_13_34_21.333-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.367,
+     0.408
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_4a.8018-night-2023_01_11_15_17_25.940-0",
+   "det": {
+    "mano_izq": [
+     0.101,
+     0.027
+    ],
+    "mano_der": [
+     0.782,
+     0.697
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": false
+  },
+  {
+   "id": "popsign_night_4a.8051-night-2023_01_29_14_03_59.148-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.2,
+     0.273
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_4a.8051-night-2023_01_30_22_29_12.034-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.386,
+     0.363
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  },
+  {
+   "id": "popsign_night_gtsignstudy4a.8047-night-2023_01_30_13_15_14.890-0",
+   "det": {
+    "mano_izq": [
+     0.0,
+     0.0
+    ],
+    "mano_der": [
+     0.189,
+     0.17
+    ],
+    "pose": [
+     1.0,
+     1.0
+    ],
+    "cara": [
+     1.0,
+     1.0
+    ]
+   },
+   "m2_igual": true
+  }
+ ],
+ "por_parte_dif_media": {
+  "mano_izq": 0.047930111687397914,
+  "mano_der": 0.12091265060360035,
+  "pose": 0.21797920763492584,
+  "cara": 0.013048693537712097
+ },
+ "cumple_criterio_original": false,
+ "referencia_v6_popsign": {
+  "mano_izq": 0.0632,
+  "mano_der": 0.0975,
+  "m2_argmax_igual": 0.9333
+ },
+ "cumple_referencia_v6": false,
+ "cumple": false
+}

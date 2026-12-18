@@ -1,0 +1,74 @@
+# SignSeal
+
+Aplicación web para aprender ASL (lengua de señas americana), con los modelos de `modelos-v1.0.1` corriendo
+**en el navegador**: la práctica no sube nada, ni vídeo ni landmarks. Todo corre en localhost; no hay despliegue
+público.
+
+| Modo | Estado | Licencia de los modelos |
+|---|---|---|
+| Letras: práctica, velocidad y deletreo sostenido (M1) | estable | comercializable (CC BY 4.0) |
+| Palabras: 205 señas (M2) | estable, solo portátil | **no comercial** (ASL-LEX) |
+| Turnos libres (único + CTC), en Labs | beta, apertura explícita | **no comercial** |
+| `/capture`: grabación de investigación T3 v1.1 | requiere clave | — |
+
+`SIGNSEAL_NC_ENABLED=false` apaga todo lo no comercial en la API, en la UI y en Caddy (404).
+
+## Estructura
+
+```
+apps/web            Vite + React + TS (UI en inglés), workers de MediaPipe y ORT, /capture
+apps/api            FastAPI: artefactos, léxico, NC conmutable, contribuciones T3 (asl-t3-session/2)
+packages/asl-core   SPEC de modelos-v1.0.1 en TS puro (preprocesado, segmentación, decisiones, CTC)
+packages/vision     cámara, descarga verificada por SHA-256, workers, motores de letras/palabras/turnos
+packages/contracts  tipos generados del OpenAPI y del esquema de sesión T3
+tools/parity        paridad del extractor Python ↔ navegador (Playwright sobre packages/vision)
+tools/link-models   enlaza la release y el runtime en apps/web/.artifacts
+infra               Caddy + API en Docker Compose (https://localhost)
+docs                arquitectura, decisiones, versiones, bitácora, mediciones y reporte de la sesión I1
+```
+
+## Requisitos
+
+- Node ≥ 24 y pnpm 12 (`corepack enable`); Python 3.11+ para la API; Docker con Compose para `infra/`.
+- La release `/mnt/datos/asl-datset/release/modelos-v1.0.1`, o la que indique `SIGNSEAL_MODELS_DIR`. Se usa solo
+  en lectura.
+
+## Desarrollo
+
+```bash
+pnpm install
+pnpm models:link                       # apps/web/.artifacts → release + runtime (verifica SHA-256)
+cd apps/api && python -m venv .venv && .venv/bin/pip install -e '.[test]' && cd ../..
+apps/api/.venv/bin/uvicorn asgi:app --app-dir apps/api --port 8787 &
+pnpm dev                               # http://localhost:5173 (COOP/COEP activos)
+```
+
+`?debug=1` en cualquier práctica muestra el panel de telemetría local: fps, ms y crossOriginIsolated.
+
+## Pruebas
+
+```bash
+pnpm test           # asl-core (casos dorados, paridad ORT), vision, web y pytest de la API
+pnpm test:e2e       # Playwright: rutas, aislamiento, integridad, axe WCAG 2.2 AA, letras/palabras/turnos/captura
+pnpm test:parity    # paridad del extractor sobre los 20 vídeos PopSign CC BY (requiere pnpm dev)
+SIGNSEAL_E2E_BASE=https://localhost pnpm test:e2e   # las mismas E2E contra el stack de Docker
+```
+
+En las E2E con vídeo de personas no se guardan capturas de pantalla, vídeo ni trazas. Los `.y4m` y los frames se
+generan en un directorio temporal y se borran al terminar.
+
+## Local con Docker (https://localhost)
+
+```bash
+pnpm build && pnpm models:link && pnpm site      # infra/var/site: SPA + artefactos con .br/.gz
+pnpm up                                          # docker compose -f infra/docker-compose.yml up -d --build
+SIGNSEAL_NC_ENABLED=false pnpm up                # solo el modo comercializable (letras)
+SIGNSEAL_CAPTURE_KEY=… pnpm up                   # habilita /capture para una sesión invitada
+pnpm down
+```
+
+Caddy usa su propia CA local (`tls internal`). Para que el navegador confíe en ella sin avisos, y para que se
+registre el service worker, importa el certificado raíz:
+`docker compose -f infra/docker-compose.yml cp caddy:/data/caddy/pki/authorities/local/root.crt .`.
+
+Más detalle en `docs/arquitectura.md`, `docs/decisiones.md` y `docs/reporte_i1_para_claude.md`.

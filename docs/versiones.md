@@ -19,7 +19,12 @@
 | @mediapipe/tasks-vision | 1.1.0 |
 | onnxruntime-web / onnxruntime-node | 1.31.1 / 1.31.1 |
 | @playwright/test · @axe-core/playwright | 1.66.0 · 4.14.1 |
-| Python (API) | 3.11 (uv) |
+| Python (API, desarrollo) | 3.11.15 (uv) · FastAPI 0.128.0 · uvicorn 0.40.0 · jsonschema 4.25.1 · python-multipart 0.0.21 · brotli 1.2.0 · numpy 2.4.6 · pytest 9.0.2 · httpx 0.28.1 |
+| Python (API, contenedor) | 3.12.16 (`python:3.12-slim`), mismas dependencias fijadas en `apps/api/pyproject.toml` |
+| Caddy | 2.11.9 (imagen `caddy:2.11.9`) |
+| Contratos | openapi-typescript 7.13.0 · json-schema-to-typescript 16 · openapi-fetch 0.17 · TypeScript 5.9.3 (solo en `packages/contracts`: openapi-typescript no funciona con TS 7) |
+| Playwright Chromium | 160.0.8195.19 (build 1259) |
+| Paridad (lado Python) | mediapipe 1.1.0 · opencv 5.0.0 (`/home/seven/asl/.venv`) |
 | Docker / Compose | 29.1.3 / v5.8.1 |
-| Google Chrome (medición de rendimiento) | 159 |
+| Navegador de la medición de rendimiento | Chromium 160 de Playwright, sin interfaz (Chrome 159 no se usó: la medición es automática) |
 | Paquete de modelos | modelos-v1.0.1 (pesos de modelos-v1.0 byte a byte) |
