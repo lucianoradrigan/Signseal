@@ -1,0 +1,11 @@
+{
+ "_doc": "I4 F2: priors escritos a mano (grados) para las letras de puño, que la mano promedio de ASL-HG deja flojas (D-I3-11). Dedos: [flexión MCP, abducción, flexión PIP, flexión DIP]; pulgar: [flexión CMC, abducción CMC, giro, flexión MCP, flexión IP]. El ajuste contra M1 se mueve como mucho ±30° desde aquí.",
+ "letters": {
+  "A": {"fingers": {"Index": [85, 0, 100, 45], "Middle": [85, 0, 100, 45], "Ring": [85, 0, 100, 45], "Little": [85, 0, 100, 45]}, "thumb": [-5, -10, 0, 10, 0]},
+  "S": {"fingers": {"Index": [85, 0, 100, 45], "Middle": [85, 0, 100, 45], "Ring": [85, 0, 100, 45], "Little": [85, 0, 100, 45]}, "thumb": [35, 30, 30, 35, 20]},
+  "T": {"fingers": {"Index": [60, 0, 95, 40], "Middle": [85, 0, 100, 45], "Ring": [85, 0, 100, 45], "Little": [85, 0, 100, 45]}, "thumb": [25, 25, 20, 20, 0]},
+  "M": {"fingers": {"Index": [65, 0, 85, 40], "Middle": [65, 0, 85, 40], "Ring": [65, 0, 85, 40], "Little": [85, 0, 100, 45]}, "thumb": [45, 40, 35, 30, 25]},
+  "N": {"fingers": {"Index": [65, 0, 85, 40], "Middle": [65, 0, 85, 40], "Ring": [85, 0, 100, 45], "Little": [85, 0, 100, 45]}, "thumb": [40, 32, 30, 25, 20]},
+  "E": {"fingers": {"Index": [35, 0, 100, 75], "Middle": [35, 0, 100, 75], "Ring": [35, 0, 100, 75], "Little": [35, 0, 100, 75]}, "thumb": [40, 35, 30, 45, 45]}
+ }
+}

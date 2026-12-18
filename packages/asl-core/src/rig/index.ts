@@ -4,3 +4,4 @@ export * from "./skeleton";
 export * from "./fk";
 export * from "./solve";
 export * from "./describe";
+export * from "./handshape";
