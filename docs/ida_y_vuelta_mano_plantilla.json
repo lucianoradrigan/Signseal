@@ -347,8 +347,8 @@
  "palabras": {
   "n": 205,
   "top1_original": 189,
-  "top1_avatar": 150,
-  "ratio": 0.7936507936507936,
+  "top1_avatar": 143,
+  "ratio": 0.7566137566137566,
   "criterio": "avatar ≥ 90 % del top-1 original",
   "cumple": false,
   "empeoran": [
@@ -357,7 +357,6 @@
    "cereal",
    "hat",
    "mouse",
-   "underwear",
    "grass",
    "bed",
    "giraffe",
@@ -366,19 +365,23 @@
    "bath",
    "eat",
    "mother",
-   "finish",
+   "wet",
+   "time",
    "have",
    "cute",
+   "quiet",
    "man",
    "fine",
    "jacket",
    "jump",
-   "now",
-   "girl",
+   "go",
+   "old",
+   "teeth",
    "later",
    "owl",
-   "helicopter",
-   "there",
+   "ear",
+   "nut",
+   "can",
    "lamp",
    "gift",
    "cut",
@@ -388,14 +391,15 @@
    "tomorrow",
    "stay",
    "each",
+   "hate",
+   "ride",
    "will",
    "any",
    "tongue",
+   "nose",
    "close"
   ],
-  "mejoran": [
-   "chocolate"
-  ],
+  "mejoran": [],
   "filas": [
    {
     "sign_id": "ASLLEX:A_01_002",
@@ -409,7 +413,7 @@
     "avatar": {
      "top1": "ASLLEX:B_02_016",
      "ok": false,
-     "rank": 54
+     "rank": 94
     },
     "empeora": false
    },
@@ -455,7 +459,7 @@
      "rank": 2
     },
     "avatar": {
-     "top1": "ASLLEX:C_03_071",
+     "top1": "ASLLEX:C_02_090",
      "ok": false,
      "rank": 5
     },
@@ -617,7 +621,7 @@
     "avatar": {
      "top1": "ASLLEX:B_02_002",
      "ok": false,
-     "rank": 2
+     "rank": 6
     },
     "empeora": true
    },
@@ -679,9 +683,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:C_03_016",
+     "top1": "ASLLEX:A_01_051",
      "ok": false,
-     "rank": 3
+     "rank": 4
     },
     "empeora": true
    },
@@ -743,9 +747,9 @@
      "rank": 2
     },
     "avatar": {
-     "top1": "NADA",
+     "top1": "ASLLEX:C_03_073",
      "ok": false,
-     "rank": 5
+     "rank": 2
     },
     "empeora": false
    },
@@ -777,7 +781,7 @@
     "avatar": {
      "top1": "ASLLEX:D_01_040",
      "ok": false,
-     "rank": 8
+     "rank": 18
     },
     "empeora": true
    },
@@ -919,9 +923,9 @@
      "rank": 17
     },
     "avatar": {
-     "top1": "ASLLEX:C_02_008",
+     "top1": "ASLLEX:G_01_016",
      "ok": false,
-     "rank": 77
+     "rank": 59
     },
     "empeora": false
    },
@@ -967,9 +971,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:G_03_057",
+     "top1": "ASLLEX:C_02_087",
      "ok": false,
-     "rank": 4
+     "rank": 3
     },
     "empeora": true
    },
@@ -1031,11 +1035,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "NADA",
-     "ok": false,
-     "rank": 4
+     "top1": "ASLLEX:A_03_023",
+     "ok": true,
+     "rank": 1
     },
-    "empeora": true
+    "empeora": false
    },
    {
     "sign_id": "ASLLEX:A_03_025",
@@ -1081,7 +1085,7 @@
     "avatar": {
      "top1": "ASLLEX:A_03_019",
      "ok": false,
-     "rank": 2
+     "rank": 17
     },
     "empeora": true
    },
@@ -1097,7 +1101,7 @@
     "avatar": {
      "top1": "ASLLEX:B_01_066",
      "ok": false,
-     "rank": 2
+     "rank": 6
     },
     "empeora": true
    },
@@ -1143,9 +1147,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:G_03_019",
+     "top1": "ASLLEX:E_01_002",
      "ok": false,
-     "rank": 58
+     "rank": 77
     },
     "empeora": true
    },
@@ -1191,9 +1195,9 @@
      "rank": 2
     },
     "avatar": {
-     "top1": "ASLLEX:B_01_002",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:B_02_012",
+     "ok": false,
+     "rank": 2
     },
     "empeora": false
    },
@@ -1209,7 +1213,7 @@
     "avatar": {
      "top1": "ASLLEX:B_02_007",
      "ok": false,
-     "rank": 9
+     "rank": 11
     },
     "empeora": true
    },
@@ -1223,9 +1227,9 @@
      "rank": 2
     },
     "avatar": {
-     "top1": "ASLLEX:A_02_045",
+     "top1": "ASLLEX:E_03_044",
      "ok": false,
-     "rank": 18
+     "rank": 107
     },
     "empeora": false
    },
@@ -1241,7 +1245,7 @@
     "avatar": {
      "top1": "ASLLEX:C_02_030",
      "ok": false,
-     "rank": 13
+     "rank": 125
     },
     "empeora": false
    },
@@ -1273,7 +1277,7 @@
     "avatar": {
      "top1": "ASLLEX:E_01_069",
      "ok": false,
-     "rank": 30
+     "rank": 37
     },
     "empeora": false
    },
@@ -1369,7 +1373,7 @@
     "avatar": {
      "top1": "NADA",
      "ok": false,
-     "rank": 34
+     "rank": 125
     },
     "empeora": true
    },
@@ -1415,9 +1419,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:B_02_065",
+     "top1": "ASLLEX:D_03_037",
      "ok": false,
-     "rank": 68
+     "rank": 26
     },
     "empeora": true
    },
@@ -1479,9 +1483,9 @@
      "rank": 2
     },
     "avatar": {
-     "top1": "ASLLEX:C_01_060",
+     "top1": "ASLLEX:B_03_057",
      "ok": false,
-     "rank": 81
+     "rank": 16
     },
     "empeora": false
    },
@@ -1575,11 +1579,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:B_02_065",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:E_03_071",
+     "ok": false,
+     "rank": 2
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:B_02_080",
@@ -1591,11 +1595,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:B_02_080",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:A_03_054",
+     "ok": false,
+     "rank": 11
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:B_02_082",
@@ -1609,7 +1613,7 @@
     "avatar": {
      "top1": "ASLLEX:J_01_081",
      "ok": false,
-     "rank": 3
+     "rank": 11
     },
     "empeora": false
    },
@@ -1671,11 +1675,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:A_01_057",
-     "ok": false,
-     "rank": 2
+     "top1": "ASLLEX:B_03_025",
+     "ok": true,
+     "rank": 1
     },
-    "empeora": true
+    "empeora": false
    },
    {
     "sign_id": "ASLLEX:B_03_028",
@@ -1735,9 +1739,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:C_01_010",
+     "top1": "ASLLEX:A_01_024",
      "ok": false,
-     "rank": 19
+     "rank": 22
     },
     "empeora": true
    },
@@ -1863,11 +1867,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:C_01_037",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:D_03_045",
+     "ok": false,
+     "rank": 2
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:C_01_040",
@@ -1913,7 +1917,7 @@
     "avatar": {
      "top1": "NADA",
      "ok": false,
-     "rank": 2
+     "rank": 13
     },
     "empeora": true
    },
@@ -2071,9 +2075,9 @@
      "rank": 14
     },
     "avatar": {
-     "top1": "ASLLEX:B_02_002",
+     "top1": "NADA",
      "ok": false,
-     "rank": 6
+     "rank": 23
     },
     "empeora": false
    },
@@ -2103,9 +2107,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:D_02_042",
+     "top1": "ASLLEX:C_02_003",
      "ok": false,
-     "rank": 2
+     "rank": 6
     },
     "empeora": true
    },
@@ -2215,11 +2219,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:C_03_056",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:B_03_049",
+     "ok": false,
+     "rank": 3
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:C_03_059",
@@ -2247,11 +2251,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:F_02_050",
-     "ok": false,
-     "rank": 2
+     "top1": "ASLLEX:C_03_062",
+     "ok": true,
+     "rank": 1
     },
-    "empeora": true
+    "empeora": false
    },
    {
     "sign_id": "ASLLEX:C_03_071",
@@ -2279,11 +2283,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:C_02_008",
-     "ok": false,
-     "rank": 2
+     "top1": "ASLLEX:C_03_073",
+     "ok": true,
+     "rank": 1
     },
-    "empeora": true
+    "empeora": false
    },
    {
     "sign_id": "ASLLEX:C_03_075",
@@ -2343,11 +2347,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:D_01_007",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:B_02_012",
+     "ok": false,
+     "rank": 2
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:D_01_020",
@@ -2407,11 +2411,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:D_01_040",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:G_03_057",
+     "ok": false,
+     "rank": 3
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:D_01_049",
@@ -2425,7 +2429,7 @@
     "avatar": {
      "top1": "NADA",
      "ok": false,
-     "rank": 5
+     "rank": 6
     },
     "empeora": false
    },
@@ -2583,11 +2587,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:A_01_077",
-     "ok": false,
-     "rank": 16
+     "top1": "ASLLEX:D_02_042",
+     "ok": true,
+     "rank": 1
     },
-    "empeora": true
+    "empeora": false
    },
    {
     "sign_id": "ASLLEX:D_02_043",
@@ -2631,11 +2635,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:B_03_025",
-     "ok": false,
-     "rank": 2
+     "top1": "ASLLEX:D_02_060",
+     "ok": true,
+     "rank": 1
     },
-    "empeora": true
+    "empeora": false
    },
    {
     "sign_id": "ASLLEX:D_02_071",
@@ -2647,11 +2651,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:D_02_071",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:C_03_053",
+     "ok": false,
+     "rank": 2
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:D_02_073",
@@ -2663,11 +2667,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:D_02_073",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:A_01_003",
+     "ok": false,
+     "rank": 64
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:D_03_027",
@@ -2679,11 +2683,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:D_03_027",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:A_02_053",
+     "ok": false,
+     "rank": 109
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:D_03_037",
@@ -2697,7 +2701,7 @@
     "avatar": {
      "top1": "NADA",
      "ok": false,
-     "rank": 4
+     "rank": 7
     },
     "empeora": true
    },
@@ -2855,9 +2859,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:C_02_030",
+     "top1": "ASLLEX:B_02_080",
      "ok": false,
-     "rank": 2
+     "rank": 3
     },
     "empeora": true
    },
@@ -2953,7 +2957,7 @@
     "avatar": {
      "top1": "ASLLEX:A_01_038",
      "ok": false,
-     "rank": 4
+     "rank": 3
     },
     "empeora": true
    },
@@ -2983,9 +2987,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:B_03_087",
+     "top1": "ASLLEX:A_02_053",
      "ok": false,
-     "rank": 6
+     "rank": 7
     },
     "empeora": true
    },
@@ -2999,9 +3003,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:F_01_062",
+     "top1": "ASLLEX:A_03_019",
      "ok": false,
-     "rank": 2
+     "rank": 8
     },
     "empeora": true
    },
@@ -3017,7 +3021,7 @@
     "avatar": {
      "top1": "ASLLEX:D_03_065",
      "ok": false,
-     "rank": 10
+     "rank": 8
     },
     "empeora": false
    },
@@ -3065,7 +3069,7 @@
     "avatar": {
      "top1": "ASLLEX:B_03_063",
      "ok": false,
-     "rank": 12
+     "rank": 9
     },
     "empeora": true
    },
@@ -3209,7 +3213,7 @@
     "avatar": {
      "top1": "ASLLEX:E_01_002",
      "ok": false,
-     "rank": 7
+     "rank": 84
     },
     "empeora": true
    },
@@ -3225,7 +3229,7 @@
     "avatar": {
      "top1": "ASLLEX:E_03_062",
      "ok": false,
-     "rank": 33
+     "rank": 75
     },
     "empeora": true
    },
@@ -3239,7 +3243,7 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:C_03_073",
+     "top1": "ASLLEX:C_03_016",
      "ok": false,
      "rank": 2
     },
@@ -3255,11 +3259,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:F_02_078",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:B_02_008",
+     "ok": false,
+     "rank": 6
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:F_02_089",
@@ -3319,11 +3323,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:F_03_023",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:C_03_041",
+     "ok": false,
+     "rank": 4
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:F_03_025",
@@ -3335,7 +3339,7 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:C_01_060",
+     "top1": "ASLLEX:E_03_004",
      "ok": false,
      "rank": 3
     },
@@ -3401,7 +3405,7 @@
     "avatar": {
      "top1": "ASLLEX:B_03_028",
      "ok": false,
-     "rank": 80
+     "rank": 61
     },
     "empeora": true
    },
@@ -3527,9 +3531,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:C_03_071",
+     "top1": "ASLLEX:D_01_040",
      "ok": false,
-     "rank": 3
+     "rank": 2
     },
     "empeora": true
    },
@@ -3561,7 +3565,7 @@
     "avatar": {
      "top1": "ASLLEX:A_02_057",
      "ok": false,
-     "rank": 4
+     "rank": 2
     },
     "empeora": false
    },
@@ -3575,11 +3579,11 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:G_03_075",
-     "ok": true,
-     "rank": 1
+     "top1": "ASLLEX:D_01_040",
+     "ok": false,
+     "rank": 29
     },
-    "empeora": false
+    "empeora": true
    },
    {
     "sign_id": "ASLLEX:G_03_084",
@@ -3591,9 +3595,9 @@
      "rank": 1
     },
     "avatar": {
-     "top1": "ASLLEX:G_02_053",
+     "top1": "ASLLEX:E_03_071",
      "ok": false,
-     "rank": 155
+     "rank": 138
     },
     "empeora": true
    },
@@ -3609,7 +3613,7 @@
     "avatar": {
      "top1": "ASLLEX:A_01_049",
      "ok": false,
-     "rank": 21
+     "rank": 39
     },
     "empeora": false
    },

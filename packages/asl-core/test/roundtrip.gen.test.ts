@@ -24,6 +24,7 @@ function f16(buf: Buffer): Float32Array {
 }
 
 if (VAR.includes("nolimits")) SOLVER_CFG.limits = false;
+if (VAR.includes("noanchor")) SOLVER_CFG.faceAnchor = false;
 describe.skipIf(!OUT)("ida y vuelta: generador", () => {
   it("letras y plantillas → landmarks reconstruidos", () => {
     mkdirSync(join(OUT!, "words"), { recursive: true });

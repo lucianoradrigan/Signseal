@@ -177,7 +177,7 @@ original.
 
 En palabras se informan dos cifras, porque miden cosas distintas:
 
-- **Proporciones propias del avatar:** 111/189 (59 % del original). El criterio pedía ≥ 90 % y **no se cumple**. Casi
+- **Proporciones propias del avatar:** 111/189 (59 % del original; **reemplazado por D-I3-09**). El criterio pedía ≥ 90 % y **no se cumple**. Casi
   todo el descenso se explica por el **tamaño** de la mano: en las plantillas la mano mide 0,44 anchos de hombro (más
   cerca de la cámara que el cuerpo); en el avatar, 0,25, que es lo anatómico.
 - **Mano reescalada al tamaño de la plantilla:** 150/189 (79 %). Esta variante aísla la fidelidad de la **forma** de la
@@ -222,3 +222,22 @@ para que la cabeza no quede mirando hacia arriba. Las shape keys se aplican al 6
 landmarks son ruidosos.
 
 La vista por defecto pasa a **Woman**. Si el GLB no carga, el reproductor cae a Simple con un aviso.
+
+### D-I3-09 — Ancla de cara para la mano y reconstrucción coherente en la ida y vuelta (2026-12-18 09:08)
+Cerca de la cara (a menos de unos 2 anchos de oreja), la muñeca se coloca respecto de la **nariz** del avatar, a escala
+de la cara. Así se conservan los contactos con el mentón, la boca y la frente aunque el cuello y la cabeza del avatar
+tengan otras proporciones. Por ejemplo, "hello" llega a la frente.
+
+La reconstrucción de la ida y vuelta mueve ahora cabeza y cara a la posición de la cabeza del avatar, conservando la
+forma original de la cara (D-I3-03). Sin ese cambio, la prueba mezclaba la cara de la plantilla con los brazos del avatar.
+
+Cifras finales de palabras, sobre 189:
+
+| Configuración | Proporciones propias | Mano a escala de plantilla |
+|---|---|---|
+| **Con ancla, reconstrucción coherente (la del producto)** | 92 | 143 |
+| Sin ancla, reconstrucción coherente | 107 | 110 |
+| Sin ancla, cara original (cifras anteriores de D-I3-06, incoherentes) | 111 | 150 |
+
+En la reconstrucción coherente, el ancla es claramente mejor para la forma (143 frente a 110). Ninguna configuración
+cumple el ≥ 90 % pedido. Las listas de aviso usan la ejecución final.

@@ -34,10 +34,10 @@ Se reconstruyen los landmarks desde el avatar y se pasan por los propios modelos
 | X | X (1) | X (1) |  |
 | Y | Y (1) | Y (1) |  |
 
-## Palabras (M2): original 189/205 · avatar **150/205** (79.4 % del original) · criterio **no cumple**
+## Palabras (M2): original 189/205 · avatar **143/205** (75.7 % del original) · criterio **no cumple**
 
-Empeoran (40): wolf, dog, cereal, hat, mouse, underwear, grass, bed, giraffe, apple, rain, bath, eat, mother, finish, have, cute, man, fine, jacket, jump, now, girl, later, owl, helicopter, there, lamp, gift, cut, yourself, pizza, head, tomorrow, stay, each, will, any, tongue, close
+Empeoran (46): wolf, dog, cereal, hat, mouse, grass, bed, giraffe, apple, rain, bath, eat, mother, wet, time, have, cute, quiet, man, fine, jacket, jump, go, old, teeth, later, owl, ear, nut, can, lamp, gift, cut, yourself, pizza, head, tomorrow, stay, each, hate, ride, will, any, tongue, nose, close
 
-Mejoran (1): chocolate
+Mejoran (0): —
 
 La lista completa por seña está en `ida_y_vuelta.json`.

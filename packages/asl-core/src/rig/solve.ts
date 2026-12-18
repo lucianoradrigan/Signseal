@@ -24,7 +24,7 @@ const LIM: Record<string, [number, number, number][]> = {
   other: [[-30, 100, 30], [-10, 120, 10], [-15, 95, 10]],
 };
 /** configuración del solver (diagnóstico de la ida y vuelta); los valores por defecto son los del producto */
-export const SOLVER_CFG = { limits: true, trace: null as null | ((finger: string, seg: number, flex: number, abd: number) => void) };
+export const SOLVER_CFG = { limits: true, faceAnchor: true, trace: null as null | ((finger: string, seg: number, flex: number, abd: number) => void) };
 /** arco palmar (metacarpianos): desactivado (0°) porque no mejoró la ida y vuelta (D-I3-07); los huesos se conservan */
 export const PALM_ARCH_MAX = 0;
 /** ángulo máximo de la muñeca respecto del antebrazo (evita volteos por la z poco fiable) */
@@ -187,7 +187,7 @@ export function solveFrame(f: Float32Array, opts: SolveOpts = {}): RigPose {
       const S = fk(pose).pos[BI[`${side}UpperArm`]];
       const rel = sub(wristT, Ct);
       let tgt: V3 = add(Ca, [rel[0] * s, rel[1] * s, 0]);
-      if (noseT && earW > 1e-4) {
+      if (SOLVER_CFG.faceAnchor && noseT && earW > 1e-4) {
         const cpts = ok(f, h0) ? [0, 4, 5, 8, 9, 12, 13, 17].map((j) => lmToAvatar(f, h0 + j, a)) : [wristT];
         const cen = scale(cpts.reduce((acc, p) => add(acc, p), [0, 0, 0] as V3), 1 / cpts.length);
         const dface = Math.hypot(cen[0] - noseT[0], cen[1] - noseT[1]) / earW;
@@ -363,7 +363,8 @@ export function avatarHandPoints(pose: RigPose, side: Side): V3[] {
  * (cinemática directa), devueltos a la escala de la plantilla por el ancho de hombros; cabeza, caderas y cara, los
  * originales (D-I3-03). Para la prueba de ida y vuelta.
  */
-export interface ReconstructOpts { /** diagnóstico: mano a la escala de la plantilla (por defecto, la del avatar) */ handScale?: "avatar" | "template"; /** diagnóstico: muñeca en la posición original */ wrist?: "avatar" | "template" }
+export interface ReconstructOpts { /** diagnóstico: mano a la escala de la plantilla (por defecto, la del avatar) */ handScale?: "avatar" | "template"; /** diagnóstico: muñeca en la posición original */ wrist?: "avatar" | "template";
+  /** diagnóstico: cabeza y cara en su posición original (por defecto se trasladan a la cabeza del avatar) */ face?: "avatar" | "template" }
 export function reconstructFrame(pose: RigPose, orig: Float32Array, aspect = TEMPLATE_ASPECT, ro: ReconstructOpts = {}): Float32Array {
   const o = new Float32Array(orig);
   if (!ok(orig, POSE + 11) || !ok(orig, POSE + 12)) return o;
@@ -373,6 +374,14 @@ export function reconstructFrame(pose: RigPose, orig: Float32Array, aspect = TEM
   const Ca = scale(add(pos[BI.leftUpperArm], pos[BI.rightUpperArm]), 0.5);
   const back = (p: V3): V3 => { const r = add(Ct, scale(sub(p, Ca), 1 / s)); return [r[0] / aspect + 0.5, -r[1] + 0.5, -r[2] / aspect]; };
   const put = (k: number, p: V3) => { const b = back(p); o.set([b[0], b[1], b[2], 1], k * 4); };
+  // cabeza y cara: se trasladan a la posición de la cabeza del avatar (la mano puede estar anclada a la cara del avatar,
+  // D-I3-09); la forma de la cara es la original (D-I3-03)
+  if (ro.face !== "template" && ok(orig, POSE + 0)) {
+    const noseA = back(add(pos[BI.head], qrot(fk(pose).wq[BI.head], HEAD_NOSE)));
+    const dx = noseA[0] - orig[(POSE + 0) * 4], dy = noseA[1] - orig[(POSE + 0) * 4 + 1];
+    for (const k of [...Array.from({ length: 11 }, (_, j) => POSE + j), ...Array.from({ length: 65 }, (_, j) => FACE + j)])
+      if (ok(orig, k)) { o[k * 4] = orig[k * 4] + dx; o[k * 4 + 1] = orig[k * 4 + 1] + dy; }
+  }
   for (const side of ["left", "right"] as const) {
     const sideIdx = side === "left" ? 0 : 1;
     put(POSE + 11 + sideIdx, pos[BI[`${side}UpperArm`]]);

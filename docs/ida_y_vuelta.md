@@ -34,9 +34,9 @@ Se reconstruyen los landmarks desde el avatar y se pasan por los propios modelos
 | X | X (1) | X (1) |  |
 | Y | Y (1) | Y (1) |  |
 
-## Palabras (M2): original 189/205 · avatar **111/205** (58.7 % del original) · criterio **no cumple**
+## Palabras (M2): original 189/205 · avatar **92/205** (48.7 % del original) · criterio **no cumple**
 
-Empeoran (78): night, wolf, policeman, dog, cereal, orange, water, hat, pencil, mouse, flower, underwear, grass, fish, giraffe, bath, because, person, father, eat, mother, grandfather, wet, have, cute, talk, quiet, man, who, fine, jacket, morning, mouth, jump, red, dirty, drop, go, now, girl, shop, yellow, teeth, bedroom, later, owl, helicopter, car, there, nut, can, lamp, many, toothbrush, gift, cut, yourself, pizza, head, in, give, mad, tomorrow, stay, each, hot, ride, will, closet, any, gum, hide, if, tongue, touch, nose, close, arm
+Empeoran (97): night, scissors, wolf, policeman, dog, cereal, orange, water, hat, pencil, carrot, mouse, lion, flower, underwear, clown, grass, bed, giraffe, bath, because, person, father, eat, black, mother, grandfather, sad, wet, cry, have, cute, talk, quiet, man, who, fine, morning, grandmother, see, doll, mouth, jump, red, dirty, no, drop, go, that, now, girl, shop, all, yellow, teeth, bedroom, later, owl, helicopter, car, there, nut, can, lamp, many, airplane, toothbrush, story, gift, not, cut, yourself, pizza, bee, head, in, give, mad, tomorrow, stay, each, hate, hot, ride, will, closet, child, any, gum, hide, if, tongue, touch, nose, close, taste, arm
 
 Mejoran (0): —
 
