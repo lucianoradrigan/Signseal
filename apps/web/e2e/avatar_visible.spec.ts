@@ -32,7 +32,8 @@ async function stats(page: Page, a: Buffer, b?: Buffer) {
 for (const view of ["woman", "man"] as const) {
   test(`avatar ${view}: se descarga, se ve y se mueve`, async ({ page }) => {
     const errors: string[] = [], bad: string[] = [];
-    page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text()); });
+    // contra https://localhost el Chromium de la prueba no confía en la CA local: el registro del SW falla solo aquí
+    page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource") && !/SSL certificate error/.test(m.text())) errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("response", (r) => { if (r.status() >= 400 && !r.url().includes("/api/")) bad.push(`${r.status()} ${r.url()}`); });
     const glb = page.waitForResponse((r) => r.url().endsWith(`/avatars/${view}.glb`));

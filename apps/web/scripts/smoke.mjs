@@ -25,8 +25,11 @@ console.log(`SignSeal smoke → ${BASE}`);
 for (const view of ["woman", "man"]) {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: true });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text()); });
+  const errors = [], warns = [];
+  // el Chromium de la prueba no confía en la CA local de Caddy: el registro del service worker falla solo aquí
+  // (con la CA instalada en el navegador de la persona no ocurre) → aviso, no fallo
+  const SSL = /SSL certificate error/;
+  page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) (SSL.test(m.text()) ? warns : errors).push(m.text()); });
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript((v) => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: v, onboarded: true }, version: 0 })), view);
   try {
@@ -45,6 +48,7 @@ for (const view of ["woman", "man"]) {
     say(m.fg > 0.05, `${view}: visible (${(m.fg * 100).toFixed(1)} % of the centre is the signer; need > 5 %)`);
     say(m.changed > 0.002, `${view}: moving (${(m.changed * 100).toFixed(2)} % changed in 0.5 s; need > 0.2 %)`);
     say(errors.length === 0, `${view}: console ${errors.length ? errors.join(" | ") : "clean"}`);
+    if (warns.length) console.log(`WARN ${view}: ${warns[0]} (test browser does not trust the local CA; harmless)`);
   } catch (e) { say(false, `${view}: ${e.message.split("\n")[0]}`); }
   await ctx.close();
 }
