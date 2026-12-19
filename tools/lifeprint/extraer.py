@@ -28,10 +28,12 @@ MANUAL = {"rooms ⧸ ROOM+": "room", "CLOUDS, cloudy": "cloud", "GRAIN ⧸ cerea
 # video preferido cuando hay varios (revisado en la comparación visual del 2026-12-19)
 PREFER = {"eat": "EAT, (one movement", "hair": "HAIR, medium length-[1h-version]", "outside": "OUTSIDE single movement",
           "man": "MAN, male", "story": "STORY [version 01]", "snow": "SNOW [general version"}
+# señas que solo aparecen dentro de una oración: (video, inicio s, fin s), revisado cuadro a cuadro
+TRAMOS = {"name": ("cxaH9AKiS5U", 0.95, 1.85)}
 MALO = re.compile(r"side view|older|legacy|archaic|joke|pun|exaggerated|depiction|classifier|fs-|fingerspell", re.I)
 
 def titulo(f): return re.sub(r"^\d{8} - ", "", re.sub(r" \[[\w-]{11}\]\.mp4$", "", f))
-def vid_id(f): return re.search(r"\[([\w-]{11})\]\.mp4$", f).group(1)
+def vid_id(f): m = re.search(r"\[([\w-]{11})\]\.mp4$", f); return m.group(1) if m else None
 
 def glosa_de(t):
     """glosa principal si el título es una seña suelta (no una oración); None si no"""
@@ -50,7 +52,7 @@ def elegir(signs):
             dic.setdefault(re.sub(r"\d+$", "", g).lower().replace("_", " "), s)
     por = {}
     for f in sorted(os.listdir(VID)):
-        if not f.endswith(".mp4"): continue
+        if not f.endswith(".mp4") or not vid_id(f): continue   # descargas a medias (.fNNN.mp4) se saltan
         t = titulo(f); g = glosa_de(t)
         if not g: continue
         por.setdefault(g, []).append((bool(MALO.search(t)), len(t), f, t))
@@ -64,6 +66,12 @@ def elegir(signs):
         s = dic.get(g)
         out.append({"glosa": g, "archivo": f, "titulo": t, "video_id": vid_id(f), "alternativas": len(c) - 1,
                     "sign_id": s["sign_id"] if s else None})
+    vids = {vid_id(f): f for f in os.listdir(VID) if f.endswith(".mp4") and vid_id(f)}
+    for g, (v, t0, t1) in TRAMOS.items():
+        if v in vids and g not in {e["glosa"] for e in out}:
+            s = dic.get(g)
+            out.append({"glosa": g, "archivo": vids[v], "titulo": titulo(vids[v]), "video_id": v, "alternativas": 0,
+                        "sign_id": s["sign_id"] if s else None, "tramo": [t0, t1]})
     return out
 
 _ex = None
@@ -131,7 +139,10 @@ def main():
         p = DER / f"{e['video_id']}.npy"
         if not p.exists(): continue
         a = np.load(p); m = json.load(open(p.with_suffix(".json")))
-        i0, i1 = recortar(a); a = reposo(a[i0:i1].astype(np.float32))
+        if e.get("tramo"):
+            fps = float(m["fps"] or 30); i0, i1 = int(e["tramo"][0] * fps), int(e["tramo"][1] * fps) + 1
+        else: i0, i1 = recortar(a)
+        a = reposo(a[i0:i1].astype(np.float32))
         if len(a) < 8: continue
         nombre = re.sub(r"[^a-z0-9]+", "_", e["glosa"]).strip("_") + ".f16"
         np.asarray(a, np.float16).tofile(WEB / nombre)
