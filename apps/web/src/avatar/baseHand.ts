@@ -78,8 +78,8 @@ export interface DomSpec { shape: HandAngles; finger: "thumb" | "index" | "middl
  * contacto, movimiento). Se reproducen así por defecto; la clave es la glosa.
  */
 export const ARMADAS: Record<string, { base: BaseHandSpec; dom: DomSpec }> = {
-  // TOUCH: base plana con la palma abajo; la yema del medio (8 abierta) toca el dorso dos veces
-  touch: { base: { shape: HAND_SHAPES.B_flat, palm: "down" }, dom: { shape: OPEN_8, finger: "middle", palm: "down", taps: 2 } },
+  // TOUCH: base plana con la palma abajo; la yema del medio (8 abierta) toca el dorso (un toque); la base cruza delante del cuerpo
+  touch: { base: { shape: HAND_SHAPES.B_flat, palm: "down" }, dom: { shape: OPEN_8, finger: "middle", palm: "down", taps: 1 } },
 };
 /** centro de la palma base de una seña armada: delante del pecho, un poco hacia el lado de la mano base */
 export function armadaAnchor(poses: RigPose[], dominant: Side): [number, number, number] | null {

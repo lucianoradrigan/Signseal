@@ -217,7 +217,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   };
 
   // ---------------------------------------------------------------- brazo: IK de 2 huesos + muñeca (pronación 60/40)
-  const arms: Record<Side, { target: THREE.Vector3; palm: THREE.Vector3 | null; on: Track } | null> = { left: null, right: null };
+  const arms: Record<Side, { target: THREE.Vector3; palm: THREE.Vector3 | null; on: Track; pole?: THREE.Vector3; fingers?: THREE.Vector3 } | null> = { left: null, right: null };
   const palmLocal: Record<Side, THREE.Vector3 | null> = { left: null, right: null };
   for (const s of ["left", "right"] as Side[]) if (palm[s] && B(`${s}Hand`)) palmLocal[s] = palm[s]!.n.clone().applyQuaternion(rt.restW.get(`${s}Hand`)!.clone().invert());
   const wpos = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
@@ -239,7 +239,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     const d = clamp(toT.length(), Math.max(Math.abs(a - b) + 1e-4, dMin), a + b - 1e-4);
     const u = toT.lengthSq() > 1e-12 ? toT.normalize() : new THREE.Vector3(0, -1, 0);
     // polo atrás-abajo, en los ejes del personaje
-    const pole = new THREE.Vector3(0, -1, -1).normalize().applyQuaternion(wquat(root));
+    // (la mano base de TOUCH lleva el codo afuera para que el antebrazo cruce delante del cuerpo: a_.pole)
+    const pole = (a_.pole ?? new THREE.Vector3(0, -1, -1)).clone().normalize().applyQuaternion(wquat(root));
     let v = pole.clone().sub(u.clone().multiplyScalar(pole.dot(u)));
     if (v.lengthSq() < 1e-8) v = new THREE.Vector3(0, 0, -1).applyQuaternion(wquat(root)).sub(u.clone().multiplyScalar(u.z));
     v.normalize();
@@ -263,6 +264,14 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const sw = new THREE.Quaternion().setFromUnitVectors(cur, want);
       const ang = 2 * Math.acos(clamp(Math.abs(sw.w), 0, 1));
       if (ang > 1e-4) rotW(hd, new THREE.Quaternion().slerp(sw, Math.min(1, (LIMITS.hand.flexion[1] * DEG) / ang)));
+      // dirección de los dedos en el plano de la palma (desviación radial/cubital de la muñeca, hasta 35°)
+      const mp = B(`${side}MiddleProximal`);
+      if (a_.fingers && mp) {
+        const nrm = palmWorld(side), fl = (x: THREE.Vector3) => x.clone().sub(nrm.clone().multiplyScalar(x.dot(nrm))).normalize();
+        const cf = fl(wpos(mp).sub(wpos(hd))), gf = fl(a_.fingers);
+        const yaw = clamp(Math.atan2(new THREE.Vector3().crossVectors(cf, gf).dot(nrm), cf.dot(gf)), -35 * DEG, 35 * DEG);
+        rotW(hd, new THREE.Quaternion().setFromAxisAngle(nrm, yaw));
+      }
     }
     if (w < 1) [ua, la, hd].forEach((bn, k) => { const ik = bn.quaternion.clone(); bn.quaternion.copy(before[k]).slerp(ik, w); bn.updateMatrixWorld(true); });
     return { twistDeg: twist / DEG, lowerArmShareDeg: (0.6 * twist) / DEG };
@@ -376,8 +385,12 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     const palmC = gSh.add(base.at.clone().sub(cSh).multiplyScalar(reachScale.body));
     const toMid = new THREE.Vector3(base.side === "left" ? -1 : 1, 0, 0).applyQuaternion(rq);
     const n = base.palm === "up" ? new THREE.Vector3(0, 1, 0) : base.palm === "down" ? new THREE.Vector3(0, -1, 0) : toMid.clone();
-    // dedos hacia delante y al centro; la muñeca queda detrás del centro de la palma
-    const dir = new THREE.Vector3(0, 0, 0.8).applyQuaternion(rq).add(toMid.clone().multiplyScalar(0.6)).normalize();
+    // dedos hacia delante y al centro; en las señas armadas (TOUCH) cruzan delante del cuerpo, con el codo afuera.
+    // La muñeca queda detrás del centro de la palma, en la dirección contraria a los dedos
+    const dir = base.dom ? new THREE.Vector3(0, 0, 0.25).applyQuaternion(rq).add(toMid).normalize()
+      : new THREE.Vector3(0, 0, 0.8).applyQuaternion(rq).add(toMid.clone().multiplyScalar(0.6)).normalize();
+    a_.fingers = dir.clone();
+    a_.pole = base.dom ? new THREE.Vector3(base.side === "left" ? 1 : -1, -0.5, -0.35) : undefined;
     const palmLen = mp ? rt.restP.get(`${base.side}Hand`)!.distanceTo(rt.restP.get(`${base.side}MiddleProximal`)!) * 0.6 : 0.05;
     const center = palmC.clone();
     a_.target.copy(palmC.sub(dir.multiplyScalar(palmLen)));
@@ -388,8 +401,9 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     if (dm && ad && ad.on.to > 0) {
       const env = clamp(baseU / 0.2, 0, 1) * clamp((1 - baseU) / 0.15, 0, 1);
       const tapU = clamp((baseU - 0.2) / 0.6, 0, 1);
-      const lift = 0.012 + (1 - env) * 0.08 + (dm.taps > 0 ? 0.035 * (1 - Math.cos(2 * Math.PI * dm.taps * tapU)) / 2 : 0);
-      const contact = center.clone().addScaledVector(n, -(0.018 + lift));
+      // un toque: se acerca, toca y se queda (env); varios: rebota entre toques
+      const lift = 0.003 + (1 - env) * 0.08 + (dm.taps > 1 ? 0.035 * (1 - Math.cos(2 * Math.PI * dm.taps * tapU)) / 2 : 0);
+      const contact = center.clone().addScaledVector(n, -(0.014 + lift));   // dorso ≈ 1 cm sobre el hueso; yema ≈ 0,5 cm
       const wr = B(`${ds}Hand`), tipNow = tip(ds, dm.finger);
       const off = domOff ?? (tipNow && wr ? tipNow.sub(wpos(wr)) : null);
       if (off) ad.target.copy(contact.sub(off));
@@ -562,7 +576,9 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       baseUpdate(pose);
       api.lastArm.left = solveArm("left"); api.lastArm.right = solveArm("right");
       applyHand("left"); applyHand("right");
-      if (base?.dom) { root.updateMatrixWorld(true); const ds: Side = base.side === "left" ? "right" : "left", t_ = tip(ds, base.dom.finger), w_ = B(`${ds}Hand`); domOff = t_ && w_ ? t_.sub(wpos(w_)) : null; } else domOff = null;
+      if (base?.dom) { root.updateMatrixWorld(true); const ds: Side = base.side === "left" ? "right" : "left", t_ = tip(ds, base.dom.finger), w_ = B(`${ds}Hand`); const nw = t_ && w_ ? t_.sub(wpos(w_)) : null;
+        // suavizado: la muñeca se corrige con lo que midió la mano en el frame anterior; sin filtro, el lazo oscila
+        domOff = nw && domOff && nw.distanceTo(domOff) < 0.25 ? domOff.lerp(nw, 0.15) : nw; } else domOff = null;
       // 3. marcadores no manuales: cabeza
       const hb = B("head");
       if (hb) {

@@ -7,7 +7,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { type Chip, holdClip, LETTERS24, letterFrame, lexIndex, resolveText } from "@signseal/asl-core";
-import { type PlayerClip, SignPlayer } from "@/components/SignPlayer";
+import { type PlayerClip, SignPlayer, useAslAvatars } from "@/components/SignPlayer";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card, Notice } from "@/components/ui/card";
 import { useCatalog, useDatos } from "@/lib/catalog";
@@ -32,6 +32,7 @@ export default function LookUp() { return <LookUpView />; }
 /** `embedded` (test drive): el texto no va a la URL y no se muestra el diccionario; `onShown` avisa de cada frase. */
 export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; onShown?: (q: string, chips: Chip[]) => void }) {
   const search = useSearch({ strict: false }) as { q?: string };
+  const newAvatars = useAslAvatars();
   const nav = useNavigate();
   const [text, setText] = useState(embedded ? "" : search.q ?? "");
   const [localQ, setLocalQ] = useState("");
@@ -98,7 +99,9 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
               <SignPlayer clips={clips} mirrored={mirrored} onClip={setActive} />
               <aside className="space-y-3">
                 <Badge tone="amber">Reference not yet validated by a Deaf signer</Badge>
-                <p className="text-sm text-muted">The figure is rebuilt from motion-capture points of one signer (asl-signs, CC BY 4.0) and hand shapes from ASL-HG (CC BY 4.0). The Woman and Man avatars are built with MPFB 2 from MakeHuman assets (CC0). Signs are short clips; use Step by step and 0.25× to study them.</p>
+                <p className="text-sm text-muted" data-testid="player-credits">The motion is rebuilt from motion-capture points of one signer (asl-signs, CC BY 4.0) and hand shapes from ASL-HG (CC BY 4.0). {newAvatars
+                  ? "The Woman and Man avatars are original characters made for SignSeal from its own reference drawings; their textures were generated with MV-Adapter (Apache 2.0) and Stable Diffusion 2.1 (CreativeML Open RAIL++-M)."
+                  : "The Woman and Man avatars are built with MPFB 2 from MakeHuman assets (CC0)."} Signs are short clips; use Step by step and 0.25× to study them.</p>
                 <PracticeLink clip={clips[active]} chip={chips[activeChip]} nc={!!cat?.ncEnabled} />
               </aside>
             </div>

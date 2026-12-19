@@ -132,6 +132,13 @@ function aslParam(k: (typeof ASL_KEYS)[number]): string | null {
   } catch { return u.get(k); }
 }
 
+/** true si se muestran los avatares nuevos (sus GLB están en esta máquina y no se pidió ?avatar=legacy) */
+export function useAslAvatars(): boolean {
+  const wanted = useMemo(() => aslParam("avatar") !== "legacy", []);
+  const [ok, setOk] = useState(false);
+  useEffect(() => { if (wanted) void aslAvailable().then(setOk); }, [wanted]);
+  return wanted && ok;
+}
 export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
