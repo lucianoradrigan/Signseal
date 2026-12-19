@@ -193,8 +193,15 @@ export function solveFrame(f: Float32Array, opts: SolveOpts = {}): RigPose {
         const dface = Math.hypot(cen[0] - noseT[0], cen[1] - noseT[1]) / earW;
         const wf = clamp((2.2 - dface) / 1.2, 0, 1);
         if (wf > 0) {
-          const k = EAR_WIDTH / earW, rf = sub(wristT, noseT);
-          const ft: V3 = [noseA[0] + rf[0] * k, noseA[1] + rf[1] * k, 0];
+          // el CENTRO de la mano va al mismo lugar respecto de la nariz (escala de la cara) y la muñeca se reconstruye con
+          // el tamaño de mano del contrato: si se anclaba la muñeca, una mano real más larga que la del contrato (respecto
+          // de la oreja) dejaba los dedos en el mentón en vez de la boca (EAT, SEE con los videos de referencia)
+          const k = EAR_WIDTH / earW, rc = sub(cen, noseT);
+          const palmT = ok(f, h0) ? Math.hypot(...sub(lmToAvatar(f, h0 + 9, a), lmToAvatar(f, h0, a)).slice(0, 2) as [number, number]) : 0;
+          const palmA = len(BONES[BI[`${side}MiddleProximal`]].offset);
+          const kh = palmT > 1e-4 ? clamp(palmA / palmT, 0.5 * k, 2 * k) : k;
+          const toW = sub(wristT, cen);
+          const ft: V3 = [noseA[0] + rc[0] * k + toW[0] * kh, noseA[1] + rc[1] * k + toW[1] * kh, 0];
           tgt = [tgt[0] + (ft[0] - tgt[0]) * wf, tgt[1] + (ft[1] - tgt[1]) * wf, 0];
         }
       }

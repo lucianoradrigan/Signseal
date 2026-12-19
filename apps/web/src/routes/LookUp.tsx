@@ -11,6 +11,7 @@ import { type PlayerClip, SignPlayer, useAslAvatars } from "@/components/SignPla
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card, Notice } from "@/components/ui/card";
 import { useCatalog, useDatos } from "@/lib/catalog";
+import { isLp, LP_PREFIX, useLifeprint, withLifeprint } from "@/lib/lifeprint";
 import { decodeF16, type Sign, useSigns } from "@/lib/signs";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
@@ -37,7 +38,11 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
   const [text, setText] = useState(embedded ? "" : search.q ?? "");
   const [localQ, setLocalQ] = useState("");
   const q = embedded ? localQ : search.q ?? "";
-  const signs = useSigns().data;
+  const dictSigns = useSigns().data;
+  const lp = useLifeprint().data;
+  // I7: con los videos de Lifeprint en esta máquina, sus clips reemplazan los del diccionario y suman señas nuevas
+  const lpx = useMemo(() => (dictSigns && lp ? withLifeprint(dictSigns, lp) : null), [dictSigns, lp]);
+  const signs = lpx?.all;
   const alpha = useDatos<AlphaEntry[]>("alfabeto.json").data;
   const { data: cat } = useCatalog();
   const mirrored = useSettings((s) => s.dominantHand) === "left";
@@ -49,13 +54,17 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
 
   // clips: una plantilla por seña; cada letra de un deletreo, sostenida 0,5 s sobre el cuerpo neutro
   const clipsQ = useQuery({
-    queryKey: ["lookup-clips", shownQ, !!alpha, !!signs], enabled: !!alpha && !!signs && !!cat && chips.length > 0, staleTime: Infinity,
+    queryKey: ["lookup-clips", shownQ, !!alpha, !!signs, lpx?.byId.size ?? 0], enabled: !!alpha && !!signs && !!cat && chips.length > 0, staleTime: Infinity,
     queryFn: async () => {
       const out: (PlayerClip & { chip: number })[] = [];
       for (const [ci, c] of chips.entries()) {
         if (c.kind === "sign") {
           const s = signs!.find((x) => x.sign_id === c.sign_id)!;
-          out.push({ label: c.gloss, kind: "sign", frames: await template(s, cat!.index.package), chip: ci, id: s.sign_id });
+          const e = lpx?.byId.get(s.sign_id);
+          if (e) {   // id propio: el clip limpio del diccionario (clips.json) no lo reemplaza; el video es la referencia
+            const r = await fetch(`/avatars/private/${e.file}`);
+            out.push({ label: c.gloss, kind: "sign", frames: decodeF16(await r.arrayBuffer()), chip: ci, id: LP_PREFIX + e.glosa, aspect: e.aspect });
+          } else out.push({ label: c.gloss, kind: "sign", frames: await template(s, cat!.index.package), chip: ci, id: s.sign_id });
         } else for (const L of c.letters) {
           const a = alpha!.find((x) => x.letra === L);
           out.push({ label: L, kind: "letter", chip: ci, frames: holdClip(letterFrame(a?.mano ?? null, a ? a.ancho / a.alto : 1), LETTER_FRAMES),
@@ -102,6 +111,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
                 <p className="text-sm text-muted" data-testid="player-credits">The motion is rebuilt from motion-capture points of one signer (asl-signs, CC BY 4.0) and hand shapes from ASL-HG (CC BY 4.0). {newAvatars
                   ? "The Woman and Man avatars are original characters made for SignSeal from its own reference drawings; their textures were generated with MV-Adapter (Apache 2.0) and Stable Diffusion 2.1 (CreativeML Open RAIL++-M)."
                   : "The Woman and Man avatars are built with MPFB 2 from MakeHuman assets (CC0)."} Signs are short clips; use Step by step and 0.25× to study them.</p>
+                {isLp(clips[active]?.id) && <p className="text-sm text-muted" data-testid="lifeprint-note">This sign&apos;s motion was extracted from a Lifeprint video (Dr. Bill Vicars), used here as a local reference only.</p>}
                 <PracticeLink clip={clips[active]} chip={chips[activeChip]} nc={!!cat?.ncEnabled} />
               </aside>
             </div>
@@ -134,6 +144,7 @@ function PracticeLink({ clip, chip, nc }: { clip?: PlayerClip; chip?: Chip; nc: 
       : <p className="text-sm text-muted">Letter {clip.label} has movement: practice is not available yet.</p>;
   }
   if (chip.kind !== "sign") return null;
+  if (isLp(chip.sign_id)) return <p className="text-sm text-muted">Practice is not available for this sign yet.</p>;
   return nc
     ? <Link to="/practice/words" search={{ sign: chip.sign_id }} className={buttonVariants()} data-testid="practice-this">Practice this sign</Link>
     : <p className="text-sm text-muted">Word practice is not available in this deployment.</p>;

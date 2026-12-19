@@ -314,7 +314,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     return { body, face };
   })();
   const reachOn = !!noseGlb && ["leftUpperArm", "rightUpperArm", "head"].every((n) => B(n));
-  const reachDbg: Record<Side, { dx: number } | null> = { left: null, right: null };
+  const reachDbg: Record<Side, { dx: number; cTip?: number[]; gTip?: number[] | null; lift?: number } | null> = { left: null, right: null };
   const reach = (pose: RigPose) => {
     if (!reachOn) return;
     const f = fk(pose);
@@ -348,7 +348,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       // solo la mano levantada: la que cuelga junto a la cadera (mano de apoyo ausente en el clip) queda como está
       const lift = V3(f.pos[CBI[`${side}Hand`]]).y - V3(f.pos[CBI.hips]).y;
       delta.multiplyScalar(clamp((lift - 0.05) / 0.15, 0, 1));
-      reachDbg[side] = { dx: +delta.length().toFixed(3) };
+      { const mt = tip(side, "middle"), cm = V3(f.pos[CBI[`${side}MiddleTip`]]); const r3 = (v: THREE.Vector3) => [v.x, v.y, v.z].map((x) => +x.toFixed(3));
+        reachDbg[side] = { dx: +delta.length().toFixed(3), cTip: r3(cm.clone().sub(cn)), gTip: mt ? r3(mt.clone().sub(noseNow)) : null, lift: +lift.toFixed(3) }; }
       if (delta.lengthSq() < 1e-8) continue;
       const hq = wquat(hd), S = wpos(ua), E = wpos(la), W = wpos(hd);
       const a = E.distanceTo(S), b = W.distanceTo(E);
