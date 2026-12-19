@@ -23,6 +23,8 @@ const LIM: Record<string, [number, number, number][]> = {
   Thumb: [[-45, 75, 60], [-20, 80, 25], [-30, 95, 15]],
   other: [[-30, 100, 30], [-10, 120, 10], [-15, 95, 10]],
 };
+/** articulación media: doblez cómodo (grados); lo que pase de aquí en los datos se atribuye al nudillo */
+const PIP_COMFORT = 100;
 /** configuración del solver (diagnóstico de la ida y vuelta); los valores por defecto son los del producto */
 export const SOLVER_CFG = { limits: true, faceAnchor: true, fistPrior: false, trace: null as null | ((finger: string, seg: number, flex: number, abd: number) => void) };
 /** arco palmar (metacarpianos): desactivado (0°) porque no mejoró la ida y vuelta (D-I3-07); los huesos se conservan */
@@ -75,10 +77,26 @@ function solveFinger(pose: RigPose, side: Side, f: (typeof FINGERS)[number], pts
   const t = qrot(qinv(W), norm(dirs[0]));
   const ta = dot(t, r), tn = dot(t, n), ts = dot(t, sd);
   SOLVER_CFG.trace?.(f, 0, Math.atan2(tn, Math.hypot(ta, ts)) / DEG, Math.atan2(ts, Math.abs(ta)) / DEG);
-  const flex = clamp(Math.atan2(tn, Math.hypot(ta, ts)), lim[0][0] * DEG * L, lim[0][1] * DEG * L);
+  let flex = clamp(Math.atan2(tn, Math.hypot(ta, ts)), lim[0][0] * DEG * L, lim[0][1] * DEG * L);
   const abd = clamp(Math.atan2(ts, Math.abs(ta)), -lim[0][2] * DEG * L, lim[0][2] * DEG * L);
-  const q0 = qmul(qaxis(n, -abd), qaxis(sd, flex));
-  pose.rot[bi0] = q0; W = qmul(W, q0);
+  const Wb = W;
+  let q0 = qmul(qaxis(n, -abd), qaxis(sd, flex));
+  W = qmul(Wb, q0);
+  // dedo doblado (no pulgar): la z de MediaPipe en la articulación media suele fallar y el nudillo sale casi recto con
+  // TODO el doblez en la articulación media (140–200°, imposible). Ese exceso es del nudillo: se le pasa (ángulos
+  // "al revés" de −150° son en realidad dobleces de ~210°). Sin esto, V, H, O, A y la mano doblada salían planas.
+  if (f !== "Thumb" && SOLVER_CFG.limits) {
+    const rk = norm(BONES[BI[`${side}${f}${segs[1]}`] + 1].offset), axW = qrot(W, norm(cross(rk, n)));
+    const d1 = norm(dirs[1]), pv = qrot(W, r), dp = sub(d1, scale(axW, dot(d1, axW)));
+    let a1 = Math.atan2(dot(cross(pv, dp), axW), dot(pv, dp));
+    if (a1 < -90 * DEG) a1 += 2 * Math.PI;
+    const exc = a1 - PIP_COMFORT * DEG;
+    if (exc > 0) {
+      flex = clamp(flex + exc, lim[0][0] * DEG, lim[0][1] * DEG * 0.95);
+      q0 = qmul(qaxis(n, -abd), qaxis(sd, flex)); W = qmul(Wb, q0);
+    }
+  }
+  pose.rot[bi0] = q0;
   // bisagras
   let prev = qrot(W, r);
   for (let k = 1; k < 3; k++) {
@@ -92,7 +110,8 @@ function solveFinger(pose: RigPose, side: Side, f: (typeof FINGERS)[number], pts
     }
     const axisW = qrot(W, axisL);
     const dp = sub(d, scale(axisW, dot(d, axisW)));                       // proyección al plano de flexión
-    const ang = Math.atan2(dot(cross(prev, dp), axisW), dot(prev, dp));
+    let ang = Math.atan2(dot(cross(prev, dp), axisW), dot(prev, dp));
+    if (f !== "Thumb" && SOLVER_CFG.limits && ang < -90 * DEG) ang += 2 * Math.PI;   // doblez completo, no hiperextensión
     SOLVER_CFG.trace?.(f, k, ang / DEG, Math.asin(clamp(dot(d, axisW), -1, 1)) / DEG);
     const fl = clamp(ang, lim[k][0] * DEG * L, lim[k][1] * DEG * L);
     const q = qaxis(axisL, fl);
