@@ -162,6 +162,16 @@ describe("manos", () => {
       expect(gap()).toBeGreaterThan(g0);
     }
   });
+  it("alcance (I7): con una pose de seña corrige el brazo hacia el punto equivalente; noReach lo desactiva", () => {
+    const pose = restPose();
+    const a = ctl(), b = ctl({}, vi.fn());
+    const off = createAvatarController(syntheticModel(), { noReach: true, random: () => 0.5 });
+    expect(a.c.reach.on).toBe(true);
+    a.c.setSignPose(pose); a.c.update(1 / 60); off.setSignPose(pose); off.update(1 / 60);
+    expect(a.c.reach.last.right).not.toBeNull();
+    expect(off.reach.last.right).toBeNull();
+    void b;
+  });
   it("límites articulares del spec: se recortan y se informa", () => {
     const { c, log } = ctl();
     const r = c.setHandShape("right", { thumb: [0, 0, 0, 0], index: [120, 0, 0, 40], middle: [0, 130, 0, 0], ring: [0, 0, 0, 0], little: [0, 0, 0, 0] }, { ms: 0 });

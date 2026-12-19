@@ -10,13 +10,13 @@
  * En la cara, el valor final de cada blendshape lo da la capa más alta que lo define: el idle nunca pisa a las otras.
  */
 import * as THREE from "three";
-import { solveSequence, TEMPLATE_ASPECT, type RigPose } from "@signseal/asl-core";
+import { BONE_INDEX as CBI, fk, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, type RigPose } from "@signseal/asl-core";
 import { makeRetarget } from "./retarget";
 import { ARKIT_52, arkitAliases, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
 
 export type Side = "left" | "right";
 export interface AslModel { root: THREE.Object3D; bones: Map<string, THREE.Bone>; meshes: THREE.Mesh[]; clips: THREE.AnimationClip[]; missingBones: string[] }
-export interface ControllerOpts { log?: (msg: string) => void; random?: () => number }
+export interface ControllerOpts { log?: (msg: string) => void; random?: () => number; /** sin corrección de alcance (I7) */ noReach?: boolean }
 
 const DEG = Math.PI / 180;
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -266,6 +266,92 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     return { twistDeg: twist / DEG, lowerArmShareDeg: (0.6 * twist) / DEG };
   };
 
+  // ---------------------------------------------------------------- alcance (I7)
+  // La pose del contrato se copia por rotaciones; en avatares de otras proporciones (cabeza grande, brazos cortos) la
+  // mano no llega al mismo lugar del cuerpo (THANK YOU termina en el pecho y no en el mentón). Puntos de la mano (muñeca,
+  // yemas) van a la misma posición relativa a la nariz (cerca de la cara) o a los hombros, y se corrige el brazo
+  // con IK de dos huesos, conservando la orientación de la mano y el plano del codo.
+  const V3 = (a: number[]) => new THREE.Vector3(a[0], a[1], a[2]);
+  const noseGlb = (() => {
+    const hb = B("head"), nb = B("neck"); if (!hb || !nb) return null;
+    const hp = wpos(hb), eyes = ["leftEye", "rightEye"].map((n) => B(n)).filter(Boolean).map((b) => wpos(b!));
+    const ey = eyes.length ? eyes.reduce((a, b) => a + b.y, 0) / eyes.length : hp.y + 0.08;
+    let best: THREE.Vector3 | null = null; const v = new THREE.Vector3();
+    for (const m of model.meshes) {
+      const sm = m as THREE.SkinnedMesh; if (!sm.isSkinnedMesh) continue;
+      const hi = sm.skeleton.bones.indexOf(hb as THREE.Bone); if (hi < 0) continue;
+      const si = sm.geometry.getAttribute("skinIndex"), sw = sm.geometry.getAttribute("skinWeight");
+      for (let i = 0; i < si.count; i++) {
+        let wh = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === hi) wh += sw.getComponent(i, k);
+        if (wh < 0.5) continue;
+        sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld);
+        if (Math.abs(v.x - hp.x) > 0.012 || v.y > ey || v.y < ey - 0.09) continue;
+        if (!best || v.z > best.z) best = v.clone();
+      }
+    }
+    if (best) return best;
+    // sin malla de cara: nariz del contrato desde el hueso de la cabeza, escalada por el ancho de hombros
+    const l = B("leftUpperArm"), r = B("rightUpperArm"); if (!l || !r) return null;
+    return hp.clone().add(new THREE.Vector3(...HEAD_NOSE).multiplyScalar(wpos(l).distanceTo(wpos(r)) / SHOULDER_WIDTH));
+  })();
+  const restC = fk(restPose());
+  const cNose = (f: ReturnType<typeof fk>) => { const q = f.wq[CBI.head]; return V3(f.pos[CBI.head]).add(V3(HEAD_NOSE).applyQuaternion(new THREE.Quaternion(q[0], q[1], q[2], q[3]))); };
+  const reachScale = (() => {
+    const l = B("leftUpperArm"), r = B("rightUpperArm"), nb = B("neck");
+    const body = l && r ? wpos(l).distanceTo(wpos(r)) / SHOULDER_WIDTH : 1;
+    const face = noseGlb && nb ? noseGlb.distanceTo(wpos(nb)) / cNose(restC).distanceTo(V3(restC.pos[CBI.neck])) : body;
+    return { body, face };
+  })();
+  const reachOn = !!noseGlb && ["leftUpperArm", "rightUpperArm", "head"].every((n) => B(n));
+  const reachDbg: Record<Side, { dx: number } | null> = { left: null, right: null };
+  const reach = (pose: RigPose) => {
+    if (!reachOn) return;
+    const f = fk(pose);
+    // nariz del avatar con la cabeza actual (la cabeza conserva el reposo del GLB salvo marcadores no manuales)
+    const hb = B("head")!; root.updateMatrixWorld(true);
+    const noseNow = noseGlb!.clone().sub(rt.restP.get("head")!).applyQuaternion(rt.restW.get("head")!.clone().invert()).applyQuaternion(wquat(hb)).add(wpos(hb));
+    const cn = cNose(f);
+    const cSh = V3(f.pos[CBI.leftUpperArm]).add(V3(f.pos[CBI.rightUpperArm])).multiplyScalar(0.5), gSh = wpos(B("leftUpperArm")!).add(wpos(B("rightUpperArm")!)).multiplyScalar(0.5);
+    for (const side of ["left", "right"] as Side[]) {
+      const ua = B(`${side}UpperArm`), la = B(`${side}LowerArm`), hd = B(`${side}Hand`); if (!ua || !la || !hd) continue;
+      // puntos de la mano (contrato ↔ avatar); pesan más los cercanos a la cara, donde el contacto importa
+      const pts: [string, THREE.Vector3 | null][] = [["Hand", wpos(hd)], ["IndexTip", tip(side, "index")], ["MiddleTip", tip(side, "middle")], ["ThumbTip", tip(side, "thumb")]];
+      const delta = new THREE.Vector3(); let ws = 0;
+      for (const [n, g] of pts) {
+        const ci = CBI[`${side}${n}`]; if (ci === undefined || !g) continue;
+        const c = V3(f.pos[ci]);
+        // cerca de la cara: relativo a la nariz (vertical con la escala de la cabeza; lateral y profundidad con la del
+        // cuerpo); lejos: relativo al punto medio de los hombros. Mezcla como en I4 (D-I4-11)
+        const o = c.clone().sub(cn);
+        const tFace = noseNow.clone().add(new THREE.Vector3(o.x * reachScale.body, o.y * reachScale.face, o.z * reachScale.body));
+        const tBody = gSh.clone().add(c.clone().sub(cSh).multiplyScalar(reachScale.body));
+        const wf = clamp(1 - (o.length() - 0.15) / 0.2, 0, 1);
+        const out = tBody.lerp(tFace, wf);
+        const w = 1 / (c.distanceToSquared(cn) + 0.03 * 0.03);
+        delta.add(out.sub(g).multiplyScalar(w)); ws += w;
+      }
+      if (!ws) continue;
+      delta.multiplyScalar(1 / ws);
+      reachDbg[side] = { dx: +delta.length().toFixed(3) };
+      if (delta.lengthSq() < 1e-8) continue;
+      const hq = wquat(hd), S = wpos(ua), E = wpos(la), W = wpos(hd);
+      const a = E.distanceTo(S), b = W.distanceTo(E);
+      const T = W.clone().add(delta), toT = T.clone().sub(S);
+      const dMin = Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow)));
+      const d = clamp(toT.length(), Math.max(Math.abs(a - b) + 1e-4, dMin), a + b - 1e-4);
+      const u = toT.normalize();
+      let v = E.clone().sub(S); v.sub(u.clone().multiplyScalar(v.dot(u)));
+      if (v.lengthSq() < 1e-8) v = new THREE.Vector3(0, -1, -1).applyQuaternion(wquat(root)).sub(u.clone().multiplyScalar(u.dot(new THREE.Vector3(0, -1, -1).applyQuaternion(wquat(root)))));
+      v.normalize();
+      const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
+      const e = S.clone().add(u.clone().multiplyScalar(a * ca)).add(v.multiplyScalar(a * Math.sqrt(1 - ca * ca)));
+      rotW(ua, new THREE.Quaternion().setFromUnitVectors(E.clone().sub(S).normalize(), e.clone().sub(S).normalize()));
+      const E2 = wpos(la), W2 = wpos(hd), T2 = S.clone().add(u.clone().multiplyScalar(d));
+      rotW(la, new THREE.Quaternion().setFromUnitVectors(W2.clone().sub(E2).normalize(), T2.sub(E2).normalize()));
+      setWorldQ(hd, hq);
+    }
+  };
+
   // ---------------------------------------------------------------- seña
   let mixer: THREE.AnimationMixer | null = null;
   let seq: { poses: RigPose[]; t: number; fps: number; done: () => void } | null = null;
@@ -340,6 +426,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       if (!worldPos) { if (cur) cur.on = { from: tv(cur.on), to: 0, t: 0, dur: ms / 1000 }; return; }
       arms[side] = { target: worldPos.clone(), palm: o.palmNormal ? o.palmNormal.clone().normalize() : null, on: { from: cur ? tv(cur.on) : 0, to: 1, t: 0, dur: ms / 1000 } };
     },
+    reach: { on: reachOn, nose: noseGlb, scale: reachScale, last: reachDbg },
     lastArm: { left: null as null | { twistDeg: number; lowerArmShareDeg: number }, right: null as null | { twistDeg: number; lowerArmShareDeg: number } },
     /** (a) AnimationClip del GLB, (b) landmarks de las plantillas (solver de I3) o (c) poses del rig ya resueltas */
     playSign(input: THREE.AnimationClip | Float32Array | RigPose[], o: { fps?: number; aspect?: number } = {}): Promise<void> {
@@ -400,6 +487,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
         root.updateMatrixWorld(true);
         rotW(b, new THREE.Quaternion().setFromEuler(new THREE.Euler(sacc.pitch * DEG * idleW, sacc.yaw * DEG * idleW, 0)).premultiply(wquat(root)).multiply(wquat(root).invert()));
       }
+      // 2a. alcance: la mano llega al mismo lugar del cuerpo que en el contrato
+      if (pose && !opts.noReach) { root.updateMatrixWorld(true); reach(pose); }
       // 2b. seña manual: IK de brazo y formas de mano
       root.updateMatrixWorld(true);
       api.lastArm.left = solveArm("left"); api.lastArm.right = solveArm("right");
