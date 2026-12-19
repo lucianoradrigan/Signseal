@@ -98,7 +98,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   // ---------------------------------------------------------------- manos (formas de prueba con límites)
   const palm: Record<Side, { n: THREE.Vector3; t: THREE.Vector3 } | null> = { left: null, right: null };
   /** ejes locales de flexión y abducción por hueso de dedo (calculados en el reposo del GLB) */
-  const fingerAxes = new Map<string, { flex: THREE.Vector3; abd: THREE.Vector3; abd0: number }>();
+  const fingerAxes = new Map<string, { flex: THREE.Vector3; abd: THREE.Vector3; abd0: number; flex0: number }>();
   for (const side of ["left", "right"] as Side[]) {
     const P = (n: string) => rt.restP.get(`${side}${n}`);
     const w = P("Hand"), m = P("MiddleProximal"), i = P("IndexProximal"), l = P("LittleProximal");
@@ -124,13 +124,23 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
         const flexW = new THREE.Vector3().crossVectors(d, n).normalize();
         const abdW = f === "thumb" ? new THREE.Vector3().crossVectors(d, across).normalize() : abdAxis.clone();
         const inv = rt.restW.get(bn)!.clone().invert();
-        let abd0 = 0;
+        let abd0 = 0, flex0 = 0;
+        const pr = (x: THREE.Vector3) => x.clone().sub(n.clone().multiplyScalar(x.dot(n))).normalize();
         if (k === 0 && f !== "thumb") {     // ángulo de reposo hacia el meñique (+) alrededor de la normal de la palma
-          const pr = (x: THREE.Vector3) => x.clone().sub(n.clone().multiplyScalar(x.dot(n))).normalize();
           const a = pr(mDir), c = pr(d);
           abd0 = Math.atan2(c.dot(perp), c.dot(a)) / DEG;
         }
-        fingerAxes.set(bn, { flex: flexW.applyQuaternion(inv), abd: abdW.applyQuaternion(inv), abd0 });
+        if (k === 0 && f === "thumb") {
+          // 0° del spec = pulgar junto al índice y en el plano de la palma. Si el GLB trae el pulgar ya separado
+          // (p. ej. 38° en el plano y 17° hacia la palma), ese reposo se descuenta, como abd0 en los otros dedos.
+          const ip = P("IndexProximal"), ii = P("IndexIntermediate");
+          const idx = ip && ii ? pr(ii.clone().sub(ip)) : mDir;
+          const c = pr(d), lat = new THREE.Vector3().crossVectors(n, idx).normalize();
+          const sgn = lat.dot(across) >= 0 ? 1 : -1;                     // + = hacia afuera del índice (como abdW)
+          abd0 = Math.atan2(sgn * c.dot(lat), c.dot(idx)) / DEG;
+          flex0 = Math.asin(clamp(d.dot(n), -1, 1)) / DEG;               // + = hacia la palma (como flexW)
+        }
+        fingerAxes.set(bn, { flex: flexW.applyQuaternion(inv), abd: abdW.applyQuaternion(inv), abd0, flex0 });
       });
     }
   }
@@ -162,8 +172,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     for (const f of FINGERS) SEG[f].forEach((s, k) => {
       const bn = `${side}${s}`, b = B(bn), ax = fingerAxes.get(bn); if (!b || !ax) return;
       // pulgar: [flex mc, abd mc, flex prox, flex dist]; dedos: [flex prox, flex int, flex dist, abd prox]
-      const flex = f === "thumb" ? [a.thumb[0], a.thumb[2], a.thumb[3]][k] : a[f][k];
-      const abd = k === 0 ? (f === "thumb" ? a.thumb[1] : a[f][3] - ax.abd0) : 0;
+      const flex = f === "thumb" ? [a.thumb[0] - ax.flex0, a.thumb[2], a.thumb[3]][k] : a[f][k];
+      const abd = k === 0 ? (f === "thumb" ? a.thumb[1] - ax.abd0 : a[f][3] - ax.abd0) : 0;
       const q = rt.restLocal.get(bn)!.clone().multiply(qa.setFromAxisAngle(ax.abd, abd * DEG)).multiply(qb.setFromAxisAngle(ax.flex, flex * DEG));
       b.quaternion.slerp(q, w);
     });
