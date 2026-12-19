@@ -7,6 +7,7 @@ import { computeFraming } from "./scene";
 import { ARKIT_52, HAND_SHAPES, parseHeadMotion, PRESETS, toArkit } from "./spec";
 import { syntheticModel } from "./synthetic";
 import { makeRetarget } from "./retarget";
+import { OPEN_8 } from "./baseHand";
 
 const W = (m: ReturnType<typeof syntheticModel>, n: string) => m.bones.get(n)!.getWorldPosition(new THREE.Vector3());
 const ctl = (o: Parameters<typeof syntheticModel>[0] = {}, log = vi.fn()) => {
@@ -184,6 +185,19 @@ describe("manos", () => {
     expect(c.baseHand?.palm).toBe("up");
     c.setBaseHand(null, 0); for (let i = 0; i < 3; i++) c.update(1 / 60);
     expect(W(model, "leftHand").distanceTo(w0)).toBeLessThan(0.03);
+  });
+  it("seña armada (TOUCH): la yema del medio derecho baja sobre el dorso de la mano base izquierda", () => {
+    const { c, model } = ctl();
+    c.setSignPose(restPose());
+    c.setBaseHand({ side: "left", at: [0.03, 1.25, 0.27], palm: "down", shape: "B_flat", dom: { shape: OPEN_8, finger: "middle", palm: "down", taps: 2 } }, 0);
+    c.setBaseProgress(0.2);                                     // fin de la entrada, antes del primer toque: contacto
+    for (let i = 0; i < 20; i++) c.update(1 / 60);
+    const baseC = W(model, "leftHand").lerp(W(model, "leftMiddleProximal"), 0.6);
+    const mt = W(model, "rightMiddleDistal");
+    expect(mt.y).toBeGreaterThan(baseC.y);                      // por encima del dorso
+    expect(mt.distanceTo(baseC)).toBeLessThan(0.09);
+    c.setBaseHand(null, 0); for (let i = 0; i < 3; i++) c.update(1 / 60);
+    expect(c.baseHand).toBeNull();
   });
   it("límites articulares del spec: se recortan y se informa", () => {
     const { c, log } = ctl();

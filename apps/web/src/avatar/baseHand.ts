@@ -69,3 +69,21 @@ export function baseAnchor(poses: RigPose[], dominant: Side, palm: PalmDir): { a
   if (Math.hypot(...shift) > 0.4 || (low && low[1] > chest[1] + 0.28)) shift = [0, 0, 0];
   return { at, shift };
 }
+
+/** "8 abierta": mano abierta con el dedo medio doblado hacia delante (TOUCH, FEEL…) */
+export const OPEN_8: HandAngles = { thumb: [0, 50, 0, 0], index: [0, 0, 0, -12], middle: [60, 45, 20, 0], ring: [0, 0, 0, 10], little: [0, 0, 0, 18] };
+export interface DomSpec { shape: HandAngles; finger: "thumb" | "index" | "middle" | "ring" | "little"; palm: "up" | "down"; taps: number }
+/**
+ * Señas armadas: las plantillas no las muestran bien y se construyen desde su descripción (forma de cada mano,
+ * contacto, movimiento). Se reproducen así por defecto; la clave es la glosa.
+ */
+export const ARMADAS: Record<string, { base: BaseHandSpec; dom: DomSpec }> = {
+  // TOUCH: base plana con la palma abajo; la yema del medio (8 abierta) toca el dorso dos veces
+  touch: { base: { shape: HAND_SHAPES.B_flat, palm: "down" }, dom: { shape: OPEN_8, finger: "middle", palm: "down", taps: 2 } },
+};
+/** centro de la palma base de una seña armada: delante del pecho, un poco hacia el lado de la mano base */
+export function armadaAnchor(poses: RigPose[], dominant: Side): [number, number, number] | null {
+  if (!poses.length) return null;
+  const c = fk(poses[Math.floor(poses.length / 2)]).pos[BI.chest], sx = dominant === "right" ? 1 : -1;
+  return [c[0] + 0.03 * sx, c[1] + 0.03, c[2] + 0.27];
+}

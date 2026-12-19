@@ -16,6 +16,8 @@ import { ARKIT_52, arkitAliases, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, 
 
 export type Side = "left" | "right";
 export interface AslModel { root: THREE.Object3D; bones: Map<string, THREE.Bone>; meshes: THREE.Mesh[]; clips: THREE.AnimationClip[]; missingBones: string[] }
+/** mano dominante de una seña armada sobre la mano base: forma, dedo que toca, palma y número de toques */
+export interface BaseDom { shape: string | HandAngles; finger: FingerName; palm: "up" | "down"; taps: number }
 export interface ControllerOpts { log?: (msg: string) => void; random?: () => number; /** sin corrección de alcance (I7) */ noReach?: boolean }
 
 const DEG = Math.PI / 180;
@@ -360,7 +362,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   // ---------------------------------------------------------------- mano base (I7)
   // señas sobre la otra mano: el reproductor da el punto del contrato (centro de la palma base) y la orientación; aquí
   // se lleva al avatar respecto de los hombros y se resuelve con el IK de brazo (setArmTarget) y una forma de mano
-  let base: { side: Side; at: THREE.Vector3; palm: "up" | "down" | "in"; shift: THREE.Vector3 } | null = null;
+  let base: { side: Side; at: THREE.Vector3; palm: "up" | "down" | "in"; shift: THREE.Vector3; dom: BaseDom | null } | null = null;
+  let baseU = 0, domOff: THREE.Vector3 | null = null;   // domOff: yema − muñeca de la mano dominante en el frame anterior (ya resuelto)                                          // avance de la seña (0..1), para los toques de la mano dominante
   const baseUpdate = (pose: RigPose | null) => {
     if (!base) return;
     const a_ = arms[base.side]; if (!a_ || a_.on.to === 0) return;
@@ -376,8 +379,22 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     // dedos hacia delante y al centro; la muñeca queda detrás del centro de la palma
     const dir = new THREE.Vector3(0, 0, 0.8).applyQuaternion(rq).add(toMid.clone().multiplyScalar(0.6)).normalize();
     const palmLen = mp ? rt.restP.get(`${base.side}Hand`)!.distanceTo(rt.restP.get(`${base.side}MiddleProximal`)!) * 0.6 : 0.05;
+    const center = palmC.clone();
     a_.target.copy(palmC.sub(dir.multiplyScalar(palmLen)));
     a_.palm = n.normalize();
+    // seña armada: la yema del dedo de contacto de la mano dominante va a la superficie de la mano base (dorso si la
+    // palma base mira abajo), con `taps` toques; la muñeca se corrige con lo que mide la mano en este momento
+    const dm = base.dom, ds: Side = base.side === "left" ? "right" : "left", ad = arms[ds];
+    if (dm && ad && ad.on.to > 0) {
+      const env = clamp(baseU / 0.2, 0, 1) * clamp((1 - baseU) / 0.15, 0, 1);
+      const tapU = clamp((baseU - 0.2) / 0.6, 0, 1);
+      const lift = 0.012 + (1 - env) * 0.08 + (dm.taps > 0 ? 0.035 * (1 - Math.cos(2 * Math.PI * dm.taps * tapU)) / 2 : 0);
+      const contact = center.clone().addScaledVector(n, -(0.018 + lift));
+      const wr = B(`${ds}Hand`), tipNow = tip(ds, dm.finger);
+      const off = domOff ?? (tipNow && wr ? tipNow.sub(wpos(wr)) : null);
+      if (off) ad.target.copy(contact.sub(off));
+      ad.palm = new THREE.Vector3(0, dm.palm === "down" ? -1 : 1, 0).applyQuaternion(rq);
+    }
   };
 
   // ---------------------------------------------------------------- seña
@@ -455,14 +472,27 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       arms[side] = { target: worldPos.clone(), palm: o.palmNormal ? o.palmNormal.clone().normalize() : null, on: { from: cur ? tv(cur.on) : 0, to: 1, t: 0, dur: ms / 1000 } };
     },
     /** mano base de las señas sobre la otra mano: `at` = centro de la palma en el contrato; null la suelta */
-    setBaseHand(o: { side: Side; at: [number, number, number]; palm: "up" | "down" | "in"; shape: string | HandAngles; shift?: [number, number, number] } | null, ms = 250) {
-      if (!o) { if (base) { api.setArmTarget(base.side, null, { ms }); api.setHandShape(base.side, null, { ms }); } base = null; return; }
-      if (base && base.side !== o.side) { api.setArmTarget(base.side, null, { ms }); api.setHandShape(base.side, null, { ms }); }
+    setBaseHand(o: { side: Side; at: [number, number, number]; palm: "up" | "down" | "in"; shape: string | HandAngles; shift?: [number, number, number]; dom?: BaseDom } | null, ms = 250) {
+      const other = (s_: Side): Side => (s_ === "left" ? "right" : "left");
+      const release = () => {
+        if (!base) return;
+        api.setArmTarget(base.side, null, { ms }); api.setHandShape(base.side, null, { ms });
+        if (base.dom) { api.setArmTarget(other(base.side), null, { ms }); api.setHandShape(other(base.side), null, { ms }); }
+      };
+      if (!o) { release(); base = null; return; }
+      if (base && (base.side !== o.side || (base.dom && !o.dom))) release();
       const keep = base?.side === o.side;
-      base = { side: o.side, at: V3(o.at), palm: o.palm, shift: V3(o.shift ?? [0, 0, 0]) };
+      base = { side: o.side, at: V3(o.at), palm: o.palm, shift: V3(o.shift ?? [0, 0, 0]), dom: o.dom ?? null };
       if (!keep || !arms[o.side] || arms[o.side]!.on.to === 0) api.setArmTarget(o.side, new THREE.Vector3(), { ms });
       api.setHandShape(o.side, o.shape, { ms });
+      if (o.dom) {
+        const ds = other(o.side);
+        if (!arms[ds] || arms[ds]!.on.to === 0) api.setArmTarget(ds, new THREE.Vector3(), { ms });
+        api.setHandShape(ds, o.dom.shape, { ms });
+      }
     },
+    /** avance (0..1) de la seña con mano base armada: entrada, toques y salida */
+    setBaseProgress(u: number) { baseU = clamp(u, 0, 1); },
     get baseHand() { return base ? { side: base.side, palm: base.palm, target: arms[base.side]?.target.clone() ?? null } : null; },
     reach: { on: reachOn, nose: noseGlb, scale: reachScale, last: reachDbg },
     lastArm: { left: null as null | { twistDeg: number; lowerArmShareDeg: number }, right: null as null | { twistDeg: number; lowerArmShareDeg: number } },
@@ -532,6 +562,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       baseUpdate(pose);
       api.lastArm.left = solveArm("left"); api.lastArm.right = solveArm("right");
       applyHand("left"); applyHand("right");
+      if (base?.dom) { root.updateMatrixWorld(true); const ds: Side = base.side === "left" ? "right" : "left", t_ = tip(ds, base.dom.finger), w_ = B(`${ds}Hand`); domOff = t_ && w_ ? t_.sub(wpos(w_)) : null; } else domOff = null;
       // 3. marcadores no manuales: cabeza
       const hb = B("head");
       if (hb) {
