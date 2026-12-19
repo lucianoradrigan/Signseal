@@ -135,6 +135,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   // I6: ?avatar=asl → visor nuevo (src/avatar, /models/avatar_asl.glb) en lugar de los GLB de I3–I5. Opt-in hasta el
   // Control 2 de I7; sin el parámetro (o con ?avatar=legacy) todo sigue como antes.
   const aslMode = useMemo(() => new URLSearchParams(location.search).get("avatar") === "asl", []);
+  // I7: mano base en las señas sobre la otra mano: experimental (&manobase=1); por defecto el clip tal cual, como el likeness
+  const baseMode = useMemo(() => aslMode && new URLSearchParams(location.search).get("manobase") === "1", [aslMode]);
   // I7: &model=/models/avatar_asl_mujer.glb elige otro GLB del avatar ASL (solo archivos avatar_asl*.glb de /models)
   const aslModelUrl = useMemo(() => { const m = new URLSearchParams(location.search).get("model") ?? ""; return /^\/models\/avatar_asl[\w-]*\.glb$/.test(m) ? m : undefined; }, []);
   // I3.1 Fase 4 (D-I3.1-07): ?hand=1.2 → tamaño de la mano del avatar (0,8–1,5; por defecto 1 = anatómico)
@@ -157,14 +159,14 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   // I7: mano base de las señas sobre la otra mano (solo visor ASL): fonología de la seña + punto bajo el recorrido dominante
   const [fono, setFono] = useState<Record<string, Phonology | null>>({});
   useEffect(() => {
-    if (!aslMode) return;
+    if (!baseMode) return;
     const ids = [...new Set(eff.filter((c) => c.kind === "sign" && c.id).map((c) => c.id!))].filter((id) => !(id in fonoCache));
     if (!ids.length) { setFono({ ...fonoCache }); return; }
     let live = true;
     void Promise.all(ids.map((id) => fetch(`/api/v1/signs/${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
       .then((j: { fonologia?: Phonology } | null) => { fonoCache[id] = j?.fonologia ?? null; }))).then(() => { if (live) setFono({ ...fonoCache }); });
     return () => { live = false; };
-  }, [eff, aslMode]);
+  }, [eff, baseMode]);
   const baseRef = useRef<(BaseHandPlan | null)[]>([]);
   baseRef.current = useMemo(() => eff.map((c, i) => {
     const sp = c.kind === "sign" && c.id ? baseHandSpec(fono[c.id]) : null;
