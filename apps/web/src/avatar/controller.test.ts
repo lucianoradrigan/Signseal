@@ -150,6 +150,18 @@ describe("manos", () => {
       expect(tip(model, side, "Middle").y).toBeLessThan(y0 - 0.02);
     }
   });
+  it("F y O: la IK corta acerca el pulgar al índice más que los ángulos solos, y lo suelta al cambiar de forma", () => {
+    for (const shape of ["F_ok", "O_round"]) {
+      const { c, model } = ctl();
+      const gap = () => tip(model, "right", "Thumb").distanceTo(tip(model, "right", "Index"));
+      c.setHandShape("right", { ...HAND_SHAPES[shape] }, { ms: 0 }); c.update(1 / 60);   // mismos ángulos, sin contacto
+      const g0 = gap();
+      c.setHandShape("right", shape, { ms: 0 }); c.update(1 / 60);
+      expect(gap()).toBeLessThan(g0 * 0.7);
+      c.setHandShape("right", "5_open", { ms: 0 }); c.update(1 / 60);
+      expect(gap()).toBeGreaterThan(g0);
+    }
+  });
   it("límites articulares del spec: se recortan y se informa", () => {
     const { c, log } = ctl();
     const r = c.setHandShape("right", { thumb: [0, 0, 0, 0], index: [120, 0, 0, 40], middle: [0, 130, 0, 0], ring: [0, 0, 0, 0], little: [0, 0, 0, 0] }, { ms: 0 });

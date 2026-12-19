@@ -145,7 +145,9 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     }
   }
   const zeroHand = (): HandAngles => ({ thumb: [0, 0, 0, 0], index: [0, 0, 0, 0], middle: [0, 0, 0, 0], ring: [0, 0, 0, 0], little: [0, 0, 0, 0] });
-  const hands: Record<Side, { from: HandAngles; to: HandAngles; t: number; dur: number; on: Track } | null> = { left: null, right: null };
+  const hands: Record<Side, { from: HandAngles; to: HandAngles; t: number; dur: number; on: Track; ct: Track; touch: FingerName | null } | null> = { left: null, right: null };
+  /** formas con contacto pulgar–dedo: los ángulos del spec acercan el pulgar y una IK corta (CCD) cierra el contacto */
+  const THUMB_TOUCH: Record<string, FingerName> = { F_ok: "index", O_round: "index" };
   const handNow = (side: Side): HandAngles => {
     const h = hands[side]; if (!h) return zeroHand();
     const k = ease(h.dur > 0 ? h.t / h.dur : 1), o = zeroHand();
@@ -177,6 +179,39 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const q = rt.restLocal.get(bn)!.clone().multiply(qa.setFromAxisAngle(ax.abd, abd * DEG)).multiply(qb.setFromAxisAngle(ax.flex, flex * DEG));
       b.quaternion.slerp(q, w);
     });
+    const wc = w * tv(h.ct);
+    if (h.touch && wc > 1e-3) thumbTouch(side, h.touch, wc);
+  };
+  /** punta de un dedo: más allá de la última falange, con el largo de reposo de esa falange */
+  const tipLen = new Map<string, number>();
+  const tip = (side: Side, f: FingerName) => {
+    const [, b1, b2] = SEG[f].map((s) => B(`${side}${s}`));
+    if (!b1 || !b2) return null;
+    const key = `${side}${f}`;
+    if (!tipLen.has(key)) { const a = rt.restP.get(`${side}${SEG[f][1]}`)!, c = rt.restP.get(`${side}${SEG[f][2]}`)!; tipLen.set(key, a.distanceTo(c) * 0.8); }
+    const p1 = wpos(b1), p2 = wpos(b2);
+    return p2.clone().add(p2.clone().sub(p1).normalize().multiplyScalar(tipLen.get(key)!));
+  };
+  /** CCD de 3 huesos (distal → metacarpiano) que lleva la punta del pulgar a la del dedo; peso w (0..1) */
+  const thumbTouch = (side: Side, f: FingerName, w: number) => {
+    const chain = ["ThumbDistal", "ThumbProximal", "ThumbMetacarpal"].map((s) => B(`${side}${s}`));
+    if (chain.some((b) => !b)) return;
+    const root_ = B(`${side}Hand`)!; root_.updateMatrixWorld(true);
+    const target = tip(side, f); if (!target) return;
+    const t0 = tip(side, "thumb"); if (!t0) return;
+    // el objetivo se acerca según el peso: a medio camino de la transición, a medio camino del contacto
+    const goal = t0.clone().lerp(target, w);
+    const qd = new THREE.Quaternion();
+    for (let it = 0; it < 10; it++) {
+      for (const b of chain) {
+        const tp = tip(side, "thumb")!; if (tp.distanceTo(goal) < 0.002) return;
+        const jp = wpos(b!), a = tp.sub(jp).normalize(), c = goal.clone().sub(jp).normalize();
+        qd.setFromUnitVectors(a, c);
+        const ang = 2 * Math.acos(clamp(qd.w, -1, 1)), lim = 20 * DEG;      // pasos cortos: sin saltos raros
+        if (ang > lim) qd.slerp(new THREE.Quaternion(), 1 - lim / ang);
+        rotW(b!, qd); root_.updateMatrixWorld(true);
+      }
+    }
   };
 
   // ---------------------------------------------------------------- brazo: IK de 2 huesos + muñeca (pronación 60/40)
@@ -294,7 +329,9 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const { angles, clipped } = limitHand(src);
       if (clipped.length) log(`hand ${side}: clamped to joint limits (${clipped.join(", ")})`);
       const h = hands[side];
-      hands[side] = { from: handNow(side), to: angles, t: 0, dur: ms / 1000, on: { from: h ? tv(h.on) : 0, to: 1, t: 0, dur: (h && h.on.to > 0 ? 0 : ms) / 1000 } };
+      const touch = (typeof shape === "string" ? THUMB_TOUCH[shape] : (shape as HandAngles & { thumbTo?: FingerName }).thumbTo) ?? null;
+      hands[side] = { from: handNow(side), to: angles, t: 0, dur: ms / 1000, on: { from: h ? tv(h.on) : 0, to: 1, t: 0, dur: (h && h.on.to > 0 ? 0 : ms) / 1000 },
+        ct: { from: h ? tv(h.ct) : 0, to: touch ? 1 : 0, t: 0, dur: ms / 1000 }, touch: touch ?? h?.touch ?? null };
       return { clipped };
     },
     /** IK: la muñeca va a `worldPos`; palmNormal (mundo) orienta la palma (60 % antebrazo, 40 % muñeca). null suelta */
@@ -332,7 +369,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       for (const k of nmm.values()) k.t += dt;
       for (const ax of ["pitch", "yaw", "roll"] as const) if (head[ax]) head[ax]!.t += dt;
       if (motion) { motion.t += dt; motion.gain.t += dt; if (motion.gain.to === 0 && motion.gain.t >= motion.gain.dur) motion = null; }
-      for (const s of ["left", "right"] as Side[]) { const h = hands[s]; if (h) { h.t += dt; h.on.t += dt; if (h.on.to === 0 && h.on.t >= h.on.dur) hands[s] = null; } const a = arms[s]; if (a) { a.on.t += dt; if (a.on.to === 0 && a.on.t >= a.on.dur) arms[s] = null; } }
+      for (const s of ["left", "right"] as Side[]) { const h = hands[s]; if (h) { h.t += dt; h.on.t += dt; h.ct.t += dt; if (h.on.to === 0 && h.on.t >= h.on.dur) hands[s] = null; } const a = arms[s]; if (a) { a.on.t += dt; if (a.on.to === 0 && a.on.t >= a.on.dur) arms[s] = null; } }
       // idle: 20 % con seña o preset, 100 % sin; 400 ms para el cambio
       const want = !idleOn ? 0 : signActive() || nmmActive() ? 0.2 : 1;
       idleW += clamp(want - idleW, -dt / 0.4, dt / 0.4);
