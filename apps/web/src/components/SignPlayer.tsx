@@ -21,6 +21,7 @@ import { clearAvatarError, recordAvatarError } from "@/lib/avatarStatus";
 import flags from "@/lib/avatarFlags.json";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/card";
+import { baseAnchor, baseHandSpec, type BaseHandSpec, type Phonology } from "@/avatar/baseHand";
 
 export interface PlayerClip {
   label: string; kind: "sign" | "letter"; frames: Frames; note?: string;
@@ -43,6 +44,9 @@ const TRANS = 8;
 const isGlbView = (v: AvatarView) => v === "woman" || v === "man" || v === "woman_3d" || v === "man_3d" || v === "woman_i3" || v === "man_i3";
 /** I5: vistas privadas (solo aparecen si su GLB está en /avatars/private/) */
 const PRIVATE_VIEWS = new Set<AvatarView>(["woman_3d", "man_3d"]);
+/** I7: mano base de una seña (forma, orientación y centro de la palma en el contrato) */
+type BaseHandPlan = BaseHandSpec & { at: [number, number, number]; shift: [number, number, number] };
+const fonoCache: Record<string, Phonology | null> = {};
 
 /** I4: clips limpios (/avatars/clips.json: idle, letter_X, sign_<id>), en el espacio del contrato */
 let clipLibP: Promise<ClipFile | null> | null = null;
@@ -150,6 +154,25 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const poses = useMemo(() => buildPoses(eff, lib), [eff, lib]);
   const T = nFrames(tl.frames);
   const signSegs = tl.segments.filter((s) => !s.transition);
+  // I7: mano base de las señas sobre la otra mano (solo visor ASL): fonología de la seña + punto bajo el recorrido dominante
+  const [fono, setFono] = useState<Record<string, Phonology | null>>({});
+  useEffect(() => {
+    if (!aslMode) return;
+    const ids = [...new Set(eff.filter((c) => c.kind === "sign" && c.id).map((c) => c.id!))].filter((id) => !(id in fonoCache));
+    if (!ids.length) { setFono({ ...fonoCache }); return; }
+    let live = true;
+    void Promise.all(ids.map((id) => fetch(`/api/v1/signs/${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((j: { fonologia?: Phonology } | null) => { fonoCache[id] = j?.fonologia ?? null; }))).then(() => { if (live) setFono({ ...fonoCache }); });
+    return () => { live = false; };
+  }, [eff, aslMode]);
+  const baseRef = useRef<(BaseHandPlan | null)[]>([]);
+  baseRef.current = useMemo(() => eff.map((c, i) => {
+    const sp = c.kind === "sign" && c.id ? baseHandSpec(fono[c.id]) : null;
+    const seg = tl.segments.find((g) => !g.transition && g.clip === i);
+    if (!sp || !seg || poses.length < seg.end) return null;
+    const r = baseAnchor(poses.slice(seg.start, seg.end), "right", sp.palm);
+    return r ? { ...sp, ...r } : null;
+  }), [eff, fono, tl, poses]);
   const keys = useMemo(() => signSegs.flatMap((s) => keyframes(tl.frames.subarray(s.start * FR, s.end * FR)).map((k) => s.start + k)), [tl]); // eslint-disable-line react-hooks/exhaustive-deps
   const hints = useMemo<(WatchHints | null)[]>(() => clips.map((c) => (c.kind === "letter"
     ? { hand: mirror ? "left" : "right", palm: "Toward the viewer (fingerspelling position)", movement: "Holds still", handshape: `The letter ${c.label}` }
@@ -193,7 +216,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const rigRoot = new THREE.Group(), imgRoot = new THREE.Group(), glbRoot = new THREE.Group();
       scene.add(rigRoot, imgRoot, glbRoot);
       const rig = createRigFigure(rigRoot), classic = createClassic(imgRoot);
-      let glb: { apply: (p: RigPose) => void; id: string; tick?: (dt: number) => void } | null = null;
+      let glb: { apply: (p: RigPose) => void; id: string; tick?: (dt: number) => void; base?: (b: BaseHandPlan | null, mirror: boolean) => void } | null = null;
+      let lastBase: BaseHandPlan | null | undefined, lastMirror = false;
       const preset = (k: "rig" | "img") => { camera.position.copy(presets[k].pos); controls.target.copy(presets[k].target); };
       const kind = (v: AvatarView) => (v === "skeleton" || v === "classic" ? "img" : "rig");
       preset(kind(st.current.view));
@@ -213,7 +237,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
               const f = aslScene.computeFraming(model, w / h);
               camera.fov = f.fov; camera.updateProjectionMatrix(); camera.position.copy(f.position); controls.target.copy(f.target);
               presets.rig = { pos: f.position.clone(), target: f.target.clone() };
-              glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), id: v }; setStatus(""); setAvatar("ready"); clearAvatarError();
+              glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), id: v,
+                base: (b, m) => ctl.setBaseHand(b && { side: m ? "right" : "left", at: [m ? -b.at[0] : b.at[0], b.at[1], b.at[2]], shift: [m ? -b.shift[0] : b.shift[0], b.shift[1], b.shift[2]], palm: b.palm, shape: b.shape }) }; setStatus(""); setAvatar("ready"); clearAvatarError();
               return;
             }
             const m = await import("./player/glbAvatar");
@@ -272,6 +297,11 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
           else {
             let p = wgt > 0.01 ? slerpPose(poses[i0], poses[i1], wgt) : poses[i0];
             if (s.mirror) p = mirrorPose(p);
+            if (useGlb && glb!.base) {
+              const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end);
+              const b = seg && !seg.transition ? baseRef.current[seg.clip] ?? null : null;
+              if (b !== lastBase || s.mirror !== lastMirror) { glb!.base(b, s.mirror); lastBase = b; lastMirror = s.mirror; }
+            }
             if (useGlb) { glb!.apply(glb!.tick ? p : withIdle(p, idleT)); glb!.tick?.(dt); } else rig.update(p, (now - t0) / 1000, still);
             // acercar a manos o cara: la cámara sigue el punto (manos activas o nariz) a distancia corta
             if (s.focus !== "body") {

@@ -172,6 +172,19 @@ describe("manos", () => {
     expect(off.reach.last.right).toBeNull();
     void b;
   });
+  it("mano base (I7): la muñeca izquierda va delante del pecho con la palma arriba y se suelta con null", () => {
+    const { c, model } = ctl();
+    c.setSignPose(restPose()); c.update(1 / 60);
+    const w0 = W(model, "leftHand");
+    c.setBaseHand({ side: "left", at: [0.02, 1.25, 0.28], palm: "up", shape: "B_flat" }, 0);
+    for (let i = 0; i < 3; i++) c.update(1 / 60);
+    const w1 = W(model, "leftHand");
+    expect(w1.z).toBeGreaterThan(w0.z + 0.1);                 // delante del cuerpo
+    expect(Math.abs(w1.y - 1.25)).toBeLessThan(0.08);          // a la altura pedida (cuerpo sintético ≈ contrato)
+    expect(c.baseHand?.palm).toBe("up");
+    c.setBaseHand(null, 0); for (let i = 0; i < 3; i++) c.update(1 / 60);
+    expect(W(model, "leftHand").distanceTo(w0)).toBeLessThan(0.03);
+  });
   it("límites articulares del spec: se recortan y se informa", () => {
     const { c, log } = ctl();
     const r = c.setHandShape("right", { thumb: [0, 0, 0, 0], index: [120, 0, 0, 40], middle: [0, 130, 0, 0], ring: [0, 0, 0, 0], little: [0, 0, 0, 0] }, { ms: 0 });

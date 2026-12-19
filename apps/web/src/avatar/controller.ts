@@ -332,6 +332,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       }
       if (!ws) continue;
       delta.multiplyScalar(1 / ws);
+      // mano base activa: el recorrido de la mano dominante se lleva sobre ella (desplazamiento del contrato)
+      if (base && base.side !== side) { const a_ = arms[base.side]; if (a_) delta.add(base.shift.clone().multiplyScalar(reachScale.body * tv(a_.on))); }
       // solo la mano levantada: la que cuelga junto a la cadera (mano de apoyo ausente en el clip) queda como está
       const lift = V3(f.pos[CBI[`${side}Hand`]]).y - V3(f.pos[CBI.hips]).y;
       delta.multiplyScalar(clamp((lift - 0.05) / 0.15, 0, 1));
@@ -353,6 +355,29 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       rotW(la, new THREE.Quaternion().setFromUnitVectors(W2.clone().sub(E2).normalize(), T2.sub(E2).normalize()));
       setWorldQ(hd, hq);
     }
+  };
+
+  // ---------------------------------------------------------------- mano base (I7)
+  // señas sobre la otra mano: el reproductor da el punto del contrato (centro de la palma base) y la orientación; aquí
+  // se lleva al avatar respecto de los hombros y se resuelve con el IK de brazo (setArmTarget) y una forma de mano
+  let base: { side: Side; at: THREE.Vector3; palm: "up" | "down" | "in"; shift: THREE.Vector3 } | null = null;
+  const baseUpdate = (pose: RigPose | null) => {
+    if (!base) return;
+    const a_ = arms[base.side]; if (!a_ || a_.on.to === 0) return;
+    const l = B("leftUpperArm"), r = B("rightUpperArm"), hd = B(`${base.side}Hand`), mp = B(`${base.side}MiddleProximal`);
+    if (!l || !r || !hd) return;
+    const f = pose ? fk(pose) : restC;
+    const cSh = V3(f.pos[CBI.leftUpperArm]).add(V3(f.pos[CBI.rightUpperArm])).multiplyScalar(0.5);
+    const gSh = wpos(l).add(wpos(r)).multiplyScalar(0.5);
+    const rq = wquat(root);
+    const palmC = gSh.add(base.at.clone().sub(cSh).multiplyScalar(reachScale.body));
+    const toMid = new THREE.Vector3(base.side === "left" ? -1 : 1, 0, 0).applyQuaternion(rq);
+    const n = base.palm === "up" ? new THREE.Vector3(0, 1, 0) : base.palm === "down" ? new THREE.Vector3(0, -1, 0) : toMid.clone();
+    // dedos hacia delante y al centro; la muñeca queda detrás del centro de la palma
+    const dir = new THREE.Vector3(0, 0, 0.8).applyQuaternion(rq).add(toMid.clone().multiplyScalar(0.6)).normalize();
+    const palmLen = mp ? rt.restP.get(`${base.side}Hand`)!.distanceTo(rt.restP.get(`${base.side}MiddleProximal`)!) * 0.6 : 0.05;
+    a_.target.copy(palmC.sub(dir.multiplyScalar(palmLen)));
+    a_.palm = n.normalize();
   };
 
   // ---------------------------------------------------------------- seña
@@ -429,6 +454,16 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       if (!worldPos) { if (cur) cur.on = { from: tv(cur.on), to: 0, t: 0, dur: ms / 1000 }; return; }
       arms[side] = { target: worldPos.clone(), palm: o.palmNormal ? o.palmNormal.clone().normalize() : null, on: { from: cur ? tv(cur.on) : 0, to: 1, t: 0, dur: ms / 1000 } };
     },
+    /** mano base de las señas sobre la otra mano: `at` = centro de la palma en el contrato; null la suelta */
+    setBaseHand(o: { side: Side; at: [number, number, number]; palm: "up" | "down" | "in"; shape: string | HandAngles; shift?: [number, number, number] } | null, ms = 250) {
+      if (!o) { if (base) { api.setArmTarget(base.side, null, { ms }); api.setHandShape(base.side, null, { ms }); } base = null; return; }
+      if (base && base.side !== o.side) { api.setArmTarget(base.side, null, { ms }); api.setHandShape(base.side, null, { ms }); }
+      const keep = base?.side === o.side;
+      base = { side: o.side, at: V3(o.at), palm: o.palm, shift: V3(o.shift ?? [0, 0, 0]) };
+      if (!keep || !arms[o.side] || arms[o.side]!.on.to === 0) api.setArmTarget(o.side, new THREE.Vector3(), { ms });
+      api.setHandShape(o.side, o.shape, { ms });
+    },
+    get baseHand() { return base ? { side: base.side, palm: base.palm, target: arms[base.side]?.target.clone() ?? null } : null; },
     reach: { on: reachOn, nose: noseGlb, scale: reachScale, last: reachDbg },
     lastArm: { left: null as null | { twistDeg: number; lowerArmShareDeg: number }, right: null as null | { twistDeg: number; lowerArmShareDeg: number } },
     /** (a) AnimationClip del GLB, (b) landmarks de las plantillas (solver de I3) o (c) poses del rig ya resueltas */
@@ -494,6 +529,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       if (pose && !opts.noReach) { root.updateMatrixWorld(true); reach(pose); }
       // 2b. seña manual: IK de brazo y formas de mano
       root.updateMatrixWorld(true);
+      baseUpdate(pose);
       api.lastArm.left = solveArm("left"); api.lastArm.right = solveArm("right");
       applyHand("left"); applyHand("right");
       // 3. marcadores no manuales: cabeza
