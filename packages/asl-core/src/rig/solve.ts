@@ -25,6 +25,10 @@ const LIM: Record<string, [number, number, number][]> = {
 };
 /** articulación media: doblez cómodo (grados); lo que pase de aquí en los datos se atribuye al nudillo */
 const PIP_COMFORT = 100;
+/** distancia pulgar–yema (en largos de palma) por debajo de la cual se considera contacto */
+const THUMB_TOUCH_MAX = 0.4;
+/** con contacto pulgar–yema, doblez mínimo del nudillo de los dedos (grados) */
+const PINCH_MIN_FLEX = 50;
 /** configuración del solver (diagnóstico de la ida y vuelta); los valores por defecto son los del producto */
 export const SOLVER_CFG = { limits: true, faceAnchor: true, fistPrior: false, trace: null as null | ((finger: string, seg: number, flex: number, abd: number) => void) };
 /** arco palmar (metacarpianos): desactivado (0°) porque no mejoró la ida y vuelta (D-I3-07); los huesos se conservan */
@@ -42,12 +46,12 @@ export const handWorldQ = (side: Side, pts: V3[]): Q => qmul(palmQ(pts), qinv(RE
  * Mano: rotación local de la muñeca (respecto de `parentWq`, el antebrazo) y de cada falange, con límites. `pts` en el
  * espacio del avatar (cualquier escala). Escribe en `pose`.
  */
-export function solveHand(pose: RigPose, side: Side, pts: V3[], parentWq: Q) {
+export function solveHand(pose: RigPose, side: Side, pts: V3[], parentWq: Q, minFlex = 0) {
   const hw = handWorldQ(side, pts);
   const local = qclampAngle(qmul(qinv(parentWq), hw), WRIST_MAX);
   pose.rot[BI[`${side}Hand`]] = local;
   const W0 = qmul(parentWq, local);
-  for (const f of FINGERS) solveFinger(pose, side, f, pts, W0);
+  for (const f of FINGERS) solveFinger(pose, side, f, pts, W0, minFlex);
 }
 
 /**
@@ -55,7 +59,7 @@ export function solveHand(pose: RigPose, side: Side, pts: V3[], parentWq: Q) {
  * son bisagras alrededor del eje lateral del dedo (en el pulgar, el eje de los datos con el signo del eje por defecto).
  * Lo que queda fuera del plano de flexión se descarta (ruido o z poco fiable), y cada ángulo respeta sus límites.
  */
-function solveFinger(pose: RigPose, side: Side, f: (typeof FINGERS)[number], pts: V3[], W0: Q) {
+function solveFinger(pose: RigPose, side: Side, f: (typeof FINGERS)[number], pts: V3[], W0: Q, minFlex = 0) {
   const segs = f === "Thumb" ? ["Metacarpal", "Proximal", "Distal"] : ["Proximal", "Intermediate", "Distal"];
   const lim = LIM[f === "Thumb" ? "Thumb" : "other"], L = SOLVER_CFG.limits ? 1 : 100;
   const b0 = FINGER_LM[f];
@@ -96,6 +100,8 @@ function solveFinger(pose: RigPose, side: Side, f: (typeof FINGERS)[number], pts
       q0 = qmul(qaxis(n, -abd), qaxis(sd, flex)); W = qmul(Wb, q0);
     }
   }
+  // O / O plana (pulgar contra las yemas): el doblez hacia la cara casi no se ve de frente; un mínimo en el nudillo
+  if (f !== "Thumb" && minFlex > 0 && flex < minFlex * DEG) { flex = minFlex * DEG; q0 = qmul(qaxis(n, -abd), qaxis(sd, flex)); W = qmul(Wb, q0); }
   pose.rot[bi0] = q0;
   // bisagras
   let prev = qrot(W, r);
@@ -236,7 +242,12 @@ export function solveFrame(f: Float32Array, opts: SolveOpts = {}): RigPose {
       solveArm(pose, side, tgt, pole);
       if (ok(f, h0)) {
         const pts = Array.from({ length: 21 }, (_, j) => lmToAvatar(f, h0 + j, a));
-        solveHand(pose, side, pts, fk(pose).wq[BI[`${side}LowerArm`]]);
+        // contacto pulgar–yema (O, F, EAT): la z de los datos no alcanza para cerrarlo; se marca y el avatar lo cierra
+        const palm = len(sub(pts[9], pts[0])) || 1;
+        const dI = len(sub(pts[4], pts[8])) / palm, dM = len(sub(pts[4], pts[12])) / palm;
+        const pinch = Math.min(dI, dM) < THUMB_TOUCH_MAX && SOLVER_CFG.limits;
+        solveHand(pose, side, pts, fk(pose).wq[BI[`${side}LowerArm`]], pinch ? PINCH_MIN_FLEX : 0);
+        if (pinch) (pose.touch ??= {})[side] = dI <= dM ? "index" : "middle";
       } else if (opts.prev) {
         for (const b of BONES.map((x, i) => [x, i] as const).filter(([x]) => x.name.startsWith(side) && /Thumb|Index|Middle|Ring|Little|Hand$/.test(x.name)))
           pose.rot[b[1]] = [...opts.prev.rot[b[1]]] as Q;
@@ -389,12 +400,14 @@ export function mirrorPose(p: RigPose): RigPose {
     const m = k.endsWith("_L") ? k.slice(0, -2) + "_R" : k.endsWith("_R") ? k.slice(0, -2) + "_L" : k;
     face[k] = p.face[m] ?? 0;
   }
-  return { rot, root: [-p.root[0], p.root[1], p.root[2]], face };
+  const touch = p.touch ? { left: p.touch.right, right: p.touch.left } : undefined;
+  return { rot, root: [-p.root[0], p.root[1], p.root[2]], face, ...(touch ? { touch } : {}) };
 }
 export function slerpPose(a: RigPose, b: RigPose, t: number): RigPose {
   const face: Record<string, number> = {};
   for (const k of new Set([...Object.keys(a.face), ...Object.keys(b.face)])) face[k] = (a.face[k] ?? 0) * (1 - t) + (b.face[k] ?? 0) * t;
-  return { rot: a.rot.map((q, i) => slerp(q, b.rot[i], t)), root: [a.root[0] + (b.root[0] - a.root[0]) * t, a.root[1] + (b.root[1] - a.root[1]) * t, a.root[2] + (b.root[2] - a.root[2]) * t], face };
+  const touch = (t < 0.5 ? a : b).touch;
+  return { rot: a.rot.map((q, i) => slerp(q, b.rot[i], t)), root: [a.root[0] + (b.root[0] - a.root[0]) * t, a.root[1] + (b.root[1] - a.root[1]) * t, a.root[2] + (b.root[2] - a.root[2]) * t], face, ...(touch ? { touch } : {}) };
 }
 
 /** 21 puntos de una mano del avatar (mundo) */

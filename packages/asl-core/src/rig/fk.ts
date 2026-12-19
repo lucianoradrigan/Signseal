@@ -3,9 +3,10 @@ import { add, type Q, qmul, qrot, scale, type V3, QI } from "./math";
 import { BONES, IN_HAND, NB, RIG_CFG } from "./skeleton";
 
 /** Pose del rig: rotaciones locales por hueso (respecto del reposo en T), posición de la cadera y pesos de la cara. */
-export interface RigPose { rot: Q[]; root: V3; face: Record<string, number> }
+/** touch: el pulgar toca la yema de ese dedo en los datos (O, F, EAT): el avatar cierra el contacto con IK */
+export interface RigPose { rot: Q[]; root: V3; face: Record<string, number>; touch?: { left?: "index" | "middle"; right?: "index" | "middle" } }
 export const restPose = (): RigPose => ({ rot: Array.from({ length: NB }, () => [...QI] as Q), root: [...BONES[0].offset] as V3, face: {} });
-export const clonePose = (p: RigPose): RigPose => ({ rot: p.rot.map((q) => [...q] as Q), root: [...p.root] as V3, face: { ...p.face } });
+export const clonePose = (p: RigPose): RigPose => ({ rot: p.rot.map((q) => [...q] as Q), root: [...p.root] as V3, face: { ...p.face }, ...(p.touch ? { touch: { ...p.touch } } : {}) });
 
 /** posiciones y rotaciones de mundo de cada articulación */
 export function fk(p: RigPose): { pos: V3[]; wq: Q[] } {

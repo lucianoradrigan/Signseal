@@ -195,6 +195,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     return p2.clone().add(p2.clone().sub(p1).normalize().multiplyScalar(tipLen.get(key)!));
   };
   /** CCD de 3 huesos (distal → metacarpiano) que lleva la punta del pulgar a la del dedo; peso w (0..1) */
+  const touchW: Record<Side, number> = { left: 0, right: 0 }, touchF: Record<Side, FingerName | null> = { left: null, right: null };
   const thumbTouch = (side: Side, f: FingerName, w: number) => {
     const chain = ["ThumbDistal", "ThumbProximal", "ThumbMetacarpal"].map((s) => B(`${side}${s}`));
     if (chain.some((b) => !b)) return;
@@ -577,6 +578,13 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       baseUpdate(pose);
       api.lastArm.left = solveArm("left"); api.lastArm.right = solveArm("right");
       applyHand("left"); applyHand("right");
+      // contacto pulgar–yema marcado por el solver (O, F, EAT…): se cierra con el mismo IK de las formas O/F, suavizado
+      for (const sd of ["left", "right"] as Side[]) {
+        const f = pose?.touch?.[sd];
+        touchW[sd] = clamp(touchW[sd] + (f ? 1 : -1) * dt * 8, 0, 1);
+        if (f) touchF[sd] = f;
+        if (touchW[sd] > 1e-3 && touchF[sd] && !hands[sd]?.touch) { root.updateMatrixWorld(true); thumbTouch(sd, touchF[sd]!, touchW[sd]); }
+      }
       if (base?.dom) { root.updateMatrixWorld(true); const ds: Side = base.side === "left" ? "right" : "left", t_ = tip(ds, base.dom.finger), w_ = B(`${ds}Hand`); const nw = t_ && w_ ? t_.sub(wpos(w_)) : null;
         // suavizado: la muñeca se corrige con lo que midió la mano en el frame anterior; sin filtro, el lazo oscila
         domOff = nw && domOff && nw.distanceTo(domOff) < 0.25 ? domOff.lerp(nw, 0.15) : nw; } else domOff = null;

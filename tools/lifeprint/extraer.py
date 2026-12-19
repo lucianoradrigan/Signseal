@@ -150,7 +150,9 @@ def main():
         if len(a) < 8: continue
         nombre = re.sub(r"[^a-z0-9]+", "_", e["glosa"]).strip("_") + ".f16"
         np.asarray(a, np.float16).tofile(WEB / nombre)
-        idx.append({**e, "file": f"lifeprint/{nombre}", "n": int(len(a)), "fps": float(m["fps"] or 30), "aspect": m["w"] / m["h"]})
+        fps_ = float(m["fps"] or 30)
+        idx.append({**e, "file": f"lifeprint/{nombre}", "n": int(len(a)), "fps": fps_, "aspect": m["w"] / m["h"],
+                    "t0": round(i0 / fps_, 3), "t1": round(i1 / fps_, 3)})
     json.dump({"fuente": "Lifeprint / Dr. Bill Vicars, canal 'Signs' (videos locales; derechos reservados): solo uso local",
                "extractor": "MediaPipe Holistic (pose_extractor de la app), K=132", "senas": idx},
               open(WEB / "index.json", "w"), ensure_ascii=False, indent=1)
