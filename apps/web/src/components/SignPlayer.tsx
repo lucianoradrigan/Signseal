@@ -131,6 +131,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   // I6: ?avatar=asl → visor nuevo (src/avatar, /models/avatar_asl.glb) en lugar de los GLB de I3–I5. Opt-in hasta el
   // Control 2 de I7; sin el parámetro (o con ?avatar=legacy) todo sigue como antes.
   const aslMode = useMemo(() => new URLSearchParams(location.search).get("avatar") === "asl", []);
+  // I7: &model=/models/avatar_asl_mujer.glb elige otro GLB del avatar ASL (solo archivos avatar_asl*.glb de /models)
+  const aslModelUrl = useMemo(() => { const m = new URLSearchParams(location.search).get("model") ?? ""; return /^\/models\/avatar_asl[\w-]*\.glb$/.test(m) ? m : undefined; }, []);
   // I3.1 Fase 4 (D-I3.1-07): ?hand=1.2 → tamaño de la mano del avatar (0,8–1,5; por defecto 1 = anatómico)
   useMemo(() => { const h = Number(new URLSearchParams(location.search).get("hand")); RIG_CFG.handScale = h >= 0.8 && h <= 1.5 ? h : 1; }, []);
   useEffect(() => setMirror(mirrored), [mirrored]);
@@ -203,7 +205,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             if (aslScene) {
               const { loadAslModel } = await import("@/avatar/load");
               const { createAvatarController } = await import("@/avatar/controller");
-              const model = await loadAslModel(renderer, undefined, (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
+              const model = await loadAslModel(renderer, aslModelUrl, (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
               if (disposed) return;
               const ctl = createAvatarController(model);
               glbRoot.clear(); glbRoot.add(model.root);
