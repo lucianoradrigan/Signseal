@@ -113,13 +113,21 @@ function buildPoses(clips: PlayerClip[], lib: ClipFile | null): RigPose[] {
  * `compact`: sin barra de cámara ni ayuda de teclado (junto a la cámara del usuario).
  */
 // I7: parámetros del visor ASL (avatar, model, manobase): la URL manda y se recuerdan en la pestaña;
-// ?avatar=legacy (u otro valor) los olvida y vuelve a los avatares de siempre.
+// ?avatar=legacy vuelve a los avatares de I3–I5 (y olvida model/manobase) hasta que la URL diga otra cosa.
 const ASL_KEYS = ["avatar", "model", "manobase"] as const;
+const ASL_MODELS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
+let aslProbe: Promise<boolean> | null = null;
+/** I7: los avatares nuevos son los de siempre si sus GLB están en esta máquina; si no, los de I3–I5 */
+function aslAvailable(): Promise<boolean> {
+  aslProbe ??= Promise.all(Object.values(ASL_MODELS).map((u) => fetch(u, { method: "HEAD" }).then((r) => r.ok && !(r.headers.get("content-type") ?? "").includes("text/html")).catch(() => false)))
+    .then((a) => a.every(Boolean));
+  return aslProbe;
+}
 function aslParam(k: (typeof ASL_KEYS)[number]): string | null {
   const u = new URLSearchParams(location.search);
   try {
     const av = u.get("avatar");
-    if (av !== null) for (const key of ASL_KEYS) { const v = av === "asl" ? u.get(key) : null; if (v === null) sessionStorage.removeItem(`signseal.asl.${key}`); else sessionStorage.setItem(`signseal.asl.${key}`, v); }
+    if (av !== null) for (const key of ASL_KEYS) { const v = key === "avatar" ? av : av === "asl" ? u.get(key) : null; if (v === null) sessionStorage.removeItem(`signseal.asl.${key}`); else sessionStorage.setItem(`signseal.asl.${key}`, v); }
     return sessionStorage.getItem(`signseal.asl.${k}`);
   } catch { return u.get(k); }
 }
@@ -147,20 +155,25 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   // I6: ?avatar=asl → visor nuevo (src/avatar, /models/avatar_asl.glb) en lugar de los GLB de I3–I5. Opt-in hasta el
   // Control 2 de I7; sin el parámetro (o con ?avatar=legacy) todo sigue como antes.
   // El opt-in queda en la pestaña (sessionStorage): buscar otra palabra navega a /look-up?q=… sin los parámetros.
-  const aslMode = useMemo(() => aslParam("avatar") === "asl", []);
+  // I7 (pedido del usuario): por defecto solo los avatares nuevos Woman / Man; ?avatar=legacy vuelve a los anteriores
+  const aslWanted = useMemo(() => aslParam("avatar") !== "legacy", []);
+  const [aslOk, setAslOk] = useState<boolean | null>(aslWanted ? null : false);
+  useEffect(() => { if (aslWanted) void aslAvailable().then(setAslOk); }, [aslWanted]);
+  const aslMode = aslOk === true;
   // I7: mano base en las señas sobre la otra mano: experimental (&manobase=1); por defecto el clip tal cual, como el likeness
-  const baseMode = useMemo(() => aslMode && aslParam("manobase") === "1", [aslMode]);
+  const baseMode = aslMode && aslParam("manobase") === "1";
   // I7: &model=/models/avatar_asl_mujer.glb elige otro GLB del avatar ASL (solo archivos avatar_asl*.glb de /models)
-  const aslModelUrl = useMemo(() => { const m = aslMode ? aslParam("model") ?? "" : ""; return /^\/models\/avatar_asl[\w-]*\.glb$/.test(m) ? m : undefined; }, []);
+  // &model=/models/avatar_asl_hombre.glb (o _mujer) elige la vista inicial
+  useEffect(() => { const m = aslParam("model"); if (m === ASL_MODELS.man) setView("man"); else if (m === ASL_MODELS.woman) setView("woman"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // I3.1 Fase 4 (D-I3.1-07): ?hand=1.2 → tamaño de la mano del avatar (0,8–1,5; por defecto 1 = anatómico)
   useMemo(() => { const h = Number(new URLSearchParams(location.search).get("hand")); RIG_CFG.handScale = h >= 0.8 && h <= 1.5 ? h : 1; }, []);
   useEffect(() => setMirror(mirrored), [mirrored]);
   useEffect(() => { void import("./player/glbAvatar").then((m) => m.availableAvatars()).then((a) => setGlbIds(a.map((x) => x.id))).catch(() => setGlbIds([])); }, []);
   // D-I3.1-01: solo Woman / Man en la interfaz; Simple, Skeleton y Classic quedan para ?debug=1
-  const baseView: AvatarView = dbg ? view : view === "man" ? "man" : PRIVATE_VIEWS.has(view) && glbIds?.includes(view) ? view : "woman";
+  const baseView: AvatarView = aslMode ? (view === "man" || view === "man_3d" ? "man" : "woman") : dbg ? view : view === "man" ? "man" : PRIVATE_VIEWS.has(view) && glbIds?.includes(view) ? view : "woman";
   const glbMissing = isGlbView(baseView) && glbIds !== null && !glbIds.includes(baseView);
   const effView: AvatarView = dbg && glbMissing ? "simple" : baseView;
-  const views = (dbg ? VIEWS : VIEWS.filter((o) => o.v === "woman" || o.v === "man" || PRIVATE_VIEWS.has(o.v)))
+  const views = aslMode ? VIEWS.filter((o) => o.v === "woman" || o.v === "man") : (dbg ? VIEWS : VIEWS.filter((o) => o.v === "woman" || o.v === "man" || PRIVATE_VIEWS.has(o.v)))
     .filter((o) => !PRIVATE_VIEWS.has(o.v) || !!glbIds?.includes(o.v));
 
   // I4: si hay clip limpio, su duración manda (los frames de la plantilla se remuestrean a esa longitud)
@@ -209,6 +222,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
 
   useEffect(() => {
     let disposed = false, cleanup = () => {};
+    if (aslOk === null) return;   // esperar a saber si están los avatares nuevos
     (async () => {
       const THREE = await import("three");
       const { OrbitControls } = await import("three/examples/jsm/controls/OrbitControls.js");
@@ -250,7 +264,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             if (aslScene) {
               const { loadAslModel } = await import("@/avatar/load");
               const { createAvatarController } = await import("@/avatar/controller");
-              const model = await loadAslModel(renderer, aslModelUrl, (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
+              const model = await loadAslModel(renderer, v === "man" ? ASL_MODELS.man : ASL_MODELS.woman, (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
               if (disposed) return;
               const ctl = createAvatarController(model);
               if (dbg) (window as unknown as { __aslCtl?: unknown }).__aslCtl = ctl;   // diagnóstico (?debug=1)
@@ -368,7 +382,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       };
     })();
     return () => { disposed = true; cleanup(); };
-  }, [tl, poses]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tl, poses, aslOk]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { onClip?.(clipIdx); }, [clipIdx]); // eslint-disable-line react-hooks/exhaustive-deps
   const goSign = (d: number) => { const i = Math.max(0, Math.min(signSegs.length - 1, clipIdx + d)); seek(signSegs[i].start); setPlaying(false); };
