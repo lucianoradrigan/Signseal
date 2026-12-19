@@ -112,6 +112,18 @@ function buildPoses(clips: PlayerClip[], lib: ClipFile | null): RigPose[] {
  * `slow`: al cambiar a un valor > 0 reproduce desde el inicio a 0,25× (botón "slow motion" de la devolución, I2.3).
  * `compact`: sin barra de cámara ni ayuda de teclado (junto a la cámara del usuario).
  */
+// I7: parámetros del visor ASL (avatar, model, manobase): la URL manda y se recuerdan en la pestaña;
+// ?avatar=legacy (u otro valor) los olvida y vuelve a los avatares de siempre.
+const ASL_KEYS = ["avatar", "model", "manobase"] as const;
+function aslParam(k: (typeof ASL_KEYS)[number]): string | null {
+  const u = new URLSearchParams(location.search);
+  try {
+    const av = u.get("avatar");
+    if (av !== null) for (const key of ASL_KEYS) { const v = av === "asl" ? u.get(key) : null; if (v === null) sessionStorage.removeItem(`signseal.asl.${key}`); else sessionStorage.setItem(`signseal.asl.${key}`, v); }
+    return sessionStorage.getItem(`signseal.asl.${k}`);
+  } catch { return u.get(k); }
+}
+
 export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -134,11 +146,12 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const dbg = useMemo(() => debugFromUrl(), []);
   // I6: ?avatar=asl → visor nuevo (src/avatar, /models/avatar_asl.glb) en lugar de los GLB de I3–I5. Opt-in hasta el
   // Control 2 de I7; sin el parámetro (o con ?avatar=legacy) todo sigue como antes.
-  const aslMode = useMemo(() => new URLSearchParams(location.search).get("avatar") === "asl", []);
+  // El opt-in queda en la pestaña (sessionStorage): buscar otra palabra navega a /look-up?q=… sin los parámetros.
+  const aslMode = useMemo(() => aslParam("avatar") === "asl", []);
   // I7: mano base en las señas sobre la otra mano: experimental (&manobase=1); por defecto el clip tal cual, como el likeness
-  const baseMode = useMemo(() => aslMode && new URLSearchParams(location.search).get("manobase") === "1", [aslMode]);
+  const baseMode = useMemo(() => aslMode && aslParam("manobase") === "1", [aslMode]);
   // I7: &model=/models/avatar_asl_mujer.glb elige otro GLB del avatar ASL (solo archivos avatar_asl*.glb de /models)
-  const aslModelUrl = useMemo(() => { const m = new URLSearchParams(location.search).get("model") ?? ""; return /^\/models\/avatar_asl[\w-]*\.glb$/.test(m) ? m : undefined; }, []);
+  const aslModelUrl = useMemo(() => { const m = aslMode ? aslParam("model") ?? "" : ""; return /^\/models\/avatar_asl[\w-]*\.glb$/.test(m) ? m : undefined; }, []);
   // I3.1 Fase 4 (D-I3.1-07): ?hand=1.2 → tamaño de la mano del avatar (0,8–1,5; por defecto 1 = anatómico)
   useMemo(() => { const h = Number(new URLSearchParams(location.search).get("hand")); RIG_CFG.handScale = h >= 0.8 && h <= 1.5 ? h : 1; }, []);
   useEffect(() => setMirror(mirrored), [mirrored]);
