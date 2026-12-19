@@ -37,6 +37,6 @@ docs/paquete_para_claude_i5.zip
 apps/web/public/avatars/private/
 
 # Avatar ASL (I6/I7): fuera de git hasta el Control 2
-apps/web/public/models/avatar_asl.glb
+apps/web/public/models/avatar_asl*.glb
 apps/web/public/models/bone_map.json
 assets_src/avatar_asl/
