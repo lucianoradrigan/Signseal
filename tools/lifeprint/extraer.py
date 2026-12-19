@@ -59,7 +59,8 @@ def elegir(signs):
         c.sort()
         if g in PREFER: c.sort(key=lambda x: PREFER[g] not in x[3])
         malo, _, f, t = c[0]
-        if (malo and g not in PREFER) or len(g.split()) > 3 or len(g.replace(" ", "")) < 3: continue   # solo juegos/variantes raras, o no es glosa
+        ws = g.split()
+        if (malo and g not in PREFER) or len(ws) > 3 or len(g.replace(" ", "")) < 3 or any(len(w) == 1 for w in ws) or len(set(ws)) < len(ws): continue   # solo juegos/variantes raras, o no es glosa
         s = dic.get(g)
         out.append({"glosa": g, "archivo": f, "titulo": t, "video_id": vid_id(f), "alternativas": len(c) - 1,
                     "sign_id": s["sign_id"] if s else None})
