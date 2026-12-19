@@ -11,8 +11,8 @@ import { type PlayerClip, SignPlayer, useAslAvatars } from "@/components/SignPla
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card, Notice } from "@/components/ui/card";
 import { useCatalog, useDatos } from "@/lib/catalog";
-import { isLp, LP_PREFIX, useLifeprint, withLifeprint } from "@/lib/lifeprint";
-import { decodeF16, type Sign, useSigns } from "@/lib/signs";
+import { isLp, LP_PREFIX, usePlatformSigns } from "@/lib/lifeprint";
+import { decodeF16, type Sign } from "@/lib/signs";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 
@@ -38,10 +38,9 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
   const [text, setText] = useState(embedded ? "" : search.q ?? "");
   const [localQ, setLocalQ] = useState("");
   const q = embedded ? localQ : search.q ?? "";
-  const dictSigns = useSigns().data;
-  const lp = useLifeprint().data;
-  // I7: con los videos de Lifeprint en esta máquina, sus clips reemplazan los del diccionario y suman señas nuevas
-  const lpx = useMemo(() => (dictSigns && lp ? withLifeprint(dictSigns, lp) : null), [dictSigns, lp]);
+  // I7: con los videos de Lifeprint en esta máquina, sus clips reemplazan los del diccionario y suman señas nuevas;
+  // solo quedan las palabras con video y las preguntas WH
+  const lpx = usePlatformSigns();
   const signs = lpx?.all;
   const alpha = useDatos<AlphaEntry[]>("alfabeto.json").data;
   const { data: cat } = useCatalog();

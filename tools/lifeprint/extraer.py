@@ -30,6 +30,9 @@ PREFER = {"eat": "EAT, (one movement", "hair": "HAIR, medium length-[1h-version]
           "man": "MAN, male", "story": "STORY [version 01]", "snow": "SNOW [general version"}
 # señas que solo aparecen dentro de una oración: (video, inicio s, fin s), revisado cuadro a cuadro
 TRAMOS = {"name": ("cxaH9AKiS5U", 0.95, 1.85)}
+# + los revisados de oraciones.py y a mano (derived/lifeprint_signs/tramos.json): {glosa: {video_id, t0, t1, origen}}
+_tj = Path("/mnt/datos/asl-datset/derived/lifeprint_signs/tramos.json")
+if _tj.exists(): TRAMOS.update({g: (e["video_id"], e["t0"], e["t1"]) for g, e in json.load(open(_tj)).items()})
 MALO = re.compile(r"side view|older|legacy|archaic|joke|pun|exaggerated|depiction|classifier|fs-|fingerspell", re.I)
 
 def titulo(f): return re.sub(r"^\d{8} - ", "", re.sub(r" \[[\w-]{11}\]\.mp4$", "", f))
@@ -68,7 +71,8 @@ def elegir(signs):
                     "sign_id": s["sign_id"] if s else None})
     vids = {vid_id(f): f for f in os.listdir(VID) if f.endswith(".mp4") and vid_id(f)}
     for g, (v, t0, t1) in TRAMOS.items():
-        if v in vids and g not in {e["glosa"] for e in out}:
+        if v in vids:
+            out = [e for e in out if e["glosa"] != g]
             s = dic.get(g)
             out.append({"glosa": g, "archivo": vids[v], "titulo": titulo(vids[v]), "video_id": v, "alternativas": 0,
                         "sign_id": s["sign_id"] if s else None, "tramo": [t0, t1]})

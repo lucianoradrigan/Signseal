@@ -4,7 +4,8 @@
  * los .f16 viven en /avatars/private/lifeprint/ (fuera de git) y solo se usan si están en esta máquina.
  */
 import { useQuery } from "@tanstack/react-query";
-import type { Sign } from "@/lib/signs";
+import { useMemo } from "react";
+import { type Sign, useSigns } from "@/lib/signs";
 
 export interface LpEntry { glosa: string; file: string; n: number; fps: number; aspect: number; sign_id: string | null; titulo: string; video_id: string }
 export const LP_PREFIX = "LP:";
@@ -23,7 +24,13 @@ export function useLifeprint() {
   });
 }
 
-/** léxico ampliado: primero el diccionario (sus glosas mandan), después las señas nuevas de los videos */
+/** preguntas WH: se muestran siempre (con video si lo hay; si no, con la plantilla del diccionario) */
+export const WH = new Set(["who", "what", "where", "when", "why", "how", "which"]);
+
+/**
+ * léxico de la plataforma: con los videos de referencia en esta máquina, solo las palabras que tienen video (sueltas o
+ * recortadas de una oración) más las preguntas WH; el resto se deletrea. Sin videos, el diccionario completo.
+ */
 export function withLifeprint(signs: Sign[], lp: LpEntry[]): { all: Sign[]; byId: Map<string, LpEntry> } {
   const byId = new Map<string, LpEntry>();
   const extra: Sign[] = [];
@@ -33,5 +40,12 @@ export function withLifeprint(signs: Sign[], lp: LpEntry[]): { all: Sign[]; byId
     byId.set(id, e);
     extra.push({ sign_id: id, glosa: e.glosa, variantes_de_glosa: [e.glosa], plantilla_validada: false, plantilla: null, limitacion: null });
   }
-  return { all: [...signs, ...extra], byId };
+  const dict = lp.length ? signs.filter((x) => byId.has(x.sign_id) || WH.has(x.glosa.toLowerCase())) : signs;
+  return { all: [...dict, ...extra], byId };
+}
+
+/** léxico de la plataforma (ver withLifeprint); undefined mientras carga */
+export function usePlatformSigns() {
+  const dict = useSigns().data, lp = useLifeprint().data;
+  return useMemo(() => (dict && lp ? withLifeprint(dict, lp) : undefined), [dict, lp]);
 }

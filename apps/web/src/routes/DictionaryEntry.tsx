@@ -7,17 +7,20 @@ import { TemplatePlayer } from "@/components/TemplatePlayer";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
 import { useCatalog } from "@/lib/catalog";
-import { useLimitations, useSigns } from "@/lib/signs";
+import { isLp, usePlatformSigns } from "@/lib/lifeprint";
+import { useLimitations } from "@/lib/signs";
 import { useSettings } from "@/store/settings";
 
 export default function DictionaryEntry() {
   const { t } = useTranslation();
   const { signId } = useParams({ strict: false }) as { signId: string };
   const { data: cat } = useCatalog();
-  const sign = useSigns().data?.find((s) => s.sign_id === signId);
+  const plat = usePlatformSigns();
+  const sign = plat?.all.find((s) => s.sign_id === signId);
+  const lpe = plat?.byId.get(signId);
   const lim = useLimitations().data?.find((l) => l.sign_id === signId && l.ui_warning);
   const mirrored = useSettings((s) => s.dominantHand) === "left";
-  const detail = useQuery({ queryKey: ["api", "sign", signId], retry: false,
+  const detail = useQuery({ queryKey: ["api", "sign", signId], retry: false, enabled: !isLp(signId),
     queryFn: async () => { const r = await fetch(`/api/v1/signs/${encodeURIComponent(signId)}`); if (!r.ok) throw new Error(String(r.status)); return r.json(); } });
   if (!sign) return <p>{t("common.loading")}</p>;
   const ph = detail.data?.fonologia;
@@ -27,13 +30,17 @@ export default function DictionaryEntry() {
       <h1 className="font-display text-5xl font-semibold capitalize text-teal-900">{sign.glosa}</h1>
       <p className="text-sm text-muted">{sign.variantes_de_glosa.join(" · ")}</p>
       <div className="grid gap-6 lg:grid-cols-2">
-        {sign.plantilla && cat && (
+        {lpe && (
+          <section className="space-y-2"><Link to="/look-up" search={{ q: sign.glosa }} className={buttonVariants({ size: "lg" })} data-testid="watch-avatar">Watch on the avatar</Link>
+            <p className="text-sm text-muted">Motion extracted from a Lifeprint video (Dr. Bill Vicars), used here as a local reference only.</p></section>
+        )}
+        {!lpe && sign.plantilla && cat && (
           <section aria-labelledby="tpl"><h2 id="tpl" className="mb-2 text-xl font-semibold">{t("dictionary.template")}</h2>
             <TemplatePlayer url={`/artifacts/${cat.index.package}/datos/${sign.plantilla}`} mirrored={mirrored} gloss={sign.glosa} /></section>
         )}
         <div className="space-y-4">
           {lim && <Notice tone="amber">{t("practice.limitation", { reason: lim.reason })}</Notice>}
-          {cat?.ncEnabled && (
+          {cat?.ncEnabled && !isLp(sign.sign_id) && (
             <Link to="/practice/words" search={{ sign: sign.sign_id }} className={buttonVariants({ size: "lg" })}>{t("dictionary.practice")}</Link>
           )}
           {cat?.ncEnabled && ph && (

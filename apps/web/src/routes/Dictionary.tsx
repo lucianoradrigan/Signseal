@@ -2,11 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/card";
-import { useLimitations, useSigns } from "@/lib/signs";
+import { usePlatformSigns } from "@/lib/lifeprint";
+import { useLimitations } from "@/lib/signs";
 
 export default function Dictionary() {
   const { t } = useTranslation();
-  const { data, isLoading } = useSigns();
+  const plat = usePlatformSigns(), data = plat?.all, isLoading = !plat;
   const lim = useLimitations().data;
   const [q, setQ] = useState("");
   const list = useMemo(() => {
