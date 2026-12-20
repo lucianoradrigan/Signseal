@@ -142,10 +142,11 @@ export function useAslAvatars(): boolean {
   return wanted && ok;
 }
 /**
+ * `handOnly` (deletreo): el recuadro muestra solo la mano, sin brazo ni cuerpo.
  * `transFrames`: cuadros de transición entre clips (deletreo a distinta velocidad); `handZoom`: recuadro al lado del
  * avatar con la cámara cerca de las manos activas (Words).
  */
-export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false, transFrames, handZoom = false, seekClip }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean; transFrames?: number; handZoom?: boolean; seekClip?: { i: number; n: number } }) {
+export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false, transFrames, handZoom = false, handOnly = false, seekClip }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean; transFrames?: number; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number } }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -267,6 +268,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         handR.domElement.setAttribute("aria-hidden", "true");
         handHost.current.appendChild(handR.domElement);
         handCam = new THREE.PerspectiveCamera(30, hw / h, 0.01, 20);
+        // solo la mano: planos de recorte de este lienzo (la vista principal no los usa)
+        if (handOnly) handR.clippingPlanes = Array.from({ length: 6 }, () => new THREE.Plane());
       }
       const scene = new THREE.Scene();
       // luz suave de tres puntos + cielo neutro
@@ -413,17 +416,35 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             ps = [BONE_INDEX.leftHand, BONE_INDEX.rightHand].map((i) => new THREE.Vector3(...w_[i]).applyMatrix4(rigRoot.matrixWorld));
           }
           if (ps.length) {
-            const top = Math.max(...ps.map((q) => q.y)), up = ps.filter((q) => q.y > top - 0.12);
+            const top = Math.max(...ps.map((q) => q.y)), up = handOnly ? [ps.reduce((a, q) => (q.y > a.y ? q : a))] : ps.filter((q) => q.y > top - 0.12);
             const tgt = up.reduce((a, q) => a.add(q), new THREE.Vector3()).divideScalar(up.length);
             const spread = up.length > 1 ? up[0].distanceTo(up[1]) : 0;
-            // hacia los dedos: el hueso de la mano está en la muñeca
-            tgt.y += 0.06;
+            // hacia los dedos: el hueso de la mano está en la muñeca. Solo la mano: el centro real (muñeca → base del dedo
+            // medio, casi en los nudillos), apunte donde apunte la mano
+            const hs = handOnly && useGlb ? (ps.indexOf(up[0]) === 0 ? "left" : "right") : null;
+            const mp = hs ? glbRoot.getObjectByName(`${hs}MiddleProximal`)?.getWorldPosition(new THREE.Vector3()) : null;
+            if (mp) tgt.lerp(mp, 0.95); else tgt.y += 0.06;
             const k = handFirst || !s.playing ? 1 : 0.2; handFirst = false;
-            handTgt.lerp(tgt, k); handDist.v += (0.62 + spread * 1.2 - handDist.v) * k;
+            handTgt.lerp(tgt, k); handDist.v += ((handOnly ? 0.44 : 0.62) + spread * 1.2 - handDist.v) * k;
             // de frente y a la altura de la mano (como una cámara frente a quien seña): desde arriba se ve el puño por
             // encima y las letras cerradas (A, S, E…) parecen abiertas
             const dir = camera.position.clone().sub(controls.target); dir.y = 0; dir.normalize();
             handCam.position.copy(handTgt).addScaledVector(dir, handDist.v); handCam.lookAt(handTgt);
+            if (handOnly && handR.clippingPlanes.length === 6) {
+              // muñeca: corte un poco antes, a lo largo del antebrazo; detrás de la mano: fuera el cuerpo y la cabeza;
+              // a los lados: fuera la otra mano y el pelo
+              const wrist = up[0], side = useGlb ? (ps.indexOf(wrist) === 0 ? "left" : "right") : null;
+              const el = side ? glbRoot.getObjectByName(`${side}LowerArm`)?.getWorldPosition(new THREE.Vector3()) : null;
+              const f = el ? wrist.clone().sub(el).normalize() : new THREE.Vector3(0, 1, 0);
+              const v = dir.clone().negate(), c = handTgt, rgt = new THREE.Vector3().crossVectors(v, new THREE.Vector3(0, 1, 0)).normalize(), upv = new THREE.Vector3().crossVectors(rgt, v);
+              const [pw, pb, p1, p2, p3, p4] = handR.clippingPlanes;
+              pw.setFromNormalAndCoplanarPoint(f, wrist.clone().addScaledVector(f, 0.004));
+              pb.setFromNormalAndCoplanarPoint(v.clone().negate(), c.clone().addScaledVector(v, 0.1));
+              p1.setFromNormalAndCoplanarPoint(rgt.clone().negate(), c.clone().addScaledVector(rgt, 0.16));
+              p2.setFromNormalAndCoplanarPoint(rgt, c.clone().addScaledVector(rgt, -0.16));
+              p3.setFromNormalAndCoplanarPoint(upv.clone().negate(), c.clone().addScaledVector(upv, 0.18));
+              p4.setFromNormalAndCoplanarPoint(upv, c.clone().addScaledVector(upv, -0.18));
+            }
             handR.render(scene, handCam);
           }
         }
@@ -507,7 +528,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         <div className="relative">
           <div ref={handHost} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f3f1f8_70%,#e9e3f7_100%)] ring-1 ring-line" role="img"
             aria-label="Close-up of the hands" data-testid="hand-zoom" />
-          <p className="pointer-events-none absolute left-3 top-3 rounded-xl bg-white/95 px-3 py-1 text-sm font-semibold text-brand-950 shadow-sm"><Hand aria-hidden className="mr-1 inline h-4 w-4" />Hands close-up</p>
+          <p className="pointer-events-none absolute left-3 top-3 rounded-xl bg-white/95 px-3 py-1 text-sm font-semibold text-brand-950 shadow-sm"><Hand aria-hidden className="mr-1 inline h-4 w-4" />{handOnly ? "Hand close-up" : "Hands close-up"}</p>
         </div>
       )}
       </div>

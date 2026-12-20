@@ -11,5 +11,5 @@ export function LetterAvatar({ text, rate = 1, compact = true, className, seekCl
   const { hold, trans } = spellTiming(rate);
   const clips = useMemo(() => (alpha ? spellClips(text, alpha, hold) : []), [alpha, text, hold]);
   if (!clips.length) return <p className="text-sm text-muted">Loading the signer…</p>;
-  return <SignPlayer clips={clips} mirrored={mirrored} compact={compact} transFrames={trans} className={className} seekClip={seekClip} handZoom={!compact} />;
+  return <SignPlayer clips={clips} mirrored={mirrored} compact={compact} transFrames={trans} className={className} seekClip={seekClip} handZoom={!compact} handOnly />;
 }
