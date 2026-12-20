@@ -268,10 +268,6 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         handR.domElement.setAttribute("aria-hidden", "true");
         handHost.current.appendChild(handR.domElement);
         handCam = new THREE.PerspectiveCamera(30, hw / h, 0.01, 20);
-        // solo la mano: planos de recorte de este lienzo (la vista principal no los usa)
-        // (en los materiales y solo mientras se dibuja el recuadro: el contorno copia los planos del material, no los del
-        // lienzo)
-        if (handOnly) handR.localClippingEnabled = true;
         handR.setPixelRatio(Math.min(2.5, devicePixelRatio * 1.25));
       }
       const scene = new THREE.Scene();
@@ -285,7 +281,6 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       // luces propias del recuadro de la mano (siguen a su cámara; apagadas para la vista principal) y contorno fino en
       // cada dedo (casco invertido, sirve con mallas con esqueleto): los dedos se separan y M / N / E se leen mejor
       let handLights: InstanceType<typeof THREE.Group> | null = null;
-      const clipPlanes = Array.from({ length: 6 }, () => new THREE.Plane());
       let outline: { render: (s: InstanceType<typeof THREE.Scene>, c: InstanceType<typeof THREE.PerspectiveCamera>) => void } | null = null;
       if (handR && handCam && handOnly) {
         handLights = new THREE.Group();
@@ -448,26 +443,18 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             // encima y las letras cerradas (A, S, E…) parecen abiertas
             const dir = camera.position.clone().sub(controls.target); dir.y = 0; dir.normalize();
             handCam.position.copy(handTgt).addScaledVector(dir, handDist.v); handCam.lookAt(handTgt);
-            if (handOnly) {
-              // muñeca: corte un poco antes, a lo largo del antebrazo; detrás de la mano: fuera el cuerpo y la cabeza;
-              // a los lados: fuera la otra mano y el pelo
-              const wrist = up[0], side = useGlb ? (ps.indexOf(wrist) === 0 ? "left" : "right") : null;
-              const el = side ? glbRoot.getObjectByName(`${side}LowerArm`)?.getWorldPosition(new THREE.Vector3()) : null;
-              const f = el ? wrist.clone().sub(el).normalize() : new THREE.Vector3(0, 1, 0);
-              const v = dir.clone().negate(), c = handTgt, rgt = new THREE.Vector3().crossVectors(v, new THREE.Vector3(0, 1, 0)).normalize(), upv = new THREE.Vector3().crossVectors(rgt, v);
-              const [pw, pb, p1, p2, p3, p4] = clipPlanes;
-              pw.setFromNormalAndCoplanarPoint(f, wrist.clone().addScaledVector(f, 0.004));
-              pb.setFromNormalAndCoplanarPoint(v.clone().negate(), c.clone().addScaledVector(v, 0.1));
-              p1.setFromNormalAndCoplanarPoint(rgt.clone().negate(), c.clone().addScaledVector(rgt, 0.16));
-              p2.setFromNormalAndCoplanarPoint(rgt, c.clone().addScaledVector(rgt, -0.16));
-              p3.setFromNormalAndCoplanarPoint(upv.clone().negate(), c.clone().addScaledVector(upv, 0.18));
-              p4.setFromNormalAndCoplanarPoint(upv, c.clone().addScaledVector(upv, -0.18));
-            }
-            const mats: { clippingPlanes: unknown }[] = [];
-            if (handOnly) glbRoot.traverse((o) => { const m = (o as { material?: unknown }).material; for (const x of (Array.isArray(m) ? m : m ? [m] : []) as { clippingPlanes: unknown }[]) { x.clippingPlanes = clipPlanes; mats.push(x); } });
+            // solo la mano: el avatar trae cada mano como malla propia (hand_left / hand_right); el resto se oculta solo
+            // mientras se dibuja el recuadro (sin planos de recorte: cortaban dedos según la pose)
+            const hidden: { visible: boolean }[] = [];
+            if (handOnly && hs) glbRoot.traverse((o) => {
+              if (!(o as { isMesh?: boolean }).isMesh || !o.visible) return;
+              let x: typeof o | null = o, mine = false;
+              while (x && x !== glbRoot) { if (x.name === `hand_${hs}`) { mine = true; break; } x = x.parent; }
+              if (!mine) { o.visible = false; hidden.push(o); }
+            });
             if (outline && handLights) { handLights.visible = true; outline.render(scene, handCam); handLights.visible = false; }
             else handR.render(scene, handCam);
-            for (const x of mats) x.clippingPlanes = null;
+            for (const o of hidden) o.visible = true;
           }
         }
         if (now - lastUi > 100) { lastUi = now; setT(s.t); const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg) setClipIdx(seg.clip); }
