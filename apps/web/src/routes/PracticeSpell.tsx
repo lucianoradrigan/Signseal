@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type HeldLetter, LETTERS24 } from "@signseal/asl-core";
 import { CameraStage } from "@/components/CameraStage";
+import { LetterAvatar } from "@/components/LetterAvatar";
 import { RuntimeGate } from "@/components/RuntimeGate";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,11 +17,11 @@ type Rhythm = "beginner" | "fast";
 const FAST_FRAMES = 13 + 4;        // manifest: ritmos_deletreo.rapido (sostén máx. 13 + transición 4)
 
 /** Deletreo sostenido (held_letter_sequence, incremental). Principiante: sin límite por letra; rápido: metrónomo. */
-export default function PracticeSpell() { return <SpellView />; }
+export default function PracticeSpell() { return <SpellView avatar />; }
 
 const okWord = (w: string) => /^[A-IK-Y]{2,10}$/.test(w);
 /** `words`: lista de palabras ofrecidas; siempre se puede escribir una propia (solo letras estáticas: sin J ni Z). */
-export function SpellView({ words = SPELL_WORDS, onDone }: { words?: string[]; onDone?: (word: string, results: HeldLetter[]) => void }) {
+export function SpellView({ words = SPELL_WORDS, onDone, avatar = false }: { words?: string[]; onDone?: (word: string, results: HeldLetter[]) => void; avatar?: boolean }) {
   const { t } = useTranslation();
   const [custom, setCustom] = useState("");
   const video = useRef<HTMLVideoElement>(null);
@@ -109,6 +110,12 @@ export function SpellView({ words = SPELL_WORDS, onDone }: { words?: string[]; o
             <p aria-live="polite" className="text-lg">{t("practice.spellNextLetter")}: <strong key={cur} className="inline-block animate-next font-display text-3xl">{word[cur]}</strong>
               {rhythm === "fast" && <span key={beat} aria-hidden className="metronome-beat ml-4 inline-block h-4 w-4 rounded-full bg-amber-600" />}
             </p>
+          )}
+          {avatar && (
+            <div data-testid="avatar-help">
+              <p className="mb-1 text-sm font-medium text-muted">{running && cur < word.length ? `The signer shows the next letter: ${word[cur]}` : `The signer spells ${word}:`}</p>
+              <LetterAvatar text={running && cur < word.length ? word[cur] : word} rate={rhythm === "fast" ? 2 : 1} />
+            </div>
           )}
           {!running && results.length >= word.length && results.length > 0 && <p role="status" className="text-xl font-semibold">{t("practice.spellFinished")}</p>}
           {!running ? (

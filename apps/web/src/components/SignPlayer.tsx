@@ -80,7 +80,7 @@ function resampleFrames(f: Frames, n: number): Frames {
 }
 
 /** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
-function buildPoses(clips: PlayerClip[], lib: ClipFile | null): RigPose[] {
+function buildPoses(clips: PlayerClip[], lib: ClipFile | null, trans = TRANS): RigPose[] {
   const per = clips.map((c) => {
     const n = nFrames(c.frames);
     const clean = lib?.clips[clipKey(c)];
@@ -101,7 +101,7 @@ function buildPoses(clips: PlayerClip[], lib: ClipFile | null): RigPose[] {
   per.forEach((ps, i) => {
     if (i > 0 && clips.length > 1) {
       const a = per[i - 1][per[i - 1].length - 1], b = ps[0];
-      for (let k = 1; k <= TRANS; k++) out.push(slerpPose(a, b, k / (TRANS + 1)));
+      for (let k = 1; k <= trans; k++) out.push(slerpPose(a, b, k / (trans + 1)));
     }
     out.push(...ps);
   });
@@ -139,8 +139,13 @@ export function useAslAvatars(): boolean {
   useEffect(() => { if (wanted) void aslAvailable().then(setOk); }, [wanted]);
   return wanted && ok;
 }
-export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean }) {
+/**
+ * `transFrames`: cuadros de transición entre clips (deletreo a distinta velocidad); `handZoom`: recuadro al lado del
+ * avatar con la cámara cerca de las manos activas (Words).
+ */
+export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false, transFrames, handZoom = false, seekClip }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean; transFrames?: number; handZoom?: boolean; seekClip?: { i: number; n: number } }) {
   const host = useRef<HTMLDivElement>(null);
+  const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
   const setView = useSettings((s) => s.setAvatarView);
   const still = reducedMotion();
@@ -185,8 +190,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
 
   // I4: si hay clip limpio, su duración manda (los frames de la plantilla se remuestrean a esa longitud)
   const eff = useMemo(() => clips.map((c) => { const k = lib?.clips[clipKey(c)]; return k && k.n > 1 ? { ...c, frames: resampleFrames(c.frames, k.n) } : c; }), [clips, lib]);
-  const tl = useMemo(() => buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? TRANS : 0), [eff]);
-  const poses = useMemo(() => buildPoses(eff, lib), [eff, lib]);
+  const tl = useMemo(() => buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? transFrames ?? TRANS : 0), [eff, transFrames]);
+  const poses = useMemo(() => buildPoses(eff, lib, transFrames ?? TRANS), [eff, lib, transFrames]);
   const T = nFrames(tl.frames);
   const signSegs = tl.segments.filter((s) => !s.transition);
   // I7: mano base de las señas sobre la otra mano (solo visor ASL): fonología de la seña + punto bajo el recorrido dominante
@@ -225,6 +230,11 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const seek = (f: number) => { st.current.seek = Math.max(0, Math.min(T - 1, f)); };
   useEffect(() => { st.current.t = 0; setT(0); setClipIdx(0); }, [tl]);
   useEffect(() => { if (slow > 0) { setSpeed(0.25); st.current.seek = 0; setPlaying(true); } }, [slow]);
+  // `seekClip` (n cambia en cada pedido): ir a ese clip y quedarse quieto en la mitad de la seña o letra
+  useEffect(() => {
+    const g = seekClip && signSegs[seekClip.i];
+    if (g) { st.current.seek = Math.round((g.start + g.end - 1) / 2); setPlaying(false); }
+  }, [seekClip?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { st.current.view = effView; st.current.setView?.(effView); }, [effView]);
 
   useEffect(() => {
@@ -243,6 +253,19 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
       renderer.domElement.setAttribute("aria-hidden", "true");
       el.appendChild(renderer.domElement);
+      // recuadro de manos: segundo lienzo con la misma escena y una cámara corta que sigue las manos activas
+      let handR: InstanceType<typeof THREE.WebGLRenderer> | null = null, handCam: InstanceType<typeof THREE.PerspectiveCamera> | null = null;
+      const handTgt = new THREE.Vector3(), handDist = { v: 0.5 };
+      let handFirst = true;
+      if (handZoom && handHost.current) {
+        const hw = handHost.current.clientWidth || 240;
+        handR = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        handR.setPixelRatio(Math.min(2, devicePixelRatio)); handR.setSize(hw, h);
+        handR.toneMapping = THREE.ACESFilmicToneMapping; handR.toneMappingExposure = 1.05;
+        handR.domElement.setAttribute("aria-hidden", "true");
+        handHost.current.appendChild(handR.domElement);
+        handCam = new THREE.PerspectiveCamera(30, hw / h, 0.01, 20);
+      }
       const scene = new THREE.Scene();
       // luz suave de tres puntos + cielo neutro
       scene.add(new THREE.HemisphereLight(0xffffff, 0xe7e1f4, 1.5));
@@ -250,7 +273,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const fill = new THREE.DirectionalLight(0xeef0ff, 0.9); fill.position.set(-1.2, 1.4, 1.0); scene.add(fill);
       const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(0, 2.0, -1.6); scene.add(rim);
       const aslScene = aslMode ? await import("@/avatar/scene") : null;
-      if (aslScene) { scene.clear(); aslScene.setupRenderer(renderer); aslScene.addAslLights(scene); }
+      if (aslScene) { scene.clear(); aslScene.setupRenderer(renderer); if (handR) aslScene.setupRenderer(handR); aslScene.addAslLights(scene); }
       const camera = new THREE.PerspectiveCamera(compact ? 34 : 30, w / h, 0.01, 20);
       const presets = { rig: { pos: new THREE.Vector3(0, 1.4, 1.75), target: new THREE.Vector3(0, 1.36, 0.08) }, img: { pos: new THREE.Vector3(0, 0.05, 2.1), target: new THREE.Vector3(0, 0.05, 0) } };
       const controls = new OrbitControls(camera, renderer.domElement);
@@ -375,6 +398,31 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
           }
         }
         controls.update(); renderer.render(scene, camera);
+        if (handR && handCam && T > 0 && poses.length >= T) {
+          // manos levantadas (las que están cerca de la más alta); la de reposo, abajo, queda fuera del cuadro
+          const useGlb = isGlbView(s.view) && glb?.id === s.view;
+          let ps: InstanceType<typeof THREE.Vector3>[] = [];
+          if (useGlb) {
+            glbRoot.updateMatrixWorld(true);
+            ps = ["leftHand", "rightHand"].map((n) => glbRoot.getObjectByName(n)?.getWorldPosition(new THREE.Vector3())).filter(Boolean) as InstanceType<typeof THREE.Vector3>[];
+          } else if (s.view !== "skeleton" && s.view !== "classic") {
+            const i0 = Math.min(T - 1, Math.max(0, Math.floor(s.t)));
+            const p = s.mirror ? mirrorPose(poses[i0]) : poses[i0], w_ = fk(p).pos;
+            ps = [BONE_INDEX.leftHand, BONE_INDEX.rightHand].map((i) => new THREE.Vector3(...w_[i]).applyMatrix4(rigRoot.matrixWorld));
+          }
+          if (ps.length) {
+            const top = Math.max(...ps.map((q) => q.y)), up = ps.filter((q) => q.y > top - 0.12);
+            const tgt = up.reduce((a, q) => a.add(q), new THREE.Vector3()).divideScalar(up.length);
+            const spread = up.length > 1 ? up[0].distanceTo(up[1]) : 0;
+            // hacia los dedos: el hueso de la mano está en la muñeca
+            tgt.y += 0.06;
+            const k = handFirst || !s.playing ? 1 : 0.2; handFirst = false;
+            handTgt.lerp(tgt, k); handDist.v += (0.62 + spread * 1.2 - handDist.v) * k;
+            const dir = camera.position.clone().sub(controls.target).normalize();
+            handCam.position.copy(handTgt).addScaledVector(dir, handDist.v); handCam.lookAt(handTgt);
+            handR.render(scene, handCam);
+          }
+        }
         if (now - lastUi > 100) { lastUi = now; setT(s.t); const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg) setClipIdx(seg.clip); }
         } catch (e) {
           // un frame malo no debe parar la animación: se informa una vez y el bucle sigue
@@ -385,7 +433,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       raf = requestAnimationFrame(loop);
       cleanup = () => {
         cancelAnimationFrame(raf); controls.dispose(); rig.dispose(); classic.dispose(); renderer.dispose();
-        el.removeChild(renderer.domElement); st.current.orbit = null; st.current.setView = null;
+        el.removeChild(renderer.domElement);
+        if (handR) { handR.dispose(); handR.domElement.remove(); } st.current.orbit = null; st.current.setView = null;
       };
     })();
     return () => { disposed = true; cleanup(); };
@@ -418,6 +467,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   return (
     <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView} data-avatar={avatar} data-playing={playing ? "1" : "0"}
       data-clip={cur ? (lib && hasCleanClip(lib, cur) ? "clean" : "draft") : "none"} data-clip-key={cur ? clipKey(cur) : ""}>
+      <div className={cn(handZoom && "grid gap-3 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
       <div className="relative">
         <div ref={host} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#f7f6fb_60%,#eee8fb_100%)] ring-1 ring-line" role="img"
           aria-label={cur ? `${viewLabel} signing ${cur.kind === "letter" ? `the letter ${cur.label}` : cur.label}, ${clipIdx + 1} of ${clips.length}, ${playing ? "playing" : "paused"}` : "Reference figure"} />
@@ -448,6 +498,14 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
               return <option key={o.v} value={o.v} disabled={off}>{o.label}{off ? " (not built yet)" : ""}</option>; })}
           </select>
         </div>
+      </div>
+      {handZoom && (
+        <div className="relative">
+          <div ref={handHost} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f3f1f8_70%,#e9e3f7_100%)] ring-1 ring-line" role="img"
+            aria-label="Close-up of the hands" data-testid="hand-zoom" />
+          <p className="pointer-events-none absolute left-3 top-3 rounded-xl bg-white/95 px-3 py-1 text-sm font-semibold text-brand-950 shadow-sm"><Hand aria-hidden className="mr-1 inline h-4 w-4" />Hands close-up</p>
+        </div>
+      )}
       </div>
       <div className="relative pb-1">
         <input type="range" min={0} max={Math.max(0, T - 1)} step={1} value={Math.round(t)} aria-label="Position"

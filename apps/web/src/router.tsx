@@ -24,6 +24,11 @@ const capture = createRoute({ ...parent, path: "/capture", component: lazyRouteC
 const status = createRoute({ ...parent, path: "/status", component: lazyRouteComponent(() => import("./routes/Status")) });
 const phone = createRoute({ ...parent, path: "/phone", component: lazyRouteComponent(() => import("./routes/Phone")) });
 const welcome = createRoute({ ...parent, path: "/welcome", component: lazyRouteComponent(() => import("./routes/Welcome")) });
+const spelling = createRoute({ ...parent, path: "/spelling", component: lazyRouteComponent(() => import("./routes/SpellingAlphabet")) });
+const spellingWords = createRoute({ ...parent, path: "/spelling/words", component: lazyRouteComponent(() => import("./routes/SpellingWords")) });
+const words = createRoute({ ...parent, path: "/words", component: lazyRouteComponent(() => import("./routes/Words")),
+  validateSearch: (s: Record<string, unknown>): { w?: string } => ({ w: typeof s.w === "string" ? s.w : undefined }) });
+const sentences = createRoute({ ...parent, path: "/sentences", component: lazyRouteComponent(() => import("./routes/Sentences")) });
 const lookUp = createRoute({ ...parent, path: "/look-up", component: lazyRouteComponent(() => import("./routes/LookUp")),
   validateSearch: (s: Record<string, unknown>): { q?: string } => ({ q: typeof s.q === "string" && s.q.length <= 200 ? s.q : undefined }) });
 const progress = createRoute({ ...parent, path: "/progress", component: lazyRouteComponent(() => import("./routes/Progress")) });
@@ -33,7 +38,7 @@ const replay = createRoute({ ...parent, path: "/replay", component: lazyRouteCom
 // I6: banco de pruebas del avatar ASL, solo en desarrollo (no existe en el build de producción)
 const devAvatar = import.meta.env.DEV ? [createRoute({ ...parent, path: "/dev/avatar", component: lazyRouteComponent(() => import("./routes/DevAvatar")) })] : [];
 
-const routeTree = root.addChildren([home, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture,
+const routeTree = root.addChildren([home, spelling, spellingWords, words, sentences, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture,
   status, phone, welcome, lookUp, progress, testDrive, replay, ...devAvatar]);
 export const router = createRouter({ routeTree, defaultPreload: "intent", scrollRestoration: true });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }

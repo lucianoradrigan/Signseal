@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LETTERS24 } from "@signseal/asl-core";
 import { CameraStage } from "@/components/CameraStage";
+import { LetterAvatar } from "@/components/LetterAvatar";
 import { RuntimeGate } from "@/components/RuntimeGate";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/card";
@@ -16,10 +17,10 @@ import { PracticeTabs } from "./PracticeTabs";
 
 const ROUND = 5;
 /** Modo velocidad: speed_drill_time (fin de la primera ventana "correcto" / 30 fps). Mejor marca solo en este dispositivo. */
-export default function PracticeSpeed() { return <SpeedView />; }
+export default function PracticeSpeed() { return <SpeedView avatar />; }
 
 /** `seconds`: ronda por tiempo (test drive: 30 s) en vez de 5 letras; `onDone` recibe los tiempos. */
-export function SpeedView({ seconds, onDone }: { seconds?: number; onDone?: (times: { letter: string; s: number | null }[]) => void }) {
+export function SpeedView({ seconds, onDone, avatar = false }: { seconds?: number; onDone?: (times: { letter: string; s: number | null }[]) => void; avatar?: boolean }) {
   const { t } = useTranslation();
   const [timeUp, setTimeUp] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
@@ -68,6 +69,7 @@ export function SpeedView({ seconds, onDone }: { seconds?: number; onDone?: (tim
         <CameraStage video={video} framing={frame?.framing ?? null} needs="hand" tele={rt.tele} />
         <section className="space-y-4">
           {!done && <p data-testid="target-letter" key={target} aria-live="polite" className="animate-next font-display text-8xl font-semibold text-teal-900">{LETTERS24[target]}</p>}
+          {avatar && !done && <div data-testid="avatar-help" className="max-w-sm"><LetterAvatar text={LETTERS24[target]} rate={1} /></div>}
           {state.matches("waiting") && (
             <Button size="lg" disabled={rt.state.status !== "ready"} onClick={startRound} data-testid="start">{t("practice.speedGo")}</Button>
           )}

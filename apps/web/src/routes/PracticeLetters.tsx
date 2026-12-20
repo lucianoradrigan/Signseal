@@ -12,6 +12,7 @@ import { RuntimeGate } from "@/components/RuntimeGate";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/card";
 import { HandViewer } from "@/components/HandViewer";
+import { LetterAvatar } from "@/components/LetterAvatar";
 import { useDatos } from "@/lib/catalog";
 import { useSettings } from "@/store/settings";
 import { letterIndex, randomLetter, watchHint, watchPairFor } from "@/lib/letters";
@@ -23,7 +24,7 @@ import { PracticeTabs } from "./PracticeTabs";
 export default function PracticeLetters() {
   const search = useSearch({ strict: false }) as { letter?: string };
   const initial = useMemo(() => { const i = search.letter ? letterIndex(search.letter) : -1; return i >= 0 ? i : randomLetter(); }, [search.letter]);
-  return <LetterPracticeView key={initial} initial={initial} />;
+  return <LetterPracticeView key={initial} initial={initial} avatar />;
 }
 
 export interface LetterPracticeProps {
@@ -32,8 +33,10 @@ export interface LetterPracticeProps {
   pick?: (current: number) => number;
   /** se llama con cada resultado final (test drive) */
   onResult?: (r: { resultado: string; parecida?: number | null }, target: number, handAlert: boolean) => void;
+  /** el avatar muestra la letra objetivo (Spelling) */
+  avatar?: boolean;
 }
-export function LetterPracticeView({ initial, pick = randomLetter, onResult }: LetterPracticeProps) {
+export function LetterPracticeView({ initial, pick = randomLetter, onResult, avatar = false }: LetterPracticeProps) {
   const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
   const rt = useRuntime("letters", video, true);
@@ -70,7 +73,7 @@ export function LetterPracticeView({ initial, pick = randomLetter, onResult }: L
   return (
     <div className="space-y-6">
       <PracticeTabs />
-      <h1 className="text-3xl font-semibold">{t("practice.letters")}</h1>
+      <h1 className="text-3xl font-semibold">{avatar ? "Practice letters" : t("practice.letters")}</h1>
       <RuntimeGate state={rt.state} retry={rt.retry} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <CameraStage video={video} framing={frame?.framing ?? null} needs="hand" tele={rt.tele} />
@@ -80,6 +83,7 @@ export function LetterPracticeView({ initial, pick = randomLetter, onResult }: L
             <p data-testid="target-letter" key={target} className="animate-next font-display text-8xl font-semibold leading-none text-teal-900" aria-live="polite">{LETTERS24[target]}</p>
             {ref && <div className="w-40 shrink-0" data-testid="reference"><HandViewer points={ref.mano} mode="3d" mirrored={left} label={`${t("practice.reference")}: ${LETTERS24[target]}`} /></div>}
           </div>
+          {avatar && <div data-testid="avatar-help"><p className="mb-1 text-sm font-medium text-muted">The signer shows it:</p><LetterAvatar text={LETTERS24[target]} rate={1} /></div>}
           {pre && !res && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pre}`) })}</Notice>}
           <p className="text-sm"><Link to="/learn/letters/$letter" params={{ letter: LETTERS24[target] }} className="underline underline-offset-2">{t("learn.title")}: {LETTERS24[target]}</Link></p>
           {state.matches("waiting") && (

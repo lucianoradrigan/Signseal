@@ -7,12 +7,13 @@ import { useCatalog } from "@/lib/catalog";
 import { PACKAGE } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
+/** secciones: Spelling (alfabeto, palabras deletreadas y práctica con cámara), Words (diccionario), Sentences (pendiente) */
 const NAV = [
-  { to: "/look-up", label: "Look up" },
-  { to: "/learn/letters", label: "Alphabet" },
-  { to: "/practice/letters", label: "Practice" },
-  { to: "/progress", label: "Progress" },
-  { to: "/settings", label: "Settings" },
+  { to: "/spelling", label: "Spelling", match: /^\/(spelling|practice\/(letters|speed|spell)|learn)/ },
+  { to: "/words", label: "Words", match: /^\/(words|dictionary|practice\/words)/ },
+  { to: "/sentences", label: "Sentences", match: /^\/(sentences|look-up)/ },
+  { to: "/progress", label: "Progress", match: /^\/progress/ },
+  { to: "/settings", label: "Settings", match: /^\/settings/ },
 ] as const;
 
 export function Layout() {
@@ -23,10 +24,13 @@ export function Layout() {
   useEffect(() => setOpen(false), [path]);
   const links = (
     <>
-      {NAV.map((n) => (
-        <Link key={n.to} to={n.to} className="flex min-h-12 items-center rounded-xl px-4 font-medium text-teal-950 hover:bg-teal-100"
-          activeProps={{ className: "bg-teal-100", "aria-current": "page" }}>{n.label}</Link>
-      ))}
+      {NAV.map((n) => {
+        const on = n.match.test(path);
+        return (
+          <Link key={n.to} to={n.to} className={cn("flex min-h-12 items-center rounded-xl px-4 font-medium text-teal-950 hover:bg-teal-100", on && "bg-teal-100")}
+            aria-current={on ? "page" : undefined} activeOptions={{ exact: true }}>{n.label}</Link>
+        );
+      })}
       {cat?.ncEnabled && (
         <Link to="/labs/turns" className="flex min-h-12 items-center rounded-xl px-4 font-medium text-teal-950 hover:bg-teal-100"
           activeProps={{ className: "bg-teal-100", "aria-current": "page" }}>{t("nav.labs")}</Link>
