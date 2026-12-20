@@ -1,0 +1,130 @@
+/**
+ * Copia de una mano del avatar para el recuadro "solo la mano" de Spelling.
+ *
+ * La malla hand_left / hand_right del GLB termina abierta en la muñeca y sus vértices de ese borde siguen al antebrazo:
+ * en la vista completa la manga lo tapa, pero sin cuerpo se ve el hueco por dentro y, con la muñeca doblada (I, J, P),
+ * el borde se estira en punta. La copia comparte esqueleto y material, pero:
+ *  - todo el peso que no es de la mano o los dedos pasa al hueso de la mano (la muñeca queda rígida);
+ *  - se corta con un plano recto justo pasando el borde abierto (irregular en algunas mallas) y el corte se tapa.
+ * Se carga con three dinámicamente desde SignPlayer; aquí solo tipos.
+ */
+import type * as T from "three";
+
+const HAND_RE = /(Hand|Thumb|Index|Middle|Ring|Little)/;
+
+function capAndRigid(THREE: typeof T, src: T.BufferGeometry, bones: T.Bone[], boneInv: T.Matrix4[], bindMatrix: T.Matrix4, side: "left" | "right"): T.BufferGeometry {
+  const g = src.clone();
+  const pos = g.getAttribute("position") as T.BufferAttribute;
+  const si = g.getAttribute("skinIndex") as T.BufferAttribute;
+  const sw = g.getAttribute("skinWeight") as T.BufferAttribute;
+  const handIdx = bones.findIndex((b) => b.name === `${side}Hand`);
+  if (handIdx < 0 || !si || !sw) return g;
+  const isHand = bones.map((b) => b.name.startsWith(side) && HAND_RE.test(b.name.slice(side.length)));
+  // 1) muñeca rígida
+  for (let v = 0; v < pos.count; v++) {
+    let moved = 0;
+    for (let k = 0; k < 4; k++) {
+      const b = si.getComponent(v, k), w = sw.getComponent(v, k);
+      if (w > 0 && !isHand[b]) { moved += w; sw.setComponent(v, k, 0); }
+    }
+    if (moved > 0) {
+      let k = [0, 1, 2, 3].find((j) => si.getComponent(v, j) === handIdx && sw.getComponent(v, j) > 0);
+      if (k === undefined) k = [0, 1, 2, 3].reduce((a, j) => (sw.getComponent(v, j) < sw.getComponent(v, a) ? j : a), 0);
+      if (si.getComponent(v, k) !== handIdx) { si.setComponent(v, k, handIdx); sw.setComponent(v, k, 0); }
+      sw.setComponent(v, k, sw.getComponent(v, k) + moved);
+    }
+  }
+  si.needsUpdate = true; sw.needsUpdate = true;
+  // 2) corte recto: plano perpendicular al eje muñeca → nudillo del medio (en el espacio de enlace), justo pasando el
+  // borde abierto más lejano (el borde de la malla es irregular). Los triángulos que cruzan se parten; luego se tapa.
+  const midIdx = bones.findIndex((b) => b.name === `${side}MiddleProximal`);
+  if (midIdx < 0) return g;
+  const boneAt = (i: number) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(inv[i]).invert());
+  const inv = bones.map((_, i) => boneInv[i]);
+  const w0 = boneAt(handIdx), m0 = boneAt(midIdx);
+  const nrm = m0.clone().sub(w0); const palmLen = nrm.length(); nrm.normalize();
+  const bindM = bindMatrix, P = new THREE.Vector3();
+  const sd = (v: number) => P.fromBufferAttribute(pos, v).applyMatrix4(bindM).sub(w0).dot(nrm);
+  const idx = g.getIndex();
+  if (!idx) return g;
+  // borde abierto (por posición soldada: las costuras de UV duplican vértices pero no son borde)
+  const key = (v: number) => `${pos.getX(v).toFixed(5)},${pos.getY(v).toFixed(5)},${pos.getZ(v).toFixed(5)}`;
+  const weld = new Map<string, number>(), rep: number[] = [];
+  for (let v = 0; v < pos.count; v++) { const kk = key(v); if (!weld.has(kk)) weld.set(kk, v); rep.push(weld.get(kk)!); }
+  const ecount = new Map<string, number>();
+  for (let t = 0; t < idx.count; t += 3) for (let e = 0; e < 3; e++) {
+    const x = rep[idx.getX(t + e)], y = rep[idx.getX(t + ((e + 1) % 3))]; const ek = x < y ? `${x}_${y}` : `${y}_${x}`;
+    ecount.set(ek, (ecount.get(ek) ?? 0) + 1);
+  }
+  let dMax = -Infinity;
+  for (const [ek, n] of ecount) if (n === 1) for (const v of ek.split("_")) dMax = Math.max(dMax, sd(Number(v)));
+  if (!isFinite(dMax)) return g;
+  // en la articulación de la muñeca o justo pasado el borde si este llega más lejos (sin muñón de antebrazo)
+  const off = Math.min(Math.max(dMax + 0.002, 0.004), 0.3 * palmLen);
+  const d = Array.from({ length: pos.count }, (_, v) => sd(v) - off);
+  // atributos en arreglos planos para poder añadir vértices
+  const names = Object.keys(g.attributes);
+  const A = names.map((nm) => { const at = g.getAttribute(nm) as T.BufferAttribute; return { nm, at, size: at.itemSize, data: Array.from(at.array as ArrayLike<number>) }; });
+  let count = pos.count;
+  const lerpVert = (i: number, j: number) => {
+    const t = d[i] / (d[i] - d[j]);
+    for (const a of A) for (let k = 0; k < a.size; k++) {
+      const vi = a.data[i * a.size + k], vj = a.data[j * a.size + k];
+      a.data.push(a.nm === "skinIndex" ? (k === 0 ? handIdx : 0) : a.nm === "skinWeight" ? (k === 0 ? 1 : 0) : vi + (vj - vi) * t);
+    }
+    d.push(0); return count++;
+  };
+  const cutCache = new Map<string, number>();
+  const cut = (i: number, j: number) => { const k = i < j ? `${i}_${j}` : `${j}_${i}`; let v = cutCache.get(k); if (v === undefined) { v = lerpVert(i, j); cutCache.set(k, v); } return v; };
+  const tris: number[] = []; const seg: [number, number][] = [];
+  for (let t = 0; t < idx.count; t += 3) {
+    const v = [idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)];
+    const keep = v.map((x) => d[x] >= 0);
+    const nk = keep.filter(Boolean).length;
+    if (nk === 3) { tris.push(...v); continue; }
+    if (nk === 0) continue;
+    // rotar para que v[0] sea el vértice "distinto"
+    const lone = nk === 1 ? keep.indexOf(true) : keep.indexOf(false);
+    const a = v[lone], b = v[(lone + 1) % 3], c = v[(lone + 2) % 3];
+    const ab = cut(a, b), ac = cut(a, c);
+    if (nk === 1) { tris.push(a, ab, ac); seg.push([ab, ac]); }
+    else { tris.push(ab, b, c, ab, c, ac); seg.push([ab, ac]); }
+  }
+  // tapa: abanico desde el centro de los puntos de corte (el corte es plano: queda limpio)
+  if (seg.length >= 3) {
+    const cp: number[] = [...new Set(seg.flat())];
+    const center = A.map((a) => { const out = new Array(a.size).fill(0); for (const v of cp) for (let k = 0; k < a.size; k++) out[k] += a.data[v * a.size + k] / cp.length; return out; });
+    for (const [ai, a] of A.entries()) for (let k = 0; k < a.size; k++) a.data.push(a.nm === "skinIndex" ? (k === 0 ? handIdx : 0) : a.nm === "skinWeight" ? (k === 0 ? 1 : 0) : a.nm === "normal" ? 0 : center[ai][k]);
+    const c0 = count++;
+    for (const [x, y] of seg) tris.push(x, y, c0);
+  }
+  const out = new THREE.BufferGeometry();
+  for (const a of A) out.setAttribute(a.nm, new THREE.BufferAttribute(new (a.at.array.constructor as { new (n: number): T.TypedArray })(a.data.length).map((_, i) => a.data[i]) as T.TypedArray, a.size, a.at.normalized));
+  // normal de la tapa: hacia afuera de la mano (en espacio de malla)
+  const nAt = out.getAttribute("normal") as T.BufferAttribute | undefined;
+  if (nAt) { const nl = nrm.clone().negate().transformDirection(new THREE.Matrix4().copy(bindM).invert()); nAt.setXYZ(count - 1, nl.x, nl.y, nl.z); }
+  out.setIndex(tris);
+  out.computeBoundingSphere();
+  return out;
+}
+
+/** Devuelve (y cachea) la copia de las mallas de esa mano, añadida junto al original e invisible fuera del recuadro. */
+const cache = new WeakMap<T.Object3D, T.SkinnedMesh[]>();
+export function zoomHandMeshes(THREE: typeof T, handNode: T.Object3D, side: "left" | "right"): T.SkinnedMesh[] {
+  const hit = cache.get(handNode);
+  if (hit) return hit;
+  const out: T.SkinnedMesh[] = [];
+  const srcs: T.SkinnedMesh[] = [];
+  handNode.traverse((o) => { if ((o as T.SkinnedMesh).isSkinnedMesh) srcs.push(o as T.SkinnedMesh); });
+  for (const m of srcs) {
+    const geo = capAndRigid(THREE, m.geometry, m.skeleton.bones, m.skeleton.boneInverses, m.bindMatrix, side);
+    const cp = new THREE.SkinnedMesh(geo, m.material);
+    cp.name = `${m.name}_zoom`; cp.frustumCulled = false; cp.visible = false;
+    cp.position.copy(m.position); cp.quaternion.copy(m.quaternion); cp.scale.copy(m.scale);
+    m.parent?.add(cp);
+    cp.bind(m.skeleton, m.bindMatrix);
+    out.push(cp);
+  }
+  cache.set(handNode, out);
+  return out;
+}

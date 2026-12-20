@@ -21,6 +21,7 @@ import { clearAvatarError, recordAvatarError } from "@/lib/avatarStatus";
 import flags from "@/lib/avatarFlags.json";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/card";
+import { zoomHandMeshes } from "@/avatar/zoomHand";
 import { ARMADAS, armadaAnchor, baseAnchor, baseHandSpec, type BaseHandSpec, type DomSpec, type Phonology } from "@/avatar/baseHand";
 
 export interface PlayerClip {
@@ -445,15 +446,18 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             handCam.position.copy(handTgt).addScaledVector(dir, handDist.v); handCam.lookAt(handTgt);
             // solo la mano: el avatar trae cada mano como malla propia (hand_left / hand_right); el resto se oculta solo
             // mientras se dibuja el recuadro (sin planos de recorte: cortaban dedos según la pose)
+            // Se dibuja una copia de esa mano con la muñeca rígida y el borde tapado (zoomHand.ts): la original, sin la
+            // manga, mostraba el hueco de la muñeca y en I / J / P el borde estirado en punta
             const hidden: { visible: boolean }[] = [];
-            if (handOnly && hs) glbRoot.traverse((o) => {
-              if (!(o as { isMesh?: boolean }).isMesh || !o.visible) return;
-              let x: typeof o | null = o, mine = false;
-              while (x && x !== glbRoot) { if (x.name === `hand_${hs}`) { mine = true; break; } x = x.parent; }
-              if (!mine) { o.visible = false; hidden.push(o); }
-            });
+            const handNode = handOnly && hs ? glbRoot.getObjectByName(`hand_${hs}`) : undefined;
+            const zoom = handNode ? zoomHandMeshes(THREE, handNode, hs!) : [];
+            if (zoom.length) {
+              glbRoot.traverse((o) => { if ((o as { isMesh?: boolean }).isMesh && o.visible) { o.visible = false; hidden.push(o); } });
+              for (const z of zoom) z.visible = true;
+            }
             if (outline && handLights) { handLights.visible = true; outline.render(scene, handCam); handLights.visible = false; }
             else handR.render(scene, handCam);
+            for (const z of zoom) z.visible = false;
             for (const o of hidden) o.visible = true;
           }
         }
@@ -501,7 +505,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   return (
     <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView} data-avatar={avatar} data-playing={playing ? "1" : "0"}
       data-clip={cur ? (lib && hasCleanClip(lib, cur) ? "clean" : "draft") : "none"} data-clip-key={cur ? clipKey(cur) : ""}>
-      <div className={cn(handZoom && "grid gap-3 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
+      <div className={cn(handZoom && "grid gap-3", handZoom && (compact ? "grid-cols-2" : "sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"))}>
       <div className="relative">
         <div ref={host} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#f7f6fb_60%,#eee8fb_100%)] ring-1 ring-line" role="img"
           aria-label={cur ? `${viewLabel} signing ${cur.kind === "letter" ? `the letter ${cur.label}` : cur.label}, ${clipIdx + 1} of ${clips.length}, ${playing ? "playing" : "paused"}` : "Reference figure"} />

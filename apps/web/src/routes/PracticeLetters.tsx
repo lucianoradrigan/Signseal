@@ -81,9 +81,9 @@ export function LetterPracticeView({ initial, pick = randomLetter, onResult, ava
           <h2 id="target-h" className="text-lg text-muted">{t("practice.target")}</h2>
           <div className="flex items-center gap-4">
             <p data-testid="target-letter" key={target} className="animate-next font-display text-8xl font-semibold leading-none text-teal-900" aria-live="polite">{LETTERS24[target]}</p>
-            {ref && <div className="w-40 shrink-0" data-testid="reference"><HandViewer points={ref.mano} mode="3d" mirrored={left} label={`${t("practice.reference")}: ${LETTERS24[target]}`} /></div>}
+            {ref && !avatar && <div className="w-40 shrink-0" data-testid="reference"><HandViewer points={ref.mano} mode="3d" mirrored={left} label={`${t("practice.reference")}: ${LETTERS24[target]}`} /></div>}
           </div>
-          {avatar && <div data-testid="avatar-help"><p className="mb-1 text-sm font-medium text-muted">The signer shows it:</p><LetterAvatar text={LETTERS24[target]} rate={1} /></div>}
+          {avatar && <div data-testid="avatar-help"><p className="mb-1 text-sm font-medium text-muted">The signer shows it:</p><LetterAvatar text={LETTERS24[target]} rate={1} zoom seekClip={{ i: 0, n: target }} /></div>}
           {pre && !res && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pre}`) })}</Notice>}
           <p className="text-sm"><Link to="/learn/letters/$letter" params={{ letter: LETTERS24[target] }} className="underline underline-offset-2">{t("learn.title")}: {LETTERS24[target]}</Link></p>
           {state.matches("waiting") && (

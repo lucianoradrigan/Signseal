@@ -14,7 +14,7 @@ export function CameraStage({ video, framing, needs, children, tele, overlay }: 
   const debug = useSettings((s) => s.debug) || debugFromUrl();
   const ok = framing === "ok";
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-teal-950 shadow-inner">
+    <div className="relative self-start overflow-hidden rounded-2xl bg-teal-950 shadow-inner">
       <video ref={video} className={cn("block aspect-video w-full object-cover", mirror && "-scale-x-100")} playsInline muted
         aria-label="Camera preview" />
       <Silhouette needs={needs} ok={ok} />
