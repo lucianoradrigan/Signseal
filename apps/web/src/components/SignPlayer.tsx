@@ -11,7 +11,7 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  BONE_INDEX, RIG_CFG, buildTimeline, decodeClip, resamplePoses, type ClipFile, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
+  BONE_INDEX, BONES as RIG_BONES, RIG_CFG, buildTimeline, decodeClip, resamplePoses, type ClipFile, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
   solveSequence, TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { reducedMotion } from "@/lib/device";
@@ -82,6 +82,20 @@ function resampleFrames(f: Frames, n: number): Frames {
   return out as Frames;
 }
 
+/** gira el brazo en el hombro alrededor de la vertical del mundo (`ang` > 0: hacia la izquierda de quien seña) sin
+ *  cambiar la orientación de la mano en el mundo */
+function slideOut(p: RigPose, side: "left" | "right", ang: number): RigPose {
+  const q: RigPose = { ...p, rot: p.rot.slice() };
+  const ua = BONE_INDEX[`${side}UpperArm`], hd = BONE_INDEX[`${side}Hand`];
+  if (ua === undefined || hd === undefined) return p;
+  const F0 = fk(p), par = F0.wq[RIG_BONES[ua].parent];
+  const r = rigMath.qaxis([0, 1, 0], ang);
+  q.rot[ua] = rigMath.qmul(rigMath.qinv(par), rigMath.qmul(r, F0.wq[ua]));
+  const F1 = fk(q);
+  q.rot[hd] = rigMath.qmul(rigMath.qinv(F1.wq[RIG_BONES[hd].parent]), F0.wq[hd]);
+  return q;
+}
+
 /** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
 function buildPoses(clips: PlayerClip[], lib: ClipFile | null, trans = TRANS): RigPose[] {
   const per = clips.map((c) => {
@@ -99,6 +113,13 @@ function buildPoses(clips: PlayerClip[], lib: ClipFile | null, trans = TRANS): R
     const first = per[0], last = per[per.length - 1], K = Math.min(7, Math.floor(Math.min(first.length, last.length) / 4));
     if (!cleanFirst) for (let k = 0; k < Math.min(K, first.length); k++) first[k] = slerpPose(idle, first[k], (k + 1) / (K + 1));
     if (!cleanLast) for (let k = 0; k < Math.min(K, last.length); k++) { const i = last.length - 1 - k; last[i] = slerpPose(idle, last[i], (k + 1) / (K + 1)); }
+  }
+  // letras dobles (LL, ZZ…): la segunda se desliza un poco hacia afuera (como en el deletreo real); la transición
+  // entre las dos hace el movimiento. Se gira el brazo en el hombro alrededor de la vertical y se conserva la
+  // orientación de la mano.
+  for (let i = 1; i < per.length; i++) {
+    if (clips[i].kind !== "letter" || clips[i - 1].kind !== "letter" || clips[i].label !== clips[i - 1].label) continue;
+    per[i] = per[i].map((p) => slideOut(p, "right", -7 * rigMath.DEG));
   }
   const out: RigPose[] = [];
   per.forEach((ps, i) => {
@@ -193,7 +214,13 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
     .filter((o) => !PRIVATE_VIEWS.has(o.v) || !!glbIds?.includes(o.v));
 
   // I4: si hay clip limpio, su duración manda (los frames de la plantilla se remuestrean a esa longitud)
-  const eff = useMemo(() => clips.map((c) => { const k = lib?.clips[clipKey(c)]; return k && k.n > 1 ? { ...c, frames: resampleFrames(c.frames, k.n) } : c; }), [clips, lib]);
+  // letras con movimiento (J, Z): su clip dura ~1 s; al deletrear más rápido se acorta con el ritmo (≥ 8 cuadros)
+  const eff = useMemo(() => clips.map((c) => {
+    const k = lib?.clips[clipKey(c)];
+    if (!k || k.n <= 1) return c;
+    const n = c.kind === "letter" ? Math.min(k.n, Math.max(8, Math.round(nFrames(c.frames) * 1.6))) : k.n;
+    return { ...c, frames: resampleFrames(c.frames, n) };
+  }), [clips, lib]);
   const tl = useMemo(() => buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? transFrames ?? TRANS : 0), [eff, transFrames]);
   const poses = useMemo(() => buildPoses(eff, lib, transFrames ?? TRANS), [eff, lib, transFrames]);
   const T = nFrames(tl.frames);
@@ -438,7 +465,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             const hs = handOnly && useGlb ? (ps.indexOf(up[0]) === 0 ? "left" : "right") : null;
             const mp = hs ? glbRoot.getObjectByName(`${hs}MiddleProximal`)?.getWorldPosition(new THREE.Vector3()) : null;
             if (mp) tgt.lerp(mp, 0.95); else tgt.y += 0.06;
-            const k = handFirst || !s.playing ? 1 : 0.2; handFirst = false;
+            // seguimiento lento: la cámara no anula el trazo de J y Z (ni el deslizamiento de las letras dobles)
+            const k = handFirst || !s.playing ? 1 : 0.05; handFirst = false;
             handTgt.lerp(tgt, k); handDist.v += ((handOnly ? 0.44 : 0.62) + spread * 1.2 - handDist.v) * k;
             // de frente y a la altura de la mano (como una cámara frente a quien seña): desde arriba se ve el puño por
             // encima y las letras cerradas (A, S, E…) parecen abiertas

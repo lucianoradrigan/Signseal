@@ -99,7 +99,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
             {chips.map((c, i) => <ChipView key={i} c={c} active={i === activeChip} onShow={() => setActive(clips.findIndex((x) => x.chip === i))} nc={!!cat?.ncEnabled} />)}
           </ul>
           {hasNumber && <p className="text-sm text-muted">Numbers are fingerspelled as English words for now (number signs are not in SignSeal yet).</p>}
-          {hasMoving && <p className="text-sm text-muted">J and Z move in real fingerspelling; the figure shows their start shape only.</p>}
+          {hasMoving && <p className="text-sm text-muted">J and Z move: the signer traces them in the air (J with the little finger, Z with the index).</p>}
           {clipsQ.isLoading && <p aria-live="polite">Loading the references…</p>}
           {clipsQ.isError && <Notice role="alert" tone="rose">Couldn't load a reference: {String(clipsQ.error)}</Notice>}
           {clips.length > 0 && (

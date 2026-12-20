@@ -53,7 +53,7 @@ export default function SpellingWords() {
                 <li key={i}><button type="button" onClick={() => setPick({ i, n: Date.now() })} className="flex h-14 w-12 items-center justify-center rounded-xl bg-teal-100 font-display text-2xl text-teal-950 hover:bg-brand-200">{c}</button></li>
               ))}
             </ol>
-            <p className="text-xs text-muted">Tap a letter to stop on it. Double letters (like the L in HELLO) are shown with a small bounce or slide in real fingerspelling.</p>
+            <p className="text-xs text-muted">Tap a letter to stop on it. Double letters (like the L in HELLO) slide a little outward, as in real fingerspelling. J and Z trace their shape in the air.</p>
           </Card>
           <Card className="space-y-2">
             <h2 className="text-lg font-semibold">Your turn</h2>

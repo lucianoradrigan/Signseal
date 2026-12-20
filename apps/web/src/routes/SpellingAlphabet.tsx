@@ -39,7 +39,7 @@ export default function SpellingAlphabet() {
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-muted">↻ J and Z move in real fingerspelling; the signer shows their start shape for now.</p>
+            <p className="text-xs text-muted">↻ J and Z move: the signer traces them in the air (J with the little finger, Z with the index).</p>
           </Card>
           <Card className="space-y-2">
             <h2 className="text-lg font-semibold">Your turn</h2>
