@@ -269,7 +269,10 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         handHost.current.appendChild(handR.domElement);
         handCam = new THREE.PerspectiveCamera(30, hw / h, 0.01, 20);
         // solo la mano: planos de recorte de este lienzo (la vista principal no los usa)
-        if (handOnly) handR.clippingPlanes = Array.from({ length: 6 }, () => new THREE.Plane());
+        // (en los materiales y solo mientras se dibuja el recuadro: el contorno copia los planos del material, no los del
+        // lienzo)
+        if (handOnly) handR.localClippingEnabled = true;
+        handR.setPixelRatio(Math.min(2.5, devicePixelRatio * 1.25));
       }
       const scene = new THREE.Scene();
       // luz suave de tres puntos + cielo neutro
@@ -279,6 +282,21 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(0, 2.0, -1.6); scene.add(rim);
       const aslScene = aslMode ? await import("@/avatar/scene") : null;
       if (aslScene) { scene.clear(); aslScene.setupRenderer(renderer); if (handR) aslScene.setupRenderer(handR); aslScene.addAslLights(scene); }
+      // luces propias del recuadro de la mano (siguen a su cámara; apagadas para la vista principal) y contorno fino en
+      // cada dedo (casco invertido, sirve con mallas con esqueleto): los dedos se separan y M / N / E se leen mejor
+      let handLights: InstanceType<typeof THREE.Group> | null = null;
+      const clipPlanes = Array.from({ length: 6 }, () => new THREE.Plane());
+      let outline: { render: (s: InstanceType<typeof THREE.Scene>, c: InstanceType<typeof THREE.PerspectiveCamera>) => void } | null = null;
+      if (handR && handCam && handOnly) {
+        handLights = new THREE.Group();
+        const k1 = new THREE.DirectionalLight(0xfff1e6, 0.9); k1.position.set(-0.35, 0.45, 0.6);
+        const k2 = new THREE.DirectionalLight(0xe8eeff, 0.25); k2.position.set(0.5, -0.1, 0.4);
+        const k3 = new THREE.DirectionalLight(0xffffff, 0.7); k3.position.set(0.1, 0.5, -0.8);
+        for (const l of [k1, k2, k3]) { l.target.position.set(0, 0, -1); handLights.add(l, l.target); }
+        handCam.add(handLights); scene.add(handCam); handLights.visible = false;
+        const { OutlineEffect } = await import("three/examples/jsm/effects/OutlineEffect.js");
+        outline = new OutlineEffect(handR, { defaultThickness: 0.007, defaultColor: [0.24, 0.12, 0.08], defaultAlpha: 1 });
+      }
       const camera = new THREE.PerspectiveCamera(compact ? 34 : 30, w / h, 0.01, 20);
       const presets = { rig: { pos: new THREE.Vector3(0, 1.4, 1.75), target: new THREE.Vector3(0, 1.36, 0.08) }, img: { pos: new THREE.Vector3(0, 0.05, 2.1), target: new THREE.Vector3(0, 0.05, 0) } };
       const controls = new OrbitControls(camera, renderer.domElement);
@@ -430,14 +448,14 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             // encima y las letras cerradas (A, S, E…) parecen abiertas
             const dir = camera.position.clone().sub(controls.target); dir.y = 0; dir.normalize();
             handCam.position.copy(handTgt).addScaledVector(dir, handDist.v); handCam.lookAt(handTgt);
-            if (handOnly && handR.clippingPlanes.length === 6) {
+            if (handOnly) {
               // muñeca: corte un poco antes, a lo largo del antebrazo; detrás de la mano: fuera el cuerpo y la cabeza;
               // a los lados: fuera la otra mano y el pelo
               const wrist = up[0], side = useGlb ? (ps.indexOf(wrist) === 0 ? "left" : "right") : null;
               const el = side ? glbRoot.getObjectByName(`${side}LowerArm`)?.getWorldPosition(new THREE.Vector3()) : null;
               const f = el ? wrist.clone().sub(el).normalize() : new THREE.Vector3(0, 1, 0);
               const v = dir.clone().negate(), c = handTgt, rgt = new THREE.Vector3().crossVectors(v, new THREE.Vector3(0, 1, 0)).normalize(), upv = new THREE.Vector3().crossVectors(rgt, v);
-              const [pw, pb, p1, p2, p3, p4] = handR.clippingPlanes;
+              const [pw, pb, p1, p2, p3, p4] = clipPlanes;
               pw.setFromNormalAndCoplanarPoint(f, wrist.clone().addScaledVector(f, 0.004));
               pb.setFromNormalAndCoplanarPoint(v.clone().negate(), c.clone().addScaledVector(v, 0.1));
               p1.setFromNormalAndCoplanarPoint(rgt.clone().negate(), c.clone().addScaledVector(rgt, 0.16));
@@ -445,7 +463,11 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
               p3.setFromNormalAndCoplanarPoint(upv.clone().negate(), c.clone().addScaledVector(upv, 0.18));
               p4.setFromNormalAndCoplanarPoint(upv, c.clone().addScaledVector(upv, -0.18));
             }
-            handR.render(scene, handCam);
+            const mats: { clippingPlanes: unknown }[] = [];
+            if (handOnly) glbRoot.traverse((o) => { const m = (o as { material?: unknown }).material; for (const x of (Array.isArray(m) ? m : m ? [m] : []) as { clippingPlanes: unknown }[]) { x.clippingPlanes = clipPlanes; mats.push(x); } });
+            if (outline && handLights) { handLights.visible = true; outline.render(scene, handCam); handLights.visible = false; }
+            else handR.render(scene, handCam);
+            for (const x of mats) x.clippingPlanes = null;
           }
         }
         if (now - lastUi > 100) { lastUi = now; setT(s.t); const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg) setClipIdx(seg.clip); }
