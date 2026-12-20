@@ -51,8 +51,10 @@ const fonoCache: Record<string, Phonology | null> = {};
 /** I4: clips limpios (/avatars/clips.json: idle, letter_X, sign_<id>), en el espacio del contrato */
 let clipLibP: Promise<ClipFile | null> | null = null;
 export function loadClipLib(): Promise<ClipFile | null> {
-  clipLibP ??= fetch("/avatars/clips.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
-    .then((j: ClipFile | null) => { if (!j) clipLibP = null; return j; });
+  const get = (u: string) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok && !(r.headers.get("content-type") ?? "").includes("text/html") ? r.json() : null)).catch(() => null) as Promise<ClipFile | null>;
+  // I7: letras del video de referencia del alfabeto (privadas, solo en esta máquina): reemplazan a las de la biblioteca
+  clipLibP ??= Promise.all([get("/avatars/clips.json"), get("/avatars/private/letras/clips.json")])
+    .then(([j, ref]) => { if (!j) { clipLibP = null; return null; } return ref?.clips ? { ...j, clips: { ...j.clips, ...ref.clips } } : j; });
   return clipLibP;
 }
 const clipKey = (c: PlayerClip) => (c.kind === "letter" ? `letter_${c.label.toUpperCase()}` : `sign_${c.id ?? ""}`);
@@ -418,7 +420,9 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             tgt.y += 0.06;
             const k = handFirst || !s.playing ? 1 : 0.2; handFirst = false;
             handTgt.lerp(tgt, k); handDist.v += (0.62 + spread * 1.2 - handDist.v) * k;
-            const dir = camera.position.clone().sub(controls.target).normalize();
+            // de frente y a la altura de la mano (como una cámara frente a quien seña): desde arriba se ve el puño por
+            // encima y las letras cerradas (A, S, E…) parecen abiertas
+            const dir = camera.position.clone().sub(controls.target); dir.y = 0; dir.normalize();
             handCam.position.copy(handTgt).addScaledVector(dir, handDist.v); handCam.lookAt(handTgt);
             handR.render(scene, handCam);
           }
