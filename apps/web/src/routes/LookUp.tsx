@@ -11,7 +11,7 @@ import { type PlayerClip, SignPlayer, useAslAvatars } from "@/components/SignPla
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card, Notice } from "@/components/ui/card";
 import { useCatalog, useDatos } from "@/lib/catalog";
-import { isLp, LP_PREFIX, usePlatformSigns } from "@/lib/lifeprint";
+import { isLp, LP_PREFIX, lpOfClip, lpSource, usePlatformSigns } from "@/lib/lifeprint";
 import { decodeF16, type Sign } from "@/lib/signs";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
@@ -110,7 +110,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
                 <p className="text-sm text-muted" data-testid="player-credits">The motion is rebuilt from motion-capture points of one signer (asl-signs, CC BY 4.0) and hand shapes from ASL-HG (CC BY 4.0). {newAvatars
                   ? "The Woman and Man avatars are original characters made for SignSeal from its own reference drawings; their textures were generated with MV-Adapter (Apache 2.0) and Stable Diffusion 2.1 (CreativeML Open RAIL++-M)."
                   : "The Woman and Man avatars are built with MPFB 2 from MakeHuman assets (CC0)."} Signs are short clips; use Step by step and 0.25× to study them.</p>
-                {isLp(clips[active]?.id) && <p className="text-sm text-muted" data-testid="lifeprint-note">This sign&apos;s motion was extracted from a Lifeprint video (Dr. Bill Vicars), used here as a local reference only.</p>}
+                {isLp(clips[active]?.id) && <p className="text-sm text-muted" data-testid="lifeprint-note">This sign&apos;s motion was extracted from {lpSource(lpOfClip(lpx?.byId, clips[active]?.id))}, used here as a local reference only.</p>}
                 <PracticeLink clip={clips[active]} chip={chips[activeChip]} nc={!!cat?.ncEnabled} />
               </aside>
             </div>

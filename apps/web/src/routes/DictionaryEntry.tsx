@@ -7,7 +7,7 @@ import { TemplatePlayer } from "@/components/TemplatePlayer";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
 import { useCatalog } from "@/lib/catalog";
-import { isLp, usePlatformSigns } from "@/lib/lifeprint";
+import { isLp, lpSource, usePlatformSigns } from "@/lib/lifeprint";
 import { useLimitations } from "@/lib/signs";
 import { useSettings } from "@/store/settings";
 
@@ -32,7 +32,7 @@ export default function DictionaryEntry() {
       <div className="grid gap-6 lg:grid-cols-2">
         {lpe && (
           <section className="space-y-2"><Link to="/look-up" search={{ q: sign.glosa }} className={buttonVariants({ size: "lg" })} data-testid="watch-avatar">Watch on the avatar</Link>
-            <p className="text-sm text-muted">Motion extracted from a Lifeprint video (Dr. Bill Vicars), used here as a local reference only.</p></section>
+            <p className="text-sm text-muted">Motion extracted from {lpSource(lpe)}, used here as a local reference only.</p></section>
         )}
         {!lpe && sign.plantilla && cat && (
           <section aria-labelledby="tpl"><h2 id="tpl" className="mb-2 text-xl font-semibold">{t("dictionary.template")}</h2>

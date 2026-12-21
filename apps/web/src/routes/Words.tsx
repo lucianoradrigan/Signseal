@@ -11,7 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Badge, Card, Notice } from "@/components/ui/card";
 import { useCatalog } from "@/lib/catalog";
 import { signClip } from "@/lib/clips";
-import { isLp, usePlatformSigns, WH } from "@/lib/lifeprint";
+import { isLp, lpOfClip, lpSource, usePlatformSigns, WH } from "@/lib/lifeprint";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 
@@ -68,7 +68,7 @@ export default function Words() {
           <div className="flex flex-wrap items-start gap-4">
             <div className="flex-1 space-y-2">
               <Badge tone="amber">Reference not yet validated by a Deaf signer</Badge>
-              {sign && isLp(clipQ.data?.[0]?.id) && <p className="text-sm text-muted" data-testid="lifeprint-note">Motion extracted from a Lifeprint video (Dr. Bill Vicars), used here as a local reference only.</p>}
+              {sign && isLp(clipQ.data?.[0]?.id) && <p className="text-sm text-muted" data-testid="lifeprint-note">Motion extracted from {lpSource(lpOfClip(plat?.byId, clipQ.data?.[0]?.id))}, used here as a local reference only.</p>}
               <p className="text-sm text-muted">{newAvatars
                 ? "The Woman and Man avatars are original characters made for SignSeal from its own reference drawings; textures generated with MV-Adapter (Apache 2.0) and Stable Diffusion 2.1 (CreativeML Open RAIL++-M)."
                 : "The Woman and Man avatars are built with MPFB 2 from MakeHuman assets (CC0)."}</p>
