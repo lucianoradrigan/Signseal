@@ -53,24 +53,39 @@ export function letterPose(lib: HandLib, L: string, side: Side = "right", offset
   return base;
 }
 
-const rotAbout = (v: V3, axis: V3, ang: number): V3 => {
-  const [x, y, z] = axis, c = Math.cos(ang), s = Math.sin(ang), d = v[0] * x + v[1] * y + v[2] * z;
-  return [v[0] * c + (y * v[2] - z * v[1]) * s + x * d * (1 - c), v[1] * c + (z * v[0] - x * v[2]) * s + y * d * (1 - c), v[2] * c + (x * v[1] - y * v[0]) * s + z * d * (1 - c)];
-};
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 /** clip de una letra (30 fps). Estáticas: sostener 0,5 s. J y Z: trayectoria (≈ 0,9 s) */
 export function letterClip(lib: HandLib, L: string, side: Side = "right"): RigPose[] {
   if (L === "J") {
-    // meñique traza la J: baja, gira la muñeca (palma hacia el cuerpo) y engancha hacia el centro
-    const o0 = lib.letters.I.orient, sh = lib.letters.I.shape, out: RigPose[] = [];
-    for (let i = 0; i < 27; i++) {
-      const t = ease(Math.min(1, i / 22));
-      const off: V3 = [-sx(side) * 0.0 + sx(side) * 0.045 * Math.max(0, (t - 0.55) / 0.45), -0.07 * Math.min(1, t / 0.6), 0.02 * t];
-      const ang = sx(side) * -1.4 * Math.max(0, (t - 0.3) / 0.7);
-      const o: HandOrient = { fingers: rotAbout(o0.fingers, [0, 1, 0], ang), palm: rotAbout(o0.palm, [0, 1, 0], ang) };
-      out.push(letterPose(lib, "J", side, off, o, sh));
+    // la PUNTA del meñique dibuja la J (como la escribe quien seña: baja recto y engancha hacia su izquierda, y sube un
+    // poco) mientras el antebrazo gira y la palma pasa de mirar al frente a mirar hacia el cuerpo. La muñeca se
+    // despeja de la punta: así el trazo es exacto aunque la mano gire.
+    const sh = lib.letters.I.shape, o0 = lib.letters.I.orient, m = -sx(side), out: RigPose[] = [];
+    const K: { t: number; fingers: V3; palm: V3 }[] = [
+      { t: 0, fingers: o0.fingers, palm: o0.palm },
+      { t: 0.5, fingers: [0.1 * m, 0.72, 0.68], palm: [0.35 * m, -0.6, 0.72] },
+      { t: 0.8, fingers: [0.18 * m, 0.72, 0.66], palm: [0.97 * m, -0.05, -0.2] },
+      { t: 1, fingers: [0.15 * m, 0.93, 0.33], palm: [0.8 * m, 0.08, -0.6] },
+    ];
+    const mix = (a: V3, b: V3, w: number): V3 => [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w];
+    const DOWN = 0.075, R = 0.028, ARC = (Math.PI * 200) / 180, total = DOWN + R * ARC, N = 26, HOLD = 4;
+    const tip0 = avatarHandPoints(letterPose(lib, "J", side, [0, 0, 0], o0, sh), side)[20];
+    let off: V3 = [0, 0, 0];
+    for (let i = 0; i <= N; i++) {
+      const t = ease(i / N), d = t * total, a = Math.max(0, d - DOWN) / R;
+      const goal: V3 = add(tip0, [m * R * (1 - Math.cos(a)), -Math.min(d, DOWN) - R * Math.sin(a), 0]);
+      const k = Math.max(0, K.findIndex((x) => x.t >= t) - 1), w = ease((t - K[k].t) / (K[k + 1].t - K[k].t));
+      const o: HandOrient = { fingers: mix(K[k].fingers, K[k + 1].fingers, w), palm: mix(K[k].palm, K[k + 1].palm, w) };
+      let p = letterPose(lib, "J", side, off, o, sh);
+      for (let it = 0; it < 6; it++) {
+        const q = avatarHandPoints(p, side)[20];
+        off = add(off, [goal[0] - q[0], goal[1] - q[1], goal[2] - q[2]]);
+        p = letterPose(lib, "J", side, off, o, sh);
+      }
+      out.push(p);
     }
+    for (let i = 0; i < HOLD; i++) out.push(out[out.length - 1]);
     return out;
   }
   if (L === "Z") {

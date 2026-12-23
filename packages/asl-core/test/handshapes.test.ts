@@ -27,6 +27,9 @@ describe("I4: biblioteca de configuraciones de mano", () => {
       shape.thumb.forEach((a, i) => { expect(a, `${k} thumb[${i}]`).toBeGreaterThanOrEqual(HS_LIMITS.thumb[i][0]); expect(a).toBeLessThanOrEqual(HS_LIMITS.thumb[i][1]); });
     }
   });
+  it("cada letra tiene la misma forma en `letters` y en `shapes`", () => {
+    for (const L of STATIC) if (LIB.shapes[L]) expect(LIB.shapes[L].shape, L).toEqual(LIB.letters[L].shape);
+  });
   it("las letras de puño no se interpenetran (A, S, T, M, N, E)", () => {
     for (const L of ["A", "S", "T", "M", "N", "E"]) expect(fingerCollisions(avatarHandPoints(letterPose(L), "right")), L).toEqual([]);
   });
