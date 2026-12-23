@@ -76,6 +76,9 @@ especificación. Se corrigió el cálculo, no la prueba. Además, si en la seña
   Un punto es medible solo si las dos coinciden a 0,3 palmas o menos. El resto se marca "no medible". La z no se usa.
 - **Escala.** El largo de palma respecto a los hombros es fijo por canal (0,328 Lifeprint; 0,290 Learn How to Sign). Cada clip
   puede corregirlo hasta ± 20 %. No se alinea la rotación: una mano girada cuenta como error.
+- **Persona girada** (añadido después de medir, al ver la lámina de BOAT). Si los hombros respecto a la cara se apartan más de
+  20 % de lo normal (1,62), la escala no sirve y las distancias quedan "no medibles".
+- **J y Z.** Del tramo del video cuenta solo el trazo, visto cuadro a cuadro: el resto es pausa o la letra vecina.
 - **Tramo.** Los cuadros de los extremos que el reproductor mezcla con el reposo no cuentan: ahí la diferencia es buscada.
 - **S3 y S4.** S3 son láminas y MediaPipe sobre el render; se genera a pedido. S4 (M1 y M2) se informa y no decide nada.
 - **Salida.** El JSON lleva glosa, hash y medidas. No lleva landmarks, imágenes ni datos del video.

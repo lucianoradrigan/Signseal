@@ -20,12 +20,14 @@ export type P2 = [number, number];
 export interface ManoRef { p: P2[]; ok: boolean[] }
 export interface CuadroRef { centro: P2; nariz: P2 | null; cara: { c: P2; rx: number; ry: number } | null; mano: Record<Lado, ManoRef | null> }
 /** `hombros`: ancho en el clip; `palma`: largo de palma de quien seña. Unidades: altos de imagen, con Y hacia arriba */
-export interface Referencia { fps: number; hombros: number; palma: number; cuadros: CuadroRef[]; unaSola: boolean; video: { archivo: string; t0: number } | null }
+export interface Referencia { fps: number; hombros: number; palma: number; cuadros: CuadroRef[]; unaSola: boolean; /** la persona no está de frente: los hombros no sirven de escala */ girada: boolean; video: { archivo: string; t0: number } | null }
 
 /** dos detecciones coinciden si difieren en menos de esto, en largos de palma (D-I8-10) */
 export const ACUERDO = 0.3;
 /** largo de palma / ancho de hombros de quien seña en cada canal: mediana del percentil 95 del largo en 2D (D-I8-10) */
 const PROPORCION: Record<string, number> = { lifeprint: 0.328, lhts: 0.29, plantilla: 0.29 };
+/** ancho de hombros / alto de cara de una persona de frente (mediana de los 1 943 clips con video), y cuánto puede variar (D-I8-10) */
+const DE_FRENTE = 1.62, VARIA = 0.2;
 const K = 132, POSE = 42, CARA = 67;
 
 export function leerNpy(f: string): { d: Float32Array; T: number } {
@@ -58,7 +60,8 @@ export function unir(A: Float32Array, B: Float32Array | null, fps: number, aspec
     const cara = f.every(Boolean) ? { c: [(f[2]![0] + f[3]![0]) / 2, (f[0]![1] + f[1]![1]) / 2] as P2, rx: Math.abs(f[2]![0] - f[3]![0]) / 2, ry: Math.abs(f[0]![1] - f[1]![1]) / 2 } : null;
     return { centro: a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : [NaN, NaN], nariz: pt(A, t, POSE), cara, mano: { left: mano(0), right: mano(21) } };
   });
-  return { fps, hombros: S, palma, cuadros, unaSola: !B };
+  const frente = S / (2 * mediana(cuadros.map((c) => c.cara?.ry ?? NaN)));
+  return { fps, hombros: S, palma, cuadros, unaSola: !B, girada: Math.abs(frente / DE_FRENTE - 1) > VARIA };
 }
 
 let tramos: Map<string, number> | null = null;

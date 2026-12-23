@@ -7,7 +7,7 @@ import { comparar, compararLetra, compararTrazo, contactosPosibles, medida, seri
 import { Mano, type Rasgo, rasgos } from "./rasgos";
 import type { CuadroRef, Referencia, RefLetra } from "./referencia";
 
-export interface Medido { s1: Rasgo[]; s2: Rasgo[]; s4: Lectura | null; /** fracción de yemas del video que se pudieron medir */ medible?: number }
+export interface Medido { s1: Rasgo[]; s2: Rasgo[]; s4: Lectura | null; /** la persona no está de frente: distancias sin medir */ girada?: boolean; /** fracción de yemas del video que se pudieron medir */ medible?: number }
 const LADOS: Lado[] = ["left", "right"];
 const tramoDe = (a: Animacion): Tramo => ({ a: a.mezcla, b: a.poses.length - a.mezcla });
 
@@ -30,6 +30,7 @@ export async function medirLetra(av: AvatarNode, a: Animacion, L: string, ref: R
 
 /** medidas de una palabra que hablan de la forma y no de la distancia: su S1 */
 const S1_PALABRA = new Set(["dedos", "palma", "contacto_cara", "contacto_manos"]);
+const DISTANCIAS = new Set(["yemas", "yemas_p90", "posicion", "amplitud", "escala"]);
 export function medirSerie(av: AvatarNode, a: Pick<Animacion, "poses" | "base">, tr: Tramo, ref: Serie, caraDe: (t: number) => CuadroRef["cara"], S: number): Medido & { cuadros: Cuadro[] } {
   const pos = contactosPosibles(ref, caraDe, S, tr), cerca = (x: Tramo[], i: number) => x.some((q) => i >= q.a - 3 && i < q.b + 3);
   const dCara: Record<Lado, number[]> = { left: [], right: [] }, dManos: number[] = [];
@@ -50,7 +51,8 @@ export function serieDe(a: Animacion, ref: Referencia) {
 }
 export async function medirPalabra(av: AvatarNode, a: Animacion & { ref: Referencia | null }, mod: Modelos | null): Promise<Medido> {
   if (!a.ref) return { s1: [], s2: [], s4: null, medible: 0 };
-  const { serie, cara } = serieDe(a, a.ref), { cuadros, ...m } = medirSerie(av, a, tramoDe(a), serie, cara, a.ref.hombros);
+  const { serie, cara } = serieDe(a, a.ref), { cuadros, ...m }: Medido & { cuadros: Cuadro[] } = medirSerie(av, a, tramoDe(a), serie, cara, a.ref.hombros);
+  if (a.ref.girada) { m.girada = true; for (const r of m.s2) if (DISTANCIAS.has(r.id)) Object.assign(r, { valor: NaN, ok: null, margen: NaN }); }
   const i = mod ? mod.clase(a.sign ?? a.id, a.glosa) : -1;
   return { ...m, s4: mod && i >= 0 ? await mod.palabra(i, landmarksDe(cuadros, a.clip.frames, a.clip.aspect!), a.clip.aspect!) : null };
 }

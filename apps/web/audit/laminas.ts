@@ -20,7 +20,7 @@ export const SALIDA = path.join(RAIZ, "tools/audit/out");
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg", PY = process.env.ASL_PY ?? "/home/seven/asl/.venv/bin/python";
 
 /** un instante de la seña: qué cuadro del avatar y qué momento y recorte del video */
-interface Instante { nombre: string; i: number; lado: Lado; video: { archivo: string; t: number; centro: P2; palma: number } | null }
+interface Instante { nombre: string; i: number; lado: Lado; video: { archivo: string; t: number; centro: P2 | null; palma: number } | null }
 export interface Pedido { id: string; nombre: string; titulo: string; poses: RigPose[]; instantes: Instante[]; sola: boolean; giros: number[] }
 /** detección de MediaPipe sobre la mano dibujada (fracción de instantes) y error de yemas contra la del video (palmas) */
 export interface S3 { deteccion: number; yemas: number | null }
@@ -42,8 +42,10 @@ export function pedidoPalabra(a: Animacion & { ref: Referencia | null }): Pedido
   const lado: Lado = mueve("left") > 1.3 * mueve("right") ? "left" : "right";
   const kf = keyframes(a.clip.frames).map((k) => Math.min(tr.b - 1, Math.max(tr.a, k)));
   return { id: a.id, nombre: `palabra_${seguro(a.glosa)}`, titulo: `${a.glosa} (${a.fuente})`, poses: a.poses, sola: false, giros: [], instantes: kf.map((i, k) => {
-    const t = r ? r(i) : 0, m = ref?.cuadros[Math.min(ref.cuadros.length - 1, Math.round(t))]?.mano[lado];
-    return { nombre: ["inicio", "pico", "final"][k], i, lado, video: ref?.video ? { archivo: ref.video.archivo, t: ref.video.t0 + t / ref.fps, centro: m ? medio(m.p) : [NaN, NaN] as P2, palma: ref.palma } : null };
+    const t = r ? r(i) : 0;
+    // si en ese cuadro el video no muestra la mano, se encuadra donde estaba en el cuadro más cercano en que sí
+    const m = ref?.cuadros.map((c, j) => ({ m: c.mano[lado], d: Math.abs(j - t) })).filter((x) => x.m).sort((a, b) => a.d - b.d)[0]?.m;
+    return { nombre: ["inicio", "pico", "final"][k], i, lado, video: ref?.video ? { archivo: ref.video.archivo, t: ref.video.t0 + t / ref.fps, centro: m ? medio(m.p) : null, palma: ref.palma } : null };
   }) };
 }
 

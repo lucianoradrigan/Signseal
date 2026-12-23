@@ -50,7 +50,7 @@ const cabecera = () => ({ generado: new Date().toISOString().slice(0, 10), commi
 /** una seña por línea: se puede versionar y comparar con diff. null = no medible */
 function guardar(f, senas) {
   const reglas = {}, columnas = [...new Set(senas.filter((s) => s.tipo === "palabra").flatMap((s) => [...s.avatares.woman.s1, ...s.avatares.woman.s2].map((r) => r.id)))], linea = (s) => {
-    const x = { id: s.id, glosa: s.glosa, fuente: s.fuente, sha256: s.sha256 };
+    const x = { id: s.id, glosa: s.glosa, fuente: s.fuente, sha256: s.sha256, ...(s.avatares.woman.girada ? { girada: true } : {}) };
     for (const q of AVATAR) {
       const m = s.avatares[q], todas = [...m.s1, ...m.s2];
       for (const r of todas) (reglas[s.tipo] ??= {})[r.id] ??= { mide: r.dice, regla: r.id === "entre" ? "entre los nudillos del medio y del índice" : r.regla };
@@ -74,7 +74,7 @@ function resumen(senas) {
   }
 }
 function detalle(s) {
-  console.log(`\n${s.tipo === "letra" ? "Letra" : "Palabra"} ${s.glosa} · ${s.id} · ${s.fuente} · clip ${s.sha256}`);
+  console.log(`\n${s.tipo === "letra" ? "Letra" : "Palabra"} ${s.glosa} · ${s.id} · ${s.fuente} · clip ${s.sha256}${s.avatares.woman.girada ? " · la persona no está de frente: distancias sin medir" : ""}`);
   const [a, b] = AVATAR.map((q) => s.avatares[q]);
   for (const k of ["s1", "s2"]) for (const [i, r] of a[k].entries()) {
     const m = b[k][i], v = (x) => `${marca(x)} ${x.valor ?? "no medible"}`.padEnd(14);

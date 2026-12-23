@@ -36,8 +36,8 @@ def encajar(im, w, h):
 
 
 def recorte(im, centro, palma):
-    """centro y palma en altos de imagen, con Y hacia arriba"""
-    if not np.isfinite(centro).all():
+    """centro y palma en altos de imagen, con Y hacia arriba; None si el video nunca muestra esa mano"""
+    if centro is None:
         return None
     H = im.shape[0]
     x, y, r = centro[0] * H, -centro[1] * H, max(8, palma * H * PALMAS / 2)
