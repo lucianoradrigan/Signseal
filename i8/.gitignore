@@ -1,0 +1,4 @@
+# registros de ejecución y parche ya aplicado: no van a git
+registro/*
+!registro/.gitkeep
+correccion_letras_v2.patch
