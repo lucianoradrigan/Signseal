@@ -10,7 +10,7 @@ import { type Medido, medirLetra, medirPalabra } from "./medir";
 import { cargarModelos } from "./modelos";
 import { refLetras } from "./referencia";
 
-export interface Encargo { modo: "medir" | "lista" | "autoprueba" | "contraste" | "geometria"; letras?: string[]; palabras?: string[]; laminas?: boolean; avatar?: Quien; salida: string }
+export interface Encargo { modo: "medir" | "lista" | "autoprueba" | "contraste" | "geometria"; letras?: string[]; palabras?: string[]; laminas?: boolean; /** instantes de la lámina larga de una palabra; 0 = inicio, pico y final */ tira?: number; avatar?: Quien; salida: string }
 export interface Senal { tipo: "letra" | "palabra"; id: string; glosa: string; fuente: string; sha256: string; avatares: Record<Quien, Medido>; s3?: unknown; lamina?: string }
 const POR_TANDA = 30;                                   // láminas por navegador: acota los archivos temporales
 
@@ -32,7 +32,7 @@ async function medir(e: Encargo): Promise<{ senas: Senal[]; faltan: string[] }> 
     const a = await palabra(cat, s), m = {} as Record<Quien, Medido>;
     for (const q of QUIENES) m[q] = await medirPalabra(av[q], a, mod);
     senas.push({ tipo: "palabra", id: a.id, glosa: a.glosa, fuente: a.fuente, sha256: a.sha256, avatares: m });
-    if (e.laminas) { pedidos.push(pedidoPalabra(a)); if (pedidos.length >= POR_TANDA) await tandas(); }
+    if (e.laminas) { pedidos.push(pedidoPalabra(a, e.tira)); if (pedidos.length >= POR_TANDA) await tandas(); }
   }
   await tandas();
   return { senas, faltan };

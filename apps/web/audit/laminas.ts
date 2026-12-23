@@ -20,8 +20,9 @@ export const SALIDA = path.join(RAIZ, "tools/audit/out");
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg", PY = process.env.ASL_PY ?? "/home/seven/asl/.venv/bin/python";
 
 /** un instante de la seña: qué cuadro del avatar y qué momento y recorte del video */
-interface Instante { nombre: string; i: number; lado: Lado; video: { archivo: string; t: number; centro: P2 | null; palma: number } | null }
-export interface Pedido { id: string; nombre: string; titulo: string; poses: RigPose[]; instantes: Instante[]; sola: boolean; giros: number[] }
+interface Instante { nombre: string; i: number; lado: Lado; video: { archivo: string; t: number; centro: P2 | null; palma: number; /** centro y ancho de los hombros: encuadra el cuerpo como en el avatar */ cuerpo?: { centro: P2; hombros: number } } | null }
+/** `tira`: varios instantes seguidos, una fila por video, Woman y Man, en dos archivos (cuerpo y mano) */
+export interface Pedido { id: string; nombre: string; titulo: string; poses: RigPose[]; instantes: Instante[]; sola: boolean; giros: number[]; tira?: boolean }
 /** detección de MediaPipe sobre la mano dibujada (fracción de instantes) y error de yemas contra la del video (palmas) */
 export interface S3 { deteccion: number; yemas: number | null }
 export type S3Resultado = Record<Quien, S3> & { archivo: string; /** la misma detección sobre el video: el máximo que se puede pedir */ video: number | null };
@@ -35,17 +36,18 @@ export function pedidoLetra(a: Animacion, L: string, ref: RefLetra | null): Pedi
 }
 /** centro de encuadre: igual que en el avatar, cerca del nudillo del medio */
 const medio = (p: P2[]): P2 => [p[0][0] + (p[9][0] - p[0][0]) * 0.95, p[0][1] + (p[9][1] - p[0][1]) * 0.95];
-export function pedidoPalabra(a: Animacion & { ref: Referencia | null }): Pedido {
+export function pedidoPalabra(a: Animacion & { ref: Referencia | null }, tira = 0): Pedido {
   const tr = tramoDe(a), ref = a.ref, r = ref ? reloj(a, ref) : null;
   // la mano que más se mueve en el video
   const mueve = (h: Lado) => { let s = 0; const c = ref?.cuadros ?? []; for (let t = 1; t < c.length; t++) { const x = c[t].mano[h], y = c[t - 1].mano[h]; if (x && y) s += Math.hypot(x.p[8][0] - y.p[8][0], x.p[8][1] - y.p[8][1]); } return s; };
   const lado: Lado = mueve("left") > 1.3 * mueve("right") ? "left" : "right";
-  const kf = keyframes(a.clip.frames).map((k) => Math.min(tr.b - 1, Math.max(tr.a, k)));
-  return { id: a.id, nombre: `palabra_${seguro(a.glosa)}`, titulo: `${a.glosa} (${a.fuente})`, poses: a.poses, sola: false, giros: [], instantes: kf.map((i, k) => {
+  const kf = tira ? Array.from({ length: tira }, (_, k) => Math.round(tr.a + ((tr.b - 1 - tr.a) * k) / Math.max(1, tira - 1))) : keyframes(a.clip.frames).map((k) => Math.min(tr.b - 1, Math.max(tr.a, k)));
+  return { id: a.id, nombre: `palabra_${seguro(a.glosa)}`, titulo: `${a.glosa} (${a.fuente})`, poses: a.poses, sola: false, giros: [], tira: tira > 0, instantes: kf.map((i, k) => {
     const t = r ? r(i) : 0;
     // si en ese cuadro el video no muestra la mano, se encuadra donde estaba en el cuadro más cercano en que sí
     const m = ref?.cuadros.map((c, j) => ({ m: c.mano[lado], d: Math.abs(j - t) })).filter((x) => x.m).sort((a, b) => a.d - b.d)[0]?.m;
-    return { nombre: ["inicio", "pico", "final"][k], i, lado, video: ref?.video ? { archivo: ref.video.archivo, t: ref.video.t0 + t / ref.fps, centro: m ? medio(m.p) : null, palma: ref.palma } : null };
+    const c = ref?.cuadros.map((x, j) => ({ c: x.centro, d: Math.abs(j - t) })).filter((x) => Number.isFinite(x.c[0])).sort((a, b) => a.d - b.d)[0]?.c;
+    return { nombre: tira ? `${k + 1} de ${tira}` : ["inicio", "pico", "final"][k], i, lado, video: ref?.video ? { archivo: ref.video.archivo, t: ref.video.t0 + t / ref.fps, centro: m ? medio(m.p) : null, palma: ref.palma, cuerpo: c && { centro: c, hombros: ref.hombros } } : null };
   }) };
 }
 
@@ -84,10 +86,10 @@ export async function hacerLaminas(pedidos: Pedido[], paginas = 2): Promise<Map<
             giros[q] = []; for (const g of p.giros) giros[q].push(await foto({ url: ASL_MODELS[q], poses, vista: "mano", lado: e.lado, sola: p.sola, giro: g, W: 420, H: 420 }, `${base}_${q}_g${g}.png`));
           }
           let video: unknown = null;
-          if (e.video) { const f = `${base}_v.png`; await correr(FFMPEG, ["-v", "error", "-y", "-ss", e.video.t.toFixed(4), "-i", e.video.archivo, "-frames:v", "1", path.join(tmp, f)]); video = { f, centro: e.video.centro, palma: e.video.palma }; }
+          if (e.video) { const f = `${base}_v.png`; await correr(FFMPEG, ["-v", "error", "-y", "-ss", e.video.t.toFixed(4), "-i", e.video.archivo, "-frames:v", "1", path.join(tmp, f)]); video = { f, centro: e.video.centro, palma: e.video.palma, cuerpo: e.video.cuerpo }; }
           filas.push({ nombre: e.nombre, lado: e.lado, cuerpo, mano, giros, video });
         }
-        plan.push({ id: p.id, titulo: p.titulo, salida: path.join(dest, `${p.nombre}.jpg`), filas });
+        plan.push({ id: p.id, titulo: p.titulo, tira: !!p.tira, salida: path.join(dest, `${p.nombre}${p.tira ? "_tira" : ""}.jpg`), filas });
       }
     }));
     writeFileSync(path.join(tmp, "plan.json"), JSON.stringify(plan));

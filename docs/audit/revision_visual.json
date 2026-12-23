@@ -1,0 +1,23 @@
+{
+"_": "Revisión a ojo de T06 (D-I8-12), hecha por Claude mirando láminas, sin una persona que domine ASL. Por avatar: forma, orientación, lugar, movimiento. 0 igual; 1 diferencia que no cambia la forma, el lugar ni el recorrido; 2 distinta; null no se puede juzgar. En letras, un solo valor y los rasgos de §6 que no se cumplen a la vista. Cada ronda se escribió antes de ver los valores del banco.",
+"orden": ["forma", "orientacion", "lugar", "movimiento"],
+"palabras": [
+{"ronda": 1, "glosa": "answers", "woman": [1, 1, 2, 1], "man": [1, 1, 2, 1], "nota": "Al final las manos se entrelazan en el video y en el avatar quedan separadas.", "referencia": "Parece un gesto de conversación, no la seña ANSWERS."},
+{"ronda": 1, "glosa": "basic", "woman": [1, 1, 2, null], "man": [1, 1, 2, null], "nota": "La mano que dibuja el círculo queda metida en el cuerpo en la mitad de los instantes."},
+{"ronda": 1, "glosa": "bluetooth", "woman": [1, 0, 2, 1], "man": [1, 0, 2, 1], "nota": "La V no llega a tocar el índice de la otra mano."},
+{"ronda": 1, "glosa": "chips", "woman": [2, 1, null, 1], "man": [2, 1, null, 1], "nota": "La C sale con los dedos rectos y la S como garra. El último instante ya es de la seña siguiente."},
+{"ronda": 1, "glosa": "donkey", "woman": [1, 0, 1, 1], "man": [1, 0, 1, 1], "nota": "Los dedos se curvan en vez de doblarse en los nudillos, pero es la misma seña."},
+{"ronda": 1, "glosa": "duck", "woman": [2, 1, 1, 1], "man": [2, 1, 1, 1], "nota": "El pico nunca se cierra: índice y medio no llegan al pulgar."},
+{"ronda": 1, "glosa": "florist", "woman": [2, 1, 2, 1], "man": [2, 1, 2, 1], "nota": "Las manos planas salen con dedos abiertos en distintas direcciones, y la mano no llega a la nariz."},
+{"ronda": 1, "glosa": "loyal", "woman": [2, 1, 1, 1], "man": [2, 1, 1, 1], "nota": "En el video solo están estirados el índice y el pulgar; en el avatar los otros tres quedan a medio abrir."},
+{"ronda": 1, "glosa": "self care", "woman": [2, 2, 2, 1], "man": [2, 2, 2, 1], "nota": "El pulgar arriba se vuelve un dedo que apunta a la cámara, y las manos no se apilan."},
+{"ronda": 1, "glosa": "thrilled", "woman": [1, 0, 1, 1], "man": [1, 0, 1, 1], "nota": "Conserva el dedo medio doblado y el recorrido."}
+],
+"letras": [
+{"ronda": 1, "letra": "A", "woman": 1, "man": 1, "no_cumple": [], "nota": "El meñique no apoya del todo; se lee como A."},
+{"ronda": 1, "letra": "C", "woman": 1, "man": 1, "no_cumple": [], "nota": "De lado se ve un hueco fino entre los dedos; de frente, no."},
+{"ronda": 1, "letra": "D", "woman": 2, "man": 2, "no_cumple": ["toca_13"], "nota": "El pulgar queda lejos del dedo medio."},
+{"ronda": 1, "letra": "L", "woman": 1, "man": 1, "no_cumple": [], "nota": "El índice se arquea hacia delante."},
+{"ronda": 1, "letra": "T", "woman": 2, "man": 2, "no_cumple": ["entre", "asoma"], "nota": "La yema del pulgar no asoma entre índice y medio, y la piel del pulgar se rasga."}
+]
+}

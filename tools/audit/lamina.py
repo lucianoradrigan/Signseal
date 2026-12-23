@@ -45,6 +45,16 @@ def recorte(im, centro, palma):
     return cv2.warpAffine(im, M, (LADO, LADO), flags=cv2.INTER_CUBIC, borderValue=FONDO)
 
 
+def torso(im, cuerpo):
+    """el cuerpo de quien seña, con los hombros donde los deja el encuadre del avatar"""
+    if not cuerpo:
+        return encajar(im, LADO, LADO)
+    H = im.shape[0]
+    x, y, k = cuerpo["centro"][0] * H, -cuerpo["centro"][1] * H, LADO / (3.4 * cuerpo["hombros"] * H)
+    M = np.float32([[k, 0, LADO / 2 - x * k], [0, k, LADO * 0.42 - y * k]])
+    return cv2.warpAffine(im, M, (LADO, LADO), flags=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC, borderValue=FONDO)
+
+
 def main():
     d = Path(sys.argv[1])
     plan = json.loads((d / "plan.json").read_text())
@@ -81,7 +91,7 @@ def main():
             if vm is not None:
                 visto.append(hv is not None)
             vacio = np.full((LADO, LADO, 3), FONDO, np.uint8)
-            fila = [encajar(v, LADO, LADO) if v is not None else vacio] + [leer(d / f["cuerpo"][q]) for q in ("woman", "man")]
+            fila = [(torso(v, f["video"].get("cuerpo")) if p.get("tira") else encajar(v, LADO, LADO)) if v is not None else vacio] + [leer(d / f["cuerpo"][q]) for q in ("woman", "man")]
             fila += [vm if vm is not None else vacio]
             for q in ("woman", "man"):
                 h = mano(leer(d / f["mano"][q]))
@@ -104,9 +114,19 @@ def main():
                 dr.text((k * LADO + 8, y + 6), n, fill=(60, 60, 60), font=fuente)
             im.paste(Image.fromarray(x), (0, y + cab))
             y += cab + x.shape[0]
-        k = min(1, 2520 / W)
-        im = im.resize((round(W * k), round(im.height * k)), Image.LANCZOS)
-        im.save(p["salida"], quality=88)
+        if p.get("tira"):                                  # una columna por instante; cuerpo y mano en archivos distintos
+            for que, a in (("cuerpo", 0), ("mano", 3)):
+                g = Image.new("RGB", (len(filas) * LADO, 34 + 3 * LADO), (255, 255, 255))
+                dg = ImageDraw.Draw(g)
+                for c, (nom, x) in enumerate(filas):
+                    dg.text((c * LADO + 8, 6), f"{p['titulo'] + ' · ' if c == 0 else ''}{nom[0].split(' · ')[0]}", fill=(20, 20, 20), font=fuente)
+                    for q in range(3):
+                        g.paste(Image.fromarray(x[:, (a + q) * LADO:(a + q + 1) * LADO]), (c * LADO, 34 + q * LADO))
+                g.save(p["salida"].replace(".jpg", f"_{que}.jpg"), quality=88)
+        else:
+            k = min(1, 2520 / W)
+            im = im.resize((round(W * k), round(im.height * k)), Image.LANCZOS)
+            im.save(p["salida"], quality=88)
         salida[p["id"]] = {"archivo": p["salida"], "video": round(float(np.mean(visto)), 3) if visto else None, **{q: {"deteccion": round(float(np.mean(r["det"])), 3), "yemas": round(float(np.median(r["err"])), 3) if r["err"] else None} for q, r in res.items()}}
     (d / "s3.json").write_text(json.dumps(salida))
 

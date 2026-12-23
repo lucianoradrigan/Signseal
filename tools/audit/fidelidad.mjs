@@ -10,6 +10,7 @@
 //   pnpm audit:fidelity --geometria          topología de los GLB y distancias entre dedos de cada letra
 //
 //   --laminas      con --todo, también S3 (tarda y ocupa ~0,5 MB por seña)      --sin-laminas  con --letra o --palabra
+//   --tira <n>     lámina larga de una palabra: n instantes seguidos, en dos archivos (cuerpo y mano)
 //   --json <ruta>  dónde escribir el resultado                                  --procesos <n> por defecto 6
 //
 // Las láminas quedan en tools/audit/out/laminas (ignorada por git: tienen fotogramas de videos con derechos reservados). El JSON
@@ -23,9 +24,9 @@ import { parseArgs } from "node:util";
 const RAIZ = path.resolve(import.meta.dirname, "../.."), OUT = path.join(import.meta.dirname, "out"), PUB = path.join(RAIZ, "apps/web/public");
 const AVATAR = ["woman", "man"], LETRAS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 const { values: o } = parseArgs({ args: process.argv.slice(2).filter((x) => x !== "--"), options: { letra: { type: "string" }, palabra: { type: "string" }, todo: { type: "boolean" }, autoprueba: { type: "boolean" }, contraste: { type: "boolean" },
-  geometria: { type: "boolean" }, laminas: { type: "boolean" }, "sin-laminas": { type: "boolean" }, json: { type: "string" }, procesos: { type: "string", default: "6" } } });
+  geometria: { type: "boolean" }, laminas: { type: "boolean" }, "sin-laminas": { type: "boolean" }, json: { type: "string" }, tira: { type: "string", default: "0" }, procesos: { type: "string", default: "6" } } });
 const sale = (m) => { console.error(m); process.exit(2); };
-if (!(o.letra || o.palabra || o.todo || o.autoprueba || o.contraste || o.geometria)) sale(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 18).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+if (!(o.letra || o.palabra || o.todo || o.autoprueba || o.contraste || o.geometria)) sale(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 19).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
 for (const f of ["models/avatar_asl_mujer.glb", "models/avatar_asl_hombre.glb", "avatars/private/letras/clips.json"]) if (!existsSync(path.join(PUB, f))) sale(`Falta apps/web/public/${f}: el banco mide los avatares y las letras privados, y no están en esta máquina.`);
 
 const tmp = path.join(OUT, `proc_${process.pid}`), t0 = Date.now(), ruta = (f) => path.relative(process.cwd(), f);
@@ -108,7 +109,7 @@ try {
     const letras = o.todo ? LETRAS : lista(o.letra).map((x) => x.toUpperCase()), palabras = o.todo ? await encargar({ modo: "lista" }) : lista(o.palabra);
     const malas = letras.filter((L) => !LETRAS.includes(L)); if (malas.length) sale(`No es una letra: ${malas.join(", ")}`);
     const laminas = o.todo ? !!o.laminas : !o["sin-laminas"], P = Math.max(1, Math.min(Number(o.procesos) || 6, laminas ? 3 : 12, Math.ceil((letras.length + palabras.length) / 8)));
-    const reparto = Array.from({ length: P }, (_, i) => encargar({ modo: "medir", laminas, letras: letras.filter((_, k) => k % P === i), palabras: palabras.filter((_, k) => k % P === i) }));
+    const reparto = Array.from({ length: P }, (_, i) => encargar({ modo: "medir", laminas, tira: Number(o.tira) || 0, letras: letras.filter((_, k) => k % P === i), palabras: palabras.filter((_, k) => k % P === i) }));
     const partes = await Promise.all(reparto);
     const senas = partes.flatMap((x) => x.senas).sort((a, b) => (a.tipo !== b.tipo ? (a.tipo === "letra" ? -1 : 1) : a.glosa !== b.glosa ? (a.glosa < b.glosa ? -1 : 1) : a.id < b.id ? -1 : 1));
     if (senas.length <= 8) senas.forEach(detalle); else resumen(senas);
