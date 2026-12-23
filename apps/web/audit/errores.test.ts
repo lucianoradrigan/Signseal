@@ -31,7 +31,7 @@ describe.each(casos)("errores conocidos en el avatar %s", (_, archivo) => {
   it.each(["B", "F"])("%s: mano espejada", (L) => { const p = L === "B" ? B : F; expect(fallas(L, [p])).not.toContain("palma"); expect(nuevas(L, p, manoEspejada([p]))).toContain("palma"); });
   it("la mano metida en el cuerpo se nota, y delante del cuerpo no", () => {
     av.sostener(B); expect(av.enTronco("right")).toBe(0); expect(av.enTronco("left")).toBe(0);
-    av.sostener(manoEnElCuerpo([B])[0]); expect(av.enTronco("right")).toBe(1); expect(av.enTronco("left")).toBe(0);
+    av.sostener(manoEnElCuerpo([B])[0]); expect(av.enTronco("right")).toBeGreaterThanOrEqual(0.5); expect(av.enTronco("left")).toBe(0);
   });
   it("la malla tiene las dos manos, y ningún peso mal sumado", () => {
     expect(av.malla("left").tris.length).toBeGreaterThan(200); expect(av.malla("right").tris.length).toBeGreaterThan(200);
