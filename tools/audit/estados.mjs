@@ -33,7 +33,7 @@ const fila = (nombre, xs) => `| ${nombre} | ${n(xs.length)} | 0 | ${ESTADOS.map(
 const cuenta = (f) => palabras.filter(f).length, falla = (y, ...ids) => AV.some((q) => y.x[q].fallas.some((id) => ids.includes(id))), b = M.banco;
 const m2 = (q) => { const s = M.palabras.map((x) => x[q].modelo).filter(Boolean); return `${s.filter((m) => m.ok).length} de ${s.length}`; }, m1 = (q) => { const s = M.letras.map((x) => x[q].modelo).filter(Boolean); return `${s.filter((m) => m.ok).length} de ${s.length}`; };
 const dosVeces = letras.filter((y) => y.e === "ROJA" && y.ojo).map((y) => y.k), soloBanco = letras.filter((y) => y.e === "ROJA" && !y.ojo).map((y) => y.k);
-const medLetra = (id) => M.medidas.letra[id]?.mide ?? id, limpio = (s) => s.replaceAll("|", "/");
+const medLetra = (id) => (M.medidas.letra[id]?.mide ?? id).replace("y índice", "e índice"), limpio = (s) => s.replaceAll("|", "/");
 
 const texto = `| Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA |
 |---|---|---|---|---|---|---|

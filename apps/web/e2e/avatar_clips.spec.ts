@@ -48,19 +48,19 @@ for (const view of ["woman", "man"] as const) {
 /** Avisos de fidelidad (H5): "sin revisar" y "baja fidelidad" no son lo mismo, y una ROJA nunca aparece sin aviso. */
 test("sin medir → \"Not reviewed yet\"; medida y mala → \"Low accuracy\"", async ({ page }) => {
   await conVista(page, "woman");
-  await sinVideos(page);                                    // las plantillas que midió I3: WOLF falló la ida y vuelta; TREE no
+  await sinVideos(page);                                    // las plantillas del diccionario: DOG falla la ida y vuelta (avatarFlags.json); TREE no
   await page.goto("/look-up?q=tree");
   const player = page.getByTestId("sign-player");
   await expect(player).toHaveAttribute("data-fidelity", "unreviewed");
   await expect(page.getByTestId("fidelity-unreviewed")).toHaveText("Not reviewed yet");
   await expect(page.getByTestId("fidelity-low")).toHaveCount(0);
-  await page.goto("/look-up?q=wolf");
+  await page.goto("/look-up?q=dog");
   await expect(player).toHaveAttribute("data-fidelity", "low");
   await expect(page.getByTestId("fidelity-low")).toContainText("Low accuracy");
   await expect(page.getByTestId("fidelity-unreviewed")).toHaveCount(0);
   // en una frase, la lista de las afectadas no depende de qué seña se esté viendo
-  await page.goto("/look-up?q=tree%20wolf");
-  await expect(page.getByTestId("fidelity-low-list")).toContainText("wolf");
+  await page.goto("/look-up?q=tree%20dog");
+  await expect(page.getByTestId("fidelity-low-list")).toContainText("dog");
   await expect(page.getByTestId("fidelity-low-list")).not.toContainText("tree");
 });
 

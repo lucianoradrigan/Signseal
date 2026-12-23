@@ -1,8 +1,8 @@
 {
  "banco": {
   "generado": "2026-12-23",
-  "commit": "4c8b3c7",
-  "umbrales": "provisionales (D-I8-11); no asignan estados",
+  "commit": "4434d0f",
+  "umbrales": "congelados (D-I8-13)",
   "avatares": {
    "woman": {
     "archivo": "models/avatar_asl_mujer.glb",
