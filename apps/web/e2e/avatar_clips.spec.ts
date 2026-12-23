@@ -78,6 +78,7 @@ test("una ROJA de FIDELIDAD.md avisa: letra, palabra de video y palabra deletrea
   await conVista(page, "woman");
   await page.goto("/words?w=LP:zzroja");
   await expect(page.getByTestId("fidelity-low")).toBeVisible();
+  await expect(page.getByTestId("fidelity-low-list")).toContainText("zzroja");
   await page.goto("/words?w=LP:zzotra");
   await expect(page.getByTestId("fidelity-unreviewed")).toBeVisible();
   await expect(page.getByTestId("fidelity-low")).toHaveCount(0);

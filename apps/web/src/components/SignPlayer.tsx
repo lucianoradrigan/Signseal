@@ -531,10 +531,10 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
     else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); repeatSign(); }
   };
   const cur = clips[clipIdx];
-  // I8 (H5): "sin revisar" y "baja fidelidad" son avisos distintos; en una secuencia, las de baja fidelidad se nombran
-  // también debajo, porque al deletrear rápido el aviso de cada letra dura un instante
+  // I8 (H5): "sin revisar" y "baja fidelidad" son avisos distintos. Las de baja fidelidad se nombran también debajo: al
+  // deletrear rápido el aviso de cada letra dura un instante, y sobre el lienzo un texto largo taparía la cara
   const fidelity = cur && lib !== null ? fidelityOf(cur, hasCleanClip(lib, cur)) : null;
-  const lowList = lib !== null && clips.length > 1 ? [...new Set(clips.filter((c) => fidelityOf(c, hasCleanClip(lib, c)) === "low").map((c) => (c.kind === "letter" ? c.label.toUpperCase() : c.label)))] : [];
+  const lowList = lib !== null ? [...new Set(clips.filter((c) => fidelityOf(c, hasCleanClip(lib, c)) === "low").map((c) => (c.kind === "letter" ? c.label.toUpperCase() : c.label)))] : [];
   const hint = hints[clipIdx];
   const ib = "h-12 w-12";
   const tog = (on: boolean) => cn("min-h-12 gap-2 px-3", on ? "bg-brand-100 text-brand-950 ring-2 ring-brand-700" : "");
@@ -552,7 +552,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
           </p>
           {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
           {fidelity === "unreviewed" && <Badge tone="amber" data-testid="fidelity-unreviewed">Not reviewed yet</Badge>}
-          {fidelity === "low" && <Badge tone="rose" className="rounded-xl font-semibold" data-testid="fidelity-low">Low accuracy: may look wrong</Badge>}
+          {fidelity === "low" && <Badge tone="rose" className="font-semibold" data-testid="fidelity-low">Low accuracy</Badge>}
           {status && <p className="rounded-lg bg-white/95 px-2 py-1 text-sm text-ink" role="status">{status}</p>}
         </div>
         {avatar === "error" && (
