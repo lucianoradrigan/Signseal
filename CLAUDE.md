@@ -15,6 +15,7 @@ pnpm smoke [url]                  # por defecto https://localhost (Docker): prue
 node infra/build-site.mjs         # copia dist a infra/var/site, que es lo que sirve https://localhost
 pnpm run up                       # Docker. NUNCA `pnpm up`: es `pnpm update` y cambia el lockfile
 node tools/audit/inventario.mjs   # letras y palabras visibles, con fuente, fps y hashes
+pnpm audit:fidelity --letra T     # avatar contra video, con lámina; también --palabra mother, --todo (~70 s) y --autoprueba
 ```
 
 ## Dónde está cada cosa
@@ -29,6 +30,7 @@ node tools/audit/inventario.mjs   # letras y palabras visibles, con fuente, fps 
 | Letras y palabras activas (fuera de git) | `apps/web/public/avatars/private/{letras,lifeprint,lhts}/` |
 | Generadores de lo privado (fuera de git) | `/mnt/datos/asl-datset/derived/*/scripts`, `assets_src/avatar_asl/scripts` |
 | Línea base, decisiones, estados | `docs/audit/` |
+| Banco de fidelidad: señales, errores a propósito, láminas | `apps/web/audit/`, `tools/audit/`; láminas en `tools/audit/out/` (fuera de git) |
 | Rutina I8 y tareas | `CLAUDE_SIGNSEAL_ROUTINE.md`, `i8/` |
 | Python con MediaPipe | `/home/seven/asl/.venv/bin/python`; el de la API es `apps/api/.venv` |
 
@@ -48,6 +50,7 @@ node tools/audit/inventario.mjs   # letras y palabras visibles, con fuente, fps 
 - La Content-Security-Policy está en `apps/web/csp.ts` y copiada en `infra/Caddyfile`. Bloquea `fetch(data:)`, `eval` y `<style>`.
 - Las E2E importan `test` de `e2e/avatars.ts`: elige los avatares y falla si se carga un GLB del otro grupo.
 - Playwright arranca los servidores antes de `globalSetup`. El service worker no se registra sin confiar en la CA local.
+- Una E2E suelta puede quedar en blanco por `ERR_NETWORK_CHANGED` si otro proyecto crea o borra contenedores: repítela sola.
 - Chromium sin ventana usa SwiftShader, salvo con `--enable-gpu --ignore-gpu-blocklist --use-angle=gl`.
 
 ## Reglas

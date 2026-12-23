@@ -106,3 +106,45 @@
   lienzo por una décima: T16 puede romperlo. `/status` solo lista los avatares públicos. Hoy no hay ninguna seña ROJA, así que
   ese aviso se probó con datos inyectados y con la lista de I3.
 - **Siguiente paso exacto:** T05, banco de medición, a partir de `i8/herramientas/`.
+
+## T05 / Fase 2 — Banco de medición y su validación (2026-12-23, `6253242` → commit de T05)
+
+- **Resultado:** cumple los tres puntos de "Listo cuando". La calibración de umbrales y los estados son de T06.
+- **Cambios:**
+  - `pnpm audit:fidelity` mide una letra, una palabra o todo. El banco está en `apps/web/audit/` y el comando en `tools/audit/`.
+  - Mide con el código de la app. Para eso la construcción de poses salió de `SignPlayer.tsx` a `lib/playerPoses.ts`, y la regla
+    de las señas armadas, a `armadaPlan` en `baseHand.ts`. El comportamiento no cambia.
+  - S1: rasgos de cada letra sobre la piel del GLB. S2: contra el video, con dos detecciones por punto. S3: láminas y MediaPipe
+    sobre el render. S4: M1 y M2. Decisiones D-I8-10 y D-I8-11.
+  - Las dos herramientas de `i8/herramientas/` están dentro (`--geometria`), sin instalar gltf-transform.
+- **Evidencia:**
+  - `--autoprueba`, 16 controles de 16 en los dos avatares (`autoprueba_banco.json`): B cruzada, F abierta y B y F espejadas
+    fallan solo en su rasgo. Un desfase de 5 cuadros se mide como 5 ± 1 en 20 de 20 palabras medibles, y la mano espejada cambia
+    palma por dorso en 22 de 22. Midiendo cada avatar contra sí mismo no hay ninguna falla.
+  - `--contraste`: en 6 señas y 2 avatares, los huesos del banco y los de la app abierta en Chromium difieren en 0 mm.
+  - `--todo`: 26 letras y 1 950 palabras en 71 s (`fidelidad_medida.json`). Con umbrales provisionales no falla nada en 1 de 26
+    letras (la E), en 93 palabras con Woman y en 78 con Man. En 9 de esas palabras no se pudo medir el error de yemas, y en 2 de
+    ellas (EAR y YESTERDAY) no se pudo medir nada: no fallar no es estar bien. Medianas con Woman: yemas 0,19 palmas, desfase 0,3 cuadros, recorrido
+    de la muñeca 94 %. M1 lee 19 de 24 letras; M y N las lee como E, P como L, Q como F y U como V.
+  - Láminas de las 26 letras y 12 palabras; se miraron 5 letras y 9 palabras. Lo que marca el banco se ve: en MOTHER y FROG el
+    video toca el mentón y el avatar deja la mano en el pecho.
+- **Defectos encontrados en los avatares, sin corregir:**
+  - La malla de las manos de Woman se rasga entre los dedos: hasta 32 triángulos estirados en K, y se ve en la F de la app. En
+    Man, ninguno. Va a T11.
+  - La J no gira la palma hacia el cuerpo, y las J y Z del avatar miden menos de la mitad que las del video. Va a T07.
+- **Archivos medidos (SHA-256):** `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a` ·
+  `private/letras/clips.json` `31e3dc99…57d0`. Los 2 599 privados y la release se verificaron: intactos.
+- **Pruebas:** typecheck y build pasan · `pnpm -r test` 293 pasan, 3 omitidas (las de T01) · 37 pruebas nuevas del banco, dentro
+  de esas 293 · E2E de 11 archivos: pasan, salvo tres fallas sueltas y distintas entre sí en pruebas que repetidas pasan.
+  La página quedó en blanco; fuera de Playwright se reprodujo con `ERR_NETWORK_CHANGED`, que aparece cuando cambia una interfaz de
+  red. Otro proyecto crea y borra contenedores en esta máquina. No se demostró que esas tres fallas fueran por eso.
+- **No cubierto y riesgos:**
+  - S2 es plano: no ve la profundidad. Un contacto con la cara es "posible", no seguro.
+  - Cerca del 77 % de las palabras supera el umbral de yemas. T06 debe calibrarlo antes de asignar estados: con estos umbrales casi todo
+    sería ROJA. La mano del propio video incumple 18 de 187 rasgos, casi todos de dedo recto (G, H, L, P, Q, U, V, W).
+  - No detecta videos con dos personas o con presentación (P-08). En 6 clips la persona está girada y no se miden distancias.
+  - No mide la vista para zurdos, `?manobase=1` ni los tiempos del navegador. S3 no se corrió en las 1 950 palabras.
+  - La topología de la cabeza de Woman difiere en menos de 2 % de la herramienta original (1 112 bordes abiertos contra 1 120),
+    salvo los triángulos degenerados: 302 contra 296. El resto coincide.
+- **Siguiente paso exacto:** T06. Mirar 5 letras y 10 palabras con `--letra` y `--palabra`, ajustar `U1` y `U2` y anotarlos en
+  `DECISION_LOG.md` antes de volver a correr `--todo`.

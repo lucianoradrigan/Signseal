@@ -61,3 +61,11 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   entrada del diccionario (`ASLLEX:G_02_053`). En ASL hay más de una forma de BEFORE. No se comparó con el video.
 - **Elegido:** no cambiarlo; se revisa en T10.
 - **Si la respuesta es no:** quitar ese enlace en una copia del índice dentro de `private/i8/`.
+
+## P-08 (T05). ¿Qué hacer con los clips donde el video no muestra una seña limpia?
+
+- **Situación:** al mirar láminas aparecieron palabras visibles cuyo clip tiene otro problema que el avatar. SNEAKERS es una
+  pantalla partida con dos personas, SANTA SAYS GOODBYE tiene a dos personas conversando y MOTOR MOUTH empieza con la
+  presentación de la frase. Solo se miraron 12 palabras, así que habrá más. El banco no los detecta.
+- **Elegido:** no quitar ninguno. Se revisan en T10.
+- **Si la respuesta es quitarlos:** retirarlos en una copia del índice dentro de `private/i8/`; la palabra se deletrea.

@@ -1,0 +1,116 @@
+{
+ "banco": {
+  "generado": "2026-12-23",
+  "commit": "4c8b3c7",
+  "umbrales": "provisionales (D-I8-11); no asignan estados",
+  "avatares": {
+   "woman": {
+    "archivo": "models/avatar_asl_mujer.glb",
+    "sha256": "660a4cf79e52a27413db373688ebc03d7a96118d9f2104c1ba2afe8ce9423587"
+   },
+   "man": {
+    "archivo": "models/avatar_asl_hombre.glb",
+    "sha256": "53e16950ee3fe0abe2cbf4f5fa1b9de73be48725c5e92feda7400f37c7a4a26a"
+   }
+  },
+  "letras_privadas_sha256": "31e3dc99fe032a673ddb398c53dcf3eb3c800e560daf5b379fd0eca7568757d0"
+ },
+ "controles": [
+  {
+   "control": "letras contra sí mismas",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "error p90 máximo 0 palmas; con fallas: ninguna"
+  },
+  {
+   "control": "B con dedos cruzados",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "orden_23 0.333 → -0.076 (≥ 0.05); fallas nuevas: orden_23"
+  },
+  {
+   "control": "F abierta",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "toca_12 0.01 → 0.376 (≤ 0.05); fallas nuevas: toca_12"
+  },
+  {
+   "control": "B espejada",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "palma 0.94 → -0.94 (≥ 0.6); fallas nuevas: palma"
+  },
+  {
+   "control": "F espejada",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "palma 0.856 → -0.856 (≥ 0.6); fallas nuevas: palma"
+  },
+  {
+   "control": "palabras contra sí mismas",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "24 palabras; error p90 máximo 0 palmas; con fallas: ninguna"
+  },
+  {
+   "control": "desfase de 5 cuadros",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "cambia 5 ± 1 en 20 de 20 medibles (4 no medibles); no: ninguna"
+  },
+  {
+   "control": "mano espejada en palabras",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "palma falla en 22 de 22 que antes pasaban; no: ninguna"
+  },
+  {
+   "control": "letras contra sí mismas",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "error p90 máximo 0 palmas; con fallas: ninguna"
+  },
+  {
+   "control": "B con dedos cruzados",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "orden_23 0.332 → -0.077 (≥ 0.05); fallas nuevas: orden_23"
+  },
+  {
+   "control": "F abierta",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "toca_12 0.005 → 0.376 (≤ 0.05); fallas nuevas: toca_12"
+  },
+  {
+   "control": "B espejada",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "palma 0.94 → -0.94 (≥ 0.6); fallas nuevas: palma"
+  },
+  {
+   "control": "F espejada",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "palma 0.856 → -0.856 (≥ 0.6); fallas nuevas: palma"
+  },
+  {
+   "control": "palabras contra sí mismas",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "24 palabras; error p90 máximo 0 palmas; con fallas: ninguna"
+  },
+  {
+   "control": "desfase de 5 cuadros",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "cambia 5 ± 1 en 20 de 20 medibles (4 no medibles); no: ninguna"
+  },
+  {
+   "control": "mano espejada en palabras",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "palma falla en 22 de 22 que antes pasaban; no: ninguna"
+  }
+ ]
+}
