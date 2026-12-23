@@ -350,7 +350,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
               const ctl = createAvatarController(model);
               if (dbg) (window as unknown as { __aslCtl?: unknown }).__aslCtl = ctl;   // diagnóstico (?debug=1)
               glbRoot.clear(); glbRoot.add(model.root);
-              const f = aslScene.computeFraming(model, w / h);
+              const f = aslScene.computeFraming(model, w / h, 0, aslScene.highestHand(model, ctl, poses));
               camera.fov = f.fov; camera.updateProjectionMatrix(); camera.position.copy(f.position); controls.target.copy(f.target);
               presets.rig = { pos: f.position.clone(), target: f.target.clone() };
               glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), id: v,

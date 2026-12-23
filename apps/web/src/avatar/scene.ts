@@ -4,7 +4,8 @@
  */
 import * as THREE from "three";
 import { CAMERA } from "./spec";
-import type { AslModel } from "./controller";
+import type { RigPose } from "@signseal/asl-core";
+import type { AslModel, AvatarController } from "./controller";
 
 export function setupRenderer(renderer: THREE.WebGLRenderer) {
   renderer.setClearColor(0x000000, 0);                       // fondo transparente (alpha)
@@ -31,8 +32,9 @@ export interface Framing { position: THREE.Vector3; target: THREE.Vector3; fov: 
 /**
  * Desde la cintura (hips) hasta 12 % por encima del pelo, ancho para los codos extendidos, fov 32°. `yawDeg`: vista ¾.
  * Arriba del pelo: la caja de la malla si hay; si no, la cabeza + 1,3 × (cabeza − cuello).
+ * `handTop`: altura máxima de las manos en lo que se va a mostrar; si pasa del pelo, el cuadro se abre para no cortarlas.
  */
-export function computeFraming(model: AslModel, aspect: number, yawDeg = 0): Framing {
+export function computeFraming(model: AslModel, aspect: number, yawDeg = 0, handTop = -Infinity): Framing {
   const { root, bones } = model;
   root.updateMatrixWorld(true);
   const P = (n: string) => bones.get(n)?.getWorldPosition(new THREE.Vector3());
@@ -41,17 +43,24 @@ export function computeFraming(model: AslModel, aspect: number, yawDeg = 0): Fra
   let top = headP.y + 1.3 * Math.max(0.08, headP.y - neck.y);
   const box = new THREE.Box3();
   let any = false;
-  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.geometry) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld); box.union(b); any = true; } });
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isMesh || !m.geometry) return;
+    // con esqueleto, la caja de la geometría no es lo que se ve: en los avatares activos queda 14 cm por encima del pelo
+    const own = m.isSkinnedMesh ? m : m.geometry;
+    own.computeBoundingBox();
+    box.union(own.boundingBox!.clone().applyMatrix4(m.matrixWorld)); any = true;
+  });
   if (any && box.max.y > headP.y && box.max.y < headP.y + 0.6) top = box.max.y;
   const bottom = hips.y + 0.02;
   const l = P("leftUpperArm"), r = P("rightUpperArm"), le = P("leftLowerArm"), lh = P("leftHand");
   const shoulderHalf = l && r ? l.distanceTo(r) / 2 : 0.18;
   const reach = le && l && lh ? l.distanceTo(le) + 0.55 * le.distanceTo(lh) : 0.42;
   const halfWidth = shoulderHalf + reach * 0.75;               // codos extendidos hacia los lados (espacio de señas)
-  const H = (top - bottom) / (1 - 0.12);                       // 12 % de margen arriba
+  const H = Math.max((top - bottom) / (1 - 0.12), (handTop - bottom) / (1 - 0.04));   // 12 % sobre el pelo, 4 % sobre la mano
   const fov = CAMERA.fov_deg;
   const t = Math.tan((fov * Math.PI) / 360);
-  const dist = Math.max(H / 2 / t, halfWidth / (t * aspect)) * 1.02;
+  const dist = Math.max(H / 2 / t, halfWidth / (t * aspect));
   const sternum = (P("upperChest") ?? P("chest") ?? hips).clone().lerp(neck, 0.6);
   const target = new THREE.Vector3(sternum.x, bottom + H / 2, sternum.z);
   const yaw = (yawDeg * Math.PI) / 180;
@@ -59,4 +68,16 @@ export function computeFraming(model: AslModel, aspect: number, yawDeg = 0): Fra
   // cámara a la altura del esternón alto, mirando al centro del cuadro
   const position = target.clone().addScaledVector(fwd, dist); position.y = sternum.y;
   return { position, target, fov, top, bottom, halfWidth };
+}
+
+/** altura máxima que alcanzan las manos del modelo a lo largo de `poses` (una de cada tres); deja puesta la última */
+export function highestHand(model: AslModel, ctl: Pick<AvatarController, "setSignPose" | "update">, poses: RigPose[]): number {
+  const tips = [...model.bones].filter(([n]) => /^(left|right)(Hand|(Thumb|Index|Middle|Ring|Little)Distal)$/.test(n)).map(([, b]) => b);
+  const v = new THREE.Vector3();
+  let top = -Infinity;
+  for (let i = 0; i < poses.length; i += 3) {
+    ctl.setSignPose(poses[i]); ctl.update(0);
+    for (const b of tips) top = Math.max(top, b.getWorldPosition(v).y);
+  }
+  return top + 0.03;                                           // del último hueso a la punta del dedo
 }

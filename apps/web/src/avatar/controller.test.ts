@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { BONE_INDEX as BI, fk, restPose, rigMath, type RigPose } from "@signseal/asl-core";
 const qaxis = rigMath.qaxis;
 import { createAvatarController } from "./controller";
-import { computeFraming } from "./scene";
+import { computeFraming, highestHand } from "./scene";
 import { ARKIT_52, HAND_SHAPES, parseHeadMotion, PRESETS, toArkit } from "./spec";
 import { syntheticModel } from "./synthetic";
 import { makeRetarget } from "./retarget";
@@ -313,5 +313,33 @@ describe("encuadre", () => {
     expect(head.y).toBeGreaterThan(1 / 3); expect(head.y).toBeLessThan(1);
     expect(hips.y).toBeGreaterThan(-1.05); expect(hips.y).toBeLessThan(-0.8);
     for (const s of ["leftLowerArm", "rightLowerArm"]) expect(Math.abs(ndc(W(model, s)).x)).toBeLessThan(1);
+  });
+  // I8 (T04): en los avatares activos la caja de la geometría queda 14 cm sobre el pelo y sobraba aire arriba
+  it("el pelo se mide con el esqueleto aplicado, no con la geometría sin deformar", () => {
+    const model = syntheticModel({ apose: true }), head = model.bones.get("head")!, y = W(model, "head").y;
+    // un vértice del pelo: en la geometría está 0,5 sobre la cabeza; el esqueleto lo deja a 0,2
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute([0, y, 0, 0.1, y, 0, 0, y + 0.5, 0], 3));
+    g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(new Array(12).fill(0), 4));
+    g.setAttribute("skinWeight", new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+    const pelo = new THREE.SkinnedMesh(g, new THREE.MeshBasicMaterial());
+    model.root.add(pelo); model.root.updateMatrixWorld(true);
+    pelo.bind(new THREE.Skeleton([head as THREE.Bone], [new THREE.Matrix4().makeTranslation(0, y + 0.3, 0).invert()]), new THREE.Matrix4());
+    expect(computeFraming(model, 4 / 3).top).toBeCloseTo(y + 0.2, 4);
+  });
+  it("si la mano sube más que el pelo, el cuadro se abre hasta incluirla", () => {
+    const model = syntheticModel({ apose: true });
+    const base = computeFraming(model, 4 / 3), alto = base.top + 0.4;
+    expect(computeFraming(model, 4 / 3, 0, base.top - 0.2)).toEqual(base);           // mano baja: igual que siempre
+    const f = computeFraming(model, 4 / 3, 0, alto);
+    const cam = new THREE.PerspectiveCamera(f.fov, 4 / 3, 0.01, 20); cam.position.copy(f.position); cam.lookAt(f.target); cam.updateMatrixWorld(true);
+    expect(new THREE.Vector3(0, alto, 0).project(cam).y).toBeLessThan(1);
+    expect(new THREE.Vector3(0, alto, 0).applyMatrix4(cam.matrixWorldInverse).z).toBeLessThan(0);
+  });
+  it("highestHand: la altura de la mano más alta del clip", () => {
+    const model = syntheticModel({ apose: true }), c = createAvatarController(model, { log: () => {} });
+    expect(highestHand(model, c, [])).toBe(-Infinity);
+    const abajo = highestHand(model, c, [restPose()]);
+    expect(abajo).toBeLessThan(W(model, "head").y);
   });
 });
