@@ -52,6 +52,7 @@ export async function cargarAvatar(file: string) {
   if (model.missingBones.some((b) => /Hand|Arm|Thumb|Index|Middle|Ring|Little/.test(b))) throw new Error(`${file}: faltan huesos de brazos o manos (${model.missingBones.join(", ")})`);
   const ctl = createAvatarController(model, { log: () => {}, random: () => 0.5 });
   ctl.setIdle(false);                              // quieto: sin respiración, parpadeo ni mirada, como el reproductor en pausa
+  for (let i = 0; i < 15; i++) ctl.update(1 / 30);  // la respiración tarda 0,4 s en apagarse: sin esto cambia la primera medición
   root.updateMatrixWorld(true);
   const H = (n: string) => model.bones.get(n)!;
 
@@ -92,6 +93,12 @@ export async function cargarAvatar(file: string) {
     return { pos, parte, tris };
   };
 
+  // largo de las aristas de la piel en reposo, para ver qué triángulos se estiran al mover la mano
+  const aristas = (M: Malla) => M.tris.map((t) => Math.max(...[0, 1, 2].map((k) => { const a = M.pos[t[k]], b = M.pos[t[(k + 1) % 3]]; return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); })));
+  const reposo = { left: aristas(malla("left")), right: aristas(malla("right")) };
+  /** triángulos con una arista más de tres veces mayor que en reposo y de más de 8 mm: la piel se rasga o hace picos */
+  const estirados = (lado: Lado) => aristas(malla(lado)).filter((x, i) => x > 0.008 && x > 3 * reposo[lado][i]).length;
+
   // yema de cada dedo: sobre el eje de la última falange, donde termina la piel (los GLB no traen hueso de punta)
   const yema = new Map<string, THREE.Vector3>();
   for (const lado of ["left", "right"] as Lado[]) {
@@ -113,8 +120,8 @@ export async function cargarAvatar(file: string) {
     return { mano: { left: mano("left"), right: mano("right") }, brazo: { left: brazo("left"), right: brazo("right") }, nariz: p3(H("head").localToWorld(v.copy(narizLocal))) };
   };
   // cabeza (piel, pelo y cara) como nube quieta respecto a su hueso, en celdas de 2 cm: para medir a qué distancia pasa la mano
-  const hueso = H("head"), inv0 = hueso.matrixWorld.clone().invert(), CELDA = 0.02, celdas = new Map<string, THREE.Vector3[]>();
-  const clave = (x: number, y: number, z: number) => `${x},${y},${z}`, c3 = (q: THREE.Vector3) => [q.x, q.y, q.z].map((k) => Math.floor(k / CELDA));
+  const hueso = H("head"), inv0 = hueso.matrixWorld.clone().invert(), CELDA = 0.02, celdas = new Map<number, THREE.Vector3[]>(), caja = new THREE.Box3();
+  const clave = (x: number, y: number, z: number) => ((x + 512) * 1024 + y + 512) * 1024 + z + 512, c3 = (q: THREE.Vector3) => [q.x, q.y, q.z].map((k) => Math.floor(k / CELDA));
   root.traverse((o) => {
     const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
     const si = m.geometry.getAttribute("skinIndex"), sw = m.geometry.getAttribute("skinWeight"); if (!si || !sw) return;
@@ -123,16 +130,18 @@ export async function cargarAvatar(file: string) {
       let w = 0; for (let k = 0; k < 4; k++) if (deCabeza[si.getComponent(i, k)]) w += sw.getComponent(i, k);
       if (w < 0.6) continue;
       const q = m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld), k = clave(...(c3(q) as P3));
-      (celdas.get(k) ?? celdas.set(k, []).get(k)!).push(q);
+      (celdas.get(k) ?? celdas.set(k, []).get(k)!).push(q); caja.expandByPoint(q);
     }
   });
+  caja.expandByScalar(2 * CELDA);
   /** distancia (m) de la piel de una mano a la cabeza; Infinity si pasa a más de 4 cm */
   const aCabeza = (lado: Lado): number => {
     const T = hueso.matrixWorld.clone().multiply(inv0).invert();      // deshace el movimiento de la cabeza desde el reposo
     let d = Infinity;
     malla(lado).pos.forEach((p, i) => {
       if (i % 3) return;
-      const q = v.set(...p).applyMatrix4(T), [a, b, c] = c3(q);
+      const q = v.set(...p).applyMatrix4(T); if (!caja.containsPoint(q)) return;
+      const [a, b, c] = c3(q);
       for (let x = a - 2; x <= a + 2; x++) for (let y = b - 2; y <= b + 2; y++) for (let z = c - 2; z <= c + 2; z++) for (const u of celdas.get(clave(x, y, z)) ?? []) d = Math.min(d, u.distanceTo(q));
     });
     return d;
@@ -142,6 +151,6 @@ export async function cargarAvatar(file: string) {
   /** pose sostenida, con el contacto ya cerrado (una letra quieta) */
   const sostener = (p: RigPose) => { for (let i = 0; i < 8; i++) poner(p); };
   const base = (b: BaseHandPlan | null) => { ctl.setBaseHand(b && { side: "left", at: b.at, shift: b.shift, palm: b.palm, shape: b.shape, dom: b.dom }); if (!b) for (let i = 0; i < 12; i++) ctl.update(1 / 30); };   // al soltarla vuelve en 0,25 s
-  return { file, root, model, ctl, malla, cuadro, aCabeza, base, poner, sostener };
+  return { file, root, model, ctl, malla, estirados, cuadro, aCabeza, base, poner, sostener };
 }
 export type AvatarNode = Awaited<ReturnType<typeof cargarAvatar>>;

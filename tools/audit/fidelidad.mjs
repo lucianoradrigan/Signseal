@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+// Banco de fidelidad (I8, Fase 2): compara lo que hacen los avatares activos con sus videos de referencia.
+//
+//   pnpm audit:fidelity --letra T            una letra o varias (T,S,Z): S1–S4 y su lámina
+//   pnpm audit:fidelity --palabra mother     una palabra o varias (mother,eat), por glosa o por id
+//   pnpm audit:fidelity --todo               las 26 letras y todas las palabras visibles (S1, S2 y S4);
+//                                            escribe docs/audit/fidelidad_medida.json
+//   pnpm audit:fidelity --autoprueba         introduce los cuatro errores conocidos y comprueba que se detectan
+//   pnpm audit:fidelity --contraste          compara los huesos medidos con los de la app abierta en un navegador
+//   pnpm audit:fidelity --geometria          topología de los GLB y distancias entre dedos de cada letra
+//
+//   --laminas      con --todo, también S3 (tarda y ocupa ~0,5 MB por seña)      --sin-laminas  con --letra o --palabra
+//   --json <ruta>  dónde escribir el resultado                                  --procesos <n> por defecto 6
+//
+// Las láminas quedan en tools/audit/out/laminas (ignorada por git: tienen fotogramas de videos con derechos reservados). El JSON
+// lleva glosas, hashes y medidas: ni landmarks, ni imágenes, ni datos del video. Los umbrales son provisionales hasta T06.
+import { execFileSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { parseArgs } from "node:util";
+
+const RAIZ = path.resolve(import.meta.dirname, "../.."), OUT = path.join(import.meta.dirname, "out"), PUB = path.join(RAIZ, "apps/web/public");
+const AVATAR = ["woman", "man"], LETRAS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const { values: o } = parseArgs({ args: process.argv.slice(2).filter((x) => x !== "--"), options: { letra: { type: "string" }, palabra: { type: "string" }, todo: { type: "boolean" }, autoprueba: { type: "boolean" }, contraste: { type: "boolean" },
+  geometria: { type: "boolean" }, laminas: { type: "boolean" }, "sin-laminas": { type: "boolean" }, json: { type: "string" }, procesos: { type: "string", default: "6" } } });
+const sale = (m) => { console.error(m); process.exit(2); };
+if (!(o.letra || o.palabra || o.todo || o.autoprueba || o.contraste || o.geometria)) sale(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 18).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+for (const f of ["models/avatar_asl_mujer.glb", "models/avatar_asl_hombre.glb", "avatars/private/letras/clips.json"]) if (!existsSync(path.join(PUB, f))) sale(`Falta apps/web/public/${f}: el banco mide los avatares y las letras privados, y no están en esta máquina.`);
+
+const tmp = path.join(OUT, `proc_${process.pid}`), t0 = Date.now(), ruta = (f) => path.relative(process.cwd(), f);
+mkdirSync(tmp, { recursive: true });
+let n = 0;
+/** ejecuta un encargo en un proceso aparte y devuelve su resultado */
+const encargar = (e) => new Promise((ok, mal) => {
+  const k = n++, f = path.join(tmp, `${k}.json`), salida = path.join(tmp, `${k}_r.json`);
+  writeFileSync(f, JSON.stringify({ ...e, salida }));
+  const p = spawn(process.execPath, [path.join(import.meta.dirname, "cargador.mjs"), "principal.ts", f], { stdio: ["ignore", "pipe", "pipe"], env: process.env });
+  let err = ""; p.stderr.on("data", (d) => { err += d; }); p.stdout.resume();
+  p.on("close", (c) => (c === 0 && existsSync(salida) ? ok(JSON.parse(readFileSync(salida, "utf8"))) : mal(new Error(err.trim().split("\n").slice(-12).join("\n") || `el proceso terminó con código ${c}`))));
+});
+const marca = (r) => (r.ok === null ? "·" : r.ok ? "✓" : "✗"), sha = (f) => createHash("sha256").update(readFileSync(path.join(PUB, f))).digest("hex");
+const git = (...a) => execFileSync("git", a, { cwd: RAIZ, encoding: "utf8" }).trim();
+const segundos = () => `${Math.round((Date.now() - t0) / 1000)} s`;
+
+/** cabecera común: qué se midió y con qué código */
+const cabecera = () => ({ generado: new Date().toISOString().slice(0, 10), commit: git("rev-parse", "--short", "HEAD") + (git("status", "--porcelain", "--", "apps/web/src", "apps/web/audit", "packages/asl-core/src") ? "+cambios" : ""),
+  umbrales: "provisionales (D-I8-11); no asignan estados", avatares: { woman: { archivo: "models/avatar_asl_mujer.glb", sha256: sha("models/avatar_asl_mujer.glb") }, man: { archivo: "models/avatar_asl_hombre.glb", sha256: sha("models/avatar_asl_hombre.glb") } },
+  letras_privadas_sha256: sha("avatars/private/letras/clips.json") });
+/** una seña por línea: se puede versionar y comparar con diff. null = no medible */
+function guardar(f, senas) {
+  const reglas = {}, columnas = [...new Set(senas.filter((s) => s.tipo === "palabra").flatMap((s) => [...s.avatares.woman.s1, ...s.avatares.woman.s2].map((r) => r.id)))], linea = (s) => {
+    const x = { id: s.id, glosa: s.glosa, fuente: s.fuente, sha256: s.sha256 };
+    for (const q of AVATAR) {
+      const m = s.avatares[q], todas = [...m.s1, ...m.s2];
+      for (const r of todas) (reglas[s.tipo] ??= {})[r.id] ??= { mide: r.dice, regla: r.id === "entre" ? "entre los nudillos del medio y del índice" : r.regla };
+      x[q] = { fallas: todas.filter((r) => r.ok === false).map((r) => r.id), valores: s.tipo === "letra" ? Object.fromEntries(todas.map((r) => [r.id, r.valor])) : columnas.map((c) => todas.find((r) => r.id === c)?.valor ?? null), ...(m.medible === undefined ? {} : { medible: m.medible }), ...(m.s4 ? { modelo: m.s4 } : {}), ...(s.s3 ? { render: s.s3[q] } : {}) };
+    }
+    return JSON.stringify(x);
+  };
+  const de = (t) => senas.filter((s) => s.tipo === t).map(linea).join(",\n"), L = de("letra"), P = de("palabra");
+  mkdirSync(path.dirname(f), { recursive: true });
+  writeFileSync(f, `{\n"banco": ${JSON.stringify(cabecera())},\n"medidas": {${Object.entries(reglas).map(([t, m]) => `"${t}": {\n${Object.entries(m).map(([k, v]) => ` "${k}": ${JSON.stringify(v)}`).join(",\n")}\n}`).join(",\n")}},\n"columnas_de_valores_en_palabras": ${JSON.stringify(columnas)},\n"letras": [\n${L}\n],\n"palabras": [\n${P}\n]\n}\n`);
+}
+/** cuántas señas fallan cada medida */
+function resumen(senas) {
+  for (const t of ["letra", "palabra"]) for (const q of AVATAR) {
+    const S = senas.filter((s) => s.tipo === t); if (!S.length) continue;
+    const R = S.map((s) => [...s.avatares[q].s1, ...s.avatares[q].s2]), limpias = R.filter((r) => r.length && r.every((x) => x.ok !== false)).length, por = {};
+    for (const r of R) for (const x of r) { const c = (por[x.id] ??= [0, 0]); if (x.ok !== null) c[1]++; if (x.ok === false) c[0]++; }
+    const M = S.map((s) => s.avatares[q].s4).filter(Boolean);
+    console.log(`\n${q} · ${S.length} ${t}s: ${limpias} sin fallas con los umbrales provisionales${M.length ? `; ${t === "letra" ? "M1" : "M2"} reconoce ${M.filter((m) => m.ok).length} de ${M.length}` : ""}`);
+    console.log(Object.entries(por).filter(([, c]) => c[0]).sort((a, b) => b[1][0] - a[1][0]).slice(0, 12).map(([id, c]) => `  ${id}: falla en ${c[0]} de ${c[1]} medibles`).join("\n"));
+  }
+}
+function detalle(s) {
+  console.log(`\n${s.tipo === "letra" ? "Letra" : "Palabra"} ${s.glosa} · ${s.id} · ${s.fuente} · clip ${s.sha256}`);
+  const [a, b] = AVATAR.map((q) => s.avatares[q]);
+  for (const k of ["s1", "s2"]) for (const [i, r] of a[k].entries()) {
+    const m = b[k][i], v = (x) => `${marca(x)} ${x.valor ?? "no medible"}`.padEnd(14);
+    console.log(`  ${k.toUpperCase()}  ${r.dice.padEnd(58)} ${v(r)} ${v(m)} ${r.regla === "informativa" ? "" : r.regla}`);
+  }
+  const S = (f) => AVATAR.map((q) => f(q).padEnd(14)).join(" ");
+  if (s.s3) console.log(`  S3  ${"MediaPipe ve la mano dibujada (y la del video)".padEnd(58)} ${S((q) => `  ${s.s3[q].deteccion}`)} (${s.s3.video ?? "sin video"})\n  S3  ${"error mediano de yemas entre las dos (palmas)".padEnd(58)} ${S((q) => `  ${s.s3[q].yemas ?? "no medible"}`)}`);
+  if (a.s4) console.log(`  S4  ${`${s.tipo === "letra" ? "M1" : "M2"} la lee como (probabilidad de la correcta)`.padEnd(58)} ${S((q) => `  ${s.avatares[q].s4.top1} ${s.avatares[q].s4.p}`)} solo alarma`);
+  if (s.lamina) console.log(`  Lámina: ${ruta(s.lamina)}`);
+}
+
+let codigo = 0;
+try {
+  if (o.autoprueba) {
+    const r = (await Promise.all(AVATAR.map((avatar) => encargar({ modo: "autoprueba", avatar })))).flat();
+    for (const c of r) console.log(`${c.ok ? "✓" : "✗"} ${c.avatar.padEnd(5)} ${c.control}: ${c.detalle}`);
+    if (o.json) writeFileSync(o.json, `${JSON.stringify({ banco: cabecera(), controles: r }, null, 1)}\n`);
+    codigo = r.every((c) => c.ok) ? 0 : 1;
+    console.log(`\n${codigo ? "El banco NO detecta todos los errores" : "El banco detecta los cuatro errores en los dos avatares"} (${segundos()})`);
+  } else if (o.contraste) {
+    const r = await encargar({ modo: "contraste" });
+    for (const x of r) console.log(`${x.mm <= 1 ? "✓" : "✗"} ${x.avatar.padEnd(5)} ${x["seña"]}: ${x.mm} mm de diferencia máxima con la app`);
+    codigo = r.every((x) => x.mm <= 1) ? 0 : 1;
+  } else if (o.geometria) {
+    const r = await encargar({ modo: "geometria" });
+    for (const g of r.mallas) { console.log(`\n${g.archivo} (${g.sha256.slice(0, 12)})`); console.table(g.mallas); }
+    for (const g of r.letras) { console.log(`\n${g.archivo} (${g.sha256.slice(0, 12)})`); console.table(g.letras); }
+    if (o.json) writeFileSync(o.json, `${JSON.stringify({ generado: cabecera().generado, ...r }).replace(/(\{"(?:malla|letra|archivo)":)/g, "\n$1")}\n`);
+  } else {
+    const lista = (x) => (x ? x.split(",").map((y) => y.trim()).filter(Boolean) : []);
+    const letras = o.todo ? LETRAS : lista(o.letra).map((x) => x.toUpperCase()), palabras = o.todo ? await encargar({ modo: "lista" }) : lista(o.palabra);
+    const malas = letras.filter((L) => !LETRAS.includes(L)); if (malas.length) sale(`No es una letra: ${malas.join(", ")}`);
+    const laminas = o.todo ? !!o.laminas : !o["sin-laminas"], P = Math.max(1, Math.min(Number(o.procesos) || 6, laminas ? 3 : 12, Math.ceil((letras.length + palabras.length) / 8)));
+    const reparto = Array.from({ length: P }, (_, i) => encargar({ modo: "medir", laminas, letras: letras.filter((_, k) => k % P === i), palabras: palabras.filter((_, k) => k % P === i) }));
+    const partes = await Promise.all(reparto);
+    const senas = partes.flatMap((x) => x.senas).sort((a, b) => (a.tipo !== b.tipo ? (a.tipo === "letra" ? -1 : 1) : a.glosa !== b.glosa ? (a.glosa < b.glosa ? -1 : 1) : a.id < b.id ? -1 : 1));
+    if (senas.length <= 8) senas.forEach(detalle); else resumen(senas);
+    const faltan = partes.flatMap((x) => x.faltan); if (faltan.length) { console.error(`\nNo están en el diccionario visible: ${faltan.join(", ")}`); codigo = 1; }
+    const f = path.resolve(o.json ?? (o.todo ? path.join(RAIZ, "docs/audit/fidelidad_medida.json") : path.join(OUT, "ultima.json")));
+    if (senas.length) { guardar(f, senas); console.log(`\n${senas.length} señas en ${segundos()} · ${ruta(f)}${laminas ? ` · láminas en ${ruta(path.join(OUT, "laminas"))}` : ""}`); }
+  }
+} catch (e) { console.error(e.message); codigo = 1; } finally { rmSync(tmp, { recursive: true, force: true }); }
+process.exit(codigo);

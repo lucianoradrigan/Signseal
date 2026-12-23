@@ -1,0 +1,36 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { applyHandshape, type HandLib, letterPose, type RigPose } from "@signseal/asl-core";
+import { beforeAll, describe, expect, it } from "vitest";
+import { type AvatarNode, cargarAvatar } from "./avatar";
+import { glb, hayPrivados, PUBLICO } from "./catalogo";
+import { dedosCruzados, manoEspejada, pinzaAbierta } from "./errores";
+import { topologia } from "./geometria";
+import { Mano, rasgos } from "./rasgos";
+
+/**
+ * Los errores conocidos de T05 sobre un avatar de verdad: cada uno hace fallar su rasgo, y la mano correcta lo pasa. Corre con
+ * el avatar público, que está en el repo; si están los activos, también con ellos. Las letras son de la biblioteca versionada.
+ */
+const lib = JSON.parse(readFileSync(path.join(PUBLICO, "../../../tools/avatars/handshapes.json"), "utf8")) as HandLib;
+// F con el contacto marcado, como en los clips que se muestran: sin la marca, los avatares activos no cierran la pinza (T02)
+const F: RigPose = { ...letterPose(lib, "F"), touch: { right: "index" } };
+// B con los dedos rectos y sin abrirse, para no depender de la B que se esté mostrando
+const B: RigPose = letterPose(lib, "B");
+applyHandshape(B, "right", { fingers: { Index: [0, 0, 0, 0], Middle: [0, 0, 0, 0], Ring: [0, 0, 0, 0], Little: [0, 0, 0, 0] } as never, thumb: [40, 0, 40, 30, 30] });
+const casos = [["público", path.join(PUBLICO, "avatars/woman_comic.glb")], ...(hayPrivados() ? [["Woman", glb("woman")], ["Man", glb("man")]] : [])];
+
+describe.each(casos)("errores conocidos en el avatar %s", (_, archivo) => {
+  let av: AvatarNode;
+  beforeAll(async () => { av = await cargarAvatar(archivo); });
+  const fallas = (L: string, [p]: RigPose[]) => { av.sostener(p); return rasgos(L, new Mano(av.cuadro().mano.right, "right", av.malla("right"))).filter((r) => r.ok === false).map((r) => r.id); };
+  const nuevas = (L: string, bien: RigPose, mal: RigPose[]) => { const antes = fallas(L, [bien]); return fallas(L, mal).filter((x) => !antes.includes(x)); };
+
+  it("B: índice y medio cruzados", () => { expect(fallas("B", [B])).not.toContain("orden_23"); expect(nuevas("B", B, dedosCruzados([B]))).toContain("orden_23"); });
+  it("F: pulgar e índice sin tocarse", () => { expect(fallas("F", [F])).not.toContain("toca_12"); expect(nuevas("F", F, pinzaAbierta([F]))).toContain("toca_12"); });
+  it.each(["B", "F"])("%s: mano espejada", (L) => { const p = L === "B" ? B : F; expect(fallas(L, [p])).not.toContain("palma"); expect(nuevas(L, p, manoEspejada([p]))).toContain("palma"); });
+  it("la malla tiene las dos manos, y ningún peso mal sumado", () => {
+    expect(av.malla("left").tris.length).toBeGreaterThan(200); expect(av.malla("right").tris.length).toBeGreaterThan(200);
+    expect(topologia(av.root).reduce((s, m) => s + m.pesos_mal, 0)).toBe(0);
+  });
+});

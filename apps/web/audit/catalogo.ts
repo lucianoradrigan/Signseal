@@ -40,7 +40,7 @@ export async function cargarCatalogo(): Promise<Catalogo> {
 }
 
 /** una seña lista para medir: sus poses, tal como las recibe el avatar */
-export interface Animacion { id: string; glosa: string; fuente: string; sha256: string; clip: PlayerClip; poses: RigPose[]; /** cuadros de cada extremo mezclados con el reposo */ mezcla: number;
+export interface Animacion { id: string; /** id del diccionario, el que conoce M2 (el del clip es LP:… si es de video) */ sign?: string; glosa: string; fuente: string; sha256: string; clip: PlayerClip; poses: RigPose[]; /** cuadros de cada extremo mezclados con el reposo */ mezcla: number;
   /** señas armadas (TOUCH): el reproductor coloca las dos manos después de las poses */ base: BaseHandPlan | null }
 const corto = (d: string | NodeJS.ArrayBufferView) => createHash("sha256").update(d).digest("hex").slice(0, 12);
 
@@ -62,7 +62,7 @@ export async function palabra(cat: Catalogo, s: Sign, cambiar?: (f: Float32Array
   const lp = cat.byId.get(s.sign_id), c = await signClip(s, lp, PKG);
   const crudo = lp ? readFileSync(path.join(PUBLICO, "avatars/private", lp.file)) : readFileSync(path.join(RELEASE, "datos", s.plantilla!));
   const ref = lp ? refPalabra(lp) : refPlantilla(decodeF16(new Uint8Array(crudo).buffer), TEMPLATE_ASPECT);
-  return { id: c.id!, glosa: s.glosa, fuente: lp?.fuente ?? "plantilla", sha256: corto(crudo), ...animar(cat, cambiar ? { ...c, frames: cambiar(c.frames) as typeof c.frames } : c), ref };
+  return { id: c.id!, sign: s.sign_id, glosa: s.glosa, fuente: lp?.fuente ?? "plantilla", sha256: corto(crudo), ...animar(cat, cambiar ? { ...c, frames: cambiar(c.frames) as typeof c.frames } : c), ref };
 }
 /** cuadro de la referencia (con decimales) que corresponde al cuadro `i` de la pantalla */
 export function reloj(a: Animacion, ref: Referencia): (i: number) => number {

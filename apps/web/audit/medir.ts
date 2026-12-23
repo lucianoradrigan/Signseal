@@ -23,7 +23,7 @@ const esTrazo = (L: string): L is "J" | "Z" => L === "J" || L === "Z";
 export async function medirLetra(av: AvatarNode, a: Animacion, L: string, ref: RefLetra | null, mod: Modelos | null): Promise<Medido> {
   const tr = tramoDe(a), i = esTrazo(L) ? tr.a : Math.floor(a.poses.length / 2);
   av.sostener(a.poses[i]);
-  const H = av.cuadro().mano.right, s1 = rasgos(L, new Mano(H, "right", av.malla("right")));
+  const H = av.cuadro().mano.right, s1 = [...rasgos(L, new Mano(H, "right", av.malla("right"))), medida("piel_estirada", "triángulos de la mano estirados más de 3 veces", av.estirados("right"), "info")];
   const s2 = ref ? [...compararLetra(ref, H), ...(esTrazo(L) && ref.trazo ? compararTrazo(L, ref, recorrer(av, a), tr) : [])] : [];
   return { s1, s2, s4: mod ? await mod.letra(L, H) : null };
 }
@@ -51,7 +51,7 @@ export function serieDe(a: Animacion, ref: Referencia) {
 export async function medirPalabra(av: AvatarNode, a: Animacion & { ref: Referencia | null }, mod: Modelos | null): Promise<Medido> {
   if (!a.ref) return { s1: [], s2: [], s4: null, medible: 0 };
   const { serie, cara } = serieDe(a, a.ref), { cuadros, ...m } = medirSerie(av, a, tramoDe(a), serie, cara, a.ref.hombros);
-  const i = mod ? mod.clase(a.id, a.glosa) : -1;
+  const i = mod ? mod.clase(a.sign ?? a.id, a.glosa) : -1;
   return { ...m, s4: mod && i >= 0 ? await mod.palabra(i, landmarksDe(cuadros, a.clip.frames, a.clip.aspect!), a.clip.aspect!) : null };
 }
 export { type Catalogo, tramoDe };
