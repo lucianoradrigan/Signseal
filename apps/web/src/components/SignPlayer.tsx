@@ -20,7 +20,7 @@ import { reducedMotion } from "@/lib/device";
 import { cn } from "@/lib/utils";
 import { type AvatarView, debugFromUrl, useSettings } from "@/store/settings";
 import { clearAvatarError, recordAvatarError } from "@/lib/avatarStatus";
-import flags from "@/lib/avatarFlags.json";
+import { fidelityOf } from "@/lib/fidelity";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/card";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
@@ -44,7 +44,6 @@ const VIEWS: { v: AvatarView; label: string }[] = [
   { v: "woman_i3", label: "Woman (I3)" }, { v: "man_i3", label: "Man (I3)" }, { v: "simple", label: "Simple figure" },
   { v: "skeleton", label: "Skeleton" }, { v: "classic", label: "Classic figure (v0.1)" },
 ];
-const FLAG_SIGNS = new Set(flags.signs), FLAG_LETTERS = new Set(flags.letters);
 const TRANS = 8;
 const isGlbView = (v: AvatarView) => v === "woman" || v === "man" || v === "woman_3d" || v === "man_3d" || v === "woman_i3" || v === "man_i3";
 /** I5: vistas privadas (solo aparecen si su GLB está en /avatars/private/) */
@@ -63,7 +62,7 @@ export function loadClipLib(): Promise<ClipFile | null> {
   return clipLibP;
 }
 const clipKey = (c: PlayerClip) => (c.kind === "letter" ? `letter_${c.label.toUpperCase()}` : `sign_${c.id ?? ""}`);
-/** ¿esta seña tiene clip limpio? (si no: "Draft animation", solver en vivo de I3) */
+/** ¿esta seña tiene clip limpio? (si no: solver en vivo de I3, también para los clips de video) */
 export const hasCleanClip = (lib: ClipFile | null, c: PlayerClip) => !!lib?.clips[clipKey(c)];
 
 /** I4: reposo vivo en los avatares 3D: respiración (pecho, ~4 s) y parpadeo natural (irregular, 0,16 s) */
@@ -332,7 +331,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const rigRoot = new THREE.Group(), imgRoot = new THREE.Group(), glbRoot = new THREE.Group();
       scene.add(rigRoot, imgRoot, glbRoot);
       const rig = createRigFigure(rigRoot), classic = createClassic(imgRoot);
-      let glb: { apply: (p: RigPose) => void; id: string; tick?: (dt: number) => void; base?: (b: BaseHandPlan | null, mirror: boolean) => void; baseU?: (u: number) => void } | null = null;
+      let glb: { apply: (p: RigPose) => void; id: string; tick?: (dt: number) => void; idle?: (on: boolean) => void; base?: (b: BaseHandPlan | null, mirror: boolean) => void; baseU?: (u: number) => void } | null = null;
       let lastBase: BaseHandPlan | null | undefined, lastMirror = false;
       const preset = (k: "rig" | "img") => { camera.position.copy(presets[k].pos); controls.target.copy(presets[k].target); };
       const kind = (v: AvatarView) => (v === "skeleton" || v === "classic" ? "img" : "rig");
@@ -353,7 +352,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
               const f = aslScene.computeFraming(model, w / h, 0, aslScene.highestHand(model, ctl, poses));
               camera.fov = f.fov; camera.updateProjectionMatrix(); camera.position.copy(f.position); controls.target.copy(f.target);
               presets.rig = { pos: f.position.clone(), target: f.target.clone() };
-              glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), id: v,
+              glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), idle: (on) => ctl.setIdle(on), id: v,
                 base: (b, m) => ctl.setBaseHand(b && { side: m ? "right" : "left", at: [m ? -b.at[0] : b.at[0], b.at[1], b.at[2]], shift: [m ? -b.shift[0] : b.shift[0], b.shift[1], b.shift[2]], palm: b.palm, shape: b.shape, dom: b.dom }),
                 baseU: (u) => ctl.setBaseProgress(u) }; setStatus(""); setAvatar("ready"); clearAvatarError();
               return;
@@ -420,7 +419,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
               if (b !== lastBase || s.mirror !== lastMirror) { glb!.base(b, s.mirror); lastBase = b; lastMirror = s.mirror; }
               if (b?.dom && seg) glb!.baseU?.((s.t - seg.start) / Math.max(1, seg.end - seg.start - 1));
             }
-            if (useGlb) { glb!.apply(glb!.tick ? p : withIdle(p, idleT)); glb!.tick?.(dt); } else rig.update(p, (now - t0) / 1000, still);
+            if (useGlb) { glb!.idle?.(s.playing); glb!.apply(glb!.tick ? p : withIdle(p, idleT)); glb!.tick?.(dt); } else rig.update(p, (now - t0) / 1000, still);
             // acercar a manos o cara: la cámara sigue el punto (manos activas o nariz) a distancia corta
             if (s.focus !== "body") {
               const tgt = new THREE.Vector3();
@@ -532,15 +531,17 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
     else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); repeatSign(); }
   };
   const cur = clips[clipIdx];
-  const draft = !!cur && cur.kind === "sign" && isGlbView(effView) && lib !== null && !hasCleanClip(lib, cur);
-  const flagged = cur && effView !== "skeleton" && effView !== "classic" && !(lib && hasCleanClip(lib, cur)) && (cur.kind === "letter" ? FLAG_LETTERS.has(cur.label) : !!cur.id && FLAG_SIGNS.has(cur.id));
+  // I8 (H5): "sin revisar" y "baja fidelidad" son avisos distintos; en una secuencia, las de baja fidelidad se nombran
+  // también debajo, porque al deletrear rápido el aviso de cada letra dura un instante
+  const fidelity = cur && lib !== null ? fidelityOf(cur, hasCleanClip(lib, cur)) : null;
+  const lowList = lib !== null && clips.length > 1 ? [...new Set(clips.filter((c) => fidelityOf(c, hasCleanClip(lib, c)) === "low").map((c) => (c.kind === "letter" ? c.label.toUpperCase() : c.label)))] : [];
   const hint = hints[clipIdx];
   const ib = "h-12 w-12";
   const tog = (on: boolean) => cn("min-h-12 gap-2 px-3", on ? "bg-brand-100 text-brand-950 ring-2 ring-brand-700" : "");
   const viewLabel = VIEWS.find((x) => x.v === effView)?.label ?? "";
   return (
     <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView} data-avatar={avatar} data-playing={playing ? "1" : "0"}
-      data-clip={cur ? (lib && hasCleanClip(lib, cur) ? "clean" : "draft") : "none"} data-clip-key={cur ? clipKey(cur) : ""}>
+      data-clip={cur ? (lib && hasCleanClip(lib, cur) ? "clean" : "draft") : "none"} data-clip-key={cur ? clipKey(cur) : ""} data-fidelity={fidelity ?? "none"}>
       <div className={cn(handZoom && "grid gap-3", handZoom && (compact ? "grid-cols-2" : "sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"))}>
       <div className="relative">
         <div ref={host} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#f7f6fb_60%,#eee8fb_100%)] ring-1 ring-line" role="img"
@@ -550,8 +551,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             {cur ? (cur.kind === "letter" ? `Letter ${cur.label}` : cur.label) : ""} <span className="text-sm font-normal text-muted">{clipIdx + 1}/{clips.length}</span>
           </p>
           {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
-          {draft && <Badge tone="amber" data-testid="draft-badge">Draft animation</Badge>}
-          {flagged && <p className="hl rounded-lg px-2 py-1 text-sm" data-testid="avatar-flag">The 3D signer may not show this sign accurately.</p>}
+          {fidelity === "unreviewed" && <Badge tone="amber" data-testid="fidelity-unreviewed">Not reviewed yet</Badge>}
+          {fidelity === "low" && <Badge tone="rose" className="rounded-xl font-semibold" data-testid="fidelity-low">Low accuracy: may look wrong</Badge>}
           {status && <p className="rounded-lg bg-white/95 px-2 py-1 text-sm text-ink" role="status">{status}</p>}
         </div>
         {avatar === "error" && (
@@ -581,6 +582,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         </div>
       )}
       </div>
+      {lowList.length > 0 && <p className="rounded-xl bg-rose-100 px-4 py-2 text-sm text-rose-700" data-testid="fidelity-low-list"><strong>Low accuracy:</strong> {lowList.join(", ")}. The 3D signer may show {lowList.length > 1 ? "these" : "this one"} wrong.</p>}
       <div className="relative pb-1">
         <input type="range" min={0} max={Math.max(0, T - 1)} step={1} value={Math.round(t)} aria-label="Position"
           aria-valuetext={cur ? `${cur.kind === "letter" ? `Letter ${cur.label}` : cur.label}, sign ${clipIdx + 1} of ${clips.length}` : undefined}

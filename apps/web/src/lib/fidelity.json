@@ -1,0 +1,5 @@
+{
+  "_": "Estados de docs/audit/FIDELIDAD.md que lee la interfaz: ROJA, AMARILLA, VERDE o VALIDADA. Sin entrada = sin medir. Clave: la letra, o el id del clip que se reproduce (LP:<glosa> si sale de un video, ASLLEX:… si sale del diccionario).",
+  "letters": {},
+  "signs": {}
+}

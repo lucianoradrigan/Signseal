@@ -12,3 +12,17 @@ inicial de las 26 letras y las 1 950 palabras visibles, que están en `inventari
 | Palabras | 1 950 | 1 950 | — | — | — | — |
 
 "Sin medir" no significa correcta. La interfaz ya avisa "Reference not yet validated by a Deaf signer".
+
+## Cómo llega a la interfaz
+
+La app lee los estados de `apps/web/src/lib/fidelity.json`. Al cambiar un estado hay que escribirlo ahí **y** actualizar los
+totales de la tabla: `fidelity.test.ts` falla si no coinciden.
+
+| Estado | Lo que ve la persona |
+|---|---|
+| Sin medir o AMARILLA | "Not reviewed yet" |
+| ROJA | "Low accuracy: may look wrong"; en una frase o palabra deletreada, además la lista de las afectadas |
+| VERDE o VALIDADA | Sin aviso de fidelidad. "Not yet validated by a Deaf signer" sigue hasta T20 |
+
+La clave es el id del clip que se reproduce: `LP:<glosa>` si sale de un video y `ASLLEX:…` si sale del diccionario. Una misma
+palabra puede tener las dos, porque `/practice/words` usa el diccionario y Words el video. La fila "Palabras" cuenta las `LP:`.
