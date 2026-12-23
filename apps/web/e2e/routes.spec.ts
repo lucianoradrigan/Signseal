@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./avatars";
 
 const ROUTES = ["/", "/learn/letters", "/learn/letters/B", "/practice/letters", "/practice/speed", "/practice/spell", "/practice/words",
   "/dictionary", "/dictionary/ASLLEX:A_01_002", "/settings", "/labs/turns", "/capture", "/look-up", "/look-up?q=thank%20you", "/status", "/phone",

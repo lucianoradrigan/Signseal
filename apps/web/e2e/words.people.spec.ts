@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./avatars";
 
 /** Cámara falsa = vídeo PopSign "book" (CC BY 4.0) rellenado a horizontal. Sin capturas ni trazas (proyecto people). */
 test("palabras: descarga diferida, Holistic + M2, decisión", async ({ page }) => {

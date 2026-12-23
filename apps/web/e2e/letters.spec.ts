@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./avatars";
 
 /** Cámara falsa sintética de Chromium (patrón sin personas): la cadena completa corre y dice "no veo la mano". */
 test("práctica de letras de punta a punta (sin mano → sin_evidencia) y liberación de cámara", async ({ page }) => {

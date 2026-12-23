@@ -1,10 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { conVista, expect, glbDe, hayActivos, sinVideos, test } from "./avatars";
 
 /** Texto → Seña (I2.2): chips, aviso de gramática, reproductor paso a paso y "Practice this sign". Sin cámara. */
 test("Texto → Seña: frase con seña, deletreo y número", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: "reduce" });      // el reproductor arranca en pausa: pasos deterministas
+  await sinVideos(page);                                     // diccionario original; con los videos, ver la prueba siguiente
   await page.goto("/look-up");
   await page.getByTestId("lookup-input").fill("Thank you, Ana! 2 dogs");
   await page.getByTestId("lookup-go").click();
@@ -27,6 +28,23 @@ test("Texto → Seña: frase con seña, deletreo y número", async ({ page }) =>
   // keyframes: avanzar no rompe
   await page.getByTestId("next-key").click();
   expect(errors).toEqual([]);
+});
+
+/** Con los videos de referencia solo son señas las palabras que tienen video (regla de la persona, 19-12). THANK YOU no lo
+ * tiene y se deletrea, aunque exista su clip limpio: pregunta abierta P-04 en i8/PENDIENTES.md. */
+test("Texto → Seña: con los videos de esta máquina, lo que no tiene video se deletrea", async ({ page, request }) => {
+  const idx = await request.get("/avatars/private/lifeprint/index.json");
+  test.skip(!/json/.test(idx.headers()["content-type"] ?? ""), "sin videos de referencia en esta máquina");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/look-up?q=mother%20thank%20you");
+  const chips = page.getByTestId("chips").locator("li");
+  await expect(chips).toHaveCount(3);
+  await expect(chips.nth(0)).toContainText("mother");
+  await expect(chips.nth(1)).toContainText("T-H-A-N-K");
+  await expect(chips.nth(2)).toContainText("Y-O-U");
+  await expect(page.getByTestId("sign-player")).toHaveAttribute("data-clip-key", "sign_LP:mother");
+  await expect(page.getByTestId("lifeprint-note")).toBeVisible();
+  await expect(page.getByTestId("fidelity-unreviewed").or(page.getByTestId("fidelity-low"))).toBeVisible();
 });
 
 test("Texto → Seña: J/Z con aviso de movimiento", async ({ page }) => {
@@ -59,7 +77,7 @@ test("diccionario integrado: buscar → ver", async ({ page }) => {
 });
 
 /** I3: selector de vista recordado en el dispositivo, panel "What to watch" y controles nuevos de la barra. */
-test("reproductor I3/I3.1: Woman/Man, qué mirar, bucle y repetir; vistas extra solo con ?debug=1", async ({ page }) => {
+test("reproductor I3/I3.1: Woman/Man, qué mirar, bucle y repetir; vistas extra solo con ?debug=1", async ({ page, request, avatars }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -81,26 +99,34 @@ test("reproductor I3/I3.1: Woman/Man, qué mirar, bucle y repetir; vistas extra 
   await page.reload();
   await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", "man");        // recordado en el dispositivo
   await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
-  // ?debug=1: Simple, Skeleton y Classic siguen accesibles (no se borraron); I4: también los avatares de I3
   await page.goto("/look-up?q=hello&debug=1");
-  await expect(page.getByTestId("view-select").locator("option")).toHaveCount(7);
-  await page.getByTestId("view-select").selectOption("woman_i3");
-  await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
-  for (const v of ["skeleton", "classic", "simple", "woman"]) {
-    await page.getByTestId("view-select").selectOption(v);
-    await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", v);
+  const opciones = page.getByTestId("view-select").locator("option").filter({ hasNotText: "likeness" });
+  if (avatars === "activos" && await hayActivos(request)) {
+    // I7: con los avatares nuevos no hay vistas extra, ni con ?debug=1; siguen en ?avatar=legacy
+    await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
+    await expect(opciones).toHaveCount(2);
+    await page.evaluate(() => { const k = "signseal.settings.v1", s = JSON.parse(localStorage.getItem(k)!); s.state.avatarView = "skeleton"; localStorage.setItem(k, JSON.stringify(s)); });
+  } else {
+    // Simple, Skeleton y Classic siguen accesibles (no se borraron); I4: también los avatares de I3
+    await expect(opciones).toHaveCount(7);
+    await page.getByTestId("view-select").selectOption("woman_i3");
+    await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
+    for (const v of ["skeleton", "classic", "simple", "woman", "skeleton"]) {
+      await page.getByTestId("view-select").selectOption(v);
+      await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", v);
+    }
   }
   // una vista de depuración guardada no aparece fuera de ?debug=1: se ve Woman
-  await page.getByTestId("view-select").selectOption("skeleton");
   await page.goto("/look-up?q=hello");
   await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", "woman");
   await expect(page.getByTestId("avatar-error")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test("reproductor I3.1: con ?debug=1, si el GLB no carga, mensaje y figura simple detrás", async ({ page }) => {
-  await page.route(/\/avatars\/woman(_comic)?\.glb$/, (r) => r.fulfill({ status: 404, body: "" }));
-  await page.addInitScript(() => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: "woman", onboarded: true }, version: 0 })));
+test("reproductor I3.1: con ?debug=1, si el GLB no carga, mensaje y figura simple detrás", async ({ page, request, avatars }) => {
+  const ruta = await glbDe(request, avatars, "woman");
+  await page.route((u) => u.pathname === ruta, (r) => (r.request().method() === "GET" ? r.fulfill({ status: 404, body: "" }) : r.continue()));
+  await conVista(page, "woman");
   await page.goto("/look-up?q=hello&debug=1");
   await expect(page.getByTestId("avatar-error")).toContainText("The 3D signer couldn't load.", { timeout: 20_000 });
   await expect(page.getByTestId("avatar-error")).toContainText("Debug: showing the simple figure");

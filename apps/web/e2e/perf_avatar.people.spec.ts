@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./avatars";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -27,10 +28,10 @@ for (const view of ["woman", "man", "simple", "classic"]) {
     await expect(page.getByTestId("sign-player").locator("canvas")).toBeVisible();
     if (view === "woman" || view === "man") {
       await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", view);
-      await expect(page.getByText("Loading avatar")).toHaveCount(0, { timeout: 60_000 });
+      await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
     }
     const ready = Date.now() - t0;
-    const glb = await page.evaluate(() => performance.getEntriesByType("resource").filter((e) => e.name.includes("/avatars/") && e.name.endsWith(".glb"))
+    const glb = await page.evaluate(() => performance.getEntriesByType("resource").filter((e) => /\/(avatars|models)\/[^/]*\.glb$/.test(e.name))
       .map((e) => ({ url: e.name.split("/").pop(), ms: Math.round(e.duration), bytes: (e as PerformanceResourceTiming).transferSize })));
     await page.waitForTimeout(1000);
     out[`lookup_${view}`] = { fps_raf_5s: Math.round((await rafFps(page, 5000)) * 10) / 10, ms_hasta_listo: ready, glb };

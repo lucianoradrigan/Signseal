@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./avatars";
 
 /**
  * H1 (I8 T03): una seña de video dura lo mismo en pantalla que en su video, en Words y en Look up, también dentro de una
