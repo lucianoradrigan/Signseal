@@ -466,7 +466,10 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             const mp = hs ? glbRoot.getObjectByName(`${hs}MiddleProximal`)?.getWorldPosition(new THREE.Vector3()) : null;
             if (mp) tgt.lerp(mp, 0.95); else tgt.y += 0.06;
             // seguimiento lento: la cámara no anula el trazo de J y Z (ni el deslizamiento de las letras dobles)
-            const k = handFirst || !s.playing ? 1 : 0.05; handFirst = false;
+            // pero si la mano se aleja mucho (sube desde el reposo al empezar una palabra) la alcanza: si no, el recuadro
+            // quedaba vacío un instante. Los trazos de J/Z y los deslizamientos son de pocos cm y siguen con el paso lento
+            const lejos = handTgt.distanceTo(tgt);
+            const k = handFirst || !s.playing ? 1 : Math.min(1, Math.max(0.05, (lejos - 0.05) / 0.1)); handFirst = false;
             handTgt.lerp(tgt, k); handDist.v += ((handOnly ? 0.44 : 0.62) + spread * 1.2 - handDist.v) * k;
             // de frente y a la altura de la mano (como una cámara frente a quien seña): desde arriba se ve el puño por
             // encima y las letras cerradas (A, S, E…) parecen abiertas
