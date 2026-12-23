@@ -1,7 +1,9 @@
 /**
  * Clips limpios (I4, F2/F3): poses del contrato construidas desde la biblioteca de configuraciones de mano
  * (tools/avatars/handshapes.json) en lugar de landmarks. Formato de distribución (apps/web/public/avatars/clips.json):
- * `{ version, fps, nb, clips: { <nombre>: { n, q: number[] (n × NB × 4, 4 decimales), face?: Record<key, number[]> } } }`.
+ * `{ version, fps, nb, clips: { <nombre>: { n, q: number[] (n × NB × 4, 4 decimales), face?: Record<key, number[]>,
+ * touch?: { left?: string; right?: string } } } }`. `touch` (I8) guarda el contacto pulgar–dedo con una letra por cuadro:
+ * `i` índice, `m` medio, `-` sin contacto; solo aparece si hay alguno, así que los clips anteriores se leen igual.
  * Nombres: `idle`, `letter_<X>`, `sign_<id>`.
  */
 import { BONE_INDEX as BI, BONES, HEAD_NOSE, NB, type Side } from "./skeleton";
@@ -15,7 +17,7 @@ export interface HandLib {
   letters: Record<string, { shape: Handshape; orient: HandOrient }>;
   shapes: Record<string, { shape: Handshape; desc?: string }>;
 }
-export interface ClipData { n: number; q: number[]; face?: Record<string, number[]> }
+export interface ClipData { n: number; q: number[]; face?: Record<string, number[]>; touch?: { left?: string; right?: string } }
 export interface ClipFile { version: number; fps: number; nb: number; clips: Record<string, ClipData> }
 
 /** mano relajada (dedos algo flexionados, pulgar al lado) */
@@ -55,7 +57,7 @@ export function letterPose(lib: HandLib, L: string, side: Side = "right", offset
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-/** clip de una letra (30 fps). Estáticas: sostener 0,5 s. J y Z: trayectoria (≈ 0,9 s) */
+/** clip de una letra (30 fps). Estáticas: sostener 0,5 s. J y Z: trayectoria (≈ 1 s) */
 export function letterClip(lib: HandLib, L: string, side: Side = "right"): RigPose[] {
   if (L === "J") {
     // la PUNTA del meñique dibuja la J (como la escribe quien seña: baja recto y engancha hacia su izquierda, y sube un
@@ -115,6 +117,9 @@ export function resamplePoses(ps: RigPose[], n: number): RigPose[] {
   });
 }
 
+const TOUCH_CODE = { index: "i", middle: "m" } as const;
+const TOUCH_FINGER: Record<string, "index" | "middle" | undefined> = { i: "index", m: "middle" };
+
 export function encodeClip(ps: RigPose[], withFace = false): ClipData {
   const q: number[] = [];
   for (const p of ps) for (let b = 0; b < NB; b++) for (let k = 0; k < 4; k++) q.push(Math.round(p.rot[b][k] * 1e4) / 1e4);
@@ -122,6 +127,9 @@ export function encodeClip(ps: RigPose[], withFace = false): ClipData {
   if (withFace) {
     const keys = new Set(ps.flatMap((p) => Object.keys(p.face)));
     out.face = Object.fromEntries([...keys].map((k) => [k, ps.map((p) => Math.round((p.face[k] ?? 0) * 100) / 100)]));
+  }
+  for (const side of ["left", "right"] as const) {
+    if (ps.some((p) => p.touch?.[side])) (out.touch ??= {})[side] = ps.map((p) => { const f = p.touch?.[side]; return f ? TOUCH_CODE[f] : "-"; }).join("");
   }
   return out;
 }
@@ -133,6 +141,7 @@ export function decodeClip(c: ClipData, root?: V3): RigPose[] {
     if (root) p.root = [...root] as V3;
     for (let b = 0; b < NB; b++) { const o = (f * NB + b) * 4; p.rot[b] = [c.q[o], c.q[o + 1], c.q[o + 2], c.q[o + 3]] as Q; }
     if (c.face) for (const k in c.face) p.face[k] = c.face[k][f] ?? 0;
+    for (const side of ["left", "right"] as const) { const t = TOUCH_FINGER[c.touch?.[side]?.[f] ?? "-"]; if (t) (p.touch ??= {})[side] = t; }
     out.push(p);
   }
   return out;
@@ -200,7 +209,8 @@ export function wordClip(frames: Float32Array, lib: HandLib, spec: WordSpec, opt
   const sm = pick.map((_, t) => { const c = new Array(shapes.length).fill(0); for (let k = Math.max(0, t - 3); k <= Math.min(n - 1, t + 3); k++) c[pick[k]]++; return c.indexOf(Math.max(...c)); });
   const segments: WordReport["segments"] = [];
   sm.forEach((k, t) => { const last = segments[segments.length - 1]; if (last && last.shape === spec.dom[k]) last.to = t; else segments.push({ shape: spec.dom[k], from: t, to: t }); });
-  if (ST.includes("fingers")) ps.forEach((p, t) => applyHandshape(p, dom, shapes[sm[t]]));
+  // los dedos ya no son los medidos: el contacto que marcó el solver tampoco vale (YES, en puño, saldría con pinza)
+  if (ST.includes("fingers")) ps.forEach((p, t) => { applyHandshape(p, dom, shapes[sm[t]]); delete p.touch; });
   if (spec.nondom !== "rest" && lib.shapes[spec.nondom]) ps.forEach((p) => applyHandshape(p, non, lib.shapes[spec.nondom].shape));
   zeroPhase(ps, 0.5, BONES.map((b, i) => (isFingerOf(b.name, dom) ? i : -1)).filter((i) => i >= 0));   // transiciones suaves entre segmentos
   // 3b) contactos con la cara (D-I4-11): en el origen la punta de un dedo está a < 0,45 anchos de hombro de la nariz,

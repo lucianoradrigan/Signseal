@@ -22,8 +22,12 @@ interface RigPose {
   rot: Q[];                      // cuaternión LOCAL [x,y,z,w] por hueso, índice BONE_INDEX
   root: V3;                      // traslación de hips (hoy fija)
   face: Record<string, number>;  // pesos ARKit 0..1 (18 claves, FACE_KEYS)
+  touch?: { left?: "index" | "middle"; right?: "index" | "middle" };  // el pulgar toca ese dedo: el GLB cierra el contacto con IK
 }
 ```
+
+`encodeClip` guarda `touch` por mano, con un carácter por cuadro (`i` índice, `m` medio, `-` nada), solo si hay algún contacto.
+Los clips sin ese campo se leen igual que antes (I8, H2). `wordClip` no lo arrastra: sus dedos vienen de la biblioteca.
 
 Las 18 claves de cara son `browInnerUp`, `browDown_L/R`, `browOuterUp_L/R`, `jawOpen`, `mouthClose`, `mouthFunnel`,
 `mouthPucker`, `mouthSmile_L/R`, `mouthStretch_L/R`, `mouthPress_L/R`, `cheekPuff` y `eyeBlink_L/R`. Los pesos salen de
