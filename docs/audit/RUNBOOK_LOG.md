@@ -76,3 +76,33 @@
   el smoke. Por debajo de 10 cuadros dibujados por segundo el reproductor va más lento que el video, porque limita cada paso
   a 0,1 s; ya pasaba antes. Las plantillas asl-signs se suponen a 30 fps, y las 205 lo son.
 - **Siguiente paso exacto:** T04. Empezar por las 5 fallas E2E de arriba y las de `avatar_visible`.
+
+## T04 / Fase 1 — Avatares activos, privacidad y avisos (2026-12-23, `46355b1` → commit de T04)
+
+- **Resultado:** cumple los cuatro puntos de "Listo cuando" y cierra la puerta de la Fase 1. **`https://localhost` sigue con el
+  build anterior**: falta desplegar (P-06).
+- **Cambios:**
+  - P1: las E2E eligen los avatares en `e2e/avatars.ts`, y los proyectos `legacy-*` repiten con `?avatar=legacy` las que
+    muestran al avatar. Cada prueba falla si se descarga un GLB del otro grupo. El smoke recorre los dos grupos.
+  - H11: Content-Security-Policy en Caddy y en Vite (D-I8-07). `privacy.people.spec.ts` recorre letras, velocidad, deletreo,
+    palabras, turnos, Look up, Words y Spelling con cámara falsa y el registro de landmarks activado.
+  - H5: "Not reviewed yet" y "Low accuracy" son avisos distintos y cubren los ids `LP:` (D-I8-09).
+  - Dos defectos encontrados al probar los avatares activos: sobraban 14 cm de aire sobre el pelo (D-I8-08), y en pausa el
+    avatar seguía respirando y moviendo los ojos.
+- **Evidencia:**
+  - Antes: 9 de 18 pruebas fallaban en `avatar_visible`, `avatar_clips`, `lookup` e `isolation`, y también el smoke.
+  - Fuga real añadida a `attemptLog.ts` y retirada después: fallan "letras" y "palabras", que muestran el envío externo
+    bloqueado y el POST al propio servidor. Además hay 10 controles permanentes, incluidos workers, WebSocket y `sendBeacon`.
+  - Encuadre con las 1 949 palabras con video: CLOUDS habría perdido las manos con solo corregir el pelo; ahora el cuadro se
+    abre. En BLUE, JESUS, REAGAN y SANTA SAYS GOODBYE, un cuadro más de los muestreados deja la mano baja fuera del borde
+    inferior, que subió unos 3–4 px.
+  - Imágenes miradas: WOLF, CLOUDS, HELLO y J, en escritorio o teléfono. Son temporales.
+- **Archivos medidos (SHA-256):** `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a` ·
+  `woman_comic.glb` `8ab0bbaf…05e0` · `man_comic.glb` `eaa40216…2538`. Los 2 599 privados y la release se verificaron: intactos.
+- **Pruebas:** typecheck pasa · `pnpm test` 281 pasan, 3 omitidas (las de T01) · E2E 168 pasan, 3 omitidas (encuadre y respaldo
+  de los avatares activos, que no aplican a `legacy`), 0 fallan · las mismas, salvo captura y `/dev/avatar`, contra el build y
+  detrás de un Caddy aparte · smoke pasa en los tres.
+- **No cubierto y riesgos:** la E2E se corrió en grupos simultáneos, no con un solo `pnpm test:e2e`. Man cumple el 25 % del
+  lienzo por una décima: T16 puede romperlo. `/status` solo lista los avatares públicos. Hoy no hay ninguna seña ROJA, así que
+  ese aviso se probó con datos inyectados y con la lista de I3.
+- **Siguiente paso exacto:** T05, banco de medición, a partir de `i8/herramientas/`.

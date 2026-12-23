@@ -36,7 +36,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Situación:** la regla actual muestra solo palabras con video, más las preguntas WH. THANK YOU no tiene clip de video,
   así que Look up la deletrea, aunque existe uno de los 10 clips limpios de I4 para ella.
 - **Elegido:** no cambiar la regla, porque la decidió la persona el 19-12. La prueba `lookup.spec.ts` que la espera como
-  seña falla por esto; T04 debe ajustarla sin ocultar el cambio.
+  seña fallaba por esto. T04 la separó en dos: con el diccionario original es una seña; con los videos, se deletrea.
 - **Si la respuesta es sí:** basta añadirla como excepción, igual que las preguntas WH, en `apps/web/src/lib/lifeprint.ts`.
 
 ## P-05 (T02). ¿Look up debe mostrar la letra cuando se busca una sola letra?
@@ -46,3 +46,18 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   comprobó si esos videos muestran la letra u otra seña.
 - **Elegido:** no cambiarlo. En palabras deletreadas y en Spelling se usa siempre la letra.
 - **Si la respuesta es sí:** que Look up deletree las entradas de una letra y quitarlas de Words. Encaja en T10.
+
+## P-06 (T04). ¿Cuándo se actualiza el sitio de `https://localhost`?
+
+- **Situación:** los cambios de T02 a T04 están en el código, pero `https://localhost` sigue con el build anterior y sin
+  Content-Security-Policy. Aplicarla exige recrear el contenedor `signseal-caddy-1`, que ya estaba en marcha.
+- **Elegido:** no tocarlo. La configuración nueva se probó en un Caddy aparte (puerto 8443), ya cerrado.
+- **Para actualizarlo:** `pnpm start --no-open`. Hasta entonces, `pnpm smoke` falla solo en la línea "Content-Security-Policy is
+  missing".
+
+## P-07 (T04). ¿BEFORE debe mostrarse con el video de PAST?
+
+- **Situación:** la palabra visible "before" usa el clip de Lifeprint titulado "past", porque el índice enlaza ambos a la misma
+  entrada del diccionario (`ASLLEX:G_02_053`). En ASL hay más de una forma de BEFORE. No se comparó con el video.
+- **Elegido:** no cambiarlo; se revisa en T10.
+- **Si la respuesta es no:** quitar ese enlace en una copia del índice dentro de `private/i8/`.

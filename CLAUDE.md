@@ -9,7 +9,7 @@ Interfaz en inglés; documentación, commits y trato con la persona, en español
 pnpm typecheck && pnpm -r test    # rápido (~10 s), después de cada cambio
 pnpm test                         # lo anterior sin typecheck, más pytest de la API y del analizador
 pnpm test:e2e                     # Playwright; usa los puertos fijos 5173 y 8787: una sola corrida a la vez
-pnpm --filter @signseal/web e2e lookup.spec.ts    # solo un archivo
+pnpm --filter @signseal/web e2e lookup.spec.ts    # solo un archivo; con avatares activos y con ?avatar=legacy
 pnpm build                        # apps/web/dist
 pnpm smoke [url]                  # por defecto https://localhost (Docker): prueba lo último desplegado, no tu código
 node infra/build-site.mjs         # copia dist a infra/var/site, que es lo que sirve https://localhost
@@ -44,6 +44,9 @@ node tools/audit/inventario.mjs   # letras y palabras visibles, con fuente, fps 
   `SIGNSEAL_PERF_OUT` y `SIGNSEAL_PERF_I3_OUT` con rutas absolutas fuera del repo.
 - Las pruebas de modelos y casos dorados se omiten sin aviso si falta la release: compara el número de omitidas.
 - `handshapes.fit.test.ts` ajusta las manos contra M1 y reintroduce defectos: no volver a usarlo.
+- Los estados de fidelidad van en `FIDELIDAD.md` **y** en `apps/web/src/lib/fidelity.json`, con el id del clip (`LP:…` si es video).
+- La Content-Security-Policy está en `apps/web/csp.ts` y copiada en `infra/Caddyfile`. Bloquea `fetch(data:)`, `eval` y `<style>`.
+- Las E2E importan `test` de `e2e/avatars.ts`: elige los avatares y falla si se carga un GLB del otro grupo.
 - Playwright arranca los servidores antes de `globalSetup`. El service worker no se registra sin confiar en la CA local.
 - Chromium sin ventana usa SwiftShader, salvo con `--enable-gpu --ignore-gpu-blocklist --use-angle=gl`.
 
