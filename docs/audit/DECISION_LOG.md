@@ -161,6 +161,30 @@ git antes de abrir los valores. El cálculo se repite con `tools/audit/acuerdo.m
 Lo que se abrió no se da por resuelto: `fidelidad_medida.json` conserva todos los valores, y `FIDELIDAD.md` anota en cada letra lo que
 pasa el umbral pero incumple el valor de partida.
 
+## D-I8-14 — Validación de los umbrales: sirven en palabras, no en letras (T06, 2026-12-23)
+
+Segunda muestra: 10 palabras nuevas y las 21 letras restantes. Los juicios se guardaron en git (`d036167`) antes de abrir los valores.
+Se repite con `node tools/audit/acuerdo.mjs docs/audit/fidelidad_medida.json --ronda 2`.
+
+| Muestra | Mismo estado a ojo y en el banco | Meta de 80 % |
+|---|---|---|
+| Palabras | 8 de 10 | Se cumple, justo. Con 10 casos, el acuerdo real puede estar entre 49 y 94 % |
+| Letras | **8 de 21** | **No se cumple** |
+| Las dos juntas | 16 de 31 | No se cumple |
+
+- **Palabras.** El banco vio las 7 formas distintas. No vio dos contactos perdidos: BAND AID queda sin fallas aunque los dedos no tocan
+  la otra mano, y PENCIL cae solo por la forma. Marca MICROWAVE, que a ojo es la misma seña.
+- **Letras.** Las 13 diferencias van en el mismo sentido: el banco dice ROJA y el ojo la dio por buena (F G H M N O Q R S V X Y Z). La
+  ronda 1 dio 5 de 5 porque los umbrales se ajustaron a esas mismas 5 letras.
+- **Segunda mirada, ya con los valores,** solo a R, M, H y O. En R me equivoqué yo: índice y medio se juntan en la punta, pero no se cruzan. En
+  O el hueco entre yemas y pulgar se ve de lado. M y H siguen pareciendo legibles. Los juicios guardados no se cambiaron.
+
+**Decisión: los umbrales de letras no se recalibran.** D-I8-12 lo permitía con una tercera muestra nueva, y ya no quedan letras sin mirar.
+Abrirlos ahora solo pasaría letras de ROJA a AMARILLA sin poder comprobarlo. Rige el punto 5 de D-I8-12: el ojo baja un estado, no lo sube.
+
+**Cómo leer una letra ROJA:** incumple un rasgo medido, pero puede leerse bien. `FIDELIDAD.md` separa las que además se vieron
+distintas a ojo. Se revierte con una persona que domine ASL (P-09).
+
 ## Umbrales
 
-Congelados en D-I8-13. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
+Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

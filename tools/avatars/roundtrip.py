@@ -8,8 +8,11 @@ Criterio (prompt I3): letras ≥ 22/24 en top-1 y ninguna peor que la original; 
 """
 import argparse
 import json
+import hashlib
 import os
+import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -23,10 +26,24 @@ from data_root import DATA_ROOT  # noqa: E402
 PKG = Path(os.environ.get("SIGNSEAL_MODELS_DIR", DATA_ROOT / "release" / "modelos-v1.0.1"))
 
 
+def origen():
+    """Fecha, commit y hash de lo que se midió: sin esto no se sabe cuándo vence una cifra (H6)."""
+    def git(*x):
+        return subprocess.run(["git", *x], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    solver = ["packages/asl-core/src"]
+    h = hashlib.sha256()
+    for f in sorted((ROOT / solver[0]).rglob("*.ts")):
+        h.update(f.relative_to(ROOT).as_posix().encode() + b"\0" + f.read_bytes())
+    return {"fecha": date.today().isoformat(), "commit": git("rev-parse", "--short", "HEAD") + ("+cambios" if git("status", "--porcelain", "--", *solver) else ""),
+            "solver_sha256": h.hexdigest()[:12],
+            "modelos": {m: hashlib.sha256((PKG / "modelos" / f"{m}.onnx").read_bytes()).hexdigest()[:12] for m in ("m1_letras_v4", "m2_palabras_v4")}}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("rt_dir")
     ap.add_argument("--out", default=str(ROOT / "docs" / "ida_y_vuelta"))
+    ap.add_argument("--variante", default="con las proporciones propias del avatar")
     a = ap.parse_args(argv)
     import onnxruntime as ort
     from eval import m2_features
@@ -80,7 +97,9 @@ def main(argv=None):
     valid_w = [r for r in wrows if r["en_m2"]]
     w_or = sum(r["original"]["ok"] for r in valid_w)
     w_av = sum(r["avatar"]["ok"] for r in valid_w)
+    o = origen()
     res = {
+        "origen": {**o, "variante": a.variante},
         "letras": {"n": len(lrows), "top1_original": n_or, "top1_avatar": n_av,
                    "criterio": "avatar ≥ 22/24 y ninguna con peor rango que la original",
                    "cumple": n_av >= 22 and not any(r["empeora"] for r in lrows), "filas": lrows},
@@ -93,6 +112,10 @@ def main(argv=None):
     out = Path(a.out)
     out.with_suffix(".json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
     md = ["# Prueba de ida y vuelta (I3)", "",
+          f"Medida el {o['fecha']} en el commit `{o['commit']}`, {a.variante}. Código de `asl-core` `{o['solver_sha256']}` · M1 `{o['modelos']['m1_letras_v4']}` · "
+          f"M2 `{o['modelos']['m2_palabras_v4']}`.", "",
+          "Mide el solver en vivo sobre las plantillas del diccionario. No es lo que se ve en Words ni en Spelling, que usan clips de video: eso está en",
+          "`audit/fidelidad_medida.json` (señal S4). Es una alarma de regresión, no una prueba de que la seña sea correcta.", "",
           "Se reconstruyen los landmarks desde el avatar y se pasan por los propios modelos, sin cambiar los pesos.",
           "",
           "- **M1:** las 24 letras de ASL-HG; se compara la mano original con la mano del avatar.",
@@ -108,7 +131,7 @@ def main(argv=None):
            f"{'**cumple**' if res['palabras']['cumple'] else '**no cumple**'}", "",
            f"Empeoran ({len(res['palabras']['empeoran'])}): {', '.join(res['palabras']['empeoran']) or '—'}", "",
            f"Mejoran ({len(res['palabras']['mejoran'])}): {', '.join(res['palabras']['mejoran']) or '—'}", "",
-           "La lista completa por seña está en `ida_y_vuelta.json`."]
+           f"La lista completa por seña está en `{out.name}.json`."]
     out.with_suffix(".md").write_text("\n".join(md) + "\n")
     print(f"letras original {n_or}/{len(lrows)} avatar {n_av}/{len(lrows)}; palabras original {w_or}/{len(valid_w)} avatar {w_av}/{len(valid_w)}")
 

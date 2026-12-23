@@ -31,7 +31,8 @@
     "avatars:roundtrip": "tools/avatars/roundtrip.sh",
     "analyze-log": "${ASL_PY:-/home/seven/asl/.venv/bin/python} tools/analyze-log/analyze.py",
     "avatars:build:comic": "bash tools/avatars/build_comic.sh",
-    "audit:fidelity": "node tools/audit/fidelidad.mjs"
+    "audit:fidelity": "node tools/audit/fidelidad.mjs",
+    "audit:states": "node tools/audit/estados.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

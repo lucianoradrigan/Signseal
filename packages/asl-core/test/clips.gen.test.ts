@@ -9,8 +9,10 @@ import { describe, expect, it } from "vitest";
 import { avatarHandPoints, letterPose, encodeClip, FR, type ClipFile, type HandLib, idlePose, letterClip, reconstructFrame, TEMPLATE_ASPECT, wordClip, type WordSpec } from "../src";
 
 const ROOT = join(__dirname, "..", "..", "..");
-const OUT = join(ROOT, "apps/web/public/avatars/clips.json");
-const RT = join(ROOT, "tools/avatars/out/i4rt");
+/** SIGNSEAL_CLIPS_OUT=<directorio>: genera todo ahí, sin tocar clips.json ni i4rt */
+const APARTE = process.env.SIGNSEAL_CLIPS_OUT;
+const OUT = APARTE ? join(APARTE, "clips.json") : join(ROOT, "apps/web/public/avatars/clips.json");
+const RT = APARTE ? join(APARTE, "i4rt") : join(ROOT, "tools/avatars/out/i4rt");
 describe.skipIf(!process.env.SIGNSEAL_CLIPS_GEN)("I4: clips.json", () => {
   it("idle + letras + palabras", () => {
     const lib = JSON.parse(readFileSync(join(ROOT, "tools/avatars/handshapes.json"), "utf8")) as HandLib;

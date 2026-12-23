@@ -5,10 +5,15 @@ cd "$(dirname "$0")/../.."
 OUT="${SIGNSEAL_RT_OUT:-tools/avatars/out/roundtrip}"
 mkdir -p "$OUT"
 PY="${ASL_PY:-/home/seven/asl/.venv/bin/python}"
-# 1) proporciones propias del avatar (criterio principal)
-SIGNSEAL_RT_VARIANT="" SIGNSEAL_RT_OUT="$(realpath "$OUT")" pnpm --filter @signseal/asl-core exec vitest run test/roundtrip.gen.test.ts
-"$PY" tools/avatars/roundtrip.py "$OUT" "$@"
-# 2) diagnóstico: mano reescalada al tamaño de la plantilla (separa proporciones de forma de la mano)
-mkdir -p "$OUT-mano"
-SIGNSEAL_RT_VARIANT=hand SIGNSEAL_RT_OUT="$(realpath "$OUT-mano")" pnpm --filter @signseal/asl-core exec vitest run test/roundtrip.gen.test.ts
-"$PY" tools/avatars/roundtrip.py "$OUT-mano" --out docs/ida_y_vuelta_mano_plantilla
+# dos variantes independientes, a la vez:
+#   1) proporciones propias del avatar (criterio principal)
+#   2) diagnóstico: mano reescalada al tamaño de la plantilla (separa proporciones de forma de la mano)
+variante() {   # <nombre> <directorio> <salida> <descripción>
+  mkdir -p "$2"
+  SIGNSEAL_RT_VARIANT="$1" SIGNSEAL_RT_OUT="$(realpath "$2")" pnpm --filter @signseal/asl-core exec vitest run test/roundtrip.gen.test.ts
+  "$PY" tools/avatars/roundtrip.py "$2" --out "$3" --variante "$4"
+}
+DOCS="${SIGNSEAL_RT_DOCS:-docs}"
+variante "" "$OUT" "$DOCS/ida_y_vuelta" "con las proporciones propias del avatar" & A=$!
+variante hand "$OUT-mano" "$DOCS/ida_y_vuelta_mano_plantilla" "con la mano reescalada al tamaño de la plantilla" & B=$!
+wait "$A"; wait "$B"
