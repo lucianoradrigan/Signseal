@@ -3,6 +3,7 @@ import path from "node:path";
 import { defineConfig, type Plugin, type PreviewServer, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { CSP, CSP_DEV } from "./csp";
 
 /** COOP/COEP en todas las respuestas (E9): sin ellas no hay crossOriginIsolated ni wasm multihilo. */
 const ISOLATION = {
@@ -22,10 +23,11 @@ function artifacts(): Plugin {
     const idx = path.join(ART, "index.json");
     shas = existsSync(idx) ? Object.fromEntries(Object.entries(JSON.parse(readFileSync(idx, "utf8")).files).map(([k, v]: any) => [k, v.sha256])) : {};
   };
-  const mw = (server: ViteDevServer | PreviewServer) => {
+  const mw = (csp: string) => (server: ViteDevServer | PreviewServer) => {
     load();
     server.middlewares.use((req, res, next) => {
       for (const [k, v] of Object.entries(ISOLATION)) res.setHeader(k, v);
+      res.setHeader("Content-Security-Policy", csp);
       const url = decodeURIComponent((req.url ?? "").split("?")[0]);
       if (!url.startsWith("/artifacts/")) return next();
       const rel = url.slice("/artifacts/".length);
@@ -40,7 +42,7 @@ function artifacts(): Plugin {
       createReadStream(f).pipe(res);
     });
   };
-  return { name: "signseal-artifacts", configureServer: mw, configurePreviewServer: mw };
+  return { name: "signseal-artifacts", configureServer: mw(CSP_DEV), configurePreviewServer: mw(CSP) };
 }
 
 /** El .wasm de ORT que referencia el paquete npm no se usa: la app pasa el binario verificado (wasmBinary). */

@@ -19,6 +19,8 @@ localhost {$SIGNSEAL_LAN_ADDR} {
 		Cross-Origin-Resource-Policy "same-origin"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "no-referrer"
+		# I8 (H11): la misma política que apps/web/csp.ts; lo comprueba apps/web/src/csp.test.ts
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
 		-Server
 	}
