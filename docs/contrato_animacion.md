@@ -49,6 +49,8 @@ suavizado temporal α = 0,5 y en los GLB se aplican al 60 %. El parpadeo no sale
 5. **Letras:** `solveLetter` prueba las dos quiralidades de ASL-HG y elige la de menor error de forma.
 6. **Secuencia:** `solveSequence` suaviza los cuaterniones (slerp 0,3). Entre señas, el reproductor interpola con
    `slerpPose`.
+   - La línea de tiempo va a 30 cuadros por segundo. Un clip de video lleva su `fps` (`PlayerClip.fps`) y `resampleFps`
+     ajusta sus landmarks **antes** del solver para que dure lo mismo que el original (I8, H1; D-I8-06).
 7. **Espejo:** `mirrorPose` intercambia los lados y refleja cada cuaternión: (x, −y, −z, w).
 
 ## Adaptador GLB (`apps/web/src/components/player/glbAvatar.ts`)

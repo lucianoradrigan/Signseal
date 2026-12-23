@@ -11,9 +11,10 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  BONE_INDEX, BONES as RIG_BONES, RIG_CFG, buildTimeline, decodeClip, resamplePoses, type ClipFile, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
+  BONE_INDEX, BONES as RIG_BONES, RIG_CFG, buildTimeline, decodeClip, resamplePoses, type ClipFile, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, PLAYER_FPS, type RigPose, slerpPose, solveLetter,
   solveSequence, TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
+import { atPlayerSpeed } from "@/lib/clips";
 import { LETTER_MOTION } from "@/lib/letters";
 import { reducedMotion } from "@/lib/device";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,8 @@ export interface PlayerClip {
   hand?: { pts: number[][]; aspect: number };
   /** aspecto de las coordenadas de `frames` (plantillas de asl-signs: 9/16; letras sobre el cuerpo neutro: 1) */
   aspect?: number;
+  /** cuadros por segundo de `frames` (los del video de origen); sin él, 30 */
+  fps?: number;
 }
 const SPEEDS = [0.25, 0.5, 0.75, 1];
 const VIEWS: { v: AvatarView; label: string }[] = [
@@ -214,13 +217,14 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const views = aslMode ? VIEWS.filter((o) => o.v === "woman" || o.v === "man") : (dbg ? VIEWS : VIEWS.filter((o) => o.v === "woman" || o.v === "man" || PRIVATE_VIEWS.has(o.v)))
     .filter((o) => !PRIVATE_VIEWS.has(o.v) || !!glbIds?.includes(o.v));
 
+  // I8 (H1): cada video tiene su fps; aquí se lleva a los 30 de la línea de tiempo para que dure lo mismo que el original
   // I4: si hay clip limpio, su duración manda (los frames de la plantilla se remuestrean a esa longitud)
   // letras con movimiento (J, Z): su clip dura ~1 s; al deletrear más rápido se acorta con el ritmo (≥ 8 cuadros)
   const eff = useMemo(() => clips.map((c) => {
     const k = lib?.clips[clipKey(c)];
-    if (!k || k.n <= 1) return c;
+    if (!k || k.n <= 1) return atPlayerSpeed(c);
     const n = c.kind === "letter" ? Math.min(k.n, Math.max(8, Math.round(nFrames(c.frames) * 1.6))) : k.n;
-    return { ...c, frames: resampleFrames(c.frames, n) };
+    return { ...c, frames: resampleFrames(c.frames, n), fps: PLAYER_FPS };
   }), [clips, lib]);
   const tl = useMemo(() => buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? transFrames ?? TRANS : 0), [eff, transFrames]);
   const poses = useMemo(() => buildPoses(eff, lib, transFrames ?? TRANS), [eff, lib, transFrames]);
@@ -394,7 +398,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         if (s.seek !== null) { s.t = s.seek; s.seek = null; }
         else if (s.playing && T > 1) {
           const prev = s.t;
-          s.t += dt * 30 * s.speed;
+          s.t += dt * PLAYER_FPS * s.speed;
           if (s.step) {                                   // paso a paso: pausa al final de cada seña
             const seg = signSegs.find((g) => prev >= g.start && prev < g.end - 1);
             if (seg && s.t >= seg.end - 1) { s.t = seg.end - 1; s.playing = false; setPlaying(false); }

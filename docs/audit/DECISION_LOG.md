@@ -31,6 +31,16 @@ pinza sostenida y NO alternando entre índice y medio, mientras EAT, que sí lo 
 salen de la biblioteca, el contacto medido se descarta. Si una forma debe cerrar con el pulgar, hay que marcarlo en la
 biblioteca (T07 y T10).
 
+## D-I8-06 — Los clips se llevan a 30 fps por tiempo, y solo si se nota (T03, 2026-12-23)
+
+Fijado antes de medir. El reproductor sigue trabajando a 30 cuadros por segundo; cada clip de video se remuestrea al entrar
+según su `fps`, con interpolación lineal de los landmarks y antes del solver, cuyo suavizado está ajustado a 30 fps.
+
+- **Criterio:** del primer al último cuadro, la duración mostrada a 1× difiere de la del video en 1 cuadro (1/30 s) o menos.
+- **Tolerancia:** si el desfase acumulado en todo el clip es menor que medio cuadro, el clip no se toca. A 29,97 fps eso
+  incluye cualquier clip de hasta unos 500 cuadros; interpolarlo solo suavizaría la mano sin corregir nada visible.
+- **Sin `fps`, o con un valor no válido:** se supone 30, como hasta ahora. Las 205 plantillas asl-signs son de 30.
+
 ## Umbrales
 
 Pendientes: se calibran y congelan en T06. Hasta entonces rige la propuesta de §5 de la rutina.

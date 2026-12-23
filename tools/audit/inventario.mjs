@@ -20,6 +20,8 @@ const FR = 132 * 4 * 2;                                   // bytes por cuadro de
 const json = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null);
 const sha = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
 const exige = (f) => { if (!existsSync(f)) { console.error(`falta ${f}`); process.exit(1); } return json(f); };
+/** cuadros que muestra el reproductor (a 30 por segundo): misma regla que `resampleFps` de asl-core (D-I8-06) */
+const mostrados = (n, fps) => { const span = ((n - 1) * 30) / fps; return Math.abs(span - (n - 1)) < 0.5 ? n : Math.round(span) + 1; };
 const red = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d;
 
 const WH = new Set(["who", "what", "where", "when", "why", "how", "which"]);
@@ -53,7 +55,7 @@ const palabras = visibles.map((s) => {
     const f = path.join(PRIV, e.file), n = existsSync(f) ? readFileSync(f).length / FR : null;
     if (n !== e.n) avisos.push(`${s.glosa}: el índice dice ${e.n} cuadros y el archivo tiene ${n}`);
     return { glosa: s.glosa, id: s.sign_id, fuente: e.fuente, sha256: n === null ? null : sha(f).slice(0, 12), fps: red(e.fps), cuadros: e.n,
-      dur_video_s: red(e.n / e.fps), dur_mostrada_s: red(e.n / 30), resolucion: resolucion(e) };
+      dur_video_s: red(e.n / e.fps), dur_mostrada_s: red(mostrados(e.n, e.fps) / 30), resolucion: resolucion(e) };
   }
   const p = plant.get(s.sign_id), limpio = pub[`sign_${s.sign_id}`];
   const n = limpio?.n ?? p.shape[0];

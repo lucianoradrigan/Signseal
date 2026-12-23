@@ -48,6 +48,28 @@ export function lerpFrame(a: Float32Array, b: Float32Array, w: number): Float32A
   return o;
 }
 
+/** cuadros por segundo de la línea de tiempo del reproductor (a 1×) */
+export const PLAYER_FPS = 30;
+
+/**
+ * Lleva un clip grabado a `fps` a la línea de tiempo del reproductor sin cambiar su duración (I8, H1): el cuadro i del
+ * resultado es el instante i / PLAYER_FPS del video, interpolado entre sus dos cuadros vecinos. Sin `fps` se supone que
+ * ya está a 30. Si el desfase de todo el clip es menor que medio cuadro (29,97 fps) devuelve el mismo clip (D-I8-06).
+ */
+export function resampleFps(f: Frames, fps?: number): Frames {
+  const T = nFrames(f);
+  if (T <= 1 || !fps || !Number.isFinite(fps) || fps < 0) return f;
+  const span = ((T - 1) * PLAYER_FPS) / fps;                 // último cuadro del video, en cuadros del reproductor
+  if (Math.abs(span - (T - 1)) < 0.5) return f;
+  const n = Math.round(span) + 1, out = new Float32Array(n * FR);
+  const at = (i: number) => f.subarray(i * FR, (i + 1) * FR);
+  for (let i = 0; i < n; i++) {
+    const x = Math.min(T - 1, (i * fps) / PLAYER_FPS), a = Math.floor(x + 1e-6), w = x - a;
+    out.set(w < 1e-6 ? at(a) : lerpFrame(at(a), at(a + 1), w), i * FR);
+  }
+  return out;
+}
+
 export interface TimelineSegment { start: number; end: number; clip: number; transition: boolean }
 /**
  * Une los clips con transiciones de `trans` frames (≈ 0,2–0,3 s a 30 fps) interpoladas entre el último frame de un clip

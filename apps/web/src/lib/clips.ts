@@ -2,7 +2,7 @@
  * Clips del reproductor compartidos por Spelling, Words y Look up: una seña (video de referencia o plantilla del
  * diccionario) y el deletreo de una palabra con el alfabeto ASL-HG.
  */
-import { holdClip, letterFrame } from "@signseal/asl-core";
+import { type Chip, holdClip, letterFrame, PLAYER_FPS, resampleFps } from "@signseal/asl-core";
 import type { PlayerClip } from "@/components/SignPlayer";
 import { LETTER_MOTION } from "@/lib/letters";
 import { LP_PREFIX, type LpEntry } from "@/lib/lifeprint";
@@ -46,7 +46,25 @@ export async function signClip(sign: Sign, lp: LpEntry | undefined, pkg: string)
   if (lp) {
     const r = await fetch(`/avatars/private/${lp.file}`);
     if (!r.ok) throw new Error(`no reference clip for ${sign.glosa}`);
-    return { label: sign.glosa, kind: "sign", frames: decodeF16(await r.arrayBuffer()), id: LP_PREFIX + lp.glosa, aspect: lp.aspect };
+    return { label: sign.glosa, kind: "sign", frames: decodeF16(await r.arrayBuffer()), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps };
   }
   return { label: sign.glosa, kind: "sign", frames: await template(sign, pkg), id: sign.sign_id };
+}
+
+/** Look up: los clips de una frase (una seña por ficha; un deletreo, letra a letra), con la ficha de la que sale cada uno */
+export async function chipClips(chips: Chip[], o: { signs: Sign[]; byId?: Map<string, LpEntry>; alpha: AlphaEntry[]; pkg: string; hold: number }): Promise<(PlayerClip & { chip: number })[]> {
+  const out: (PlayerClip & { chip: number })[] = [];
+  for (const [chip, c] of chips.entries()) {
+    if (c.kind === "sign") {
+      const s = o.signs.find((x) => x.sign_id === c.sign_id)!;
+      out.push({ ...await signClip(s, o.byId?.get(s.sign_id), o.pkg), label: c.gloss, chip });
+    } else for (const L of c.letters) out.push({ ...letterClip(L, o.alpha, o.hold), chip });
+  }
+  return out;
+}
+
+/** el clip a la velocidad real de su video: cuadros a 30 fps, que es a lo que avanza el reproductor (I8, H1) */
+export function atPlayerSpeed(c: PlayerClip): PlayerClip {
+  const frames = resampleFps(c.frames, c.fps);
+  return frames === c.frames ? c : { ...c, frames, fps: PLAYER_FPS };
 }

@@ -26,7 +26,7 @@ export default function Replay() {
     const lm = sel?.landmarks; if (!lm) return [];
     const b = files[lm.file]; if (!b) return [];
     const copy = new Uint8Array(b); // alineado a 4 bytes
-    return [{ label: `${sel!.mode} · ${sel!.target_label ?? sel!.target ?? ""} · ${sel!.result}`, kind: "sign", frames: new Float32Array(copy.buffer), aspect: lm.width && lm.height ? lm.width / lm.height : undefined }];
+    return [{ label: `${sel!.mode} · ${sel!.target_label ?? sel!.target ?? ""} · ${sel!.result}`, kind: "sign", frames: new Float32Array(copy.buffer), aspect: lm.width && lm.height ? lm.width / lm.height : undefined, fps: lm.fps }];
   }, [sel, files]);
   return (
     <div className="space-y-6">

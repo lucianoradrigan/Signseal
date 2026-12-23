@@ -11,22 +11,15 @@ import { type PlayerClip, SignPlayer, useAslAvatars } from "@/components/SignPla
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card, Notice } from "@/components/ui/card";
 import { useCatalog, useDatos } from "@/lib/catalog";
-import { type AlphaEntry, letterClip } from "@/lib/clips";
-import { isLp, LP_PREFIX, lpOfClip, lpSource, usePlatformSigns } from "@/lib/lifeprint";
-import { decodeF16, type Sign } from "@/lib/signs";
+import { type AlphaEntry, chipClips } from "@/lib/clips";
+import { isLp, lpOfClip, lpSource, usePlatformSigns } from "@/lib/lifeprint";
+import type { Sign } from "@/lib/signs";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 
 const LETTER_FRAMES = 15;                         // 0,5 s por letra a 1×
 /** I3.1 (D-I3.1-05): Look up sin texto muestra al avatar signando una seña de ejemplo (pasa la ida y vuelta M2) */
 const EXAMPLE = "hello";
-
-async function template(sign: Sign, pkg: string): Promise<Float32Array> {
-  for (const url of [`/api/v1/signs/${encodeURIComponent(sign.sign_id)}/template`, `/artifacts/${pkg}/datos/${sign.plantilla}`]) {
-    try { const r = await fetch(url); if (r.ok) return decodeF16(await r.arrayBuffer()); } catch { /* siguiente */ }
-  }
-  throw new Error(`no template for ${sign.glosa}`);
-}
 
 export default function LookUp() { return <LookUpView />; }
 
@@ -54,20 +47,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
   // clips: una plantilla por seña; cada letra de un deletreo, sostenida 0,5 s sobre el cuerpo neutro
   const clipsQ = useQuery({
     queryKey: ["lookup-clips", shownQ, !!alpha, !!signs, lpx?.byId.size ?? 0], enabled: !!alpha && !!signs && !!cat && chips.length > 0, staleTime: Infinity,
-    queryFn: async () => {
-      const out: (PlayerClip & { chip: number })[] = [];
-      for (const [ci, c] of chips.entries()) {
-        if (c.kind === "sign") {
-          const s = signs!.find((x) => x.sign_id === c.sign_id)!;
-          const e = lpx?.byId.get(s.sign_id);
-          if (e) {   // id propio: el clip limpio del diccionario (clips.json) no lo reemplaza; el video es la referencia
-            const r = await fetch(`/avatars/private/${e.file}`);
-            out.push({ label: c.gloss, kind: "sign", frames: decodeF16(await r.arrayBuffer()), chip: ci, id: LP_PREFIX + e.glosa, aspect: e.aspect });
-          } else out.push({ label: c.gloss, kind: "sign", frames: await template(s, cat!.index.package), chip: ci, id: s.sign_id });
-        } else for (const L of c.letters) out.push({ ...letterClip(L, alpha!, LETTER_FRAMES), chip: ci });
-      }
-      return out;
-    },
+    queryFn: () => chipClips(chips, { signs: signs!, byId: lpx?.byId, alpha: alpha!, pkg: cat!.index.package, hold: LETTER_FRAMES }),
   });
   const clips = clipsQ.data ?? [];
   const activeChip = clips[active]?.chip ?? -1;
