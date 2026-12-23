@@ -1,0 +1,61 @@
+# SignSeal: guía corta para Claude Code
+
+Web para aprender ASL. Los modelos corren en el navegador y un avatar 3D muestra letras y palabras.
+Interfaz en inglés; documentación, commits y trato con la persona, en español.
+
+## Comandos (Node 24, pnpm 12)
+
+```bash
+pnpm typecheck && pnpm -r test    # rápido (~10 s), después de cada cambio
+pnpm test                         # lo anterior sin typecheck, más pytest de la API y del analizador
+pnpm test:e2e                     # Playwright; usa los puertos fijos 5173 y 8787: una sola corrida a la vez
+pnpm --filter @signseal/web e2e lookup.spec.ts    # solo un archivo
+pnpm build                        # apps/web/dist
+pnpm smoke [url]                  # por defecto https://localhost (Docker): prueba lo último desplegado, no tu código
+node infra/build-site.mjs         # copia dist a infra/var/site, que es lo que sirve https://localhost
+pnpm run up                       # Docker. NUNCA `pnpm up`: es `pnpm update` y cambia el lockfile
+node tools/audit/inventario.mjs   # letras y palabras visibles, con fuente, fps y hashes
+```
+
+## Dónde está cada cosa
+
+| Qué | Dónde |
+|---|---|
+| Landmarks → pose, formas de mano, clips | `packages/asl-core/src/rig/` |
+| Pose → GLB, zoom | `apps/web/src/avatar/`, `apps/web/src/components/SignPlayer.tsx` |
+| Qué palabras se ven y de dónde salen | `apps/web/src/lib/{lifeprint,clips}.ts` |
+| Modelos (solo lectura) | `/mnt/datos/asl-datset/release/modelos-v1.0.1` |
+| Avatares activos (fuera de git) | `apps/web/public/models/avatar_asl_{mujer,hombre}.glb` |
+| Letras y palabras activas (fuera de git) | `apps/web/public/avatars/private/{letras,lifeprint,lhts}/` |
+| Generadores de lo privado (fuera de git) | `/mnt/datos/asl-datset/derived/*/scripts`, `assets_src/avatar_asl/scripts` |
+| Línea base, decisiones, estados | `docs/audit/` |
+| Rutina I8 y tareas | `CLAUDE_SIGNSEAL_ROUTINE.md`, `i8/` |
+| Python con MediaPipe | `/home/seven/asl/.venv/bin/python`; el de la API es `apps/api/.venv` |
+
+## Trampas
+
+- **Lo versionado no es lo que se ve.** Los archivos privados reemplazan a los públicos. Indica siempre qué archivo
+  mediste y su SHA-256. `?avatar=legacy` muestra los avatares públicos y se recuerda en la pestaña.
+- **Las letras privadas también incluyen J y Z.** Cambiar solo `avatars/clips.json` no cambia ninguna letra en pantalla.
+- `apps/web/.artifacts` tiene enlaces de directorio a la release: escribir ahí modifica la release.
+- `pnpm build` copia `avatars/private/` y los GLB privados a `dist`: ese build no se publica ni se comparte.
+- `extraer.py` de Lifeprint, `letras.test.ts` y `elegir.py --desplegar` sobrescriben los clips activos. No ejecutarlos.
+- La E2E completa reescribe `docs/rendimiento.json` y `docs/rendimiento_i3.json`. Para conservarlos, define
+  `SIGNSEAL_PERF_OUT` y `SIGNSEAL_PERF_I3_OUT` con rutas absolutas fuera del repo.
+- Las pruebas de modelos y casos dorados se omiten sin aviso si falta la release: compara el número de omitidas.
+- `handshapes.fit.test.ts` ajusta las manos contra M1 y reintroduce defectos: no volver a usarlo.
+- Playwright arranca los servidores antes de `globalSetup`. El service worker no se registra sin confiar en la CA local.
+- Chromium sin ventana usa SwiftShader, salvo con `--enable-gpu --ignore-gpu-blocklist --use-angle=gl`.
+
+## Reglas
+
+1. Evidencia antes de cambiar: reproduce el defecto y mira la imagen renderizada; una métrica buena no basta.
+2. Nada se sobrescribe: ni la release, ni los GLB, ni los clips privados. Lo nuevo lleva nombre nuevo (`*_i8.glb`).
+3. La práctica no envía video, frames ni landmarks. `/capture` es la única excepción, con clave y consentimiento.
+4. Lifeprint, Learn How to Sign y el video del alfabeto tienen derechos reservados: ni ellos ni lo derivado (fotogramas,
+   landmarks, clips) van a git, a un sitio público o a entrenamiento.
+5. No leer los conjuntos reservados T1–T5 ni los vetados en `docs/reporte_i1_para_claude.md` (anexo A).
+6. Descargas: registrar en `APROBACIONES.md` y esperar el visto bueno.
+7. Los umbrales se fijan en `docs/audit/DECISION_LOG.md` antes de medir. M1/M2 son alarma, no prueba de fidelidad.
+8. Detener solo procesos propios, por PID. No tocar ollama, FirmLab ni el puerto 8000. Una tarea de GPU a la vez.
+9. Commits pequeños en la rama de trabajo, sin push salvo pedido expreso. Solo una persona marca VERDE o VALIDADA.

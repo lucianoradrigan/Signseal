@@ -1,0 +1,40 @@
+# Pendientes para la persona
+
+Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia si la respuesta es otra.
+
+## P-01 (T01). ¿Se amplía el respaldo a los generadores y a los landmarks?
+
+- **Situación:** los programas que crean las letras y los clips privados no están en el repo ni en el respaldo del
+  ejecutor. Están en `/mnt/datos/asl-datset/derived/*/scripts`, y una parte (los `*.test.ts` de ajuste) se ejecuta desde
+  `/tmp`, que se borra al reiniciar.
+- **Elegido:** copiar solo los programas y sus datos pequeños (3,6 MB, 61 archivos, con `SHA256SUMS`) a
+  `~/signseal_respaldo_i8/generadores_T01_20261223/`. No se copió nada más.
+- **Revertir:** borrar esa carpeta.
+- **Si se quiere más:** los landmarks y clips intermedios ocupan unos 16 GB (`learnhowtosign` 14 GB, `refinado_manos`
+  1 GB, `lifeprint_signs` 0,9 GB) y existen en un solo disco. Rehacerlos exige los videos y horas de cálculo.
+
+## P-02 (T01). ¿Pueden estar los clips privados en el build local?
+
+- **Situación:** `pnpm build` copia `avatars/private/` y los GLB privados a `apps/web/dist`, y de ahí pasan a
+  `https://localhost`. Con `--lan` quedarían accesibles en la red local.
+- **Elegido:** no cambiar nada en T01. El sitio escucha solo en `127.0.0.1`. T18 debe resolverlo.
+- **Mientras tanto:** no usar `pnpm start --lan` ni compartir `dist`.
+- **Si se quiere usar `--lan` antes:** hay que excluir esa carpeta del build primero.
+
+## P-03 (T01). ¿Qué hacer con los 900 clips de Learn How to Sign recortados a 3 segundos?
+
+- **Situación:** el generador corta el tramo con la mano en alto a 3,0 s como máximo (`clips_avatar.py`:
+  `i1 = min(i1, i0 + int(3.0 * fps))`). 900 de los 1 575 clips de esa fuente llegaron a ese tope (96 o 97 cuadros con
+  los márgenes) y en todos la mano sigue visible al final. No se sabe cuántas señas quedaron cortadas y en cuántas solo
+  se cortó una repetición o la mano en espera: hay que mirarlas contra el video.
+- **Elegido:** no tocarlos. Se clasifican en T10.
+- **Si alguna está cortada:** se vuelve a recortar en `private/i8/`, sin modificar el clip actual. Los landmarks
+  completos están en `/mnt/datos/asl-datset/derived/learnhowtosign/landmarks`.
+
+## P-04 (T01). ¿THANK YOU debe volver al diccionario?
+
+- **Situación:** la regla actual muestra solo palabras con video, más las preguntas WH. THANK YOU no tiene clip de video,
+  así que Look up la deletrea, aunque existe uno de los 10 clips limpios de I4 para ella.
+- **Elegido:** no cambiar la regla, porque la decidió la persona el 19-12. La prueba `lookup.spec.ts` que la espera como
+  seña falla por esto; T04 debe ajustarla sin ocultar el cambio.
+- **Si la respuesta es sí:** basta añadirla como excepción, igual que las preguntas WH, en `apps/web/src/lib/lifeprint.ts`.
