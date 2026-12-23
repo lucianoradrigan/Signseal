@@ -67,6 +67,37 @@ especificación. Se corrigió el cálculo, no la prueba. Además, si en la seña
   a la palabra cuando se ve con su video, porque I3 midió la plantilla y no el video.
 - Un estado mal escrito avisa como ROJA: el error posible es avisar de más.
 
+## D-I8-10 — Qué mide el banco y contra qué (T05, 2026-12-23)
+
+- **Mide lo que se ve.** Usa el mismo código que el reproductor (`playerPoses.ts` y el controlador) y los GLB activos. Los
+  puntos salen de los huesos y de la piel ya deformada, después del retarget, del alcance y del contacto. No reutiliza la
+  cinemática de `asl-core`, para no heredar sus errores.
+- **Referencia en 2D.** Cada mano de los videos tiene dos detecciones independientes: la original y el refinado sobre recorte.
+  Un punto es medible solo si las dos coinciden a 0,3 palmas o menos. El resto se marca "no medible". La z no se usa.
+- **Escala.** El largo de palma respecto a los hombros es fijo por canal (0,328 Lifeprint; 0,290 Learn How to Sign). Cada clip
+  puede corregirlo hasta ± 20 %. No se alinea la rotación: una mano girada cuenta como error.
+- **Tramo.** Los cuadros de los extremos que el reproductor mezcla con el reposo no cuentan: ahí la diferencia es buscada.
+- **S3 y S4.** S3 son láminas y MediaPipe sobre el render; se genera a pedido. S4 (M1 y M2) se informa y no decide nada.
+- **Salida.** El JSON lleva glosa, hash y medidas. No lleva landmarks, imágenes ni datos del video.
+
+## D-I8-11 — Umbrales provisionales del banco (T05, 2026-12-23)
+
+Escritos antes de medir con el banco. T06 los calibra y congela; hasta entonces ningún resultado asigna un estado.
+
+- **S1:** los valores están en `U1` (`apps/web/audit/rasgos.ts`). No son ciegos del todo: antes de escribirlos ya se habían visto
+  las distancias entre dedos de la herramienta inicial y el dibujo de la B.
+- **S2, de §5:** yemas ≤ 0,15 (mediana) y ≤ 0,30 (p90) palmas; desfase ≤ 2 cuadros; amplitud de la muñeca 90–110 %.
+- **S2, añadidos:** posición de la mano ≤ 0,25 anchos de hombro (mediana); palma o dorso igual que en el video en ≥ 90 % de los
+  cuadros medibles; dedos extendidos o cerrados igual en ≥ 90 %; contacto posible con la cara o entre manos: piel a ≤ 2 cm.
+- **Trazo de J y Z:** forma del recorrido ≤ 0,15 de su tamaño y tamaño entre 70 y 130 %.
+
+**El banco es válido si**, en los dos avatares:
+
+1. Midiendo el avatar contra sí mismo no hay ninguna falla y el error es casi cero.
+2. En B y F, el rasgo afectado pasa sin el error y falla con él: B cruzada, F abierta y mano espejada.
+3. En 24 palabras reales elegidas por hash, 12 por canal: un desfase de 5 cuadros cambia el medido en 5 ± 1, y la mano espejada
+   cambia palma por dorso. Las dos cosas en ≥ 90 % de los casos medibles.
+
 ## Umbrales
 
-Pendientes: se calibran y congelan en T06. Hasta entonces rige la propuesta de §5 de la rutina.
+Pendientes: se calibran y congelan en T06. Hasta entonces rigen la propuesta de §5 de la rutina y D-I8-11.

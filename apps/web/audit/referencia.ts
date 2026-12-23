@@ -1,0 +1,94 @@
+/**
+ * Lo que se ve en el video de referencia, en 2D. Cada mano tiene dos detecciones hechas por separado: MediaPipe Holistic
+ * sobre el cuadro entero (la extracción original) y HandLandmarker sobre un recorte ampliado (el refinado del 22-12). Un punto
+ * es medible solo donde las dos coinciden; ahí se usa su promedio. La z no se usa: no es fiable (rutina, §5).
+ * Los videos tienen derechos reservados: de aquí no sale ningún landmark a un archivo versionado.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { decodeF16 } from "@/lib/signs";
+import type { LpEntry } from "@/lib/lifeprint";
+import { cuantil, type Lado, mediana, type P3 } from "./geom";
+
+export const DATOS = process.env.ASL_DATA_ROOT ?? "/mnt/datos/asl-datset";
+export const VIDEO = {
+  alfabeto: path.join(DATOS, "referencias/alfabeto_ourberglife/abc_U6ZNfAl_9is.mp4"),
+  lhts: (clip: string) => path.join(DATOS, "derived/learnhowtosign/clips", `${clip}.mp4`),
+  lifeprint: (archivo: string) => path.join(DATOS, "videos/Signs", archivo),
+};
+export type P2 = [number, number];
+export interface ManoRef { p: P2[]; ok: boolean[] }
+export interface CuadroRef { centro: P2; nariz: P2 | null; cara: { c: P2; rx: number; ry: number } | null; mano: Record<Lado, ManoRef | null> }
+/** `hombros`: ancho en el clip; `palma`: largo de palma de quien seña. Unidades: altos de imagen, con Y hacia arriba */
+export interface Referencia { fps: number; hombros: number; palma: number; cuadros: CuadroRef[]; unaSola: boolean; video: { archivo: string; t0: number } | null }
+
+/** dos detecciones coinciden si difieren en menos de esto, en largos de palma (D-I8-10) */
+export const ACUERDO = 0.3;
+/** largo de palma / ancho de hombros de quien seña en cada canal: mediana del percentil 95 del largo en 2D (D-I8-10) */
+const PROPORCION: Record<string, number> = { lifeprint: 0.328, lhts: 0.29, plantilla: 0.29 };
+const K = 132, POSE = 42, CARA = 67;
+
+export function leerNpy(f: string): { d: Float32Array; T: number } {
+  const b = readFileSync(f), v2 = b[6] >= 2, n = v2 ? b.readUInt32LE(8) : b.readUInt16LE(8), o = (v2 ? 12 : 10) + n;
+  const h = b.subarray(v2 ? 12 : 10, o).toString("latin1"), T = Number(/'shape': \((\d+), 132, 4\)/.exec(h)?.[1]);
+  if (!/'<f2'/.test(h) || /True/.test(h) || !T) throw new Error(`${f}: formato inesperado ${h}`);
+  return { d: decodeF16(b.buffer.slice(b.byteOffset + o, b.byteOffset + b.length) as ArrayBuffer), T };
+}
+
+/** une una o dos detecciones [T,132,4] del mismo tramo */
+export function unir(A: Float32Array, B: Float32Array | null, fps: number, aspect: number, proporcion: number): Omit<Referencia, "video"> {
+  const T = Math.min(A.length, B?.length ?? Infinity) / (K * 4);
+  const pt = (d: Float32Array, t: number, k: number): P2 | null => { const i = (t * K + k) * 4; return Number.isFinite(d[i]) ? [d[i] * aspect, -d[i + 1]] : null; };
+  const S = mediana(Array.from({ length: T }, (_, t) => { const a = pt(A, t, POSE + 11), b = pt(A, t, POSE + 12); return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : NaN; }));
+  const palma = S * proporcion;
+  const cuadros = Array.from({ length: T }, (_, t): CuadroRef => {
+    const a = pt(A, t, POSE + 11), b = pt(A, t, POSE + 12);
+    const mano = (h: number): ManoRef | null => {
+      const p: P2[] = [], ok: boolean[] = [];
+      for (let j = 0; j < 21; j++) {
+        const x = pt(A, t, h + j), y = B ? pt(B, t, h + j) : x;
+        if (!x && !y) return null;
+        const u = x ?? y!, w = y ?? x!;
+        p.push([(u[0] + w[0]) / 2, (u[1] + w[1]) / 2]);
+        ok.push(!!x && !!y && Math.hypot(u[0] - w[0], u[1] - w[1]) <= ACUERDO * palma);
+      }
+      return { p, ok };
+    };
+    const f = [61, 62, 63, 64].map((j) => pt(A, t, CARA + j));
+    const cara = f.every(Boolean) ? { c: [(f[2]![0] + f[3]![0]) / 2, (f[0]![1] + f[1]![1]) / 2] as P2, rx: Math.abs(f[2]![0] - f[3]![0]) / 2, ry: Math.abs(f[0]![1] - f[1]![1]) / 2 } : null;
+    return { centro: a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : [NaN, NaN], nariz: pt(A, t, POSE), cara, mano: { left: mano(0), right: mano(21) } };
+  });
+  return { fps, hombros: S, palma, cuadros, unaSola: !B };
+}
+
+let tramos: Map<string, number> | null = null;
+/** referencia de una palabra con video; null si sus landmarks no están en esta máquina */
+export function refPalabra(e: LpEntry & { clip?: string; archivo?: string; t0?: number }): Referencia | null {
+  const D = path.join(DATOS, "derived"), clave = path.basename(e.file, ".f16"), lh = e.fuente === "lhts";
+  const crudo = lh ? path.join(D, "learnhowtosign/landmarks", `${e.clip}.npy`) : path.join(D, "lifeprint_signs", `${e.video_id}.npy`);
+  if (!existsSync(crudo)) return null;
+  if (lh) tramos ??= new Map((JSON.parse(readFileSync(path.join(D, "learnhowtosign/tramos.json"), "utf8")) as { clip: string; i0?: number }[]).filter((x) => x.i0 !== undefined).map((x) => [x.clip, x.i0!]));
+  const i0 = lh ? tramos!.get(e.clip!) : Math.round(e.t0! * e.fps);
+  if (i0 === undefined) return null;
+  const A = leerNpy(crudo).d.subarray(i0 * K * 4, (i0 + e.n) * K * 4), fino = path.join(D, "refinado_manos", e.fuente!, `${clave}.npy`);
+  return { ...unir(A, existsSync(fino) ? leerNpy(fino).d : null, e.fps, e.aspect, PROPORCION[e.fuente!]), video: { archivo: lh ? VIDEO.lhts(e.clip!) : VIDEO.lifeprint(e.archivo!), t0: i0 / e.fps } };
+}
+/** palabra sin video (plantilla asl-signs): sus propios landmarks, una sola detección */
+export const refPlantilla = (f: Float32Array, aspect: number): Referencia => ({ ...unir(f, null, 30, aspect, PROPORCION.plantilla), video: null });
+
+/** letras: mano del video del alfabeto. `img` en 2D (altos de imagen, Y arriba); `mundo` en 3D (metros, ejes del avatar) */
+export interface RefLetra { t: number; img: P2[]; mundo: P3[]; palma: number; trazo: P2[][] | null }
+export function refLetras(): Record<string, RefLetra> | null {
+  const f = path.join(DATOS, "derived/alfabeto_ourberglife/letras.json");
+  if (!existsSync(f)) return null;
+  const j = JSON.parse(readFileSync(f, "utf8")) as { aspect: number; letras: Record<string, { t?: number; t0?: number; t1?: number; img: number[][] | number[][][]; wor: number[][] | number[][][] }> };
+  const xy = (q: number[]): P2 => [q[0] * j.aspect, -q[1]], w3 = (q: number[]): P3 => [q[0], -q[1], -q[2]];
+  return Object.fromEntries(Object.entries(j.letras).map(([L, e]) => {
+    const mov = e.t === undefined, I = (mov ? e.img : [e.img]) as number[][][], W = (mov ? e.wor : [e.wor]) as number[][][];
+    // escala imagen/mundo, por mínimos cuadrados sobre la mano entera; la del trazo es la mediana de sus cuadros
+    const esc = I.map((im, t) => { let a = 0, b = 0; im.forEach((q, k) => { const p = xy(q), p0 = xy(im[0]), m = W[t][k], m0 = W[t][0]; for (const [u, v] of [[p[0] - p0[0], m[0] - m0[0]], [p[1] - p0[1], -(m[1] - m0[1])]]) { a += u * v; b += v * v; } }); return a / b; });
+    const largo = W.map((w) => Math.hypot(...[0, 1, 2].map((c) => w[9][c] - w[0][c])));
+    const palma = mediana(esc) * cuantil(largo, 0.5), k0 = 0;
+    return [L, { t: e.t ?? e.t0!, img: I[k0].map(xy), mundo: W[k0].map(w3), palma, trazo: mov ? I.filter((im) => Number.isFinite(im[0][0] ?? NaN)).map((im) => im.map(xy)) : null }];
+  }));
+}
