@@ -1,22 +1,26 @@
 /**
  * S2: el avatar proyectado al plano del video contra lo que se ve en el video. Cámara de frente y sin perspectiva; escala por
- * el ancho de hombros y el largo de palma de cada persona. Umbrales provisionales: D-I8-11; se calibran y congelan en T06.
+ * el ancho de hombros y el largo de palma de cada persona. Umbrales congelados: D-I8-13.
  */
 import type { Cuadro } from "./avatar";
 import { ang, cuantil, DEG, dist, type Lado, mediana, type P3, sub } from "./geom";
 import type { CuadroRef, ManoRef, P2, Referencia, RefLetra } from "./referencia";
 import type { Rasgo } from "./rasgos";
 
+/** D-I8-13, calibrados a ojo. Cambiar un valor exige anotarlo en DECISION_LOG.md con el motivo. */
 export const U2 = {
-  yemas: 0.15, yemasP90: 0.3,          // largos de palma (§5)
+  yemas: 0.18, yemasP90: 0.36,         // largos de palma, sobre todos los cuadros de una palabra
+  letraYemas: 0.18, letraP90: 0.43,    // lo mismo en una letra quieta: son solo cinco yemas y un cuadro
   desfase: 2,                          // cuadros a 30 fps (§5)
-  amplitud: [0.9, 1.1],                // §5
-  posicion: 0.25,                      // anchos de hombro
+  amplitud: [0.49, 1.62],              // el ruido de la referencia ya ocupa 0,90–1,10
+  posicion: 0.26,                      // anchos de hombro
   palma: 0.9, dedos: 0.9,              // fracción de cuadros medibles
-  contacto: 0.02,                      // metros, piel con piel
-  enTronco: 0.1,                       // fracción de cuadros con la mano metida en el cuerpo (provisional, T06)
+  contacto: 0.025,                     // metros, piel con piel
+  enTronco: 0.25,                      // fracción de cuadros con la mano metida en el cuerpo
   trazo: 0.15, trazoTam: [0.7, 1.3],
 } as const;
+/** valores de partida (§5 y D-I8-11) que la calibración abrió: pasar el umbral y no esto se anota como leve */
+const PARTIDA: Record<string, readonly [number, number]> = { yemas: [0, 0.15], yemas_p90: [0, 0.3], amplitud: [0.9, 1.1], posicion: [0, 0.25], contacto_cara: [0, 0.02], contacto_manos: [0, 0.02] };
 /** qué cuenta como medible */
 const M = { ajuste: 0.2, minCuadros: 8, area: 0.1, recorrido: 0.15, cercaCara: 0.35, dMax: 8, claro: 0.15 };
 const YEMAS = [4, 8, 12, 16, 20], LADOS: Lado[] = ["left", "right"];
@@ -30,7 +34,8 @@ export function medida(id: string, dice: string, v: number, dir: Dir, u: number 
   const [a, b] = typeof u === "number" ? [u, u] : u;
   const margen = dir === "max" ? b - v : dir === "min" ? v - a : dir === "entre" ? Math.min(v - a, b - v) : NaN;
   const regla = dir === "max" ? `≤ ${b}` : dir === "min" ? `≥ ${a}` : dir === "entre" ? `${a} a ${b}` : "informativa";
-  return { id, dice, valor: red(v), regla, ok: Number.isFinite(v) && dir !== "info" ? margen >= 0 : null, margen: red(margen) };
+  const p = PARTIDA[id], ok = Number.isFinite(v) && dir !== "info" ? margen >= 0 : null;
+  return { id, dice, valor: red(v), regla, ok, margen: red(margen), ...(ok && p && (v < p[0] || v > p[1]) ? { leve: true } : {}) };
 }
 
 /** un cuadro en unidades comunes: la muñeca en anchos de hombro desde el centro de los hombros; los dedos en palmas */
@@ -210,8 +215,8 @@ export function compararLetra(ref: RefLetra, H: P3[]): Rasgo[] {
   for (let g = -90; g <= 90; g += 2) { const m = e(g, s).reduce((a, b) => a + b * b, 0); if (m < mg) { mg = m; giro = g; } }
   const E = e(0, s);
   return [
-    medida("yemas", "error mediano de las yemas (palmas)", mediana(E), "max", U2.yemas),
-    medida("yemas_p90", "error p90 de las yemas (palmas)", cuantil(E, 0.9), "max", U2.yemasP90),
+    medida("yemas", "error mediano de las yemas (palmas)", mediana(E), "max", U2.letraYemas),
+    medida("yemas_p90", "error p90 de las yemas (palmas)", cuantil(E, 0.9), "max", U2.letraP90),
     medida("palma", "palma o dorso igual que en el video", Math.abs(R.area) >= M.area ? Number(R.area * A.area > 0) : NaN, "min", U2.palma),
     medida("giro", "giro de la mano que mejor superpone las yemas (°)", giro, "info"),
     medida("escala", "corrección de escala aplicada", s, "info"),

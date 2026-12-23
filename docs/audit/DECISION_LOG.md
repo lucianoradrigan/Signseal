@@ -128,6 +128,39 @@ rasgos fallan en cada letra con los umbrales provisionales. De las palabras no s
    revisión visual encontró un `2`. En lo demás, AMARILLA, con las partes no medibles anotadas. El ojo puede bajar un estado, nunca subirlo:
    si el banco marca ROJA y a la vista parece bien, queda ROJA. M1 y M2 no deciden.
 
+## D-I8-13 — Umbrales congelados (T06, 2026-12-23)
+
+Resultado de aplicar D-I8-12 a la primera muestra (10 palabras, 5 letras). Los juicios están en `revision_visual.json` y se guardaron en
+git antes de abrir los valores. El cálculo se repite con `tools/audit/acuerdo.mjs`; el ruido, con `apps/web/audit/ruido.ts`.
+
+| Medida | Antes | Congelado | Por qué |
+|---|---|---|---|
+| Yemas, mediana | 0,15 | **0,18** | Con 0,36 da el mínimo de desacuerdos: 3 de 20. Es el par más estricto que lo logra |
+| Yemas, p90 | 0,30 | **0,36** | Es la medida que mejor separa las formas distintas |
+| Dedos; palma o dorso | 0,9 | 0,9 | La muestra no pide moverlos. Ninguno detectó por sí solo una forma distinta |
+| Contacto con cara o manos | 2 cm | **2,5 cm** | Punto medio entre el peor bueno (2,1) y el mejor malo (3,1) |
+| Mano metida en el cuerpo | — | **0,25** | Medida nueva: BASIC da 0,50 y las otras nueve 0 |
+| Lugar de la mano | 0,25 | **0,26** | Admite LOYAL en Man (0,257), que se ve en su sitio |
+| Amplitud | 0,9–1,1 | **0,49–1,62** | Ver abajo |
+| Desfase | ± 2 | ± 2 | Sin casos malos en la muestra; lo valida la autoprueba |
+| Letras: yemas, mediana y p90 | 0,15 y 0,30 | **0,18 y 0,43** | A y L se leen bien y dan 0,172 y 0,423. En letras decide S1 |
+| Letras: dedo cerrado que llega a la palma | 0,10 | **0,17** | El meñique de A, L y T flota hasta 0,161 y no cambia la letra |
+| Letras: dedos en curva juntos (C, O) | 0,04 | **0,20** | De frente se ven de lado. En los dedos rectos sigue en 0,04 |
+| Letras: pulgar junto al índice en A | 0,05 | **0,13** | §6 pide que esté al costado, no que haga pinza |
+| Trazo de J y Z, y los demás rasgos de `U1` | D-I8-11 | sin cambios | La muestra no los contradice |
+
+**Interpretaciones que la regla no preveía**, decididas con los valores ya a la vista:
+
+- Un aspecto tiene varias medidas y falla si falla una. Se calibraron juntas, no una por una.
+- **Amplitud.** Entre las dos detecciones del mismo video ya varía de 0,90 a 1,10 (percentiles 5 y 95), así que el margen de §5 no
+  distinguía al avatar del ruido. Además, seis fotos no bastan para juzgarla. Se juzgaron aparte los recorridos dibujados de 12 palabras,
+  dos por cada sexto de amplitud: ninguno cambia la seña y van de 0,49 a 1,62. No se usó el juicio de DONKEY por fotos, que habría abierto
+  el margen hasta 0,37; por eso DONKEY falla. Este umbral solo detecta casos extremos: una amplitud de 0,6 pasa y sigue siendo un recorte.
+- **Ruido de la referencia** (percentil 95): yemas 0,127 y 0,274; lugar 0,04. Ningún umbral queda por debajo.
+
+Lo que se abrió no se da por resuelto: `fidelidad_medida.json` conserva todos los valores, y `FIDELIDAD.md` anota en cada letra lo que
+pasa el umbral pero incumple el valor de partida.
+
 ## Umbrales
 
-Pendientes: se calibran y congelan en T06 según D-I8-12. Hasta entonces rigen la propuesta de §5 de la rutina y D-I8-11.
+Congelados en D-I8-13. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

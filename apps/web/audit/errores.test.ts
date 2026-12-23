@@ -4,7 +4,7 @@ import { applyHandshape, type HandLib, letterPose, type RigPose } from "@signsea
 import { beforeAll, describe, expect, it } from "vitest";
 import { type AvatarNode, cargarAvatar } from "./avatar";
 import { glb, hayPrivados, PUBLICO } from "./catalogo";
-import { dedosCruzados, manoEspejada, pinzaAbierta } from "./errores";
+import { dedosCruzados, manoEnElCuerpo, manoEspejada, pinzaAbierta } from "./errores";
 import { topologia } from "./geometria";
 import { Mano, rasgos } from "./rasgos";
 
@@ -29,6 +29,10 @@ describe.each(casos)("errores conocidos en el avatar %s", (_, archivo) => {
   it("B: índice y medio cruzados", () => { expect(fallas("B", [B])).not.toContain("orden_23"); expect(nuevas("B", B, dedosCruzados([B]))).toContain("orden_23"); });
   it("F: pulgar e índice sin tocarse", () => { expect(fallas("F", [F])).not.toContain("toca_12"); expect(nuevas("F", F, pinzaAbierta([F]))).toContain("toca_12"); });
   it.each(["B", "F"])("%s: mano espejada", (L) => { const p = L === "B" ? B : F; expect(fallas(L, [p])).not.toContain("palma"); expect(nuevas(L, p, manoEspejada([p]))).toContain("palma"); });
+  it("la mano metida en el cuerpo se nota, y delante del cuerpo no", () => {
+    av.sostener(B); expect(av.enTronco("right")).toBe(0); expect(av.enTronco("left")).toBe(0);
+    av.sostener(manoEnElCuerpo([B])[0]); expect(av.enTronco("right")).toBe(1); expect(av.enTronco("left")).toBe(0);
+  });
   it("la malla tiene las dos manos, y ningún peso mal sumado", () => {
     expect(av.malla("left").tris.length).toBeGreaterThan(200); expect(av.malla("right").tris.length).toBeGreaterThan(200);
     expect(topologia(av.root).reduce((s, m) => s + m.pesos_mal, 0)).toBe(0);

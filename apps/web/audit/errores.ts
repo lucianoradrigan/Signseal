@@ -25,3 +25,5 @@ export const dedosCruzados = (ps: RigPose[], g = 14, lado: Lado = "right") => {
 };
 /** F abierta: sin el contacto pulgar–índice y con el índice estirado `g` grados en cada articulación */
 export const pinzaAbierta = (ps: RigPose[], g = 0.5, lado: Lado = "right") => ps.map((p) => ({ ...girar(p, Object.fromEntries(["Proximal", "Intermediate", "Distal"].map((s) => [`${lado}Index${s}`, (q: Q) => rigMath.slerp(q, [0, 0, 0, 1] as unknown as Q, g)]))), touch: undefined }));
+/** el brazo baja hacia atrás y la mano queda dentro del tronco, como en BASIC (T06) */
+export const manoEnElCuerpo = (ps: RigPose[], lado: Lado = "right") => ps.map((p) => girar(p, { [`${lado}UpperArm`]: (q) => rigMath.qmul(q, rigMath.qaxis([1, 0, 0], Math.PI / 2)) }));

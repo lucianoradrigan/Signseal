@@ -14,7 +14,7 @@
 //   --json <ruta>  dónde escribir el resultado                                  --procesos <n> por defecto 6
 //
 // Las láminas quedan en tools/audit/out/laminas (ignorada por git: tienen fotogramas de videos con derechos reservados). El JSON
-// lleva glosas, hashes y medidas: ni landmarks, ni imágenes, ni datos del video. Los umbrales son provisionales hasta T06.
+// lleva glosas, hashes y medidas (`leves`: pasa el umbral, pero no el valor de partida; en pantalla, ~): ni landmarks, ni imágenes, ni datos del video. Umbrales congelados: D-I8-13.
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -40,13 +40,13 @@ const encargar = (e) => new Promise((ok, mal) => {
   let err = ""; p.stderr.on("data", (d) => { err += d; }); p.stdout.resume();
   p.on("close", (c) => (c === 0 && existsSync(salida) ? ok(JSON.parse(readFileSync(salida, "utf8"))) : mal(new Error(err.trim().split("\n").slice(-12).join("\n") || `el proceso terminó con código ${c}`))));
 });
-const marca = (r) => (r.ok === null ? "·" : r.ok ? "✓" : "✗"), sha = (f) => createHash("sha256").update(readFileSync(path.join(PUB, f))).digest("hex");
+const marca = (r) => (r.ok === null ? "·" : r.leve ? "~" : r.ok ? "✓" : "✗"), sha = (f) => createHash("sha256").update(readFileSync(path.join(PUB, f))).digest("hex");
 const git = (...a) => execFileSync("git", a, { cwd: RAIZ, encoding: "utf8" }).trim();
 const segundos = () => `${Math.round((Date.now() - t0) / 1000)} s`;
 
 /** cabecera común: qué se midió y con qué código */
 const cabecera = () => ({ generado: new Date().toISOString().slice(0, 10), commit: git("rev-parse", "--short", "HEAD") + (git("status", "--porcelain", "--", "apps/web/src", "apps/web/audit", "packages/asl-core/src") ? "+cambios" : ""),
-  umbrales: "provisionales (D-I8-11); no asignan estados", avatares: { woman: { archivo: "models/avatar_asl_mujer.glb", sha256: sha("models/avatar_asl_mujer.glb") }, man: { archivo: "models/avatar_asl_hombre.glb", sha256: sha("models/avatar_asl_hombre.glb") } },
+  umbrales: "congelados (D-I8-13)", avatares: { woman: { archivo: "models/avatar_asl_mujer.glb", sha256: sha("models/avatar_asl_mujer.glb") }, man: { archivo: "models/avatar_asl_hombre.glb", sha256: sha("models/avatar_asl_hombre.glb") } },
   letras_privadas_sha256: sha("avatars/private/letras/clips.json") });
 /** una seña por línea: se puede versionar y comparar con diff. null = no medible */
 function guardar(f, senas) {
@@ -55,7 +55,7 @@ function guardar(f, senas) {
     for (const q of AVATAR) {
       const m = s.avatares[q], todas = [...m.s1, ...m.s2];
       for (const r of todas) (reglas[s.tipo] ??= {})[r.id] ??= { mide: r.dice, regla: r.id === "entre" ? "entre los nudillos del medio y del índice" : r.regla };
-      x[q] = { fallas: todas.filter((r) => r.ok === false).map((r) => r.id), valores: s.tipo === "letra" ? Object.fromEntries(todas.map((r) => [r.id, r.valor])) : columnas.map((c) => todas.find((r) => r.id === c)?.valor ?? null), ...(m.medible === undefined ? {} : { medible: m.medible }), ...(m.s4 ? { modelo: m.s4 } : {}), ...(s.s3 ? { render: s.s3[q] } : {}) };
+      x[q] = { fallas: todas.filter((r) => r.ok === false).map((r) => r.id), leves: todas.filter((r) => r.leve).map((r) => r.id), valores: s.tipo === "letra" ? Object.fromEntries(todas.map((r) => [r.id, r.valor])) : columnas.map((c) => todas.find((r) => r.id === c)?.valor ?? null), ...(m.medible === undefined ? {} : { medible: m.medible }), ...(m.s4 ? { modelo: m.s4 } : {}), ...(s.s3 ? { render: s.s3[q] } : {}) };
     }
     return JSON.stringify(x);
   };
@@ -70,7 +70,7 @@ function resumen(senas) {
     const R = S.map((s) => [...s.avatares[q].s1, ...s.avatares[q].s2]), limpias = R.filter((r) => r.length && r.every((x) => x.ok !== false)).length, por = {};
     for (const r of R) for (const x of r) { const c = (por[x.id] ??= [0, 0]); if (x.ok !== null) c[1]++; if (x.ok === false) c[0]++; }
     const M = S.map((s) => s.avatares[q].s4).filter(Boolean);
-    console.log(`\n${q} · ${S.length} ${t}s: ${limpias} sin fallas con los umbrales provisionales${M.length ? `; ${t === "letra" ? "M1" : "M2"} reconoce ${M.filter((m) => m.ok).length} de ${M.length}` : ""}`);
+    console.log(`\n${q} · ${S.length} ${t}s: ${limpias} sin fallas${M.length ? `; ${t === "letra" ? "M1" : "M2"} reconoce ${M.filter((m) => m.ok).length} de ${M.length}` : ""}`);
     console.log(Object.entries(por).filter(([, c]) => c[0]).sort((a, b) => b[1][0] - a[1][0]).slice(0, 12).map(([id, c]) => `  ${id}: falla en ${c[0]} de ${c[1]} medibles`).join("\n"));
   }
 }

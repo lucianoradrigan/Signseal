@@ -55,7 +55,7 @@ export function serieDe(a: Animacion, ref: Referencia) {
 export async function medirPalabra(av: AvatarNode, a: Animacion & { ref: Referencia | null }, mod: Modelos | null): Promise<Medido> {
   if (!a.ref) return { s1: [], s2: [], s4: null, medible: 0 };
   const { serie, cara } = serieDe(a, a.ref), { cuadros, ...m }: Medido & { cuadros: Cuadro[] } = medirSerie(av, a, tramoDe(a), serie, cara, a.ref.hombros);
-  if (a.ref.girada) { m.girada = true; for (const r of m.s2) if (DISTANCIAS.has(r.id)) Object.assign(r, { valor: NaN, ok: null, margen: NaN }); }
+  if (a.ref.girada) { m.girada = true; for (const r of m.s2) if (DISTANCIAS.has(r.id)) Object.assign(r, { valor: NaN, ok: null, margen: NaN, leve: undefined }); }
   const i = mod ? mod.clase(a.sign ?? a.id, a.glosa) : -1;
   return { ...m, s4: mod && i >= 0 ? await mod.palabra(i, landmarksDe(cuadros, a.clip.frames, a.clip.aspect!), a.clip.aspect!) : null };
 }

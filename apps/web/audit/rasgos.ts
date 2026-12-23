@@ -1,18 +1,20 @@
 /**
  * S1: rasgos obligatorios de cada letra (§6 de la rutina), medidos sobre la piel del avatar ya deformada y sobre sus
  * articulaciones, no sobre los ángulos del clip. Distancias en largos de palma (muñeca → nudillo del medio); una separación
- * de 0,05 son unos 5 mm en una mano adulta. Umbrales provisionales: D-I8-11; se calibran y congelan en T06.
+ * de 0,05 son unos 5 mm en una mano adulta. Umbrales congelados: D-I8-13.
  */
 import { ang, cuantil, dibujar, distNubes, dot, enPalma, DEG, type Lado, type Malla, type Marco, marcoPalma, mul, type P3, sub, tapa, uni, visible, type Vista } from "./geom";
 
-/** D-I8-11. Cambiar un valor exige anotarlo en DECISION_LOG.md con el motivo. */
+/** D-I8-13. Cambiar un valor exige anotarlo en DECISION_LOG.md con el motivo. */
 export const U1 = {
   recto: 40,             // doblez de las dos articulaciones medias juntas (°)
   nudilloRecto: 45,      // doblez del nudillo de un dedo "arriba" (°)
   cerrado: 150,          // doblez total de un dedo cerrado (°)
   toca: 0.05,            // piel con piel
-  cierra: 0.1,           // un dedo cerrado llega a la palma o al pulgar
-  ranura: 0.04,          // hueco visible entre dedos juntos
+  costado: 0.13,         // A: el pulgar va junto al índice, sin pinza
+  cierra: 0.17,          // un dedo cerrado llega a la palma o al pulgar
+  ranura: 0.04,          // hueco visible entre dedos rectos y juntos
+  ranuraCurva: 0.2,      // lo mismo con los dedos en curva (C, O): de frente se ven de lado y el hueco casi no se nota
   cruce: 0.05,           // orden lateral de dos yemas
   separa: 0.15, separaAng: 12,
   tapa: 1,               // área en que un dedo tapa a otro: un tercio de un cruce completo (largos² × 100)
@@ -21,7 +23,7 @@ export const U1 = {
   horizontal: 0.5,       // seno: el índice se aparta de la horizontal ≤ 30°
 } as const;
 
-export interface Rasgo { id: string; dice: string; valor: number; regla: string; /** null: no se pudo medir */ ok: boolean | null; margen: number }
+export interface Rasgo { id: string; dice: string; valor: number; regla: string; /** null: no se pudo medir */ ok: boolean | null; margen: number; /** pasa el umbral congelado, pero no el valor de partida (D-I8-13) */ leve?: boolean }
 export type Dedo = 1 | 2 | 3 | 4 | 5;                                // pulgar…meñique
 const NOMBRE = ["palma", "pulgar", "índice", "medio", "anular", "meñique"];
 const FRENTE: P3 = [0, 0, 1], ARRIBA: P3 = [0, 1, 0];
@@ -69,7 +71,8 @@ export class Mano {
 
 type Regla = (h: Mano) => Rasgo[];
 const R = (id: string, dice: string, valor: number, regla: string, margen: number): Rasgo => ({ id, dice, valor: red(valor), regla, ok: margen >= 0, margen: red(margen) });
-const max = (id: string, dice: string, v: number, u: number) => R(id, dice, v, `≤ ${u}`, u - v);
+/** `partida`: el valor más estricto de D-I8-11, si la calibración lo abrió */
+const max = (id: string, dice: string, v: number, u: number, partida = u): Rasgo => ({ ...R(id, dice, v, `≤ ${u}`, u - v), ...(v <= u && v > partida ? { leve: true } : {}) });
 const min = (id: string, dice: string, v: number, u: number) => R(id, dice, v, `≥ ${u}`, v - u);
 const entre = (id: string, dice: string, v: number, a: number, b: number) => R(id, dice, v, `${a} a ${b}`, Math.min(v - a, b - v));
 
@@ -79,14 +82,14 @@ const recto = (d: Dedo, nudillo = true): Regla => (h) => {
 };
 const cerrado = (...ds: Dedo[]): Regla => (h) => ds.flatMap((d) => {
   const [n, a, b] = h.doblez(d);
-  return [min(`cerrado_${d}`, `${NOMBRE[d]} cerrado`, n + a + b, U1.cerrado), max(`cierra_${d}`, `${NOMBRE[d]} llega a la palma o al pulgar`, h.cierre(d), U1.cierra)];
+  return [min(`cerrado_${d}`, `${NOMBRE[d]} cerrado`, n + a + b, U1.cerrado), max(`cierra_${d}`, `${NOMBRE[d]} llega a la palma o al pulgar`, h.cierre(d), U1.cierra, 0.1)];
 });
-const juntos = (a: Dedo, b: Dedo): Regla => (h) => [max(`juntos_${a}${b}`, `${NOMBRE[a]} y ${NOMBRE[b]} sin separación visible`, h.ranura(a, b), U1.ranura)];
+const juntos = (a: Dedo, b: Dedo, u: number = U1.ranura): Regla => (h) => [max(`juntos_${a}${b}`, `${NOMBRE[a]} y ${NOMBRE[b]} sin separación visible`, h.ranura(a, b), u, U1.ranura)];
 /** el dedo `a` es el del lado del pulgar */
 const enOrden = (a: Dedo, b: Dedo): Regla => (h) => [min(`orden_${a}${b}`, `${NOMBRE[a]} y ${NOMBRE[b]} sin cruzarse`, h.yema(a)[0] - h.yema(b)[0], U1.cruce)];
 const separados = (a: Dedo, b: Dedo, s: number = U1.separa, g: number = U1.separaAng): Regla => (h) => [
   min(`separados_${a}${b}`, `${NOMBRE[a]} y ${NOMBRE[b]} separados`, h.hueco(a, b), s), min(`abiertos_${a}${b}`, `ángulo entre ${NOMBRE[a]} y ${NOMBRE[b]}`, ang(h.dir(a), h.dir(b)), g)];
-const toca = (d: Dedo, u: number = U1.toca, desde = 3): Regla => (h) => [max(`toca_1${d}`, `pulgar y ${NOMBRE[d]} se tocan`, h.hueco(1, d, 3, desde), u)];
+const toca = (d: Dedo, u: number = U1.toca, desde = 3): Regla => (h) => [max(`toca_1${d}`, `pulgar y ${NOMBRE[d]} se tocan`, h.hueco(1, d, 3, desde), u, d === 2 ? U1.toca : u)];
 const pulgarRecto: Regla = (h) => [max("pulgar_recto", "pulgar recto", h.doblez(1)[2], 35)];
 const palmaFrente: Regla = (h) => [min("palma", "la palma mira a quien ve", h.m.n[2], U1.frente)];
 const arriba: Regla = (h) => [min("arriba", "la mano apunta hacia arriba", h.m.y[1], U1.arriba)];
@@ -100,10 +103,10 @@ const bajo = (tapan: Dedo[], no: Dedo[]): Regla => (h) => [
 
 /** §6 de la rutina. J y Z: la forma de la mano; el trazo se mide aparte (proyeccion.ts) */
 export const LETRAS: Record<string, Regla[]> = {
-  A: [cerrado(2, 3, 4, 5), pulgarRecto, (h) => [min("costado", "pulgar al costado del índice", h.yema(1)[0] - h.punto(6)[0], -0.05)], toca(2, U1.toca, 1), palmaFrente],
+  A: [cerrado(2, 3, 4, 5), pulgarRecto, (h) => [min("costado", "pulgar al costado del índice", h.yema(1)[0] - h.punto(6)[0], -0.05)], toca(2, U1.costado, 1), palmaFrente],
   B: [recto(2), recto(3), recto(4), recto(5), juntos(2, 3), juntos(3, 4), juntos(4, 5), enOrden(2, 3), enOrden(3, 4), enOrden(4, 5),
     (h) => [max("pulgar_cruzado", "el pulgar cruza la palma más allá del índice", h.yema(1)[0], 0.1), max("pulgar_bajo", "el pulgar queda por debajo de los dedos", h.yema(1)[1], 1.1)], palmaFrente, arriba],
-  C: [(h) => ([2, 3, 4, 5] as Dedo[]).map((d) => entre(`curvo_${d}`, `${NOMBRE[d]} en curva`, h.doblez(d).reduce((a, b) => a + b, 0), 40, 170)), juntos(2, 3), juntos(3, 4),
+  C: [(h) => ([2, 3, 4, 5] as Dedo[]).map((d) => entre(`curvo_${d}`, `${NOMBRE[d]} en curva`, h.doblez(d).reduce((a, b) => a + b, 0), 40, 170)), juntos(2, 3, U1.ranuraCurva), juntos(3, 4, U1.ranuraCurva),
     (h) => [min("opuesto", "pulgar por delante de la palma", h.yema(1)[2], 0.25), entre("abertura", "abertura entre pulgar e índice", h.hueco(1, 2), 0.2, 1.3)]],
   D: [recto(2), toca(3), (h) => ([3, 4, 5] as Dedo[]).map((d) => min(`doblado_${d}`, `${NOMBRE[d]} doblado`, h.doblez(d).reduce((a, b) => a + b, 0), 90)), arriba],
   E: [(h) => ([2, 3, 4, 5] as Dedo[]).map((d) => min(`doblado_${d}`, `${NOMBRE[d]} doblado`, h.doblez(d)[1] + h.doblez(d)[2], 90)),
@@ -119,7 +122,7 @@ export const LETRAS: Record<string, Regla[]> = {
   M: [cerrado(2, 3, 4, 5), bajo([2, 3, 4], []), palmaFrente],
   N: [cerrado(2, 3, 4, 5), bajo([2, 3], [4]), palmaFrente],
   O: [(h) => [max("circulo", "el pulgar toca las yemas del índice o el medio", Math.min(h.hueco(1, 2), h.hueco(1, 3)), U1.toca)],
-    (h) => ([2, 3, 4, 5] as Dedo[]).map((d) => entre(`curvo_${d}`, `${NOMBRE[d]} en curva`, h.doblez(d).reduce((a, b) => a + b, 0), 60, 230)), juntos(2, 3)],
+    (h) => ([2, 3, 4, 5] as Dedo[]).map((d) => entre(`curvo_${d}`, `${NOMBRE[d]} en curva`, h.doblez(d).reduce((a, b) => a + b, 0), 60, 230)), juntos(2, 3, U1.ranuraCurva)],
   P: [recto(2, false), recto(3, false), medioAdelante, pulgarEntre, abajo(-0.2)],
   Q: [recto(2, false), cerrado(3, 4, 5), paralelo, abajo(-0.5)],
   R: [recto(2), recto(3), (h) => [min("cruzados", "índice y medio cruzados", h.yema(3)[0] - h.yema(2)[0], U1.cruce), max("juntos_23", "índice y medio en contacto", h.hueco(2, 3, 2, 2), U1.toca)], cerrado(4, 5), palmaFrente, arriba],

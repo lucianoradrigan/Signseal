@@ -45,9 +45,10 @@ describe("S2: proyección sobre el video", () => {
     const m = medir(pelicula((t) => cuadro(t, { espejo: true })), ref);
     expect(m.palma.valor).toBe(0); expect(m.palma.ok).toBe(false); expect(m.yemas.ok).toBe(false);
   });
-  it("detecta un recorrido recortado al 70 %", () => {
-    const m = medir(pelicula((t) => cuadro(t, { amp: 0.7 })), ref);
-    expect(m.amplitud.valor).toBeCloseTo(0.7, 1); expect(m.amplitud.ok).toBe(false);
+  it("detecta un recorrido recortado: al 70 % es leve (D-I8-13), al 40 % falla", () => {
+    const m = medir(pelicula((t) => cuadro(t, { amp: 0.7 })), ref), n = medir(pelicula((t) => cuadro(t, { amp: 0.4 })), ref);
+    expect(m.amplitud.valor).toBeCloseTo(0.7, 1); expect(m.amplitud).toMatchObject({ ok: true, leve: true });
+    expect(n.amplitud.ok).toBe(false); expect(medir(video, ref).amplitud.leve).toBeUndefined();
   });
   it("la corrección de escala no pasa de 20 %: no tapa dedos encogidos", () => {
     const m = medir(pelicula((t) => cuadro(t, { cierra: 1 })), ref);
