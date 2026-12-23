@@ -48,3 +48,31 @@
 - **No cubierto y riesgos:** la J no se comparó con el video (T08). Conservar `touch` no cierra F, O ni D por sí solo: sus
   clips actuales no lo traen y la biblioteca no lo marca (T07). No se miró nada a ±40°.
 - **Siguiente paso exacto:** T03, `signClip` en `apps/web/src/lib/clips.ts` y su copia en `routes/LookUp.tsx`.
+
+## T03 / Fase 1 — Velocidad real de los videos (2026-12-23, `da2dc9d` → commit de T03)
+
+- **Resultado:** cumple los tres puntos de "Listo cuando". En los clips actuales el cambio se nota en **una** palabra de
+  1 950: ADVANCED RIDE STRATEGIES (59,94 fps) pasa de 1,73 s a 0,87 s, lo que dura en su video.
+- **Cambios** (`02ab129`):
+  - `resampleFps` (`asl-core/src/sequence.ts`): lleva un clip a 30 fps por tiempo, antes del solver. No toca los clips con
+    un desfase total menor que medio cuadro, como todos los de 29,97 fps que hay hoy (D-I8-06).
+  - `PlayerClip.fps`: lo rellenan `signClip` (Words y Look up) y Replay; el reproductor lo aplica con `atPlayerSpeed`.
+  - Look up usa `signClip` mediante `chipClips`; se borró su copia. Si falta un clip privado, ahora muestra un error en vez
+    de leer como movimiento la respuesta equivocada.
+  - `inventario.mjs` calcula la duración mostrada con la regla nueva. `inventario_visible.json` no se regeneró: es la línea
+    base.
+- **Evidencia:**
+  - El `fps` de los índices es correcto: se comparó con `ffprobe` en los 1 949 videos y ninguno se aparta más de 1 cuadro.
+  - `speed.spec.ts` con el código anterior: 4 de 5 fallan (24, 25 y 60 fps en Words, y la frase en Look up; 29,97 ya
+    pasaba). Con la corrección pasan las 5.
+  - Tiempo de reloj en la app, a 1×: ADVANCED RIDE STRATEGIES 1,83 → 1,05 s; MOTHER 0,87 → 0,82 s (sin cambio real). Incluye
+    el arranque, y sin GPU se dibujaba a 10–17 cuadros por segundo.
+  - Capturas antes/después de las dos palabras al 25, 50 y 75 % (Woman, de frente): las poses coinciden. Son temporales.
+- **Archivos medidos (SHA-256):** `lhts/index.json` `fa955937…d5e4` · `lifeprint/index.json` `172d81ff…0701` · el clip de
+  ADVANCED RIDE STRATEGIES `3b37988359e0…` · `avatar_asl_mujer.glb` `660a4cf7…3587`. Ninguno se tocó.
+- **Pruebas:** typecheck pasa · `pnpm test` 268 pasan, 3 omitidas (las de T01) · E2E de 10 archivos: 61 pasan, 5 fallan, las
+  mismas de T01 y T02 (3 de `lookup`, 2 de "hello" en `avatar_clips`), asignadas a T04.
+- **No cubierto y riesgos:** no se corrieron `avatar_visible`, `capture`, `turns` ni las dos de rendimiento, ni el build ni
+  el smoke. Por debajo de 10 cuadros dibujados por segundo el reproductor va más lento que el video, porque limita cada paso
+  a 0,1 s; ya pasaba antes. Las plantillas asl-signs se suponen a 30 fps, y las 205 lo son.
+- **Siguiente paso exacto:** T04. Empezar por las 5 fallas E2E de arriba y las de `avatar_visible`.
