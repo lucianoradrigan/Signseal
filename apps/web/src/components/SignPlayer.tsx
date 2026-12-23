@@ -11,10 +11,10 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  BONE_INDEX, BONES as RIG_BONES, RIG_CFG, buildTimeline, decodeClip, resamplePoses, type ClipFile, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, PLAYER_FPS, type RigPose, slerpPose, solveLetter,
-  solveSequence, TEMPLATE_ASPECT, type WatchHints,
+  BONE_INDEX, RIG_CFG, buildTimeline, type ClipFile, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
+  TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
-import { atPlayerSpeed } from "@/lib/clips";
+import { ASL_MODELS, buildPoses, clipKey, effectiveClips, hasCleanClip, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION } from "@/lib/letters";
 import { reducedMotion } from "@/lib/device";
 import { cn } from "@/lib/utils";
@@ -26,17 +26,7 @@ import { Badge } from "./ui/card";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
 import { ARMADAS, armadaAnchor, baseAnchor, baseHandSpec, type BaseHandSpec, type DomSpec, type Phonology } from "@/avatar/baseHand";
 
-export interface PlayerClip {
-  label: string; kind: "sign" | "letter"; frames: Frames; note?: string;
-  /** sign_id o letra: para la lista de señas que el avatar podría no mostrar bien (ida y vuelta, D-I3-06) */
-  id?: string;
-  /** letras: mano ASL-HG (21×3 de imagen) y su aspecto, para la pose de deletreo del rig */
-  hand?: { pts: number[][]; aspect: number };
-  /** aspecto de las coordenadas de `frames` (plantillas de asl-signs: 9/16; letras sobre el cuerpo neutro: 1) */
-  aspect?: number;
-  /** cuadros por segundo de `frames` (los del video de origen); sin él, 30 */
-  fps?: number;
-}
+export type { PlayerClip };
 const SPEEDS = [0.25, 0.5, 0.75, 1];
 const VIEWS: { v: AvatarView; label: string }[] = [
   { v: "woman", label: "Woman" }, { v: "man", label: "Man" },
@@ -44,26 +34,12 @@ const VIEWS: { v: AvatarView; label: string }[] = [
   { v: "woman_i3", label: "Woman (I3)" }, { v: "man_i3", label: "Man (I3)" }, { v: "simple", label: "Simple figure" },
   { v: "skeleton", label: "Skeleton" }, { v: "classic", label: "Classic figure (v0.1)" },
 ];
-const TRANS = 8;
 const isGlbView = (v: AvatarView) => v === "woman" || v === "man" || v === "woman_3d" || v === "man_3d" || v === "woman_i3" || v === "man_i3";
 /** I5: vistas privadas (solo aparecen si su GLB está en /avatars/private/) */
 const PRIVATE_VIEWS = new Set<AvatarView>(["woman_3d", "man_3d"]);
 /** I7: mano base de una seña (forma, orientación y centro de la palma en el contrato) */
 type BaseHandPlan = BaseHandSpec & { at: [number, number, number]; shift: [number, number, number]; dom?: DomSpec };
 const fonoCache: Record<string, Phonology | null> = {};
-
-/** I4: clips limpios (/avatars/clips.json: idle, letter_X, sign_<id>), en el espacio del contrato */
-let clipLibP: Promise<ClipFile | null> | null = null;
-export function loadClipLib(): Promise<ClipFile | null> {
-  const get = (u: string) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok && !(r.headers.get("content-type") ?? "").includes("text/html") ? r.json() : null)).catch(() => null) as Promise<ClipFile | null>;
-  // I7: letras del video de referencia del alfabeto (privadas, solo en esta máquina): reemplazan a las de la biblioteca
-  clipLibP ??= Promise.all([get("/avatars/clips.json"), get("/avatars/private/letras/clips.json")])
-    .then(([j, ref]) => { if (!j) { clipLibP = null; return null; } return ref?.clips ? { ...j, clips: { ...j.clips, ...ref.clips } } : j; });
-  return clipLibP;
-}
-const clipKey = (c: PlayerClip) => (c.kind === "letter" ? `letter_${c.label.toUpperCase()}` : `sign_${c.id ?? ""}`);
-/** ¿esta seña tiene clip limpio? (si no: solver en vivo de I3, también para los clips de video) */
-export const hasCleanClip = (lib: ClipFile | null, c: PlayerClip) => !!lib?.clips[clipKey(c)];
 
 /** I4: reposo vivo en los avatares 3D: respiración (pecho, ~4 s) y parpadeo natural (irregular, 0,16 s) */
 const BLINKS = [3.4, 4.6, 2.9, 5.1, 3.8];
@@ -79,62 +55,6 @@ function withIdle(p: RigPose, t: number): RigPose {
   return q;
 }
 
-function resampleFrames(f: Frames, n: number): Frames {
-  const m = nFrames(f), out = new Float32Array(n * FR);
-  for (let i = 0; i < n; i++) { const j = Math.min(m - 1, Math.round((i * (m - 1)) / Math.max(1, n - 1))); out.set(f.subarray(j * FR, (j + 1) * FR), i * FR); }
-  return out as Frames;
-}
-
-/** gira el brazo en el hombro alrededor de la vertical del mundo (`ang` > 0: hacia la izquierda de quien seña) sin
- *  cambiar la orientación de la mano en el mundo */
-function slideOut(p: RigPose, side: "left" | "right", ang: number): RigPose {
-  const q: RigPose = { ...p, rot: p.rot.slice() };
-  const ua = BONE_INDEX[`${side}UpperArm`], hd = BONE_INDEX[`${side}Hand`];
-  if (ua === undefined || hd === undefined) return p;
-  const F0 = fk(p), par = F0.wq[RIG_BONES[ua].parent];
-  const r = rigMath.qaxis([0, 1, 0], ang);
-  q.rot[ua] = rigMath.qmul(rigMath.qinv(par), rigMath.qmul(r, F0.wq[ua]));
-  const F1 = fk(q);
-  q.rot[hd] = rigMath.qmul(rigMath.qinv(F1.wq[RIG_BONES[hd].parent]), F0.wq[hd]);
-  return q;
-}
-
-/** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
-function buildPoses(clips: PlayerClip[], lib: ClipFile | null, trans = TRANS): RigPose[] {
-  const per = clips.map((c) => {
-    const n = nFrames(c.frames);
-    const clean = lib?.clips[clipKey(c)];
-    if (clean) return resamplePoses(decodeClip(clean), n);
-    if (c.kind === "letter" && c.hand) { const p = solveLetter(c.hand.pts, c.hand.aspect, "right"); return Array.from({ length: n }, () => p); }
-    return solveSequence(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT));
-  });
-  // I4: entrada y salida desde/hacia el reposo (los clips empiezan y terminan en "idle")
-  const idle = lib?.clips.idle ? decodeClip(lib.clips.idle)[0] : null;
-  if (idle && per.length) {
-    const cleanFirst = !!lib?.clips[clipKey(clips[0])] && (lib?.clips[clipKey(clips[0])]?.n ?? 0) > 1;
-    const cleanLast = !!lib?.clips[clipKey(clips[clips.length - 1])] && (lib?.clips[clipKey(clips[clips.length - 1])]?.n ?? 0) > 1;
-    const first = per[0], last = per[per.length - 1], K = Math.min(7, Math.floor(Math.min(first.length, last.length) / 4));
-    if (!cleanFirst) for (let k = 0; k < Math.min(K, first.length); k++) first[k] = slerpPose(idle, first[k], (k + 1) / (K + 1));
-    if (!cleanLast) for (let k = 0; k < Math.min(K, last.length); k++) { const i = last.length - 1 - k; last[i] = slerpPose(idle, last[i], (k + 1) / (K + 1)); }
-  }
-  // letras dobles (LL, ZZ…): la segunda se desliza un poco hacia afuera (como en el deletreo real); la transición
-  // entre las dos hace el movimiento. Se gira el brazo en el hombro alrededor de la vertical y se conserva la
-  // orientación de la mano.
-  for (let i = 1; i < per.length; i++) {
-    if (clips[i].kind !== "letter" || clips[i - 1].kind !== "letter" || clips[i].label !== clips[i - 1].label) continue;
-    per[i] = per[i].map((p) => slideOut(p, "right", -7 * rigMath.DEG));
-  }
-  const out: RigPose[] = [];
-  per.forEach((ps, i) => {
-    if (i > 0 && clips.length > 1) {
-      const a = per[i - 1][per[i - 1].length - 1], b = ps[0];
-      for (let k = 1; k <= trans; k++) out.push(slerpPose(a, b, k / (trans + 1)));
-    }
-    out.push(...ps);
-  });
-  return out;
-}
-
 /**
  * `slow`: al cambiar a un valor > 0 reproduce desde el inicio a 0,25× (botón "slow motion" de la devolución, I2.3).
  * `compact`: sin barra de cámara ni ayuda de teclado (junto a la cámara del usuario).
@@ -142,7 +62,6 @@ function buildPoses(clips: PlayerClip[], lib: ClipFile | null, trans = TRANS): R
 // I7: parámetros del visor ASL (avatar, model, manobase): la URL manda y se recuerdan en la pestaña;
 // ?avatar=legacy vuelve a los avatares de I3–I5 (y olvida model/manobase) hasta que la URL diga otra cosa.
 const ASL_KEYS = ["avatar", "model", "manobase"] as const;
-const ASL_MODELS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
 let aslProbe: Promise<boolean> | null = null;
 /** I7: los avatares nuevos son los de siempre si sus GLB están en esta máquina; si no, los de I3–I5 */
 function aslAvailable(): Promise<boolean> {
@@ -216,15 +135,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const views = aslMode ? VIEWS.filter((o) => o.v === "woman" || o.v === "man") : (dbg ? VIEWS : VIEWS.filter((o) => o.v === "woman" || o.v === "man" || PRIVATE_VIEWS.has(o.v)))
     .filter((o) => !PRIVATE_VIEWS.has(o.v) || !!glbIds?.includes(o.v));
 
-  // I8 (H1): cada video tiene su fps; aquí se lleva a los 30 de la línea de tiempo para que dure lo mismo que el original
-  // I4: si hay clip limpio, su duración manda (los frames de la plantilla se remuestrean a esa longitud)
-  // letras con movimiento (J, Z): su clip dura ~1 s; al deletrear más rápido se acorta con el ritmo (≥ 8 cuadros)
-  const eff = useMemo(() => clips.map((c) => {
-    const k = lib?.clips[clipKey(c)];
-    if (!k || k.n <= 1) return atPlayerSpeed(c);
-    const n = c.kind === "letter" ? Math.min(k.n, Math.max(8, Math.round(nFrames(c.frames) * 1.6))) : k.n;
-    return { ...c, frames: resampleFrames(c.frames, n), fps: PLAYER_FPS };
-  }), [clips, lib]);
+  // velocidad de cada video y duración de los clips limpios: ver lib/playerPoses.ts
+  const eff = useMemo(() => effectiveClips(clips, lib), [clips, lib]);
   const tl = useMemo(() => buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? transFrames ?? TRANS : 0), [eff, transFrames]);
   const poses = useMemo(() => buildPoses(eff, lib, transFrames ?? TRANS), [eff, lib, transFrames]);
   const T = nFrames(tl.frames);
