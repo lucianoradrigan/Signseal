@@ -44,7 +44,7 @@
   `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a`. Los tres privados no se tocaron.
 - **Pruebas:** typecheck pasa · `pnpm test` 205 pasan, 3 omitidas (las mismas de T01) · E2E de 7 archivos: 54 pasan, 5
   fallan. Las 5 ya fallaban en T01 (3 de `lookup`, 2 de "hello" en `avatar_clips`) y son de T04. La de J y Z, que fallaba,
-  ahora pasa. No se corrieron los otros 9 archivos E2E, el build ni el smoke.
+  ahora pasa. No se corrieron los otros 7 archivos E2E, el build ni el smoke.
 - **No cubierto y riesgos:** la J no se comparó con el video (T08). Conservar `touch` no cierra F, O ni D por sí solo: sus
   clips actuales no lo traen y la biblioteca no lo marca (T07). No se miró nada a ±40°.
 - **Siguiente paso exacto:** T03, `signClip` en `apps/web/src/lib/clips.ts` y su copia en `routes/LookUp.tsx`.
