@@ -38,3 +38,11 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no cambiar la regla, porque la decidió la persona el 19-12. La prueba `lookup.spec.ts` que la espera como
   seña falla por esto; T04 debe ajustarla sin ocultar el cambio.
 - **Si la respuesta es sí:** basta añadirla como excepción, igual que las preguntas WH, en `apps/web/src/lib/lifeprint.ts`.
+
+## P-05 (T02). ¿Look up debe mostrar la letra cuando se busca una sola letra?
+
+- **Situación:** el diccionario privado tiene 24 "palabras" de una letra (`c` a `z`, de Learn How to Sign). Al buscar "j",
+  Look up muestra ese clip de video y no la J de Spelling, así que tampoco sale el aviso de letra con movimiento. No se
+  comprobó si esos videos muestran la letra u otra seña.
+- **Elegido:** no cambiarlo. En palabras deletreadas y en Spelling se usa siempre la letra.
+- **Si la respuesta es sí:** que Look up deletree las entradas de una letra y quitarlas de Words. Encaja en T10.

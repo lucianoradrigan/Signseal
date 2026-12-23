@@ -18,6 +18,19 @@ SHA-256 de cada clip. No guarda landmarks, títulos ni identificadores de los vi
 La E2E completa reescribe `docs/rendimiento.json` y `docs/rendimiento_i3.json`. Esta corrida se hizo con otro proceso
 usando la GPU y varios núcleos, así que se restauraron los archivos versionados, igual que en I4.
 
+## D-I8-04 — `touch` se guarda como texto por mano (T02, 2026-12-23)
+
+Un clip lleva `touch: { right: "--ii-m" }`: un carácter por cuadro (`i` índice, `m` medio, `-` nada), y solo si hay algún
+contacto. Se eligió por ser compacto y compatible: `version` sigue en 1, los clips sin el campo se leen igual y un carácter
+desconocido cuenta como "sin contacto".
+
+## D-I8-05 — `wordClip` no arrastra el contacto de los landmarks (T02, 2026-12-23)
+
+Al conservar `touch`, regenerar los 10 clips limpios habría guardado contactos que hasta ahora se perdían: YES (puño) con
+pinza sostenida y NO alternando entre índice y medio, mientras EAT, que sí lo necesita, no tendría ninguno. Como sus dedos
+salen de la biblioteca, el contacto medido se descarta. Si una forma debe cerrar con el pulgar, hay que marcarlo en la
+biblioteca (T07 y T10).
+
 ## Umbrales
 
 Pendientes: se calibran y congelan en T06. Hasta entonces rige la propuesta de §5 de la rutina.

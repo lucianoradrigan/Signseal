@@ -17,3 +17,34 @@
   recortados a 3 s sin revisar; los landmarks intermedios (16 GB) siguen en un solo disco.
 - **Siguiente paso exacto:** T02. Antes de aplicar `i8/correccion_letras_v2.patch`, tener en cuenta que las 26 letras
   visibles salen de `private/letras/clips.json`: el parche solo cambia las públicas.
+
+## T02 / Fase 1 — Letras corregidas, contacto pulgar–dedo y textos de J y Z (2026-12-23, `375a921` → commit de T02)
+
+- **Resultado:** cumple los cuatro puntos de "Listo cuando". **Ninguna de las 26 letras cambia todavía en esta máquina**:
+  el parche corrige las públicas y las tapa `private/letras/clips.json`. Las visibles se corrigen en T07 y T08.
+- **Cambios:**
+  - `i8/correccion_letras_v2.patch`, aplicado con `git apply` sin conflictos. Cambia T, U, R, I y J en
+    `avatars/clips.json`, la biblioteca y el trazo de J. El parche dejaba valores antiguos en las copias de I, R, T y U
+    dentro de `shapes` (no las usa ninguna palabra); se igualaron y hay una prueba que lo vigila.
+  - H2: `encodeClip`/`decodeClip` conservan `touch`. `wordClip` no lo arrastra (D-I8-05).
+  - H9 y P2: aviso nuevo en el reproductor ("Moving letter: the little finger traces a J"). "What to watch" también decía
+    "Holds still" para J y Z; corregido. Look up usa ahora la misma función que Spelling para crear las letras.
+- **Evidencia:**
+  - `letterT` y `letterJ`: 3 fallan con el código anterior, 3 pasan con el parche.
+  - `clips.touch.test.ts`: 3 fallan antes de corregir H2; ahora pasan las 10, incluida la carga de los `clips.json`
+    público y privado, que no tienen el campo.
+  - Imágenes antes/después de T, U, R, I y J con las letras públicas, en los avatares activos y en los públicos, Woman y
+    Man, de frente. Son temporales (`/tmp/t02`).
+- **Lo que mostraron las imágenes:**
+  - U, R, I: corregidas de frente en los cuatro avatares. En la U queda una ranura fina.
+  - J: baja, engancha y gira la palma hacia el cuerpo.
+  - **T: solo queda bien en los avatares públicos.** En los activos la yema del pulgar no asoma entre índice y medio,
+    aunque `letterT.test.ts` pasa: la prueba mide el esqueleto del contrato, no la malla.
+- **Archivos medidos (SHA-256):** `avatars/clips.json` `faaaf192…8f7a` · `private/letras/clips.json` `31e3dc99…57d0` ·
+  `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a`. Los tres privados no se tocaron.
+- **Pruebas:** typecheck pasa · `pnpm test` 205 pasan, 3 omitidas (las mismas de T01) · E2E de 7 archivos: 54 pasan, 5
+  fallan. Las 5 ya fallaban en T01 (3 de `lookup`, 2 de "hello" en `avatar_clips`) y son de T04. La de J y Z, que fallaba,
+  ahora pasa. No se corrieron los otros 9 archivos E2E, el build ni el smoke.
+- **No cubierto y riesgos:** la J no se comparó con el video (T08). Conservar `touch` no cierra F, O ni D por sí solo: sus
+  clips actuales no lo traen y la biblioteca no lo marca (T07). No se miró nada a ±40°.
+- **Siguiente paso exacto:** T03, `signClip` en `apps/web/src/lib/clips.ts` y su copia en `routes/LookUp.tsx`.
