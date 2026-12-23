@@ -29,12 +29,13 @@ export async function medirLetra(av: AvatarNode, a: Animacion, L: string, ref: R
 }
 
 /** medidas de una palabra que hablan de la forma y no de la distancia: su S1 */
-const S1_PALABRA = new Set(["dedos", "palma", "contacto_cara", "contacto_manos"]);
+const S1_PALABRA = new Set(["dedos", "palma", "contacto_cara", "contacto_manos", "en_tronco"]);
 const DISTANCIAS = new Set(["yemas", "yemas_p90", "posicion", "amplitud", "escala"]);
 export function medirSerie(av: AvatarNode, a: Pick<Animacion, "poses" | "base">, tr: Tramo, ref: Serie, caraDe: (t: number) => CuadroRef["cara"], S: number): Medido & { cuadros: Cuadro[] } {
   const pos = contactosPosibles(ref, caraDe, S, tr), cerca = (x: Tramo[], i: number) => x.some((q) => i >= q.a - 3 && i < q.b + 3);
-  const dCara: Record<Lado, number[]> = { left: [], right: [] }, dManos: number[] = [];
+  const dCara: Record<Lado, number[]> = { left: [], right: [] }, dManos: number[] = [], tapada: Record<Lado, number[]> = { left: [], right: [] };
   const cuadros = recorrer(av, a, (i) => {
+    for (const h of LADOS) if (i >= tr.a && i < tr.b && ref.mano[h][i]) tapada[h].push(Number(av.enTronco(h) >= 0.5));
     for (const h of LADOS) if (cerca(pos.cara[h], i)) dCara[h][i] = av.aCabeza(h);
     if (cerca(pos.manos, i)) { const f = (_: P3, k: number) => k % 3 === 0; dManos[i] = distNubes(av.malla("left").pos.filter(f), av.malla("right").pos.filter(f)); }
   });
@@ -42,7 +43,9 @@ export function medirSerie(av: AvatarNode, a: Pick<Animacion, "poses" | "base">,
   const peor = (ts: Tramo[], d: number[]) => ts.map((q) => Math.min(0.04, ...d.slice(Math.max(0, q.a - 3), q.b + 3).filter((x) => x !== undefined)));
   const cara = LADOS.flatMap((h) => peor(pos.cara[h], dCara[h])), manos = peor(pos.manos, dManos), max = (x: number[]) => (x.length ? Math.max(...x) : NaN);
   const m = comparar(ref, serieAvatar(cuadros), cuadros, tr);
-  const todas = [...m.medidas, medida("contacto_cara", "contacto posible con la cara: distancia de la piel (m)", max(cara), "max", U2.contacto), medida("contacto_manos", "contacto posible entre manos: distancia de la piel (m)", max(manos), "max", U2.contacto)];
+  // la peor de las dos manos, solo en los cuadros en que el video la muestra
+  const dentro = LADOS.filter((h) => tapada[h].length >= 8).map((h) => tapada[h].reduce((x, y) => x + y, 0) / tapada[h].length);
+  const todas = [...m.medidas, medida("en_tronco", "cuadros con la mano metida en el cuerpo (fracción)", max(dentro), "max", U2.enTronco), medida("contacto_cara", "contacto posible con la cara: distancia de la piel (m)", max(cara), "max", U2.contacto), medida("contacto_manos", "contacto posible entre manos: distancia de la piel (m)", max(manos), "max", U2.contacto)];
   return { s1: todas.filter((x) => S1_PALABRA.has(x.id)), s2: todas.filter((x) => !S1_PALABRA.has(x.id)), s4: null, medible: m.medible, cuadros };
 }
 export function serieDe(a: Animacion, ref: Referencia) {

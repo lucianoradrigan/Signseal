@@ -13,6 +13,20 @@
 {"ronda": 1, "glosa": "self care", "woman": [2, 2, 2, 1], "man": [2, 2, 2, 1], "nota": "El pulgar arriba se vuelve un dedo que apunta a la cámara, y las manos no se apilan."},
 {"ronda": 1, "glosa": "thrilled", "woman": [1, 0, 1, 1], "man": [1, 0, 1, 1], "nota": "Conserva el dedo medio doblado y el recorrido."}
 ],
+"recorridos": [
+{"ronda": 1, "glosa": "banana", "woman": 1, "man": 1, "nota": "La subida es más corta."},
+{"ronda": 1, "glosa": "better", "woman": 1, "man": 1, "nota": "Más largo que en el video."},
+{"ronda": 1, "glosa": "crib", "woman": 0, "man": 0},
+{"ronda": 1, "glosa": "designer", "woman": 1, "man": 1, "nota": "La bajada final es más corta."},
+{"ronda": 1, "glosa": "fractions", "woman": 0, "man": 0},
+{"ronda": 1, "glosa": "green", "woman": 1, "man": 1, "nota": "Movimiento muy chico en los tres."},
+{"ronda": 1, "glosa": "mouse", "woman": 1, "man": 1, "nota": "El óvalo queda aplastado."},
+{"ronda": 1, "glosa": "occupational therapist", "woman": 1, "man": 1, "nota": "Más chico."},
+{"ronda": 1, "glosa": "rv", "woman": 0, "man": 0},
+{"ronda": 1, "glosa": "strange", "woman": 1, "man": 1, "nota": "Más ancho."},
+{"ronda": 1, "glosa": "twenty five", "woman": 1, "man": 1, "nota": "Se pierde parte del desplazamiento lateral."},
+{"ronda": 1, "glosa": "whole foods", "woman": 1, "man": 1, "nota": "Más alto."}
+],
 "letras": [
 {"ronda": 1, "letra": "A", "woman": 1, "man": 1, "no_cumple": [], "nota": "El meñique no apoya del todo; se lee como A."},
 {"ronda": 1, "letra": "C", "woman": 1, "man": 1, "no_cumple": [], "nota": "De lado se ve un hueco fino entre los dedos; de frente, no."},

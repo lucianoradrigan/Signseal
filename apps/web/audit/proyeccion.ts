@@ -14,6 +14,7 @@ export const U2 = {
   posicion: 0.25,                      // anchos de hombro
   palma: 0.9, dedos: 0.9,              // fracción de cuadros medibles
   contacto: 0.02,                      // metros, piel con piel
+  enTronco: 0.1,                       // fracción de cuadros con la mano metida en el cuerpo (provisional, T06)
   trazo: 0.15, trazoTam: [0.7, 1.3],
 } as const;
 /** qué cuenta como medible */

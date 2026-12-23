@@ -65,8 +65,9 @@ export function unir(A: Float32Array, B: Float32Array | null, fps: number, aspec
 }
 
 let tramos: Map<string, number> | null = null;
-/** referencia de una palabra con video; null si sus landmarks no están en esta máquina */
-export function refPalabra(e: LpEntry & { clip?: string; archivo?: string; t0?: number }): Referencia | null {
+type Entrada = LpEntry & { clip?: string; archivo?: string; t0?: number };
+/** las dos detecciones de un clip con video; null si no están en esta máquina */
+function leerDetecciones(e: Entrada) {
   const D = path.join(DATOS, "derived"), clave = path.basename(e.file, ".f16"), lh = e.fuente === "lhts";
   const crudo = lh ? path.join(D, "learnhowtosign/landmarks", `${e.clip}.npy`) : path.join(D, "lifeprint_signs", `${e.video_id}.npy`);
   if (!existsSync(crudo)) return null;
@@ -74,7 +75,20 @@ export function refPalabra(e: LpEntry & { clip?: string; archivo?: string; t0?: 
   const i0 = lh ? tramos!.get(e.clip!) : Math.round(e.t0! * e.fps);
   if (i0 === undefined) return null;
   const A = leerNpy(crudo).d.subarray(i0 * K * 4, (i0 + e.n) * K * 4), fino = path.join(D, "refinado_manos", e.fuente!, `${clave}.npy`);
-  return { ...unir(A, existsSync(fino) ? leerNpy(fino).d : null, e.fps, e.aspect, PROPORCION[e.fuente!]), video: { archivo: lh ? VIDEO.lhts(e.clip!) : VIDEO.lifeprint(e.archivo!), t0: i0 / e.fps } };
+  return { A, B: existsSync(fino) ? leerNpy(fino).d : null, i0 };
+}
+/** referencia de una palabra con video; null si sus landmarks no están en esta máquina */
+export function refPalabra(e: Entrada): Referencia | null {
+  const d = leerDetecciones(e);
+  return d && { ...unir(d.A, d.B, e.fps, e.aspect, PROPORCION[e.fuente!]), video: { archivo: e.fuente === "lhts" ? VIDEO.lhts(e.clip!) : VIDEO.lifeprint(e.archivo!), t0: d.i0 / e.fps } };
+}
+/** cada detección por separado, y la unión: para medir el ruido de la referencia (ruido.ts) */
+export function detecciones(e: Entrada) {
+  const d = leerDetecciones(e); if (!d?.B) return null;
+  const u = (a: Float32Array, b: Float32Array | null) => ({ ...unir(a, b, e.fps, e.aspect, PROPORCION[e.fuente!]), video: null });
+  // B trae las manos del refinado y nada más: el cuerpo y la cara salen de A
+  const soloB = new Float32Array(d.A.subarray(0, Math.min(d.A.length, d.B.length))); for (let t = 0; t < soloB.length; t += K * 4) soloB.set(d.B.subarray(t, t + POSE * 4), t);
+  return { a: u(d.A, null), b: u(soloB, null), junta: u(d.A, d.B) };
 }
 /** palabra sin video (plantilla asl-signs): sus propios landmarks, una sola detección */
 export const refPlantilla = (f: Float32Array, aspect: number): Referencia => ({ ...unir(f, null, 30, aspect, PROPORCION.plantilla), video: null });
