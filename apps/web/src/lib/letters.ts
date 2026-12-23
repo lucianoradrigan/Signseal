@@ -1,6 +1,11 @@
 import { LETTERS24 } from "@signseal/asl-core";
 export const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-export const MOTION_LETTERS = new Set(["J", "Z"]);
+/** letras con movimiento: aviso del reproductor y guía de "What to watch" (el avatar traza la letra en el aire) */
+export const LETTER_MOTION: Record<string, { note: string; palm: string; movement: string }> = {
+  J: { note: "Moving letter: the little finger traces a J", palm: "Toward the viewer, then turns toward the body", movement: "The little finger traces a J: down, then hooks and rises" },
+  Z: { note: "Moving letter: the index finger traces a Z", palm: "Down and toward the viewer", movement: "The index finger traces a Z: across, diagonally down, across" },
+};
+export const MOTION_LETTERS = new Set(Object.keys(LETTER_MOTION));
 export const letterIndex = (l: string) => LETTERS24.indexOf(l.toUpperCase());
 export const randomLetter = (exclude?: number) => {
   let i = Math.floor(Math.random() * 24);

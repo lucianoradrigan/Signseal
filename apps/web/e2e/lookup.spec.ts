@@ -30,10 +30,24 @@ test("Texto → Seña: frase con seña, deletreo y número", async ({ page }) =>
 });
 
 test("Texto → Seña: J/Z con aviso de movimiento", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });      // arranca en pausa: la letra activa no avanza sola
   await page.goto("/look-up?q=jazz");
   await expect(page.getByTestId("chips")).toContainText("J-A-Z-Z");
-  await expect(page.getByText("J and Z move in real fingerspelling")).toBeVisible();
-  await expect(page.getByText("Letter with movement, shown as static for now")).toBeVisible();
+  await expect(page.getByText("J and Z move: the signer traces them in the air")).toBeVisible();
+  const player = page.getByTestId("sign-player");
+  await expect(player).toHaveAttribute("data-clip", "clean");          // el trazo sale del clip, no de la foto fija
+  await expect(player).toContainText("Moving letter: the little finger traces a J");
+  await expect(page.getByText(/shown as static/)).toHaveCount(0);
+  // "What to watch" tampoco puede decir que la letra se queda quieta
+  await page.getByTestId("step-mode").check();
+  const watch = page.getByTestId("watch-panel");
+  await expect(watch).toContainText("The little finger traces a J");
+  await expect(watch).not.toContainText("Holds still");
+  await page.getByTestId("next-sign").click();
+  await expect(watch).toContainText("Holds still");                   // A
+  await page.getByTestId("next-sign").click();
+  await expect(player).toContainText("Moving letter: the index finger traces a Z");
+  await expect(watch).toContainText("The index finger traces a Z");
 });
 
 test("diccionario integrado: buscar → ver", async ({ page }) => {

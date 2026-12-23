@@ -4,11 +4,11 @@
  */
 import { holdClip, letterFrame } from "@signseal/asl-core";
 import type { PlayerClip } from "@/components/SignPlayer";
+import { LETTER_MOTION } from "@/lib/letters";
 import { LP_PREFIX, type LpEntry } from "@/lib/lifeprint";
 import { decodeF16, type Sign } from "@/lib/signs";
 
 export interface AlphaEntry { letra: string; mano: number[][]; ancho: number; alto: number }
-export const MOVING = new Set(["J", "Z"]);
 
 /** velocidades de deletreo (letras por segundo) */
 export const SPELL_RATES = [
@@ -26,7 +26,7 @@ export function letterClip(L: string, alpha: AlphaEntry[], hold: number): Player
   const a = alpha.find((x) => x.letra === L);
   return { label: L, kind: "letter", frames: holdClip(letterFrame(a?.mano ?? null, a ? a.ancho / a.alto : 1), hold), id: L, aspect: 1,
     hand: a ? { pts: a.mano, aspect: a.ancho / a.alto } : undefined,
-    note: MOVING.has(L) ? "Letter with movement, shown as static for now" : undefined };
+    note: LETTER_MOTION[L]?.note };
 }
 
 /** deletreo de una palabra (solo letras A–Z) */

@@ -14,6 +14,7 @@ import {
   BONE_INDEX, BONES as RIG_BONES, RIG_CFG, buildTimeline, decodeClip, resamplePoses, type ClipFile, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, type Frames, type RigPose, slerpPose, solveLetter,
   solveSequence, TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
+import { LETTER_MOTION } from "@/lib/letters";
 import { reducedMotion } from "@/lib/device";
 import { cn } from "@/lib/utils";
 import { type AvatarView, debugFromUrl, useSettings } from "@/store/settings";
@@ -252,7 +253,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   }), [eff, fono, tl, poses, aslMode]);
   const keys = useMemo(() => signSegs.flatMap((s) => keyframes(tl.frames.subarray(s.start * FR, s.end * FR)).map((k) => s.start + k)), [tl]); // eslint-disable-line react-hooks/exhaustive-deps
   const hints = useMemo<(WatchHints | null)[]>(() => clips.map((c) => (c.kind === "letter"
-    ? { hand: mirror ? "left" : "right", palm: "Toward the viewer (fingerspelling position)", movement: "Holds still", handshape: `The letter ${c.label}` }
+    ? { hand: mirror ? "left" : "right", palm: LETTER_MOTION[c.label]?.palm ?? "Toward the viewer (fingerspelling position)", movement: LETTER_MOTION[c.label]?.movement ?? "Holds still", handshape: `The letter ${c.label}` }
     : describeSign(c.frames, c.aspect ?? TEMPLATE_ASPECT, mirror))), [clips, mirror]);
 
   // estado compartido con el bucle de render (sin re-render por frame)

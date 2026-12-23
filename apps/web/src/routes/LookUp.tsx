@@ -6,17 +6,17 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { type Chip, holdClip, LETTERS24, letterFrame, lexIndex, resolveText } from "@signseal/asl-core";
+import { type Chip, LETTERS24, lexIndex, resolveText } from "@signseal/asl-core";
 import { type PlayerClip, SignPlayer, useAslAvatars } from "@/components/SignPlayer";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card, Notice } from "@/components/ui/card";
 import { useCatalog, useDatos } from "@/lib/catalog";
+import { type AlphaEntry, letterClip } from "@/lib/clips";
 import { isLp, LP_PREFIX, lpOfClip, lpSource, usePlatformSigns } from "@/lib/lifeprint";
 import { decodeF16, type Sign } from "@/lib/signs";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 
-interface AlphaEntry { letra: string; mano: number[][]; ancho: number; alto: number }
 const LETTER_FRAMES = 15;                         // 0,5 s por letra a 1×
 /** I3.1 (D-I3.1-05): Look up sin texto muestra al avatar signando una seña de ejemplo (pasa la ida y vuelta M2) */
 const EXAMPLE = "hello";
@@ -64,12 +64,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
             const r = await fetch(`/avatars/private/${e.file}`);
             out.push({ label: c.gloss, kind: "sign", frames: decodeF16(await r.arrayBuffer()), chip: ci, id: LP_PREFIX + e.glosa, aspect: e.aspect });
           } else out.push({ label: c.gloss, kind: "sign", frames: await template(s, cat!.index.package), chip: ci, id: s.sign_id });
-        } else for (const L of c.letters) {
-          const a = alpha!.find((x) => x.letra === L);
-          out.push({ label: L, kind: "letter", chip: ci, frames: holdClip(letterFrame(a?.mano ?? null, a ? a.ancho / a.alto : 1), LETTER_FRAMES),
-            id: L, aspect: 1, hand: a ? { pts: a.mano, aspect: a.ancho / a.alto } : undefined,
-            note: c.moving.includes(L) ? "Letter with movement, shown as static for now" : undefined });
-        }
+        } else for (const L of c.letters) out.push({ ...letterClip(L, alpha!, LETTER_FRAMES), chip: ci });
       }
       return out;
     },
