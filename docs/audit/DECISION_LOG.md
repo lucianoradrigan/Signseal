@@ -102,6 +102,32 @@ Escritos antes de medir con el banco. T06 los calibra y congela; hasta entonces 
 3. En 24 palabras reales elegidas por hash, 12 por canal: un desfase de 5 cuadros cambia el medido en 5 ± 1, y la mano espejada
    cambia palma por dorso. Las dos cosas en ≥ 90 % de los casos medibles.
 
+## D-I8-12 — Cómo se calibran los umbrales (T06, 2026-12-23)
+
+Escrito antes de mirar las láminas de la muestra. No es del todo ciego: T05 ya publicó los totales por medida, y quien calibra vio qué
+rasgos fallan en cada letra con los umbrales provisionales. De las palabras no se miró ningún valor individual.
+
+1. **Muestra.** 10 palabras con video, dos por cada quinto del error de yemas (promedio de Woman y Man), y 5 letras quietas. Dentro de
+   cada grupo decide el hash de `T06:<glosa>`. El programa muestra solo los nombres, sin el valor ni el quinto. Quedan fuera las 12
+   palabras que ya miró T05 y las de persona girada.
+2. **Juicio a ojo, antes de ver los valores.** Seis instantes repartidos por la seña, de cuerpo y de mano, con el video, Woman y Man. Por
+   avatar se anotan cuatro aspectos: forma, orientación, lugar (con sus contactos) y movimiento. `0` igual; `1` se nota una diferencia,
+   pero es la misma forma, el mismo lugar o el mismo recorrido; `2` distinta: otra forma, otro lugar, un contacto perdido o un recorrido
+   que cambia la seña; `?` no se puede juzgar. En las letras se juzga cada rasgo de §6: se cumple o no.
+3. **Regla.** Un umbral separa los `2` del resto.
+   - Si los valores no se mezclan: el punto medio entre el peor `0–1` y el mejor `2`.
+   - Si se mezclan: el valor con menos desacuerdos; en empate, el más estricto.
+   - Si la muestra no tiene ningún `2` de ese aspecto: queda el valor de §5 o de D-I8-11. Solo se abre si un caso juzgado `0` o `1` lo
+     incumple, y justo hasta admitirlo.
+   - Ningún umbral puede ser más estricto que el ruido de la referencia: el percentil 95 de comparar entre sí las dos detecciones
+     independientes del mismo video.
+4. **Congelar y validar.** Con los umbrales ya escritos aquí, se juzgan otras 10 palabras elegidas igual y las 21 letras restantes. Se
+   informa el acuerdo entre ojo y banco, palabra por palabra. **Meta: 80 %.** Si no se llega, se permite una sola recalibración con
+   las dos muestras y una tercera muestra nueva para validarla. Lo que salga después se informa y no se toca.
+5. **Estado.** Decide el peor de los dos avatares, porque el aviso de la interfaz no distingue cuál se ve. ROJA si falla una medida o si la
+   revisión visual encontró un `2`. En lo demás, AMARILLA, con las partes no medibles anotadas. El ojo puede bajar un estado, nunca subirlo:
+   si el banco marca ROJA y a la vista parece bien, queda ROJA. M1 y M2 no deciden.
+
 ## Umbrales
 
-Pendientes: se calibran y congelan en T06. Hasta entonces rigen la propuesta de §5 de la rutina y D-I8-11.
+Pendientes: se calibran y congelan en T06 según D-I8-12. Hasta entonces rigen la propuesta de §5 de la rutina y D-I8-11.
