@@ -24,7 +24,7 @@ import { fidelityOf } from "@/lib/fidelity";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/card";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
-import { ARMADAS, armadaAnchor, baseAnchor, baseHandSpec, type BaseHandSpec, type DomSpec, type Phonology } from "@/avatar/baseHand";
+import { ARMADAS, armadaPlan, baseAnchor, type BaseHandPlan, baseHandSpec, type Phonology } from "@/avatar/baseHand";
 
 export type { PlayerClip };
 const SPEEDS = [0.25, 0.5, 0.75, 1];
@@ -37,8 +37,6 @@ const VIEWS: { v: AvatarView; label: string }[] = [
 const isGlbView = (v: AvatarView) => v === "woman" || v === "man" || v === "woman_3d" || v === "man_3d" || v === "woman_i3" || v === "man_i3";
 /** I5: vistas privadas (solo aparecen si su GLB está en /avatars/private/) */
 const PRIVATE_VIEWS = new Set<AvatarView>(["woman_3d", "man_3d"]);
-/** I7: mano base de una seña (forma, orientación y centro de la palma en el contrato) */
-type BaseHandPlan = BaseHandSpec & { at: [number, number, number]; shift: [number, number, number]; dom?: DomSpec };
 const fonoCache: Record<string, Phonology | null> = {};
 
 /** I4: reposo vivo en los avatares 3D: respiración (pecho, ~4 s) y parpadeo natural (irregular, 0,16 s) */
@@ -156,11 +154,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   baseRef.current = useMemo(() => eff.map((c, i) => {
     const seg = tl.segments.find((g) => !g.transition && g.clip === i);
     // señas armadas (TOUCH…): siempre en el visor ASL, desde su descripción
-    const arm = aslMode && c.kind === "sign" ? ARMADAS[c.label.toLowerCase()] : undefined;
-    if (arm && seg && poses.length >= seg.end) {
-      const at = armadaAnchor(poses.slice(seg.start, seg.end), "right");
-      return at ? { ...arm.base, at, shift: [0, 0, 0] as [number, number, number], dom: arm.dom } : null;
-    }
+    if (aslMode && c.kind === "sign" && ARMADAS[c.label.toLowerCase()] && seg && poses.length >= seg.end) return armadaPlan(c.label, poses.slice(seg.start, seg.end));
     const sp = c.kind === "sign" && c.id ? baseHandSpec(fono[c.id]) : null;
     if (!sp || !seg || poses.length < seg.end) return null;
     const r = baseAnchor(poses.slice(seg.start, seg.end), "right", sp.palm);

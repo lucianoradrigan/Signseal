@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { decodeF16 } from "@/lib/signs";
 import type { LpEntry } from "@/lib/lifeprint";
-import { cuantil, type Lado, mediana, type P3 } from "./geom";
+import { type Lado, mediana, type P3 } from "./geom";
 
 export const DATOS = process.env.ASL_DATA_ROOT ?? "/mnt/datos/asl-datset";
 export const VIDEO = {
@@ -78,17 +78,18 @@ export const refPlantilla = (f: Float32Array, aspect: number): Referencia => ({ 
 
 /** letras: mano del video del alfabeto. `img` en 2D (altos de imagen, Y arriba); `mundo` en 3D (metros, ejes del avatar) */
 export interface RefLetra { t: number; img: P2[]; mundo: P3[]; palma: number; trazo: P2[][] | null }
+/** cuadros del trazo dentro del tramo de J y Z en letras.json, vistos en el video: antes y después hay pausa o la letra vecina */
+const TRAZO: Record<string, [number, number]> = { J: [4, 24], Z: [27, 50] };
 export function refLetras(): Record<string, RefLetra> | null {
   const f = path.join(DATOS, "derived/alfabeto_ourberglife/letras.json");
   if (!existsSync(f)) return null;
   const j = JSON.parse(readFileSync(f, "utf8")) as { aspect: number; letras: Record<string, { t?: number; t0?: number; t1?: number; img: number[][] | number[][][]; wor: number[][] | number[][][] }> };
   const xy = (q: number[]): P2 => [q[0] * j.aspect, -q[1]], w3 = (q: number[]): P3 => [q[0], -q[1], -q[2]];
   return Object.fromEntries(Object.entries(j.letras).map(([L, e]) => {
-    const mov = e.t === undefined, I = (mov ? e.img : [e.img]) as number[][][], W = (mov ? e.wor : [e.wor]) as number[][][];
+    const mov = e.t === undefined, [a, b] = TRAZO[L] ?? [0, 0], I = (mov ? (e.img as number[][][]).slice(a, b + 1) : [e.img]) as number[][][], W = (mov ? (e.wor as number[][][]).slice(a, b + 1) : [e.wor]) as number[][][];
     // escala imagen/mundo, por mínimos cuadrados sobre la mano entera; la del trazo es la mediana de sus cuadros
     const esc = I.map((im, t) => { let a = 0, b = 0; im.forEach((q, k) => { const p = xy(q), p0 = xy(im[0]), m = W[t][k], m0 = W[t][0]; for (const [u, v] of [[p[0] - p0[0], m[0] - m0[0]], [p[1] - p0[1], -(m[1] - m0[1])]]) { a += u * v; b += v * v; } }); return a / b; });
     const largo = W.map((w) => Math.hypot(...[0, 1, 2].map((c) => w[9][c] - w[0][c])));
-    const palma = mediana(esc) * cuantil(largo, 0.5), k0 = 0;
-    return [L, { t: e.t ?? e.t0!, img: I[k0].map(xy), mundo: W[k0].map(w3), palma, trazo: mov ? I.filter((im) => Number.isFinite(im[0][0] ?? NaN)).map((im) => im.map(xy)) : null }];
+    return [L, { t: e.t ?? e.t0! + a / 30, img: I[0].map(xy), mundo: W[0].map(w3), palma: mediana(esc) * mediana(largo), trazo: mov ? I.map((im) => im.map(xy)) : null }];
   }));
 }

@@ -10,6 +10,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { RigPose } from "@signseal/asl-core";
 import { type AslModel, createAvatarController, modelFromScene } from "@/avatar/controller";
+import type { BaseHandPlan } from "@/avatar/baseHand";
 import type { Lado, Malla, P3, Tri } from "./geom";
 
 export const sha256 = (f: string) => createHash("sha256").update(readFileSync(f)).digest("hex");
@@ -111,10 +112,36 @@ export async function cargarAvatar(file: string) {
     const brazo = (lado: Lado) => ({ hombro: donde(`${lado}UpperArm`), codo: donde(`${lado}LowerArm`) });
     return { mano: { left: mano("left"), right: mano("right") }, brazo: { left: brazo("left"), right: brazo("right") }, nariz: p3(H("head").localToWorld(v.copy(narizLocal))) };
   };
+  // cabeza (piel, pelo y cara) como nube quieta respecto a su hueso, en celdas de 2 cm: para medir a qué distancia pasa la mano
+  const hueso = H("head"), inv0 = hueso.matrixWorld.clone().invert(), CELDA = 0.02, celdas = new Map<string, THREE.Vector3[]>();
+  const clave = (x: number, y: number, z: number) => `${x},${y},${z}`, c3 = (q: THREE.Vector3) => [q.x, q.y, q.z].map((k) => Math.floor(k / CELDA));
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
+    const si = m.geometry.getAttribute("skinIndex"), sw = m.geometry.getAttribute("skinWeight"); if (!si || !sw) return;
+    const deCabeza = m.skeleton.bones.map((b) => { for (let q: THREE.Object3D | null = b; q; q = q.parent) if (q === hueso) return true; return false; });
+    for (let i = 0; i < si.count; i++) {
+      let w = 0; for (let k = 0; k < 4; k++) if (deCabeza[si.getComponent(i, k)]) w += sw.getComponent(i, k);
+      if (w < 0.6) continue;
+      const q = m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld), k = clave(...(c3(q) as P3));
+      (celdas.get(k) ?? celdas.set(k, []).get(k)!).push(q);
+    }
+  });
+  /** distancia (m) de la piel de una mano a la cabeza; Infinity si pasa a más de 4 cm */
+  const aCabeza = (lado: Lado): number => {
+    const T = hueso.matrixWorld.clone().multiply(inv0).invert();      // deshace el movimiento de la cabeza desde el reposo
+    let d = Infinity;
+    malla(lado).pos.forEach((p, i) => {
+      if (i % 3) return;
+      const q = v.set(...p).applyMatrix4(T), [a, b, c] = c3(q);
+      for (let x = a - 2; x <= a + 2; x++) for (let y = b - 2; y <= b + 2; y++) for (let z = c - 2; z <= c + 2; z++) for (const u of celdas.get(clave(x, y, z)) ?? []) d = Math.min(d, u.distanceTo(q));
+    });
+    return d;
+  };
   /** el contacto pulgar–dedo del controlador entra en 1/8 s: a 30 cuadros por segundo, como en el reproductor */
   const poner = (p: RigPose, dt = 1 / 30) => { ctl.setSignPose(p); ctl.update(dt); };
   /** pose sostenida, con el contacto ya cerrado (una letra quieta) */
   const sostener = (p: RigPose) => { for (let i = 0; i < 8; i++) poner(p); };
-  return { file, root, model, ctl, malla, cuadro, poner, sostener };
+  const base = (b: BaseHandPlan | null) => { ctl.setBaseHand(b && { side: "left", at: b.at, shift: b.shift, palm: b.palm, shape: b.shape, dom: b.dom }); if (!b) for (let i = 0; i < 12; i++) ctl.update(1 / 30); };   // al soltarla vuelve en 0,25 s
+  return { file, root, model, ctl, malla, cuadro, aCabeza, base, poner, sostener };
 }
 export type AvatarNode = Awaited<ReturnType<typeof cargarAvatar>>;

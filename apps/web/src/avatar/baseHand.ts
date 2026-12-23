@@ -87,3 +87,9 @@ export function armadaAnchor(poses: RigPose[], dominant: Side): [number, number,
   const c = fk(poses[Math.floor(poses.length / 2)]).pos[BI.chest], sx = dominant === "right" ? 1 : -1;
   return [c[0] + 0.03 * sx, c[1] + 0.03, c[2] + 0.27];
 }
+export type BaseHandPlan = BaseHandSpec & { at: [number, number, number]; shift: [number, number, number]; dom?: DomSpec };
+/** plan de la mano base si la palabra es una seña armada; `poses`: las de esa seña */
+export function armadaPlan(label: string, poses: RigPose[]): BaseHandPlan | null {
+  const arm = ARMADAS[label.toLowerCase()], at = arm && armadaAnchor(poses, "right");
+  return at ? { ...arm.base, at, shift: [0, 0, 0], dom: arm.dom } : null;
+}

@@ -98,7 +98,7 @@ const paralelo: Regla = (h) => [max("paralelo", "índice y pulgar paralelos", an
 const bajo = (tapan: Dedo[], no: Dedo[]): Regla => (h) => [
   ...tapan.map((d) => min(`sobre_${d}`, `${NOMBRE[d]} por encima del pulgar`, h.tapa(d, 1), U1.tapa)), ...no.map((d) => max(`libre_${d}`, `el pulgar no pasa bajo el ${NOMBRE[d]}`, h.tapa(d, 1), U1.tapa))];
 
-/** §6 de la rutina. J y Z: la forma de la mano; el trazo se mide aparte (trazo.ts) */
+/** §6 de la rutina. J y Z: la forma de la mano; el trazo se mide aparte (proyeccion.ts) */
 export const LETRAS: Record<string, Regla[]> = {
   A: [cerrado(2, 3, 4, 5), pulgarRecto, (h) => [min("costado", "pulgar al costado del índice", h.yema(1)[0] - h.punto(6)[0], -0.05)], toca(2, U1.toca, 1), palmaFrente],
   B: [recto(2), recto(3), recto(4), recto(5), juntos(2, 3), juntos(3, 4), juntos(4, 5), enOrden(2, 3), enOrden(3, 4), enOrden(4, 5),

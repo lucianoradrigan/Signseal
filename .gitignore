@@ -40,3 +40,6 @@ apps/web/public/avatars/private/
 apps/web/public/models/avatar_asl*.glb
 apps/web/public/models/bone_map.json
 assets_src/avatar_asl/
+
+# Banco de fidelidad (I8): láminas con fotogramas de videos con derechos reservados
+tools/audit/out/

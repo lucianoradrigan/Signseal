@@ -24,15 +24,14 @@ async function indice(url: string): Promise<LpEntry[]> {
   } catch { return []; }
 }
 
+/** clips de los dos canales de referencia que hay en esta máquina (vacío si no están) */
+export async function loadLifeprint(): Promise<LpEntry[]> {
+  const [lp, lh] = await Promise.all([indice("/avatars/private/lifeprint/index.json"), indice("/avatars/private/lhts/index.json")]);
+  const ya = new Set(lp.map((e) => e.glosa));
+  return [...lp.map((e) => ({ ...e, fuente: "lifeprint" as const })), ...lh.filter((e) => !ya.has(e.glosa)).map((e) => ({ ...e, fuente: "lhts" as const }))];
+}
 export function useLifeprint() {
-  return useQuery({
-    queryKey: ["lifeprint"], staleTime: Infinity, retry: false,
-    queryFn: async (): Promise<LpEntry[]> => {
-      const [lp, lh] = await Promise.all([indice("/avatars/private/lifeprint/index.json"), indice("/avatars/private/lhts/index.json")]);
-      const ya = new Set(lp.map((e) => e.glosa));
-      return [...lp.map((e) => ({ ...e, fuente: "lifeprint" as const })), ...lh.filter((e) => !ya.has(e.glosa)).map((e) => ({ ...e, fuente: "lhts" as const }))];
-    },
-  });
+  return useQuery({ queryKey: ["lifeprint"], staleTime: Infinity, retry: false, queryFn: loadLifeprint });
 }
 
 /** de qué video sale el movimiento (para la nota de la referencia) */
