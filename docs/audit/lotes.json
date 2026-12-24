@@ -1,5 +1,5 @@
 {
-"_": "Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-42). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada",
+"_": "Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-43). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada",
 "lotes": [
 { "lote": 1, "causa": "solver", "fecha": "2026-12-24", "activadas": 16, "sin_fallas": 10, "palabras": [
  {"glosa":"pepsi","resultado":"activada","desde":"el de hoy","sha256":"d87b1d041aa0","pasos":"soft+depth+face","forma":{"hoy":[0.239,0.579],"nuevo":[0.052,0.137]},"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
@@ -3150,6 +3150,28 @@
  {"glosa":"school","resultado":"activada","desde":"el de hoy","sha256":"170253d3f923","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.244,0.634],"nuevo":[0.134,0.448]},"gana":["yemas (W)","amplitud (W)","yemas (M)"],"quedan":["yemas_p90 (W)","yemas_p90 (M)","amplitud (M)"]},
  {"glosa":"tea","resultado":"sin activar","motivo":"a la vista: la muñeca se retuerce al mojar la bolsita y la mano queda con el pulgar hacia abajo","desde":"el de hoy","sha256":"53f975c0bf3b","pasos":"ninguno","parte":0.75,"forma":{"hoy":[0.316,0.42],"nuevo":[0.107,0.339]},"gana":["yemas (W)","yemas_p90 (W)","contacto_manos (M)","yemas (M)","yemas_p90 (M)"]},
  {"glosa":"delivery driver","resultado":"activada","desde":"el de hoy","sha256":"c903a7f9f967","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.258,0.622],"nuevo":[0.128,0.32]},"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]}
+]},
+{ "lote": 150, "causa": "AMARILLA sin ajustar", "fecha": "2026-12-24", "ajuste": 8, "activadas": 13, "sin_fallas": 13, "palabras": [
+ {"glosa":"library","resultado":"activada","desde":"el de hoy","sha256":"2f4c6a632f88","pasos":"soft+depth+face","forma":{"hoy":[0.072,0.235],"nuevo":[0.054,0.118]}},
+ {"glosa":"mothers day","resultado":"activada","desde":"el de hoy","sha256":"60fcd17cf130","pasos":"soft+depth+face","forma":{"hoy":[0.146,0.296],"nuevo":[0.065,0.151]}},
+ {"glosa":"can","resultado":"activada","desde":"el de hoy","sha256":"d6ea53d35dd0","pasos":"soft+depth","forma":{"hoy":[0.156,0.274],"nuevo":[0.085,0.192]}},
+ {"glosa":"europe","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"6c28bb3b42b3","pasos":"soft+depth+face","forma":{"hoy":[0.128,0.282],"nuevo":[0.069,0.244]}},
+ {"glosa":"twenty five","resultado":"sin activar","motivo":"temblor 0.09 → 0.122 (W); temblor 0.091 → 0.122 (M)","desde":"el de hoy","sha256":"0678a9c0602f","pasos":"soft+depth+face","forma":{"hoy":[0.117,0.228],"nuevo":[0.031,0.084]}},
+ {"glosa":"verse","resultado":"sin activar","motivo":"a la vista: el índice se queda en el borde del pulgar; en el video cruza la palma, como hoy","desde":"el de hoy","sha256":"d46b00187c8f","pasos":"soft+depth+face","forma":{"hoy":[0.172,0.26],"nuevo":[0.036,0.098]}},
+ {"glosa":"drop","resultado":"sin activar","motivo":"deja de pasar: dedos (W), dedos (M); fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"f61844767dcf","pasos":"soft+depth+face","forma":{"hoy":[0.162,0.345],"nuevo":[0.1,0.357]}},
+ {"glosa":"orthodox","resultado":"activada","desde":"el de hoy","sha256":"66df07dfa382","pasos":"soft+depth+face","forma":{"hoy":[0.172,0.348],"nuevo":[0.056,0.117]}},
+ {"glosa":"billion","resultado":"activada","desde":"el de hoy","sha256":"149d24a0d3ca","pasos":"soft+depth","forma":{"hoy":[0.151,0.294],"nuevo":[0.031,0.061]}},
+ {"glosa":"surprise","resultado":"sin activar","motivo":"deja de pasar: contacto_cara (W)","desde":"el de hoy","sha256":"4902f378fb13","pasos":"soft","forma":{"hoy":[0.164,0.312],"nuevo":[0.064,0.154]}},
+ {"glosa":"devil","resultado":"activada","desde":"el de hoy","sha256":"c6627287e767","pasos":"soft+depth+face","forma":{"hoy":[0.154,0.29],"nuevo":[0.059,0.135]}},
+ {"glosa":"deer","resultado":"sin activar","motivo":"a la vista: los dedos quedan más juntos que hoy; en el video están bien separados","desde":"el de hoy","sha256":"7c8959a8cbc6","pasos":"soft+depth+face","forma":{"hoy":[0.123,0.257],"nuevo":[0.032,0.102]}},
+ {"glosa":"last year","resultado":"activada","desde":"el de hoy","sha256":"e035aaa968be","pasos":"soft+depth+face","forma":{"hoy":[0.171,0.34],"nuevo":[0.066,0.181]}},
+ {"glosa":"july","resultado":"activada","desde":"el de hoy","sha256":"ca2ac76c1548","pasos":"soft","forma":{"hoy":[0.154,0.277],"nuevo":[0.103,0.188]}},
+ {"glosa":"ruler","resultado":"activada","desde":"el de hoy","sha256":"842c579ffb03","pasos":"soft+depth+face","forma":{"hoy":[0.165,0.303],"nuevo":[0.061,0.111]}},
+ {"glosa":"under","resultado":"activada","desde":"el de hoy","sha256":"7b17d2fc48c4","pasos":"soft+depth+face","forma":{"hoy":[0.125,0.233],"nuevo":[0.085,0.185]}},
+ {"glosa":"domino's","resultado":"activada","desde":"el de hoy","sha256":"7eab07dda7ce","pasos":"soft+depth+face","forma":{"hoy":[0.154,0.287],"nuevo":[0.079,0.193]}},
+ {"glosa":"movie","resultado":"activada","desde":"el de hoy","sha256":"901b7e00b99e","pasos":"soft+depth+face","forma":{"hoy":[0.092,0.228],"nuevo":[0.048,0.131]}},
+ {"glosa":"sour","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"eef87ee1a322","pasos":"soft+depth+face","forma":{"hoy":[0.143,0.219],"nuevo":[0.073,0.199]}},
+ {"glosa":"holiday","resultado":"activada","desde":"el de hoy","sha256":"6f1edce78164","pasos":"soft+depth+face","forma":{"hoy":[0.158,0.296],"nuevo":[0.032,0.082]}}
 ]}
 ]
 }
