@@ -226,7 +226,10 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Sigue sin decidir** si esas palabras se deletrean y si los títulos salen de Words. Recomiendo las dos cosas, en T14.
 - **DECIDIDO por la persona (2026-12-24):** sí. Las palabras que sigan con el video equivocado se deletrean, con un aviso de que no hay seña disponible. Ninguna debe mostrar la seña británica ni la de otra palabra. Añadir una prueba.
 - **DECIDIDO también (2026-12-24):** los títulos de capítulo, como TIPS, salen de Words.
-- **Estado:** pendiente, en T14.
+- **Hecho en T14 (D-I8-55):** 31 palabras se deletrean con el aviso "No sign available for this word yet" y 35 títulos salen de Words, que pasa de 1 951 a 1 916. APARTMENT y GOOD AFTERNOON ya no enseñan la seña británica. Lo comprueba `apps/web/src/lib/noSign.test.ts`.
+- **Seis de esas 31 no estaban en la lista:** COMPUTER, YOUTUBE, THIS, AMBULANCE, IX THIS y MACHINE CL mostraban la oración entera del video. La seña de COMPUTER parece estar al principio de su clip: se podría recuperar cortándolo, pero es otro ajuste y no lo hice.
+- **Conviene confirmar los 35 títulos** (`"no_sale": true` en `docs/audit/referencias.json`): los elegí yo, leyendo su nombre y mirando el video.
+- **Estado:** cerrado.
 
 ## P-22 (T11). ¿Las palabras corregidas se ven bien?
 
@@ -255,7 +258,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** respetar la regla, que se escribió antes de medir (D-I8-28).
 - **Si la respuesta es sí:** anotar la regla nueva en `DECISION_LOG.md` antes de volver a medir, cambiar `regla` en `apps/web/audit/lotes.ts` y preparar un lote con esas palabras (`lotes.mjs preparar N --pedido x.json`). Hay que mirarlas antes de activarlas.
 - **DECIDIDO por la persona (2026-12-24):** no aflojar la regla. Esas palabras quedan ROJA y se añaden a la lista de revisión (P-22) como "por poco".
-- **Estado:** la lista, en T14.
+- **Hecho en T14:** "por poco" está definido en D-I8-56 y la lista está en `docs/audit/revision_p22.json`, en el grupo "por poco". Ninguna se activó.
+- **Estado:** cerrado.
 
 ## P-24 (T11). ¿Vale la regla aparte para los clips que estaban cortados?
 
@@ -284,7 +288,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   por el avatar.
 - **Si la respuesta es sí:** se cambia el límite del 85 % en `apps/web/audit/proyeccion.ts`, y después `pnpm audit:fidelity --autoprueba`, `--todo` y `pnpm audit:states`.
 - **DECIDIDO por la persona (2026-12-24):** sí, corregirla.
-- **Estado:** pendiente, en T14.
+- **Hecho en T14 (D-I8-52):** `dedos` pasa de 169 fallas a 23 y 113 palabras dejan de ser ROJA. Ningún clip cambió: es la medida, no el avatar.
+- **Estado:** cerrado.
 
 ## P-27 (T12). ¿Se añaden al banco tres defectos que hoy no mide?
 
@@ -296,7 +301,9 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no tocar el banco. U2 está congelado (D-I8-13) y añadir medidas cambiaría estados sin que cambie el avatar.
 - **Recomendado:** añadir los dos primeros en T14, con el umbral escrito antes de medir. Para el tercero hace falta otra señal, como el largo aparente de los dedos o una persona que lo mire.
 - **DECIDIDO por la persona (2026-12-24):** sí, medir también los saltos y los brazos que el video no muestra. El tercer defecto (mano plana que apunta a la cámara) sigue sin medida.
-- **Estado:** pendiente, en T14.
+- **Hecho en T14 (D-I8-52):** `salto` y `brazo_de_mas` deciden estados y 88 palabras pasan a ROJA. A la vista, 9 de cada 12 avisos son defectos reales.
+- **Conviene saber:** `brazo_de_mas` sola cambia una única palabra, CAP, y es una falsa alarma. Leída al pie de la letra, mi regla la dejaba solo como informe; la mantuve porque sus otros avisos aciertan. Para quitarla, hacer que `medida("brazo_de_mas", …)` solo informe, en `apps/web/audit/proyeccion.ts`.
+- **Estado:** cerrado, salvo el tercer defecto.
 
 ## P-28 (T12). ¿Se acepta que la mano quede algo más baja sobre el pecho, sobre todo en Man?
 
@@ -305,7 +312,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Límite:** en Man queda una diferencia de 0,1 a 0,2 que es de su cuerpo. Subir más la mano la pone sobre la barba: lo probé y se veía mal.
 - **Si se quiere en todas:** encender `high` por defecto en `VIDEO_STEPS` cambia todas las palabras a la vez. Hay que volver a medirlas y mirar sus láminas; no lo recomiendo antes de T14.
 - **DECIDIDO por la persona (2026-12-24):** aceptada, salvo en señas con contacto o ubicación en cara, cuello o pecho. Si en Man la mano cambia de zona o pierde el contacto, la palabra queda ROJA en Man.
-- **Estado:** pendiente, en T14.
+- **Hecho en T14 (D-I8-53):** 9 palabras pasan a ROJA por esto: ACTOR, BELIEVE, BLOUSE, CURIOUS, LOYAL, RECENT, THIRSTY, VAMPIRE y WARM. Solo se pudo juzgar donde se sabe el lugar de la seña (P-31).
+- **Estado:** cerrado.
 
 ## P-29 (T12). ¿Se corrige el encuadre de Man para poder activar la `hello` ajustada?
 
@@ -315,7 +323,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Recomendado:** dar margen al encuadre en `computeFraming` (`apps/web/src/avatar/scene.ts`). Man tiene 12,66 % de aire sobre el pelo y el objetivo es 12 %. Cambia lo que se ve en todas las palabras, así que hay que mirar láminas de los dos avatares, incluidas las de manos altas.
 - **DECIDIDO por la persona (2026-12-24):** sí, dar más margen al encuadre de Man para poder usar la HELLO ajustada.
 - **Ojo:** esa HELLO se ajustó por D-I8-40, el mismo ajuste que no pasó la prueba de 40 (D-I8-49). El margen se da igual. La HELLO ajustada solo se activa si cumple sola el criterio por palabra de D-I8-48; si no, sigue la de ahora y se informa.
-- **Estado:** pendiente, en T14.
+- **Hecho en T14 (D-I8-54):** el aire sobre el pelo de Man baja de 12 % a 11 %. La HELLO ajustada cumple sola el criterio y está activada: Man ocupa 25,57 % del lienzo.
+- **Estado:** cerrado.
 
 ## P-30 (T13). ¿Se corrige la medida `contacto_cara`, que pide contacto donde el video no toca?
 
@@ -324,3 +333,12 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no tocar la medida (D-I8-13). Esas palabras siguen ROJA. Lo anotó D-I8-51; esta entrada se escribió en la pausa, porque T13 se detuvo antes.
 - **Recomendado:** corregir las dos cosas, con la regla escrita antes de medir. Que Claude haya visto "delante" en tres fotogramas no basta para quitar la falla palabra por palabra: conviene que esas 62 vayan a la lista de revisión.
 - **Estado:** sin decidir. T14 no cambia esta medida.
+
+## P-31 (T14). ¿Quién dice dónde se hace la seña en las palabras que ASL-LEX no conoce?
+
+- **Situación:** la regla de P-28 necesita saber si la seña va en la cara, el cuello o el pecho. ASL-LEX lo dice para 882 de las 1 951 palabras con clip; en las otras 1 069 no se evalúa. Probé a deducirlo de dónde toca Woman y solo acierta el 32 % de las veces.
+- **En Woman** la medida solo informa, y 29 de las 275 palabras medidas también se salen de la zona, casi todas de la cara. La decisión de P-28 hablaba de Man, así que no cambié su estado.
+- **Elegido:** no juzgar las que no se conocen. Puede haber palabras AMARILLA con la mano fuera de su lugar en Man.
+- **Recomendado:** que quien revise la lista de P-22 anote también el lugar de la seña, y aplicar la regla a Woman con el mismo límite.
+- **Si la respuesta es sí para Woman:** en `apps/web/audit/zonas.ts`, hacer que `informa` devuelva las medidas sin tocar también en Woman, y repetir `--todo` y `pnpm audit:states`.
+- **Estado:** sin decidir.

@@ -913,6 +913,14 @@ Escrito antes de sortear y de medir. Aquí no hay un "antes" con el que comparar
 
 **Límite conocido:** quien mira es Claude, que no domina ASL. Pasar esto no hace correcta una seña: sigue AMARILLA.
 
+### Cuánto se equivoca MediaPipe al leer una mano dibujada (escrito antes de medirlo)
+
+La comprobación ya está evaluada: pasan 2 de 60, y 54 fallan en la señal de MediaPipe. Los límites no cambian y las 58 vuelven a ROJA, como decidió la persona. Falta saber qué dice esa cifra: puede que la mano esté mal puesta o que MediaPipe lea mal una mano bien puesta.
+
+- **Medida:** en 30 de las 60 (las primeras por el hash del sorteo), los mismos 9 instantes y los dos avatares, comparo las yemas que MediaPipe lee en el dibujo con las del propio avatar, proyectadas con la misma cámara. Ahí la respuesta se conoce: toda la diferencia es error de lectura.
+- **Cómo se lee:** si la mediana por palabra de ese error es menor que 0,11 (la mitad del límite), las fallas son del avatar. Si pasa de 0,22 en más de la mitad, el límite no lo cumpliría ni una mano perfecta y la cifra mide sobre todo el instrumento. Entre medias, son las dos cosas.
+- **No cambia ningún estado,** salga lo que salga.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52, por decisión de la persona. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
