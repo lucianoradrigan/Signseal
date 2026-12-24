@@ -2667,6 +2667,15 @@
  {"glosa":"parade","resultado":"activada","desde":"el de hoy","sha256":"9df7aea52339","pasos":"soft+depth+face+hands","forma":{"hoy":[0.091,0.243],"nuevo":[0.091,0.243]},"gana":["contacto_manos (W)","contacto_manos (M)"],"quedan":["amplitud (W)","amplitud (M)"]},
  {"glosa":"less than","resultado":"activada","desde":"el de hoy","sha256":"a13909d02a2a","pasos":"soft+depth+face+hands","forma":{"hoy":[0.033,0.081],"nuevo":[0.033,0.081]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
  {"glosa":"intersection","resultado":"activada","desde":"el de hoy","sha256":"67c306f53088","pasos":"soft+skin+hands","forma":{"hoy":[0.072,0.261],"nuevo":[0.072,0.261]},"gana":["contacto_manos (W)","contacto_manos (M)"]}
+]},
+{ "lote": 127, "causa": "contacto entre las manos", "fecha": "2026-12-24", "ajuste": 7, "regla": "D-I8-33", "activadas": 5, "sin_fallas": 3, "palabras": [
+ {"glosa":"candle","resultado":"activada","desde":"rehecho","sha256":"6c816da46a3e","pasos":"soft+depth+face+skin+hands","forma":{"hoy":[0.048,0.078],"nuevo":[0.048,0.078]},"gana":["contacto_manos (W)"]},
+ {"glosa":"rude","resultado":"sigue la de antes","motivo":"el codo salta 0.06 → 0.12 m en un cuadro (W)","desde":"el de hoy","sha256":"dc05e89328ab","pasos":"soft+depth+face+skin+hands","forma":{"hoy":[0.071,0.209],"nuevo":[0.071,0.209]},"gana":["contacto_manos (W)"]},
+ {"glosa":"guide","resultado":"activada","desde":"el de hoy","sha256":"e4f2b7794709","pasos":"soft+depth+face+hands","forma":{"hoy":[0.037,0.085],"nuevo":[0.037,0.085]},"gana":["contacto_manos (W)","contacto_manos (M)"],"quedan":["dedos (W)","dedos (M)"]},
+ {"glosa":"role","resultado":"sigue la de antes","motivo":"recorrido 1.155 → 1.228 (W)","desde":"el de hoy","sha256":"5c997bc7208f","pasos":"hands","forma":{"hoy":[0.038,0.146],"nuevo":[0.038,0.146]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"golf","resultado":"activada","desde":"el de hoy","sha256":"6f465685bfd3","pasos":"soft+depth+face+hands","forma":{"hoy":[0.049,0.131],"nuevo":[0.049,0.131]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"museum","resultado":"activada","desde":"el de hoy","sha256":"12a022f9eea8","pasos":"soft+depth+face+hands","forma":{"hoy":[0.064,0.138],"nuevo":[0.064,0.138]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"clipboard","resultado":"activada","desde":"el de hoy","sha256":"de05e0bce009","pasos":"soft+depth+face+hands","forma":{"hoy":[0.075,0.194],"nuevo":[0.075,0.194]},"gana":["contacto_manos (W)","contacto_manos (M)"],"quedan":["dedos (W)","dedos (M)"]}
 ]}
 ]
 }
