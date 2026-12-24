@@ -24,7 +24,7 @@ export function cuadrosDeLandmarks(f: Float32Array, aspect: number, ref: Referen
     return { mano: { left: mano.left.map((m) => m[t]), right: mano.right.map((m) => m[t]) }, brazo: { left: brazo(1), right: brazo(-1) }, nariz: nariz[t] };
   });
 }
-function cuadroDePose(p: RigPose): Cuadro {
+export function cuadroDePose(p: RigPose): Cuadro {
   const F = fk(p), h = rigMath.qrot(F.wq[BI.head], HEAD_NOSE), c = F.pos[BI.head], brazo = (l: Lado) => ({ hombro: F.pos[BI[`${l}UpperArm`]] as P3, codo: F.pos[BI[`${l}LowerArm`]] as P3 });
   return { mano: { left: avatarHandPoints(p, "left") as P3[], right: avatarHandPoints(p, "right") as P3[] }, brazo: { left: brazo("left"), right: brazo("right") }, nariz: [c[0] + h[0], c[1] + h[1], c[2] + h[2]] };
 }

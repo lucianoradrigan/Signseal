@@ -417,6 +417,27 @@ así que no se usa para afirmar que algo mejoró: solo puede pasar palabras a RO
 3. **Una sola letra en Look up muestra la letra de Spelling.** Dentro de una frase, "I" es la seña ME: ahí es un pronombre, no una letra. Las 24 entradas de una letra siguen en Words, con su video.
 4. **BEFORE se queda con el video de PAST:** el título original de Lifeprint es "PAST, was, were, ago, before" (P-07).
 
+## D-I8-28 — Criterios de los lotes de palabras (T11, 2026-12-24)
+
+Escrito antes de ajustar o medir ninguna palabra. Solo se había medido de dónde sale el error de las yemas, en 80 palabras al azar: el suavizado y los límites del solver casi no influyen (mediana 0,159 → 0,156 palmas). Pesan la profundidad
+de los landmarks, que no es fiable, y que la mano de los dos avatares tiene otras proporciones que la del contrato (la base del meñique está a 0,97 palmas de la muñeca y no a 0,81). Los umbrales de D-I8-13 no cambian.
+
+1. **Lote:** de 15 a 20 palabras con la misma causa, en orden de hash (`T11-lote:<palabra>`) para no elegir las fáciles. Primero la causa con más palabras. Las 20 de control no entran en ningún lote.
+2. **Corrección del solver y de la malla: la mano se ajusta a la imagen.** Con los mismos landmarks, se buscan los ángulos de la muñeca y de los dedos que, con las proporciones de la mano de los avatares, caen sobre los puntos del
+   video, dentro de los límites anatómicos y cerca de la pose de hoy cuando la imagen no decide. No cambian el tiempo, el lugar de la muñeca ni la referencia con que se mide. El resultado es un clip nuevo en `private/i8/palabras/`: ni el
+   solver ni los clips actuales se tocan, y cada palabra se activa por separado.
+3. **Los parámetros del ajuste se eligen con 60 palabras de desarrollo** (hash `T11-dev:<palabra>`, sin las de control) y quedan fijos antes del primer lote.
+4. **Una palabra se activa** si, comparada con lo que se ve hoy, en los dos avatares:
+   - ninguna medida que pasa deja de pasar, y fallan menos; o fallan las mismas, pero el error de las yemas y su p90 bajan un 20 % o más;
+   - el recorrido queda entre 0,95 y 1,05 del de hoy, o más cerca de 1 respecto al video; el temblor en pausa no sube más de 0,02;
+   - los dedos no se atraviesan más que hoy (más de 0,05 palmas de aumento no se acepta), y si M2 la reconocía, la sigue reconociendo;
+   - **a la vista** no empeora. Se abre la lámina de cada palabra del lote: video, hoy y nuevo en tres instantes, y el nuevo a 40° de lado, porque el ajuste mira solo la imagen de frente y un error de profundidad no se ve en las medidas.
+5. **Referencias malas** (`referencias.json`): solo se usa un tramo donde el video muestra esa seña, comprobado por el rótulo en pantalla o por dos capítulos distintos con el mismo título y el mismo movimiento. Entre varios, el que
+   falla menos medidas y, a igualdad, el de menor p90. Aquí no vale "no empeora en ninguna medida", porque lo de hoy es otra seña: se activa si la seña se reconoce a la vista, y si falla alguna medida conserva el aviso. Si no hay un tramo
+   seguro, la palabra sigue ROJA.
+6. **Después de cada lote:** las 20 de control deben dar los mismos valores, láminas, `FIDELIDAD.md` y commit. Un lote está cerrado cuando cada una de sus palabras quedó activada o tiene escrito por qué no.
+7. **Si las primeras dos tandas de un método no muestran ningún rechazo a la vista,** los lotes siguientes siguen abriendo todas las láminas. No se activa ninguna palabra sin mirarla.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
