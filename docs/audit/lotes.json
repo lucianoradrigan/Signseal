@@ -1,5 +1,5 @@
 {
-"_": "Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-45). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada",
+"_": "Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-46). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada",
 "lotes": [
 { "lote": 1, "causa": "solver", "fecha": "2026-12-24", "activadas": 16, "sin_fallas": 10, "palabras": [
  {"glosa":"pepsi","resultado":"activada","desde":"el de hoy","sha256":"d87b1d041aa0","pasos":"soft+depth+face","forma":{"hoy":[0.239,0.579],"nuevo":[0.052,0.137]},"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
@@ -3956,6 +3956,23 @@
  {"glosa":"stingray","resultado":"sigue la de antes","motivo":"recorrido 0.881 → 0.787 (W); recorrido 0.802 → 0.736 (M)","desde":"el de hoy","sha256":"7b557db79c1c","pasos":"soft+depth+face+entry","supuestas":22,"salto":[0.06,0.08],"forma":{"hoy":[0.083,0.225],"nuevo":[0.083,0.241]}},
  {"glosa":"twitter","resultado":"activada","desde":"el de hoy","sha256":"f64e37c09e40","pasos":"soft+depth+face+skin+entry","supuestas":3,"salto":[0.06,0.06],"forma":{"hoy":[0.158,0.313],"nuevo":[0.158,0.313]}},
  {"glosa":"yuck","resultado":"activada","desde":"el de hoy","sha256":"85eb33eb02a6","pasos":"soft+depth+face+entry","supuestas":3,"salto":[0.06,0.06],"forma":{"hoy":[0.077,0.206],"nuevo":[0.077,0.206]}}
+]},
+{ "lote": 188, "causa": "una mano aparece de golpe", "fecha": "2026-12-24", "ajuste": 11, "regla": "D-I8-33", "activadas": 10, "sin_fallas": 10, "palabras": [
+ {"glosa":"sailing","resultado":"activada","desde":"el de hoy","sha256":"2801878ccdbd","pasos":"soft+depth+skin+entry","supuestas":2,"salto":[0.19,0.12],"forma":{"hoy":[0.12,0.288],"nuevo":[0.121,0.29]}},
+ {"glosa":"month","resultado":"sigue la de antes","motivo":"recorrido 1.004 → 1.08 (M)","desde":"el de hoy","sha256":"20a360dd74e9","pasos":"entry","salto":[0.19,0.09],"forma":{"hoy":[0.066,0.127],"nuevo":[0.066,0.114]}},
+ {"glosa":"against","resultado":"activada","desde":"el de hoy","sha256":"daa42e107fa1","pasos":"soft+depth+face+entry","supuestas":3,"salto":[0.06,0.06],"forma":{"hoy":[0.077,0.21],"nuevo":[0.077,0.21]}},
+ {"glosa":"cap","resultado":"sigue la de antes","motivo":"la mano salta 0.06 → 0.24 m en un cuadro (W); el codo salta 0.04 → 0.16 m en un cuadro (W); la mano salta 0.06 → 0.25 m en un cuadro (M); el codo salta 0.04 → 0.17 m en un cuadro (M); el salto no baja lo suficiente: 0.06 → 0.25 m en un cuadro","desde":"el de hoy","sha256":"eafcc7cd53a2","pasos":"soft+depth+face+entry","supuestas":52,"salto":[0.06,0.25],"forma":{"hoy":[0.055,0.149],"nuevo":[0.072,0.249]}},
+ {"glosa":"sell","resultado":"activada","desde":"el de hoy","sha256":"b38f997c92aa","pasos":"soft+depth+face+entry","supuestas":3,"salto":[0.05,0.05],"forma":{"hoy":[0.051,0.119],"nuevo":[0.051,0.119]}},
+ {"glosa":"corn maze","resultado":"activada","desde":"el de hoy","sha256":"cec9d077d42d","pasos":"soft+entry","supuestas":4,"salto":[0.05,0.05],"forma":{"hoy":[0.057,0.115],"nuevo":[0.057,0.115]}},
+ {"glosa":"health","resultado":"activada","desde":"el de hoy","sha256":"dffb6205c890","pasos":"soft+depth+entry","supuestas":4,"salto":[0.05,0.05],"forma":{"hoy":[0.066,0.15],"nuevo":[0.066,0.15]}},
+ {"glosa":"body","resultado":"activada","desde":"el de hoy","sha256":"0bac39b42da8","pasos":"soft+depth+face+entry","supuestas":4,"salto":[0.05,0.05],"forma":{"hoy":[0.069,0.174],"nuevo":[0.069,0.174]}},
+ {"glosa":"eat food","resultado":"activada","desde":"el de hoy","sha256":"85857561c71d","pasos":"soft+depth+face+entry","supuestas":3,"salto":[0.04,0.04],"forma":{"hoy":[0.055,0.121],"nuevo":[0.055,0.121]}},
+ {"glosa":"focus","resultado":"activada","desde":"el de hoy","sha256":"8543f3495314","pasos":"soft+depth+entry","supuestas":6,"salto":[0.04,0.04],"forma":{"hoy":[0.028,0.109],"nuevo":[0.028,0.109]}},
+ {"glosa":"stickers","resultado":"sigue la de antes","motivo":"la mano salta 0.03 → 0.09 m en un cuadro (W); la mano salta 0.04 → 0.09 m en un cuadro (M)","desde":"el de hoy","sha256":"d651839a4d0e","pasos":"soft+depth+entry","supuestas":7,"salto":[0.04,0.09],"forma":{"hoy":[0.082,0.191],"nuevo":[0.082,0.199]}},
+ {"glosa":"cut","resultado":"sin activar","motivo":"el codo salta 0.05 → 0.10 m en un cuadro (M)","desde":"el de hoy","sha256":"20733aadb611","pasos":"soft+depth+face+entry","parte":1,"salto":[0.06,0.1],"forma":{"hoy":[0.191,0.409],"nuevo":[0.062,0.325]},"gana":["yemas (W)","yemas_p90 (W)","yemas_p90 (M)"]},
+ {"glosa":"veterans day","resultado":"activada","desde":"rehecho","sha256":"19928ab40219","pasos":"soft+depth+face+entry","parte":1,"salto":[0.24,0.11],"forma":{"hoy":[0.179,0.354],"nuevo":[0.064,0.197]}},
+ {"glosa":"skeleton","resultado":"sin activar","motivo":"la mano salta 0.03 → 0.09 m en un cuadro (M)","desde":"el de hoy","sha256":"372590fbc05f","pasos":"soft+depth+face+entry","parte":1,"salto":[0.03,0.09],"forma":{"hoy":[0.208,0.423],"nuevo":[0.062,0.181]},"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"happy mothers day","resultado":"activada","desde":"rehecho","sha256":"e3f9afba3126","pasos":"soft+depth+face+entry","parte":1,"salto":[0.31,0.09],"forma":{"hoy":[0.134,0.241],"nuevo":[0.06,0.127]}}
 ]}
 ]
 }
