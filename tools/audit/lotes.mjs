@@ -84,11 +84,13 @@ async function deGolpe() {
   return [...L.filter((g) => o[g]).map((g) => [g, o[g]]).filter(([, x]) => (x.salto > 0.15 || x.supuestas >= 3)).sort((a, b) => b[1].salto - a[1].salto).map(([glosa]) => ({ glosa, ajuste: 11 })),
     ...[...ultimas().values()].filter((p) => !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && /se mueve|salta/.test(p.motivo)).sort(porHash).map(de)];
 }
-/** duodécima vuelta (D-I8-45): las activadas que fallan en el lugar o en el recorrido y, después, las que tienen la mano a más de LEJOS de su lugar en algún avatar, de más a menos */
+/** duodécima vuelta (D-I8-45): las activadas que fallan en el lugar o en el recorrido; las que nunca se activaron porque una medida las dejó fuera; y las demás activadas que tienen la mano a más de LEJOS de su lugar en algún avatar, de más a menos */
 const LEJOS = 0.12;
 function deAltura() {
   const ya = yaEn(12), activas = vigentes(), m = json(MED), i = m.columnas_de_valores_en_palabras.indexOf("posicion"), lugar = (p) => Math.max(...AV.map((q) => p[q].valores[i] ?? 0)), falla = (p) => Number(AV.some((q) => p[q].fallas.some((x) => x === "posicion" || x === "amplitud")));
-  return m.palabras.filter((p) => activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && (falla(p) || lugar(p) > LEJOS)).sort((a, b) => falla(b) - falla(a) || lugar(b) - lugar(a)).map((p) => ({ glosa: p.glosa, ajuste: 12 }));
+  const A = m.palabras.filter((p) => activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa)), pide = (p) => ({ glosa: p.glosa, ajuste: 12 });
+  return [...A.filter(falla).sort((a, b) => lugar(b) - lugar(a)).map(pide), ...[...ultimas().values()].filter((p) => !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && !aLaVista(p)).sort(porHash).map((p) => ({ ...pide(p), previo: 4, ...partida(p), partes: [1, 0.75] })),
+    ...A.filter((p) => !falla(p) && lugar(p) > LEJOS).sort((a, b) => lugar(b) - lugar(a)).map(pide)];
 }
 function otraVuelta(n) {
   const v = VUELTAS[n], activas = vigentes(), ya = new Set(registro.lotes.filter((l) => l.ajuste === n).flatMap((l) => l.palabras.map((p) => p.glosa)));
