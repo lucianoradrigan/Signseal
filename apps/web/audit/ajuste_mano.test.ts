@@ -35,11 +35,13 @@ describe("ajuste de la mano a la imagen", () => {
     const bien = leer(ajustarManos(clip(mano(25), () => 1), 1, PALMA, ambas, 1).frames, 3), mal = leer(ajustarManos(clip(mano(25), (j) => (j % 4 ? 1.5 : 0.4)), 1, PALMA, ambas, 1).frames, 3);
     for (const j of [8, 12, 16, 20]) expect(Math.hypot(bien[j][0] - mal[j][0], bien[j][1] - mal[j][1]) / PALMA).toBeLessThan(0.15);
   });
-  it("tercera vuelta (D-I8-35): un puño que en la imagen parece más abierto conserva su doblez", () => {
-    const p = mano(55), f = clip(p, () => 1), doblez = (H: P3[]) => { const v = [1, 2, 3].map((k) => rigMath.norm(rigMath.sub(H[8 + k], H[8 + k + (k > 0 ? 0 : 0) - 1]))); return (Math.acos(Math.max(-1, Math.min(1, rigMath.dot(v[1], v[2])))) * 180) / Math.PI; };
-    const antes = { ...PESOS }; try {
-      const suelto = doblez(leer(ajustarManos(f, 1, PALMA, ambas, 1.15).frames, 3)); Object.assign(PESOS, AJUSTE_3);
-      const firme = doblez(leer(ajustarManos(f, 1, PALMA, ambas, 1.15).frames, 3)); console.log(suelto, firme, doblez(p));
+  it("tercera vuelta (D-I8-35): un dedo cerrado hoy conserva más su doblez si la imagen pide otro; uno abierto se ajusta igual", () => {
+    // distancia media de las yemas a la muñeca, en palmas: cambia con el doblez de los dedos
+    const yemas = (g: number, escala: number) => { const H = leer(ajustarManos(clip(mano(g), () => 1), 1, PALMA, ambas, escala).frames, 3); return [8, 12, 16, 20].reduce((n, j) => n + dist(H[j], H[0]) / dist(H[9], H[0]) / 4, 0); };
+    const antes = { ...PESOS }, medir = () => ({ cambio: Math.abs(yemas(55, 1.3) - yemas(55, 1)), abierta: yemas(10, 1.3) });
+    try {
+      const suelto = medir(); Object.assign(PESOS, AJUSTE_3); const firme = medir();
+      expect(suelto.cambio).toBeGreaterThan(0.1); expect(firme.cambio).toBeLessThan(0.7 * suelto.cambio); expect(firme.abierta).toBeCloseTo(suelto.abierta, 9);
     } finally { Object.assign(PESOS, antes); }
   });
   it("cuarta vuelta (D-I8-36): correr la mano mueve sus 21 puntos en el plano y nada más", () => {
