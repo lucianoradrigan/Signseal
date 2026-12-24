@@ -76,5 +76,10 @@ describe("regla de activación (D-I8-28, punto 4)", () => {
     expect(regla(m(["dedos"]), m(["dedos"], { yemas: 0.1, yemas_p90: 0.35 }), at).porque).toHaveLength(1);
   });
   it.each([["una medida deja de pasar", m(["amplitud"], { yemas: 0.1 }), at], ["el recorrido se aleja del video", m([], { amplitud: 0.9 }), at], ["tiembla más", m([], { temblor: 0.08 }), at], ["los dedos se atraviesan más", m([]), { antes: 0, nuevo: 0.06 }], ["M2 deja de reconocerla", m([], {}, false), at]])("%s: no", (_, n, a) => expect(regla(m(["yemas"], {}, true), n, a).porque.length).toBeGreaterThan(0));
+  it("duodécima vuelta (D-I8-45): sin ganar ninguna, el lugar o el recorrido tienen que mejorar un 20 %", () => {
+    const r = (v: Record<string, number>, f: string[] = []) => regla(m([], { posicion: 0.2, amplitud: 0.6 }), m(f, { posicion: 0.2, amplitud: 0.6, ...v }), at, undefined, undefined, false, true).porque;
+    expect(r({})).toHaveLength(1); expect(r({ posicion: 0.17 })).toHaveLength(1); expect(r({ posicion: 0.16 })).toEqual([]); expect(r({ amplitud: 0.7 })).toEqual([]);
+    expect(r({ posicion: 0.1 }, ["contacto_manos"])).toHaveLength(1); expect(r({ posicion: 0.1, amplitud: 0.5 })).toHaveLength(2);
+  });
   it("un recorrido que cambia pero se acerca al del video vale", () => expect(regla(m(["yemas"], { amplitud: 0.8 }), m([], { amplitud: 0.95 }), at).porque).toEqual([]));
 });

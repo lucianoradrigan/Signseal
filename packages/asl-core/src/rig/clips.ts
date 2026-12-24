@@ -7,7 +7,7 @@
  * Nombres: `idle`, `letter_<X>`, `sign_<id>`.
  */
 import { BONE_INDEX as BI, BONES, HEAD_NOSE, NB, type Side } from "./skeleton";
-import { clonePose, type FaceTouch, fk, type HandTouch, restPose, type RigPose } from "./fk";
+import { clonePose, type FaceTouch, fk, type HandTouch, restPose, type RigPose, TRUNK_LOW } from "./fk";
 import { add, type Q, qmul, qrot, slerp, sub, type V3 } from "./math";
 import { K as K_ } from "../layout";
 import { FR as FR_ } from "../sequence";
@@ -434,8 +434,35 @@ export function smoothEntry(ps: RigPose[], frames: Float32Array): void {
   }
 }
 
-export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean; face: boolean; skin: boolean; hands: boolean; entry: boolean }
-export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false, hands: false, entry: false };
+/** cerca y lejos de la nariz (anchos de hombro), cuánto tarda en soltarla al pasar del mentón, y suavizado sin retraso de la altura y del peso (D-I8-45) */
+const HIGH = { near: 0.35, far: 0.5, chin: 0.15, keep: 0.8, fade: 0.4 };
+/**
+ * Altura de la muñeca sobre el tronco, como en el video (D-I8-45). `solveFrame` y el controlador colocan la mano respecto de la nariz hasta bien entrado el pecho; como el cuello
+ * de cada avatar mide otra cosa que el de quien seña, ahí la mano queda más baja y su recorrido vertical se encoge. Con esto queda a la misma altura entre el vientre y el mentón.
+ * Junto a la cara y por encima del mentón no cambia nada. Donde el video no trae la muñeca, el peso baja a 0.
+ */
+export function wristHeights(ps: RigPose[], frames: Float32Array, aspect: number): void {
+  const T = ps.length, P = (t: number, k: number): [number, number] | null => { const i = t * FR_ + k * 4; return frames[i] === frames[i] ? [(frames[i] - 0.5) * aspect, 0.5 - frames[i + 1]] : null; };
+  const suave = (v: number[], a: number) => { for (let t = 1; t < T; t++) v[t] = v[t - 1] + a * (v[t] - v[t - 1]); for (let t = T - 2; t >= 0; t--) v[t] = v[t + 1] + a * (v[t] - v[t + 1]); };
+  const hombros = ps.map((_, t) => { const l = P(t, 53), r = P(t, 54); return l && r ? { y: (l[1] + r[1]) / 2, S: Math.hypot(l[0] - r[0], l[1] - r[1]) || 1 } : null; });
+  const mentones = hombros.flatMap((h, t) => { const n = P(t, 128); return h && n ? [(n[1] - h.y) / h.S] : []; }).sort((a, b) => a - b); if (!mentones.length) return;
+  const chin = mentones[mentones.length >> 1], alto = (y: number) => (y + TRUNK_LOW) / (chin + TRUNK_LOW); if (chin < 0) return;
+  for (const [side, h0, pw] of [["left", 0, 57], ["right", 21, 58]] as const) {
+    const u: number[] = Array(T).fill(NaN), w: number[] = Array(T).fill(0);
+    for (let t = 0; t < T; t++) {
+      const h = hombros[t], m = P(t, h0) ?? P(t, pw), n = P(t, 42); if (!h || !m || !n) continue;
+      const y = (m[1] - h.y) / h.S, d = Math.min(...Array.from({ length: 21 }, (_, j) => P(t, h0 + j)).concat([m]).flatMap((q) => (q ? [Math.hypot(q[0] - n[0], q[1] - n[1]) / h.S] : [])));
+      const k = Math.min(1, Math.max(0, Math.min((d - HIGH.near) / (HIGH.far - HIGH.near), (chin - y) / HIGH.chin))); u[t] = alto(y); w[t] = k * k * (3 - 2 * k);
+    }
+    const hay = u.flatMap((x, t) => (x === x ? [t] : [])); if (!hay.length) continue;
+    for (let t = 0, i = 0; t < T; t++) { while (i + 1 < hay.length && Math.abs(hay[i + 1] - t) <= Math.abs(hay[i] - t)) i++; if (u[t] !== u[t]) u[t] = u[hay[i]]; }
+    suave(u, HIGH.keep); suave(w, HIGH.fade);
+    ps.forEach((p, t) => { if (w[t] > 1e-3) (p.high ??= {})[side] = { u: u[t], w: w[t] }; });
+  }
+}
+
+export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean; face: boolean; skin: boolean; hands: boolean; entry: boolean; high: boolean }
+export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false, hands: false, entry: false, high: false };
 
 /**
  * poses de una seña desde sus landmarks; `shapes`: formas asignadas y revisadas de la palabra, si las tiene. `touch`: contacto pulgar–dedo por
@@ -456,6 +483,7 @@ export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps
   if (steps.contact) for (const [side, from] of [["left", 0], ["right", 21]] as const) if (faceContact(ps, frames, aspect, side, [from])) zeroPhase(ps, 0.7, armBones(side));
   if (steps.depth) for (const [side, from] of [["left", 0], ["right", 21]] as const) faceDepth(ps, frames, aspect, side, from, steps.face);
   if (steps.entry) smoothEntry(ps, frames);
+  if (steps.high) wristHeights(ps, frames, aspect);
   if (steps.face) for (const p of ps) p.anchor = 1;
   if (steps.skin && skin) ps.forEach((p, t) => { for (const side of ["left", "right"] as const) { const c = skin[side]?.[t]; if (c) (p.skin ??= {})[side] = c; } });
   if (steps.hands && hands) ps.forEach((p, t) => { const c = hands[t]; if (c) p.hands = c; });

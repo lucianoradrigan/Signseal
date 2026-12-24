@@ -10,7 +10,7 @@
  * En la cara, el valor final de cada blendshape lo da la capa más alta que lo define: el idle nunca pisa a las otras.
  */
 import * as THREE from "three";
-import { BONE_INDEX as CBI, FACE_MAP, type FaceTouch, fk, type HandTouch, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, type RigPose } from "@signseal/asl-core";
+import { BONE_INDEX as CBI, FACE_MAP, type FaceTouch, fk, type HandTouch, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, TRUNK_LOW, type RigPose } from "@signseal/asl-core";
 import { makeRetarget } from "./retarget";
 import { headFront, trunkFront } from "./trunk";
 import { ARKIT_52, arkitAliases, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
@@ -339,6 +339,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     const s = reachScale.body, map = (o: THREE.Vector3) => new THREE.Vector3(o.x * FACE_MAP.x, o.y > 0 ? o.y * FACE_MAP.up : o.y > -FACE_MAP.chin ? (o.y * -chin) / FACE_MAP.chin : chin + (o.y + FACE_MAP.chin) * s, o.z * s);
     return Object.assign(map, { chin });
   })();
+  // el mentón respecto del hueso de la cabeza (m); los hombros suben al posar los brazos, así que su altura se toma en cada cuadro
+  const chinHead = noseGlb && faceFit && B("head") ? noseGlb.y + faceFit.chin - wpos(B("head")!).y : null;
   const reachOn = !!noseGlb && ["leftUpperArm", "rightUpperArm", "head"].every((n) => B(n));
   const chestBone = B("chest") ?? B("spine"), front = chestBone ? trunkFront(root, chestBone) : null;   // con el avatar en reposo
   // contacto con la cara (`pose.skin`, I8, T12): medio ancho de la cara a la altura de la nariz y la piel de esta cabeza, delante de cada punto
@@ -457,6 +459,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       delta.multiplyScalar(1 / ws);
       const hq = wquat(hd), S = wpos(ua), E = wpos(la), W = wpos(hd), a = E.distanceTo(S), b = W.distanceTo(E), dMin = Math.max(Math.abs(a - b) + 1e-4, Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow))));
       const sk = pose.skin?.[side], ds = sk && sk.w > 1e-3 && faceSkin ? toSkin(side, sk, noseNow, S, dMin + SKIN.room) : null, turnW = Math.max(pose.anchor ?? 0, ds ? sk!.w : 0);
+      // sobre el tronco, a la misma altura que en el video entre el vientre y el mentón (`pose.high`, I8, T12)
+      const hg = chinHead === null ? undefined : pose.high?.[side], low = gSh.y - TRUNK_LOW * SHOULDER_WIDTH * reachScale.body; if (hg && hg.w > 1e-3) delta.y += (low + hg.u * (wpos(hb).y + chinHead! - low) - W.y - delta.y) * hg.w;
       if (ds) { delta.lerp(ds.d, sk!.w); hq.premultiply(new THREE.Quaternion().slerp(ds.q, sk!.w)); }
       // mano base activa: el recorrido de la mano dominante se lleva sobre ella (desplazamiento del contrato)
       if (base && base.side !== side) { const a_ = arms[base.side]; if (a_) delta.add(base.shift.clone().multiplyScalar(reachScale.body * tv(a_.on))); }
@@ -464,10 +468,11 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const lift = V3(f.pos[CBI[`${side}Hand`]]).y - V3(f.pos[CBI.hips]).y;
       const up = clamp((lift - 0.05) / 0.15, 0, 1); delta.multiplyScalar(up);
       // una mano sobre el pecho o el vientre queda delante de la ropa del avatar, no dentro (`pose.anchor`, I8, T11)
-      if (turnW && front) {
+      const topW = Math.max(turnW, hg?.w ?? 0);
+      if (topW && front) {
         let z = 0;
         for (const p of [...["Hand", "IndexProximal", "MiddleProximal", "LittleProximal"].map((n) => B(`${side}${n}`)).map((b) => b && wpos(b)), ...(["index", "middle", "ring", "little"] as const).map((n) => tip(side, n))]) if (p) z = Math.max(z, front(p.add(delta)) + 0.01);
-        delta.z += Math.min(z, 0.12) * turnW * up;
+        delta.z += Math.min(z, 0.12) * topW * up;
       }
       { const mt = tip(side, "middle"), cm = V3(f.pos[CBI[`${side}MiddleTip`]]); const r3 = (v: THREE.Vector3) => [v.x, v.y, v.z].map((x) => +x.toFixed(3));
         reachDbg[side] = { dx: +delta.length().toFixed(3), cTip: r3(cm.clone().sub(cn)), gTip: mt ? r3(mt.clone().sub(noseNow)) : null, lift: +lift.toFixed(3) }; }
