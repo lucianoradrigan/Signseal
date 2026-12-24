@@ -3648,6 +3648,28 @@
  {"glosa":"kitchen","resultado":"activada","desde":"el de hoy","sha256":"e68aa56ced6a","pasos":"soft+depth+entry","supuestas":1,"salto":[0.35,0.11],"forma":{"hoy":[0.061,0.162],"nuevo":[0.061,0.164]}},
  {"glosa":"crocodile","resultado":"activada","desde":"el de hoy","sha256":"458cee6e0434","pasos":"entry","supuestas":3,"salto":[0.35,0.16],"forma":{"hoy":[0.071,0.182],"nuevo":[0.071,0.188]}},
  {"glosa":"wireless","resultado":"activada","desde":"el de hoy","sha256":"43cc9118f183","pasos":"soft+depth+entry","supuestas":8,"salto":[0.34,0.05],"forma":{"hoy":[0.059,0.155],"nuevo":[0.059,0.155]}}
+]},
+{ "lote": 174, "causa": "una mano aparece de golpe", "fecha": "2026-12-24", "ajuste": 11, "activadas": 11, "sin_fallas": 10, "palabras": [
+ {"glosa":"advanced ride strategies","resultado":"sigue la de antes","motivo":"a la vista: el video no muestra la seña: es una niña en una atracción","desde":"el de hoy","sha256":"ee88a246ed9d","pasos":"soft+depth+face+entry","supuestas":32,"salto":[0.34,0.07],"forma":{"hoy":[0.062,0.133],"nuevo":[0.061,0.133]}},
+ {"glosa":"entrance","resultado":"sigue la de antes","motivo":"el salto no baja lo suficiente: 0.34 → 0.21 m en un cuadro","desde":"el de hoy","sha256":"656d1b4bc8ea","pasos":"soft+depth+face+entry","supuestas":2,"salto":[0.34,0.21],"forma":{"hoy":[0.074,0.19],"nuevo":[0.074,0.196]}},
+ {"glosa":"roller coaster","resultado":"sigue la de antes","motivo":"el salto no baja lo suficiente: 0.34 → 0.18 m en un cuadro","desde":"el de hoy","sha256":"b4c7d9897460","pasos":"soft+depth+face+entry","salto":[0.34,0.18],"forma":{"hoy":[0.083,0.192],"nuevo":[0.083,0.192]}},
+ {"glosa":"werewolf","resultado":"activada","desde":"el de hoy","sha256":"f459478c87d3","pasos":"soft+depth+face+entry","supuestas":3,"salto":[0.33,0.11],"forma":{"hoy":[0.068,0.163],"nuevo":[0.068,0.163]}},
+ {"glosa":"caucasian","resultado":"activada","desde":"el de hoy","sha256":"d97adbd8226a","pasos":"soft+depth+face+entry","supuestas":3,"salto":[0.33,0.05],"forma":{"hoy":[0.048,0.146],"nuevo":[0.048,0.146]}},
+ {"glosa":"neighborhood","resultado":"sigue la de antes","motivo":"recorrido 0.954 → 0.889 (W); recorrido 0.97 → 0.913 (M)","desde":"el de hoy","sha256":"010c5137bf44","pasos":"soft+depth+face+entry","salto":[0.33,0.08],"forma":{"hoy":[0.064,0.165],"nuevo":[0.064,0.169]}},
+ {"glosa":"santa","resultado":"activada","desde":"el de hoy","sha256":"9b12ea573f47","pasos":"soft+depth+face+entry","supuestas":9,"salto":[0.32,0.07],"forma":{"hoy":[0.076,0.175],"nuevo":[0.076,0.176]}},
+ {"glosa":"dad","resultado":"activada","desde":"el de hoy","sha256":"1343f25118a5","pasos":"soft+depth+face+entry","supuestas":11,"salto":[0.32,0.15],"forma":{"hoy":[0.057,0.109],"nuevo":[0.057,0.109]}},
+ {"glosa":"hospital","resultado":"activada","desde":"el de hoy","sha256":"aa27cd12c9dc","pasos":"soft+depth+face+entry","supuestas":20,"salto":[0.32,0.1],"forma":{"hoy":[0.051,0.097],"nuevo":[0.051,0.097]}},
+ {"glosa":"horseback riding","resultado":"activada","desde":"el de hoy","sha256":"d7ecd0f853fe","pasos":"soft+depth+entry","supuestas":4,"salto":[0.32,0.1],"forma":{"hoy":[0.079,0.256],"nuevo":[0.081,0.262]}},
+ {"glosa":"memorial day","resultado":"sigue la de antes","motivo":"el salto no baja lo suficiente: 0.31 → 0.21 m en un cuadro","desde":"el de hoy","sha256":"366b107f694a","pasos":"soft+depth+face+entry","salto":[0.31,0.21],"forma":{"hoy":[0.101,0.253],"nuevo":[0.102,0.261]}},
+ {"glosa":"congress","resultado":"activada","desde":"el de hoy","sha256":"ec35eebf309d","pasos":"soft+depth+entry","supuestas":8,"salto":[0.31,0.09],"forma":{"hoy":[0.065,0.111],"nuevo":[0.065,0.111]}},
+ {"glosa":"proud","resultado":"activada","desde":"el de hoy","sha256":"e1cdcd5311c2","pasos":"soft+depth+entry","supuestas":5,"salto":[0.31,0.05],"forma":{"hoy":[0.074,0.117],"nuevo":[0.074,0.117]}},
+ {"glosa":"water polo","resultado":"sigue la de antes","motivo":"recorrido 1.138 → 0.822 (W)","desde":"el de hoy","sha256":"547a3751c5b2","pasos":"soft+depth+face+entry","salto":[0.31,0.15],"forma":{"hoy":[0.045,0.104],"nuevo":[0.045,0.106]}},
+ {"glosa":"flowers","resultado":"activada","desde":"el de hoy","sha256":"301a3094a337","pasos":"soft+depth+entry","supuestas":12,"salto":[0.31,0.13],"forma":{"hoy":[0.091,0.194],"nuevo":[0.091,0.194]}},
+ {"glosa":"database","resultado":"activada","desde":"el de hoy","sha256":"62118a1a6b9d","pasos":"soft+depth+face+entry","supuestas":8,"salto":[0.31,0.06],"forma":{"hoy":[0.125,0.256],"nuevo":[0.125,0.256]}},
+ {"glosa":"long hair","resultado":"sigue la de antes","motivo":"el salto no baja lo suficiente: 0.30 → 0.18 m en un cuadro","desde":"el de hoy","sha256":"e509f571fdce","pasos":"soft+depth+face+entry","supuestas":11,"salto":[0.3,0.18],"forma":{"hoy":[0.067,0.146],"nuevo":[0.067,0.156]}},
+ {"glosa":"trip","resultado":"sigue la de antes","motivo":"el salto no baja lo suficiente: 0.30 → 0.25 m en un cuadro","desde":"el de hoy","sha256":"66ee894b1055","pasos":"soft+depth+face+entry","salto":[0.3,0.25],"forma":{"hoy":[0.056,0.087],"nuevo":[0.056,0.087]}},
+ {"glosa":"land","resultado":"sigue la de antes","motivo":"deja de pasar: yemas_p90 (M)","desde":"el de hoy","sha256":"af8d9857edbd","pasos":"soft+depth+face+entry","supuestas":3,"salto":[0.3,0.12],"forma":{"hoy":[0.132,0.395],"nuevo":[0.132,0.416]}},
+ {"glosa":"nurse","resultado":"activada","desde":"el de hoy","sha256":"1cbebd1e5181","pasos":"soft+depth+face+entry","supuestas":10,"salto":[0.3,0.11],"forma":{"hoy":[0.116,0.453],"nuevo":[0.119,0.403]},"quedan":["yemas_p90 (W)","yemas_p90 (M)"]}
 ]}
 ]
 }
