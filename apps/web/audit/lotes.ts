@@ -85,7 +85,7 @@ async function medir(pedido: string, parte: number, de: number) {
     const { x, m, a, at, steps } = mejor!, clave = `${path.basename(e.file, ".f16")}_aj`; writeFileSync(path.join(dir, `${clave}.f16`), dato);
     const limpia: Entrada = { ...e, file: `i8/palabras/${clave}.f16`, touch: r.touch, steps, ajustado_de: { file: e.file, ...(e.i8 ? { i8: true } : {}) } }; delete limpia.i8;
     Object.assign(f, { nuevo: m, atraviesa: at, pasos: steps, pierde: x.pierde, gana: x.gana, porque: w.otra ? [] : x.porque, entrada: limpia, clave });
-    if (P.sinTomas) continue;
+    if (P.sinTomas || f.porque!.length) continue;                                // la que no cumple la regla no se activa: no hace falta mirarla
     // tomas de la lámina: tres instantes de la mano (hoy, nuevo y nuevo de lado) y el cuerpo en el pico; del video, los mismos instantes
     const pn = pedidoPalabra(a), ph = otra ? pedidoPalabra(hoy) : pn, poses = (y: A, i: number): RigPose[] => y.poses.slice(Math.max(0, i - 8), i + 1), nom = `${String(n).padStart(2, "0")}`;
     const pinta = (k: string, y: A, i: number, lado: Lado, q: Quien, mas: object) => tomas.push({ f: `${nom}_${k}.png`, t: { url: ASL_MODELS[q], poses: poses(y, i), vista: "mano", lado, W: 300, H: 300, ...mas } });
