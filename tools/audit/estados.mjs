@@ -49,8 +49,8 @@ La tabla cuenta lo que se ve en esta máquina: ${nuevas.map((y) => y.k).join(" "
 
 ## Letras
 
-- **ROJA y además distinta a ojo (${dosVeces.length}):** ${dosVeces.join(" ")}. Son las primeras que conviene corregir.
-- **ROJA solo por el banco (${soloBanco.length}):** ${soloBanco.join(" ")}. Incumplen un rasgo medido, pero a ojo se leyeron como la letra (D-I8-14).
+${[dosVeces.length && `- **ROJA y además distinta a ojo (${dosVeces.length}):** ${dosVeces.join(" ")}. Son las primeras que conviene corregir.`,
+  soloBanco.length && `- **ROJA solo por el banco (${soloBanco.length}):** ${soloBanco.join(" ")}. Incumplen un rasgo medido, pero a ojo se leyeron como la letra (D-I8-14).`].filter(Boolean).join("\n") || "Ninguna letra de las que se ven queda ROJA. Falta que las revise una persona que domine ASL."}
 
 | Letra | Estado | Qué falla en el banco | A ojo | Justo dentro del límite |
 |---|---|---|---|---|

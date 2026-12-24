@@ -241,3 +241,54 @@
   - Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
 - **Siguiente paso exacto:** T08, con K, P y W, que además se ven distintas. E, M, N, O, W y Z tienen dedos que se atraviesan más de 0,05 palmas; añadirlas a
   `CON_LIMITE` en `apps/web/audit/medir.ts` cuando se corrijan. Escribir sus ángulos en `letras_i8.json` y activar con la lista completa de letras.
+
+## T08 / Fase 3 — Resto del alfabeto y trazos de J y Z (2026-12-23, `078e051` → commit de T08)
+
+- **Resultado:** ninguna letra queda ROJA: 26 AMARILLA; antes, 13 y 13. Hay 16 letras nuevas (A E G H K L M N O P Q V W X Y Z) y la C se queda como estaba. Ninguna
+  persona las ha revisado (P-14). Las 1 950 palabras y las 9 letras de T07 dan las mismas medidas que antes.
+- **Cambios:**
+  - `tools/avatars/letras_i8.json`: 24 formas (todas menos C y J), con el método de T07 (D-I8-18). El trazo de la Z se ajusta contra el video y queda fuera de git.
+  - `private/i8/activos.json` activa 25 letras. Sin ese archivo vuelven las de antes y sus avisos.
+  - El banco exige en las 26 letras que ningún dedo atraviese a otro, y mide rasgos nuevos en E, H, K y P (D-I8-17, escrito antes de medir).
+  - `alfabeto.ts` hace las láminas A–Z. `estados.mjs` ya no deja frases vacías cuando no hay letras ROJA.
+- **Evidencia:** `pnpm audit:fidelity --todo` en `85bc01e`, Woman / Man, distancias en palmas:
+
+  | Letra | Medida que fallaba | Antes | Ahora | Límite |
+  |---|---|---|---|---|
+  | E | Un dedo atraviesa a otro | 0,16 / 0,15 | 0,03 / 0,03 | ≤ 0,05 |
+  | G | Entre índice y pulgar (°) | 55 / 55 | 31 / 31 | ≤ 35 |
+  | H | Ranura entre índice y medio | 0,11 / 0,11 | 0,03 / 0,01 | ≤ 0,04 |
+  | K | Del pulgar al medio | 0,30 / 0,30 | 0,03 / 0,02 | ≤ 0,08 |
+  | M | Un dedo atraviesa a otro | 0,13 / 0,13 | 0,03 / 0,03 | ≤ 0,05 |
+  | N | Error mediano de las yemas | 0,25 / 0,25 | 0,14 / 0,14 | ≤ 0,18 |
+  | O | Hueco del círculo | 0,12 / 0,11 | 0,01 / 0,01 | ≤ 0,05 |
+  | P | Doblez del medio (°) | 126 / 126 | 9 / 9 | ≤ 40 |
+  | Q | Doblez del índice (°) | 90 / 90 | 9 / 9 | ≤ 40 |
+  | V | Meñique a la palma | 0,39 / 0,38 | 0,15 / 0,13 | ≤ 0,17 |
+  | W | Del pulgar al meñique | 0,42 / 0,43 | 0,02 / 0,02 | ≤ 0,05 |
+  | X | Gancho del índice (°) | 28 / 28 | 71 / 71 | 45 a 120 |
+  | Y | Error mediano de las yemas | 0,20 / 0,20 | 0,11 / 0,11 | ≤ 0,18 |
+  | Z | Error del trazo (fracción de su tamaño) | 0,30 / 0,30 | 0,01 / 0,01 | ≤ 0,15 |
+  | Z | Tamaño del trazo, avatar / video | 0,45 / 0,40 | 0,95 / 0,86 | 0,7 a 1,3 |
+
+  - **J y Z contra el video:** mismo sentido y misma palma al terminar. Duran lo mismo que en el video: 0,67 s la J y 0,77 s la Z, sin contar las pausas. La J no cambió.
+  - **M1**, que no entró en el ajuste, reconoce 24 de 24 letras en los dos avatares; antes, 20 (leía M y N como E, P como L y Q como F). J y Z no las mide.
+  - Ningún rasgo que pasaba dejó de cumplirse. Abrí las 26 letras en los dos avatares, de frente, a ± 40° y de cuerpo entero, y el trazo de la Z en nueve instantes.
+    En la app miré P, Q, G, H, N, W, X y Z en Spelling, en los dos.
+  - El ajuste, repetido con la misma semilla, da los mismos ángulos en 15 de las 16 letras; la V, no (D-I8-18).
+- **Archivos (SHA-256):** `private/i8/letras/clips_i8.json` `9750baa2…9519` · `trazo_Z.json` `d3cf568a…9c14` · `trazo_J.json` `d761bb29…0c63` · `private/letras/clips.json`
+  `31e3dc99…57d0` · `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a`. Los 2 599 privados y los 297 archivos de la release: intactos.
+- **Pruebas:** typecheck pasa · `pnpm -r test` 440 pasan, 3 omitidas (las de T01) · API 20 y analizador 5 · `--autoprueba` detecta los cuatro errores en los dos
+  avatares · `--contraste` 0 mm entre el banco y la app · E2E completa, con avatares activos y públicos: 170 pasan y 3 se omiten.
+- **No cubierto y riesgos:**
+  - **Se parecen menos al video dentro del límite:** H (error de yemas 0,10 → 0,17), M (0,07 → 0,13), L (0,15 → 0,17) y V (0,16 → 0,17); el límite es 0,18. Z, Q, P, L, V
+    y H pasan justas. En G, H y Q la mano queda más inclinada que en el video, y M y N se parecen mucho de frente (P-14, P-15).
+  - **Woman:** membranas entre dedos en K, V, W e Y. Hay más triángulos estirados que antes en V (21 → 39), W (20 → 39), Q (15 → 29), Z (15 → 25), H (5 → 9), X (18 → 22) y M
+    (27 → 30); bajan en O, G, P, E y K. Man no tiene ninguno. Es de T16.
+  - El ojo que revisó es el mío y miré después de medir. No domino ASL.
+  - Transiciones a distintas velocidades y modo zurdo: T09. La biblioteca pública no cambió (P-13).
+  - "What to watch" dice "Toward the viewer" también en P, Q, G y H (P-17).
+  - `trazo_J.json` y `trazo_Z.json` no están en git ni en el respaldo (P-16).
+  - Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
+- **Siguiente paso exacto:** T09: deletreo a distintas velocidades y modo zurdo con las 26 letras activas. Mirar primero las transiciones de P, Q, G y H, cuya muñeca gira más, y las
+  letras repetidas.

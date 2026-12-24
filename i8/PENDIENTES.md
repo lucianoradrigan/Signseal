@@ -79,10 +79,12 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Qué ayudaría:** que alguien que domine ASL mire esas 13 láminas en `tools/audit/out/laminas/letra_*.jpg`; se crean con
   `pnpm audit:fidelity --letra F,G,H,M,N,O,Q,R,S,V,X,Y,Z`.
 - **Si alguna está bien:** se cambia su límite en `apps/web/audit/rasgos.ts`, se anota en `DECISION_LOG.md` y se repiten `--todo` y `pnpm audit:states`.
+- **T08:** las 13 tienen versión nueva y ya no quedan ROJA, sin aflojar ningún límite. La pregunta sigue abierta solo para las versiones de antes.
 
 ## P-10 (T06). ¿Qué hacer mientras casi todo sale con "Low accuracy"?
 
-- **Situación:** 1 559 de 1 950 palabras y 22 de 26 letras son ROJA. La interfaz las muestra con el aviso "Low accuracy".
+- **Situación:** 1 559 de 1 950 palabras son ROJA. La interfaz las muestra con el aviso "Low accuracy". Las letras también
+  lo tenían (22 de 26 en T06); desde T08, ninguna.
 - **Elegido:** avisar y no ocultar nada, que es lo que ya hacía la interfaz (D-I8-09).
 - **Alternativas:** ocultar el avatar en las ROJA y mostrar el deletreo, u ofrecer primero las 391 AMARILLA. Se decide en `fidelity.ts` y
   `SignPlayer.tsx`.
@@ -116,3 +118,38 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no tocarlos. Esas formas también las usan las 10 palabras limpias, y cambiarlas obligaría a volver a medirlas.
 - **Si la respuesta es sí:** copiar los ángulos de `tools/avatars/letras_i8.json` a la biblioteca y rehacer esas cuatro letras de `clips.json`, sin regenerar las palabras. Antes hay que
   mirarlas en los avatares públicos: el ajuste se hizo sobre la malla de los activos.
+
+## P-14 (T08). ¿El alfabeto completo está bien?
+
+- **Situación:** ninguna letra queda ROJA. Las 26 cumplen §6 en las medidas y las leí como la letra, pero no domino ASL: están AMARILLA ("Not reviewed yet").
+- **Dónde mirar:** `tools/audit/out/laminas/alfabeto_mano.jpg` (junto al video), `alfabeto_lados.jpg` y `alfabeto_cuerpo.jpg`. Se rehacen con
+  `node tools/audit/cargador.mjs alfabeto.ts` (~20 s). Antes y después: `antes_despues_T08.jpg` y `antes_despues_trazo_Z.jpg`.
+- **Conviene empezar por estas:**
+  - **M y N** se parecen mucho de frente; cambia sobre todo la altura del anular. En el video se distinguen mejor.
+  - **G y H** tienen la mano más tumbada que en el video. En la G, de frente, el índice tapa el pulgar.
+  - **P y Q:** el índice de la P baja más que en el video, y la mano de la Q queda en diagonal.
+  - **K:** el medio va más hacia el frente que en el video y de frente se ve corto.
+  - **W:** el pulgar llega a la yema del meñique, pero no la cubre.
+- **Elegido:** activarlas, porque corrigen fallas y ningún rasgo que pasaba dejó de cumplirse.
+- **Revertir o aprobar una:** igual que en P-11.
+
+## P-15 (T08). ¿G y H con la muñeca como en el video?
+
+- **Situación:** en el video los nudillos se doblan unos 55° y la palma queda casi vertical. El banco acepta un
+  dedo como recto hasta 45° de nudillo, así que se inclinó la muñeca.
+- **Elegido:** no abrir ese límite, que está congelado y vale para todas las letras con dedos rectos (D-I8-13 y D-I8-17).
+- **Si se prefiere como en el video:** subir a unos 60° `nudilloRecto` solo en esas dos letras (`apps/web/audit/rasgos.ts`), anotarlo en
+  `DECISION_LOG.md`, cambiar su palma en `apps/web/audit/letras.ts` y volver a ajustarlas.
+
+## P-16 (T08). ¿Se puede copiar `private/i8/` al respaldo?
+
+- **Situación:** los trazos de J y Z (`private/i8/letras/trazo_{J,Z}.json`) derivan del video, no van a git y no están en el respaldo del ejecutor. El de la Z se puede
+  rehacer con el video; el de la J no tiene un comando que lo rehaga.
+- **Elegido:** no tocar la carpeta de respaldo, que es del ejecutor.
+- **Para resguardarlos:** `cp -r apps/web/public/avatars/private/i8 <carpeta de respaldo>/`.
+
+## P-17 (T08). ¿Se corrige la guía "What to watch" en G, H, P y Q?
+
+- **Situación:** en Spelling, la guía dice "Palm: Toward the viewer" en todas las letras quietas. En G, H, P y Q la palma mira hacia un lado o hacia abajo. Ya pasaba antes de T08.
+- **Elegido:** no tocarlo. Es un texto de la interfaz, fuera de esta tarea, y conviene que lo confirme alguien que domine ASL.
+- **Si la respuesta es sí:** dar a cada letra su propio texto de palma en `LETTER_MOTION`, que usa `apps/web/src/components/SignPlayer.tsx`.

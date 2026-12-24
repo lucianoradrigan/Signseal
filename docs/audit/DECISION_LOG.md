@@ -252,6 +252,21 @@ sin video en git) vale igual para estas letras. Se añade:
    y por eso vive solo en `private/i8/`.
 6. **Letras que ya pasan (A, C, L).** Se cambian solo si mejoran a la vista y ningún rasgo empeora hasta incumplirse; si no, quedan como están.
 
+## D-I8-18 — Cómo se hicieron las letras de T08 (2026-12-23)
+
+1. **Mismo método que en T07** (D-I8-16): pose escrita a mano y ajuste sobre la malla de los dos avatares, sin M1 ni landmarks del video. Semilla 1; inicios: E 80; K M O V W
+   X Y 50; H N P 40; G Z 30; A Q 25; L 20. Repetido al cerrar la tarea, da los mismos ángulos en 15 de las 16. La excepción es la V: con el plan que quedó en `letras.ts` sale
+   hasta 6° distinta. Vale la que está en `letras_i8.json`, que es la medida.
+2. **Retoques después de ver el error de yemas contra el video:** en la G, el índice algo hacia la cámara y los otros dedos más cerrados; en P y Q, la muñeca
+   y los dedos de partida. Son números redondos puestos a mano. Como en T07, el video influyó en la pose de partida; por eso el error de yemas de esas letras no es una comprobación independiente.
+   M1 sí lo es: no entró en el ajuste.
+3. **H.** La primera versión pasaba todas las medidas, pero de frente el índice tapaba al medio y parecía una G. Se añadió al ajuste, no al banco, que el medio se vea de frente.
+4. **N.** Parte de la M, con el anular más cerrado. Índice y medio quedan fijos: libres, el ajuste abría el índice 22° para bajar el costo.
+5. **C no se cambia.** La versión nueva subía el error de yemas de 0,045 a 0,13 palmas y a la vista no mejoraba. **A y L sí:** el error p90 baja de 0,42 a 0,32 y de 0,42 a 0,25,
+   y el índice de la L deja de verse arqueado (39,6°). El error mediano de la L sube de 0,15 a 0,17, dentro del límite.
+6. **Z.** El trazo se ajusta contra el video en siete instantes y vive en `private/i8/letras/trazo_Z.json`. Se rehace con `generar_i8.ts trazo`. El de la J es el de T07.
+7. **Láminas A–Z.** `alfabeto.ts` crea tres: de frente junto al video, a ± 40° y cuerpo entero. La J y la Z salen en tres instantes. Usan lo que la app muestra, según el manifiesto.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

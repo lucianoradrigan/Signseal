@@ -17,6 +17,7 @@ pnpm run up                       # Docker. NUNCA `pnpm up`: es `pnpm update` y 
 node tools/audit/inventario.mjs   # letras y palabras visibles, con fuente, fps y hashes
 pnpm audit:states                 # tras --todo con --json docs/audit/fidelidad_medida.json: escribe FIDELIDAD.md y los avisos
 pnpm audit:fidelity --letra T     # avatar contra video, con lámina; también --palabra mother, --todo (~70 s) y --autoprueba
+node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en tools/audit/out/laminas/ (~20 s)
 ```
 
 ## Dónde está cada cosa
