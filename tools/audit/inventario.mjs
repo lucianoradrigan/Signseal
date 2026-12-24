@@ -56,7 +56,7 @@ function resolucion(e) {
   return m?.w ? `${m.w}x${m.h}` : null;
 }
 /** P-21: la app no muestra el clip de estas; DELETREADA se deletrea y TITULO no sale en Words. Misma regla que `notShown` (lib/fidelity.ts) */
-const estados = json(path.join(ROOT, "apps/web/src/lib/fidelity.json")), fuera = (e) => { const x = (e.i8 ? estados.signs_i8 : estados.signs)[`LP:${e.glosa}`]; return x === "DELETREADA" || x === "TITULO" ? { fuera: x } : {}; };
+const FUERA = { DELETREADA: "se deletrea", TITULO: "no sale en Words" }, estados = json(path.join(ROOT, "apps/web/src/lib/fidelity.json")), fuera = (e) => { const x = (e.i8 ? estados.signs_i8 : estados.signs)[`LP:${e.glosa}`]; return FUERA[x] ? { fuera: FUERA[x] } : {}; };
 const avisos = [];
 const palabras = visibles.map((s) => {
   const e = byId.get(s.sign_id);
@@ -85,7 +85,7 @@ const activos = Object.fromEntries(["models/avatar_asl_mujer.glb", "models/avata
   "avatars/private/lifeprint/index.json", "avatars/private/lhts/index.json"].map((f) => [f, existsSync(path.join(PUB, f)) ? sha(path.join(PUB, f)) : null]));
 const resumen = {
   letras: letras.length, letras_por_fuente: cuenta(letras, (x) => x.fuente), letras_iguales_a_las_publicas: letras.filter((x) => x.igual_a_publica).map((x) => x.letra),
-  palabras: palabras.filter((p) => p.fuera !== "TITULO").length, deletreadas: palabras.filter((p) => p.fuera === "DELETREADA").length, titulos_fuera: palabras.filter((p) => p.fuera === "TITULO").length, palabras_por_fuente: cuenta(palabras, (x) => x.fuente), palabras_por_fps: cuenta(palabras, (x) => x.fps),
+  palabras: palabras.filter((p) => p.fuera !== FUERA.TITULO).length, deletreadas: palabras.filter((p) => p.fuera === FUERA.DELETREADA).length, titulos_fuera: palabras.filter((p) => p.fuera === FUERA.TITULO).length, palabras_por_fuente: cuenta(palabras, (x) => x.fuente), palabras_por_fps: cuenta(palabras, (x) => x.fps),
   palabras_por_resolucion: cuenta(palabras, (x) => x.resolucion), glosas_repetidas: rep,
   del_diccionario_de_205: visibles.filter((s) => !s.sign_id.startsWith("LP:")).length, solo_video: extra.length,
   diferencia_de_duracion_mayor_a_1_cuadro: palabras.filter((p) => Math.abs(p.dur_video_s - p.dur_mostrada_s) * 30 > 1).map((p) => p.glosa),
