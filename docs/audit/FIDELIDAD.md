@@ -40,9 +40,9 @@ ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA |
 |---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — |
-| Palabras | 1 951 | 0 | 502 | 1 449 | — | — |
+| Palabras | 1 951 | 0 | 501 | 1 450 | — | — |
 
-Medido el 2026-12-24 en el commit `abd34b7`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `078eb21`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -86,11 +86,11 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 
 | Motivo de las ROJA (una palabra puede tener varios) | Palabras |
 |---|---|
-| Forma de la mano o dedos | 332 |
+| Forma de la mano o dedos | 331 |
 | Contacto con la cara perdido | 113 |
 | Contacto entre manos perdido | 36 |
 | Lugar de la mano | 11 |
-| Mano dentro del cuerpo | 15 |
+| Mano dentro del cuerpo | 14 |
 | Tamaño del recorrido | 24 |
 | Desfase con el video | 2 |
 | El video no sirve de referencia | 116 |
@@ -102,12 +102,12 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 |---|---|---|---|
 | Referencia | 116 | 116 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
 | Extracción | 159 | 168 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
-| Solver | 81 | 167 | Los landmarks cumplen y la pose calculada no |
-| Malla o retarget | 49 | 94 | La pose cumple y el avatar no: proporciones, retarget o piel |
-| Contacto | 97 | 157 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
+| Solver | 79 | 165 | Los landmarks cumplen y la pose calculada no |
+| Malla o retarget | 50 | 95 | La pose cumple y el avatar no: proporciones, retarget o piel |
+| Contacto | 97 | 156 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 
-- 1 699 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 329 ROJA y 1 370 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
-- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 664 palabras.
+- 1 702 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 331 ROJA y 1 371 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 667 palabras.
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 108 palabras tienen alguna parte sin medir, y en EAR y YESTERDAY no se pudo medir nada.
 - M2 reconoce 79 de 168 palabras de su vocabulario en Woman y 78 de 168 en Man. No decide el estado.
 
@@ -770,7 +770,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | forgetful | lhts, nuevo | AMARILLA |  | — |  |  |
 | forgive | lhts, nuevo | AMARILLA |  | — |  |  |
 | forty | lhts, nuevo | AMARILLA |  | — |  |  |
-| fossil | lifeprint | ROJA | Solver, Contacto | forma en algunos tramos, mano dentro del cuerpo (M) |  |  |
+| fossil | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | foster | lhts, nuevo | AMARILLA |  | — |  |  |
 | four | lhts, nuevo | AMARILLA |  | — |  |  |
 | four dollars | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1085,7 +1085,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | lamb | lhts, nuevo | AMARILLA |  | — |  |  |
 | land | lhts, nuevo | ROJA | Extracción, Solver | dedos abiertos o cerrados, forma en algunos tramos (W) |  |  |
 | lane | lhts, nuevo | AMARILLA |  | — |  | recorrido |
-| language | lifeprint | ROJA | Solver | forma, forma en algunos tramos |  |  |
+| language | lifeprint, nuevo | ROJA | Solver | forma en algunos tramos (W) |  |  |
 | laptop | lhts, nuevo | AMARILLA |  | — |  |  |
 | large | lhts, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | lasik | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1779,7 +1779,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | sunscreen | lhts, nuevo | AMARILLA |  | — |  |  |
 | sunset | lifeprint | ROJA | Extracción, Solver, Contacto | dedos abiertos o cerrados, contacto con la cara, forma, forma en algunos tramos, mano dentro del cuerpo (M) |  |  |
 | super bowl | lhts, nuevo | AMARILLA |  | — |  |  |
-| supervisor | lifeprint | ROJA | Solver | forma, forma en algunos tramos |  |  |
+| supervisor | lifeprint, nuevo | ROJA | Malla o retarget | forma en algunos tramos (W) |  |  |
 | supplies items things | lhts, nuevo | AMARILLA |  | — |  |  |
 | support | lhts, nuevo | AMARILLA |  | — |  |  |
 | supreme court | lhts, nuevo | ROJA | Referencia (clip cortado; el rehecho empeora otra medida) | — |  |  |
