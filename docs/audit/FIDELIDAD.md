@@ -42,7 +42,7 @@ ida y vuelta (`avatarFlags.json`).
 | Letras | 26 | 0 | 0 | 26 | — | — |
 | Palabras | 1 951 | 0 | 494 | 1 457 | — | — |
 
-Medido el 2026-12-24 en el commit `3dbe462`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `21d236b`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -90,7 +90,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Contacto con la cara perdido | 104 |
 | Contacto entre manos perdido | 31 |
 | Lugar de la mano | 10 |
-| Mano dentro del cuerpo | 13 |
+| Mano dentro del cuerpo | 12 |
 | Tamaño del recorrido | 23 |
 | Desfase con el video | 2 |
 | El video no sirve de referencia | 121 |
@@ -104,7 +104,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Extracción | 157 | 167 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
 | Solver | 78 | 161 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 49 | 93 | La pose cumple y el avatar no: proporciones, retarget o piel |
-| Contacto | 89 | 142 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
+| Contacto | 89 | 141 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 
 - 1 714 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 334 ROJA y 1 380 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 682 palabras.
@@ -713,7 +713,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | feast | lhts, nuevo | AMARILLA |  | — |  |  |
 | february | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | federal | lhts, nuevo | AMARILLA |  | — |  |  |
-| fee | lhts, nuevo | ROJA | Solver, Contacto | forma en algunos tramos, mano dentro del cuerpo (M) |  |  |
+| fee | lhts, nuevo | ROJA | Solver | forma en algunos tramos |  |  |
 | feed | lhts, nuevo | AMARILLA |  | — |  |  |
 | feel | lhts, nuevo | AMARILLA |  | — |  |  |
 | feelings | lhts, nuevo | AMARILLA |  | — |  |  |
