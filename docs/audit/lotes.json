@@ -2742,6 +2742,28 @@
  {"glosa":"u","resultado":"activada","desde":"el de hoy","sha256":"f0485d51eaa6","pasos":"soft+depth+face","forma":{"hoy":[0.152,0.249],"nuevo":[0.069,0.096]}},
  {"glosa":"not","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"59493fbccad5","pasos":"soft+depth+face","forma":{"hoy":[null,null],"nuevo":[null,null]}},
  {"glosa":"lungs","resultado":"sin activar","motivo":"recorrido 0.826 → 1.245 (W)","desde":"el de hoy","sha256":"85c63221c5b2","pasos":"soft+depth+face","forma":{"hoy":[0.151,0.269],"nuevo":[0.061,0.133]}}
+]},
+{ "lote": 131, "causa": "AMARILLA sin ajustar", "fecha": "2026-12-24", "ajuste": 8, "activadas": 17, "sin_fallas": 17, "palabras": [
+ {"glosa":"great grandpa","resultado":"sin activar","motivo":"a la vista: el codo se levanta y el antebrazo queda horizontal; en el video el codo cuelga","desde":"el de hoy","sha256":"6248f5247b80","pasos":"soft+depth+face","forma":{"hoy":[0.153,0.359],"nuevo":[0.085,0.186]}},
+ {"glosa":"blinder","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"01909eb30530","pasos":"soft+depth+face","forma":{"hoy":[0.061,0.154],"nuevo":[0.058,0.099]}},
+ {"glosa":"bronze","resultado":"activada","desde":"el de hoy","sha256":"351fb3f7ee3c","pasos":"soft","forma":{"hoy":[0.171,0.344],"nuevo":[0.068,0.178]}},
+ {"glosa":"music","resultado":"activada","desde":"el de hoy","sha256":"2e0fbfd34e9a","pasos":"soft+depth+face","forma":{"hoy":[0.128,0.224],"nuevo":[0.048,0.173]}},
+ {"glosa":"eyes","resultado":"activada","desde":"el de hoy","sha256":"e73e7a2c9cc0","pasos":"soft+depth","forma":{"hoy":[0.153,0.316],"nuevo":[0.052,0.114]}},
+ {"glosa":"physical","resultado":"activada","desde":"el de hoy","sha256":"e104241956f9","pasos":"soft+depth","forma":{"hoy":[0.149,0.22],"nuevo":[0.045,0.073]}},
+ {"glosa":"on","resultado":"activada","desde":"el de hoy","sha256":"d7dc07a3b316","pasos":"soft+depth+face","forma":{"hoy":[0.158,0.257],"nuevo":[0.053,0.154]}},
+ {"glosa":"speech","resultado":"activada","desde":"el de hoy","sha256":"6b68e534663d","pasos":"soft+depth+face","forma":{"hoy":[0.135,0.312],"nuevo":[0.052,0.145]}},
+ {"glosa":"blinders","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"5cf8d2ffabc7","pasos":"soft+depth+face","forma":{"hoy":[0.067,0.143],"nuevo":[0.055,0.116]}},
+ {"glosa":"eight","resultado":"activada","desde":"el de hoy","sha256":"44316c4e640c","pasos":"soft+depth+face","forma":{"hoy":[0.099,0.231],"nuevo":[0.03,0.073]}},
+ {"glosa":"emotions","resultado":"activada","desde":"el de hoy","sha256":"d823d3f36cb9","pasos":"soft+depth","forma":{"hoy":[0.169,0.351],"nuevo":[0.086,0.229]}},
+ {"glosa":"pulse","resultado":"activada","desde":"el de hoy","sha256":"5f11aa2c826d","pasos":"soft+depth+face","forma":{"hoy":[0.168,0.292],"nuevo":[0.049,0.095]}},
+ {"glosa":"get ready","resultado":"activada","desde":"el de hoy","sha256":"f151853cdd6b","pasos":"soft+depth+face","forma":{"hoy":[0.173,0.302],"nuevo":[0.065,0.115]}},
+ {"glosa":"blouse","resultado":"activada","desde":"el de hoy","sha256":"9c039fb98cb0","pasos":"soft+depth","forma":{"hoy":[0.121,0.335],"nuevo":[0.05,0.103]}},
+ {"glosa":"sorry","resultado":"activada","desde":"el de hoy","sha256":"7ee91155794a","pasos":"soft+depth+face","forma":{"hoy":[0.149,0.24],"nuevo":[0.057,0.106]}},
+ {"glosa":"friday","resultado":"activada","desde":"el de hoy","sha256":"d9a72c121152","pasos":"soft+depth+face","forma":{"hoy":[0.091,0.262],"nuevo":[0.071,0.175]}},
+ {"glosa":"healthy","resultado":"activada","desde":"el de hoy","sha256":"7459b8ea7d0a","pasos":"soft+depth","forma":{"hoy":[0.174,0.336],"nuevo":[0.048,0.172]}},
+ {"glosa":"twenty","resultado":"activada","desde":"el de hoy","sha256":"bd24b40a3826","pasos":"soft+depth+face","forma":{"hoy":[0.104,0.288],"nuevo":[0.045,0.128]}},
+ {"glosa":"wind","resultado":"activada","desde":"el de hoy","sha256":"e13cd75af2db","pasos":"soft+depth","forma":{"hoy":[0.115,0.232],"nuevo":[0.071,0.124]}},
+ {"glosa":"cousin","resultado":"activada","desde":"el de hoy","sha256":"8b2d5de1c9ea","pasos":"ninguno","forma":{"hoy":[0.088,0.194],"nuevo":[0.045,0.115]}}
 ]}
 ]
 }
