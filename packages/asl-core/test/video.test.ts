@@ -11,7 +11,7 @@ function frames(lejos = 0): Float32Array {
     put(42, 0.5, 0.25, -0.1); put(49, 0.55, 0.24); put(50, 0.45, 0.24); put(53, 0.65, 0.45); put(54, 0.35, 0.45); put(55, 0.7, 0.65); put(56, 0.3, 0.65); put(65, 0.6, 0.9); put(66, 0.4, 0.9);
     for (let j = 0; j < 65; j++) put(67 + j, 0.5 + 0.03 * Math.cos(j), 0.25 + 0.03 * Math.sin(j));
     put(67 + 61, 0.5, 0.13); put(67 + 62, 0.5, 0.33); put(67 + 63, 0.43, 0.23); put(67 + 64, 0.57, 0.23);                       // óvalo de la cara
-    const x0 = 0.42 - lejos, y0 = 0.72 - 0.26 * w; put(58, x0, y0);
+    const x0 = 0.47 - lejos, y0 = 0.7 - 0.28 * w; put(58, x0, y0);
     for (let j = 0; j < 21; j++) { const d = j ? Math.ceil(j / 4) : 0, s = j ? ((j - 1) % 4) + 1 : 0; put(21 + j, x0 + (j ? 0.015 * (d - 1) + 0.008 * s : 0), y0 - (j ? 0.06 + 0.026 * s : 0), -0.002 * s); }
   }
   return f;
@@ -33,7 +33,7 @@ describe("señas de video: camino único detrás de una opción", () => {
     for (const u of [0, 5, 39]) expect(b[u].rot).toEqual(a[u].rot);                                                              // lejos del contacto no cambia nada
   });
   it("si la mano no está sobre la cara, no hace nada", () => {
-    const f = frames(0.2);
+    const f = frames(0.25);
     expect(videoPoses(f, 1, { ...OFF, depth: true })).toEqual(videoPoses(f, 1, OFF));
   });
   it("el filtro sin desfase no retrasa el movimiento", () => {
