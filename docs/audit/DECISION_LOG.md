@@ -968,6 +968,46 @@ Diseñada con las otras 455 palabras en que la mano pasa por la cara; en 79 T13 
 5. **Lo que se espera:** fuera de las 40, las fallas pasan de 80 a unas 73. No corrige las falsas alarmas de las palabras que ASL-LEX no conoce (28 de las 48).
 6. **Contacto quitado a propósito:** 24 palabras de la cara con contacto según ASL-LEX, que pasen la medida nueva en los dos avatares, por hash `P30-control:<palabra>`; las yemas, 6 cm más lejos del centro de la cabeza.
 
+### Resultado de D-I8-58: no se adopta, sigue la medida de hoy (2026-12-24)
+
+De las 40 palabras, 34 están claras y 6 dependen de una duda. En las 34 hay 6 defectos. Se calculó una sola vez; los datos están en `contacto_40.json` y `contacto_40_resultado.json`.
+
+| | Hoy | Corregida |
+|---|---|---|
+| Falsas alarmas | 10 | 9 |
+| Errores no detectados | 1 | **4** |
+| Coincide con lo visto | 23 de 34 | 21 de 34 |
+| Contacto quitado a propósito | sin medir | Woman 24 de 24, Man **18 de 24** |
+
+- **Solo cumple la primera condición de cuatro.** Con una bastaba para no adoptarla. `contacto_cara` no cambia y ningún estado cambia por P-30.
+- **Por qué falla:** ASL-LEX tiene otra seña para TOAST y SUNSET, o la misma palabra con otro lugar, y ahí la medida deja de juzgar un contacto que en el video existe. En EAT la yema de Man roza la barba en un solo cuadro. En Man, las yemas que atraviesan la barba siguen a menos de 2,5 cm al alejarlas 6 cm.
+- **Lo que queda:** de las 15 palabras claras que la medida de hoy marca, 10 son falsas alarmas: conviene leer ese motivo como "revisar". No se prueba otra variante sobre las mismas 40: ya se conocen las respuestas.
+- `apps/web/audit/contacto.ts` y `tools/audit/p30.mjs` quedan para rehacer la prueba; nada de la app ni del banco los usa.
+
+## D-I8-59 — La zona del cuerpo decide también en Woman, y vale la del video si ASL-LEX no la conoce (P-31, 2026-12-24)
+
+Escrito antes de medir. Lo decidió la persona; los límites de D-I8-53 no cambian (0,08 anchos de hombro y 2,5 cm).
+
+1. **Woman usa la misma regla que Man:** `zona` y `contacto_cuerpo` deciden en los dos, donde ASL-LEX conoce el lugar. Las 29 de Woman que se salían pasan a ROJA.
+2. **Zona provisional,** donde ASL-LEX no conoce la palabra o no es unánime: la del video. Es la que más cuadros ocupa entre cara, cuello, pecho y ninguna, contando las dos manos. En cada cuadro cuenta la zona con más puntos de la mano. Si gana "ninguna", no se juzga. Solo se miran los tramos de esa zona.
+3. **Medida aparte, `zona_video`,** con el mismo límite y en los dos avatares, para poder contarla y quitarla sola. No se mide `contacto_cuerpo`: el video no dice si toca (D-I8-53, resultado).
+4. **Riesgo conocido:** en una imagen plana, una mano en el aire delante del pecho parece estar en el pecho. Miro 12 de las que pasen a ROJA solo por `zona_video` (hash `P31-zona:<palabra>`) e informo cuántas son defectos de verdad. No cambia la decisión: es de la persona.
+5. **Prueba con error a propósito:** la mano 0,85 más abajo hace fallar `zona` en 22 de 24 palabras, ahora en los dos avatares, y `zona_video` en 22 de 24 de las que ASL-LEX no conoce.
+6. **Revisión:** la página añade un campo para anotar la zona correcta: cara, cuello, pecho, otra parte del cuerpo o en el aire.
+7. **Volver atrás:** quitar `zona_video` de `medirZonas`, y para Woman volver a `informa`.
+
+## D-I8-60 — Señales independientes en todas las AMARILLA, y si MediaPipe sirve sobre el avatar (P-32, 2026-12-24)
+
+Escrito antes de medir. Las 58 de `comprobacion_60.json` siguen ROJA.
+
+1. **Señales sin MediaPipe, con los límites de D-I8-57:** contactos ≤ 2,5 cm (ya decidían); **amplitud** entre 0,81 y 1,21; **temblor** ≤ el del video + 0,02; en cada avatar. Se aplican a todas las palabras y la que falle es ROJA, con la causa "comprobación independiente". Lo que no se puede medir no cuenta en contra.
+2. **Imagen a ciegas,** en todas las AMARILLA que pasen lo anterior. Son muchas más que 60, así que la lámina es más pequeña: por palabra, el video, Woman y Man en 4 instantes de la mano y 2 del cuerpo. Solo un número, mezcladas con 48 ROJA de control que fallan en forma, palma o lugar (hash `P32-control:<palabra>`; orden por `P32-orden:<palabra>`). Juicio: 0 igual, 1
+   diferencias pequeñas, 2 distinta. **La que tenga un 2 es ROJA,** mientras siga con ese clip. Los juicios se guardan antes de abrir la mezcla. Si los controles no reciben más 2 que las demás, el ojo no distingue: la señal no se aplica y se dice.
+3. **¿Sirve MediaPipe sobre el avatar?** En las 26 letras y en 60 palabras nuevas (hash `P32-mp:<palabra>`, sin las 30 ya medidas; 9 instantes), se comparan las yemas que lee en el dibujo con las del propio avatar, proyectadas con la misma cámara. **Es fiable si, en cada avatar y tanto en letras como en palabras,** ve la mano en el 90 % o más de las imágenes, el error mediano es ≤ 0,11 palmas y no
+   más del 10 % pasa de 0,22. Si falla algo, `mediapipe` y `deteccion` quedan como dato informativo y no deciden más estados. Las 58 siguen ROJA igual, por decisión de la persona.
+4. **Lista de revisión:** empieza por las 25 de las 60 que fallan sin contar MediaPipe; después, el orden de D-I8-57.
+5. **Volver atrás:** quitar `independientes` en `estados.mjs`, o borrar `imagen_ciega.json`, y ejecutar `pnpm audit:states`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
