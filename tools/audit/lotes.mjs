@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// Lotes de palabras (T11, D-I8-28 y D-I8-29): cada palabra recibe un clip nuevo con la mano ajustada a la imagen de su video.
+//   node tools/audit/lotes.mjs causas                         cuántas palabras ROJA quedan por causa, sin las de control ni las de lotes cerrados
+//   node tools/audit/lotes.mjs preparar 1 solver [20]         elige el lote por hash, ajusta, mide y deja sus láminas en tools/audit/out/lotes/1/
+//   node tools/audit/lotes.mjs preparar 9 --pedido x.json     lo mismo con una lista escrita: [{ "glosa", "indice", "origen", "base", "otra" }]
+//   node tools/audit/lotes.mjs cerrar 1 '{"glosa":"motivo"}'  después de MIRAR las láminas: activa las que cumplen, menos las que se nombren, y anota todo en docs/audit/lotes.json
+//   node tools/audit/lotes.mjs comprobar [ref]                 tras `audit:fidelity --todo --json docs/audit/fidelidad_medida.json`: control y palabras ajenas al lote, iguales que en git
+// Una palabra vuelve a como estaba quitándola de "palabras" en private/i8/activos.json. Nada se sobrescribe: los clips nuevos terminan en _aj.f16.
+import { execFile, execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { promisify } from "node:util";
+const AQUI = import.meta.dirname, R = path.resolve(AQUI, "../.."), I8 = path.join(R, "apps/web/public/avatars/private/i8"), PAL = path.join(I8, "palabras"), REG = path.join(R, "docs/audit/lotes.json"), MED = path.join(R, "docs/audit/fidelidad_medida.json"), correr = promisify(execFile);
+const json = (f, si = null) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : si), hash = (s) => createHash("sha256").update(s).digest("hex"), [orden, lote, ...args] = process.argv.slice(2), DIR = path.join(AQUI, "out/lotes", String(lote ?? ""));
+const registro = json(REG, { lotes: [] }), control = new Set(Object.values(json(path.join(R, "docs/audit/control_palabras.json")).grupos).flat()), AV = ["woman", "man"], PROCESOS = 8;
+const hechas = new Set(registro.lotes.flatMap((l) => l.palabras.map((p) => p.glosa)));
+/** palabras ROJA que quedan, con su primera causa */
+function quedan() {
+  const f = path.join(AQUI, "out/causas.json"); execFileSync("node", [path.join(AQUI, "estados.mjs"), "--causas", f], { stdio: "ignore" });
+  return json(f).filter((x) => x.estado === "ROJA" && !control.has(x.glosa) && !hechas.has(x.glosa));
+}
+const guardar = () => writeFileSync(REG, `{\n"_": ${JSON.stringify(registro._ ?? "Lotes de palabras corregidas (T11, D-I8-28 y D-I8-29). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas")},\n"lotes": [\n${registro.lotes.map((l) => `{ "lote": ${l.lote}, "causa": ${JSON.stringify(l.causa)}, "fecha": "${l.fecha}", "activadas": ${l.palabras.filter((p) => p.resultado === "activada").length}, "sin_fallas": ${l.palabras.filter((p) => p.resultado === "activada" && !p.quedan).length}, "palabras": [\n${l.palabras.map((p) => ` ${JSON.stringify(p)}`).join(",\n")}\n]}`).join(",\n")}\n]\n}\n`);
+
+if (orden === "causas") {
+  const c = {}; for (const x of quedan()) c[x.causas[0]] = (c[x.causas[0]] ?? 0) + 1; console.log(c);
+} else if (orden === "preparar") {
+  const i = args.indexOf("--pedido"), causa = i >= 0 ? args[i + 2] ?? "referencia" : args[0], tam = Number(args[1]) || 20;
+  const palabras = i >= 0 ? json(path.resolve(args[i + 1])) : quedan().filter((x) => x.causas[0] === causa).sort((a, b) => (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).slice(0, tam).map((x) => ({ glosa: x.glosa }));
+  if (!palabras.length) { console.error(`no quedan palabras con la causa ${causa}`); process.exit(1); }
+  if (registro.lotes.some((l) => l.lote === Number(lote))) { console.error(`el lote ${lote} ya está cerrado`); process.exit(1); }
+  rmSync(DIR, { recursive: true, force: true }); mkdirSync(DIR, { recursive: true }); const P = Math.min(PROCESOS, palabras.length), t0 = Date.now();
+  writeFileSync(path.join(DIR, "pedido.json"), JSON.stringify({ salida: DIR, causa, palabras }));
+  const ts = (...a) => correr("node", [path.join(AQUI, "cargador.mjs"), "lotes.ts", ...a.map(String)], { maxBuffer: 1 << 26 });
+  await Promise.all(Array.from({ length: P }, (_, k) => ts("medir", path.join(DIR, "pedido.json"), k, P)));
+  await ts("fotos", DIR, P);
+  const hojas = (await correr("/home/seven/asl/.venv/bin/python", ["-I", path.join(AQUI, "lamina_lote.py"), DIR])).stdout.trim(), filas = Array.from({ length: P }, (_, k) => json(path.join(DIR, `filas_${k}.json`))).flat().sort((a, b) => palabras.findIndex((p) => p.glosa === a.glosa) - palabras.findIndex((p) => p.glosa === b.glosa));
+  writeFileSync(path.join(DIR, "filas.json"), JSON.stringify(filas));
+  for (const f of filas) console.log(f.motivo ? `✗ ${f.glosa}: ${f.motivo}` : `${f.porque.length ? "✗" : "✓"} ${f.glosa}: ${AV.map((q) => `${f.antes[q].f.join(" ") || "0"} → ${f.nuevo[q].f.join(" ") || "0"}`).join(" / ")} | yemas ${f.antes.woman.v.yemas} → ${f.nuevo.woman.v.yemas}, p90 ${f.antes.woman.v.yemas_p90} → ${f.nuevo.woman.v.yemas_p90} | ${Object.keys(f.pasos).join("+") || "sin pasos"}${f.porque.length ? ` | ${f.porque.join("; ")}` : ""}`);
+  console.log(`${hojas}\n${filas.filter((f) => f.porque && !f.porque.length).length} de ${filas.length} cumplen la regla medida (${Math.round((Date.now() - t0) / 1000)} s). Falta mirar las láminas`);
+} else if (orden === "cerrar") {
+  const no = JSON.parse(args[0] ?? "{}"), filas = json(path.join(DIR, "filas.json")), { causa } = json(path.join(DIR, "pedido.json")); if (registro.lotes.some((l) => l.lote === Number(lote))) throw new Error(`el lote ${lote} ya está cerrado`);
+  const faltan = Object.keys(no).filter((g) => !filas.some((f) => f.glosa === g)); if (faltan.length) throw new Error(`no están en el lote: ${faltan.join(", ")}`);
+  const F_AJ = path.join(PAL, "ajustadas.json"), aj = json(F_AJ, { senas: [] }), F_ACT = path.join(I8, "activos.json"), act = json(F_ACT, { version: 1 }), palabras = [], par = (m) => [m.v.yemas ?? null, m.v.yemas_p90 ?? null];
+  for (const f of filas) {
+    const motivo = f.motivo ?? (f.porque.length ? f.porque.join("; ") : no[f.glosa] ? `a la vista: ${no[f.glosa]}` : null), p = { glosa: f.glosa, resultado: motivo ? "sin activar" : "activada", ...(motivo ? { motivo } : {}), desde: f.base };
+    if (f.nuevo) {
+      const o = path.join(DIR, `${f.clave}.f16`), d = path.join(PAL, `${f.clave}.f16`), sha = hash(readFileSync(o)), quedanF = [...new Set(AV.flatMap((q) => f.nuevo[q].f.map((id) => `${id} (${q === "woman" ? "W" : "M"})`)))];
+      Object.assign(p, { sha256: sha.slice(0, 12), pasos: Object.keys(f.pasos).join("+") || "ninguno", forma: [par(f.antes.woman), par(f.nuevo.woman)], ...(f.gana.length ? { gana: f.gana } : {}), ...(!motivo && f.pierde.length ? { pierde: f.pierde } : {}), ...(!motivo && quedanF.length ? { quedan: quedanF } : {}) });
+      if (!motivo) {
+        if (existsSync(d) && hash(readFileSync(d)) !== sha) throw new Error(`${d} ya existe con otro contenido`);
+        copyFileSync(o, d); aj.senas = [...aj.senas.filter((e) => e.glosa !== f.glosa), f.entrada]; (act.palabras ??= {})[f.glosa] = "palabras/ajustadas.json";
+      }
+    }
+    palabras.push(p);
+  }
+  writeFileSync(F_AJ, `${JSON.stringify({ fuente: "Lifeprint y Learn How to Sign (derechos reservados): solo uso local", ...aj }, null, 1)}\n`); writeFileSync(F_ACT, `${JSON.stringify(act, null, 1)}\n`);
+  registro.lotes.push({ lote: Number(lote), causa, fecha: new Date().toISOString().slice(0, 10), palabras }); registro.lotes.sort((a, b) => a.lote - b.lote); guardar();
+  console.log(`lote ${lote} (${causa}): ${palabras.filter((p) => p.resultado === "activada").length} activadas, ${palabras.filter((p) => p.resultado === "activada" && !p.quedan).length} sin ninguna falla, ${palabras.filter((p) => p.motivo).length} sin activar`);
+} else if (orden === "comprobar") {
+  // lo que no es del lote no debe cambiar: ni el control ni ninguna otra letra o palabra
+  const antes = JSON.parse(execFileSync("git", ["show", `${lote ?? "HEAD"}:docs/audit/fidelidad_medida.json`], { cwd: R, encoding: "utf8", maxBuffer: 1 << 28 })), ahora = json(MED), C = ahora.columnas_de_valores_en_palabras, previa = JSON.stringify(antes.columnas_de_valores_en_palabras) === JSON.stringify(C), M = (x) => new Map([...x.letras, ...x.palabras].map((p) => [p.id, p])), a = M(antes), b = M(ahora), v = (x) => JSON.stringify(AV.map((q) => [x[q].fallas, x[q].valores]));
+  const cambian = [...b.values()].filter((x) => a.has(x.id) && v(x) !== v(a.get(x.id))), mismoClip = cambian.filter((x) => x.sha256 === a.get(x.id).sha256), delControl = cambian.filter((x) => control.has(x.glosa)), nf = (x) => AV.reduce((k, q) => k + x[q].fallas.length, 0), peor = cambian.filter((x) => nf(x) > nf(a.get(x.id)));
+  console.log(`cambian ${cambian.length} de ${b.size}; con el mismo clip ${mismoClip.length}; del control ${delControl.length}; fallan más que antes ${peor.length}${peor.length ? ` (${peor.map((x) => x.glosa).join(", ")})` : ""}`);
+  const roto = !previa || a.size !== b.size || mismoClip.length || delControl.length || [...a.keys()].some((k) => !b.has(k)); if (roto) { console.error("✗ hay regresiones o cambios ajenos al lote", mismoClip.slice(0, 10).map((x) => x.glosa)); process.exit(1); } console.log("✓ el control y todo lo que no es de un lote da los mismos valores");
+} else { console.error(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 9).map((l) => l.slice(3)).join("\n")); process.exit(2); }

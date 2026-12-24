@@ -3,8 +3,8 @@
  * apps/web/audit) mida exactamente lo que se ve y no una copia de esta lógica.
  */
 import {
-  BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipFile, decodeClip, FR, type Frames, fk, type Handshape, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose,
-  slerpPose, solveLetter, TEMPLATE_ASPECT, type TimelineSegment, videoPoses,
+  BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipData, type ClipFile, decodeClip, FR, type Frames, fk, type Handshape, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose,
+  slerpPose, solveLetter, TEMPLATE_ASPECT, type TimelineSegment, VIDEO_STEPS, videoPoses, type VideoSteps,
 } from "@signseal/asl-core";
 import { atPlayerSpeed } from "@/lib/clips";
 import { MOTION_LETTERS } from "@/lib/letters";
@@ -21,6 +21,10 @@ export interface PlayerClip {
   fps?: number;
   /** seña: es la versión nueva que elige `private/i8/activos.json` (T10) */
   i8?: boolean;
+  /** contacto pulgar–dedo de cada cuadro de `frames` (letras de `ClipData`), si el clip lo trae (T11) */
+  touch?: ClipData["touch"];
+  /** pasos de limpieza que esta palabra tiene encendidos (T11); sin ellos, los de la app */
+  steps?: Partial<VideoSteps>;
 }
 /** GLB activos de cada vista (I7) */
 export const ASL_MODELS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
@@ -113,7 +117,7 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
     const clean = lib?.clips[clipKey(c)];
     if (clean) return resamplePoses(decodeClip(clean), n);
     if (c.kind === "letter" && c.hand) { const p = solveLetter(c.hand.pts, c.hand.aspect, "right"); return Array.from({ length: n }, () => p); }
-    return videoPoses(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT), undefined, lib?.shapes?.[c.id ?? ""]);
+    return videoPoses(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT), c.steps && { ...VIDEO_STEPS, ...c.steps }, lib?.shapes?.[c.id ?? ""], c.touch);
   });
   // I4: entrada y salida desde/hacia el reposo (los clips empiezan y terminan en "idle"). Solo las señas la toman de sus propios
   // cuadros; en un deletreo rápido, eso dejaba al brazo un solo cuadro para subir: las letras usan los de `rest` (I8, T09)

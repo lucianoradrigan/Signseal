@@ -288,16 +288,21 @@ export function wordClip(frames: Float32Array, lib: HandLib, spec: WordSpec, opt
 
 /** relieve de la cara (Z respecto a la nariz, metros del contrato), ajustado a los dos GLB activos: sirve para saber dónde toca una mano (D-I8-24) */
 export const faceSurface = (x: number, y: number) => -0.03 - 5 * x * x - 3 * (y - 0.02) ** 2 + 0.03 * Math.exp(-(x * x + y * y) / (2 * 0.012 ** 2));
-const overFace = (x: number, y: number) => Math.abs(x) < 0.085 && y > -0.09 && y < 0.13;
+/**
+ * De la cara de quien seña (contrato, desde la nariz) a la de los avatares (I8, T11), medida con rayos sobre la piel de los dos GLB: el mentón está
+ * a 13 cm en el contrato y a 9,5 y 14,5 cm en ellos; el nacimiento del pelo, a 14,6 cm y a 15,5 y 17 cm. `up` vale para los dos; hacia abajo, cada
+ * avatar usa la suya (`faceFit` en el controlador) y aquí basta la media. `surface`: la piel de esas dos caras, en metros del contrato.
+ */
+export const FACE_MAP = { chin: 0.13, x: 1, up: 1.1, down: 0.9, surface: (x: number, y: number) => (-0.025 - 6 * x * x - 1.5 * (y - 0.02) ** 2 + 0.025 * Math.exp(-(x * x + y * y) / (2 * 0.012 ** 2))) / 0.9 };
 const TIPS = [4, 8, 12, 16, 20], SKIN = 0.01, RAMP = 5;
 
 /**
  * Contacto con la cara, solo en profundidad (I8, D-I8-24): donde una yema del video está quieta dentro del óvalo de la cara, la mano va
  * en línea recta hasta que su primer punto queda a 1 cm de la piel. No cambia su lugar en el plano, su orientación ni sus dedos.
- * `from`: primer landmark de esa mano. Devuelve cuántos cuadros tienen contacto.
+ * `from`: primer landmark de esa mano. `anchor`: la pose irá con la cara del avatar (`FACE_MAP`). Devuelve cuántos cuadros tienen contacto.
  */
-export function faceDepth(ps: RigPose[], frames: Float32Array, asp: number, side: Side, from: number): number {
-  const n = ps.length, xy = (t: number, k: number): [number, number] => [frames[(t * K_ + k) * 4] * asp, frames[(t * K_ + k) * 4 + 1]];
+export function faceDepth(ps: RigPose[], frames: Float32Array, asp: number, side: Side, from: number, anchor = false): number {
+  const n = ps.length, M = FACE_MAP, mx = (x: number) => (anchor ? x * M.x : x), my = (y: number) => (anchor ? y * (y < 0 ? M.down : M.up) : y), skin = anchor ? M.surface : faceSurface, low = anchor ? -0.12 : -0.09, high = anchor ? 0.16 : 0.13, over = (x: number, y: number) => Math.abs(x) < 0.085 && y > low && y < high, xy = (t: number, k: number): [number, number] => [frames[(t * K_ + k) * 4] * asp, frames[(t * K_ + k) * 4 + 1]];
   const touches = (t: number): number[] => {
     if (t < 0 || t >= n) return [];
     const [t1, b1, l1, r1] = [61, 62, 63, 64].map((j) => xy(t, 67 + j)), cx = (l1[0] + r1[0]) / 2, cy = (t1[1] + b1[1]) / 2, rx = Math.abs(l1[0] - r1[0]) / 2, ry = Math.abs(t1[1] - b1[1]) / 2;
@@ -312,8 +317,8 @@ export function faceDepth(ps: RigPose[], frames: Float32Array, asp: number, side
     const F = fk(p), hq = F.wq[BI.head], inv: Q = [-hq[0], -hq[1], -hq[2], hq[3]], nose = add(F.pos[BI.head], qrot(hq, HEAD_NOSE));
     let g: number | null = null;
     avatarHandPoints(p, side).forEach((q, j) => {
-      const o = qrot(inv, [q[0] - nose[0], q[1] - nose[1], q[2] - nose[2]]); if (!overFace(o[0], o[1]) && !tips.includes(j)) return;
-      const d = o[2] - faceSurface(Math.max(-0.085, Math.min(0.085, o[0])), Math.max(-0.09, Math.min(0.13, o[1]))) - SKIN; if (g === null || d < g) g = d;
+      const c = qrot(inv, [q[0] - nose[0], q[1] - nose[1], q[2] - nose[2]]), o = [mx(c[0]), my(c[1]), c[2]]; if (!over(o[0], o[1]) && !tips.includes(j)) return;
+      const d = o[2] - skin(Math.max(-0.085, Math.min(0.085, o[0])), Math.max(low, Math.min(high, o[1]))) - SKIN; if (g === null || d < g) g = d;
     });
     return g;
   };
@@ -338,12 +343,16 @@ export function faceDepth(ps: RigPose[], frames: Float32Array, asp: number, side
  * Pasos de limpieza de las señas que salen de un video (I8, H5). `filter`, `contact` y `shapes` son los de `wordClip`, que no cumplieron
  * (D-I8-24); `soft` y `depth`, su variante. Los decide el banco con D-I8-21; el estudio los cambia para medirlos por separado.
  */
-export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean }
-export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false };
+export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean; face: boolean }
+export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false };
 
-/** poses de una seña desde sus landmarks; `shapes`: formas asignadas y revisadas de la palabra, si las tiene */
-export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps: VideoSteps = VIDEO_STEPS, shapes: Handshape[] = []): RigPose[] {
-  const ps = solveSequence(frames, aspect, steps.filter || steps.soft ? 0 : undefined), raw = steps.shapes && shapes.length ? ps.map(clonePose) : ps;
+/**
+ * poses de una seña desde sus landmarks; `shapes`: formas asignadas y revisadas de la palabra, si las tiene. `touch`: contacto pulgar–dedo por
+ * cuadro, con las letras de `ClipData`, si el clip lo trae (T11): sin él, el solver lo supone cuando están a menos de 0,4 palmas en una profundidad poco fiable
+ */
+export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps: VideoSteps = VIDEO_STEPS, shapes: Handshape[] = [], touch?: ClipData["touch"]): RigPose[] {
+  const ps = solveSequence(frames, aspect, steps.filter || steps.soft ? 0 : undefined, !!touch), raw = steps.shapes && shapes.length ? ps.map(clonePose) : ps;
+  if (touch) ps.forEach((p, t) => { for (const side of ["left", "right"] as const) { const f = TOUCH_FINGER[touch[side]?.[t] ?? "-"]; if (f) (p.touch ??= {})[side] = f; } });
   const finger = (b: { name: string }) => FINGER_RE.test(b.name), bones = (f: (b: { name: string }) => boolean) => BONES.flatMap((b, i) => (f(b) ? [i] : []));
   if (steps.filter) { zeroPhase(ps, 0.6, bones((b) => !finger(b))); zeroPhase(ps, 0.5, bones(finger)); }
   if (steps.soft) zeroPhase(ps, 0.8, bones(() => true));
@@ -353,6 +362,7 @@ export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps
     zeroPhase(ps, 0.5, bones((b) => isFingerOf(b.name, dom)));
   }
   if (steps.contact) for (const [side, from] of [["left", 0], ["right", 21]] as const) if (faceContact(ps, frames, aspect, side, [from])) zeroPhase(ps, 0.7, armBones(side));
-  if (steps.depth) for (const [side, from] of [["left", 0], ["right", 21]] as const) faceDepth(ps, frames, aspect, side, from);
+  if (steps.depth) for (const [side, from] of [["left", 0], ["right", 21]] as const) faceDepth(ps, frames, aspect, side, from, steps.face);
+  if (steps.face) for (const p of ps) p.anchor = 1;
   return ps;
 }

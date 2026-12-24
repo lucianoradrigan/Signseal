@@ -14,6 +14,10 @@ export interface LpEntry {
   fuente?: "lifeprint" | "lhts"; variantes?: string[];
   /** es la versión nueva que elige `private/i8/activos.json`: su estado de fidelidad es otro */
   i8?: boolean;
+  /** contacto pulgar–dedo por cuadro de un clip con la mano ajustada al video (T11) */
+  touch?: { left?: string; right?: string };
+  /** pasos de limpieza de `videoPoses` encendidos solo en esta palabra (T11): `soft` quita el retraso, `depth` lleva la mano hasta la cara y `face` usa las medidas de la cara del avatar */
+  steps?: { soft?: boolean; depth?: boolean; face?: boolean };
 }
 export const LP_PREFIX = "LP:";
 export const isLp = (id?: string | null) => !!id && id.startsWith(LP_PREFIX);

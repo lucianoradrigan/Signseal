@@ -2,7 +2,7 @@
  * Clips del reproductor compartidos por Spelling, Words y Look up: una seña (video de referencia o plantilla del
  * diccionario) y el deletreo de una palabra con el alfabeto ASL-HG.
  */
-import { type Chip, holdClip, letterFrame, PLAYER_FPS, resampleFps } from "@signseal/asl-core";
+import { type Chip, holdClip, letterFrame, nFrames, PLAYER_FPS, resampleFps } from "@signseal/asl-core";
 import type { PlayerClip } from "@/components/SignPlayer";
 import { LETTER_MOTION } from "@/lib/letters";
 import { LP_PREFIX, type LpEntry } from "@/lib/lifeprint";
@@ -50,7 +50,7 @@ export async function signClip(sign: Sign, lp: LpEntry | undefined, pkg: string)
   if (lp) {
     const r = await fetch(`/avatars/private/${lp.file}`);
     if (!r.ok) throw new Error(`no reference clip for ${sign.glosa}`);
-    return { label: sign.glosa, kind: "sign", frames: decodeF16(await r.arrayBuffer()), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps, ...(lp.i8 ? { i8: true } : {}) };
+    return { label: sign.glosa, kind: "sign", frames: decodeF16(await r.arrayBuffer()), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps, ...(lp.i8 ? { i8: true } : {}), ...(lp.touch ? { touch: lp.touch } : {}), ...(lp.steps ? { steps: lp.steps } : {}) };
   }
   return { label: sign.glosa, kind: "sign", frames: await template(sign, pkg), id: sign.sign_id };
 }
@@ -70,5 +70,7 @@ export async function chipClips(chips: Chip[], o: { signs: Sign[]; byId?: Map<st
 /** el clip a la velocidad real de su video: cuadros a 30 fps, que es a lo que avanza el reproductor (I8, H1) */
 export function atPlayerSpeed(c: PlayerClip): PlayerClip {
   const frames = resampleFps(c.frames, c.fps);
-  return frames === c.frames ? c : { ...c, frames, fps: PLAYER_FPS };
+  if (frames === c.frames) return c;
+  const n = nFrames(frames), m = nFrames(c.frames), en = (s?: string) => s && Array.from({ length: n }, (_, i) => s[Math.min(m - 1, Math.round((i * (c.fps ?? PLAYER_FPS)) / PLAYER_FPS))] ?? "-").join("");
+  return { ...c, frames, fps: PLAYER_FPS, ...(c.touch ? { touch: { left: en(c.touch.left), right: en(c.touch.right) } } : {}) };
 }

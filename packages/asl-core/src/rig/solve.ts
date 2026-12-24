@@ -173,7 +173,7 @@ export function relaxFingers(pose: RigPose, side: Side, amount = 1) {
   }
 }
 
-export interface SolveOpts { aspect?: number; prev?: RigPose | null; smooth?: number }
+export interface SolveOpts { aspect?: number; prev?: RigPose | null; smooth?: number; /** no buscar el contacto pulgar–yema en la profundidad de los landmarks: el clip ya dice dónde lo hay (I8, T11) */ noPinch?: boolean }
 
 /** un frame [132×4] → pose del rig */
 export function solveFrame(f: Float32Array, opts: SolveOpts = {}): RigPose {
@@ -245,7 +245,7 @@ export function solveFrame(f: Float32Array, opts: SolveOpts = {}): RigPose {
         // contacto pulgar–yema (O, F, EAT): la z de los datos no alcanza para cerrarlo; se marca y el avatar lo cierra
         const palm = len(sub(pts[9], pts[0])) || 1;
         const dI = len(sub(pts[4], pts[8])) / palm, dM = len(sub(pts[4], pts[12])) / palm;
-        const pinch = Math.min(dI, dM) < THUMB_TOUCH_MAX && SOLVER_CFG.limits;
+        const pinch = !opts.noPinch && Math.min(dI, dM) < THUMB_TOUCH_MAX && SOLVER_CFG.limits;
         solveHand(pose, side, pts, fk(pose).wq[BI[`${side}LowerArm`]], pinch ? PINCH_MIN_FLEX : 0);
         if (pinch) (pose.touch ??= {})[side] = dI <= dM ? "index" : "middle";
       } else if (opts.prev) {
@@ -259,12 +259,12 @@ export function solveFrame(f: Float32Array, opts: SolveOpts = {}): RigPose {
 }
 
 /** secuencia [T,132,4] → poses (con suavizado temporal ligero) y pesos de cara normalizados por plantilla */
-export function solveSequence(frames: Float32Array, aspect = TEMPLATE_ASPECT, smooth = 0.3): RigPose[] {
+export function solveSequence(frames: Float32Array, aspect = TEMPLATE_ASPECT, smooth = 0.3, noPinch = false): RigPose[] {
   const T = frames.length / FR, out: RigPose[] = [];
   const fb = faceBaseline(frames);
   for (let t = 0; t < T; t++) {
     const f = frames.subarray(t * FR, (t + 1) * FR);
-    const p = solveFrame(f, { aspect, prev: out[t - 1] ?? null, smooth: t ? smooth : 0 });
+    const p = solveFrame(f, { aspect, prev: out[t - 1] ?? null, smooth: t ? smooth : 0, noPinch });
     const fw = faceWeights(f, fb), prev = out[t - 1]?.face;
     // suavizado temporal de la cara (los pesos por frame parpadean con el ruido de los landmarks)
     p.face = prev ? Object.fromEntries(Object.entries(fw).map(([k, x]) => [k, prev[k] + (x - prev[k]) * 0.5])) : fw;
@@ -401,13 +401,13 @@ export function mirrorPose(p: RigPose): RigPose {
     face[k] = p.face[m] ?? 0;
   }
   const touch = p.touch ? { left: p.touch.right, right: p.touch.left } : undefined;
-  return { rot, root: [-p.root[0], p.root[1], p.root[2]], face, ...(touch ? { touch } : {}) };
+  return { rot, root: [-p.root[0], p.root[1], p.root[2]], face, ...(touch ? { touch } : {}), ...(p.anchor ? { anchor: p.anchor } : {}) };
 }
 export function slerpPose(a: RigPose, b: RigPose, t: number): RigPose {
   const face: Record<string, number> = {};
   for (const k of new Set([...Object.keys(a.face), ...Object.keys(b.face)])) face[k] = (a.face[k] ?? 0) * (1 - t) + (b.face[k] ?? 0) * t;
-  const touch = (t < 0.5 ? a : b).touch;
-  return { rot: a.rot.map((q, i) => slerp(q, b.rot[i], t)), root: [a.root[0] + (b.root[0] - a.root[0]) * t, a.root[1] + (b.root[1] - a.root[1]) * t, a.root[2] + (b.root[2] - a.root[2]) * t], face, ...(touch ? { touch } : {}) };
+  const touch = (t < 0.5 ? a : b).touch, anchor = (a.anchor ?? 0) * (1 - t) + (b.anchor ?? 0) * t;
+  return { rot: a.rot.map((q, i) => slerp(q, b.rot[i], t)), root: [a.root[0] + (b.root[0] - a.root[0]) * t, a.root[1] + (b.root[1] - a.root[1]) * t, a.root[2] + (b.root[2] - a.root[2]) * t], face, ...(touch ? { touch } : {}), ...(anchor ? { anchor } : {}) };
 }
 
 /** 21 puntos de una mano del avatar (mundo) */

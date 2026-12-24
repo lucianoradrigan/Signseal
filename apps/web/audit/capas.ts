@@ -1,6 +1,6 @@
 /**
  * Dónde aparece la falla de una palabra (T10, D-I8-21 punto 5): las mismas medidas de S2 en dos etapas anteriores al avatar, contra la
- * misma referencia. `landmarks`: lo que entra al solver. `contrato`: la pose ya calculada, sin retarget ni malla.
+ * misma referencia. `landmarks`: lo que entra al solver (en un clip con la mano ajustada, lo que entró al ajuste). `contrato`: la pose ya calculada, sin retarget ni malla.
  * Los contactos no se miden antes del avatar: necesitan la piel.
  */
 import { avatarHandPoints, BONE_INDEX as BI, fk, HEAD_NOSE, type RigPose, rigMath } from "@signseal/asl-core";
@@ -32,5 +32,5 @@ export function cuadroDePose(p: RigPose): Cuadro {
 export function capas(a: Animacion, ref: Referencia): Capas {
   const tr = { a: a.mezcla, b: a.poses.length - a.mezcla }, serie = serieRef(ref, reloj(a, ref), a.poses.length), DIST = new Set(["yemas", "yemas_p90", "posicion", "amplitud"]);
   const fallas = (C: Cuadro[], palma?: number) => comparar(serie, serieAvatar(C, palma), C, tr).medidas.filter((m) => m.ok === false && !(ref.girada && DIST.has(m.id))).map((m) => m.id);
-  return { landmarks: fallas(cuadrosDeLandmarks(a.clip.frames, a.clip.aspect!, ref), ref.palma), contrato: fallas(a.poses.map(cuadroDePose)) };
+  return { landmarks: fallas(cuadrosDeLandmarks(a.sinAjuste ?? a.clip.frames, a.clip.aspect!, ref), ref.palma), contrato: fallas(a.poses.map(cuadroDePose)) };
 }

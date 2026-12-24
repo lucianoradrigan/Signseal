@@ -438,6 +438,21 @@ de los landmarks, que no es fiable, y que la mano de los dos avatares tiene otra
 6. **Después de cada lote:** las 20 de control deben dar los mismos valores, láminas, `FIDELIDAD.md` y commit. Un lote está cerrado cuando cada una de sus palabras quedó activada o tiene escrito por qué no.
 7. **Si las primeras dos tandas de un método no muestran ningún rechazo a la vista,** los lotes siguientes siguen abriendo todas las láminas. No se activa ninguna palabra sin mirarla.
 
+## D-I8-29 — Método de los lotes, congelado (T11, 2026-12-24)
+
+Elegido con las 60 palabras de desarrollo (59 medibles; ninguna es de control) y fijo desde antes del primer lote. Los umbrales de D-I8-13 no cambian.
+
+1. **Ajuste de la mano** (`apps/web/audit/ajuste_mano.ts`, `PESOS` y `TOCA`): en cada cuadro, los ángulos de la muñeca y de los dedos con que la mano del avatar cae sobre los puntos del video. El contacto pulgar–yema se decide con la imagen
+   (yemas a menos de 0,22 palmas, 3 cuadros o más) y viaja con el clip (`touch`). La regla de hoy lo supone por profundidad y cierra la mano entera sin que el video lo muestre: explicaba la mayor parte del p90.
+2. **Pasos por palabra** (`steps` en el índice del clip; apagados en todo lo demás): `soft`, sin retraso; `depth`, la mano llega a la cara (los dos son de T10); y `face`, nuevo. Se prueban `soft+depth+face`, `soft+depth`, `soft` y ninguno, y queda el
+   primero con menos fallas entre los que cumplen D-I8-28.
+3. **`face`, la causa de los contactos perdidos con la cara.** El controlador bajaba la mano según la distancia de la nariz al cuello (× 1,21 y × 1,43). Medido con rayos sobre la piel, el mentón está a 13 cm en el contrato y a 9,5 (Woman) y 14,5 cm
+   (Man) en los avatares: la escala correcta es 0,73 y 1,15. Una mano que en el video toca el mentón quedaba en el cuello. Con `face` va a la cara del avatar, y una mano sobre el pecho queda delante de la ropa (`trunk.ts`) y no dentro.
+4. **Resultado en desarrollo:** palabras sin ninguna falla, de 10 a 43 (Woman) y de 9 a 46 (Man); yemas 0,204 → 0,067 y 0,200 → 0,073; p90 0,416 → 0,177 y 0,414 → 0,174; desfase 0,3 → 0 cuadros. Se eligió con ellas, así que es optimista:
+   la prueba son los lotes.
+5. **Lectura de D-I8-28, punto 4:** "fallan menos" cuenta las fallas de los dos avatares juntos, y ninguna medida puede dejar de pasar en ninguno. El aumento de 0,05 palmas en dedos que se atraviesan se mide en cinco instantes del tramo.
+6. **Clip cortado:** una palabra ajustada desde un clip que sigue cortado conserva ese defecto y sigue ROJA (`estados.mjs`). La referencia de un clip ajustado es siempre la del original, nunca sus landmarks ajustados.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

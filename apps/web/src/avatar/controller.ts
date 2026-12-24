@@ -10,8 +10,9 @@
  * En la cara, el valor final de cada blendshape lo da la capa más alta que lo define: el idle nunca pisa a las otras.
  */
 import * as THREE from "three";
-import { BONE_INDEX as CBI, fk, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, type RigPose } from "@signseal/asl-core";
+import { BONE_INDEX as CBI, FACE_MAP, fk, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, type RigPose } from "@signseal/asl-core";
 import { makeRetarget } from "./retarget";
+import { trunkFront } from "./trunk";
 import { ARKIT_52, arkitAliases, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
 
 export type Side = "left" | "right";
@@ -314,7 +315,24 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     const face = noseGlb && nb ? noseGlb.distanceTo(wpos(nb)) / cNose(restC).distanceTo(V3(restC.pos[CBI.neck])) : body;
     return { body, face };
   })();
+  // cara del avatar respecto a la nariz (I8, T11): el mentón es lo más bajo de la línea media que aún sale hacia delante. Con `pose.anchor`, una mano en
+  // la boca o el mentón de quien seña queda en los del avatar; `reachScale.face` la baja al cuello, porque mide de la nariz al cuello y no la cara
+  const faceFit = (() => {
+    if (!noseGlb) return null;
+    let chin = 0; const v = new THREE.Vector3();
+    for (const m of model.meshes) {
+      const sm = m as THREE.SkinnedMesh; if (!sm.isSkinnedMesh) continue;
+      for (let i = 0, n = sm.geometry.getAttribute("position").count; i < n; i++) {
+        sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld).sub(noseGlb);
+        if (Math.abs(v.x) < 0.015 && v.z > -0.055 && v.z < 0.01 && v.y > -0.17 && v.y < chin) chin = v.y;
+      }
+    }
+    if (chin > -0.06) return null;
+    const s = reachScale.body, map = (o: THREE.Vector3) => new THREE.Vector3(o.x * FACE_MAP.x, o.y > 0 ? o.y * FACE_MAP.up : o.y > -FACE_MAP.chin ? (o.y * -chin) / FACE_MAP.chin : chin + (o.y + FACE_MAP.chin) * s, o.z * s);
+    return Object.assign(map, { chin });
+  })();
   const reachOn = !!noseGlb && ["leftUpperArm", "rightUpperArm", "head"].every((n) => B(n));
+  const chestBone = B("chest") ?? B("spine"), front = chestBone ? trunkFront(root, chestBone) : null;   // con el avatar en reposo
   const reachDbg: Record<Side, { dx: number; cTip?: number[]; gTip?: number[] | null; lift?: number } | null> = { left: null, right: null };
   const reach = (pose: RigPose) => {
     if (!reachOn) return;
@@ -336,6 +354,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
         // cuerpo); lejos: relativo al punto medio de los hombros. Mezcla como en I4 (D-I4-11)
         const o = c.clone().sub(cn);
         const tFace = noseNow.clone().add(new THREE.Vector3(o.x * reachScale.body, o.y * reachScale.face, o.z * reachScale.body));
+        if (pose.anchor && faceFit) tFace.lerp(noseNow.clone().add(faceFit(o)), pose.anchor);
         const tBody = gSh.clone().add(c.clone().sub(cSh).multiplyScalar(reachScale.body));
         const wf = clamp(1 - (o.length() - 0.15) / 0.2, 0, 1);
         const out = tBody.lerp(tFace, wf);
@@ -348,7 +367,13 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       if (base && base.side !== side) { const a_ = arms[base.side]; if (a_) delta.add(base.shift.clone().multiplyScalar(reachScale.body * tv(a_.on))); }
       // solo la mano levantada: la que cuelga junto a la cadera (mano de apoyo ausente en el clip) queda como está
       const lift = V3(f.pos[CBI[`${side}Hand`]]).y - V3(f.pos[CBI.hips]).y;
-      delta.multiplyScalar(clamp((lift - 0.05) / 0.15, 0, 1));
+      const up = clamp((lift - 0.05) / 0.15, 0, 1); delta.multiplyScalar(up);
+      // una mano sobre el pecho o el vientre queda delante de la ropa del avatar, no dentro (`pose.anchor`, I8, T11)
+      if (pose.anchor && front) {
+        let z = 0;
+        for (const p of [...["Hand", "IndexProximal", "MiddleProximal", "LittleProximal"].map((n) => B(`${side}${n}`)).map((b) => b && wpos(b)), ...(["index", "middle", "ring", "little"] as const).map((n) => tip(side, n))]) if (p) z = Math.max(z, front(p.add(delta)) + 0.01);
+        delta.z += Math.min(z, 0.12) * pose.anchor * up;
+      }
       { const mt = tip(side, "middle"), cm = V3(f.pos[CBI[`${side}MiddleTip`]]); const r3 = (v: THREE.Vector3) => [v.x, v.y, v.z].map((x) => +x.toFixed(3));
         reachDbg[side] = { dx: +delta.length().toFixed(3), cTip: r3(cm.clone().sub(cn)), gTip: mt ? r3(mt.clone().sub(noseNow)) : null, lift: +lift.toFixed(3) }; }
       if (delta.lengthSq() < 1e-8) continue;
@@ -510,7 +535,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     /** avance (0..1) de la seña con mano base armada: entrada, toques y salida */
     setBaseProgress(u: number) { baseU = clamp(u, 0, 1); },
     get baseHand() { return base ? { side: base.side, palm: base.palm, target: arms[base.side]?.target.clone() ?? null } : null; },
-    reach: { on: reachOn, nose: noseGlb, scale: reachScale, last: reachDbg },
+    reach: { on: reachOn, nose: noseGlb, scale: reachScale, face: faceFit, last: reachDbg },
     lastArm: { left: null as null | { twistDeg: number; lowerArmShareDeg: number }, right: null as null | { twistDeg: number; lowerArmShareDeg: number } },
     /** (a) AnimationClip del GLB, (b) landmarks de las plantillas (solver de I3) o (c) poses del rig ya resueltas */
     playSign(input: THREE.AnimationClip | Float32Array | RigPose[], o: { fps?: number; aspect?: number } = {}): Promise<void> {

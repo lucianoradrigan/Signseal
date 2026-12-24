@@ -7,11 +7,11 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { type HandLib, nFrames, type RigPose, TEMPLATE_ASPECT, VIDEO_STEPS, type WordSpec } from "@signseal/asl-core";
 import { armadaPlan, type BaseHandPlan } from "@/avatar/baseHand";
-import { type AlphaEntry, letterClip, signClip } from "@/lib/clips";
+import { type AlphaEntry, atPlayerSpeed, letterClip, signClip } from "@/lib/clips";
 import { loadLifeprint, LP_PREFIX, type LpEntry, withLifeprint } from "@/lib/lifeprint";
 import { ASL_MODELS, buildPoses, clipKey, type ClipLib, effectiveClips, hasCleanClip, isI8, loadClipLib, type PlayerClip } from "@/lib/playerPoses";
 import { decodeF16, type Sign } from "@/lib/signs";
-import { DATOS, type Referencia, refPalabra, refPlantilla } from "./referencia";
+import { DATOS, type Entrada, original, type Referencia, refPalabra, refPlantilla } from "./referencia";
 
 const PKG = "modelos-v1.0.1";
 export const WEB = process.env.SIGNSEAL_WEB ?? process.cwd();
@@ -33,10 +33,10 @@ const datos = <T,>(n: string) => JSON.parse(readFileSync(path.join(RELEASE, "dat
 
 export interface Catalogo { lib: ClipLib; alpha: AlphaEntry[]; signs: Sign[]; byId: Map<string, LpEntry> }
 const vocabulario = async () => withLifeprint(datos<{ senas: Sign[] }>("lexico.json").senas, await loadLifeprint());
-/** SIGNSEAL_CAMINO=filtro,contacto,formas,suave,profundidad (o `hoy`): mide con otros pasos que los de la app, sin cambiarla (T10, D-I8-21) */
+/** SIGNSEAL_CAMINO=filtro,contacto,formas,suave,profundidad,cara (o `hoy`): mide con otros pasos que los de la app, sin cambiarla (T10, D-I8-21) */
 function camino(lib: ClipLib) {
   const p = process.env.SIGNSEAL_CAMINO?.split(","); if (!p) return;
-  Object.assign(VIDEO_STEPS, { filter: p.includes("filtro"), contact: p.includes("contacto"), shapes: p.includes("formas"), soft: p.includes("suave"), depth: p.includes("profundidad") });
+  Object.assign(VIDEO_STEPS, { filter: p.includes("filtro"), contact: p.includes("contacto"), shapes: p.includes("formas"), soft: p.includes("suave"), depth: p.includes("profundidad"), face: p.includes("cara") });
   if (!VIDEO_STEPS.shapes) return;
   const A = path.join(WEB, "../../tools/avatars"), H = JSON.parse(readFileSync(path.join(A, "handshapes.json"), "utf8")) as HandLib;
   lib.shapes = Object.fromEntries(Object.values(JSON.parse(readFileSync(path.join(A, "manos_por_palabra.json"), "utf8")) as Record<string, WordSpec & { gloss?: string }>).filter((e) => e.gloss).map((e) => [LP_PREFIX + e.gloss, e.dom.map((s) => (H.shapes[s] ?? H.letters[s]).shape)]));
@@ -60,7 +60,7 @@ export async function antesDeI8(cat: Catalogo): Promise<Catalogo> {
 }
 
 /** una seña lista para medir: sus poses, tal como las recibe el avatar */
-export interface Animacion { id: string; /** id del diccionario, el que conoce M2 (el del clip es LP:… si es de video) */ sign?: string; glosa: string; fuente: string; /** palabra en su versión nueva (T10) */ i8?: boolean; sha256: string; clip: PlayerClip; poses: RigPose[]; /** cuadros de cada extremo mezclados con el reposo */ mezcla: number;
+export interface Animacion { id: string; /** id del diccionario, el que conoce M2 (el del clip es LP:… si es de video) */ sign?: string; glosa: string; fuente: string; /** palabra en su versión nueva (T10) */ i8?: boolean; sha256: string; clip: PlayerClip; /** landmarks de antes del ajuste de la mano (T11), a la velocidad del reproductor */ sinAjuste?: Float32Array; poses: RigPose[]; /** cuadros de cada extremo mezclados con el reposo */ mezcla: number;
   /** señas armadas (TOUCH): el reproductor coloca las dos manos después de las poses */ base: BaseHandPlan | null }
 const corto = (d: string | NodeJS.ArrayBufferView) => createHash("sha256").update(d).digest("hex").slice(0, 12);
 
@@ -82,7 +82,8 @@ export async function palabra(cat: Catalogo, s: Sign, cambiar?: (f: Float32Array
   const lp = cat.byId.get(s.sign_id), c = await signClip(s, lp, PKG);
   const crudo = lp ? readFileSync(path.join(PUBLICO, "avatars/private", lp.file)) : readFileSync(path.join(RELEASE, "datos", s.plantilla!));
   const ref = lp ? refPalabra(lp) : refPlantilla(decodeF16(new Uint8Array(crudo).buffer), TEMPLATE_ASPECT);
-  return { id: c.id!, sign: s.sign_id, glosa: s.glosa, fuente: lp?.fuente ?? "plantilla", ...(lp?.i8 ? { i8: true } : {}), sha256: corto(crudo), ...animar(cat, cambiar ? { ...c, frames: cambiar(c.frames) as typeof c.frames } : c), ref };
+  const de = (lp as Entrada | undefined)?.ajustado_de, sinAjuste = de && atPlayerSpeed({ ...c, touch: undefined, frames: decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", original(lp as Entrada).file))).buffer) }).frames;
+  return { id: c.id!, sign: s.sign_id, glosa: s.glosa, fuente: lp?.fuente ?? "plantilla", ...(lp?.i8 ? { i8: true } : {}), ...(sinAjuste ? { sinAjuste } : {}), sha256: corto(crudo), ...animar(cat, cambiar ? { ...c, frames: cambiar(c.frames) as typeof c.frames } : c), ref };
 }
 /** cuadro de la referencia (con decimales) que corresponde al cuadro `i` de la pantalla */
 export function reloj(a: Animacion, ref: Referencia): (i: number) => number {

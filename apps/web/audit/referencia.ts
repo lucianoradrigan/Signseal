@@ -65,11 +65,16 @@ export function unir(A: Float32Array, B: Float32Array | null, fps: number, aspec
 }
 
 let tramos: Map<string, number> | null = null;
-/** `i0`: primer cuadro de un clip vuelto a extraer (T10); los demás lo sacan de los índices de su fuente */
-type Entrada = LpEntry & { clip?: string; archivo?: string; t0?: number; i0?: number };
+/**
+ * `i0`: primer cuadro de un clip vuelto a extraer (T10); los demás lo sacan de los índices de su fuente. `ajustado_de`: el clip del que salió uno con la
+ * mano ajustada (T11). La referencia es siempre la del original: medir lo ajustado contra sí mismo daría error cero
+ */
+export type Entrada = LpEntry & { clip?: string; archivo?: string; t0?: number; i0?: number; ajustado_de?: { file: string; i8?: boolean } };
+export const original = (e: Entrada): Entrada => (e.ajustado_de ? { ...e, ...e.ajustado_de, i8: e.ajustado_de.i8 } : e);
 const I8 = path.join(process.env.SIGNSEAL_WEB ?? process.cwd(), "public/avatars/private/i8/palabras/ref");
 /** las dos detecciones de un clip con video; null si no están en esta máquina */
-function leerDetecciones(e: Entrada) {
+function leerDetecciones(x: Entrada) {
+  const e = original(x);
   const D = path.join(DATOS, "derived"), clave = path.basename(e.file, ".f16"), lh = e.fuente === "lhts";
   // una palabra nueva (T10) trae también su detección de cuerpo entero, ya recortada
   const propio = path.join(I8, `${clave}.holistic.npy`), crudo = e.i8 && existsSync(propio) ? propio : lh ? path.join(D, "learnhowtosign/landmarks", `${e.clip}.npy`) : path.join(D, "lifeprint_signs", `${e.video_id}.npy`);
