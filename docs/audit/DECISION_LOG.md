@@ -284,6 +284,23 @@ Escrito después de leer el código y antes de medir ninguna palabra. Los umbral
    mano y del brazo queda a 5 mm o menos del reflejo exacto de la versión diestra; la mano derecha queda en reposo. Las 20 palabras cumplen los puntos 1 a 5 también en zurdo.
 7. **Se informa, no decide:** cuánto se atraviesan los dedos durante las transiciones, y las palabras fuera de la lista (el alfabeto seguido, con J y Z).
 
+## D-I8-20 — Cómo se cumplió el deletreo y qué se corrigió en el banco (T09, 2026-12-23)
+
+Los límites de D-I8-19 no se tocaron. Estas decisiones son posteriores a medir.
+
+1. **Corrección de `ranura` (`apps/web/audit/rasgos.ts`).** En la mano izquierda, B, C, H y U fallaban `juntos_23` (0,18 a 0,28) con los dedos juntos a la vista. Cada triángulo se asigna a la falange de su
+   primer vértice, y en la malla izquierda ese orden está al revés: una astilla del otro lado del dedo se leía como hueco. Ahora el borde es el del dedo entero, en las filas donde se ven las
+   falanges pedidas. Comprobado en 2 656 medidas: en la mano derecha no cambia ningún veredicto y las letras de antes de I8 siguen fallando igual. En `--todo` solo cambian los
+   `juntos_*` de las letras; los 77 716 valores de las palabras son idénticos. Consecuencia: la O deja de figurar con una medida justa.
+2. **El brazo sube y baja en 20 cuadros propios** (`REST`), solo si el primer o el último clip es una letra. Con 18, Woman zurda daba 0,513 palmas por cuadro. Las señas siguen usando sus propios cuadros.
+3. **Ritmo.** Cada letra empieza en el cuadro más cercano a su hora, así que a 4 por segundo el sostén alterna 5 y 4 cuadros. Bajar a 3 cuadros de sostén habría dejado letras sin sus 3 cuadros buenos.
+4. **Letras dobles en el recuadro.** La cámara apunta a donde estaría la mano sin correrse. En las letras quietas alcanza a la mano más rápido (0,4 de la distancia por cuadro; con 0,25, SCHOOL a 4 por
+   segundo quedaba en 0,23 palmas). En J y Z sigue lenta, para no anular el trazo. Tres letras iguales seguidas se corren cada vez un poco más, hasta tres veces.
+5. **Una letra quieta sola no sube ni baja.** En la ayuda de la práctica se repite en bucle y casi no se vería la letra.
+6. **Qué mano enseña el recuadro.** En un deletreo la decide el espejo. Antes se elegía la más alta y, con los brazos abajo, en zurdo aparecía la derecha.
+7. **No se cumple una parte del punto 6 de D-I8-19:** el reflejo exacto a 5 mm. Llega a 5,8 mm en Woman (26 letras) y a 7,3 mm en Man (15). La forma de la mano sí es el reflejo (0,2 mm): lo que difiere es
+   el largo de los brazos y de la palma en los GLB. El límite se queda como está y el caso pasa a T15/T16 (P-18).
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

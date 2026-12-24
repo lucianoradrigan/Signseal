@@ -1,0 +1,401 @@
+{
+ "commit": "d847546",
+ "criterios": "D-I8-19",
+ "limites": {
+  "buenos": 3,
+  "salto": 0.5,
+  "ritmo": 0.05,
+  "doble": 0.25,
+  "reflejo": 5
+ },
+ "archivos": {
+  "woman": "660a4cf79e52a27413db373688ebc03d7a96118d9f2104c1ba2afe8ce9423587",
+  "man": "53e16950ee3fe0abe2cbf4f5fa1b9de73be48725c5e92feda7400f37c7a4a26a",
+  "letras_i8": "9750baa2a87d742594cd0a2edfbc099c91c01c81b153342eb6ad9308052e9519",
+  "letras": "31e3dc99fe032a673ddb398c53dcf3eb3c800e560daf5b379fd0eca7568757d0"
+ },
+ "resumen": [
+  {
+   "avatar": "woman",
+   "mano": "diestra",
+   "letras": 95,
+   "alcanzan": {
+    "1/s": 95,
+    "2/s": 95,
+    "3/s": 95,
+    "4/s": 95
+   },
+   "cuadros_buenos_min": {
+    "1/s": 18,
+    "2/s": 9,
+    "3/s": 5,
+    "4/s": 3
+   },
+   "ritmo_real_min": {
+    "1/s": 1,
+    "2/s": 2,
+    "3/s": 3,
+    "4/s": 3.913
+   },
+   "salto_max": 0.451,
+   "entre_letras_max": 0.15,
+   "cruce_entre_letras_max": 0.188,
+   "doble_min": 0.372,
+   "doble_en_recuadro_min": 0.342,
+   "alfabeto_alcanzan": {
+    "1/s": 26,
+    "2/s": 26,
+    "3/s": 26,
+    "4/s": 26
+   },
+   "trazos": [
+    {
+     "letra": "J",
+     "ritmo": 1,
+     "cuadros": 29,
+     "trazo": 0.037,
+     "tam": 0.897
+    },
+    {
+     "letra": "Z",
+     "ritmo": 1,
+     "cuadros": 29,
+     "trazo": 0.012,
+     "tam": 0.942
+    },
+    {
+     "letra": "J",
+     "ritmo": 2,
+     "cuadros": 14,
+     "trazo": 0.035,
+     "tam": 0.888
+    },
+    {
+     "letra": "Z",
+     "ritmo": 2,
+     "cuadros": 14,
+     "trazo": 0.013,
+     "tam": 0.926
+    },
+    {
+     "letra": "J",
+     "ritmo": 3,
+     "cuadros": 10,
+     "trazo": 0.044,
+     "tam": 0.899
+    },
+    {
+     "letra": "Z",
+     "ritmo": 3,
+     "cuadros": 10,
+     "trazo": 0.035,
+     "tam": 0.937
+    },
+    {
+     "letra": "J",
+     "ritmo": 4,
+     "cuadros": 8,
+     "trazo": 0.056,
+     "tam": 0.866
+    },
+    {
+     "letra": "Z",
+     "ritmo": 4,
+     "cuadros": 8,
+     "trazo": 0.024,
+     "tam": 0.92
+    }
+   ]
+  },
+  {
+   "avatar": "woman",
+   "mano": "zurda",
+   "letras": 95,
+   "alcanzan": {
+    "1/s": 95,
+    "2/s": 95,
+    "3/s": 95,
+    "4/s": 95
+   },
+   "cuadros_buenos_min": {
+    "1/s": 18,
+    "2/s": 9,
+    "3/s": 5,
+    "4/s": 3
+   },
+   "ritmo_real_min": {
+    "1/s": 1,
+    "2/s": 2,
+    "3/s": 3,
+    "4/s": 3.913
+   },
+   "salto_max": 0.464,
+   "entre_letras_max": 0.153,
+   "cruce_entre_letras_max": 0.188,
+   "doble_min": 0.374,
+   "doble_en_recuadro_min": 0.342,
+   "alfabeto_alcanzan": {
+    "1/s": 26,
+    "2/s": 26,
+    "3/s": 26,
+    "4/s": 26
+   },
+   "trazos": [
+    {
+     "letra": "J",
+     "ritmo": 1,
+     "cuadros": 29,
+     "trazo": 0.037,
+     "tam": 0.897
+    },
+    {
+     "letra": "Z",
+     "ritmo": 1,
+     "cuadros": 29,
+     "trazo": 0.011,
+     "tam": 0.941
+    },
+    {
+     "letra": "J",
+     "ritmo": 2,
+     "cuadros": 14,
+     "trazo": 0.035,
+     "tam": 0.888
+    },
+    {
+     "letra": "Z",
+     "ritmo": 2,
+     "cuadros": 14,
+     "trazo": 0.013,
+     "tam": 0.926
+    },
+    {
+     "letra": "J",
+     "ritmo": 3,
+     "cuadros": 10,
+     "trazo": 0.044,
+     "tam": 0.899
+    },
+    {
+     "letra": "Z",
+     "ritmo": 3,
+     "cuadros": 10,
+     "trazo": 0.034,
+     "tam": 0.936
+    },
+    {
+     "letra": "J",
+     "ritmo": 4,
+     "cuadros": 8,
+     "trazo": 0.056,
+     "tam": 0.866
+    },
+    {
+     "letra": "Z",
+     "ritmo": 4,
+     "cuadros": 8,
+     "trazo": 0.024,
+     "tam": 0.919
+    }
+   ],
+   "espejo": {
+    "letras_con_falla": [],
+    "reflejo_mm_max": 5.753,
+    "forma_mm_max": 0.206
+   }
+  },
+  {
+   "avatar": "man",
+   "mano": "diestra",
+   "letras": 95,
+   "alcanzan": {
+    "1/s": 95,
+    "2/s": 95,
+    "3/s": 95,
+    "4/s": 95
+   },
+   "cuadros_buenos_min": {
+    "1/s": 18,
+    "2/s": 9,
+    "3/s": 5,
+    "4/s": 3
+   },
+   "ritmo_real_min": {
+    "1/s": 1,
+    "2/s": 2,
+    "3/s": 3,
+    "4/s": 3.913
+   },
+   "salto_max": 0.405,
+   "entre_letras_max": 0.232,
+   "cruce_entre_letras_max": 0.188,
+   "doble_min": 0.334,
+   "doble_en_recuadro_min": 0.305,
+   "alfabeto_alcanzan": {
+    "1/s": 26,
+    "2/s": 26,
+    "3/s": 26,
+    "4/s": 26
+   },
+   "trazos": [
+    {
+     "letra": "J",
+     "ritmo": 1,
+     "cuadros": 29,
+     "trazo": 0.036,
+     "tam": 0.89
+    },
+    {
+     "letra": "Z",
+     "ritmo": 1,
+     "cuadros": 29,
+     "trazo": 0.009,
+     "tam": 0.859
+    },
+    {
+     "letra": "J",
+     "ritmo": 2,
+     "cuadros": 14,
+     "trazo": 0.035,
+     "tam": 0.878
+    },
+    {
+     "letra": "Z",
+     "ritmo": 2,
+     "cuadros": 14,
+     "trazo": 0.017,
+     "tam": 0.847
+    },
+    {
+     "letra": "J",
+     "ritmo": 3,
+     "cuadros": 10,
+     "trazo": 0.047,
+     "tam": 0.891
+    },
+    {
+     "letra": "Z",
+     "ritmo": 3,
+     "cuadros": 10,
+     "trazo": 0.023,
+     "tam": 0.856
+    },
+    {
+     "letra": "J",
+     "ritmo": 4,
+     "cuadros": 8,
+     "trazo": 0.059,
+     "tam": 0.856
+    },
+    {
+     "letra": "Z",
+     "ritmo": 4,
+     "cuadros": 8,
+     "trazo": 0.02,
+     "tam": 0.836
+    }
+   ]
+  },
+  {
+   "avatar": "man",
+   "mano": "zurda",
+   "letras": 95,
+   "alcanzan": {
+    "1/s": 95,
+    "2/s": 95,
+    "3/s": 95,
+    "4/s": 95
+   },
+   "cuadros_buenos_min": {
+    "1/s": 18,
+    "2/s": 9,
+    "3/s": 5,
+    "4/s": 3
+   },
+   "ritmo_real_min": {
+    "1/s": 1,
+    "2/s": 2,
+    "3/s": 3,
+    "4/s": 3.913
+   },
+   "salto_max": 0.433,
+   "entre_letras_max": 0.225,
+   "cruce_entre_letras_max": 0.185,
+   "doble_min": 0.349,
+   "doble_en_recuadro_min": 0.32,
+   "alfabeto_alcanzan": {
+    "1/s": 26,
+    "2/s": 26,
+    "3/s": 26,
+    "4/s": 26
+   },
+   "trazos": [
+    {
+     "letra": "J",
+     "ritmo": 1,
+     "cuadros": 29,
+     "trazo": 0.035,
+     "tam": 0.893
+    },
+    {
+     "letra": "Z",
+     "ritmo": 1,
+     "cuadros": 29,
+     "trazo": 0.008,
+     "tam": 0.894
+    },
+    {
+     "letra": "J",
+     "ritmo": 2,
+     "cuadros": 14,
+     "trazo": 0.034,
+     "tam": 0.881
+    },
+    {
+     "letra": "Z",
+     "ritmo": 2,
+     "cuadros": 14,
+     "trazo": 0.013,
+     "tam": 0.881
+    },
+    {
+     "letra": "J",
+     "ritmo": 3,
+     "cuadros": 10,
+     "trazo": 0.045,
+     "tam": 0.894
+    },
+    {
+     "letra": "Z",
+     "ritmo": 3,
+     "cuadros": 10,
+     "trazo": 0.028,
+     "tam": 0.89
+    },
+    {
+     "letra": "J",
+     "ritmo": 4,
+     "cuadros": 8,
+     "trazo": 0.057,
+     "tam": 0.86
+    },
+    {
+     "letra": "Z",
+     "ritmo": 4,
+     "cuadros": 8,
+     "trazo": 0.021,
+     "tam": 0.87
+    }
+   ],
+   "espejo": {
+    "letras_con_falla": [],
+    "reflejo_mm_max": 7.307,
+    "forma_mm_max": 0.181
+   }
+  }
+ ],
+ "fallas": [
+  "woman zurda: 26 letras a más de 5 mm del reflejo exacto (hasta 5.753 mm)",
+  "man zurda: 15 letras a más de 5 mm del reflejo exacto (hasta 7.307 mm)"
+ ]
+}

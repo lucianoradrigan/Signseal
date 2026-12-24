@@ -17,6 +17,7 @@ pnpm run up                       # Docker. NUNCA `pnpm up`: es `pnpm update` y 
 node tools/audit/inventario.mjs   # letras y palabras visibles, con fuente, fps y hashes
 pnpm audit:states                 # tras --todo con --json docs/audit/fidelidad_medida.json: escribe FIDELIDAD.md y los avisos
 pnpm audit:fidelity --letra T     # avatar contra video, con lámina; también --palabra mother, --todo (~70 s) y --autoprueba
+pnpm audit:spelling                # deletreo a 1–4 letras/s y modo zurdo (~20 s): escribe docs/audit/deletreo_medida.json
 node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en tools/audit/out/laminas/ (~20 s)
 ```
 
@@ -55,6 +56,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
   VALIDADA, que una persona pone en `apps/web/src/lib/fidelity.json` con el id del clip (`LP:…` si es video).
 - La Content-Security-Policy está en `apps/web/csp.ts` y copiada en `infra/Caddyfile`. Bloquea `fetch(data:)`, `eval` y `<style>`.
 - Las E2E importan `test` de `e2e/avatars.ts`: elige los avatares y falla si se carga un GLB del otro grupo.
+- Vite no deja abrir dos servidores de la web a la vez: cierra el tuyo antes de una E2E.
 - Playwright arranca los servidores antes de `globalSetup`. El service worker no se registra sin confiar en la CA local.
 - Una E2E suelta puede quedar en blanco por `ERR_NETWORK_CHANGED` si otro proyecto crea o borra contenedores: repítela sola.
 - Chromium sin ventana usa SwiftShader, salvo con `--enable-gpu --ignore-gpu-blocklist --use-angle=gl`.

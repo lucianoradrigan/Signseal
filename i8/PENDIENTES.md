@@ -153,3 +153,21 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Situación:** en Spelling, la guía dice "Palm: Toward the viewer" en todas las letras quietas. En G, H, P y Q la palma mira hacia un lado o hacia abajo. Ya pasaba antes de T08.
 - **Elegido:** no tocarlo. Es un texto de la interfaz, fuera de esta tarea, y conviene que lo confirme alguien que domine ASL.
 - **Si la respuesta es sí:** dar a cada letra su propio texto de palma en `LETTER_MOTION`, que usa `apps/web/src/components/SignPlayer.tsx`.
+
+## P-18 (T09). Los esqueletos de Woman y Man no son simétricos
+
+- **Situación:** en Woman el brazo derecho mide 282 + 250 mm y el izquierdo 287 + 254. En Man, 301 + 267 y 304 + 270, y la palma derecha 102 mm frente a 97 la izquierda. Por eso, en modo zurdo la mano queda
+  hasta 5,8 mm (Woman) y 7,3 mm (Man) lejos del reflejo exacto; el límite que me había puesto era 5 mm (D-I8-19).
+- **Qué no afecta:** las 26 letras zurdas cumplen los mismos rasgos que las diestras y su forma es el reflejo a 0,2 mm. A la vista no lo noté.
+- **Elegido:** dejar el límite como está, darlo por no cumplido y no tocar los GLB. Corresponde a T15/T16, que los rehacen.
+- **Si se prefiere aceptarlo:** subir `reflejo` a 8 en `tools/audit/deletreo.mjs` y anotarlo en `DECISION_LOG.md`.
+
+## P-19 (T09). ¿El deletreo y el modo zurdo se ven bien?
+
+- **Situación:** todo lo medido cumple, salvo P-18, pero nadie que domine ASL lo ha mirado.
+- **Dónde mirar:** Spelling → Words, a "Native" y con Mirror puesto. Láminas: `tools/audit/out/laminas/deletreo_*.jpg` (se rehacen con `node tools/audit/cargador.mjs laminas_deletreo.ts`, ~20 s).
+- **Conviene mirar:**
+  - **Letras dobles:** la segunda se corre unos 3 cm hacia afuera, sin rebote. ¿Se prefiere otro gesto en alguna, por ejemplo reabrir la mano?
+  - **Entrada y salida:** el brazo tarda 0,67 s en subir y en bajar, también en bucle.
+  - **FISH, FATHER y SCHOOL a 4 por segundo:** una letra queda en 3 cuadros completos, el mínimo, porque el pulgar todavía suelta la F o la O.
+- **Para cambiarlo:** `SLIDE` y `REST` en `apps/web/src/lib/playerPoses.ts`; después, `pnpm audit:spelling`.

@@ -292,3 +292,41 @@
   - Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
 - **Siguiente paso exacto:** T09: deletreo a distintas velocidades y modo zurdo con las 26 letras activas. Mirar primero las transiciones de P, Q, G y H, cuya muñeca gira más, y las
   letras repetidas.
+
+## T09 / Fase 3 — Deletreo real y modo zurdo (2026-12-23, `e81a471` → commit de T09)
+
+- **Resultado:** las 95 letras de las 20 palabras alcanzan su forma a 1, 2, 3 y 4 letras por segundo, en Woman y Man, con la mano derecha y con el espejo. Las dobles se distinguen también en el
+  recuadro, y las 26 letras zurdas cumplen los mismos rasgos que las diestras. **No se cumple** un límite que añadí yo, el reflejo exacto a 5 mm (P-18). Nadie que domine ASL lo ha mirado (P-19).
+- **Cambios:**
+  - `playerPoses.ts`: `buildSequence` arma cuadros y poses juntos. El brazo sube y baja en 20 cuadros propios y las letras repetidas se corren cada vez más.
+  - `clips.ts`: ritmo exacto; a 4 por segundo el sostén alterna 5 y 4 cuadros. `sequence.ts`: `buildTimeline` acepta `rest`.
+  - `SignPlayer.tsx`: la cámara del recuadro no anula el corrimiento de las dobles y enseña siempre la mano que seña.
+  - `SignPlayer.tsx`: si la palabra cambiaba mientras cargaba, quedaba vivo un segundo bucle con sus lienzos y el deletreo iba al doble de velocidad. Ya pasaba antes; reproducido y corregido.
+  - Banco: `ranura` corregida para la mano izquierda (D-I8-20). Nuevos `pnpm audit:spelling` y `laminas_deletreo.ts`. Criterios escritos antes de medir (D-I8-19).
+- **Evidencia:** `pnpm audit:spelling` en `d847546` → `docs/audit/deletreo_medida.json`. "Antes" es el código de `e81a471` con la mano derecha:
+
+  | Medida (Woman / Man) | Antes | Ahora, diestra | Ahora, zurda | Límite |
+  |---|---|---|---|---|
+  | Letras que alcanzan su forma, a cada velocidad | 95 / 95 de 95 | 95 / 95 | 95 / 95 | 95 |
+  | Menos cuadros buenos seguidos a 4 por segundo | 3 / 3 | 3 / 3 | 3 / 3 | ≥ 3 |
+  | Mayor salto al subir o bajar (palmas por cuadro) | 2,77 / 2,43 | 0,45 / 0,41 | 0,46 / 0,43 | ≤ 0,5 |
+  | Letras por segundo reales a "4" | 3,75 | 3,91 a 4 | 3,91 a 4 | 4 ± 5 % |
+  | Corrimiento de la segunda de una doble (palmas) | 0,37 / 0,33 | 0,37 / 0,33 | 0,37 / 0,35 | ≥ 0,25 |
+  | El mismo corrimiento, visto en el recuadro | casi nulo a 0,25× | 0,34 / 0,31 | 0,34 / 0,32 | ≥ 0,25 |
+  | Letras con algún rasgo que falla, S1 y S2 | — | — | 0 / 0 de 26 | 0 |
+  | Distancia al reflejo exacto (mm) | — | — | **5,8 / 7,3** | ≤ 5 |
+
+  - Alfabeto seguido: 26 de 26 a cada velocidad. El trazo de J y Z cumple a todas (error ≤ 0,06, límite 0,15; tamaño 0,84 a 0,94, límite 0,7 a 1,3).
+  - `--todo`: las 1 950 palabras dan los mismos valores y las 26 letras siguen AMARILLA. Solo cambian los `juntos_*`, por la corrección del banco.
+  - En imagen: las 95 letras a 4 por segundo (Woman diestra, Man zurda), las 26 zurdas en los dos y HELLO y DOG cuadro a cuadro. En la app, con reloj simulado: HELLO (Woman con las dos manos, Man diestro) y BOOK (Man zurdo).
+- **Archivos (SHA-256):** los de T08, sin cambios: `clips_i8.json` `9750baa2…9519` · `private/letras/clips.json` `31e3dc99…57d0` · `avatar_asl_mujer.glb` `660a4cf7…3587` ·
+  `avatar_asl_hombre.glb` `53e16950…4a26a`. Los 2 599 privados y los 297 archivos de la release: intactos.
+- **Pruebas:** typecheck pasa · `pnpm -r test` 476 pasan, 3 omitidas (las de T01) · API 20 y analizador 5 · `--autoprueba` detecta los cuatro errores en los dos avatares · `--contraste` 0 mm entre
+  el banco y la app · E2E completa: 176 pasan y 3 se omiten (en T08, 170 y 3). Nuevas: `spelling.test.ts`, `deletreo.test.ts` y `spelling.spec.ts`; esta última falla si se reintroduce el error del recuadro zurdo.
+- **No cubierto y riesgos:**
+  - **Margen justo a 4 por segundo:** I de FISH, A de FATHER y L de SCHOOL quedan en 3 cuadros, el mínimo, porque el pulgar aún suelta la F o la O.
+  - Los dedos se cruzan hasta 0,19 palmas mientras cambian de una letra a otra (3 cuadros a 4 por segundo). No se corrigió; es solo informativo.
+  - Las palabras que terminan en Z bajan el brazo a 0,57 palmas por cuadro (Woman). Ninguna de las 20 termina en Z.
+  - En la vista de escritorio, el recuadro corta la punta del pulgar de la primera L. Ya pasaba; es de T17, igual que el recuadro a 0,25×, que sigue despacio a J y Z y anula parte del trazo.
+  - El ojo que revisó es el mío. No domino ASL. Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
+- **Siguiente paso exacto:** T10, según `i8/TAREAS.md`. Al medir palabras, `pnpm audit:spelling` debe seguir dando solo las dos líneas de P-18.
