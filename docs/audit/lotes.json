@@ -1951,6 +1951,19 @@
  {"glosa":"change","resultado":"sin activar","motivo":"deja de pasar: yemas_p90 (M)","desde":"el de hoy","sha256":"c0eae0956e35","pasos":"soft+depth+face","forma":[[0.243,0.373],[0.099,0.385]],"gana":["yemas (W)","contacto_manos (M)","yemas (M)","amplitud (M)"]},
  {"glosa":"skateboard","resultado":"sin activar","motivo":"los dedos se atraviesan 0.01 → 0.08","desde":"el de hoy","sha256":"8eb0cc5637e5","pasos":"soft+depth+face","forma":[[0.184,0.388],[0.13,0.276]],"gana":["dedos (W)","yemas (W)","yemas_p90 (W)","dedos (M)","yemas_p90 (M)"]},
  {"glosa":"coffee","resultado":"activada","desde":"el de hoy","sha256":"700a9d95ddd2","pasos":"soft+depth","forma":[[0.189,0.32],[0.102,0.242]],"gana":["yemas (W)","yemas (M)"],"quedan":["posicion (M)"]}
+]},
+{ "lote": 92, "causa": "tercera vuelta", "fecha": "2026-12-24", "ajuste": 3, "activadas": 6, "sin_fallas": 5, "palabras": [
+ {"glosa":"milk","resultado":"sin activar","motivo":"a la vista: el puño queda más abierto que hoy, con el pulgar separado","desde":"el de hoy","sha256":"a53328c44df2","pasos":"soft+depth","forma":[[0.196,0.276],[0.064,0.293]],"gana":["yemas (W)","yemas (M)"]},
+ {"glosa":"aggressive","resultado":"activada","desde":"el de hoy","sha256":"9130a0d629ca","pasos":"soft+depth","forma":[[0.204,0.322],[0.07,0.156]],"gana":["yemas (W)","yemas (M)"]},
+ {"glosa":"umbrella","resultado":"activada","desde":"el de hoy","sha256":"591e53030b42","pasos":"soft+depth+face","forma":[[0.223,0.35],[0.078,0.272]],"gana":["yemas (W)","yemas (M)"]},
+ {"glosa":"coffee shop","resultado":"activada","desde":"el de hoy","sha256":"bd66d88f8b3c","pasos":"soft+depth","forma":[[0.216,0.417],[0.088,0.291]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"burn","resultado":"activada","desde":"el de hoy","sha256":"9e8e5ea34166","pasos":"soft+depth+face","forma":[[0.158,0.301],[0.073,0.213]],"gana":["amplitud (W)"],"quedan":["amplitud (M)"]},
+ {"glosa":"purse","resultado":"sin activar","motivo":"a la vista: el puño que sujeta el bolso sigue con el índice estirado","desde":"otro video","sha256":"a7ea61682008","pasos":"soft+depth+face","forma":[[0.156,0.334],[0.104,0.253]],"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"dr pepper","resultado":"sin activar","motivo":"a la vista: la mano en P queda con tres dedos colgando","desde":"otro video","sha256":"c4bf8b173b5c","pasos":"soft+depth+face","forma":[[0.201,0.6],[0.06,0.112]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"non fiction","resultado":"sin activar","motivo":"a la vista: la F pierde el cierre del índice con el pulgar","desde":"otro video","sha256":"8fd20f13af90","pasos":"soft+depth+face","forma":[[0.166,0.272],[0.067,0.139]]},
+ {"glosa":"trust","resultado":"sin activar","motivo":"recorrido 1.052 → 1.108 (W)","desde":"el de hoy","sha256":"1276906cfc33","pasos":"soft+depth+face","forma":[[0.242,0.434],[0.092,0.207]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"believe","resultado":"activada","desde":"el de hoy","sha256":"03aeab4bec7c","pasos":"soft+depth","forma":[[0.256,0.485],[0.078,0.183]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"buttermilk","resultado":"activada","desde":"el de hoy","sha256":"49d7b34e1825","pasos":"soft+depth+face","forma":[[0.216,0.629],[0.111,0.278]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]}
 ]}
 ]
 }
