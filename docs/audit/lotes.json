@@ -2457,6 +2457,11 @@
  {"glosa":"see","resultado":"sigue la de antes","motivo":"recorrido 1.006 → 1.196 (M)","desde":"el de hoy","sha256":"fd4d137ba816","pasos":"soft+depth+face+skin","forma":{"hoy":[0.125,0.213],"nuevo":[0.102,0.218]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
  {"glosa":"app","resultado":"activada","desde":"otro video","sha256":"d356b00bff9e","pasos":"soft+depth+face+skin","forma":{"hoy":[0.064,0.143],"nuevo":[0.073,0.165]},"gana":["contacto_cara (W)"]},
  {"glosa":"alcohol","resultado":"sigue la de antes","motivo":"a la vista: la mano sube al mentón y se separa de la mano base","desde":"el de hoy","sha256":"04cc9b40b471","pasos":"soft+skin","forma":{"hoy":[0.1,0.33],"nuevo":[0.102,0.321]},"gana":["contacto_cara (W)"]}
+]},
+{ "lote": 116, "causa": "contacto con la cara", "fecha": "2026-12-24", "ajuste": 5, "activadas": 2, "sin_fallas": 2, "palabras": [
+ {"glosa":"thanksgiving","resultado":"activada","desde":"el de hoy","sha256":"717081d1db75","pasos":"soft+depth+face+skin","forma":{"hoy":[0.127,0.207],"nuevo":[0.13,0.347]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"lollipop","resultado":"activada","desde":"el de hoy","sha256":"d532e5c3a627","pasos":"skin","forma":{"hoy":[0.031,0.066],"nuevo":[0.031,0.065]},"gana":["contacto_cara (W)","contacto_cara (M)","amplitud (M)"]},
+ {"glosa":"witch","resultado":"sigue la de antes","motivo":"recorrido 1.008 → 1.234 (W)","desde":"el de hoy","sha256":"f8d0c18fe5bf","pasos":"skin","forma":{"hoy":[0.063,0.237],"nuevo":[0.091,0.349]},"gana":["contacto_cara (W)","contacto_cara (M)"]}
 ]}
 ]
 }
