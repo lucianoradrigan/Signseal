@@ -5,11 +5,17 @@
    "presidents day": true, "dessert": false, "museum": false, "roll": true, "cute": true, "grouchy": false, "land": false, "flight attendant": true, "senate": false, "comfort": true,
    "maybe well see": true, "desert": true, "every night": true, "scientist": true, "elementary": true, "games": false, "melon": false, "fit": false, "kwanzaa": false, "happy independence day": true,
    "privacy": false, "boring": false, "sweet potato": true, "grief": true, "visit": false, "senior": false, "clouds": true, "far": true, "google": false, "weightlifting": true
+  },
+  "2": {
+   "assistant": false, "awake": true, "brush teeth": false, "business": false, "cheer": true, "christmas card": true, "contractor": false, "dental assistant": false, "engineering": false, "equal": false, "every afternoon": true, "friendly": false, "ghost": false, "lamb": false, "national guard": true, "newspaper": false, "oh i see": true, "optometrist": true, "paramedic": true, "peace": true, "pow": false, "r": false, "rabbit": true, "recent": false, "santa": true, "turtle": true, "water hose": true, "wreath": false
   }
  },
  "notas": {
   "fit": "Al terminar el clip las manos ya bajan: la seña está completa.",
   "google": "El video enseña otra seña, YOUTUBE, con su logotipo.",
+  "ronda 2": "flight attendant y senior salieron otra vez por hash y no se cuentan: ya estaban en la primera.",
+  "paramedic": "Le falta el final: la marca de persona.",
+  "friendly": "Dudosa: los dedos podrían seguir moviéndose con la mano quieta. También oh i see, christmas card y optometrist.",
   "maybe well see": "Dudosa: los dedos se mueven poco junto al ojo."
  }
 }
