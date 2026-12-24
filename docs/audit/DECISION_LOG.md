@@ -588,6 +588,19 @@ son más chicas que las de quien seña respecto a sus hombros. Si cada muñeca v
    La medida y el paso miran lo mismo, así que aquí la mirada decide.
 6. **Volver atrás:** como en la quinta vuelta, con `ajustadas_antes.json`. El lote lleva `"ajuste": 7` y el clip es el mismo de antes.
 
+## D-I8-40 — Octava vuelta: la mano de las AMARILLA que nunca se ajustaron (T12, 2026-12-24)
+
+Escrito tras probar con palabras de desarrollo y antes de preparar el primer lote de esta vuelta. Es el grupo más grande que queda: 364 palabras pasan todas las medidas y nunca entraron en un lote. Su mano sale de los landmarks sin ajustar a la imagen, con
+un error de las yemas de 0,145 palmas en Woman, contra 0,064 en las ajustadas. P-25 preguntaba si tocarlas y recomendaba hacerlo en T12 o T13. **Sin respuesta, elijo hacerlo**: es reversible palabra por palabra y la regla no deja que un rasgo empeore.
+
+1. **Cambio en el clip:** el ajuste de la cuarta vuelta (D-I8-36): los dedos no se atraviesan, los que hoy están cerrados siguen cerrados y la muñeca se queda donde la deja el clip de hoy. Solo cambia la forma de la mano. No hay ningún peso nuevo ni cambia la app.
+2. **Cómo se eligió:** con 40 de las 364 (hash `T12-dev8:<palabra>`) y tres recetas que ya existían. Cumplen toda la regla 28 con los pesos de la primera vuelta, 27 con los de la tercera y 32 con los de la cuarta. Con esta última, las yemas de Woman pasan de
+   0,143 a 0,060 palmas en la mediana y su p90 de 0,270 a 0,132. Las 40 entran luego en los lotes, así que ese resultado es optimista.
+3. **Quiénes entran:** las que en la medida de hoy no fallan en nada y no han estado en ningún lote, por hash `T12-lote:<palabra>`. No entran las 20 de control, que siguen quietas hasta T14.
+4. **La regla, los umbrales y la mirada son los mismos.** Como estas palabras no tienen ninguna falla que ganar, la regla les pide que las yemas y su p90 mejoren al menos un 20 % en los dos avatares, y que ninguna medida deje de pasar.
+5. **Qué no cambia:** su estado. Siguen en AMARILLA, y el número de ROJA no baja con esta vuelta. Lo que mejora es cuánto se parece la mano a la del video.
+6. **Volver atrás:** quitar la palabra de `palabras` en `activos.json`. Los clips terminan en `_aj8.f16` y el lote lleva `"ajuste": 8`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
