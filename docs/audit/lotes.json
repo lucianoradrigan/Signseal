@@ -3370,6 +3370,12 @@
  {"glosa":"good bye","resultado":"sin activar","motivo":"temblor 0.137 → 0.177 (W); temblor 0.137 → 0.177 (M)","desde":"el de hoy","sha256":"3535a4decd91","pasos":"soft+depth+face","forma":{"hoy":[0.156,0.283],"nuevo":[0.075,0.15]}},
  {"glosa":"cry","resultado":"activada","desde":"el de hoy","sha256":"07085e926109","pasos":"soft+depth","forma":{"hoy":[0.156,0.286],"nuevo":[0.057,0.144]}},
  {"glosa":"council","resultado":"activada","desde":"el de hoy","sha256":"86424e9cd904","pasos":"soft+depth","forma":{"hoy":[0.093,0.269],"nuevo":[0.047,0.089]}}
+]},
+{ "lote": 160, "causa": "AMARILLA sin ajustar", "fecha": "2026-12-24", "ajuste": 8, "activadas": 3, "sin_fallas": 3, "palabras": [
+ {"glosa":"underwear","resultado":"activada","desde":"el de hoy","sha256":"5993199a9d78","pasos":"soft+depth+face","forma":{"hoy":[0.129,0.341],"nuevo":[0.059,0.127]}},
+ {"glosa":"trump","resultado":"activada","desde":"el de hoy","sha256":"63f32b996aba","pasos":"soft+depth+face","forma":{"hoy":[0.146,0.261],"nuevo":[0.062,0.145]}},
+ {"glosa":"free","resultado":"activada","desde":"el de hoy","sha256":"d30c1f2b1b0d","pasos":"soft+depth+face","forma":{"hoy":[0.138,0.306],"nuevo":[0.064,0.145]}},
+ {"glosa":"get together","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"dca4ca7eac74","pasos":"soft+depth","forma":{"hoy":[0.145,0.333],"nuevo":[0.097,0.327]}}
 ]}
 ]
 }
