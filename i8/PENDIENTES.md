@@ -171,7 +171,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Para resguardarlos:** `cp -r apps/web/public/avatars/private/i8 <carpeta de respaldo>/`.
 - **T10** añadió `private/i8/palabras/` (unos 115 MB con sus referencias). Se rehace con `tools/audit/rehacer_cortados.py` y `palabra_nueva.py`, siempre que sigan los videos y los landmarks.
 - **T11** la dejó en 262 MB. Ahora importa más: rehacer las 1 243 palabras ajustadas pide repetir los 106 lotes.
-- **Copia hecha (2026-12-24), por pedido de la persona:** `~/signseal_respaldo_i8/private_i8_20261224-134151/`, 3 109 archivos y 324 MB, comprobada por hash (`SHA256SUMS`). Es de antes de P-25. Hay que repetirla al cerrar T14.
+- **Copia hecha (2026-12-24), por pedido de la persona:** `~/signseal_respaldo_i8/private_i8_20261224-134151/`, 3 109 archivos y 324 MB, comprobada por hash (`SHA256SUMS`). Es de antes de P-25. **Otra, tras T13:** `private_i8_20261224-144451/`, 3 142 archivos, también verificada. Hay que repetirla al cerrar T14.
 
 ## P-17 (T08). ¿Se corrige la guía "What to watch" en G, H, P y Q?
 
@@ -204,6 +204,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no activarla (D-I8-25). La regla se escribió antes de medir.
 - **Si la respuesta es sí:** poner `soft` y `depth` en `true` en `VIDEO_STEPS` (`packages/asl-core/src/rig/clips.ts`) y repetir `--todo` y `pnpm audit:states`.
 - **Antes de decidir:** T11 puede buscar dónde se pierde el recorrido; parece que es al llevar la pose al GLB.
+- **DECIDIDO por la persona (2026-12-24):** no activar.
+- **Estado:** cerrado.
 
 ## P-21 (T10). ¿Qué se muestra en las palabras cuyo video no es la seña?
 
@@ -223,7 +225,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Avance de T12:** quedan 59. Otras 15 usan ya un tramo que muestra su seña, entre ellas CRIB, en ASL (lote 147), HAMBURGER, STORM, JEANS y COMFORTABLE. APARTMENT y GOOD AFTERNOON siguen con la británica: el rótulo tapa una mano y todos los intentos se rechazaron a la vista.
 - **Sigue sin decidir** si esas palabras se deletrean y si los títulos salen de Words. Recomiendo las dos cosas, en T14.
 - **DECIDIDO por la persona (2026-12-24):** sí. Las palabras que sigan con el video equivocado se deletrean, con un aviso de que no hay seña disponible. Ninguna debe mostrar la seña británica ni la de otra palabra. Añadir una prueba.
-- **Sin decidir:** la persona no dijo nada de los títulos de capítulo. Mientras tanto se deletrean con el mismo aviso y no salen de Words.
+- **DECIDIDO también (2026-12-24):** los títulos de capítulo, como TIPS, salen de Words.
 - **Estado:** pendiente, en T14.
 
 ## P-22 (T11). ¿Las palabras corregidas se ven bien?
@@ -252,12 +254,16 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **No las he visto:** solo se sacan láminas de las palabras que cumplen la regla. Que se vean mejor está por comprobar.
 - **Elegido:** respetar la regla, que se escribió antes de medir (D-I8-28).
 - **Si la respuesta es sí:** anotar la regla nueva en `DECISION_LOG.md` antes de volver a medir, cambiar `regla` en `apps/web/audit/lotes.ts` y preparar un lote con esas palabras (`lotes.mjs preparar N --pedido x.json`). Hay que mirarlas antes de activarlas.
+- **DECIDIDO por la persona (2026-12-24):** no aflojar la regla. Esas palabras quedan ROJA y se añaden a la lista de revisión (P-22) como "por poco".
+- **Estado:** la lista, en T14.
 
 ## P-24 (T11). ¿Vale la regla aparte para los clips que estaban cortados?
 
 - **Situación:** la regla común compara con lo que se ve hoy, y aquí lo de hoy es la seña sin su final. D-I8-33 compara con el mismo clip completo sin ajustar, y añade un tope para los saltos.
 - **Elegido:** usarla. Se escribió antes de medir y no baja ningún umbral. Activó 27 palabras: 17 de 67 en los lotes 76 a 79 y 10 en las vueltas posteriores.
 - **Si no se acepta:** quitar de `activos.json` esas 27. En `docs/audit/lotes.json` son las activadas con `"desde": "rehecho"` en los lotes con `"regla": "D-I8-33"`.
+- **DECIDIDO por la persona (2026-12-24):** mantener la regla aparte e informar esas palabras por separado.
+- **Estado:** el informe aparte, en T14.
 
 ## P-25 (T11). ¿Se ajustan también las palabras que ya eran AMARILLA y las 20 de control?
 
@@ -277,6 +283,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Recomendado:** exigir además que los landmarks doblen el dedo menos de 75° entre las dos últimas articulaciones, y volver a medir todo. Hay que escribirlo en `DECISION_LOG.md` antes de medir y decir cuántas palabras cambian de estado por la medida y no
   por el avatar.
 - **Si la respuesta es sí:** se cambia el límite del 85 % en `apps/web/audit/proyeccion.ts`, y después `pnpm audit:fidelity --autoprueba`, `--todo` y `pnpm audit:states`.
+- **DECIDIDO por la persona (2026-12-24):** sí, corregirla.
+- **Estado:** pendiente, en T14.
 
 ## P-27 (T12). ¿Se añaden al banco tres defectos que hoy no mide?
 
@@ -287,6 +295,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
     la mano: lo medí en las 2 774 manos ajustadas y solo pasa de forma sostenida en `weapon` y `veterans day`. No sé en cuántas palabras se nota.
 - **Elegido:** no tocar el banco. U2 está congelado (D-I8-13) y añadir medidas cambiaría estados sin que cambie el avatar.
 - **Recomendado:** añadir los dos primeros en T14, con el umbral escrito antes de medir. Para el tercero hace falta otra señal, como el largo aparente de los dedos o una persona que lo mire.
+- **DECIDIDO por la persona (2026-12-24):** sí, medir también los saltos y los brazos que el video no muestra. El tercer defecto (mano plana que apunta a la cámara) sigue sin medida.
+- **Estado:** pendiente, en T14.
 
 ## P-28 (T12). ¿Se acepta que la mano quede algo más baja sobre el pecho, sobre todo en Man?
 
@@ -294,6 +304,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** corregirlo solo en las palabras donde más se nota (paso `high`, D-I8-45). Las demás siguen como estaban.
 - **Límite:** en Man queda una diferencia de 0,1 a 0,2 que es de su cuerpo. Subir más la mano la pone sobre la barba: lo probé y se veía mal.
 - **Si se quiere en todas:** encender `high` por defecto en `VIDEO_STEPS` cambia todas las palabras a la vez. Hay que volver a medirlas y mirar sus láminas; no lo recomiendo antes de T14.
+- **DECIDIDO por la persona (2026-12-24):** aceptada, salvo en señas con contacto o ubicación en cara, cuello o pecho. Si en Man la mano cambia de zona o pierde el contacto, la palabra queda ROJA en Man.
+- **Estado:** pendiente, en T14.
 
 ## P-29 (T12). ¿Se corrige el encuadre de Man para poder activar la `hello` ajustada?
 
@@ -301,3 +313,14 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no tocar el umbral ni la prueba. `hello` vuelve a su clip de antes (`lhts/g6X4lRA_MFo_01200.f16`), con el que Man ocupa 25,09 %. Sigue AMARILLA y sin fallas, pero su mano se parece menos al video: las yemas quedan a 0,13 y no a 0,05.
 - **Cómo activar la ajustada:** el clip sigue en `private/i8/palabras/g6X4lRA_MFo_01200_aj8.f16`. Hay que volver a pasar `hello` por un lote; `retirar` quitó su entrada de `ajustadas.json`.
 - **Recomendado:** dar margen al encuadre en `computeFraming` (`apps/web/src/avatar/scene.ts`). Man tiene 12,66 % de aire sobre el pelo y el objetivo es 12 %. Cambia lo que se ve en todas las palabras, así que hay que mirar láminas de los dos avatares, incluidas las de manos altas.
+- **DECIDIDO por la persona (2026-12-24):** sí, dar más margen al encuadre de Man para poder usar la HELLO ajustada.
+- **Ojo:** esa HELLO se ajustó por D-I8-40, el mismo ajuste que no pasó la prueba de 40 (D-I8-49). El margen se da igual. La HELLO ajustada solo se activa si cumple sola el criterio por palabra de D-I8-48; si no, sigue la de ahora y se informa.
+- **Estado:** pendiente, en T14.
+
+## P-30 (T13). ¿Se corrige la medida `contacto_cara`, que pide contacto donde el video no toca?
+
+- **Situación:** T13 miró las 98 palabras ROJA que fallaban en `contacto_cara` (`docs/audit/contacto_cara_visto.json`). En 23 el video toca la cara, en 13 no se distingue y en 62 la mano está delante sin tocarla: ahí la falla es una falsa alarma.
+- **Otro defecto:** en Woman, la medida no cuenta como cabeza la piel del mentón, y marca unos 3 cm aunque la yema esté encima. Contándola, pasarían 7 de las 97 que fallaban al escribir D-I8-51.
+- **Elegido:** no tocar la medida (D-I8-13). Esas palabras siguen ROJA. Lo anotó D-I8-51; esta entrada se escribió en la pausa, porque T13 se detuvo antes.
+- **Recomendado:** corregir las dos cosas, con la regla escrita antes de medir. Que Claude haya visto "delante" en tres fotogramas no basta para quitar la falla palabra por palabra: conviene que esas 62 vayan a la lista de revisión.
+- **Estado:** sin decidir. T14 no cambia esta medida.

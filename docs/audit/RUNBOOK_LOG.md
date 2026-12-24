@@ -535,3 +535,12 @@
   - Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
 - **Siguiente paso exacto:** T13. Repetir estos ajustes rinde poco: el último lote activó 1 de 7. Por orden: (1) 74 activadas que siguen lejos de la cara y 14 con las manos separadas; (2) decidir P-23, que deja fuera palabras que ya se tocarían, como HOUSE, SHARE y DECORATE; (3) dedos que se
   atraviesan, lo único que frena a unas 10 (COW, ALARM, BOOTS, AREA); (4) saltos que no bajan, como CANDY, MOUNTAIN y WORRY. BIRTHDAY, que es de control, también levanta un brazo que el video no muestra.
+
+## T13. Palabras: lotes, sesión 3 — PARCIAL (2026-12-24)
+
+- **Motivo:** rendimiento decreciente, detenida por decisión de la persona tras dos lotes seguidos con 2 activadas o menos.
+- **Resultado:** 4 lotes (227 a 230), 75 palabras, 7 activadas. ROJA pasa de 461 a 458 y AMARILLA de 1 490 a 1 493. AMARILLA no quiere decir correcta.
+- **Decisiones:** D-I8-50 y D-I8-51. Las respuestas de la persona a P-20 a P-29 están en `i8/PENDIENTES.md`; P-30 queda sin decidir.
+- **Archivos (SHA-256):** `private/i8/activos.json` `82751c82…` · `i8/palabras/ajustadas.json` `6b8540c6…` · `fidelidad_medida.json` `9094f1fe…` · `lotes.json` `5bb461d5…`. Privados originales y release, sin cambios.
+- **Pruebas:** typecheck, unitarias (584 y 3 omitidas), API 20, analizador 5, E2E 180 y 3 omitidas, `--autoprueba` y `--contraste`: pasan.
+- **Siguiente paso exacto:** T14.

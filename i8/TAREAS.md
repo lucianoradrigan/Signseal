@@ -69,7 +69,17 @@ Una tarea por sesión, en este orden. El detalle técnico está en la fase indic
   - **P-22:** prepara la lista de revisión en este orden: las palabras que cambiaron de tramo de video, 60 AMARILLA al azar con semilla fija, y las palabras más comunes. Quien revise ve primero el avatar sin la etiqueta.
   - **Comprobación independiente de esas 60 AMARILLA:** con las señales de D-I8-48 (`tools/audit/independiente.mjs`; `ciego.py` para láminas a ciegas). Aquí no hay un "antes": escribe en `DECISION_LOG.md` la semilla y el umbral de cada señal antes de medir. Informa qué porcentaje la pasa. Las que fallen vuelven a ROJA, con esa causa.
   - En los informes y en la interfaz, AMARILLA nunca se presenta como "correcta".
-- **Listo cuando:** se cumple la puerta de la Fase 4 y el informe dice cuántas palabras quedan en cada estado y por qué. Las que no se puedan reconstruir muestran aviso o deletreo. Además, pasa la prueba de P-21, existe la lista de P-22 y el informe da el porcentaje de las 60.
+- **Más decisiones de la persona (2026-12-24).** Los umbrales nuevos se escriben en `DECISION_LOG.md` antes de medir. Hazlas en este orden, porque las primeras cambian los estados, y saca las 60 AMARILLA del estado que quede al final:
+  1. **P-26 y P-27:** corrige `dedos` y añade los saltos y los brazos que el video no muestra. Informa aparte cuántas palabras cambian de estado por la medida y no por el avatar.
+  2. **P-28:** se acepta la mano algo más baja en Man, salvo en señas con contacto o ubicación en cara, cuello o pecho. Si en Man la mano cambia de zona o pierde el contacto, la palabra queda ROJA en Man. Con un solo aviso por palabra, manda el peor avatar.
+  3. **P-29:** da más margen al encuadre de Man, sin tocar la prueba. La HELLO ajustada solo se activa si cumple sola el criterio por palabra de D-I8-48.
+  4. **P-21:** además de lo de arriba, los títulos de capítulo, como TIPS, salen de Words.
+  5. **P-23:** la regla no se afloja. Las palabras que la incumplen por poco quedan ROJA y van a la lista de P-22, como "por poco". Escribe antes qué es "por poco".
+  6. **P-24:** la regla aparte se mantiene. Informa esas palabras por separado.
+  - **P-20** no se activa y **P-30** sigue sin decidir: no cambies `contacto_cara`.
+- **No se hacen más lotes de ajuste** en T14.
+- **Las palabras deletreadas se cuentan aparte** de ROJA y AMARILLA. La suma debe cuadrar con el total de Words.
+- **Listo cuando:** se cumple la puerta de la Fase 4 y el informe dice cuántas palabras quedan en cada estado y por qué. Las que no se puedan reconstruir muestran aviso o deletreo. Además, pasa la prueba de P-21, existe la lista de P-22 y el informe da el porcentaje de las 60, las cifras de P-24, P-26, P-27 y P-28, y cuántas palabras quedan ROJA, AMARILLA y deletreadas.
 
 ## T15. Avatares: auditoría (Fase 5)
 - Puntos 1 y 2 de la Fase 5, sin modificar los GLB.
