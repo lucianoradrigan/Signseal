@@ -30,6 +30,7 @@ if (orden === "causas") {
   const i = args.indexOf("--pedido"), causa = i >= 0 ? args[i + 2] ?? "referencia" : args[0], tam = Number(args[1]) || 20;
   const palabras = i >= 0 ? json(path.resolve(args[i + 1])) : quedan().filter((x) => x.causas[0] === causa).sort((a, b) => (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).slice(0, tam).map((x) => ({ glosa: x.glosa }));
   if (!palabras.length) { console.error(`no quedan palabras con la causa ${causa}`); process.exit(1); }
+  const prohibidas = palabras.filter((x) => control.has(x.glosa)); if (prohibidas.length) { console.error(`son del conjunto fijo y no entran en ningún lote (D-I8-28): ${prohibidas.map((x) => x.glosa).join(", ")}`); process.exit(1); }
   if (registro.lotes.some((l) => l.lote === Number(lote))) { console.error(`el lote ${lote} ya está cerrado`); process.exit(1); }
   rmSync(DIR, { recursive: true, force: true }); mkdirSync(DIR, { recursive: true }); const P = Math.min(PROCESOS, palabras.length), t0 = Date.now();
   writeFileSync(path.join(DIR, "pedido.json"), JSON.stringify({ salida: DIR, causa, palabras }));
