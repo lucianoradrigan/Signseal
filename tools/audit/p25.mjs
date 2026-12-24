@@ -4,6 +4,7 @@
 //   node tools/audit/p25.mjs muestra [40]             las palabras de la prueba, por hash `P25-40:<palabra>` (semilla fija)
 //   node tools/audit/p25.mjs manifiesto <ruta>        manifiesto de prueba con las candidatas puestas, para SIGNSEAL_ACTIVOS; no toca el de la app
 //   node tools/audit/p25.mjs activar '["glosa"]'      activa, una por una, las candidatas que cumplieron D-I8-48
+//   node tools/audit/p25.mjs descartar                las candidatas que quedan pasan a "descartada" (la prueba de D-I8-48 no pasó, D-I8-49); no cambia lo que se ve
 // No borra ningún clip. `lotes.mjs` no deja que estas palabras entren en otro lote mientras sigan en docs/audit/p25.json.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -44,4 +45,5 @@ else if (orden === "activar") {
   const G = JSON.parse(arg), d = json(F), act = json(ACT), aj = json(AJ), cand = json(path.join(I8, CAND)).senas;
   for (const g of G) { const p = d.palabras.find((x) => x.glosa === g), k = clave(g), e = cand.find((x) => x.glosa === k); if (p?.estado !== "candidata" || !e) throw new Error(`${g}: no es candidata`); if (sha(path.join(PRIV, e.file)) !== p.candidata) throw new Error(`${g}: cambió su clip`); aj.senas = [...aj.senas.filter((x) => x.glosa !== k), e]; act.palabras[k] = "palabras/ajustadas.json"; p.estado = "activada"; }
   escribir(AJ, aj); escribir(ACT, act); enLotes((p) => (G.includes(p.glosa) && p.resultado === "candidata" ? { ...p, resultado: "activada" } : null)); guardar(d); console.log(`${G.length} activadas`);
-} else { console.error(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 8).map((l) => l.slice(3)).join("\n")); process.exit(2); }
+} else if (orden === "descartar") { const d = json(F); let n = 0; for (const p of d.palabras) if (p.estado === "candidata") { p.estado = "descartada"; n++; } guardar(d); console.log(`${n} descartadas`); }
+else { console.error(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 9).map((l) => l.slice(3)).join("\n")); process.exit(2); }

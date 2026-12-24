@@ -730,6 +730,25 @@ empeora, es decir, en ninguna hay más palabras que empeoran que el mayor entre 
 
 **Límites que ya se conocen.** La lectura de MediaPipe sobre el dibujo es independiente del ajuste; la del video se parece a la referencia que usó el ajuste, así que esta señal no es del todo ajena. Quien mira las láminas es Claude, que no domina ASL: juzga qué versión se parece más al video, no si la seña es correcta.
 
+## D-I8-49 — Resultado de la prueba de 40: no pasa, y las 244 candidatas quedan descartadas (2026-12-24)
+
+Se midió después del commit de D-I8-48 (`b98e0e4`) y los 40 juicios de imagen se guardaron antes de abrir los números. Datos: `docs/audit/p25_prueba.json`; se rehace con `tools/audit/p25_evaluar.py`.
+
+| Señal | Mejoran | Igual | Empeoran | Máximo permitido que empeore |
+|---|---|---|---|---|
+| MediaPipe sobre el dibujo | 21 | 1 | **18** | 4 |
+| Detección | 12 | 18 | **10** | 4 |
+| Contactos | 0 | 38 | 2 | 2 |
+| Amplitud | 12 | 28 | 0 | 4 |
+| Temblor | 20 | 19 | 1 | 4 |
+| Imagen, a ciegas | 23 | 12 | **5** | 4 |
+
+- **MediaPipe:** la mediana baja 0,027 palmas, pero el intervalo del 95 % va de −0,063 a +0,012. Incluye el cero: no se puede decir que mejore.
+- **Imagen:** la candidata se prefirió 23 veces y la anterior 5. Cumple la preferencia, pero 5 pasa del máximo de 4.
+- **Decisión:** el grupo no pasa. Las 244 quedan en "descartada" en `p25.json`, con su clip anterior activo. También 11 que cumplían solas (SAY, HOLIDAY, COLD, NATIVE AMERICAN, MOUNTAIN CLIMBING, ANGRY, YES PLEASE, SALUTE, WHY, BABY y ARMY): D-I8-48 lo fijó así antes de medir. En `lotes.json` su resultado sigue siendo "candidata". Los clips no se borran.
+- **Al evaluar** se corrigió el programa antes de tener ningún resultado: los contactos venían en metros, y una señal que no se puede medir en una palabra cuenta como igual. El criterio no cambió.
+- **Qué implica para lo demás:** las palabras que eran ROJA y se activaron en T11 y T12 usan el mismo ajuste. Esta prueba no las mide, pero tampoco permite darlas por buenas: por eso T14 comprueba 60 AMARILLA al azar.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

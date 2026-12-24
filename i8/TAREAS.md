@@ -60,9 +60,16 @@ Una tarea por sesión, en este orden. El detalle técnico está en la fase indic
 - Puntos 3 a 5 de la Fase 4. Haz tantos lotes completos de 15 a 20 palabras como alcance la sesión, empezando por la causa que afecte a más palabras.
 - Después de cada lote: conjunto fijo, láminas, `FIDELIDAD.md` y commit.
 - **Listo cuando:** al menos un lote quedó cerrado sin regresiones. Si ya no quedan palabras corregibles, escribe `HECHA` y "sin trabajo restante".
+- **Alcance de T13, decidido por la persona (2026-12-24):** no ajusta más AMARILLA, porque la prueba de 40 no lo justificó (D-I8-49). Se dedica a las ROJA. Las palabras de `docs/audit/p25.json` conservan su clip anterior.
+- En los informes y en la interfaz, AMARILLA nunca se presenta como "correcta".
 
 ## T14. Palabras: cierre (Fase 4)
-- **Listo cuando:** se cumple la puerta de la Fase 4 y el informe dice cuántas palabras quedan en cada estado y por qué. Las que no se puedan reconstruir muestran aviso o deletreo.
+- **Alcance decidido por la persona (2026-12-24)**, detalle en `i8/PENDIENTES.md`:
+  - **P-21:** las palabras que sigan con el video equivocado se deletrean, con un aviso de que no hay seña disponible. Ninguna muestra la seña británica ni la de otra palabra. Añade una prueba.
+  - **P-22:** prepara la lista de revisión en este orden: las palabras que cambiaron de tramo de video, 60 AMARILLA al azar con semilla fija, y las palabras más comunes. Quien revise ve primero el avatar sin la etiqueta.
+  - **Comprobación independiente de esas 60 AMARILLA:** con las señales de D-I8-48 (`tools/audit/independiente.mjs`; `ciego.py` para láminas a ciegas). Aquí no hay un "antes": escribe en `DECISION_LOG.md` la semilla y el umbral de cada señal antes de medir. Informa qué porcentaje la pasa. Las que fallen vuelven a ROJA, con esa causa.
+  - En los informes y en la interfaz, AMARILLA nunca se presenta como "correcta".
+- **Listo cuando:** se cumple la puerta de la Fase 4 y el informe dice cuántas palabras quedan en cada estado y por qué. Las que no se puedan reconstruir muestran aviso o deletreo. Además, pasa la prueba de P-21, existe la lista de P-22 y el informe da el porcentaje de las 60.
 
 ## T15. Avatares: auditoría (Fase 5)
 - Puntos 1 y 2 de la Fase 5, sin modificar los GLB.

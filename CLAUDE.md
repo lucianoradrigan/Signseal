@@ -35,7 +35,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Letras y palabras nuevas de I8 (fuera de git); ángulos de las letras (en git) | `apps/web/public/avatars/private/i8/{letras,palabras}/`; `tools/avatars/letras_i8.json` |
 | Generadores de lo privado (fuera de git) | `/mnt/datos/asl-datset/derived/*/scripts`, `assets_src/avatar_asl/scripts` |
 | Línea base, decisiones, estados | `docs/audit/` |
-| Banco de fidelidad: señales, errores a propósito, láminas | `apps/web/audit/`, `tools/audit/`; láminas en `tools/audit/out/` (fuera de git) |
+| Banco de fidelidad: señales, errores a propósito, láminas | `apps/web/audit/`, `tools/audit/`; láminas en `tools/audit/out/` (fuera de git). Señales que el ajuste no persigue: `tools/audit/independiente.mjs` (D-I8-48) |
 | Rutina I8 y tareas | `CLAUDE_SIGNSEAL_ROUTINE.md`, `i8/` |
 | Python con MediaPipe | `/home/seven/asl/.venv/bin/python`; el de la API es `apps/api/.venv` |
 

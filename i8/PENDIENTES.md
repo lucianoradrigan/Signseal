@@ -171,6 +171,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Para resguardarlos:** `cp -r apps/web/public/avatars/private/i8 <carpeta de respaldo>/`.
 - **T10** añadió `private/i8/palabras/` (unos 115 MB con sus referencias). Se rehace con `tools/audit/rehacer_cortados.py` y `palabra_nueva.py`, siempre que sigan los videos y los landmarks.
 - **T11** la dejó en 262 MB. Ahora importa más: rehacer las 1 243 palabras ajustadas pide repetir los 106 lotes.
+- **Copia hecha (2026-12-24), por pedido de la persona:** `~/signseal_respaldo_i8/private_i8_20261224-134151/`, 3 109 archivos y 324 MB, comprobada por hash (`SHA256SUMS`). Es de antes de P-25. Hay que repetirla al cerrar T14.
 
 ## P-17 (T08). ¿Se corrige la guía "What to watch" en G, H, P y Q?
 
@@ -221,6 +222,9 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   - 51 no se intentaron: casi todas son títulos de capítulo, conversaciones o entradas de una letra (`m`, `r`, `t`, `v`). LETS GET STARTED y ALL TOGETHER también son títulos.
 - **Avance de T12:** quedan 59. Otras 15 usan ya un tramo que muestra su seña, entre ellas CRIB, en ASL (lote 147), HAMBURGER, STORM, JEANS y COMFORTABLE. APARTMENT y GOOD AFTERNOON siguen con la británica: el rótulo tapa una mano y todos los intentos se rechazaron a la vista.
 - **Sigue sin decidir** si esas palabras se deletrean y si los títulos salen de Words. Recomiendo las dos cosas, en T14.
+- **DECIDIDO por la persona (2026-12-24):** sí. Las palabras que sigan con el video equivocado se deletrean, con un aviso de que no hay seña disponible. Ninguna debe mostrar la seña británica ni la de otra palabra. Añadir una prueba.
+- **Sin decidir:** la persona no dijo nada de los títulos de capítulo. Mientras tanto se deletrean con el mismo aviso y no salen de Words.
+- **Estado:** pendiente, en T14.
 
 ## P-22 (T11). ¿Las palabras corregidas se ven bien?
 
@@ -233,6 +237,10 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **T12 añade palabras y vuelve a cambiar muchas de estas:** la lista está en los lotes 107 en adelante de `docs/audit/lotes.json`, y también las revisé yo. Conviene mirar primero las que tocan la cara (lotes con `"ajuste"` 5, 6 y 10) y las que cambian la altura de la mano (12).
 - **Revertir una de T12:** si ya estaba activada (lotes con `"ajuste"` 5, 7, 10, 11, 12 o 13), basta con apuntar su línea de `activos.json` a `palabras/ajustadas_antes.json`, que guarda su versión anterior; las más viejas están ahí mismo, en `mas_antes`. Si se activó por primera vez,
   quitar la línea. Después, volver a medir como arriba.
+- **DECIDIDO por la persona (2026-12-24):** preparar una lista de revisión en este orden: las palabras que cambiaron de tramo de video, 60 AMARILLA elegidas al azar con semilla fija, y las palabras más comunes. Quien revise ve primero el avatar sin la etiqueta.
+- **Además:** aplicar a esas 60 la comprobación independiente de P-25 e informar qué porcentaje la pasa. Las que fallen vuelven a ROJA.
+- **AMARILLA nunca se presenta como "correcta"**, ni en los informes ni en la interfaz.
+- **Estado:** pendiente, en T14.
 
 ## P-23 (T11). ¿Se aceptan palabras cuya forma mejora pero que incumplen una regla por poco?
 
@@ -257,6 +265,9 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido en T11:** no tocarlas. **Elegido en T12:** ajustar las 364 AMARILLA con la misma regla (octava vuelta, D-I8-40), porque se puede deshacer palabra por palabra y ninguna medida puede empeorar. Siguen en AMARILLA: mejora la mano, no el estado.
 - **Las 20 de control no se tocan** hasta T14, porque prueban que un lote no cambia lo ajeno. `lotes.mjs` las rechaza a propósito.
 - **Revertir:** quitar de `palabras` en `activos.json` las activadas en los lotes con `"ajuste": 8` de `docs/audit/lotes.json`.
+- **DECIDIDO por la persona (2026-12-24):** todavía no a todas. Elegir 40 al azar con semilla fija, conservar sus clips y comparar antes y después con señales que el ajuste no optimiza: MediaPipe sobre el avatar dibujado, contactos, amplitud, temblor e imágenes. Extenderlo solo si mejoran sin empeorar ninguna; si no, descartarlo y anotarlo. Esta respuesta reemplaza a D-I8-40.
+- **Hecho (2026-12-24, entre T12 y T13):** las 244 AMARILLA que T12 había activado volvieron a su clip anterior (D-I8-47). **La prueba de 40 no pasó** (D-I8-49): MediaPipe mejora en 21 palabras y empeora en 18. Las 244 candidatas quedan descartadas y sus clips no se borran.
+- **Para T13 y T14:** no ajustar más AMARILLA. "Revertir", más arriba, ya no hace falta.
 
 ## P-26 (T12). ¿Se corrige la medida `dedos`, que da puños por dedos estirados?
 
