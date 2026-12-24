@@ -3260,6 +3260,28 @@
  {"glosa":"redeem","resultado":"activada","desde":"el de hoy","sha256":"91386482f7cb","pasos":"soft+depth+face","forma":{"hoy":[0.165,0.299],"nuevo":[0.066,0.168]}},
  {"glosa":"behavior","resultado":"activada","desde":"el de hoy","sha256":"e44728e162b4","pasos":"soft+depth+face","forma":{"hoy":[0.149,0.357],"nuevo":[0.043,0.13]}},
  {"glosa":"fire","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"2462e1084a34","pasos":"soft","forma":{"hoy":[0.162,0.277],"nuevo":[0.071,0.248]}}
+]},
+{ "lote": 155, "causa": "AMARILLA sin ajustar", "fecha": "2026-12-24", "ajuste": 8, "activadas": 14, "sin_fallas": 14, "palabras": [
+ {"glosa":"engaged","resultado":"activada","desde":"el de hoy","sha256":"9b19f6a71733","pasos":"soft+depth+face","forma":{"hoy":[0.141,0.353],"nuevo":[0.069,0.142]}},
+ {"glosa":"before","resultado":"activada","desde":"el de hoy","sha256":"5f7178e9f872","pasos":"soft+depth","forma":{"hoy":[0.154,0.255],"nuevo":[0.068,0.145]}},
+ {"glosa":"know","resultado":"activada","desde":"el de hoy","sha256":"f861b3153c49","pasos":"soft+depth+face","forma":{"hoy":[0.131,0.308],"nuevo":[0.055,0.13]}},
+ {"glosa":"mexican","resultado":"activada","desde":"el de hoy","sha256":"547aa671f395","pasos":"soft","forma":{"hoy":[0.137,0.284],"nuevo":[0.084,0.198]}},
+ {"glosa":"creepy creatures","resultado":"sin activar","motivo":"recorrido 0.884 → 0.666 (M)","desde":"el de hoy","sha256":"320356ee00dd","pasos":"soft+depth+face","forma":{"hoy":[0.08,0.184],"nuevo":[0.024,0.081]}},
+ {"glosa":"oregon","resultado":"activada","desde":"el de hoy","sha256":"361f64a862d4","pasos":"soft+depth+face","forma":{"hoy":[0.109,0.237],"nuevo":[0.037,0.096]}},
+ {"glosa":"baby","resultado":"activada","desde":"el de hoy","sha256":"adcf986b70b8","pasos":"soft+depth+face","forma":{"hoy":[0.159,0.296],"nuevo":[0.044,0.155]}},
+ {"glosa":"advanced ride strategies","resultado":"activada","desde":"el de hoy","sha256":"048a72002dea","pasos":"soft+depth+face","forma":{"hoy":[0.153,0.341],"nuevo":[0.062,0.133]}},
+ {"glosa":"grandfather","resultado":"sin activar","motivo":"M2 deja de reconocerla (W); M2 deja de reconocerla (M)","desde":"el de hoy","sha256":"cc0ac5d94539","pasos":"soft+depth+face","forma":{"hoy":[0.1,0.217],"nuevo":[0.066,0.173]}},
+ {"glosa":"engineering","resultado":"activada","desde":"el de hoy","sha256":"1d8b8c0f2045","pasos":"soft+depth+face","forma":{"hoy":[0.179,0.339],"nuevo":[0.091,0.267]}},
+ {"glosa":"serious","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"4f8e9889a506","pasos":"soft+depth+face","forma":{"hoy":[null,null],"nuevo":[null,null]}},
+ {"glosa":"disgusted","resultado":"sin activar","motivo":"los dedos se atraviesan -0.12 → -0.05","desde":"el de hoy","sha256":"7f344af60bc2","pasos":"soft+depth+face","forma":{"hoy":[0.1,0.2],"nuevo":[0.036,0.062]}},
+ {"glosa":"sweat","resultado":"activada","desde":"el de hoy","sha256":"9697002d81ca","pasos":"soft+depth+face","forma":{"hoy":[0.14,0.287],"nuevo":[0.071,0.134]}},
+ {"glosa":"retire","resultado":"activada","desde":"el de hoy","sha256":"fb6042023343","pasos":"soft+depth+face","forma":{"hoy":[0.157,0.324],"nuevo":[0.051,0.126]}},
+ {"glosa":"physiology","resultado":"activada","desde":"el de hoy","sha256":"3f280815030c","pasos":"ninguno","forma":{"hoy":[0.147,0.294],"nuevo":[0.094,0.187]}},
+ {"glosa":"turtle","resultado":"activada","desde":"el de hoy","sha256":"303217b6eff0","pasos":"soft+depth+face","forma":{"hoy":[0.179,0.323],"nuevo":[0.061,0.133]}},
+ {"glosa":"v neck","resultado":"sin activar","motivo":"a la vista: la malla se abre entre el pulgar y el índice y deja un hueco negro","desde":"el de hoy","sha256":"b7388c0c0b97","pasos":"soft+depth+face","forma":{"hoy":[0.131,0.26],"nuevo":[0.046,0.096]}},
+ {"glosa":"l","resultado":"activada","desde":"el de hoy","sha256":"367c915a2578","pasos":"soft+depth","forma":{"hoy":[0.098,0.213],"nuevo":[0.052,0.09]}},
+ {"glosa":"editor","resultado":"activada","desde":"el de hoy","sha256":"b122261f6ae6","pasos":"soft+depth+face","forma":{"hoy":[0.148,0.204],"nuevo":[0.057,0.103]}},
+ {"glosa":"christmas eve","resultado":"sin activar","motivo":"deja de pasar: yemas_p90 (W), yemas_p90 (M); fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"6eee84d79470","pasos":"soft+depth","forma":{"hoy":[0.118,0.308],"nuevo":[0.074,0.378]}}
 ]}
 ]
 }
