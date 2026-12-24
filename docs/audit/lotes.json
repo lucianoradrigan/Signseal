@@ -1,5 +1,5 @@
 {
-"_": "Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-44). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada",
+"_": "Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-45). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada",
 "lotes": [
 { "lote": 1, "causa": "solver", "fecha": "2026-12-24", "activadas": 16, "sin_fallas": 10, "palabras": [
  {"glosa":"pepsi","resultado":"activada","desde":"el de hoy","sha256":"d87b1d041aa0","pasos":"soft+depth+face","forma":{"hoy":[0.239,0.579],"nuevo":[0.052,0.137]},"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
@@ -3692,6 +3692,28 @@
  {"glosa":"black berry","resultado":"activada","desde":"el de hoy","sha256":"e445fd953184","pasos":"soft+depth+face+hands+entry","salto":[0.27,0.1],"forma":{"hoy":[0.064,0.166],"nuevo":[0.065,0.17]}},
  {"glosa":"clinic","resultado":"activada","desde":"el de hoy","sha256":"f21a3c5326a9","pasos":"soft+depth+face+entry","supuestas":22,"salto":[0.27,0.06],"forma":{"hoy":[0.07,0.225],"nuevo":[0.07,0.225]}},
  {"glosa":"bruise","resultado":"sigue la de antes","motivo":"a la vista: el brazo izquierdo sigue subiendo y bajando; en el video cuelga","desde":"el de hoy","sha256":"2c90e8db7a83","pasos":"soft+depth+face+entry","supuestas":3,"salto":[0.27,0.11],"forma":{"hoy":[0.041,0.273],"nuevo":[0.041,0.312]}}
+]},
+{ "lote": 176, "causa": "una mano aparece de golpe", "fecha": "2026-12-24", "ajuste": 11, "activadas": 12, "sin_fallas": 12, "palabras": [
+ {"glosa":"sneakers","resultado":"sigue la de antes","motivo":"el salto no baja lo suficiente: 0.27 → 0.16 m en un cuadro","desde":"el de hoy","sha256":"91dfcb852ad5","pasos":"soft+depth+face+entry","supuestas":42,"salto":[0.27,0.16],"forma":{"hoy":[0.058,0.144],"nuevo":[0.058,0.145]}},
+ {"glosa":"ambulance","resultado":"activada","desde":"el de hoy","sha256":"fd68dde92c6f","pasos":"entry","salto":[0.27,0.1],"forma":{"hoy":[0.064,0.204],"nuevo":[0.064,0.204]}},
+ {"glosa":"child","resultado":"activada","desde":"el de hoy","sha256":"93cb0b82fa79","pasos":"soft+depth+face+entry","supuestas":1,"salto":[0.27,0.09],"forma":{"hoy":[0.067,0.195],"nuevo":[0.067,0.186]}},
+ {"glosa":"gullible","resultado":"activada","desde":"el de hoy","sha256":"c28b99fc3fca","pasos":"soft+depth+face+entry","salto":[0.27,0.13],"forma":{"hoy":[0.054,0.132],"nuevo":[0.054,0.136]}},
+ {"glosa":"monkey","resultado":"sigue la de antes","motivo":"recorrido 0.857 → 0.813 (M); el salto no baja lo suficiente: 0.27 → 0.18 m en un cuadro","desde":"el de hoy","sha256":"dd5482674c85","pasos":"soft+depth+face+entry","salto":[0.27,0.18],"forma":{"hoy":[0.072,0.17],"nuevo":[0.072,0.175]}},
+ {"glosa":"confused","resultado":"activada","desde":"el de hoy","sha256":"a52b7553f177","pasos":"soft+depth+face+entry","salto":[0.27,0.13],"forma":{"hoy":[0.055,0.133],"nuevo":[0.055,0.135]}},
+ {"glosa":"canyon","resultado":"activada","desde":"el de hoy","sha256":"9616235d8696","pasos":"soft+depth+face+entry","supuestas":4,"salto":[0.27,0.1],"forma":{"hoy":[0.029,0.265],"nuevo":[0.03,0.317]}},
+ {"glosa":"more soup please","resultado":"activada","desde":"el de hoy","sha256":"63a6fe5e89b5","pasos":"soft+depth+face+hands+entry","salto":[0.26,0.09],"forma":{"hoy":[0.054,0.144],"nuevo":[0.054,0.144]}},
+ {"glosa":"food","resultado":"sigue la de antes","motivo":"el salto no baja lo suficiente: 0.26 → 0.16 m en un cuadro","desde":"el de hoy","sha256":"6c81c8c1c034","pasos":"soft+depth+face+entry","supuestas":6,"salto":[0.26,0.16],"forma":{"hoy":[0.078,0.148],"nuevo":[0.078,0.148]}},
+ {"glosa":"braid","resultado":"activada","desde":"el de hoy","sha256":"0b22b93ceb3e","pasos":"soft+depth+face+entry","salto":[0.26,0.08],"forma":{"hoy":[0.064,0.174],"nuevo":[0.064,0.193]}},
+ {"glosa":"beach","resultado":"sigue la de antes","motivo":"el salto no baja lo suficiente: 0.26 → 0.24 m en un cuadro","desde":"el de hoy","sha256":"286122475770","pasos":"soft+depth+face+entry","salto":[0.26,0.24],"forma":{"hoy":[0.065,0.185],"nuevo":[0.065,0.185]}},
+ {"glosa":"y","resultado":"sigue la de antes","motivo":"recorrido 0.962 → 0.836 (W); recorrido 0.846 → 0.723 (M)","desde":"el de hoy","sha256":"366e79de47a8","pasos":"soft+depth+entry","salto":[0.26,0.08],"forma":{"hoy":[0.101,0.165],"nuevo":[0.101,0.165]}},
+ {"glosa":"robot","resultado":"sigue la de antes","motivo":"deja de pasar: yemas_p90 (W), yemas_p90 (M)","desde":"el de hoy","sha256":"d448892e8a54","pasos":"soft+depth+face+entry","supuestas":5,"salto":[0.26,0.11],"forma":{"hoy":[0.048,0.272],"nuevo":[0.064,0.598]}},
+ {"glosa":"earthquake","resultado":"activada","desde":"el de hoy","sha256":"4ebfb0377865","pasos":"soft+depth+face+entry","supuestas":6,"salto":[0.26,0.13],"forma":{"hoy":[0.047,0.126],"nuevo":[0.048,0.128]}},
+ {"glosa":"crib","resultado":"activada","desde":"el de hoy","sha256":"1cb66e1b4adc","pasos":"soft+depth+face+entry","supuestas":15,"salto":[0.26,0.13],"forma":{"hoy":[0.104,0.277],"nuevo":[0.102,0.267]}},
+ {"glosa":"sweatshirt","resultado":"activada","desde":"el de hoy","sha256":"0e9c3cea7359","pasos":"soft+depth+face+entry","salto":[0.26,0.09],"forma":{"hoy":[0.072,0.147],"nuevo":[0.072,0.148]}},
+ {"glosa":"glory","resultado":"sigue la de antes","motivo":"los dedos se atraviesan 0.02 → 0.14","desde":"el de hoy","sha256":"e63a55566741","pasos":"soft+depth+face+entry","salto":[0.26,0.1],"forma":{"hoy":[0.032,0.171],"nuevo":[0.032,0.273]}},
+ {"glosa":"shot","resultado":"activada","desde":"el de hoy","sha256":"2d454cca59a4","pasos":"soft+depth+face+entry","supuestas":7,"salto":[0.26,0.13],"forma":{"hoy":[0.105,0.184],"nuevo":[0.105,0.183]}},
+ {"glosa":"oversleep","resultado":"sigue la de antes","motivo":"temblor 0.076 → 0.155 (W); temblor 0.076 → 0.148 (M)","desde":"el de hoy","sha256":"ecdeab4bba86","pasos":"soft+depth+face+entry","salto":[0.26,0.12],"forma":{"hoy":[0.05,0.153],"nuevo":[0.05,0.166]}},
+ {"glosa":"anxious anxiety","resultado":"activada","desde":"el de hoy","sha256":"160038945974","pasos":"soft+depth+face+entry","salto":[0.26,0.06],"forma":{"hoy":[0.062,0.194],"nuevo":[0.062,0.195]}}
 ]}
 ]
 }
