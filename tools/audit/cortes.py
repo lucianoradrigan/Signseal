@@ -13,7 +13,7 @@ RAIZ = Path(__file__).resolve().parents[2]; PRIV = RAIZ / "apps/web/public/avata
 sys.path.insert(0, str(D / "scripts"))
 from tramos import actividad, bloques                                              # los mismos bloques con que se recortó
 P, YEMAS, PROP = 42, [4, 8, 12, 16, 20], 0.29                                      # PROP: largo de palma / hombros del canal (D-I8-10)
-QUIETA, PAUSA, IGUAL, LARGA, MAXIMO = 1.5, 0.2, 0.5, 6.0, 8.0                      # palmas/s, s, palmas, s, s (D-I8-21)
+QUIETA, PAUSA, IGUAL, LARGA, MAXIMO, COLA = 2.5, 0.2, 0.5, 6.0, 8.0, 0.3            # palmas/s, s, palmas, s, s, s (D-I8-21 y D-I8-22)
 
 def puntos(a, asp):
     """por cuadro: muñeca respecto a los hombros y yemas respecto a la muñeca, de cada mano, en palmas; NaN si no se ve"""
@@ -59,11 +59,12 @@ def analizar(e):
     toma = int(cambios[0]) if len(cambios) else T; por = "cambio de toma" if len(cambios) and toma <= b1 else "mano abajo" if b1 < T - 2 else "fin del capítulo"
     fin = min(b1, toma, T); k = max(2, int(round(PAUSA * fps))); quieta = v < QUIETA
     pausa = lambda t: quieta[max(0, t - k):t].all()
-    r = {"clip": e["clip"], "glosa": e["glosa"], "fps": fps, "i0": i0, "n": e["n"], "corte": corte, "toma": int(fin), "por": por, "toma_s": round((fin - i0) / fps, 2), "v_corte": round(float(v[max(0, corte - k):corte].max()), 2)}
-    if fin <= corte + 2: r["clase"] = "completo"; r["resto"] = 0.0; return r           # el tope coincide con el final de la toma
-    mueve = np.where(~quieta[corte:fin])[0]; r["resto"] = round(float(v[corte:fin].sum() / fps), 2)
+    f = i0 + e["n"]; en_corte = float(np.median(v[max(0, f - 2):f + 4]))              # el final real del clip, con su margen (D-I8-22)
+    r = {"clip": e["clip"], "glosa": e["glosa"], "fps": fps, "i0": i0, "n": e["n"], "corte": f, "toma": int(fin), "por": por, "toma_s": round((fin - i0) / fps, 2), "v_corte": round(en_corte, 2)}
+    if (fin - f) / fps <= COLA: r["clase"] = "completo"; r["resto"] = 0.0; return r    # la toma se acaba ahí mismo: la mano ya baja o cambia la cámara
+    corte = f; mueve = np.where(~quieta[corte:fin])[0]; r["resto"] = round(float(v[corte:fin].sum() / fps), 2)
     r["nuevo"] = None if not len(mueve) else round(parecido(q[corte:fin][mueve[0]:mueve[-1] + 1][:240], q[i0:corte]), 2)
-    r["clase"] = "en movimiento" if not pausa(corte) else "sin completar" if len(mueve) >= 3 and r["nuevo"] > IGUAL else "completo"
+    r["clase"] = "en movimiento" if en_corte >= QUIETA else "sin completar" if len(mueve) >= 3 and r["nuevo"] > IGUAL else "completo"
     if r["clase"] == "completo": return r
     if (fin - i0) / fps <= LARGA: r["hasta"], r["final"] = int(fin), por
     else:

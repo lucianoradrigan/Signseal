@@ -346,6 +346,17 @@ tiras de fotogramas, sin ninguna medida: cada uno suele tener una toma de frente
 6. **THANK YOU.** Candidatos: el clip limpio de I4 y los videos de la máquina que la muestran sola. Gana el que no tenga ninguna falla en los dos avatares; si hay varios, el de menor error p90. Se mira en imagen antes de
    activarlo. Si todos fallan pero alguno se lee bien, se muestra con su aviso de "Low accuracy"; si ninguno se lee, se sigue deletreando.
 
+## D-I8-22 — Única corrección del detector de clips cortados (T10, 2026-12-23)
+
+En la primera muestra el detector y el ojo coincidieron en 20 de 30 (67 %; meta, 80 %). Se usa la corrección que permitía D-I8-21, escrita antes de mirar la segunda muestra:
+
+1. **Se mira el final real del clip**, con sus 4 cuadros de margen, y no el del tramo útil: mediana de la rapidez en los 6 cuadros que rodean el final. Antes, una mano que acababa de detenerse contaba como movimiento.
+2. **Si la toma termina 0,3 s o menos después del clip, está completo:** la mano ya baja o cambia la cámara.
+3. **Pausa: menos de 2,5 palmas por segundo**, y no 1,5. Con 1,5, el ruido de los landmarks contaba como movimiento.
+4. **El ojo también se equivocó.** DESSERT golpea las manos cada 0,2 s, justo el paso de las fotos, y parecía quieta. La segunda muestra usa pasos de 0,1 s cerca del corte.
+
+Con esto, la primera muestra daría 26 de 30, pero ya no cuenta como validación: la corrección salió de ella.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
