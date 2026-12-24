@@ -20,13 +20,11 @@ export function recorrer(av: AvatarNode, a: Pick<Animacion, "poses" | "base">, e
 }
 
 const esTrazo = (L: string): L is "J" | "Z" => L === "J" || L === "Z";
-/** letras de T07: ahí el límite de no atravesarse ya cuenta (D-I8-15). En las demás solo informa, hasta T08 */
-const CON_LIMITE = new Set("BDFIJRSTU");
 export async function medirLetra(av: AvatarNode, a: Animacion, L: string, ref: RefLetra | null, mod: Modelos | null): Promise<Medido> {
   const tr = tramoDe(a), i = esTrazo(L) ? tr.a : Math.floor(a.poses.length / 2);
   av.sostener(a.poses[i]);
   const H = av.cuadro().mano.right, h = new Mano(H, "right", av.malla("right"));
-  const s1 = [...rasgos(L, h), ...rasgosGirados(L, h), medida("atraviesa", "un dedo se mete en otro o en la palma (palmas)", atraviesa(h).valor, CON_LIMITE.has(L) ? "max" : "info", ATRAVIESA), medida("piel_estirada", "triángulos de la mano estirados más de 3 veces", av.estirados("right"), "info")];
+  const s1 = [...rasgos(L, h), ...rasgosGirados(L, h), medida("atraviesa", "un dedo se mete en otro o en la palma (palmas)", atraviesa(h).valor, "max", ATRAVIESA), medida("piel_estirada", "triángulos de la mano estirados más de 3 veces", av.estirados("right"), "info")];
   const s2 = ref ? [...compararLetra(ref, H), ...(esTrazo(L) && ref.trazo ? compararTrazo(L, ref, recorrer(av, a), tr) : [])] : [];
   return { s1, s2, s4: mod ? await mod.letra(L, H) : null };
 }

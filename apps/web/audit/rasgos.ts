@@ -57,9 +57,9 @@ export class Mano {
   tapa(a: Dedo, b: Dedo): number { return this.M ? tapa(this.vista(this.m.n, this.m.y), a, b, this.m.L) : NaN; }
   seVe(d: Dedo, desde = 1, hacia: P3 = FRENTE): number { return this.M ? visible(this.M, this.vista(hacia, ARRIBA), d, hacia, ARRIBA, desde) : NaN; }
   /** ancho del hueco que se ve entre dos dedos vecinos, de la articulación media (o de la falange `desde`) a la yema (percentil 90 de las filas) */
-  ranura(a: Dedo, b: Dedo, hacia: P3 = this.m.n, desde = 2): number {
+  ranura(a: Dedo, b: Dedo, hacia: P3 = this.m.n, desde = 2, /** a lo largo de qué se recorren los dedos */ eje: P3 = this.m.y): number {
     if (!this.M) return NaN;
-    const v = this.vista(hacia, this.m.y), filas: number[] = [];
+    const v = this.vista(hacia, eje), filas: number[] = [];
     for (let y = 0; y < v.W; y++) {
       const col = (d: number) => { let i = Infinity, j = -Infinity; for (let x = 0; x < v.W; x++) { const p = v.parte[y * v.W + x]; if (p >> 2 === d && (p & 3) >= desde) { i = Math.min(i, x); j = Math.max(j, x); } } return [i, j]; };
       const [a0, a1] = col(a), [b0, b1] = col(b);
@@ -97,6 +97,11 @@ const horizontal: Regla = (h) => [max("horizontal", "el índice queda horizontal
 const abajo = (u: number): Regla => (h) => [max("abajo", "el índice apunta hacia abajo", h.dir(2)[1], u)];
 const medioAdelante: Regla = (h) => [min("medio_adelante", "medio más adelantado que el índice", h.doblez(3)[0] - h.doblez(2)[0], 20)];
 const pulgarEntre: Regla = (h) => [max("pulgar_medio", "el pulgar toca el dedo medio", h.hueco(1, 3, 3, 1), 0.08), min("pulgar_alto", "la yema del pulgar llega a los nudillos", h.yema(1)[1], 0.85)];
+/** la yema del pulgar, de lado a lado, entre las articulaciones medias del medio y del índice (T, K, P) */
+const pulgarEnMedio: Regla = (h) => [R("entre", "la yema del pulgar queda entre índice y medio", h.yema(1)[0], `entre ${red(h.punto(10)[0])} y ${red(h.punto(6)[0])}`, Math.min(h.punto(6)[0] - h.yema(1)[0], h.yema(1)[0] - h.punto(10)[0]))];
+const pulgarSeVe = (u: number): Regla => (h) => [min("pulgar_se_ve", "el pulgar se ve de frente", h.seVe(1, 3), u)];
+/** la ranura entre índice y medio de la H, a través de los dedos y no de la palma */
+const ranuraH = (h: Mano, hacia: P3) => h.ranura(2, 3, hacia, 2, h.dir(2));
 const paralelo: Regla = (h) => [max("paralelo", "índice y pulgar paralelos", ang(h.dir(1), h.dir(2)), 35), min("abertura", "índice y pulgar sin tocarse", h.hueco(1, 2), U1.toca)];
 const bajo = (tapan: Dedo[], no: Dedo[]): Regla => (h) => [
   ...tapan.map((d) => min(`sobre_${d}`, `${NOMBRE[d]} por encima del pulgar`, h.tapa(d, 1), U1.tapa)), ...no.map((d) => max(`libre_${d}`, `el pulgar no pasa bajo el ${NOMBRE[d]}`, h.tapa(d, 1), U1.tapa))];
@@ -111,24 +116,23 @@ export const LETRAS: Record<string, Regla[]> = {
   D: [recto(2), toca(3), (h) => ([3, 4, 5] as Dedo[]).map((d) => min(`doblado_${d}`, `${NOMBRE[d]} doblado`, h.doblez(d).reduce((a, b) => a + b, 0), 90)), arriba],
   E: [(h) => ([2, 3, 4, 5] as Dedo[]).map((d) => min(`doblado_${d}`, `${NOMBRE[d]} doblado`, h.doblez(d)[1] + h.doblez(d)[2], 90)),
     (h) => ([2, 3, 4] as Dedo[]).map((d) => max(`yema_${d}`, `la yema del ${NOMBRE[d]} baja hasta el pulgar`, h.hueco(d, 1, 3, 2), 0.08)),
-    (h) => [max("pulgar_cruzado", "pulgar cruzado por delante de la palma", h.yema(1)[0], 0.1)], palmaFrente],
+    (h) => [max("pulgar_cruzado", "pulgar cruzado por delante de la palma", h.yema(1)[0], 0.1)], pulgarSeVe(0.25), palmaFrente],
   F: [toca(2), recto(3), recto(4), recto(5), separados(3, 4, 0.08, 8), separados(4, 5, 0.08, 8), palmaFrente, arriba],
   G: [recto(2), cerrado(3, 4, 5), paralelo, horizontal],
-  H: [recto(2), recto(3), juntos(2, 3), enOrden(2, 3), cerrado(4, 5), horizontal],
+  H: [recto(2), recto(3), juntos(2, 3), enOrden(2, 3), cerrado(4, 5), horizontal, (h) => [max("juntos_frente", "índice y medio sin separación, vistos de frente", ranuraH(h, FRENTE), U1.ranura)]],
   I: [recto(5), cerrado(2, 3, 4), (h) => [max("pulgar_puno", "pulgar sobre el puño, no al costado", h.yema(1)[0], 0.15), min("pulgar_se_ve", "el pulgar se ve por delante", h.seVe(1, 3), 0.5)], palmaFrente, arriba],
   J: [recto(5), cerrado(2, 3, 4), (h) => [max("pulgar_puno", "pulgar sobre el puño, no al costado", h.yema(1)[0], 0.15)], palmaFrente],
-  K: [recto(2), recto(3, false), medioAdelante, pulgarEntre, cerrado(4, 5), arriba],
+  K: [recto(2), recto(3, false), medioAdelante, pulgarEntre, pulgarEnMedio, pulgarSeVe(0.25), cerrado(4, 5), arriba],
   L: [recto(2), pulgarRecto, (h) => [entre("angulo", "ángulo entre índice y pulgar", ang(h.dir(1), h.dir(2)), 55, 115)], cerrado(3, 4, 5), palmaFrente, arriba],
   M: [cerrado(2, 3, 4, 5), bajo([2, 3, 4], []), palmaFrente],
   N: [cerrado(2, 3, 4, 5), bajo([2, 3], [4]), palmaFrente],
   O: [(h) => [max("circulo", "el pulgar toca las yemas del índice o el medio", Math.min(h.hueco(1, 2), h.hueco(1, 3)), U1.toca)],
     (h) => ([2, 3, 4, 5] as Dedo[]).map((d) => entre(`curvo_${d}`, `${NOMBRE[d]} en curva`, h.doblez(d).reduce((a, b) => a + b, 0), 60, 230)), juntos(2, 3, U1.ranuraCurva)],
-  P: [recto(2, false), recto(3, false), medioAdelante, pulgarEntre, abajo(-0.2)],
+  P: [recto(2, false), recto(3, false), medioAdelante, pulgarEntre, pulgarEnMedio, abajo(-0.2), (h) => [max("medio_abajo", "el medio apunta hacia abajo", h.dir(3)[1], -0.7)]],
   Q: [recto(2, false), cerrado(3, 4, 5), paralelo, abajo(-0.5)],
   R: [recto(2), recto(3), (h) => [min("cruzados", "índice y medio cruzados", h.yema(3)[0] - h.yema(2)[0], U1.cruce), max("juntos_23", "índice y medio en contacto", h.hueco(2, 3, 2, 2), U1.toca)], cerrado(4, 5), palmaFrente, arriba],
   S: [cerrado(2, 3, 4, 5), (h) => [min("delante", "pulgar por delante de los dedos", h.tapa(1, 2) + h.tapa(1, 3), 2 * U1.tapa), min("pulgar_se_ve", "el pulgar se ve por delante", h.seVe(1, 2), 0.7)], palmaFrente],
-  T: [cerrado(2, 3, 4, 5), bajo([2], [3]), (h) => [R("entre", "la yema del pulgar queda entre índice y medio", h.yema(1)[0], `entre ${red(h.punto(10)[0])} y ${red(h.punto(6)[0])}`, Math.min(h.punto(6)[0] - h.yema(1)[0], h.yema(1)[0] - h.punto(10)[0])),
-    entre("asoma", "la yema del pulgar asoma y se ve", h.seVe(1, 3), 0.1, 0.95)], palmaFrente],
+  T: [cerrado(2, 3, 4, 5), bajo([2], [3]), pulgarEnMedio, (h) => [entre("asoma", "la yema del pulgar asoma y se ve", h.seVe(1, 3), 0.1, 0.95)], palmaFrente],
   U: [recto(2), recto(3), juntos(2, 3), enOrden(2, 3), cerrado(4, 5), palmaFrente, arriba],
   V: [recto(2), recto(3), separados(2, 3, 0.25, 15), cerrado(4, 5), palmaFrente, arriba],
   W: [recto(2), recto(3), recto(4), separados(2, 3, 0.1, 10), separados(3, 4, 0.1, 10), toca(5, 0.08, 2), palmaFrente, arriba],
@@ -138,13 +142,14 @@ export const LETRAS: Record<string, Regla[]> = {
 };
 
 /**
- * Lo que depende de desde dónde se mira, repetido con la cámara girada ± 40° sobre la vertical (D-I8-15). `d`: desde la
- * derecha de quien seña; `i`: desde su izquierda
+ * Lo que depende de desde dónde se mira, repetido con la cámara girada ± 40° sobre la vertical (D-I8-15 y D-I8-17). `d`: desde la
+ * derecha de quien seña; `i`: desde su izquierda. Las letras que no están (D-I8-17) solo tienen rasgos que se miden en 3D
  */
 const GIRADO: Record<string, (h: Mano, hacia: P3) => [string, string, number, "max" | "min", number][]> = {
   B: (h, v) => ([[2, 3], [3, 4], [4, 5]] as [Dedo, Dedo][]).map(([a, b]) => [`juntos_${a}${b}`, `${NOMBRE[a]} y ${NOMBRE[b]} sin separación visible`, h.ranura(a, b, v), "max", U1.ranura]),
   U: (h, v) => [["juntos_23", "índice y medio sin separación visible", h.ranura(2, 3, v), "max", U1.ranura]],
   R: (h, v) => [["cruce", "un dedo pasa por delante del otro", h.M ? Math.max(tapa(h.vista(v, h.m.y), 2, 3, h.m.L), tapa(h.vista(v, h.m.y), 3, 2, h.m.L)) : NaN, "min", U1.tapa]],
+  H: (h, v) => [["juntos_23", "índice y medio sin separación visible", ranuraH(h, v), "max", U1.ranura]],
   I: (h, v) => [["pulgar_se_ve", "el pulgar se ve", h.seVe(1, 3, v), "min", 0.25]],
   J: (h, v) => [["pulgar_se_ve", "el pulgar se ve", h.seVe(1, 3, v), "min", 0.25]],
   S: (h, v) => [["pulgar_se_ve", "el pulgar se ve", h.seVe(1, 2, v), "min", 0.35]],

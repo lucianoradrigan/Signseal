@@ -66,6 +66,12 @@ export async function abrirEstudio(paginas = 2) {
   return { ps, cerrar: async () => { await br.close(); await srv.close(); } };
 }
 
+/** dibuja muchas tomas sueltas, cada una en su archivo */
+export async function fotografiar(tomas: { f: string; t: Toma }[], paginas = 4): Promise<void> {
+  const est = await abrirEstudio(paginas), cola = [...tomas];
+  try { await Promise.all(est.ps.map(async (pg) => { for (let x = cola.shift(); x; x = cola.shift()) { const u = await pg.evaluate((t) => window.estudio!.foto(t), x.t); writeFileSync(x.f, Buffer.from(u.slice(u.indexOf(",") + 1), "base64")); } })); } finally { await est.cerrar(); }
+}
+
 /** dibuja, saca los fotogramas, compone las láminas y pasa MediaPipe por las manos dibujadas */
 export async function hacerLaminas(pedidos: Pedido[], paginas = 2): Promise<Map<string, S3Resultado>> {
   const tmp = path.join(SALIDA, `tmp_${process.pid}`), dest = path.join(SALIDA, "laminas");

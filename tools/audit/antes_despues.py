@@ -46,12 +46,12 @@ def main():
         for k, c in enumerate(f["celdas"]):
             for i, a in enumerate(c["fotos"]):
                 lam.paste(celda(leer(d / a)), (CELDA + 10 + k * (CELDA * 6 + 10) + i * CELDA, y))
-    lam.save(dest / "antes_despues.jpg", quality=90)
-    print(dest / "antes_despues.jpg")
+    sal = dest / f"antes_despues{plan['sufijo']}.jpg"
+    lam.save(sal, quality=90)
+    print(sal)
 
-    # el trazo de la J: instantes repartidos por igual en el video y en cada versión
-    t = plan["trazo"]
-    if t:
+    # los trazos de J y Z: instantes repartidos por igual en el video y en cada versión
+    for t in plan["trazos"]:
         fs = ([("video", [vid(v) for v in t["video"]])] if t["video"] else []) + [(f["titulo"], [celda(leer(d / a)) for a in f["fotos"]]) for f in t["filas"]]
         lam = Image.new("RGB", (CELDA * len(fs[0][1]), (CELDA + TITULO) * len(fs)), (255, 255, 255))
         dr = ImageDraw.Draw(lam)
@@ -59,8 +59,9 @@ def main():
             texto(dr, (6, n * (CELDA + TITULO) + 3), nombre)
             for k, im in enumerate(ims):
                 lam.paste(im, (k * CELDA, n * (CELDA + TITULO) + TITULO))
-        lam.save(dest / "antes_despues_trazo_J.jpg", quality=90)
-        print(dest / "antes_despues_trazo_J.jpg")
+        sal = dest / f"antes_despues_trazo_{t['letra']}.jpg"
+        lam.save(sal, quality=90)
+        print(sal)
 
 
 if __name__ == "__main__":
