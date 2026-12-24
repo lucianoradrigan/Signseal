@@ -348,7 +348,7 @@ export function faceDepth(ps: RigPose[], frames: Float32Array, asp: number, side
  * que toca quedaba a unos centímetros, sobre todo en Woman. Aquí se lee, de los landmarks del video, qué yemas tocan y en qué punto de la cara de quien seña; el
  * controlador las lleva al mismo punto de la piel de cada avatar. Se calcula una vez, sobre el clip SIN ajustar (el ajustado tiene otra mano), y viaja con el clip.
  */
-export function faceTrack(frames: Float32Array, asp: number, side: Side): (FaceTouch | null)[] {
+export function faceTrack(frames: Float32Array, asp: number, side: Side, /** cuadros en que la mano entra y sale del contacto */ glide = GLIDE): (FaceTouch | null)[] {
   const n = frames.length / (K_ * 4), from = side === "left" ? 0 : 21, hit = Array.from({ length: n }, (_, t) => t).map(faceTips(frames, asp, from, n)), at = hit.flatMap((x, t) => (x.length ? [t] : [])); if (!at.length) return [];
   const xy = (t: number, k: number): [number, number] => [frames[(t * K_ + k) * 4] * asp, -frames[(t * K_ + k) * 4 + 1]], ok = (v: number[]) => v.every((x) => x === x);
   // cada yema en la cara, por cuadro; sin dato, la del cuadro anterior. Se suaviza sin retraso, como la pose
@@ -368,9 +368,9 @@ export function faceTrack(frames: Float32Array, asp: number, side: Side): (FaceT
   for (let i = 0; i < at.length; ) { let k = i; while (k + 1 < at.length && at[k + 1] - at[k] <= RAMP) k++; const c = TIPS.map((j) => at.slice(i, k + 1).filter((t) => hit[t].includes(j)).length), u = TIPS.filter((_, j) => c[j] >= 0.5 * Math.max(...c)); for (let t = at[i]; t <= at[k]; t++) tips[t] = u; i = k + 1; }
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
   return hit.map((_, t) => {
-    const near = tips[t].length ? t : at.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a)), d = Math.abs(near - t); if (d > GLIDE) return null;                             // `GLIDE`: cuadros en que la mano va del camino que traía al contacto, y de vuelta
+    const near = tips[t].length ? t : at.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a)), d = Math.abs(near - t); if (d > glide) return null;                             // `GLIDE`: cuadros en que la mano va del camino que traía al contacto, y de vuelta
     const u = tips[near], q = u.map((j) => track[TIPS.indexOf(j)][t]);
-    return { tips: u, at: [r3(q.reduce((a, b) => a + b[0], 0) / u.length), r3(q.reduce((a, b) => a + b[1], 0) / u.length)], w: r3(ease(1 - d / (GLIDE + 1))) };
+    return { tips: u, at: [r3(q.reduce((a, b) => a + b[0], 0) / u.length), r3(q.reduce((a, b) => a + b[1], 0) / u.length)], w: r3(ease(1 - d / (glide + 1))) };
   });
 }
 /** contacto con la cara de cada mano, por cuadro del clip */

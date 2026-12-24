@@ -28,6 +28,10 @@ describe("contacto con la piel de la cara", () => {
       const w = c.map((q) => q?.w ?? 0), i = w.indexOf(1); expect(w.slice(i - 5, i).every((v, k, a) => v > 0 && v < 1 && (!k || v > a[k - 1]))).toBe(true);   // entra poco a poco
     }
   });
+  it("puede entrar más despacio, sin cambiar el contacto (D-I8-43)", () => {
+    const a = faceTrack(frames(), 1, "right"), b = faceTrack(frames(), 1, "right", 13), w = (c: typeof a) => c.map((q) => q?.w ?? 0), n = (c: typeof a) => w(c).filter((x) => x > 0 && x < 1).length;
+    expect(b.flatMap((q, t) => (q?.w === 1 ? [t] : []))).toEqual(a.flatMap((q, t) => (q?.w === 1 ? [t] : []))); expect(b[20]).toEqual(a[20]); expect(n(b)).toBeGreaterThan(n(a));
+  });
   it("junto a la cara, o con la otra mano, no hay contacto", () => { expect(faceTrack(frames(0.12), 1, "right")).toEqual([]); expect(faceTrack(frames(), 1, "left")).toEqual([]); });
   it("solo se usa con su paso, y no toca los huesos", () => {
     const f = frames(), skin = { right: faceTrack(f, 1, "right") }, a = videoPoses(f, 1), b = videoPoses(f, 1, VIDEO_STEPS, [], undefined, skin), c = videoPoses(f, 1, { ...VIDEO_STEPS, skin: true }, [], undefined, skin);

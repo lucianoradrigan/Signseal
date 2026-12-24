@@ -37,10 +37,13 @@ export const PASOS: { soft?: boolean; depth?: boolean; face?: boolean }[] = [{ s
 /** quinta vuelta (T12, D-I8-37): contacto con la piel de la cara. Primero, lo que la palabra ya tiene más ese paso */
 type Pasos = (typeof PASOS)[number] & { skin?: boolean; hands?: boolean };
 const conPiel = (hoy: Pasos, mas: Pasos = { skin: true }): Pasos[] => [hoy, PASOS[0], PASOS[2]].map((p) => ({ ...p, ...mas })).filter((p, i, a) => a.findIndex((q) => JSON.stringify(q) === JSON.stringify(p)) === i);
+/** décima vuelta (D-I8-43): cuántos cuadros tarda la mano en entrar y salir del contacto, y qué parte del camino hasta la piel hace; de más a menos */
+interface Contacto { glide: number; tope: number }
+const CONTACTOS: Contacto[] = [[5, 1], [13, 1], [5, 0.8], [5, 0.6], [13, 0.6]].map(([glide, tope]) => ({ glide, tope }));
 /** contacto con la cara, leído de los landmarks del clip sin ajustar */
-export function piel(e: Entrada): NonNullable<LpEntry["skin"]> {
+export function piel(e: Entrada, c?: Contacto): NonNullable<LpEntry["skin"]> {
   const o = original(e), f = decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", o.file))).buffer);
-  return Object.fromEntries((["left", "right"] as const).map((h) => [h, skinSpans(faceTrack(f, o.aspect, h))] as const).filter((x) => x[1].length));
+  return Object.fromEntries((["left", "right"] as const).map((h) => [h, skinSpans(faceTrack(f, o.aspect, h, c?.glide).map((x) => x && c ? { ...x, w: Math.round(x.w * c.tope * 1000) / 1000 } : x))] as const).filter((x) => x[1].length));
 }
 /** séptima vuelta (D-I8-39): contacto entre las manos, leído también del clip sin ajustar */
 export function manos(e: Entrada): NonNullable<LpEntry["hands"]> {
@@ -54,7 +57,7 @@ const TOPE = 0.15;                                                              
 /** D-I8-36: cuántas veces se corrige la muñeca, qué parte de lo que falta cada vez y lo más que se corre (anchos de hombro) */
 const QUIETA = { vueltas: 4, paso: 0.8, tope: 0.35 };
 type Medidas = Record<Quien, { v: Record<string, number | null>; f: string[]; m2: boolean | null; medible: number }>;
-export interface Fila { glosa: string; id: string; fuente: string; base: string; motivo?: string; antes?: Medidas; nuevo?: Medidas; atraviesa?: { antes: number; nuevo: number }; saltos?: { antes: Saltos; nuevo: Saltos }; pasos?: Pasos; /** novena vuelta: qué parte del ajuste lleva */ parte?: number; pierde?: string[]; gana?: string[]; porque?: string[]; entrada?: Entrada; clave?: string; cuadros?: number; abiertos?: number }
+export interface Fila { glosa: string; id: string; fuente: string; base: string; motivo?: string; antes?: Medidas; nuevo?: Medidas; atraviesa?: { antes: number; nuevo: number }; saltos?: { antes: Saltos; nuevo: Saltos }; pasos?: Pasos; /** novena vuelta: qué parte del ajuste lleva */ parte?: number; /** décima vuelta: cómo entra en el contacto y qué parte lleva */ contacto?: Contacto; pierde?: string[]; gana?: string[]; porque?: string[]; entrada?: Entrada; clave?: string; cuadros?: number; abiertos?: number }
 interface Pedido { salida: string; /** otros pesos, solo para elegirlos con las palabras de desarrollo */ pesos?: Partial<typeof PESOS>; sinTomas?: boolean; palabras: { glosa: string; /** índice de private/i8/palabras con otro clip de partida, y cuál de sus entradas */ indice?: string; origen?: string; base?: string; /** el video de hoy muestra otra seña: "no empeora" no se aplica (D-I8-28, punto 5) */ otra?: boolean; /** ya activada: se vuelve a medir contra su clip de antes, con las reglas de ahora; los pasos que tiene */ repaso?: string; /** 2: con los pesos de la segunda vuelta (D-I8-34) */ ajuste?: number; /** quinta vuelta: con qué ajuste se activó la mano que tiene hoy */ previo?: number; /** novena vuelta: qué partes del ajuste se prueban, de más a menos */ partes?: number[] }[] }
 
 /** doblez de las dos últimas articulaciones del dedo largo que empieza en el nudillo `b`, en radianes */
@@ -126,8 +129,8 @@ async function medir(pedido: string, parte: number, de: number) {
     // quinta vuelta (D-I8-37): la mano ya está ajustada; se prueba con el contacto sobre la piel y, si no basta, se ajusta otra vez para que apunte a la cara. Sexta
     // (D-I8-38): lo mismo con las que no se habían activado, que no tienen una mano ajustada de la que partir. Séptima (D-I8-39): las dos manos se juntan donde se tocan; la
     // mano y el contacto con la cara que ya tenía la palabra no cambian
-    const otra7 = w.ajuste === 7, ya = (w.ajuste === 5 || otra7) && e0.ajustado_de ? e0 : null; if (ya) { const { touch: _t, steps: _s, skin: _k, hands: _h, ajustado_de: _a, ...x } = original(e0); e0 = x as Entrada; }
-    const conCara = w.ajuste === 5 || w.ajuste === 6 || (otra7 && !!ya?.steps?.skin), previo = (w.ajuste ?? 1) >= 5 ? w.previo ?? 1 : w.ajuste ?? 1;
+    const otra7 = w.ajuste === 7, otra5 = w.ajuste === 5 || w.ajuste === 10, ya = (otra5 || otra7) && e0.ajustado_de ? e0 : null; if (ya) { const { touch: _t, steps: _s, skin: _k, hands: _h, ajustado_de: _a, ...x } = original(e0); e0 = x as Entrada; }
+    const conCara = otra5 || w.ajuste === 6 || (otra7 && !!ya?.steps?.skin), previo = (w.ajuste ?? 1) >= 5 ? w.previo ?? 1 : w.ajuste ?? 1;
     const e: Entrada = otra ? { ...e0, ...otra, sign_id: e0.sign_id, fuente: otra.fuente ?? e0.fuente, i8: true } : e0, ref = e.ajustado_de ? null : refPalabra(e);
     if (!ref) { f.motivo = e.ajustado_de ? "ya está ajustada" : "sus landmarks de referencia no están en esta máquina"; continue; }
     if (ref.girada) { f.motivo = "la persona no está de frente: la forma no se puede medir ni ajustar"; continue; }
@@ -141,20 +144,22 @@ async function medir(pedido: string, parte: number, de: number) {
     if (w.base === "rehecho" && otra && !w.otra) { cat.byId.set(s.sign_id, e as LpEntry); base = await palabra(cat, s); completo = { m: await mide(base), hoy: salta(hoy) }; }
     const nueva = `${path.basename(e.file, ".f16")}_aj${w.ajuste ?? ""}`, pasos: Pasos[] = otra7 ? conPiel(ya?.steps ?? PASOS[0], { ...(conCara ? { skin: true } : {}), hands: true }) : conCara ? conPiel(ya?.steps ?? PASOS[0]) : PASOS;
     const planes = [...(ya ? pasos.map((steps) => ({ steps, clave: path.basename(ya.file, ".f16"), touch: ya.touch!, frames: lee(ya.file) as Float32Array | null, parte: 1, F: r.frames })) : []), ...(ya && otra7 ? [] : (w.partes ?? [1]).flatMap((parte) => { const F = parte === 1 ? r.frames : r.parcial(parte); return pasos.map((steps) => ({ steps, clave: nueva, touch: r.touch, frames: null as Float32Array | null, parte, F })); }))];
-    const mAntes = mete(base), sAntes = salta(base); let mejor: { x: ReturnType<typeof regla>; m: Medidas; a: A; at: { antes: number; nuevo: number }; sa: { antes: Saltos; nuevo: Saltos }; plan: (typeof planes)[number]; dato: Uint16Array } | null = null;
-    for (const plan of planes) {
-      const { steps } = plan; let F = plan.frames;
-      if (!F) F = previo === 4 ? await quieta((x) => { cat.byId.set(s.sign_id, { ...e, ...(x ? { touch: r.touch } : {}), steps: { ...steps, skin: false, hands: false } } as LpEntry); return palabra(cat, s, x && (() => x)); }, plan.F, e.aspect) : plan.F;
+    const plenos = w.ajuste === 10 ? planes.flatMap((p) => CONTACTOS.map((c) => ({ ...p, c: c as Contacto | null, cara: piel(e, c) }))) : planes.map((p) => ({ ...p, c: null as Contacto | null, cara }));
+    const mAntes = mete(base), sAntes = salta(base); let mejor: { x: ReturnType<typeof regla>; m: Medidas; a: A; at: { antes: number; nuevo: number }; sa: { antes: Saltos; nuevo: Saltos }; plan: (typeof plenos)[number]; dato: Uint16Array } | null = null;
+    const hechos = new Map<string, Float32Array>();                                  // las variantes del contacto comparten la mano ajustada
+    for (const plan of plenos) {
+      const { steps } = plan, paso = `${plan.parte} ${JSON.stringify(steps)}`; let F = plan.frames;
+      if (!F) F = hechos.get(paso) ?? (previo === 4 ? await quieta((x) => { cat.byId.set(s.sign_id, { ...e, ...(x ? { touch: r.touch } : {}), steps: { ...steps, skin: false, hands: false } } as LpEntry); return palabra(cat, s, x && (() => x)); }, plan.F, e.aspect) : plan.F); if (!plan.frames) hechos.set(paso, F);
       const dato = f16(F), frames = decodeF16(dato.buffer as ArrayBuffer);
-      cat.byId.set(s.sign_id, { ...e, touch: plan.touch, steps, ...(steps.skin ? { skin: cara } : {}), ...(steps.hands ? { hands: juntas } : {}) } as LpEntry); const a = await palabra(cat, s, () => frames), m = await mide(a), at = { antes: mAntes, nuevo: mete(a) }, sa = { antes: sAntes, nuevo: salta(a) }, x = regla(f.antes, m, at, w.otra ? undefined : sa, completo);
+      cat.byId.set(s.sign_id, { ...e, touch: plan.touch, steps, ...(steps.skin ? { skin: plan.cara } : {}), ...(steps.hands ? { hands: juntas } : {}) } as LpEntry); const a = await palabra(cat, s, () => frames), m = await mide(a), at = { antes: mAntes, nuevo: mete(a) }, sa = { antes: sAntes, nuevo: salta(a) }, x = regla(f.antes, m, at, w.otra ? undefined : sa, completo);
       const puntos = (y: { x: typeof x; m: Medidas }) => (w.otra ? 0 : 100 * y.x.porque.length) + QUIENES.reduce((k, q) => k + y.m[q].f.length, 0);
       if (!mejor || puntos({ x, m }) < puntos(mejor)) mejor = { x, m, a, at, sa, plan, dato };
       if ((!x.porque.length || w.otra) && QUIENES.every((q) => !m[q].f.length)) break;
     }
     cat.byId.set(s.sign_id, suya as LpEntry);
-    const { x, m, a, at, sa, dato: elegido, plan: { steps, clave, touch, parte: lleva } } = mejor!; writeFileSync(path.join(dir, `${clave}.f16`), elegido);
-    const limpia: Entrada = { ...e, file: `i8/palabras/${clave}.f16`, touch, steps, ...(steps.skin ? { skin: cara } : {}), ...(steps.hands ? { hands: juntas } : {}), ajustado_de: { file: e.file, ...(e.i8 ? { i8: true } : {}) } }; delete limpia.i8;
-    Object.assign(f, { nuevo: m, atraviesa: at, saltos: sa, pasos: steps, ...(w.partes ? { parte: lleva } : {}), pierde: x.pierde, gana: x.gana, porque: w.otra ? [] : x.porque, entrada: limpia, clave });
+    const { x, m, a, at, sa, dato: elegido, plan: { steps, clave, touch, parte: lleva, c: contacta, cara: suCara } } = mejor!; writeFileSync(path.join(dir, `${clave}.f16`), elegido);
+    const limpia: Entrada = { ...e, file: `i8/palabras/${clave}.f16`, touch, steps, ...(steps.skin ? { skin: suCara } : {}), ...(steps.hands ? { hands: juntas } : {}), ajustado_de: { file: e.file, ...(e.i8 ? { i8: true } : {}) } }; delete limpia.i8;
+    Object.assign(f, { nuevo: m, atraviesa: at, saltos: sa, pasos: steps, ...(w.partes ? { parte: lleva } : {}), ...(contacta ? { contacto: contacta } : {}), pierde: x.pierde, gana: x.gana, porque: w.otra ? [] : x.porque, entrada: limpia, clave });
     if (P.sinTomas || f.porque!.length || w.repaso === (Object.keys(steps).join("+") || "ninguno")) continue;                                // la que no cumple la regla no se activa: no hace falta mirarla
     // tomas de la lámina: tres instantes de la mano (hoy, nuevo y nuevo de lado) y el cuerpo en el pico; del video, los mismos instantes
     const pn = pedidoPalabra(a), ph = otra ? pedidoPalabra(hoy) : pn, poses = (y: A, i: number): RigPose[] => y.poses.slice(Math.max(0, i - 8), i + 1), nom = `${String(n).padStart(2, "0")}`;
@@ -187,7 +192,7 @@ async function medir(pedido: string, parte: number, de: number) {
       }
     }
     // y los dos cuadros en que más cambia el doblez de un dedo, de frente y de lado: ahí se ve si un puño se abre (D-I8-38)
-    if (w.ajuste !== 5 && !otra7 && hoy.poses.length === a.poses.length) {
+    if (!otra5 && !otra7 && hoy.poses.length === a.poses.length) {
       const Ch = recorrer(av.woman, hoy), Cn = recorrer(av.woman, a), r2 = reloj(a, ref), en = (i: number) => ref.cuadros[Math.min(ref.cuadros.length - 1, Math.round(r2(i)))], tr = tramoDe(a), X: { h: Lado; i: number; v: number }[] = [];
       for (const h of LADOS) for (let i = tr.a; i < tr.b; i++) if (en(i).mano[h]) X.push({ h, i, v: Math.max(...[5, 9, 13, 17].map((b) => Math.abs(doblez(Ch[i].mano[h], b) - doblez(Cn[i].mano[h], b)))) });
       X.sort((p1, p2) => p2.v - p1.v); const dos = X.slice(0, 1).concat(X.filter((x) => Math.abs(x.i - X[0].i) > 8 || x.h !== X[0].h).slice(0, 1));

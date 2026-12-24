@@ -624,6 +624,20 @@ hunde en el cuerpo o salta) y a 55 las rechacé al mirarlas. En casi todas la fo
 5. **La regla, los umbrales y la mirada son los mismos.** Es el quinto intento para algunas palabras, y probar más veces da más ocasiones de cumplir por azar. Lo que protege es que la regla compara contra lo que se ve hoy y que miro cada lámina.
 6. **Volver atrás:** quitar la palabra de `palabras` en `activos.json`. Los clips terminan en `_aj9.f16`, el lote lleva `"ajuste": 9` y cada palabra, su `parte`.
 
+## D-I8-43 — Décima vuelta: el contacto con la cara, más lento o a medias (T12, 2026-12-24)
+
+Escrito tras probar con palabras de desarrollo y antes de preparar el primer lote de esta vuelta. Unas 90 palabras activadas siguen sin tocar la cara y 68 ya pasaron por la quinta vuelta: en la mayoría la yema llega a la piel, pero la muñeca recorre
+de más o salta, y la regla las deja fuera. El banco da por bueno el contacto hasta 2,5 cm, así que no hace falta hacer todo el camino ni en 5 cuadros.
+
+1. **Cambio en los datos de la palabra, no en la app:** el contacto que viaja con el clip (`skin`) ya lleva un peso por cuadro. Se prueban cinco formas: entrada de 5 o 13 cuadros con el contacto entero, 5 cuadros al 80 %, y 5 o 13 cuadros al 60 %
+   (`CONTACTOS` en `apps/web/audit/lotes.ts`). Gana la de menos fallas entre las que cumplen la regla; si empatan, la primera.
+2. **Cómo se eligió:** con 32 de las 68 (hash `T12-dev10:<palabra>`) y nueve formas (5, 9 y 13 cuadros; 100, 80 y 60 %). Cumplen toda la regla 7, contra ninguna antes. Las de 9 cuadros y 13 al 80 % no rescataron ninguna que no rescate otra, y se quitan. Al 60 %
+   la yema queda más cerca de la cara, no siempre sobre ella: es una mejora, no un contacto perfecto. Las 32 entran luego en los lotes, así que ese resultado es optimista.
+3. **Quiénes entran, una sola vez:** (a) las activadas que hoy fallan en `contacto_cara`, también las que no pasaron por la quinta vuelta; (b) las que nunca se activaron por una medida y en su video tocan la cara, con el ajuste entero o al 75 %. No entran las
+   rechazadas a la vista, porque su defecto no era el contacto, ni las 20 de control.
+4. **La regla, los umbrales y la mirada son los mismos.** Se rechaza a la vista una yema que quede a la deriva delante de la cara o que toque donde el video no toca.
+5. **Volver atrás:** como en la quinta vuelta, con `ajustadas_antes.json` para las que ya estaban activadas; las otras, quitándolas de `activos.json`. Los clips nuevos terminan en `_aj10.f16`, el lote lleva `"ajuste": 10` y cada palabra, su `contacto`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
