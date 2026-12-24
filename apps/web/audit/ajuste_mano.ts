@@ -19,10 +19,18 @@ export function manoAvatar(H: P3[]): ManoAvatar {
   return { base: FINGERS.map((f) => scale(sub(H[FINGER_LM[f]], H[0]), 1 / L) as V3), largo: FINGERS.map((f) => [0, 1, 2].map((k) => dist(H[FINGER_LM[f] + k], H[FINGER_LM[f] + k + 1]) / L)) };
 }
 
-/** pesos del ajuste; elegidos con las 60 palabras de desarrollo (D-I8-28, punto 3) */
-export const PESOS = { yema: 1.6, z: 0.12, giro: 0.12, angulo: 0.05, distal: 0.12, abre: 0.12, tiempo: 0.25, huber: 0.15, pulgar: 0.12 };
-/** grados: [mínimo, máximo] de cada parámetro. Dedos: nudillo, apertura, falange media, distal. Pulgar: flexión, apertura, dos bisagras y giro del eje */
-const LIM_D = [[-20, 90], [-22, 22], [-3, 100], [-3, 80]], LIM_P = [[-40, 70], [-55, 55], [-15, 70], [-25, 85], [-70, 70]];
+/**
+ * pesos del ajuste; elegidos con las 60 palabras de desarrollo (D-I8-28, punto 3). `doblez`: cuánto se cierra cada dedo en total respecto a hoy, porque de
+ * frente un puño y una mano abierta que apunta a la cámara se parecen; `choca`: dedos que se meten en otro o en la palma; `quieto`: cuánto más pesa
+ * el cuadro vecino si la imagen casi no cambió, para que la mano no tiemble en una pausa; `toca`: yema del
+ * pulgar contra la del dedo donde el video las muestra juntas (D-I8-30)
+ */
+export const PESOS = { yema: 1.6, z: 0.12, giro: 0.12, angulo: 0.05, distal: 0.12, abre: 0.12, tiempo: 0.25, huber: 0.15, pulgar: 0.12, doblez: 0.2, choca: 3, quieto: 3, toca: 1 };
+/**
+ * grados: [mínimo, máximo] de cada parámetro. Dedos: nudillo, apertura, falange media, distal. Pulgar: flexión, apertura, dos bisagras y giro del eje. El
+ * nudillo no pasa de 78°: cerca de 90° el solver no puede leer la apertura del dedo y el redondeo del archivo lo hacía saltar 30° de un cuadro a otro
+ */
+const LIM_D = [[-20, 78], [-22, 22], [-3, 100], [-3, 80]], LIM_P = [[-40, 70], [-55, 55], [-15, 70], [-25, 85], [-70, 70]];
 const LIMS = [...LIM_P, ...LIM_D, ...LIM_D, ...LIM_D, ...LIM_D].map(([a, b]) => [a * DEG, b * DEG]), NP = 3 + LIMS.length;
 
 // ejes de cada hueso en reposo, los mismos de `solveFinger`
@@ -61,30 +69,58 @@ function angulosDe(p: RigPose, side: Side): number[] {
 }
 
 interface Estado { R: Q; a: number[] }
+/** la mano de un cuadro vecino y cuánto debe parecerse a ella */
+type Vecino = Estado & { w: number };
 /** una mano en un cuadro: puntos del video respecto a la muñeca, en palmas de quien seña */
-interface Dato { q: V3[]; ini: Estado }
+interface Dato { q: V3[]; ini: Estado; /** dedo que toca la yema del pulgar en este cuadro: 1 índice, 2 medio */ toca?: number }
 
-/** los 21 puntos de la mano y, de cada dedo, dónde empiezan sus residuos; `solo`: recalcula únicamente ese dedo */
-function residuos(m: ManoAvatar, side: Side, x: Estado, D: Dato, cerca: Estado[], o: Float64Array, solo = -2): void {
-  const P = PESOS, E = EJES[side], a = x.a;
-  for (let f = 0; f < 5; f++) {
-    if (solo >= -1 && f !== solo) continue;
-    const e = E[f], i0 = f ? 5 + (f - 1) * 4 : 0, ax = f ? e.ax : e.ax.map((v) => qrot(qaxis(e.r, a[4]), v) as V3);
-    let W = qmul(x.R, qmul(qaxis(e.n, -a[i0 + 1]), qaxis(e.sd, a[i0]))) as Q, q = qrot(x.R, m.base[f]) as V3, d = qrot(W, e.r) as V3;
-    for (let k = 0; k < 4; k++) {
-      if (k) { if (k > 1) { W = qmul(W, qaxis(ax[k - 2], a[i0 + k])) as Q; d = qrot(W, e.rk[k - 2]) as V3; } const l = m.largo[f][k - 1]; q = [q[0] + d[0] * l, q[1] + d[1] * l, q[2] + d[2] * l]; }
-      const v = D.q[1 + f * 4 + k], w = k === 3 ? P.yema : 1, dx = q[0] - v[0], dy = q[1] - v[1], r = Math.hypot(dx, dy), h = w * (r > P.huber ? Math.sqrt(P.huber / r) : 1), n = (f * 4 + k) * 3;
-      o[n] = h * dx; o[n + 1] = h * dy; o[n + 2] = P.z * (q[2] - v[2]);
-    }
+/** radio de la piel de cada falange de los avatares, en palmas (medido en las dos mallas), y parejas de dedos que pueden chocar */
+const RADIO = [[0.135, 0.107, 0.084], [0.111, 0.084, 0.075], [0.113, 0.092, 0.081], [0.11, 0.083, 0.073], [0.096, 0.073, 0.061]], PAREJAS = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4]], HOLGURA = 0.02, PALMA_HONDA = 0.2, YEMAS_JUNTAS = 0.12;
+/** distancia entre los segmentos a→b y c→d (índices de tres números en P y Q) */
+function entre(P: Float64Array, a: number, Q: Float64Array, c: number): number {
+  const ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = Q[c + 3] - Q[c], vy = Q[c + 4] - Q[c + 1], vz = Q[c + 5] - Q[c + 2], wx = P[a] - Q[c], wy = P[a + 1] - Q[c + 1], wz = P[a + 2] - Q[c + 2];
+  const A = ux * ux + uy * uy + uz * uz, B = ux * vx + uy * vy + uz * vz, C = vx * vx + vy * vy + vz * vz, D = ux * wx + uy * wy + uz * wz, E = vx * wx + vy * wy + vz * wz, den = A * C - B * B;
+  let s = den > 1e-9 ? clamp((B * E - C * D) / den, 0, 1) : 0, t = C > 1e-12 ? (B * s + E) / C : 0; if (t < 0) { t = 0; s = clamp(-D / A, 0, 1); } else if (t > 1) { t = 1; s = clamp((B - D) / A, 0, 1); }
+  return Math.hypot(wx + s * ux - t * vx, wy + s * uy - t * vy, wz + s * uz - t * vz);
+}
+/** articulaciones de un dedo en los ejes de la mano: base, dos nudillos y yema */
+function dedoLocal(m: ManoAvatar, side: Side, a: ArrayLike<number>, f: number, o: Float64Array) {
+  const e = EJES[side][f], i0 = f ? 5 + (f - 1) * 4 : 0, n0 = f * 12, ax = f ? e.ax : e.ax.map((v) => qrot(qaxis(e.r, a[4]), v) as V3);
+  let W = qmul(qaxis(e.n, -a[i0 + 1]), qaxis(e.sd, a[i0])) as Q, q = m.base[f], d = qrot(W, e.r) as V3;
+  for (let k = 0; k < 4; k++) { if (k) { if (k > 1) { W = qmul(W, qaxis(ax[k - 2], a[i0 + k])) as Q; d = qrot(W, e.rk[k - 2]) as V3; } const l = m.largo[f][k - 1]; q = [q[0] + d[0] * l, q[1] + d[1] * l, q[2] + d[2] * l]; } o[n0 + k * 3] = q[0]; o[n0 + k * 3 + 1] = q[1]; o[n0 + k * 3 + 2] = q[2]; }
+}
+const LOC = new Float64Array(60), UNO = new Float64Array(60);
+/** residuos del ajuste. `solo`: −2, todos; −1, cambió solo la muñeca; 0–4, solo ese dedo. Los dos últimos usan la mano del último cálculo completo */
+function residuos(m: ManoAvatar, side: Side, x: Estado, D: Dato, cerca: Vecino[], o: Float64Array, solo = -2): void {
+  const P = PESOS, a = x.a, [qx, qy, qz, qw] = x.R, L = solo >= 0 ? UNO : LOC;
+  if (solo === -2) for (let f = 0; f < 5; f++) dedoLocal(m, side, a, f, LOC); else if (solo >= 0) dedoLocal(m, side, a, solo, UNO);
+  for (let f = solo >= 0 ? solo : 0; f < (solo >= 0 ? solo + 1 : 5); f++) for (let k = 0; k < 4; k++) {
+    const i = f * 12 + k * 3, u = L[i], v = L[i + 1], z = L[i + 2], tx = 2 * (qy * z - qz * v), ty = 2 * (qz * u - qx * z), tz = 2 * (qx * v - qy * u), q = D.q[1 + f * 4 + k];
+    const dx = u + qw * tx + qy * tz - qz * ty - q[0], dy = v + qw * ty + qz * tx - qx * tz - q[1], dz = z + qw * tz + qx * ty - qy * tx - q[2], w = k === 3 ? P.yema : 1, r = Math.hypot(dx, dy), h = w * (r > P.huber ? Math.sqrt(P.huber / r) : 1);
+    o[i] = h * dx; o[i + 1] = h * dy; o[i + 2] = P.z * dz;
   }
   let n = 60;
-  const g = vec(qmul(x.R, qinv(D.ini.R)) as Q); for (const c of g) o[n++] = P.giro * c;
+  if (solo < 0) { const g = vec(qmul(x.R, qinv(D.ini.R)) as Q); for (const c of g) o[n++] = P.giro * c; } else n += 3;
   for (let i = 0; i < 21; i++) o[n++] = P.angulo * (a[i] - D.ini.a[i]);
-  for (let f = 0; f < 4; f++) { const k = 5 + f * 4; o[n++] = P.distal * (a[k + 3] - 0.6 * a[k + 2]); o[n++] = P.abre * a[k + 1]; }
+  for (let f = 0; f < 4; f++) { const k = 5 + f * 4, b = D.ini.a; o[n++] = P.distal * (a[k + 3] - 0.6 * a[k + 2]); o[n++] = P.abre * a[k + 1]; o[n++] = P.doblez * (a[k] + a[k + 2] + a[k + 3] - b[k] - b[k + 2] - b[k + 3]); }
   o[n++] = P.pulgar * a[4];
-  for (const v of cerca) { for (const c of vec(qmul(x.R, qinv(v.R)) as Q)) o[n++] = P.tiempo * c; for (let i = 0; i < 21; i++) o[n++] = P.tiempo * (a[i] - v.a[i]); }
+  if (P.choca && solo !== -1) {
+    for (const [f, g] of PAREJAS) {
+      if (solo < 0 || f === solo || g === solo) {
+        const A = f === solo ? UNO : LOC, B = g === solo ? UNO : LOC; let peor = 0;
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { if ((!i && !j) || (!f && !i && g === 1 && j <= 1)) continue; const s = RADIO[f][i] + RADIO[g][j] - HOLGURA, d = entre(A, f * 12 + i * 3, B, g * 12 + j * 3); if (s - d > peor) peor = s - d; }
+        o[n] = P.choca * peor;
+      }
+      n++;
+    }
+    // la yema, por delante de la palma cuando cae sobre ella (en los ejes de la mano: −Y sale de la palma y X va hacia los dedos)
+    for (let f = 0; f < 5; f++, n++) if (solo < 0 || f === solo) { const i = f * 12 + 9, s = Math.abs(L[i]), z = Math.abs(L[i + 2]), dentro = clamp((1.1 - s) / 0.15, 0, 1) * clamp((s - 0.1) / 0.15, 0, 1) * clamp((0.55 - z) / 0.1, 0, 1); o[n] = P.choca * dentro * Math.max(0, PALMA_HONDA + L[i + 1]); }
+  } else n += PAREJAS.length + 5;
+  if (D.toca) { if (solo === -2 || solo === 0 || solo === D.toca) { const A = solo === 0 ? UNO : LOC, B = solo === D.toca ? UNO : LOC, i = 9, j = D.toca * 12 + 9; o[n] = P.toca * Math.max(0, Math.hypot(A[i] - B[j], A[i + 1] - B[j + 1], A[i + 2] - B[j + 2]) - YEMAS_JUNTAS); } } else o[n] = 0;
+  n++;
+  for (const v of cerca) { if (solo < 0) for (const c of vec(qmul(x.R, qinv(v.R)) as Q)) o[n++] = v.w * c; else n += 3; for (let i = 0; i < 21; i++) o[n++] = v.w * (a[i] - v.a[i]); }
 }
-const cuantos = (cerca: Estado[]) => 60 + 3 + 21 + 8 + 1 + cerca.length * 24, suma2 = (o: Float64Array) => { let s = 0; for (const r of o) s += r * r; return s; };
+const cuantos = (cerca: Vecino[]) => 60 + 3 + 21 + 12 + 1 + PAREJAS.length + 5 + 1 + cerca.length * 24, suma2 = (o: Float64Array) => { let s = 0; for (const r of o) s += r * r; return s; };
 /** dedo al que pertenece cada parámetro; −1: la muñeca, que los mueve a todos */
 const DEDO = Array.from({ length: NP }, (_, k) => (k < 3 ? -2 : k < 8 ? 0 : 1 + ((k - 8) >> 2)));
 function resolver(A: Float64Array, b: Float64Array, n: number): Float64Array {
@@ -95,14 +131,14 @@ function resolver(A: Float64Array, b: Float64Array, n: number): Float64Array {
   return y;
 }
 /** Levenberg–Marquardt con derivadas numéricas y ángulos dentro de sus límites */
-function ajustar(m: ManoAvatar, side: Side, x0: Estado, D: Dato, cerca: Estado[], vueltas = 12): { x: Estado; c: number } {
+function ajustar(m: ManoAvatar, side: Side, x0: Estado, D: Dato, cerca: Vecino[], vueltas = 12): { x: Estado; c: number } {
   const N = cuantos(cerca), H = 1e-4; let x = x0, r = new Float64Array(N), rh = new Float64Array(N), mu = 1e-3; residuos(m, side, x, D, cerca, r); let c = suma2(r);
   const mover = (y: Estado, d: ArrayLike<number>): Estado => ({ R: rigMath.qnorm(qmul(giro([d[0], d[1], d[2]]), y.R)) as Q, a: y.a.map((v, i) => clamp(v + d[i + 3], LIMS[i][0], LIMS[i][1])) });
   const J = Array.from({ length: NP }, () => new Float64Array(N)), d = new Float64Array(NP), A = new Float64Array(NP * NP), b = new Float64Array(NP);
   for (let it = 0; it < vueltas; it++) {
     for (let k = 0; k < NP; k++) {
       const s = k >= 3 && x.a[k - 3] + H > LIMS[k - 3][1] ? -H : H; rh.set(r);
-      if (k < 3) { d.fill(0); d[k] = s; residuos(m, side, mover(x, d), D, cerca, rh); } else { const a = x.a.slice(); a[k - 3] += s; residuos(m, side, { R: x.R, a }, D, cerca, rh, DEDO[k]); }
+      if (k < 3) { d.fill(0); d[k] = s; residuos(m, side, mover(x, d), D, cerca, rh, -1); } else { const a = x.a.slice(); a[k - 3] += s; residuos(m, side, { R: x.R, a }, D, cerca, rh, DEDO[k]); }
       const j = J[k]; for (let q = 0; q < N; q++) j[q] = (rh[q] - r[q]) / s;
     }
     for (let i = 0; i < NP; i++) { const Ji = J[i]; for (let j = 0; j <= i; j++) { const Jj = J[j]; let s = 0; for (let q = 0; q < N; q++) s += Ji[q] * Jj[q]; A[i * NP + j] = A[j * NP + i] = s; } let s = 0; for (let q = 0; q < N; q++) s += Ji[q] * r[q]; b[i] = -s; }
@@ -131,34 +167,44 @@ function contacto(D: (number[] | null)[]): string {
   return s.join("");
 }
 
-export interface Ajustado { frames: Float32Array; /** contacto pulgar–dedo por cuadro (letras de `ClipData`) */ touch: { left: string; right: string }; /** cuadros ajustados de cada mano */ cuadros: Record<Side, number>; escala: number }
+export interface Ajustado { frames: Float32Array; /** contacto pulgar–dedo por cuadro (letras de `ClipData`) */ touch: { left: string; right: string }; /** cuadros ajustados de cada mano */ cuadros: Record<Side, number>; escala: number; /** fracción de dedos que quedan 60° o más abiertos que hoy */ abiertos: number }
 /** `hombros` y `palma`: ancho de hombros y largo de palma de quien seña, en altos de imagen (los del banco, D-I8-10) */
 export function ajustarManos(frames: Float32Array, aspect: number, palma: number, manos: Record<Side, ManoAvatar>, escala?: number): Ajustado {
   const T = frames.length / (K * 4), out = new Float32Array(frames), pt = (t: number, k: number): V3 | null => { const i = (t * K + k) * 4; return frames[i] === frames[i] ? [(frames[i] - 0.5) * aspect, -(frames[i + 1] - 0.5), -frames[i + 2] * aspect] : null; };
   const mano = (t: number, side: Side): V3[] | null => { const p = Array.from({ length: 21 }, (_, j) => pt(t, HAND0[side] + j)); return p.every(Boolean) ? (p as V3[]) : null; };
   // largo de palma de la persona: el que se ve cuando la mano está de frente a la cámara, sin alejarse más de un 15 % del de su canal
   if (escala === undefined) { const l: number[] = []; for (const s of ["left", "right"] as Side[]) for (let t = 0; t < T; t++) { const p = mano(t, s); if (p) l.push(Math.hypot(p[9][0] - p[0][0], p[9][1] - p[0][1])); } escala = clamp(cuantil(l, 0.9) / palma, 0.85, 1.15); }
-  const P = palma * escala, cuadros = { left: 0, right: 0 }, touch = { left: "", right: "" };
+  let abre = 0, total = 0; const P = palma * escala, cuadros = { left: 0, right: 0 }, touch = { left: "", right: "" };
   for (const side of ["left", "right"] as Side[]) {
     const m = manos[side], D: (Dato | null)[] = Array.from({ length: T }, (_, t) => {
       const p = mano(t, side); if (!p) return null;
       const pose = restPose(), R = handWorldQ(side, p) as Q; solveHand(pose, side, p, R);          // la pose de hoy, sin brazo: solo interesa la mano
       return { q: p.map((x) => scale(sub(x, p[0]), 1 / P) as V3), ini: { R, a: angulosDe(pose, side) } };
     });
-    const X: (Estado | null)[] = D.map(() => null);
+    // el punto de partida tiembla con los landmarks: se promedia con sus vecinos, sin cruzar un hueco
+    for (let k = 0; k < 2; k++) { const I = D.map((d) => d?.ini); D.forEach((d, t) => { if (!d) return; const v = [I[t - 1], I[t + 1]].filter((x): x is Estado => !!x), y = d.ini; if (v.length === 2) d.ini = { R: rigMath.slerp(y.R, rigMath.slerp(v[0].R, v[1].R, 0.5), 0.5) as Q, a: y.a.map((x, i) => (2 * x + v[0].a[i] + v[1].a[i]) / 4) }; }); }
+    const X: (Estado | null)[] = D.map(() => null), vecino = (t: number, u: number): Vecino[] => {
+      const x = X[u], a = D[t]?.q, b = D[u]?.q; if (!x || !a || !b) return []; const d = cuantil(a.map((p, j) => Math.hypot(p[0] - b[j][0], p[1] - b[j][1])), 0.75);
+      return [{ ...x, w: PESOS.tiempo * (1 + PESOS.quieto * Math.exp(-((d / 0.06) ** 2))) }];
+    };
     for (let t = 0; t < T; t++) {
-      const d = D[t]; if (!d) continue; const antes = X[t - 1], v = antes ? [antes] : [], c = [ajustar(m, side, d.ini, d, v)]; if (antes) c.push(ajustar(m, side, antes, d, v));
+      const d = D[t]; if (!d) continue; const antes = X[t - 1], v = vecino(t, t - 1), c = [ajustar(m, side, d.ini, d, v)]; if (antes) c.push(ajustar(m, side, antes, d, v));
       X[t] = c.reduce((a, b) => (b.c < a.c ? b : a)).x;
     }
-    for (let k = 0; k < 2; k++) for (let i = 0; i < T; i++) { const t = k ? i : T - 1 - i, d = D[t]; if (d) X[t] = ajustar(m, side, X[t]!, d, [X[t - 1], X[t + 1]].filter((x): x is Estado => !!x), 6).x; }
-    touch[side] = contacto(X.map((x, t) => { if (!x) return null; const h = puntos(m, side, x), q = D[t]!.q; return [8, 12].map((j) => (Math.hypot(q[4][0] - q[j][0], q[4][1] - q[j][1]) <= TOCA.imagen ? dist(h[4], h[j]) : Infinity)); }));
+    const barrer = (k: number) => { for (let i = 0; i < T; i++) { const t = k ? i : T - 1 - i, d = D[t]; if (d) X[t] = ajustar(m, side, X[t]!, d, [...vecino(t, t - 1), ...vecino(t, t + 1)], 6).x; } };
+    barrer(0); barrer(1);
+    // el contacto se cierra aquí, a la distancia en que las pieles se tocan: el cierre del controlador las mete una en otra, así que el clip no lo pide
+    const junto = contacto(X.map((x, t) => { if (!x) return null; const h = puntos(m, side, x), q = D[t]!.q; return [8, 12].map((j) => (Math.hypot(q[4][0] - q[j][0], q[4][1] - q[j][1]) <= TOCA.imagen ? dist(h[4], h[j]) : Infinity)); }));
+    if (PESOS.toca && /[im]/.test(junto)) { D.forEach((d, t) => { if (d && junto[t] !== "-") d.toca = junto[t] === "i" ? 1 : 2; }); barrer(0); barrer(1); }
+    touch[side] = PESOS.toca ? "-".repeat(T) : junto;
     for (let t = 0; t < T; t++) {
       const x = X[t]; if (!x) continue; cuadros[side]++;
+      for (let k = 5; k < 21; k += 4) { const b = D[t]!.ini.a, c = (v: number[]) => v[k] + v[k + 2] + v[k + 3]; total++; if (c(b) - c(x.a) > 60 * DEG) abre++; }
       const p = salida(side, x), w = mano(t, side)![0];
       p.forEach((q, j) => { if (!j) return; const i = (t * K + HAND0[side] + j) * 4; out[i] = (w[0] + q[0] * P) / aspect + 0.5; out[i + 1] = -(w[1] + q[1] * P) + 0.5; out[i + 2] = -(w[2] + q[2] * P) / aspect; });
     }
   }
-  return { frames: out, touch, cuadros, escala };
+  return { frames: out, touch, cuadros, escala, abiertos: total ? abre / total : 0 };
 }
 
 /** la mano en las proporciones del contrato, que es lo que lee el solver. El eje del pulgar lo mezcla con el suyo: se corrige hasta que devuelva las direcciones pedidas */

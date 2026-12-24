@@ -453,6 +453,19 @@ Elegido con las 60 palabras de desarrollo (59 medibles; ninguna es de control) y
 5. **Lectura de D-I8-28, punto 4:** "fallan menos" cuenta las fallas de los dos avatares juntos, y ninguna medida puede dejar de pasar en ninguno. El aumento de 0,05 palmas en dedos que se atraviesan se mide en cinco instantes del tramo.
 6. **Clip cortado:** una palabra ajustada desde un clip que sigue cortado conserva ese defecto y sigue ROJA (`estados.mjs`). La referencia de un clip ajustado es siempre la del original, nunca sus landmarks ajustados.
 
+## D-I8-30 — El método se corrige tras mirar el primer lote, antes de cerrarlo (T11, 2026-12-24)
+
+D-I8-28 pedía fijar los parámetros antes del primer lote. Se cambiaron una vez, y queda dicho por qué: el lote 1 estaba preparado, sin activar ni anotar nada, y su lámina mostró un defecto que ninguna medida ve. El cambio se eligió otra
+vez solo con las 60 palabras de desarrollo, ahora con la regla completa de D-I8-28 y no solo con las fallas del banco. La regla y los umbrales no cambian. Desde aquí el método queda fijo para todos los lotes.
+
+| Qué se vio | Causa | Cambio | En desarrollo |
+|---|---|---|---|
+| Puños que se abren (SAFE, HOODIE) | De frente, un puño y una mano abierta que apunta a la cámara se parecen, y la profundidad casi no pesaba | `doblez`: cada dedo queda, en total, tan cerrado como hoy | Dedos abiertos 60° o más que hoy: 15 % → 0,3 % |
+| Dedos que se atraviesan | El ajuste no lo impedía, y el cierre pulgar–yema del controlador mete una piel en la otra | `choca`: las falanges, con el grosor de la malla, no se meten en otra ni en la palma. `toca`: el contacto se cierra en el ajuste, a la distancia en que las pieles se tocan | Rechazos: 22 → 5 |
+| Tiemblan en las pausas | Con el nudillo a 90° el solver no puede leer la apertura del dedo, y el redondeo del archivo lo hacía saltar 30° | El nudillo llega a 78°. `quieto`: si la imagen no cambia, la mano tampoco | Rechazos: 8 → 0; temblor 0,066 → 0,034 (hoy, 0,074) |
+
+Cumplen la regla 49 de las 59 palabras de desarrollo (antes 30). Yemas 0,068 y p90 0,169.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
