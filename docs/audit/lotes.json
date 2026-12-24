@@ -2645,6 +2645,28 @@
  {"glosa":"region","resultado":"sigue la de antes","motivo":"fallan las mismas y la forma no mejora un 20 %; recorrido 0.942 → 1.291 (W); recorrido 0.891 → 1.253 (M)","desde":"el de hoy","sha256":"3b7fb8f6a8f7","pasos":"soft+depth+face+hands","forma":{"hoy":[0.09,0.317],"nuevo":[0.09,0.317]}},
  {"glosa":"more soup please","resultado":"activada","desde":"el de hoy","sha256":"63a6fe5e89b5","pasos":"soft+depth+face+hands","forma":{"hoy":[0.054,0.144],"nuevo":[0.054,0.144]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
  {"glosa":"decorate","resultado":"sigue la de antes","motivo":"recorrido 1.04 → 0.881 (W); recorrido 1.04 → 0.878 (M)","desde":"el de hoy","sha256":"d33e95c2e394","pasos":"soft+depth+face+hands","forma":{"hoy":[0.072,0.15],"nuevo":[0.072,0.15]},"gana":["contacto_manos (W)","contacto_manos (M)"]}
+]},
+{ "lote": 126, "causa": "contacto entre las manos", "fecha": "2026-12-24", "ajuste": 7, "activadas": 15, "sin_fallas": 13, "palabras": [
+ {"glosa":"ornament","resultado":"activada","desde":"otro video","sha256":"70628c95eee4","pasos":"soft+depth+face+hands","forma":{"hoy":[0.054,0.125],"nuevo":[0.054,0.125]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"presidents day","resultado":"activada","desde":"el de hoy","sha256":"d6b0cddd2a5f","pasos":"soft+depth+face+hands","forma":{"hoy":[0.05,0.111],"nuevo":[0.05,0.111]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"house","resultado":"sigue la de antes","motivo":"recorrido 1.073 → 1.153 (W)","desde":"el de hoy","sha256":"f056861bfd6b","pasos":"soft+depth+face+hands","forma":{"hoy":[0.067,0.213],"nuevo":[0.067,0.213]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"shelf","resultado":"activada","desde":"otro video","sha256":"96d91bf2712f","pasos":"soft+depth+face+hands","forma":{"hoy":[0.1,0.193],"nuevo":[0.1,0.193]},"gana":["contacto_manos (W)"]},
+ {"glosa":"broccoli","resultado":"sigue la de antes","motivo":"recorrido 1.027 → 1.088 (M)","desde":"el de hoy","sha256":"a0e4d07541c9","pasos":"soft+hands","forma":{"hoy":[0.077,0.152],"nuevo":[0.077,0.152]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"share","resultado":"sigue la de antes","motivo":"recorrido 0.988 → 0.884 (M)","desde":"el de hoy","sha256":"e1c994f47d3c","pasos":"soft+depth+face+hands","forma":{"hoy":[0.1,0.222],"nuevo":[0.1,0.222]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"camp","resultado":"activada","desde":"el de hoy","sha256":"8adaede5242e","pasos":"soft+depth+face+hands","forma":{"hoy":[0.058,0.136],"nuevo":[0.058,0.136]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"octopus","resultado":"activada","desde":"el de hoy","sha256":"87d6af5149a0","pasos":"soft+depth+hands","forma":{"hoy":[0.084,0.195],"nuevo":[0.084,0.195]},"gana":["contacto_manos (W)"]},
+ {"glosa":"quran","resultado":"activada","desde":"el de hoy","sha256":"a4c0a99af268","pasos":"soft+depth+face+hands","forma":{"hoy":[0.039,0.089],"nuevo":[0.039,0.089]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"cubicle","resultado":"sigue la de antes","motivo":"recorrido 1.168 → 1.286 (W); recorrido 1.239 → 1.313 (M)","desde":"el de hoy","sha256":"42e5927fc3e3","pasos":"soft+depth+face+hands","forma":{"hoy":[0.078,0.18],"nuevo":[0.078,0.18]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"key","resultado":"activada","desde":"el de hoy","sha256":"c808ec6cae9a","pasos":"soft+depth+face+hands","forma":{"hoy":[0.05,0.115],"nuevo":[0.05,0.115]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"show me","resultado":"activada","desde":"otro video","sha256":"f0be5598de32","pasos":"soft+depth+face+hands","forma":{"hoy":[0.033,0.078],"nuevo":[0.033,0.078]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"freshman","resultado":"sigue la de antes","motivo":"recorrido 1.124 → 1.182 (M)","desde":"el de hoy","sha256":"12837d5b05a6","pasos":"soft+depth+face+hands","forma":{"hoy":[0.045,0.11],"nuevo":[0.045,0.11]},"gana":["contacto_manos (W)"]},
+ {"glosa":"plus","resultado":"activada","desde":"el de hoy","sha256":"5ebc6e2da427","pasos":"hands","forma":{"hoy":[0.039,0.107],"nuevo":[0.039,0.107]},"gana":["contacto_manos (W)"]},
+ {"glosa":"avocado","resultado":"activada","desde":"el de hoy","sha256":"6addc0a94a32","pasos":"soft+depth+face+skin+hands","forma":{"hoy":[0.079,0.172],"nuevo":[0.079,0.172]},"gana":["contacto_manos (W)","contacto_manos (M)"],"quedan":["dedos (W)","dedos (M)"]},
+ {"glosa":"bread","resultado":"activada","desde":"el de hoy","sha256":"18ad605901c5","pasos":"soft+depth+face+hands","forma":{"hoy":[0.047,0.114],"nuevo":[0.047,0.114]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"important","resultado":"activada","desde":"el de hoy","sha256":"59e4214c66ef","pasos":"soft+depth+face+hands","forma":{"hoy":[0.062,0.223],"nuevo":[0.062,0.223]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"parade","resultado":"activada","desde":"el de hoy","sha256":"9df7aea52339","pasos":"soft+depth+face+hands","forma":{"hoy":[0.091,0.243],"nuevo":[0.091,0.243]},"gana":["contacto_manos (W)","contacto_manos (M)"],"quedan":["amplitud (W)","amplitud (M)"]},
+ {"glosa":"less than","resultado":"activada","desde":"el de hoy","sha256":"a13909d02a2a","pasos":"soft+depth+face+hands","forma":{"hoy":[0.033,0.081],"nuevo":[0.033,0.081]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"intersection","resultado":"activada","desde":"el de hoy","sha256":"67c306f53088","pasos":"soft+skin+hands","forma":{"hoy":[0.072,0.261],"nuevo":[0.072,0.261]},"gana":["contacto_manos (W)","contacto_manos (M)"]}
 ]}
 ]
 }
