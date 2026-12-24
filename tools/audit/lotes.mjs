@@ -74,13 +74,13 @@ function aMedias() {
 /** undécima vuelta (D-I8-44): las activadas con un salto de más de 0,15 m en un cuadro, o con tres cuadros supuestos o más, de más a menos salto; al final, las que nunca se activaron y un salto las dejó fuera */
 async function deGolpe() {
   const ya = yaEn(11), activas = vigentes(), d = path.join(AQUI, "out/saltan"), F = path.join(d, "pedido.json"), P = PROCESOS, de = (p) => ({ glosa: p.glosa, ajuste: 11, previo: 4, ...partida(p), partes: [1, 0.75] });
-  const L = [...activas.keys()].filter((g) => !ya.has(g) && !control.has(g)), firma = hash(JSON.stringify([L, json(path.join(PAL, "ajustadas.json")).senas])), f = path.join(d, "saltan.json"); let o = json(f);
-  if (o?.firma !== firma) {
-    mkdirSync(d, { recursive: true }); writeFileSync(F, JSON.stringify({ salida: d, saltan: true, palabras: L.map((glosa) => ({ glosa })) }));
+  const f = path.join(d, "saltan.json"), o = json(f, {}), E = new Map(json(path.join(PAL, "ajustadas.json"), { senas: [] }).senas.map((e) => [e.glosa, hash(JSON.stringify(e))])), L = [...activas.keys()].filter((g) => !ya.has(g) && !control.has(g)), faltan = L.filter((g) => o[g]?.clip !== E.get(g));
+  if (faltan.length) {                                                               // cada palabra se mide una vez por clip
+    mkdirSync(d, { recursive: true }); writeFileSync(F, JSON.stringify({ salida: d, saltan: true, palabras: faltan.map((glosa) => ({ glosa })) }));
     await Promise.all(Array.from({ length: P }, (_, k) => correr("node", [path.join(AQUI, "cargador.mjs"), "lotes.ts", "medir", F, String(k), String(P)], { maxBuffer: 1 << 26 })));
-    o = { firma, palabras: Object.assign({}, ...Array.from({ length: P }, (_, k) => json(path.join(d, `saltan_${k}.json`)))) }; writeFileSync(f, JSON.stringify(o));
+    for (let k = 0; k < P; k++) for (const [g, x] of Object.entries(json(path.join(d, `saltan_${k}.json`)))) o[g] = { ...x, clip: E.get(g) }; writeFileSync(f, JSON.stringify(o));
   }
-  return [...Object.entries(o.palabras).filter(([g, x]) => !ya.has(g) && (x.salto > 0.15 || x.supuestas >= 3)).sort((a, b) => b[1].salto - a[1].salto).map(([glosa]) => ({ glosa, ajuste: 11 })),
+  return [...L.filter((g) => o[g]).map((g) => [g, o[g]]).filter(([, x]) => (x.salto > 0.15 || x.supuestas >= 3)).sort((a, b) => b[1].salto - a[1].salto).map(([glosa]) => ({ glosa, ajuste: 11 })),
     ...[...ultimas().values()].filter((p) => !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && /se mueve|salta/.test(p.motivo)).sort(porHash).map(de)];
 }
 function otraVuelta(n) {
