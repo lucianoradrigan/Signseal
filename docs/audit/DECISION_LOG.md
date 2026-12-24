@@ -176,7 +176,8 @@ Se repite con `node tools/audit/acuerdo.mjs docs/audit/fidelidad_medida.json --r
   la otra mano, y PENCIL cae solo por la forma. Marca MICROWAVE, que a ojo es la misma seña.
 - **Letras.** Las 13 diferencias van en el mismo sentido: el banco dice ROJA y el ojo la dio por buena (F G H M N O Q R S V X Y Z). La
   ronda 1 dio 5 de 5 porque los umbrales se ajustaron a esas mismas 5 letras.
-- **Segunda mirada, ya con los valores,** solo a R, M, H y O. En R me equivoqué yo: índice y medio se juntan en la punta, pero no se cruzan. En
+- **Segunda mirada, ya con los valores,** solo a R, M, H y O. En R me equivoqué yo: índice y medio se juntan en la punta, pero no se cruzan, como ya había
+  señalado la persona. En
   O el hueco entre yemas y pulgar se ve de lado. M y H siguen pareciendo legibles. Los juicios guardados no se cambiaron.
 
 **Decisión: los umbrales de letras no se recalibran.** D-I8-12 lo permitía con una tercera muestra nueva, y ya no quedan letras sin mirar.

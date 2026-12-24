@@ -10,7 +10,7 @@
 | `pnpm contrast` | ✓ 21/21 AA | `docs/tokens_y_contraste.md` |
 | `pnpm avatars:build` | ✓ (09:41, 15 s en total) | ≈ 6 s por avatar en Blender sin interfaz, más meshopt y `validate.py`. **Determinista**: la reconstrucción da GLB idénticos byte a byte (mismo SHA-256) |
 | Validación GLB (`tools/avatars/validate.py`) | ✓ presupuesto | `docs/avatares_validacion.{md,json}` |
-| `pnpm avatars:roundtrip` | ✓ se ejecuta; **criterios no cumplidos** | Letras: avatar 20/24, original 21/24. Palabras: 92/189 con proporciones propias y 143/189 con la mano a escala de plantilla (D-I3-06 y D-I3-09) |
+| `pnpm avatars:roundtrip` | ✓ se ejecuta; **criterios no cumplidos** | Letras: avatar 20/24, original 21/24. Palabras: 92/189 con proporciones propias y 143/189 con la mano a escala de plantilla (D-I3-06 y D-I3-09). **Repetido el 23-12 (T06):** letras 19/24; palabras 126/189 y 138/189 |
 
 Nuevas pruebas I3:
 

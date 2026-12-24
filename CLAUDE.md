@@ -15,6 +15,7 @@ pnpm smoke [url]                  # por defecto https://localhost (Docker): prue
 node infra/build-site.mjs         # copia dist a infra/var/site, que es lo que sirve https://localhost
 pnpm run up                       # Docker. NUNCA `pnpm up`: es `pnpm update` y cambia el lockfile
 node tools/audit/inventario.mjs   # letras y palabras visibles, con fuente, fps y hashes
+pnpm audit:states                 # tras --todo con --json docs/audit/fidelidad_medida.json: escribe FIDELIDAD.md y los avisos
 pnpm audit:fidelity --letra T     # avatar contra video, con lámina; también --palabra mother, --todo (~70 s) y --autoprueba
 ```
 
@@ -46,7 +47,8 @@ pnpm audit:fidelity --letra T     # avatar contra video, con lámina; también -
   `SIGNSEAL_PERF_OUT` y `SIGNSEAL_PERF_I3_OUT` con rutas absolutas fuera del repo.
 - Las pruebas de modelos y casos dorados se omiten sin aviso si falta la release: compara el número de omitidas.
 - `handshapes.fit.test.ts` ajusta las manos contra M1 y reintroduce defectos: no volver a usarlo.
-- Los estados de fidelidad van en `FIDELIDAD.md` **y** en `apps/web/src/lib/fidelity.json`, con el id del clip (`LP:…` si es video).
+- Los estados de `FIDELIDAD.md`, `fidelity.json` y `avatarFlags.json` los escribe `pnpm audit:states`: no editarlos a mano. La excepción es una VERDE o
+  VALIDADA, que una persona pone en `apps/web/src/lib/fidelity.json` con el id del clip (`LP:…` si es video).
 - La Content-Security-Policy está en `apps/web/csp.ts` y copiada en `infra/Caddyfile`. Bloquea `fetch(data:)`, `eval` y `<style>`.
 - Las E2E importan `test` de `e2e/avatars.ts`: elige los avatares y falla si se carga un GLB del otro grupo.
 - Playwright arranca los servidores antes de `globalSetup`. El service worker no se registra sin confiar en la CA local.

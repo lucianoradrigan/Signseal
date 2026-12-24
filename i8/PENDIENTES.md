@@ -67,5 +67,23 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Situación:** al mirar láminas aparecieron palabras visibles cuyo clip tiene otro problema que el avatar. SNEAKERS es una
   pantalla partida con dos personas, SANTA SAYS GOODBYE tiene a dos personas conversando y MOTOR MOUTH empieza con la
   presentación de la frase. Solo se miraron 12 palabras, así que habrá más. El banco no los detecta.
+- **T06 vio otra:** en ANSWERS la persona parece conversar, no hacer la seña.
 - **Elegido:** no quitar ninguno. Se revisan en T10.
 - **Si la respuesta es quitarlos:** retirarlos en una copia del índice dentro de `private/i8/`; la palabra se deletrea.
+
+## P-09 (T06). ¿Los límites de las letras son demasiado estrictos?
+
+- **Situación:** al validarlos con 21 letras nuevas, el banco y la revisión a ojo coincidieron en 8. En las otras 13 (F G H M N O Q R S V X Y Z) el
+  banco marca ROJA y a ojo se leían como la letra. En una de ellas, la R, el banco tenía razón. La revisión la hizo Claude, que no domina ASL.
+- **Elegido:** no aflojarlos. Esas 13 quedan ROJA y muestran "Low accuracy" (D-I8-14).
+- **Qué ayudaría:** que alguien que domine ASL mire esas 13 láminas en `tools/audit/out/laminas/letra_*.jpg`; se crean con
+  `pnpm audit:fidelity --letra F,G,H,M,N,O,Q,R,S,V,X,Y,Z`.
+- **Si alguna está bien:** se cambia su límite en `apps/web/audit/rasgos.ts`, se anota en `DECISION_LOG.md` y se repiten `--todo` y `pnpm audit:states`.
+
+## P-10 (T06). ¿Qué hacer mientras casi todo sale con "Low accuracy"?
+
+- **Situación:** 1 559 de 1 950 palabras y 22 de 26 letras son ROJA. La interfaz las muestra con el aviso "Low accuracy".
+- **Elegido:** avisar y no ocultar nada, que es lo que ya hacía la interfaz (D-I8-09).
+- **Alternativas:** ocultar el avatar en las ROJA y mostrar el deletreo, u ofrecer primero las 391 AMARILLA. Se decide en `fidelity.ts` y
+  `SignPlayer.tsx`.
+- **Para volver al aviso anterior:** dejar vacíos `letters` y `signs` en `apps/web/src/lib/fidelity.json`; la prueba de estados fallará a propósito.

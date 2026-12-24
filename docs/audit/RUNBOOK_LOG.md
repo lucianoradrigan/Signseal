@@ -148,3 +148,48 @@
     salvo los triángulos degenerados: 302 contra 296. El resto coincide.
 - **Siguiente paso exacto:** T06. Mirar 5 letras y 10 palabras con `--letra` y `--palabra`, ajustar `U1` y `U2` y anotarlos en
   `DECISION_LOG.md` antes de volver a correr `--todo`.
+
+## T06 / Fase 2 — Umbrales y estado inicial (2026-12-23, `117e086` → commit de T06)
+
+- **Resultado:** cumple los tres puntos de "Listo cuando" y cierra la puerta de la Fase 2. Con una reserva: los umbrales de letras no
+  pasaron su propia validación.
+- **Estados:** letras, 22 ROJA y 4 AMARILLA (A C E L). Palabras, 1 559 ROJA y 391 AMARILLA. Ninguna VERDE ni VALIDADA.
+- **Cambios:**
+  - Umbrales congelados en D-I8-13, calibrados con 10 palabras y 5 letras juzgadas a ojo antes de abrir los valores. Casi todos los
+    cambios son hacia un límite más amplio; el valor de partida se conserva como marca de "leve".
+  - Medida nueva: mano metida en el cuerpo. La falla BASIC y otras 28 palabras.
+  - `pnpm audit:states` escribe `FIDELIDAD.md`, `fidelity.json` y `avatarFlags.json` desde las medidas. `fidelity.test.ts` falla si no
+    coinciden o si falta el estado de alguna letra o palabra visible.
+  - `--tira <n>` hace láminas largas; `muestra.mjs` elige muestras sin mostrar valores y `acuerdo.mjs` compara ojo y banco.
+  - `pnpm avatars:roundtrip` guarda fecha, commit y hashes, y corre sus dos variantes a la vez.
+- **Evidencia:**
+  - Validación con muestra nueva (D-I8-14): palabras, 8 de 10, meta de 80 % cumplida; **letras, 8 de 21, no cumplida**. En las 13
+    diferencias el banco es más estricto que el ojo.
+  - `--autoprueba` con los umbrales congelados: 16 de 16. `--todo` corrido dos veces da valores idénticos (63 y 83 s).
+  - Ida y vuelta (H6), que sustituye las cifras del 18-12. M2 reconoce 189 palabras con la plantilla original:
+
+    | Solver en vivo, plantillas | 18-12 | 23-12, `4434d0f` |
+    |---|---|---|
+    | Letras, avatar (original 21 de 24) | 20 | 19: ahora falla también la M |
+    | Palabras, proporciones del avatar | 92 | **126** |
+    | Palabras, mano a escala de plantilla | 143 | 138 |
+
+  - Lo que se ve de verdad (S4): M1 lee 19 de 24 letras; M2, 62 de 167 palabras en Woman y 66 en Man.
+  - Los clips de las 10 palabras limpias son del 18-12. Regenerados con el código actual dan 9 de 10 y no 10 de 10; no se tocaron.
+- **Archivos medidos (SHA-256):** `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a` ·
+  `private/letras/clips.json` `31e3dc99…57d0`. Los 2 599 privados y los 297 archivos de la release se verificaron: intactos.
+- **Pruebas:** typecheck y build pasan · `pnpm -r test` 299 pasan, 3 omitidas (las de T01) · API 20 y analizador 5 · E2E de 11 archivos, con
+  avatares activos y con los públicos: 143 pasan y 3 se omiten porque no aplican a los públicos. La E2E que usaba WOLF como ejemplo
+  de aviso usa ahora DOG, porque WOLF ya pasa la ida y vuelta. Una prueba del banco cambió por D-I8-13: el recorrido recortado al 70 % pasa como
+  "leve" y el de 40 % falla. Avisos vistos en la app en Spelling, MOTHER, BEFORE, BAND AID, DOG y CAT.
+- **No cubierto y riesgos:**
+  - Quien juzgó a ojo fue Claude, que no domina ASL, con 20 palabras de 1 950. Con 10 palabras, el acuerdo real puede estar entre 49 y 94 %.
+  - El banco no ve bien los contactos: no detectó BAND AID, y PENCIL cayó solo por la forma. Tampoco vio el giro de SELF CARE. Puede haber
+    AMARILLA que estén mal por esto.
+  - El umbral de amplitud solo detecta casos extremos: un recorrido al 60 % pasa.
+  - EAR y YESTERDAY quedan AMARILLA sin ninguna medida; otras tienen una parte sin medir. Está anotado en cada fila.
+  - Los estados de letras se midieron con las letras privadas. Sin esos archivos, la interfaz mostraría los mismos avisos sobre las
+    públicas, que no se midieron.
+  - No se corrieron las E2E de turnos, captura, privacidad y rendimiento, ni el smoke. `https://localhost` sigue con el build anterior (P-06).
+- **Siguiente paso exacto:** T07 y T08. Empezar por las 9 letras ROJA que además se ven distintas: B D I J K P T U W. La R también:
+  el banco tiene razón, los dedos no se cruzan.

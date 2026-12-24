@@ -1,5 +1,9 @@
 # Ida y vuelta I4 (clips limpios → M1 / M2)
 
+> **Cifras del 18-12, vigentes solo para las 10 palabras:** sus clips publicados no cambiaron desde entonces. El 23-12 se regeneró todo en
+> una carpeta aparte con el código actual (commit `d036167`): **letras 23/24** (la U, que T02 cambió, se lee como R) y palabras **9/10** (MOTHER pasa al
+> segundo lugar). 9 de los 10 clips de palabras salen distintos al regenerarlos, así que no conviene hacerlo sin revisarlos.
+
 - **Letras (M1, top-1): 24/24** (I3: 20/24). Pose = biblioteca `handshapes.json` en el brazo canónico de deletreo.
 - **Palabras (M2): top-1 10/10, top-5 10/10** (clip de origen: top-1 10/10).
 - Woman y Man usan el mismo esqueleto del contrato (mismas rotaciones → mismos puntos): el resultado vale para los dos personajes. Las proporciones visuales (cabeza ×1,1, manos ×1,25) son escala de hueso en la web y no cambian lo que se evalúa.
