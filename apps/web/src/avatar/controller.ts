@@ -383,7 +383,10 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const dMin = Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow)));
       const d = clamp(toT.length(), Math.max(Math.abs(a - b) + 1e-4, dMin), a + b - 1e-4);
       const u = toT.normalize();
-      let v = E.clone().sub(S); v.sub(u.clone().multiplyScalar(v.dot(u)));
+      let v = E.clone().sub(S);
+      // con la mano junto a la cara, el codo gira con la dirección hombro–mano: si se queda donde estaba, salta de lado cuando ambos casi se alinean (D-I8-31)
+      if (pose.anchor) v.applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(W.clone().sub(S).normalize(), u), pose.anchor));
+      v.sub(u.clone().multiplyScalar(v.dot(u)));
       if (v.lengthSq() < 1e-8) v = new THREE.Vector3(0, -1, -1).applyQuaternion(wquat(root)).sub(u.clone().multiplyScalar(u.dot(new THREE.Vector3(0, -1, -1).applyQuaternion(wquat(root)))));
       v.normalize();
       const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);

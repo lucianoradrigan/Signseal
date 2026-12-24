@@ -466,6 +466,18 @@ vez solo con las 60 palabras de desarrollo, ahora con la regla completa de D-I8-
 
 Cumplen la regla 49 de las 59 palabras de desarrollo (antes 30). Yemas 0,068 y p90 0,169.
 
+## D-I8-31 — El codo no salta de lado, y la regla lo mide (T11, 2026-12-24)
+
+**Qué se vio.** La lámina del lote 6 mostró en GOATEE un antebrazo cruzado delante de la cara, y la palabra cumplía la regla. Medido cuadro a cuadro en las 101 palabras de los lotes 1 a 6 que la cumplían, también pasa
+en OCEAN y TEENAGER, activadas en el lote 1: el codo se mueve hasta 0,52 m en un cuadro. Son de uno a tres cuadros; los tres instantes de la lámina no los mostraban y las medidas solo miran la mano.
+
+**Causa.** `depth` y el alcance con `anchor` mueven la muñeca y dejaban el codo "donde estaba". Con la mano cerca del hombro, ese punto queda casi en línea con ella y el lado del codo lo decide el ruido.
+**Cambio.** El codo gira con la dirección hombro–mano, en `faceDepth` y en el controlador. Solo cambia lo que usa `depth` o `anchor`, es decir, palabras ajustadas. Se compararon seis combinaciones; esta deja el menor exceso de salto (1,59 → 0,76 m en total).
+
+**Regla.** Se añade a D-I8-28, punto 4: una palabra no se activa si en algún cuadro del tramo la muñeca se mueve más de 0,08 m o el codo más de 0,10 m **y** eso supera en más de un 50 % lo de hoy, en cualquiera de los dos avatares.
+Se prueban las mismas cuatro variantes de pasos, así que muchas pasan sin `depth` o sin `face`. Es una condición más: ningún umbral baja. Los valores se eligieron viendo la distribución de los lotes 1 a 6, no a ciegas.
+Las palabras ya activadas se vuelven a medir con la regla nueva; la que no cumpla deja de estar activa.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

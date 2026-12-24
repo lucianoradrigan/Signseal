@@ -4,6 +4,8 @@
 //   node tools/audit/lotes.mjs preparar 1 solver [20]         elige el lote por hash, ajusta, mide y deja sus láminas en tools/audit/out/lotes/1/
 //   node tools/audit/lotes.mjs preparar 9 --pedido x.json     lo mismo con una lista escrita: [{ "glosa", "indice", "origen", "base", "otra" }]
 //   node tools/audit/lotes.mjs cerrar 1 '{"glosa":"motivo"}'  después de MIRAR las láminas: activa las que cumplen, menos las que se nombren, y anota todo en docs/audit/lotes.json
+//   node tools/audit/lotes.mjs repasar                         vuelve a medir las palabras activadas con la regla de ahora (D-I8-31); saca láminas de las que cambian de pasos
+//   node tools/audit/lotes.mjs repasar aplicar '{"GLOSA": "motivo"}'   guarda los pasos que cambian y desactiva las que ya no cumplen, y las que se nombran
 //   node tools/audit/lotes.mjs comprobar [ref]                 tras `audit:fidelity --todo --json docs/audit/fidelidad_medida.json`: control y palabras ajenas al lote, iguales que en git
 // Una palabra vuelve a como estaba quitándola de "palabras" en private/i8/activos.json. Nada se sobrescribe: los clips nuevos terminan en _aj.f16.
 import { execFile, execFileSync } from "node:child_process";
@@ -57,10 +59,29 @@ if (orden === "causas") {
   writeFileSync(F_AJ, `${JSON.stringify({ fuente: "Lifeprint y Learn How to Sign (derechos reservados): solo uso local", ...aj }, null, 1)}\n`); writeFileSync(F_ACT, `${JSON.stringify(act, null, 1)}\n`);
   registro.lotes.push({ lote: Number(lote), causa, fecha: new Date().toISOString().slice(0, 10), palabras }); registro.lotes.sort((a, b) => a.lote - b.lote); guardar();
   console.log(`lote ${lote} (${causa}): ${palabras.filter((p) => p.resultado === "activada").length} activadas, ${palabras.filter((p) => p.resultado === "activada" && !p.quedan).length} sin ninguna falla, ${palabras.filter((p) => p.motivo).length} sin activar`);
+} else if (orden === "repasar") {
+  const D = path.join(AQUI, "out/lotes/repaso"), activas = registro.lotes.flatMap((l) => l.palabras.filter((p) => p.resultado === "activada")), P = Math.min(10, activas.length), clave = (o) => Object.keys(o).join("+") || "ninguno";
+  if (lote !== "aplicar") {
+    rmSync(D, { recursive: true, force: true }); mkdirSync(D, { recursive: true }); writeFileSync(path.join(D, "pedido.json"), JSON.stringify({ salida: D, causa: "repaso", palabras: activas.map((p) => ({ glosa: p.glosa, repaso: p.pasos })) }));
+    const ts = (...a) => correr("node", [path.join(AQUI, "cargador.mjs"), "lotes.ts", ...a.map(String)], { maxBuffer: 1 << 26 });
+    await Promise.all(Array.from({ length: P }, (_, k) => ts("medir", path.join(D, "pedido.json"), k, P))); await ts("fotos", D, P);
+    writeFileSync(path.join(D, "filas.json"), JSON.stringify(Array.from({ length: P }, (_, k) => json(path.join(D, `filas_${k}.json`))).flat()));
+  }
+  const filas = json(path.join(D, "filas.json")), no = JSON.parse(lote === "aplicar" ? args[0] ?? "{}" : "{}"), F_AJ = path.join(PAL, "ajustadas.json"), F_ACT = path.join(I8, "activos.json"), aj = json(F_AJ), act = json(F_ACT); let cambian = 0, salen = 0;
+  for (const p of activas) {
+    const f = filas.find((x) => x.glosa === p.glosa); if (!f || f.motivo) throw new Error(`${p.glosa}: ${f?.motivo ?? "sin medir"}`);
+    if (hash(readFileSync(path.join(D, `${f.clave}.f16`))).slice(0, 12) !== p.sha256) throw new Error(`${p.glosa}: el ajuste ya no da el mismo clip`);
+    const motivo = f.porque.length ? f.porque.join("; ") : no[p.glosa] ? `a la vista: ${no[p.glosa]}` : null, pasos = clave(f.pasos), quedan = [...new Set(AV.flatMap((q) => f.nuevo[q].f.map((id) => `${id} (${q === "woman" ? "W" : "M"})`)))]; if (!motivo && pasos === p.pasos) continue;
+    console.log(motivo ? `✗ ${p.glosa}: ${motivo}` : `~ ${p.glosa}: ${p.pasos} → ${pasos}${quedan.length ? ` | quedan ${quedan.join(", ")}` : ""}`); motivo ? salen++ : cambian++; if (lote !== "aplicar") continue;
+    if (motivo) { const e = aj.senas.find((x) => x.glosa === p.glosa); aj.senas = aj.senas.filter((x) => x !== e); if (e.ajustado_de.i8) act.palabras[p.glosa] = "palabras/indice.json"; else delete act.palabras[p.glosa]; Object.assign(p, { resultado: "sin activar", motivo: `en el repaso (D-I8-31): ${motivo}` }); delete p.quedan; delete p.pierde; }
+    else { aj.senas = aj.senas.map((x) => (x.glosa === p.glosa ? f.entrada : x)); Object.assign(p, { pasos, forma: [p.forma[0], [f.nuevo.woman.v.yemas ?? null, f.nuevo.woman.v.yemas_p90 ?? null]], gana: f.gana }); if (quedan.length) p.quedan = quedan; else delete p.quedan; }
+  }
+  if (lote === "aplicar") { writeFileSync(F_AJ, `${JSON.stringify(aj, null, 1)}\n`); writeFileSync(F_ACT, `${JSON.stringify(act, null, 1)}\n`); guardar(); }
+  console.log(`${activas.length} activadas: ${cambian} cambian de pasos, ${salen} dejan de estar activas${lote === "aplicar" ? " (aplicado)" : ". Falta mirar las que cambian"}`);
 } else if (orden === "comprobar") {
   // lo que no es del lote no debe cambiar: ni el control ni ninguna otra letra o palabra
   const antes = JSON.parse(execFileSync("git", ["show", `${lote ?? "HEAD"}:docs/audit/fidelidad_medida.json`], { cwd: R, encoding: "utf8", maxBuffer: 1 << 28 })), ahora = json(MED), C = ahora.columnas_de_valores_en_palabras, previa = JSON.stringify(antes.columnas_de_valores_en_palabras) === JSON.stringify(C), M = (x) => new Map([...x.letras, ...x.palabras].map((p) => [p.id, p])), a = M(antes), b = M(ahora), v = (x) => JSON.stringify(AV.map((q) => [x[q].fallas, x[q].valores]));
-  const cambian = [...b.values()].filter((x) => a.has(x.id) && v(x) !== v(a.get(x.id))), mismoClip = cambian.filter((x) => x.sha256 === a.get(x.id).sha256), delControl = cambian.filter((x) => control.has(x.glosa)), nf = (x) => AV.reduce((k, q) => k + x[q].fallas.length, 0), peor = cambian.filter((x) => nf(x) > nf(a.get(x.id)));
-  console.log(`cambian ${cambian.length} de ${b.size}; con el mismo clip ${mismoClip.length}; del control ${delControl.length}; fallan más que antes ${peor.length}${peor.length ? ` (${peor.map((x) => x.glosa).join(", ")})` : ""}`);
+  const cambian = [...b.values()].filter((x) => a.has(x.id) && v(x) !== v(a.get(x.id))), mismos = cambian.filter((x) => x.sha256 === a.get(x.id).sha256), mismoClip = mismos.filter((x) => !hechas.has(x.glosa)), delControl = cambian.filter((x) => control.has(x.glosa)), nf = (x) => AV.reduce((k, q) => k + x[q].fallas.length, 0), peor = cambian.filter((x) => nf(x) > nf(a.get(x.id)));
+  console.log(`cambian ${cambian.length} de ${b.size}; con el mismo clip ${mismos.length} (${mismoClip.length} fuera de los lotes); del control ${delControl.length}; fallan más que antes ${peor.length}${peor.length ? ` (${peor.map((x) => x.glosa).join(", ")})` : ""}`);
   const roto = !previa || a.size !== b.size || mismoClip.length || delControl.length || [...a.keys()].some((k) => !b.has(k)); if (roto) { console.error("✗ hay regresiones o cambios ajenos al lote", mismoClip.slice(0, 10).map((x) => x.glosa)); process.exit(1); } console.log("✓ el control y todo lo que no es de un lote da los mismos valores");
 } else { console.error(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 9).map((l) => l.slice(3)).join("\n")); process.exit(2); }
