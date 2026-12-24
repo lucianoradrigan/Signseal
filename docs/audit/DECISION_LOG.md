@@ -826,6 +826,21 @@ Escrito antes de medir ninguna palabra con estas medidas; solo se probaron con d
   la dejaría como informativa. **La dejo decidir**, porque acierta en 9 de 12 y lo único que cambia es CAP, que queda ROJA: el ojo no sube un estado (D-I8-12).
 - **`dedos`, a la vista:** en 10 de 12 los dedos están como en el video; POTATO y SLOTH son dudosas. El límite era 3: la corrección se adopta.
 
+## D-I8-53 — En Man, la mano no puede cambiar de zona ni soltar el cuerpo (T14, P-28, 2026-12-24)
+
+Escrito antes de medir. La persona acepta la mano algo más baja en Man, salvo en señas con contacto o ubicación en cara, cuello o pecho.
+
+1. **Zonas**, según el cuerpo de cada uno y en anchos de hombro sobre la línea de los hombros: cara, del mentón hacia arriba; cuello, de los hombros al mentón; pecho, hasta 0,7 por debajo (`TRUNK_LOW`). En el video, además, el punto cae dentro del óvalo de la cara, a menos de 0,18 del eje en el cuello o de 0,6 en el pecho.
+2. **A qué palabras se aplica.** ASL-LEX 2.0, que ya está en la máquina, dice dónde se hace la seña:
+   (a) `Head` es cara; `Body`, pecho, o cuello si el lugar menor es `Neck`. Cuentan los tramos de 3 cuadros o más con la mano del video en esa zona. (b) `Neutral`, `Hand` y `Arm`: no se aplica. (c) Si la palabra no está, o sus entradas no coinciden,
+   cuentan los tramos de 3 cuadros o más en que la piel de Woman está a 2,5 cm o menos de la cabeza o del tronco. La tabla se lee en la máquina y no se copia al repositorio.
+3. **`zona`:** cuánto se salen de la zona, en el avatar, los puntos de la mano que en el video están dentro: mediana de los puntos y de los cuadros; manda el peor tramo. Límite: **0,08**, el doble del ruido de la referencia (0,04).
+4. **`contacto_cuerpo`:** en los tramos de cuello y pecho donde Woman toca (2,5 cm o menos) y la seña toca (`Contact` en ASL-LEX, o el caso c), lo más cerca que llega la piel de Man. Límite: **2,5 cm**, el de los demás contactos. El de la cara ya lo mide `contacto_cara`, que no cambia (P-30).
+5. **Deciden solo en Man.** En Woman se informan. Hay un solo aviso por palabra y manda el peor avatar.
+6. **Son válidas si:** con la mano de Man 0,35 más abajo, `zona` falla en el 90 % o más de una muestra de 24 palabras con lugar conocido; y el caso (c), probado en las palabras que sí están en ASL-LEX, acierta el lugar (`Head` o `Body`) en el 70 % o más. Si esto último no se cumple, el caso (c) solo informa.
+7. **A la vista:** 12 de las palabras que pasen a ROJA solo por estas medidas (hash `T14-zona:<palabra>`), o todas si son menos; si no llegan a 6, se completa con otras que ellas marquen. Si menos de la mitad son reales, la medida solo informa.
+8. **Volver atrás:** quitar la llamada a `medirZonas` en `principal.ts` y repetir `--todo` y `pnpm audit:states`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52, por decisión de la persona. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -23,6 +23,7 @@ export const U2 = {
   dobla: 75,                           // grados: desde aquí los landmarks no dan el dedo por estirado, y ese cuadro no cuenta en `dedos`
   salto: 0.15, saltoVeces: 1.5,        // metros de un cuadro al siguiente, y cuántas veces lo que se mueve la mano en el video
   brazo: 2,                            // cuadros seguidos con un brazo levantado que el video no muestra
+  zona: 0.08,                          // anchos de hombro fuera de la zona del cuerpo, en Man (D-I8-53)
 } as const;
 /** valores de partida (§5 y D-I8-11) que la calibración abrió: pasar el umbral y no esto se anota como leve */
 const PARTIDA: Record<string, readonly [number, number]> = { yemas: [0, 0.15], yemas_p90: [0, 0.3], amplitud: [0.9, 1.1], posicion: [0, 0.25], contacto_cara: [0, 0.02], contacto_manos: [0, 0.02] };

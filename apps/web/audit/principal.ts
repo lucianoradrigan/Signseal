@@ -10,6 +10,7 @@ import { hacerLaminas, type Pedido, pedidoLetra, pedidoPalabra } from "./laminas
 import { type Medido, medirLetra, medirPalabra } from "./medir";
 import { cargarModelos } from "./modelos";
 import { refLetras } from "./referencia";
+import { medirZonas } from "./zonas";
 
 export interface Encargo { modo: "medir" | "lista" | "autoprueba" | "contraste" | "geometria"; letras?: string[]; palabras?: string[]; /** letras y palabras de antes, sin el manifiesto de i8 */ sinI8?: boolean; laminas?: boolean; /** instantes de la lámina larga de una palabra; 0 = inicio, pico y final */ tira?: number; avatar?: Quien; salida: string }
 export interface Senal { tipo: "letra" | "palabra"; id: string; glosa: string; fuente: string; i8?: boolean; sha256: string; avatares: Record<Quien, Medido>; /** qué falla ya antes del avatar, si algo falla */ capas?: Capas; s3?: unknown; lamina?: string }
@@ -32,6 +33,7 @@ async function medir(e: Encargo): Promise<{ senas: Senal[]; faltan: string[] }> 
     const s = buscar(cat, w); if (!s) { faltan.push(w); continue; }
     const a = await palabra(cat, s), m = {} as Record<Quien, Medido>;
     for (const q of QUIENES) m[q] = await medirPalabra(av[q], a, mod);
+    const zonas = medirZonas(av, a).medidas; for (const q of QUIENES) m[q].s2.push(...zonas[q]);
     senas.push({ tipo: "palabra", id: a.id, glosa: a.glosa, fuente: a.fuente, ...(a.i8 ? { i8: true } : {}), sha256: a.sha256, avatares: m, ...(a.ref && QUIENES.some((q) => [...m[q].s1, ...m[q].s2].some((r) => r.ok === false)) ? { capas: capas(a, a.ref) } : {}) });
     if (e.laminas) { pedidos.push(pedidoPalabra(a, e.tira)); if (pedidos.length >= POR_TANDA) await tandas(); }
   }

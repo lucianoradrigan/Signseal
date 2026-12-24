@@ -170,11 +170,21 @@ export async function cargarAvatar(file: string) {
   // el de arriba mide para U2 y está congelado (D-I8-13), pero tiene huecos donde la ropa pesa hacia los hombros; este los llena y solo lo usa la regla de los lotes (D-I8-32)
   const frenteAmplio = new Map<number, number>(); llenar(frenteAmplio, /^(hips|spine|chest|upperChest|neck|(left|right)Shoulder)$/i);
   const hundida = (lado: Lado): number => detras(lado, frenteAmplio);
+  /** distancia (m) de la piel de una mano al frente del tronco y del cuello; 0 si lo toca o se mete, Infinity si pasa a más de 4 cm (D-I8-53) */
+  const aTronco = (lado: Lado): number => {
+    const T = pecho.matrixWorld.clone().multiply(invP).invert(), q = new THREE.Vector3(); let d = Infinity;
+    malla(lado).pos.forEach((p, i) => {
+      if (i % 3 || d === 0) return;
+      q.set(...p).applyMatrix4(T); const z = frenteAmplio.get(cl(q.x, q.y)); if (z !== undefined && q.z <= z) { d = 0; return; }
+      for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) { const f = frenteAmplio.get(cl(q.x + x * PASO, q.y + y * PASO)); if (f !== undefined && q.z - f < 0.04) d = Math.min(d, Math.hypot(x * PASO, y * PASO, q.z - f)); }
+    });
+    return d <= 0.04 ? d : Infinity;
+  };
   /** el contacto pulgar–dedo del controlador entra en 1/8 s: a 30 cuadros por segundo, como en el reproductor */
   const poner = (p: RigPose, dt = 1 / 30) => { ctl.setSignPose(p); ctl.update(dt); };
   /** pose sostenida, con el contacto ya cerrado (una letra quieta) */
   const sostener = (p: RigPose) => { for (let i = 0; i < 8; i++) poner(p); };
   const base = (b: BaseHandPlan | null) => { ctl.setBaseHand(b && { side: "left", at: b.at, shift: b.shift, palm: b.palm, shape: b.shape, dom: b.dom }); if (!b) for (let i = 0; i < 12; i++) ctl.update(1 / 30); };   // al soltarla vuelve en 0,25 s
-  return { file, root, model, ctl, malla, estirados, cuadro, aCabeza, enTronco, hundida, base, poner, sostener };
+  return { file, root, model, ctl, malla, estirados, cuadro, aCabeza, aTronco, enTronco, hundida, base, poner, sostener };
 }
 export type AvatarNode = Awaited<ReturnType<typeof cargarAvatar>>;
