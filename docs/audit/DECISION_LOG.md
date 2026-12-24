@@ -555,21 +555,21 @@ profundidad y dejan la mano plana junto a la cara: la muñeca tendría que estar
    entradas de cada palabra y vale la última activada.
 8. **`comprobar` es más estricto:** ahora falla si cambia cualquier palabra que no se haya activado en un lote nuevo. Antes toleraba las de cualquier lote ya cerrado, y con casi todas en alguno la prueba había perdido su fuerza.
 
-## D-I8-38 — Sexta vuelta: un dedo que se ve estirado no se dobla (T12, 2026-12-24)
+## D-I8-38 — Dedos que "se ven estirados": descartado. Sexta vuelta: las que nunca se activaron y tocan la cara (T12, 2026-12-24)
 
-Escrito tras probar con palabras de desarrollo y antes de preparar el primer lote de esta vuelta. Es la segunda causa más frecuente entre las activadas que siguen en ROJA: 120 fallan en `dedos`. En esas 120 el defecto es casi siempre el mismo: en el
-video el dedo se ve estirado (de su nudillo a su yema hay al menos el 85 % de su largo) y el avatar lo dobla unos 100° entre las dos últimas articulaciones. Pasa en el 12 % de los cuadros claros del índice, el 51 % del medio, el 53 % del anular y el
-35 % del meñique; en los dedos cerrados, casi nunca. Los landmarks doblan el dedo hacia la cámara, donde no miden bien, y el ajuste solo mira la imagen: como el largo que falta también se explica con un dedo doblado, se queda con ese doblez.
+Corregida el mismo día, antes de cerrar ningún lote con ella. La primera versión está en el commit `e9f259a`.
 
-1. **Cambio en el clip:** un residual nuevo del ajuste, `recto`, que por omisión pesa cero. En cada dedo largo que en la imagen se ve estirado, con el mismo criterio del 85 % que usa `dedos`, penaliza lo que las dos últimas articulaciones sumen por encima
-   de 55°. El nudillo queda libre, así que el dedo puede apuntar a la cámara sin doblarse. `AJUSTE_6` lo enciende con peso 2. La app no cambia.
-2. **Cómo se eligió:** con 40 palabras de las 109 que fallan en `dedos` y no en la cara (hash `T12-dev6:<palabra>`). Cumplen toda la regla 37 con peso 2 y 55°, y 35 quedan sin ninguna falla. Con peso 0,5 cumplen 30; con peso 4 y 60°, 35; con peso 2 y 65°, 34.
-   Las 40 entran luego en los lotes, así que su resultado es optimista. Además, `dedos` y el ajuste miran ahora lo mismo: que esa medida mejore no prueba nada por sí sola, y aquí la mirada decide.
-3. **Quiénes entran:** las ya activadas que en la medida de hoy fallan en `dedos`, una sola vez, por hash `T12-lote:<palabra>`. No entran las de control. Se parte de los mismos pesos con los que se hizo su primer clip, más `AJUSTE_6`, y si la palabra tiene el
-   contacto de la quinta vuelta, lo conserva. Se comparan con el clip que se ve hoy.
-4. **La regla, los umbrales y la mirada son los mismos.** Se rechaza a la vista un dedo que se estira y en el video está doblado, y unos dedos que se atraviesan o se separan de lo que tocaban.
-5. **Lo que empeora:** el error de las yemas de Woman sube de 0,071 a 0,076 palmas en la mediana de esas 40, y su p90 de 0,161 a 0,177.
-6. **Volver atrás:** igual que en la quinta vuelta, con `ajustadas_antes.json`. Los clips terminan en `_aj6.f16` y el lote lleva `"ajuste": 6`.
+1. **Lo que se había propuesto:** 120 de las palabras activadas fallan en `dedos`, y supuse que el avatar doblaba unos 100° un dedo que en el video está estirado. Un residual nuevo del ajuste, `recto`, limitaba ese doblez. En 40 palabras de desarrollo
+   cumplían la regla 37, y 18 de 20 en un lote de prueba.
+2. **Por qué se descarta:** al mirar los cuadros en que más cambiaba cada dedo, en 11 de las 18 el dedo que cambia está cerrado en el video y el ajuste nuevo lo abría, a
+   veces poco y a veces del todo (HOT, TRASH, SURGERY, TROUNCE, FENCING…). El ajuste usaba el mismo criterio que la medida: la medida mejoraba y la mano empeoraba. Se quitó el residual, no se activó ninguna palabra y el lote de prueba no se cerró.
+3. **La medida `dedos` se equivoca en los puños.** Da un dedo por estirado si de su nudillo a su yema hay al menos el 85 % de su largo en la imagen, con la palma media de quien seña como escala. Una mano más cerca de la cámara, o un puño visto por el
+   dorso, pasa ese límite con los dedos cerrados. En las 120 palabras, los landmarks de esos cuadros doblan el dedo 96° en la mediana, y solo en 7 lo dan por estirado en la mayoría de los cuadros que fallan. Casi todas esas ROJA son falsas alarmas.
+   U2 está congelado (D-I8-13), así que la medida no se toca y las palabras siguen en ROJA. Queda como pregunta en P-26.
+4. **La lámina gana dos filas:** los dos cuadros en que más cambia el doblez de un dedo, de frente y de lado. Los tres instantes de siempre no mostraban ese defecto. No se sacan en la quinta vuelta, donde el espacio es para los contactos.
+5. **Sexta vuelta:** 145 de las 271 palabras que se probaron y no se activaron tocan la cara con una yema en su video. Se ajustan otra vez con los pesos de su último intento más `AJUSTE_5`, y con el paso `skin` de D-I8-37. No hay ningún peso nuevo. Entran una
+   sola vez, por hash `T12-lote:<palabra>`, y no entran las de control. Se comparan con lo que se ve hoy, con la misma regla y la misma mirada.
+6. **Volver atrás:** quitar la palabra de `palabras` en `activos.json`. Los clips terminan en `_aj6.f16` y el lote lleva `"ajuste": 6`.
 
 ## Umbrales
 

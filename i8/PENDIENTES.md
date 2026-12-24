@@ -250,3 +250,12 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Situación:** los lotes solo tocan palabras ROJA. Las AMARILLA sin ajustar pasan las medidas, pero su mano se parece menos al video: el error de las yemas es 0,145 palmas en Woman, contra 0,064 en las ajustadas. No comprobé si la diferencia se nota en la app.
 - **Elegido:** no tocarlas. T11 pide corregir las que fallan, y las 20 de control deben quedarse quietas hasta T14, porque prueban que un lote no cambia lo ajeno.
 - **Recomendado:** ajustar en T12 o T13 las AMARILLA, con la misma regla, con `lotes.mjs preparar N --pedido x.json`, y las de control solo al cierre: `lotes.mjs` las rechaza a propósito.
+
+## P-26 (T12). ¿Se corrige la medida `dedos`, que da puños por dedos estirados?
+
+- **Situación:** 120 de las palabras activadas siguen en ROJA porque fallan en `dedos`, y casi todas son falsas alarmas. La medida da un dedo por estirado cuando en la imagen mide al menos el 85 % de su largo; un puño visto por el dorso, o una mano más
+  cerca de la cámara, también lo cumple. En esos cuadros los landmarks doblan el dedo 96° en la mediana. Lo comprobé en las láminas de 18 palabras (D-I8-38).
+- **Elegido:** no tocar la medida, porque U2 está congelado (D-I8-13), y dejar esas palabras en ROJA con "Low accuracy". Probé a contentar la medida y el avatar abría puños: se descartó.
+- **Recomendado:** exigir además que los landmarks doblen el dedo menos de 75° entre las dos últimas articulaciones, y volver a medir todo. Hay que escribirlo en `DECISION_LOG.md` antes de medir y decir cuántas palabras cambian de estado por la medida y no
+  por el avatar.
+- **Si la respuesta es sí:** se cambia el límite del 85 % en `apps/web/audit/proyeccion.ts`, y después `pnpm audit:fidelity --autoprueba`, `--todo` y `pnpm audit:states`.
