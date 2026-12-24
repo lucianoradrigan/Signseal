@@ -944,6 +944,19 @@ La comprobación ya está evaluada: pasan 2 de 60, y 54 fallan en la señal de M
 
 **Listas.** `revision_p22.json` tiene 263 palabras: 79 con otro tramo de video, 58 de las 60 (las otras 2 ya estaban en el primer grupo), 60 comunes y 66 "por poco" (78 en total, con las 12 que ya estaban antes). La regla aparte de los clips cortados (P-24) activó 53 palabras: 3 están en ROJA y 50 en AMARILLA.
 
+## D-I8-58 — Cómo se decide si cambia `contacto_cara` (P-30, 2026-12-24)
+
+La persona aceptó corregir la medida, con condiciones. Esto se escribe antes de sortear, de mirar y de diseñar la medida nueva.
+
+1. **Sorteo, con semilla fija:** entre las palabras que se ven (ROJA o AMARILLA) y en que `contacto_cara` se puede medir, las 20 que fallan y las 20 que pasan con el menor SHA-256 de `P30-40:<palabra>`. Ninguna se cambia por otra. Se mezclan por hash `P30-orden:<palabra>`.
+2. **Qué se mira:** una lámina por palabra, solo con un número: ni la palabra, ni el estado, ni el resultado de la medida. Lleva hasta tres tramos en que la mano está sobre la cara en el video, los más largos, y por instante el video y cada avatar, de frente y de lado. No se abre `contacto_cara_visto.json`, que ya juzgó algunas.
+3. **Qué se anota, por tramo:** en el video, si la mano toca la cara o la cabeza (sí, no, duda); en Woman y en Man, si la mano llega (sí, no), dando por contacto una separación menor que el grosor de un dedo. Las notas se guardan con commit antes de comparar.
+4. **Qué es un defecto:** en algún tramo el video toca y un avatar no llega. **Falsa alarma:** la medida falla y no hay defecto. **Error no detectado:** hay defecto y la medida no falla; también si dice "no medible". Una palabra que depende solo de una duda sale de la cuenta y se informa.
+5. **La medida nueva se diseña sin las 40:** con las otras palabras que T13 miró y con lo que dice ASL-LEX. Su regla y sus límites se escriben aquí antes de calcularla sobre las 40, y se calcula una sola vez.
+6. **Se adopta solo si se cumple todo:** (a) menos falsas alarmas que la de hoy; (b) menos errores no detectados que la de hoy; (c) coincide en más palabras con las notas; (d) con el contacto quitado a propósito (la mano 6 cm más lejos de la cabeza) falla en el 90 % o más de una muestra de 24 palabras con
+   contacto, en los dos avatares. Si una sola no se cumple, sigue la medida de hoy. Si la de hoy no deja ningún error sin detectar, (b) no se puede mejorar: tampoco se adopta y se le dice a la persona.
+7. **Límite:** quien mira es Claude, que no domina ASL. El contacto se ve o no se ve; si la seña es correcta, no se juzga.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
