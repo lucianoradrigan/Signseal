@@ -485,6 +485,20 @@ Las palabras ya activadas se vuelven a medir con la regla nueva; la que no cumpl
 **Regla.** Se añade a D-I8-28, punto 4: con un mapa del tronco que incluye los hombros (`hundida`, en `apps/web/audit/avatar.ts`), la fracción de cuadros con media mano o más hundida no puede pasar la de hoy en más de 0,05, en ningún avatar.
 El margen se eligió con las 162 palabras activadas a la vista: empeoran más que eso 3 (EVERY MONTH, FEE y ZOO KEEPER) y mejoran 8. Se vuelven a medir todas con `lotes.mjs repasar`.
 
+## D-I8-33 — Clips cortados: con qué se compara un clip completo (T11, 2026-12-24)
+
+Escrito antes de medir ninguna palabra con esta lectura. Hay 78 palabras que muestran un clip cortado y tienen uno completo, vuelto a extraer en T10 y sin activar porque perdía alguna medida. El lote 14 probó 20 de ellas ajustadas y activó una.
+**El problema.** Cinco condiciones de D-I8-28 (punto 4), D-I8-31 y D-I8-32 comparan con "lo de hoy", y aquí lo de hoy es la seña sin su final. Un movimiento que el clip cortado no tiene cuenta como un salto o un recorrido nuevos, aunque esté en el video.
+**Regla, solo para estas palabras** (`"base": "rehecho"` en el pedido):
+
+1. **No cambia:** ninguna medida U2 que hoy pasa puede dejar de pasar, en ninguno de los dos avatares; si M2 reconocía el clip de hoy, reconoce el nuevo; y se mira la lámina contra lo de hoy. Los umbrales de U2 son los mismos.
+2. **Se compara con el mismo clip completo sin ajustar,** que dura lo mismo: recorrido, temblor en pausa, dedos que se atraviesan, saltos de la muñeca y del codo, y manos hundidas en el cuerpo. Los márgenes son los mismos.
+3. **Condición nueva, para que la 2 no deje pasar un fallo del detector:** si la muñeca o el codo se mueven más de 0,15 m en un cuadro (4,5 m/s a 30 cuadros), la palabra no se activa, salvo que lo de hoy ya lo haga en igual medida.
+4. "Fallan menos" se cumple por sí solo si no se pierde ninguna medida, porque el clip deja de estar cortado, y eso solo ya la hacía ROJA.
+5. Las 16 que el lote 14 dejó sin activar por medidas (sin FLOWER ARRANGEMENT, que se probó después con otro tramo) se vuelven a medir una vez, en lotes propios y con su causa. Las dos que se rechazaron a la vista no.
+
+**Qué no es:** no baja ningún umbral ni marca nada AMARILLA por decreto. El estado lo sigue poniendo `audit:states` con U2. Si una persona no la acepta, `lotes.json` dice qué lotes la usaron (`regla: "D-I8-33"`) y se quitan de `activos.json`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
