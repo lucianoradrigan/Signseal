@@ -40,9 +40,9 @@ ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA |
 |---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — |
-| Palabras | 1 951 | 0 | 538 | 1 413 | — | — |
+| Palabras | 1 951 | 0 | 537 | 1 414 | — | — |
 
-Medido el 2026-12-24 en el commit `068f935`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `ff0632c`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -87,27 +87,27 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Motivo de las ROJA (una palabra puede tener varios) | Palabras |
 |---|---|
 | Forma de la mano o dedos | 352 |
-| Contacto con la cara perdido | 146 |
+| Contacto con la cara perdido | 145 |
 | Contacto entre manos perdido | 37 |
 | Lugar de la mano | 20 |
 | Mano dentro del cuerpo | 16 |
 | Tamaño del recorrido | 35 |
 | Desfase con el video | 2 |
-| El video no sirve de referencia | 102 |
+| El video no sirve de referencia | 101 |
 | Solo a ojo: el banco no la detectó | 0 |
 
 **Causa** (D-I8-21): la primera etapa donde aparece cada falla. Toda palabra ROJA tiene al menos una.
 
 | Causa | Es la primera | Aparece | Qué quiere decir |
 |---|---|---|---|
-| Referencia | 102 | 102 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
+| Referencia | 101 | 101 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
 | Extracción | 163 | 172 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
 | Solver | 96 | 191 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 61 | 115 | La pose cumple y el avatar no: proporciones, retarget o piel |
-| Contacto | 116 | 190 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
+| Contacto | 116 | 189 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 
-- 1 546 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 338 ROJA y 1 208 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
-- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 481 palabras.
+- 1 549 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 337 ROJA y 1 212 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 486 palabras.
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 111 palabras tienen alguna parte sin medir, y en EAR y YESTERDAY no se pudo medir nada.
 - M2 reconoce 76 de 168 palabras de su vocabulario en Woman y 76 de 168 en Man. No decide el estado.
 
@@ -293,7 +293,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | booth | lhts, nuevo | AMARILLA |  | — |  |  |
 | boots | lhts | ROJA | Solver | forma, forma en algunos tramos |  |  |
 | bored | lhts | ROJA | Malla o retarget, Contacto | contacto con la cara (W), forma |  |  |
-| boring | lhts | AMARILLA |  | — |  | recorrido |
+| boring | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | born | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | both | lifeprint | ROJA | Malla o retarget, Contacto | contacto con la cara, forma, forma en algunos tramos |  |  |
 | boundaries | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -315,7 +315,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | brian | lhts, nuevo | AMARILLA |  | — |  |  |
 | bright | lhts, nuevo | AMARILLA |  | — |  |  |
 | bring | lhts, nuevo | AMARILLA |  | — |  |  |
-| bring it | lifeprint | AMARILLA |  | — |  |  |
+| bring it | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | bring it on | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | broccoli | lhts, nuevo | ROJA | Contacto | contacto con la cara, contacto entre manos |  |  |
 | broil | lifeprint | AMARILLA |  | — |  |  |
@@ -527,7 +527,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | curly hair | lhts, nuevo | AMARILLA |  | — |  |  |
 | current | lhts, nuevo | ROJA | Malla o retarget | lugar (M) |  |  |
 | cut | lifeprint | ROJA | Solver, Malla o retarget, Contacto | contacto entre manos, forma (W), forma en algunos tramos |  |  |
-| cut hands | lhts, nuevo | ROJA | Referencia, Contacto (es una frase o una conversación) | contacto con la cara |  |  |
+| cut hands | lhts, nuevo | AMARILLA |  | — |  |  |
 | cute | lhts, nuevo | AMARILLA |  | — |  |  |
 | d | lhts, nuevo | ROJA | Contacto | contacto con la cara, contacto entre manos |  |  |
 | dad | lhts | AMARILLA |  | — |  | recorrido |
@@ -1769,7 +1769,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | stuffing | lhts, nuevo | AMARILLA |  | — |  |  |
 | stupid | lhts | AMARILLA |  | — |  |  |
 | subscribe | lifeprint, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
-| subtract | lhts | AMARILLA |  | — |  |  |
+| subtract | lhts, nuevo | AMARILLA |  | — |  |  |
 | subway | lhts, nuevo | AMARILLA |  | — |  |  |
 | suit | lhts, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | summer | lhts, nuevo | AMARILLA |  | — |  |  |
