@@ -3442,6 +3442,18 @@
  {"glosa":"negative thinking","resultado":"sin activar","motivo":"a la vista: el índice se dobla y deja de llegar a la palma; en el video la toca","desde":"el de hoy","sha256":"b3aa57b4c89b","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.144,0.289],"nuevo":[0.06,0.16]}},
  {"glosa":"c","resultado":"sin activar","motivo":"a la vista: los dedos quedan más rectos que hoy; en el video hacen la curva de la C","desde":"el de hoy","sha256":"c4d08fa07fe1","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.139,0.218],"nuevo":[0.077,0.12]}},
  {"glosa":"shark","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"7b4a7a6bfc6d","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.122,0.296],"nuevo":[0.107,0.185]}}
+]},
+{ "lote": 164, "causa": "una parte del ajuste", "fecha": "2026-12-24", "ajuste": 9, "activadas": 1, "sin_fallas": 1, "palabras": [
+ {"glosa":"applause","resultado":"sin activar","motivo":"a la vista: los dedos se doblan hacia delante; en el video están estirados, como hoy","desde":"el de hoy","sha256":"875c099a4e1c","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.119,0.272],"nuevo":[0.059,0.135]}},
+ {"glosa":"facebook","resultado":"sin activar","motivo":"deja de pasar: yemas_p90 (W), yemas_p90 (M); fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"229cb7bdee9f","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.084,0.269],"nuevo":[0.044,0.446]}},
+ {"glosa":"sacrifice","resultado":"sin activar","motivo":"a la vista: los dedos se cierran en garra; en el video apenas se doblan","desde":"el de hoy","sha256":"ded9742cd8e8","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.101,0.151],"nuevo":[0.051,0.086]}},
+ {"glosa":"smart","resultado":"sin activar","motivo":"a la vista: el meñique y el anular desaparecen tras la mano; en el video los cinco dedos están estirados","desde":"el de hoy","sha256":"6110a1825652","pasos":"soft+depth","parte":0.75,"forma":{"hoy":[0.121,0.266],"nuevo":[0.068,0.171]}},
+ {"glosa":"v neck","resultado":"activada","desde":"el de hoy","sha256":"367ad39925d5","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.131,0.26],"nuevo":[0.061,0.18]}},
+ {"glosa":"certificate","resultado":"sin activar","motivo":"a la vista: la mano se cierra al bajar; en el video baja abierta","desde":"el de hoy","sha256":"1357c9b79120","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.094,0.206],"nuevo":[0.055,0.133]}},
+ {"glosa":"brush teeth","resultado":"sin activar","motivo":"a la vista: el índice deja de estirarse hacia los dientes; en el video hace de cepillo, como hoy","desde":"el de hoy","sha256":"7ee32a5fda03","pasos":"soft","parte":0.75,"forma":{"hoy":[0.159,0.334],"nuevo":[0.072,0.235]}},
+ {"glosa":"forget","resultado":"sin activar","motivo":"a la vista: el índice y el medio se hunden en el pelo al pasar por la frente; hoy quedan delante","desde":"el de hoy","sha256":"fda7a2aa68f8","pasos":"soft+depth","parte":0.75,"forma":{"hoy":[0.174,0.304],"nuevo":[0.058,0.142]}},
+ {"glosa":"creative","resultado":"sin activar","motivo":"a la vista: los dedos que hoy están rectos se doblan hacia delante","desde":"el de hoy","sha256":"01a243035a33","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.161,0.311],"nuevo":[0.09,0.205]}},
+ {"glosa":"bat","resultado":"sin activar","motivo":"a la vista: la mano izquierda se abre plana; en el video apunta con el índice","desde":"el de hoy","sha256":"e0b02e63bfeb","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.156,0.353],"nuevo":[0.096,0.18]}}
 ]}
 ]
 }
