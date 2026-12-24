@@ -5,11 +5,11 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { type ClipFile, nFrames, type RigPose, TEMPLATE_ASPECT } from "@signseal/asl-core";
+import { nFrames, type RigPose, TEMPLATE_ASPECT } from "@signseal/asl-core";
 import { armadaPlan, type BaseHandPlan } from "@/avatar/baseHand";
 import { type AlphaEntry, letterClip, signClip } from "@/lib/clips";
 import { loadLifeprint, type LpEntry, withLifeprint } from "@/lib/lifeprint";
-import { ASL_MODELS, buildPoses, clipKey, effectiveClips, hasCleanClip, loadClipLib, type PlayerClip } from "@/lib/playerPoses";
+import { ASL_MODELS, buildPoses, clipKey, type ClipLib, effectiveClips, hasCleanClip, isI8, loadClipLib, type PlayerClip } from "@/lib/playerPoses";
 import { decodeF16, type Sign } from "@/lib/signs";
 import { DATOS, type Referencia, refPalabra, refPlantilla } from "./referencia";
 
@@ -30,7 +30,7 @@ function leerUrl(u: string): Response {
 }
 const datos = <T,>(n: string) => JSON.parse(readFileSync(path.join(RELEASE, "datos", n), "utf8")) as T;
 
-export interface Catalogo { lib: ClipFile; alpha: AlphaEntry[]; signs: Sign[]; byId: Map<string, LpEntry> }
+export interface Catalogo { lib: ClipLib; alpha: AlphaEntry[]; signs: Sign[]; byId: Map<string, LpEntry> }
 export async function cargarCatalogo(): Promise<Catalogo> {
   globalThis.fetch = (async (u: string) => leerUrl(String(u))) as typeof fetch;
   const lib = await loadClipLib();
@@ -38,6 +38,9 @@ export async function cargarCatalogo(): Promise<Catalogo> {
   const { all, byId } = withLifeprint(datos<{ senas: Sign[] }>("lexico.json").senas, await loadLifeprint());
   return { lib, alpha: datos<AlphaEntry[]>("alfabeto.json"), signs: all, byId };
 }
+
+/** el mismo catálogo con las letras que se veían antes de I8: lo que devuelve la app sin `private/i8/activos.json` (i8.test.ts) */
+export const antesDeI8 = (cat: Catalogo): Catalogo => ({ ...cat, lib: { ...cat.lib, i8: [], clips: { ...cat.lib.clips, ...(JSON.parse(readFileSync(path.join(PUBLICO, "avatars/private/letras/clips.json"), "utf8")) as ClipLib).clips } } });
 
 /** una seña lista para medir: sus poses, tal como las recibe el avatar */
 export interface Animacion { id: string; /** id del diccionario, el que conoce M2 (el del clip es LP:… si es de video) */ sign?: string; glosa: string; fuente: string; sha256: string; clip: PlayerClip; poses: RigPose[]; /** cuadros de cada extremo mezclados con el reposo */ mezcla: number;
@@ -51,7 +54,7 @@ function animar(cat: Catalogo, c: PlayerClip) {
 }
 export function letra(cat: Catalogo, L: string): Animacion {
   const c = letterClip(L, cat.alpha, 60), k = cat.lib.clips[clipKey(c)];
-  return { id: `letter_${L}`, glosa: L, fuente: k ? "clip" : "asl-hg", sha256: corto(JSON.stringify(k ?? c.hand)), ...animar(cat, c) };
+  return { id: `letter_${L}`, glosa: L, fuente: isI8(cat.lib, c) ? "clip i8" : k ? "clip" : "asl-hg", sha256: corto(JSON.stringify(k ?? c.hand)), ...animar(cat, c) };
 }
 export const buscar = (cat: Catalogo, q: string) => {
   const n = q.toLowerCase().replace(/_/g, " ");

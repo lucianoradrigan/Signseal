@@ -3,7 +3,7 @@
  * articulaciones, no sobre los ángulos del clip. Distancias en largos de palma (muñeca → nudillo del medio); una separación
  * de 0,05 son unos 5 mm en una mano adulta. Umbrales congelados: D-I8-13.
  */
-import { ang, cuantil, dibujar, distNubes, dot, enPalma, DEG, type Lado, type Malla, type Marco, marcoPalma, mul, type P3, sub, tapa, uni, visible, type Vista } from "./geom";
+import { add, ang, cuantil, dibujar, dist, distNubes, dot, entreSegmentos, enPalma, enVista, DEG, type Lado, type Malla, type Marco, marcoPalma, mul, type P3, sub, tapa, uni, visible, type Vista } from "./geom";
 
 /** D-I8-13. Cambiar un valor exige anotarlo en DECISION_LOG.md con el motivo. */
 export const U1 = {
@@ -56,12 +56,12 @@ export class Mano {
   /** área en que el dedo `a` tapa al `b`, mirando la palma de frente */
   tapa(a: Dedo, b: Dedo): number { return this.M ? tapa(this.vista(this.m.n, this.m.y), a, b, this.m.L) : NaN; }
   seVe(d: Dedo, desde = 1, hacia: P3 = FRENTE): number { return this.M ? visible(this.M, this.vista(hacia, ARRIBA), d, hacia, ARRIBA, desde) : NaN; }
-  /** ancho del hueco que se ve entre dos dedos vecinos, de la articulación media a la yema (percentil 90 de las filas) */
-  ranura(a: Dedo, b: Dedo): number {
+  /** ancho del hueco que se ve entre dos dedos vecinos, de la articulación media (o de la falange `desde`) a la yema (percentil 90 de las filas) */
+  ranura(a: Dedo, b: Dedo, hacia: P3 = this.m.n, desde = 2): number {
     if (!this.M) return NaN;
-    const v = this.vista(this.m.n, this.m.y), filas: number[] = [];
+    const v = this.vista(hacia, this.m.y), filas: number[] = [];
     for (let y = 0; y < v.W; y++) {
-      const col = (d: number) => { let i = Infinity, j = -Infinity; for (let x = 0; x < v.W; x++) { const p = v.parte[y * v.W + x]; if (p >> 2 === d && (p & 3) >= 2) { i = Math.min(i, x); j = Math.max(j, x); } } return [i, j]; };
+      const col = (d: number) => { let i = Infinity, j = -Infinity; for (let x = 0; x < v.W; x++) { const p = v.parte[y * v.W + x]; if (p >> 2 === d && (p & 3) >= desde) { i = Math.min(i, x); j = Math.max(j, x); } } return [i, j]; };
       const [a0, a1] = col(a), [b0, b1] = col(b);
       if (a1 >= a0 && b1 >= b0) filas.push(Math.max(0, Math.max(a0, b0) - Math.min(a1, b1) - 1));
     }
@@ -136,6 +136,56 @@ export const LETRAS: Record<string, Regla[]> = {
   Y: [recto(5), pulgarRecto, (h) => [min("abiertos_15", "pulgar y meñique abiertos", ang(h.dir(1), h.dir(5)), 50)], cerrado(2, 3, 4), palmaFrente],
   Z: [recto(2), cerrado(3, 4, 5)],
 };
+
+/**
+ * Lo que depende de desde dónde se mira, repetido con la cámara girada ± 40° sobre la vertical (D-I8-15). `d`: desde la
+ * derecha de quien seña; `i`: desde su izquierda
+ */
+const GIRADO: Record<string, (h: Mano, hacia: P3) => [string, string, number, "max" | "min", number][]> = {
+  B: (h, v) => ([[2, 3], [3, 4], [4, 5]] as [Dedo, Dedo][]).map(([a, b]) => [`juntos_${a}${b}`, `${NOMBRE[a]} y ${NOMBRE[b]} sin separación visible`, h.ranura(a, b, v), "max", U1.ranura]),
+  U: (h, v) => [["juntos_23", "índice y medio sin separación visible", h.ranura(2, 3, v), "max", U1.ranura]],
+  R: (h, v) => [["cruce", "un dedo pasa por delante del otro", h.M ? Math.max(tapa(h.vista(v, h.m.y), 2, 3, h.m.L), tapa(h.vista(v, h.m.y), 3, 2, h.m.L)) : NaN, "min", U1.tapa]],
+  I: (h, v) => [["pulgar_se_ve", "el pulgar se ve", h.seVe(1, 3, v), "min", 0.25]],
+  J: (h, v) => [["pulgar_se_ve", "el pulgar se ve", h.seVe(1, 3, v), "min", 0.25]],
+  S: (h, v) => [["pulgar_se_ve", "el pulgar se ve", h.seVe(1, 2, v), "min", 0.35]],
+  T: (h, v) => [["asoma", "la yema del pulgar asoma", h.seVe(1, 3, v), "min", 0.05]],
+};
+export function rasgosGirados(letra: string, h: Mano): Rasgo[] {
+  const s = Math.sin(40 / DEG), c = Math.cos(40 / DEG);
+  return ([["d", [-s, 0, c]], ["i", [s, 0, c]]] as [string, P3][]).flatMap(([k, v]) => (GIRADO[letra]?.(h, v) ?? []).map(([id, dice, valor, tipo, u]) => (tipo === "max" ? max : min)(`${id}_${k}40`, `${dice}, a 40° por su ${k === "d" ? "derecha" : "izquierda"}`, valor, u)));
+}
+
+/** cuánto se mete un dedo en otro o en la palma, en largos de palma; negativo o 0 si nada se atraviesa. D-I8-15: ≤ 0,05 */
+export const ATRAVIESA = 0.05;
+export function atraviesa(h: Mano): { valor: number; quien: string } {
+  const M = h.M; if (!M) return { valor: NaN, quien: "" };
+  const L = h.m.L, caps: { d: number; f: number; a: P3; b: P3; r: number }[] = [];
+  for (let d = 1; d <= 5; d++) for (let f = 1; f <= 3; f++) {
+    const a = h.H[(d - 1) * 4 + f], b = h.H[(d - 1) * 4 + f + 1], u = uni(sub(b, a));
+    // eje por el centro de la piel de la falange, no por el hueso; radio = distancia mediana a ese eje
+    const P = M.pos.filter((_, i) => M.parte[i] === d * 4 + f).map((p) => { const q = sub(p, a); return sub(q, mul(u, dot(q, u))); });
+    if (!P.length) continue;
+    const c = [0, 1, 2].map((k) => P.reduce((s, p) => s + p[k], 0) / P.length) as P3;
+    caps.push({ d, f, a: add(a, c), b: add(b, c), r: cuantil(P.map((p) => dist(p, c)), 0.5) });
+  }
+  let valor = -Infinity, quien = "";
+  for (const A of caps) for (const B of caps) {
+    if (A.d >= B.d) continue;
+    if (A.f === 1 && B.f === 1) continue;                          // nacen juntas: ya comparten piel
+    if (A.d === 1 && A.f === 1 && B.d === 2 && B.f <= 1) continue;
+    const x = (A.r + B.r - entreSegmentos(A.a, A.b, B.a, B.b)) / L;
+    if (x > valor) { valor = x; quien = `${NOMBRE[A.d]} ${A.f} y ${NOMBRE[B.d]} ${B.f}`; }
+  }
+  // contra la palma: vértices de la última falange por detrás de la superficie de la palma, vista de frente
+  const v = h.vista(h.m.n, h.m.y), pal = v.capas[0], q = M.pos.map((p) => enVista(v, M, p, h.m.n, h.m.y));
+  for (let d = 1; d <= 5; d++) {
+    const hondo: number[] = [];
+    M.pos.forEach((_, i) => { if (M.parte[i] === d * 4 + 3) { const [x, y, z] = q[i], s = pal[y * v.W + x]; hondo.push(s > -Infinity ? (s - z) / L : -1); } });
+    const x = cuantil(hondo, 0.95);
+    if (x > valor) { valor = x; quien = `${NOMBRE[d]} y palma`; }
+  }
+  return { valor, quien };
+}
 
 /** todos los rasgos de una letra; `ok: null` en los que no se pudieron medir (piden malla o el dedo no se ve) */
 export function rasgos(letra: string, h: Mano): Rasgo[] {

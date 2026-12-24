@@ -35,7 +35,7 @@ export function pedidoLetra(a: Animacion, L: string, ref: RefLetra | null): Pedi
   return { id: a.id, nombre: `letra_${L}`, titulo: `Letra ${L}`, poses: a.poses, sola: true, giros: mov ? [] : [-40, 40], instantes: ins.map(([nombre, i, k]) => ({ nombre, i, lado: "right", video: video(k) })) };
 }
 /** centro de encuadre: igual que en el avatar, cerca del nudillo del medio */
-const medio = (p: P2[]): P2 => [p[0][0] + (p[9][0] - p[0][0]) * 0.95, p[0][1] + (p[9][1] - p[0][1]) * 0.95];
+export const medio = (p: P2[]): P2 => [p[0][0] + (p[9][0] - p[0][0]) * 0.95, p[0][1] + (p[9][1] - p[0][1]) * 0.95];
 export function pedidoPalabra(a: Animacion & { ref: Referencia | null }, tira = 0): Pedido {
   const tr = tramoDe(a), ref = a.ref, r = ref ? reloj(a, ref) : null;
   // la mano que más se mueve en el video

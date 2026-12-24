@@ -2,7 +2,7 @@
  * Las dos herramientas iniciales de I8 (i8/herramientas) dentro del banco: topología de los GLB y distancias entre dedos de cada
  * letra. La topología se lee con el cargador de three de la app, así que no hace falta instalar gltf-transform.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import * as THREE from "three";
 import { avatarHandPoints, type ClipFile, decodeClip, fingerCollisions } from "@signseal/asl-core";
@@ -55,6 +55,6 @@ export function distancias(clips: ClipFile["clips"]) {
 }
 export async function geometria() {
   const mallas = await Promise.all(QUIENES.map(async (q) => ({ archivo: path.basename(glb(q)), sha256: sha256(glb(q)), mallas: topologia(await leerGlb(glb(q))) })));
-  const letras = ["avatars/private/letras/clips.json", "avatars/clips.json"].map((f) => ({ archivo: f, sha256: sha256(path.join(PUBLICO, f)), letras: distancias((JSON.parse(readFileSync(path.join(PUBLICO, f), "utf8")) as ClipFile).clips) }));
+  const letras = ["avatars/private/i8/letras/clips_i8.json", "avatars/private/letras/clips.json", "avatars/clips.json"].filter((f) => existsSync(path.join(PUBLICO, f))).map((f) => ({ archivo: f, sha256: sha256(path.join(PUBLICO, f)), letras: distancias((JSON.parse(readFileSync(path.join(PUBLICO, f), "utf8")) as ClipFile).clips) }));
   return { mallas, letras };
 }

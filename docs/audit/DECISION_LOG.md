@@ -211,6 +211,23 @@ Escrito antes de generar o medir ninguna letra nueva. Los umbrales de D-I8-13 no
 8. **Sin video en git:** los ángulos que se versionan salen de §6 y de la malla. El video solo se usa para comprobar, o para ajustar lo que queda en
    `private/i8/`.
 
+## D-I8-16 — De dónde salen las letras nuevas y cómo se eligen (T07, 2026-12-23)
+
+1. **Formas.** Cada letra parte de una pose escrita a mano y se ajusta sobre la malla de Woman y Man a la vez (`apps/web/audit/ajuste.ts`): rasgos de §6 de
+   frente y a ± 40°, sin atravesarse, y cerca de la pose de partida. Ni M1 ni los landmarks del video entran en el ajuste. Con la misma semilla da
+   los mismos ángulos. Están en `tools/avatars/letras_i8.json`.
+2. **Lo que sí vino de mirar el video:** la palma girada en D (42°) y F (25°), la F algo inclinada, el orden de los dedos en la R, y la pose de partida de R y U, que se
+   retocó a mano después de ver el error de yemas. Son decisiones de una persona mirando, escritas como un número redondo; no se copió ningún
+   landmark. Se deja escrito porque D-I8-15 pedía que el video solo comprobara.
+3. **J.** Usa la forma de I. Su trazo sí se ajustó contra el video, así que vive solo en `private/i8/letras/trazo_J.json` (6 fotogramas clave), con un freno hacia lo
+   escrito a mano. Sin el freno la palma del inicio quedaba torcida, aunque el error bajaba más.
+4. **R:** el índice pasa por delante del medio. La versión pública de T02 los cruza al revés.
+5. **Manifiesto.** `private/i8/activos.json` es `{ "letras": { "T": "letras/clips_i8.json" } }`: letra por letra y con archivo, para que una versión posterior
+   conviva con esta. `loadClipLib` lo aplica al final; si falta el manifiesto, el archivo o la letra, queda la de siempre.
+6. **Dos estados por letra.** `fidelity.json` guarda `letters` (la de siempre) y `letters_i8` (la nueva). Así, al borrar el manifiesto vuelven también los avisos de
+   antes. Una versión nueva sin medir sale como no revisada: no hereda el estado de otra animación.
+7. **`atraviesa`** cuenta como falla solo en las nueve letras de T07. En las demás se mide y se informa, hasta T08.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

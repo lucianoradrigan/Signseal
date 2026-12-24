@@ -24,16 +24,35 @@ export const ASL_MODELS = { woman: "/models/avatar_asl_mujer.glb", man: "/models
 /** cuadros de transición entre clips, si el reproductor no recibe otros */
 export const TRANS = 8;
 
+/** `i8`: letras que salen de la versión nueva elegida en el manifiesto (su estado de fidelidad es otro) */
+export interface ClipLib extends ClipFile { i8?: string[] }
+type Leer = (u: string) => Promise<unknown>;
+/**
+ * I8: `private/i8/activos.json` (solo en esta máquina) elige, letra por letra, el archivo con la versión nueva:
+ * `{ "letras": { "T": "letras/clips_i8.json" } }`. Sin manifiesto, o si falta el archivo o la letra, queda la de siempre.
+ */
+async function conI8(lib: ClipFile, get: Leer): Promise<ClipLib> {
+  const m = (await get("/avatars/private/i8/activos.json")) as { letras?: Record<string, unknown> } | null;
+  const elegidas = Object.entries(m?.letras ?? {}).filter((x): x is [string, string] => /^[A-Z]$/.test(x[0]) && typeof x[1] === "string" && /^letras\/[\w-]+\.json$/.test(x[1]));
+  if (!elegidas.length) return lib;
+  const archivos = new Map(await Promise.all([...new Set(elegidas.map(([, f]) => f))].map(async (f) => [f, (await get(`/avatars/private/i8/${f}`)) as ClipFile | null] as const)));
+  const clips = { ...lib.clips }, i8: string[] = [];
+  for (const [L, f] of elegidas) { const c = archivos.get(f)?.clips?.[`letter_${L}`]; if (c) { clips[`letter_${L}`] = c; i8.push(L); } }
+  return { ...lib, clips, i8 };
+}
+
 /** I4: clips limpios (/avatars/clips.json: idle, letter_X, sign_<id>), en el espacio del contrato */
-let clipLibP: Promise<ClipFile | null> | null = null;
-export function loadClipLib(): Promise<ClipFile | null> {
+let clipLibP: Promise<ClipLib | null> | null = null;
+export function loadClipLib(): Promise<ClipLib | null> {
   const get = (u: string) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok && !(r.headers.get("content-type") ?? "").includes("text/html") ? r.json() : null)).catch(() => null) as Promise<ClipFile | null>;
   // I7: letras del video de referencia del alfabeto (privadas, solo en esta máquina): reemplazan a las de la biblioteca
   clipLibP ??= Promise.all([get("/avatars/clips.json"), get("/avatars/private/letras/clips.json")])
-    .then(([j, ref]) => { if (!j) { clipLibP = null; return null; } return ref?.clips ? { ...j, clips: { ...j.clips, ...ref.clips } } : j; });
+    .then(([j, ref]) => { if (!j) { clipLibP = null; return null; } return conI8(ref?.clips ? { ...j, clips: { ...j.clips, ...ref.clips } } : j, get); });
   return clipLibP;
 }
 export const clipKey = (c: PlayerClip) => (c.kind === "letter" ? `letter_${c.label.toUpperCase()}` : `sign_${c.id ?? ""}`);
+/** ¿es una letra en su versión nueva (I8)? */
+export const isI8 = (lib: ClipLib | null, c: { kind: string; label: string }) => c.kind === "letter" && !!lib?.i8?.includes(c.label.toUpperCase());
 /** ¿esta seña tiene clip limpio? (si no: solver en vivo de I3, también para los clips de video) */
 export const hasCleanClip = (lib: ClipFile | null, c: PlayerClip) => !!lib?.clips[clipKey(c)];
 

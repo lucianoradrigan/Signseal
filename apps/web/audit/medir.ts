@@ -4,7 +4,7 @@ import { type Animacion, type Catalogo, reloj } from "./catalogo";
 import { distNubes, type Lado, type P3 } from "./geom";
 import { landmarksDe, type Lectura, type Modelos } from "./modelos";
 import { comparar, compararLetra, compararTrazo, contactosPosibles, medida, serieAvatar, serieRef, type Serie, type Tramo, U2 } from "./proyeccion";
-import { Mano, type Rasgo, rasgos } from "./rasgos";
+import { ATRAVIESA, atraviesa, Mano, type Rasgo, rasgos, rasgosGirados } from "./rasgos";
 import type { CuadroRef, Referencia, RefLetra } from "./referencia";
 
 export interface Medido { s1: Rasgo[]; s2: Rasgo[]; s4: Lectura | null; /** la persona no está de frente: distancias sin medir */ girada?: boolean; /** fracción de yemas del video que se pudieron medir */ medible?: number }
@@ -20,10 +20,13 @@ export function recorrer(av: AvatarNode, a: Pick<Animacion, "poses" | "base">, e
 }
 
 const esTrazo = (L: string): L is "J" | "Z" => L === "J" || L === "Z";
+/** letras de T07: ahí el límite de no atravesarse ya cuenta (D-I8-15). En las demás solo informa, hasta T08 */
+const CON_LIMITE = new Set("BDFIJRSTU");
 export async function medirLetra(av: AvatarNode, a: Animacion, L: string, ref: RefLetra | null, mod: Modelos | null): Promise<Medido> {
   const tr = tramoDe(a), i = esTrazo(L) ? tr.a : Math.floor(a.poses.length / 2);
   av.sostener(a.poses[i]);
-  const H = av.cuadro().mano.right, s1 = [...rasgos(L, new Mano(H, "right", av.malla("right"))), medida("piel_estirada", "triángulos de la mano estirados más de 3 veces", av.estirados("right"), "info")];
+  const H = av.cuadro().mano.right, h = new Mano(H, "right", av.malla("right"));
+  const s1 = [...rasgos(L, h), ...rasgosGirados(L, h), medida("atraviesa", "un dedo se mete en otro o en la palma (palmas)", atraviesa(h).valor, CON_LIMITE.has(L) ? "max" : "info", ATRAVIESA), medida("piel_estirada", "triángulos de la mano estirados más de 3 veces", av.estirados("right"), "info")];
   const s2 = ref ? [...compararLetra(ref, H), ...(esTrazo(L) && ref.trazo ? compararTrazo(L, ref, recorrer(av, a), tr) : [])] : [];
   return { s1, s2, s4: mod ? await mod.letra(L, H) : null };
 }

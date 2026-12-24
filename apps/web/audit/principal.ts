@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { autoprueba } from "./autoprueba";
 import { cargarAvatar } from "./avatar";
-import { buscar, cargarCatalogo, glb, letra, palabra, type Quien, QUIENES } from "./catalogo";
+import { antesDeI8, buscar, cargarCatalogo, glb, letra, palabra, type Quien, QUIENES } from "./catalogo";
 import { contraste } from "./contraste";
 import { geometria } from "./geometria";
 import { hacerLaminas, type Pedido, pedidoLetra, pedidoPalabra } from "./laminas";
@@ -10,12 +10,12 @@ import { type Medido, medirLetra, medirPalabra } from "./medir";
 import { cargarModelos } from "./modelos";
 import { refLetras } from "./referencia";
 
-export interface Encargo { modo: "medir" | "lista" | "autoprueba" | "contraste" | "geometria"; letras?: string[]; palabras?: string[]; laminas?: boolean; /** instantes de la lámina larga de una palabra; 0 = inicio, pico y final */ tira?: number; avatar?: Quien; salida: string }
+export interface Encargo { modo: "medir" | "lista" | "autoprueba" | "contraste" | "geometria"; letras?: string[]; palabras?: string[]; /** las letras de antes, sin el manifiesto de i8 */ sinI8?: boolean; laminas?: boolean; /** instantes de la lámina larga de una palabra; 0 = inicio, pico y final */ tira?: number; avatar?: Quien; salida: string }
 export interface Senal { tipo: "letra" | "palabra"; id: string; glosa: string; fuente: string; sha256: string; avatares: Record<Quien, Medido>; s3?: unknown; lamina?: string }
 const POR_TANDA = 30;                                   // láminas por navegador: acota los archivos temporales
 
 async function medir(e: Encargo): Promise<{ senas: Senal[]; faltan: string[] }> {
-  const cat = await cargarCatalogo(), mod = await cargarModelos(), refs = refLetras(), senas: Senal[] = [], faltan: string[] = [], pedidos: Pedido[] = [];
+  const cat = e.sinI8 ? antesDeI8(await cargarCatalogo()) : await cargarCatalogo(), mod = await cargarModelos(), refs = refLetras(), senas: Senal[] = [], faltan: string[] = [], pedidos: Pedido[] = [];
   const av = Object.fromEntries(await Promise.all(QUIENES.map(async (q) => [q, await cargarAvatar(glb(q))]))) as Record<Quien, Awaited<ReturnType<typeof cargarAvatar>>>;
   const tandas = async () => {
     if (!pedidos.length) return;

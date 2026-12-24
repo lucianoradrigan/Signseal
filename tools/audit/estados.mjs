@@ -17,10 +17,12 @@ const lista = (x, campo, nombre) => { const por = new Map(); for (const q of AV)
   return [...por].map(([k, s]) => k + (s.size === 2 ? "" : s.has("woman") ? " (W)" : " (M)")).join(", "); };
 const estado = (x, ojo, previo) => (DE_PERSONA.includes(previo) ? previo : AV.some((q) => x[q].fallas.length) || ojo ? "ROJA" : "AMARILLA");
 
-const letras = M.letras.map((x) => {
-  const v = V.letras.find((y) => y.letra === x.glosa), ojo = !!v && (v.woman === 2 || v.man === 2);
-  return { k: x.glosa, x, v, ojo, e: estado(x, ojo, antes.letters[x.glosa]) };
-});
+// una letra puede tener dos versiones: la de siempre y la nueva de private/i8 (D-I8-16). Cada una lleva su revisión, atada al hash del clip
+const nueva = (x) => x.fuente === "clip i8", conEstado = (x) => {
+  const v = V.letras.find((y) => y.letra === x.glosa && (nueva(x) ? y.clip_i8 === x.sha256 : !y.clip_i8)), ojo = !!v && (v.woman === 2 || v.man === 2);
+  return { k: x.glosa, x, v, ojo, e: estado(x, ojo, nueva(x) ? antes.letters_i8?.[x.glosa] : antes.letters[x.glosa]) };
+};
+const letras = M.letras.map(conEstado), nuevas = letras.filter((y) => nueva(y.x)), deSiempre = [...letras.filter((y) => !nueva(y.x)), ...(M.letras_sin_i8 ?? []).map(conEstado)].sort((a, b) => (a.k < b.k ? -1 : 1));
 const PAL = { yemas: "forma", yemas_p90: "forma en algunos tramos", dedos: "dedos abiertos o cerrados", palma: "palma", posicion: "lugar", contacto_cara: "contacto con la cara", contacto_manos: "contacto entre manos", en_tronco: "mano dentro del cuerpo", amplitud: "tamaño del recorrido", desfase: "desfase" };
 const palabras = M.palabras.map((x) => {
   const v = V.palabras.find((y) => y.glosa === x.glosa), malos = v ? V.orden.filter((_, i) => AV.some((q) => v[q][i] === 2)) : [];
@@ -41,7 +43,9 @@ ${fila("Letras", letras)}
 ${fila("Palabras", palabras)}
 
 Medido el ${b.generado} en el commit \`${b.commit}\`, con umbrales ${b.umbrales}. Woman \`${b.avatares.woman.sha256.slice(0, 12)}\` · Man \`${b.avatares.man.sha256.slice(0, 12)}\` ·
-letras privadas \`${b.letras_privadas_sha256.slice(0, 12)}\`. El hash de cada palabra está en \`fidelidad_medida.json\`.
+letras privadas \`${b.letras_privadas_sha256.slice(0, 12)}\`. El hash de cada palabra está en \`fidelidad_medida.json\`.${nuevas.length ? `
+La tabla cuenta lo que se ve en esta máquina: ${nuevas.map((y) => y.k).join(" ")} usan la versión nueva de \`private/i8\` (${Object.entries(b.letras_i8.archivos).map(([f, h]) => `\`${f}\` \`${h.slice(0, 12)}\``).join(", ")}). Si se borra
+\`private/i8/activos.json\`, vuelven las de antes y sus avisos: ${deSiempre.filter((y) => nuevas.some((z) => z.k === y.k)).map((y) => `${y.k} ${y.e}`).join(", ")}.` : ""}
 
 ## Letras
 
@@ -85,7 +89,7 @@ const señas = json("docs/ida_y_vuelta_mano_plantilla.json"), let3 = json("docs/
 const avisos = { _fuente: "docs/ida_y_vuelta_mano_plantilla.json (señas) y docs/ida_y_vuelta.json (letras): las que el modelo reconoce en el original y no en el avatar. Lo escribe tools/audit/estados.mjs",
   signs: señas.palabras.filas.filter((r) => r.empeora).map((r) => r.sign_id).sort(), letters: let3.letras.filas.filter((r) => r.empeora).map((r) => r.letra).sort() };
 
-const salidas = { [MD]: `${md.slice(0, i)}${A}\n\n${texto}\n\n${md.slice(j)}`, [UI]: `{\n  "_": ${JSON.stringify(antes._)},\n  "letters": ${objeto(letras)},\n  "signs": ${objeto(palabras)}\n}\n`, [FL]: `${JSON.stringify(avisos, null, 1)}\n` };
+const salidas = { [MD]: `${md.slice(0, i)}${A}\n\n${texto}\n\n${md.slice(j)}`, [UI]: `{\n  "_": ${JSON.stringify(antes._)},\n  "letters": ${objeto(deSiempre)},\n  "letters_i8": ${nuevas.length ? objeto(nuevas) : "{}"},\n  "signs": ${objeto(palabras)}\n}\n`, [FL]: `${JSON.stringify(avisos, null, 1)}\n` };
 const cambian = Object.keys(salidas).filter((f) => lee(f) !== salidas[f]);
 if (process.argv.includes("--comprobar")) { if (cambian.length) { console.error(`No corresponden a las medidas: ${cambian.join(", ")}. Corre pnpm audit:states`); process.exit(1); } }
 else for (const f of cambian) writeFileSync(path.join(R, f), salidas[f]);

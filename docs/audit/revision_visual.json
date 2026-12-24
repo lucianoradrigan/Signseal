@@ -1,5 +1,5 @@
 {
-  "_": "Revisión a ojo de T06 (D-I8-12), hecha por Claude mirando láminas, sin una persona que domine ASL. Por avatar: forma, orientación, lugar, movimiento. 0 igual; 1 diferencia que no cambia la forma, el lugar ni el recorrido; 2 distinta; null no se puede juzgar. En letras, un solo valor y los rasgos de §6 que no se cumplen a la vista. Cada ronda se escribió antes de ver los valores del banco.",
+  "_": "Revisión a ojo de T06 (D-I8-12), hecha por Claude mirando láminas, sin una persona que domine ASL. Por avatar: forma, orientación, lugar, movimiento. 0 igual; 1 diferencia que no cambia la forma, el lugar ni el recorrido; 2 distinta; null no se puede juzgar. En letras, un solo valor y los rasgos de §6 que no se cumplen a la vista. Las rondas 1 y 2 se escribieron antes de ver los valores del banco. La 3 (T07) mira las letras nuevas de private/i8, de frente y a ± 40°, y se escribió después de verlos; `clip_i8` es el hash del clip que se miró.",
   "orden": ["forma", "orientacion", "lugar", "movimiento"],
   "palabras": [
     {"ronda": 1, "glosa": "answers", "woman": [1, 1, 2, 1], "man": [1, 1, 2, 1], "nota": "Al final las manos se entrelazan en el video y en el avatar quedan separadas.", "referencia": "Parece un gesto de conversación, no la seña ANSWERS."},
@@ -63,6 +63,15 @@
     {"ronda": 2, "letra": "W", "woman": 2, "man": 2, "no_cumple": ["pulgar_menique"], "nota": "El pulgar no llega al meñique."},
     {"ronda": 2, "letra": "X", "woman": 1, "man": 1, "no_cumple": [], "nota": "Índice en gancho; el pulgar queda separado del puño."},
     {"ronda": 2, "letra": "Y", "woman": 1, "man": 1, "no_cumple": [], "nota": "Pulgar y meñique extendidos."},
-    {"ronda": 2, "letra": "Z", "woman": 1, "man": 1, "no_cumple": [], "nota": "Forma correcta. Con tres instantes no se puede juzgar el trazo."}
+    {"ronda": 2, "letra": "Z", "woman": 1, "man": 1, "no_cumple": [], "nota": "Forma correcta. Con tres instantes no se puede juzgar el trazo."},
+    {"ronda": 3, "letra": "B", "clip_i8": "5baeb0e479f7", "woman": 1, "man": 1, "no_cumple": [], "nota": "Cuatro dedos juntos y el pulgar cruza la palma. Los dedos se cierran hacia la punta y queda una ranura fina en la base."},
+    {"ronda": 3, "letra": "D", "clip_i8": "386c38b8dfda", "woman": 1, "man": 1, "no_cumple": [], "nota": "Índice recto y pulgar contra el medio. En el video el anular y el meñique cierran más."},
+    {"ronda": 3, "letra": "F", "clip_i8": "b3a540b32547", "woman": 1, "man": 1, "no_cumple": [], "nota": "Pulgar e índice cierran el anillo; los otros tres, abiertos. En Woman la piel se estira entre los dedos."},
+    {"ronda": 3, "letra": "I", "clip_i8": "d36e00970435", "woman": 1, "man": 1, "no_cumple": [], "nota": "Pulgar por delante del puño, también de lado. En Woman hay una membrana entre el meñique y el anular."},
+    {"ronda": 3, "letra": "J", "clip_i8": "c13d422a9314", "woman": 1, "man": 1, "no_cumple": [], "nota": "Empieza como I con el pulgar a la vista, baja, engancha y termina con el dorso al frente. A mitad del giro la muñeca queda más de canto que en el video."},
+    {"ronda": 3, "letra": "R", "clip_i8": "f83fd2b6a808", "woman": 1, "man": 1, "no_cumple": [], "nota": "Índice por delante del medio, como en el video; el cruce se ve de frente y desde su izquierda. Desde su derecha los dedos casi se tapan."},
+    {"ronda": 3, "letra": "S", "clip_i8": "19968c2220af", "woman": 1, "man": 1, "no_cumple": [], "nota": "Puño cerrado con el pulgar por delante. En el video el pulgar apoya más arriba."},
+    {"ronda": 3, "letra": "T", "clip_i8": "360f74019272", "woman": 1, "man": 1, "no_cumple": [], "nota": "El índice tapa el pulgar y la yema asoma entre índice y medio, menos que en el video."},
+    {"ronda": 3, "letra": "U", "clip_i8": "49c5efc7e86e", "woman": 1, "man": 1, "no_cumple": [], "nota": "Índice y medio juntos de la mitad a la punta. En la base queda una ranura fina, más visible en Man."}
   ]
 }

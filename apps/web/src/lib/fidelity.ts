@@ -9,18 +9,19 @@ import tabla from "./fidelity.json";
 
 export type Estado = "ROJA" | "AMARILLA" | "VERDE" | "VALIDADA";
 export type Fidelity = "low" | "unreviewed" | "reviewed";
-export interface FidelityTable { letters: Record<string, string>; signs: Record<string, string> }
+/** `letters_i8`: las versiones nuevas que elige `private/i8/activos.json`; sin ese manifiesto valen las de `letters` */
+export interface FidelityTable { letters: Record<string, string>; letters_i8?: Record<string, string>; signs: Record<string, string> }
 
 const I3_SIGNS = new Set(flags.signs), I3_LETTERS = new Set(flags.letters);
 
 /**
  * `clean`: el movimiento sale de un clip horneado y no del solver en vivo, que es lo que midió I3. Sin `id` no es una
- * referencia (p. ej. un intento propio en /replay): null, sin aviso.
+ * referencia (p. ej. un intento propio en /replay): null, sin aviso. `i8`: es la versión nueva de una letra.
  */
-export function fidelityOf(c: { kind: "sign" | "letter"; label: string; id?: string }, clean: boolean, t: FidelityTable = tabla): Fidelity | null {
+export function fidelityOf(c: { kind: "sign" | "letter"; label: string; id?: string }, clean: boolean, i8 = false, t: FidelityTable = tabla): Fidelity | null {
   if (c.kind === "sign" && !c.id) return null;
   const letra = c.label.toUpperCase();
-  const e = c.kind === "letter" ? t.letters[letra] : t.signs[c.id!];
+  const e = c.kind === "letter" ? (i8 ? t.letters_i8?.[letra] : t.letters[letra]) : t.signs[c.id!];
   if (e === undefined) return !clean && (c.kind === "letter" ? I3_LETTERS.has(letra) : I3_SIGNS.has(c.id!)) ? "low" : "unreviewed";
   if (e === "VERDE" || e === "VALIDADA") return "reviewed";
   return e === "AMARILLA" ? "unreviewed" : "low";              // un estado mal escrito avisa: nunca oculta una ROJA

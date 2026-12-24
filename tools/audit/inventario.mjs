@@ -29,6 +29,8 @@ const signs = exige(path.join(REL, "datos/lexico.json")).senas;
 const plant = new Map(exige(path.join(REL, "datos/plantillas_index.json")).map((e) => [e.sign_id, e]));
 const pub = exige(path.join(PUB, "avatars/clips.json")).clips;
 const letrasPriv = json(path.join(PRIV, "letras/clips.json"))?.clips ?? {};
+/** versiones nuevas elegidas letra por letra en private/i8/activos.json: misma regla que `loadClipLib` */
+const letrasI8 = json(path.join(PRIV, "i8/activos.json"))?.letras ?? {}, clipI8 = (L) => (letrasI8[L] ? json(path.join(PRIV, "i8", letrasI8[L]))?.clips?.[`letter_${L}`] : undefined);
 
 // ---------- palabras
 const leer = (f, fuente) => (json(path.join(PRIV, f, "index.json"))?.senas ?? []).map((e) => ({ ...e, fuente }));
@@ -65,14 +67,14 @@ const palabras = visibles.map((s) => {
 
 // ---------- letras
 const letras = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((L) => {
-  const priv = letrasPriv[`letter_${L}`], c = priv ?? pub[`letter_${L}`];
-  return { letra: L, fuente: priv ? "letras privadas" : "clips.json público", fps: 30, cuadros: c.n, dur_s: red(c.n / 30), movimiento: c.n > 1,
+  const i8 = clipI8(L), priv = i8 ?? letrasPriv[`letter_${L}`], c = priv ?? pub[`letter_${L}`];
+  return { letra: L, fuente: i8 ? "letras i8" : priv ? "letras privadas" : "clips.json público", fps: 30, cuadros: c.n, dur_s: red(c.n / 30), movimiento: c.n > 1,
     igual_a_publica: JSON.stringify(c.q) === JSON.stringify(pub[`letter_${L}`]?.q) };
 });
 
 const cuenta = (xs, f) => Object.fromEntries([...xs.reduce((m, x) => m.set(String(f(x)), (m.get(String(f(x))) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]));
 const rep = visibles.map((s) => s.glosa.toLowerCase()).filter((g, i, a) => a.indexOf(g) !== i);
-const activos = Object.fromEntries(["models/avatar_asl_mujer.glb", "models/avatar_asl_hombre.glb", "avatars/clips.json", "avatars/private/letras/clips.json",
+const activos = Object.fromEntries(["models/avatar_asl_mujer.glb", "models/avatar_asl_hombre.glb", "avatars/clips.json", "avatars/private/letras/clips.json", ...[...new Set(Object.values(letrasI8))].map((f) => `avatars/private/i8/${f}`),
   "avatars/private/lifeprint/index.json", "avatars/private/lhts/index.json"].map((f) => [f, existsSync(path.join(PUB, f)) ? sha(path.join(PUB, f)) : null]));
 const resumen = {
   letras: letras.length, letras_por_fuente: cuenta(letras, (x) => x.fuente), letras_iguales_a_las_publicas: letras.filter((x) => x.igual_a_publica).map((x) => x.letra),

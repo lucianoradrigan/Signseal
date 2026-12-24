@@ -11,10 +11,10 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  BONE_INDEX, RIG_CFG, buildTimeline, type ClipFile, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
+  BONE_INDEX, RIG_CFG, buildTimeline, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
-import { ASL_MODELS, buildPoses, clipKey, effectiveClips, hasCleanClip, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
+import { ASL_MODELS, buildPoses, clipKey, type ClipLib, effectiveClips, hasCleanClip, isI8, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION } from "@/lib/letters";
 import { reducedMotion } from "@/lib/device";
 import { cn } from "@/lib/utils";
@@ -102,7 +102,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const [clipIdx, setClipIdx] = useState(0);
   const [t, setT] = useState(0);
   const [glbIds, setGlbIds] = useState<string[] | null>(null);
-  const [lib, setLib] = useState<ClipFile | null>(null);
+  const [lib, setLib] = useState<ClipLib | null>(null);
   useEffect(() => { void loadClipLib().then(setLib); }, []);
   const [status, setStatus] = useState<string>("");
   // estado del avatar 3D, expuesto en data-avatar para pruebas y diagnóstico (D-I3.1-02)
@@ -439,8 +439,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const cur = clips[clipIdx];
   // I8 (H5): "sin revisar" y "baja fidelidad" son avisos distintos. Las de baja fidelidad se nombran también debajo: al
   // deletrear rápido el aviso de cada letra dura un instante, y sobre el lienzo un texto largo taparía la cara
-  const fidelity = cur && lib !== null ? fidelityOf(cur, hasCleanClip(lib, cur)) : null;
-  const lowList = lib !== null ? [...new Set(clips.filter((c) => fidelityOf(c, hasCleanClip(lib, c)) === "low").map((c) => (c.kind === "letter" ? c.label.toUpperCase() : c.label)))] : [];
+  const fidelity = cur && lib !== null ? fidelityOf(cur, hasCleanClip(lib, cur), isI8(lib, cur)) : null;
+  const lowList = lib !== null ? [...new Set(clips.filter((c) => fidelityOf(c, hasCleanClip(lib, c), isI8(lib, c)) === "low").map((c) => (c.kind === "letter" ? c.label.toUpperCase() : c.label)))] : [];
   const hint = hints[clipIdx];
   const ib = "h-12 w-12";
   const tog = (on: boolean) => cn("min-h-12 gap-2 px-3", on ? "bg-brand-100 text-brand-950 ring-2 ring-brand-700" : "");

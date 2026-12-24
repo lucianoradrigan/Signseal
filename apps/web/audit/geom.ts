@@ -73,6 +73,21 @@ export function dibujar(M: Malla, hacia: P3, arriba: P3, W = 220): Vista {
   }
   return { W, parte, z, capas, px };
 }
+/** píxel [columna, fila] y profundidad de un punto en una vista ya dibujada con los mismos `hacia` y `arriba` */
+export function enVista(v: Vista, M: Malla, p: P3, hacia: P3, arriba: P3): [number, number, number] {
+  const f = uni(hacia), r = uni(cross(arriba, f)), u = cross(f, r);
+  const o = (origen.get(v) ?? origen.set(v, [Math.min(...M.pos.map((q) => dot(q, r))), Math.max(...M.pos.map((q) => dot(q, u)))]).get(v)!);
+  const lim = (x: number) => Math.max(0, Math.min(v.W - 1, Math.round(x)));
+  return [lim((dot(p, r) - o[0]) / v.px + 2), lim((o[1] - dot(p, u)) / v.px + 2), dot(p, f)];
+}
+const origen = new WeakMap<Vista, [number, number]>();
+/** distancia mínima entre dos segmentos */
+export function entreSegmentos(p1: P3, q1: P3, p2: P3, q2: P3): number {
+  const d1 = sub(q1, p1), d2 = sub(q2, p2), r = sub(p1, p2), a = dot(d1, d1), e = dot(d2, d2), f = dot(d2, r), c = dot(d1, r), b = dot(d1, d2), den = a * e - b * b, lim = (x: number) => Math.max(0, Math.min(1, x));
+  let s = den > 1e-12 ? lim((b * f - c * e) / den) : 0, t = (b * s + f) / e;
+  if (t < 0) { t = 0; s = lim(-c / a); } else if (t > 1) { t = 1; s = lim((b - c) / a); }
+  return dist(add(p1, mul(d1, s)), add(p2, mul(d2, t)));
+}
 /** de la silueta del dedo `d` (falanges desde `desde`), cuánto se ve (0–1); NaN si no hay silueta */
 export function visible(M: Malla, v: Vista, d: number, hacia: P3, arriba: P3, desde = 1): number {
   const solo = dibujarParte(M, v, hacia, arriba, (p) => p >> 2 === d && (p & 3) >= desde);
