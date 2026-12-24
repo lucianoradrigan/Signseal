@@ -42,7 +42,7 @@ ida y vuelta (`avatarFlags.json`).
 | Letras | 26 | 0 | 0 | 26 | — | — |
 | Palabras | 1 951 | 0 | 498 | 1 453 | — | — |
 
-Medido el 2026-12-24 en el commit `39e29b3`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `ca560cd`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -106,8 +106,8 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Malla o retarget | 50 | 95 | La pose cumple y el avatar no: proporciones, retarget o piel |
 | Contacto | 92 | 149 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 
-- 1 703 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 329 ROJA y 1 374 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
-- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 669 palabras.
+- 1 709 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 334 ROJA y 1 375 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 675 palabras.
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 108 palabras tienen alguna parte sin medir, y en EAR y YESTERDAY no se pudo medir nada.
 - M2 reconoce 79 de 168 palabras de su vocabulario en Woman y 78 de 168 en Man. No decide el estado.
 
@@ -167,7 +167,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | anxiety | lhts, nuevo | AMARILLA |  | — |  |  |
 | anxious anxiety | lhts, nuevo | ROJA | Referencia (clip cortado; el rehecho empeora otra medida) | — |  |  |
 | any | lifeprint, nuevo | AMARILLA |  | — |  | recorrido |
-| apartment | lhts | ROJA | Referencia (sigue a quien hace la seña británica (BSL)) | — |  |  |
+| apartment | lhts, nuevo | ROJA | Referencia (sigue a quien hace la seña británica (BSL)) | — |  |  |
 | app | lhts, nuevo | ROJA | Referencia (muestra la seña anterior del video) | — |  |  |
 | applause | lhts | AMARILLA |  | — |  |  |
 | apple | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -731,7 +731,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | find | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | fine | lhts, nuevo | AMARILLA |  | — |  |  |
 | finish | lifeprint | ROJA | Solver | forma (W), forma en algunos tramos |  |  |
-| finish touch | lhts | ROJA | Referencia, Solver (es una frase o una conversación) | forma en algunos tramos |  | recorrido |
+| finish touch | lhts, nuevo | ROJA | Referencia, Solver (es una frase o una conversación) | forma en algunos tramos |  | recorrido |
 | fire | lifeprint | AMARILLA |  | — |  |  |
 | fire station | lhts, nuevo | AMARILLA |  | — |  |  |
 | firefighter | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1132,7 +1132,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | live | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | live chats | lhts | ROJA | Referencia, Solver (habla y no hace la seña) | forma, forma en algunos tramos |  |  |
 | live interpreter | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| living room | lhts | ROJA | Referencia, Solver, Contacto (clip cortado; el rehecho empeora otra medida) | contacto entre manos, forma en algunos tramos |  |  |
+| living room | lhts, nuevo | ROJA | Referencia, Solver, Contacto (clip cortado; el rehecho empeora otra medida) | contacto entre manos, forma en algunos tramos |  |  |
 | lizard | lhts, nuevo | ROJA | Referencia (habla y no hace la seña) | — |  |  |
 | llama | lhts | ROJA | Solver | forma en algunos tramos, tamaño del recorrido |  |  |
 | loan | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1384,14 +1384,14 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | pencil | lhts, nuevo | AMARILLA |  | — |  |  |
 | pencil box | lhts, nuevo | AMARILLA |  | — |  |  |
 | penguin | lhts, nuevo | AMARILLA |  | — |  |  |
-| pepperoni | lifeprint | ROJA | Extracción, Solver, Malla o retarget | dedos abiertos o cerrados, forma, forma en algunos tramos |  |  |
+| pepperoni | lifeprint, nuevo | ROJA | Extracción, Solver, Malla o retarget | dedos abiertos o cerrados, forma, forma en algunos tramos |  |  |
 | pepsi | lhts, nuevo | AMARILLA |  | — |  |  |
 | percent | lhts, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | perfect | lhts, nuevo | AMARILLA |  | — |  |  |
 | perfume | lhts | ROJA | Malla o retarget | forma |  |  |
 | person | lifeprint, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | personal pronouns | lhts | ROJA | Referencia, Solver, Malla o retarget (clip cortado, sin pausa en 8 s) | forma, forma en algunos tramos |  |  |
-| personality | lhts | AMARILLA |  | — |  |  |
+| personality | lhts, nuevo | AMARILLA |  | — |  |  |
 | pharmacist | lhts, nuevo | AMARILLA |  | — |  |  |
 | pharmacy | lhts, nuevo | AMARILLA |  | — |  |  |
 | phone | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1475,7 +1475,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | pumpkin | lhts, nuevo | AMARILLA |  | — |  |  |
 | puppet | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | purple | lhts | ROJA | Referencia, Solver (clip cortado; el rehecho empeora otra medida) | forma en algunos tramos |  |  |
-| purse | lhts | ROJA | Referencia, Contacto (es una frase o una conversación; clip cortado, sin pausa en 8 s) | contacto con la cara |  |  |
+| purse | lhts, nuevo | ROJA | Referencia, Contacto (es una frase o una conversación; clip cortado, sin pausa en 8 s) | contacto con la cara |  |  |
 | put away | lhts, nuevo | AMARILLA |  | — |  |  |
 | putin | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | puzzle | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
