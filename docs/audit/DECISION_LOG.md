@@ -186,6 +186,31 @@ Abrirlos ahora solo pasaría letras de ROJA a AMARILLA sin poder comprobarlo. Ri
 **Cómo leer una letra ROJA:** incumple un rasgo medido, pero puede leerse bien. `FIDELIDAD.md` separa las que además se vieron
 distintas a ojo. Se revierte con una persona que domine ASL (P-09).
 
+## D-I8-15 — Cuándo una letra corregida cumple y cuándo se activa (T07, 2026-12-23)
+
+Escrito antes de generar o medir ninguna letra nueva. Los umbrales de D-I8-13 no cambian; aquí se añade lo que faltaba.
+
+1. **De frente:** todos los rasgos S1 de la letra, con los umbrales congelados, en Woman y en Man.
+2. **A ± 40°** (cámara girada sobre la vertical, como en las láminas), solo lo que depende de desde dónde se mira:
+
+   | Letra | Desde cada lado |
+   |---|---|
+   | B, U | La misma ranura máxima que de frente (0,04 palmas) |
+   | R | Un dedo sigue pasando por delante del otro (`tapa` ≥ 1, igual que de frente) |
+   | I, J al empezar | Pulgar visible ≥ 0,25; S, ≥ 0,35: la mitad de lo que se pide de frente |
+   | T | La yema asoma ≥ 0,05: la mitad de lo que se pide de frente |
+   | D, F | Nada más: el contacto se mide en 3D y no depende de la vista |
+
+3. **Sin atravesarse:** ningún dedo se mete en otro dedo ni en la palma más de 0,05 palmas (unos 5 mm, lo mismo que cuenta como contacto).
+   Sin esto, una letra podría cumplir "se tocan" atravesando la mano. No cuentan los nudillos vecinos, que ya comparten piel.
+4. **Imagen:** abro la lámina de cada letra, en los dos avatares, de frente y a ± 40°. Si a la vista falla, no cumple, aunque las medidas pasen.
+5. **R:** en el video el índice pasa por delante y el medio por detrás. La versión pública de T02 los cruza al revés. Manda el video (§9 de la
+   rutina); la corrección de la persona, "cruzados", vale para las dos.
+6. **J:** duración del trazo entre 0,7 y 1,3 veces la del video (0,67 s), el mismo margen que ya tiene el tamaño.
+7. **Activar una letra** exige que ningún rasgo de S1 o S2 que hoy pasa deje de pasar, que fallen menos que hoy y que a la vista mejore.
+8. **Sin video en git:** los ángulos que se versionan salen de §6 y de la malla. El video solo se usa para comprobar, o para ajustar lo que queda en
+   `private/i8/`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
