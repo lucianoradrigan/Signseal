@@ -25,7 +25,7 @@ export function manoAvatar(H: P3[]): ManoAvatar {
  * el cuadro vecino si la imagen casi no cambió, para que la mano no tiemble en una pausa; `toca`: yema del
  * pulgar contra la del dedo donde el video las muestra juntas (D-I8-30). `holgura`: cuánto pueden meterse dos pieles, en palmas
  */
-export const PESOS = { yema: 1.6, z: 0.12, giro: 0.12, angulo: 0.05, distal: 0.12, abre: 0.12, tiempo: 0.25, huber: 0.15, pulgar: 0.12, doblez: 0.2, choca: 3, quieto: 3, toca: 1, holgura: 0.02 };
+export const PESOS = { yema: 1.6, z: 0.12, giro: 0.12, angulo: 0.05, distal: 0.12, abre: 0.12, tiempo: 0.25, huber: 0.15, pulgar: 0.12, doblez: 0.2, choca: 3, quieto: 3, toca: 1, holgura: 0.02, firme: 0 };
 /** segunda vuelta (D-I8-34), solo para las palabras rechazadas porque los dedos se atraviesan: chocar pesa más y las pieles quedan separadas en vez de tocarse */
 export const AJUSTE_2 = { choca: 8, holgura: -0.02 };
 /**
@@ -70,6 +70,8 @@ function angulosDe(p: RigPose, side: Side): number[] {
   return out.map((x, i) => clamp(x, LIMS[i][0], LIMS[i][1]));
 }
 
+/** cuánto cuenta como cerrado, hoy, un dedo largo (0–1); −1: el pulgar, que se queda quieto si lo están los demás */
+const cerrado = (a: number[], f: number): number => (f < 0 ? (cerrado(a, 0) + cerrado(a, 1) + cerrado(a, 2) + cerrado(a, 3)) / 4 : clamp((a[5 + f * 4] + a[7 + f * 4] + a[8 + f * 4] - 130 * DEG) / (50 * DEG), 0, 1));
 interface Estado { R: Q; a: number[] }
 /** la mano de un cuadro vecino y cuánto debe parecerse a ella */
 type Vecino = Estado & { w: number };
@@ -103,7 +105,7 @@ function residuos(m: ManoAvatar, side: Side, x: Estado, D: Dato, cerca: Vecino[]
   }
   let n = 60;
   if (solo < 0) { const g = vec(qmul(x.R, qinv(D.ini.R)) as Q); for (const c of g) o[n++] = P.giro * c; } else n += 3;
-  for (let i = 0; i < 21; i++) o[n++] = P.angulo * (a[i] - D.ini.a[i]);
+  for (let i = 0; i < 21; i++) o[n++] = (P.angulo + P.firme * cerrado(D.ini.a, i < 5 ? -1 : (i - 5) >> 2)) * (a[i] - D.ini.a[i]);
   for (let f = 0; f < 4; f++) { const k = 5 + f * 4, b = D.ini.a; o[n++] = P.distal * (a[k + 3] - 0.6 * a[k + 2]); o[n++] = P.abre * a[k + 1]; o[n++] = P.doblez * (a[k] + a[k + 2] + a[k + 3] - b[k] - b[k + 2] - b[k + 3]); }
   o[n++] = P.pulgar * a[4];
   if (P.choca && solo !== -1) {
