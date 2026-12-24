@@ -176,6 +176,28 @@
  {"glosa":"jingle bells","resultado":"activada","desde":"el de hoy","sha256":"b2311bf6bd62","pasos":"soft+depth+face","forma":[[0.156,0.521],[0.039,0.111]],"gana":["yemas_p90 (W)","yemas_p90 (M)"]},
  {"glosa":"cross country skiing","resultado":"activada","desde":"el de hoy","sha256":"88521581e9ef","pasos":"soft+depth+face","forma":[[0.229,0.447],[0.084,0.175]],"gana":["dedos (W)","yemas (W)","yemas_p90 (W)","dedos (M)","yemas (M)","yemas_p90 (M)"]},
  {"glosa":"trainer","resultado":"activada","desde":"el de hoy","sha256":"7a18172ffb39","pasos":"soft+depth+face","forma":[[0.307,0.742],[0.053,0.129]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]}
+]},
+{ "lote": 9, "causa": "solver", "fecha": "2026-12-24", "activadas": 12, "sin_fallas": 9, "palabras": [
+ {"glosa":"robot","resultado":"activada","desde":"el de hoy","sha256":"fa1b7a6a1c89","pasos":"soft+depth+face","forma":[[0.344,0.632],[0.048,0.272]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"strange","resultado":"sin activar","motivo":"deja de pasar: palma (W), palma (M)","desde":"el de hoy","sha256":"9d132654b0e2","pasos":"soft+depth+face","forma":[[0.211,0.434],[0.096,0.205]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"wedding coordinator","resultado":"sin activar","motivo":"los dedos se atraviesan -0.03 → 0.05","desde":"el de hoy","sha256":"8a3d19b3a8a9","pasos":"soft+depth+face","forma":[[0.266,0.6],[0.064,0.13]],"gana":["contacto_manos (W)","yemas (W)","yemas_p90 (W)","contacto_manos (M)","yemas (M)","yemas_p90 (M)","amplitud (M)"]},
+ {"glosa":"grief","resultado":"sin activar","motivo":"recorrido 0.826 → 1.188 (W)","desde":"el de hoy","sha256":"4de6adee5734","pasos":"soft+depth+face","forma":[[0.205,0.379],[0.066,0.132]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"save","resultado":"activada","desde":"el de hoy","sha256":"a40f7829eef8","pasos":"ninguno","forma":[[0.242,0.4],[0.06,0.265]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"],"quedan":["posicion (M)"]},
+ {"glosa":"construction worker","resultado":"activada","desde":"el de hoy","sha256":"78d1fcdd559a","pasos":"soft+depth","forma":[[0.251,0.6],[0.064,0.153]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"tortilla","resultado":"sin activar","motivo":"recorrido 1.218 → 1.346 (W); los dedos se atraviesan 0.04 → 0.13","desde":"el de hoy","sha256":"d6a3c06c0224","pasos":"soft+depth+face","forma":[[0.24,0.473],[0.073,0.168]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"nation","resultado":"activada","desde":"el de hoy","sha256":"b0d48ffa52ff","pasos":"soft+depth+face","forma":[[0.319,0.493],[0.036,0.084]],"gana":["contacto_cara (W)","yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"chiropractor","resultado":"activada","desde":"el de hoy","sha256":"35a552e9f4ed","pasos":"soft+depth+face","forma":[[0.359,0.774],[0.086,0.414]],"gana":["yemas (W)","yemas (M)"],"quedan":["yemas_p90 (W)","yemas_p90 (M)"]},
+ {"glosa":"peach","resultado":"sin activar","motivo":"recorrido 1.359 → 1.578 (W)","desde":"el de hoy","sha256":"ba4acb8d4123","pasos":"soft+depth+face","forma":[[0.227,0.503],[0.064,0.121]],"gana":["yemas (W)","yemas_p90 (W)","contacto_cara (M)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"cents","resultado":"activada","desde":"el de hoy","sha256":"a49a05aa3c6b","pasos":"soft+depth+face","forma":[[0.157,0.462],[0.051,0.103]],"gana":["yemas_p90 (W)","yemas_p90 (M)"]},
+ {"glosa":"adopt","resultado":"activada","desde":"el de hoy","sha256":"1899368c0535","pasos":"soft+depth+face","forma":[[0.332,0.551],[0.048,0.135]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"seven","resultado":"activada","desde":"el de hoy","sha256":"86962ed1dc7f","pasos":"soft+depth","forma":[[0.186,0.28],[0.046,0.066]],"gana":["dedos (W)","yemas (W)","dedos (M)","yemas (M)"]},
+ {"glosa":"texas","resultado":"activada","desde":"el de hoy","sha256":"b2d05ae56f5c","pasos":"soft+depth+face","forma":[[0.198,0.406],[0.065,0.142]],"gana":["contacto_cara (W)","yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"economist","resultado":"sin activar","motivo":"a la vista: la mano queda abierta y en el video es un puño","desde":"el de hoy","sha256":"248318270726","pasos":"soft+depth","forma":[[0.228,0.45],[0.06,0.126]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"study","resultado":"sin activar","motivo":"los dedos se atraviesan 0.00 → 0.10","desde":"el de hoy","sha256":"3e3457636fde","pasos":"ninguno","forma":[[0.316,0.583],[0.103,0.32]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"beach volleyball","resultado":"activada","desde":"el de hoy","sha256":"5e0638e05be6","pasos":"soft+depth+face","forma":[[0.177,0.373],[0.055,0.151]],"gana":["yemas_p90 (W)","yemas_p90 (M)"]},
+ {"glosa":"every month","resultado":"activada","desde":"el de hoy","sha256":"0435ad56d17a","pasos":"soft","forma":[[0.155,0.469],[0.038,0.085]],"gana":["yemas_p90 (W)","yemas_p90 (M)"],"quedan":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"front yard","resultado":"sin activar","motivo":"los dedos se atraviesan -0.01 → 0.11","desde":"el de hoy","sha256":"a2eda0e6d64f","pasos":"soft+depth+face","forma":[[0.191,0.431],[0.07,0.245]],"gana":["yemas (W)","yemas_p90 (W)","yemas_p90 (M)"]},
+ {"glosa":"too small","resultado":"activada","desde":"el de hoy","sha256":"0ec427bbbf1a","pasos":"soft+depth+face","forma":[[0.202,0.385],[0.062,0.122]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]}
 ]}
 ]
 }
