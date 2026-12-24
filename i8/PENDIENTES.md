@@ -171,7 +171,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Para resguardarlos:** `cp -r apps/web/public/avatars/private/i8 <carpeta de respaldo>/`.
 - **T10** añadió `private/i8/palabras/` (unos 115 MB con sus referencias). Se rehace con `tools/audit/rehacer_cortados.py` y `palabra_nueva.py`, siempre que sigan los videos y los landmarks.
 - **T11** la dejó en 262 MB. Ahora importa más: rehacer las 1 243 palabras ajustadas pide repetir los 106 lotes.
-- **Copia hecha (2026-12-24), por pedido de la persona:** `~/signseal_respaldo_i8/private_i8_20261224-134151/`, 3 109 archivos y 324 MB, comprobada por hash (`SHA256SUMS`). Es de antes de P-25. **Otra, tras T13:** `private_i8_20261224-144451/`, 3 142 archivos, también verificada. Hay que repetirla al cerrar T14.
+- **Copia hecha (2026-12-24), por pedido de la persona:** `~/signseal_respaldo_i8/private_i8_20261224-134151/`, 3 109 archivos y 324 MB, comprobada por hash (`SHA256SUMS`). Es de antes de P-25. **Otra, tras T13:** `private_i8_20261224-144451/`, 3 142 archivos, también verificada. **La de cierre de T14:** `private_i8_20261224-161623/`, 3 142 archivos y 327 MB, verificada por hash.
 
 ## P-17 (T08). ¿Se corrige la guía "What to watch" en G, H, P y Q?
 

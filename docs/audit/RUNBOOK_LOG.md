@@ -544,3 +544,44 @@
 - **Archivos (SHA-256):** `private/i8/activos.json` `82751c82…` · `i8/palabras/ajustadas.json` `6b8540c6…` · `fidelidad_medida.json` `9094f1fe…` · `lotes.json` `5bb461d5…`. Privados originales y release, sin cambios.
 - **Pruebas:** typecheck, unitarias (584 y 3 omitidas), API 20, analizador 5, E2E 180 y 3 omitidas, `--autoprueba` y `--contraste`: pasan.
 - **Siguiente paso exacto:** T14.
+
+## T14 / Fase 4 — Palabras: cierre (2026-12-24, `defd007` → commit de T14)
+
+- **Resultado:** cumple "Listo cuando". Words muestra 1 916 palabras: **440 ROJA, 1 445 AMARILLA y 31 deletreadas**. Otros 35 títulos de capítulo ya no salen. AMARILLA no quiere decir correcta: solo que ninguna medida automática falla.
+- **De dónde sale cada cambio.** Ningún clip cambió, salvo el de HELLO:
+
+  | Paso | ROJA | AMARILLA | Deletreadas | Títulos fuera |
+  |---|---|---|---|---|
+  | Al empezar (1 951 palabras) | 458 | 1 493 | — | — |
+  | P-26 y P-27: `dedos` corregida, `salto` y `brazo_de_mas` | 433 | 1 518 | — | — |
+  | P-28: zona y contacto en Man | 442 | 1 509 | — | — |
+  | P-21: sin una seña válida | 382 | 1 503 | 31 | 35 |
+  | Comprobación independiente de 60 AMARILLA | **440** | **1 445** | **31** | **35** |
+
+  - **P-26 y P-27 (D-I8-52):** 201 palabras cambian por la medida y ninguna por el avatar: 113 dejan de ser ROJA y 88 pasan a serlo.
+  - **P-28 (D-I8-53):** se juzga en Man donde ASL-LEX dice que la seña va en la cara, el cuello o el pecho: 349 palabras, 275 medibles. `zona` falla en 12 y `contacto_cuerpo` en 3; 9 palabras pasan a ROJA solo por esto.
+  - **P-29 (D-I8-54):** 11 % de aire en Man (25,57 % del lienzo). La HELLO ajustada cumple sola el criterio y está activa.
+  - **P-21 (D-I8-55):** APARTMENT y GOOD AFTERNOON ya no enseñan la seña británica. Seis palabras más, como COMPUTER, mostraban la oración entera del video.
+  - **Las 60 (D-I8-57): pasan 2, el 3,3 %** (IC 95 %, de 0,9 a 11,4). Buena parte es error de MediaPipe al leer un dibujo: en 20 de 30 palabras ya pasa del límite con la mano en su sitio. Sin contar MediaPipe fallan 25 (42 %).
+  - **P-22 y P-23:** lista de 263 palabras en `revision_p22.json`, con 66 "por poco" (D-I8-56), y una página local para revisarlas a ciegas.
+  - **P-24:** 53 palabras activadas con la regla aparte: 50 AMARILLA y 3 ROJA.
+- **Por qué son ROJA** (una palabra puede tener varios motivos): forma de la mano o dedos, 163; saltos, 132; contacto con la cara, 95; comprobación independiente, 58; clip cortado, 24; contacto entre manos, 23; recorrido, 22; zona en Man, 12; brazo que el video no muestra, 11; mano dentro del cuerpo, 11;
+  lugar, 10; contacto con cuello o pecho en Man, 3; desfase, 2. De las 95 de la cara, muchas son falsas alarmas (P-30, sin decidir).
+- **Decisiones:** D-I8-52 a D-I8-57. Todos los límites se escribieron antes de medir.
+- **Archivos (SHA-256):** `private/i8/activos.json` `6d86fbea…0c0e` · `i8/palabras/ajustadas.json` `2859e5eb…a443` · `fidelidad_medida.json` `32e21645…cfca` · `lotes.json` `5683838c…704c`. Sin cambios: `letras/clips_i8.json` `9750baa2…9519`, `avatar_asl_mujer.glb` `660a4cf7…3587`,
+  `avatar_asl_hombre.glb` `53e16950…4a26a`, los 2 599 privados y los 297 de la release.
+- **Pruebas:** typecheck pasa · `pnpm -r test`: 627 pasan y 3 omitidas (las de siempre) · API 20 y analizador 5 · E2E completa, con avatares activos y públicos: 182 pasan y 3 se omiten; incluye la nueva de P-21 en `lookup.spec.ts` · `--autoprueba` detecta los errores a propósito, los de siempre y los tres nuevos, en los
+  dos avatares · `--contraste` 0 mm entre el banco y la app · `pnpm audit:spelling` da solo las dos líneas de P-18 · `--todo` dos veces, sin ninguna diferencia. Frente a `defd007`: cambia un solo clip (HELLO) y, con el mismo clip, solo cambian los valores de `dedos`; las letras, nada. `lotes.mjs comprobar` no
+  sirve aquí: cuenta como cambio las columnas de las medidas nuevas. Nuevas: `zonas.test.ts` y `revision.test.ts` en `apps/web/audit/`, `noSign.test.ts` en `apps/web/src/lib/`, y casos en `proyeccion`, `fidelity`, `controller` y `text`. Respaldo de `private/i8`: `private_i8_20261224-161623/`, 3 142 archivos,
+  verificado por hash.
+- **Errores propios, corregidos:**
+  - **El límite de MediaPipe para las 60 estaba mal fundado.** Lo saqué del ruido en videos reales sin medir antes el de leer un dibujo. No lo cambié al ver el resultado: medí ese ruido y lo dejé escrito (P-32).
+  - El primer conteo de P-24 daba 414 palabras. Contaba todas las de esos lotes y no solo las de clip rehecho, que son 53. Ahora tiene prueba.
+  - El campo de los títulos se llamaba como el título de un video y la prueba de privacidad lo rechazó. Cambié el nombre, no la prueba.
+  - En D-I8-53, el error a propósito y el caso sin ASL-LEX no salieron como estaba escrito. Los límites no cambiaron.
+- **No cubierto y riesgos:**
+  - **1 445 AMARILLA sin comprobar.** La prueba de las 60 sugiere que muchas tienen defectos que el banco no ve, y no dice cuáles.
+  - El ojo sigue siendo el mío y no domino ASL. Falta la revisión humana de P-22.
+  - En 1 069 palabras no se sabe dónde va la seña y P-28 no las juzga. En Woman, 29 de 275 también se salen de la zona y solo se informa (P-31).
+  - No hubo build ni smoke: `https://localhost` sigue con la versión anterior.
+- **Siguiente paso exacto:** T15 (auditoría de los avatares, Fase 5). Antes conviene que la persona empiece la revisión de P-22 y decida P-30, P-31 y P-32.
