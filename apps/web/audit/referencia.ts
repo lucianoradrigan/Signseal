@@ -80,7 +80,7 @@ export type Entrada = LpEntry & { clip?: string; archivo?: string; t0?: number; 
 export const original = (e: Entrada): Entrada => (e.ajustado_de ? { ...e, ...e.ajustado_de, i8: e.ajustado_de.i8 } : e);
 const I8 = path.join(process.env.SIGNSEAL_WEB ?? process.cwd(), "public/avatars/private/i8/palabras/ref");
 /** las dos detecciones de un clip con video; null si no están en esta máquina */
-function leerDetecciones(x: Entrada) {
+export function leerDetecciones(x: Entrada) {
   const e = original(x);
   const D = path.join(DATOS, "derived"), clave = path.basename(e.file, ".f16"), lh = e.fuente === "lhts";
   // una palabra nueva (T10) trae también su detección de cuerpo entero, ya recortada

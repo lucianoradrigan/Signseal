@@ -120,7 +120,7 @@ export async function cargarAvatar(file: string) {
     return { mano: { left: mano("left"), right: mano("right") }, brazo: { left: brazo("left"), right: brazo("right") }, nariz: p3(H("head").localToWorld(v.copy(narizLocal))) };
   };
   // cabeza (piel, pelo y cara) como nube quieta respecto a su hueso, en celdas de 2 cm: para medir a qué distancia pasa la mano
-  const hueso = H("head"), inv0 = hueso.matrixWorld.clone().invert(), CELDA = 0.02, celdas = new Map<number, THREE.Vector3[]>(), caja = new THREE.Box3();
+  const hueso = H("head"), inv0 = hueso.matrixWorld.clone().invert(), CELDA = 0.02, celdas = new Map<number, THREE.Vector3[]>(), caja = new THREE.Box3(), cuello = H("neck"), sumaMenton = new Map<number, THREE.Vector3[]>(), yMenton = narizLocal.clone().applyMatrix4(hueso.matrixWorld).y + (ctl.reach.face?.chin ?? 0) - 0.005;
   const clave = (x: number, y: number, z: number) => ((x + 512) * 1024 + y + 512) * 1024 + z + 512, c3 = (q: THREE.Vector3) => [q.x, q.y, q.z].map((k) => Math.floor(k / CELDA));
   root.traverse((o) => {
     const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
@@ -128,7 +128,11 @@ export async function cargarAvatar(file: string) {
     const deCabeza = m.skeleton.bones.map((b) => { for (let q: THREE.Object3D | null = b; q; q = q.parent) if (q === hueso) return true; return false; });
     for (let i = 0; i < si.count; i++) {
       let w = 0; for (let k = 0; k < 4; k++) if (deCabeza[si.getComponent(i, k)]) w += sw.getComponent(i, k);
-      if (w < 0.6) continue;
+      if (w < 0.6) {   // el mentón de Woman pesa hacia el cuello (D-I8-51): cuenta en `yemasACabeza`, no en `aCabeza`
+        let c = w; for (let k = 0; k < 4; k++) if (m.skeleton.bones[si.getComponent(i, k)] === cuello) c += sw.getComponent(i, k);
+        if (c >= 0.6) { const q = m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld), k = clave(...(c3(q) as P3)); if (q.y >= yMenton) (sumaMenton.get(k) ?? sumaMenton.set(k, []).get(k)!).push(q); }
+        continue;
+      }
       const q = m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld), k = clave(...(c3(q) as P3));
       (celdas.get(k) ?? celdas.set(k, []).get(k)!).push(q); caja.expandByPoint(q);
     }
@@ -143,6 +147,18 @@ export async function cargarAvatar(file: string) {
       const q = v.set(...p).applyMatrix4(T); if (!caja.containsPoint(q)) return;
       const [a, b, c] = c3(q);
       for (let x = a - 2; x <= a + 2; x++) for (let y = b - 2; y <= b + 2; y++) for (let z = c - 2; z <= c + 2; z++) for (const u of celdas.get(clave(x, y, z)) ?? []) d = Math.min(d, u.distanceTo(q));
+    });
+    return d;
+  };
+  /** lo mismo, solo con las últimas falanges de `dedos` (1–5) y contando el mentón (D-I8-58). `lejos`: metros que se apartan del centro de la cabeza, para el error a propósito */
+  const centroCabeza = caja.getCenter(new THREE.Vector3());
+  const yemasACabeza = (lado: Lado, dedos: number[], lejos = 0): number => {
+    const T = hueso.matrixWorld.clone().multiply(inv0).invert(), M = malla(lado); let d = Infinity;
+    M.pos.forEach((p, i) => {
+      if (M.parte[i] % 4 !== 3 || !dedos.includes((M.parte[i] - 3) / 4)) return;
+      const q = v.set(...p).applyMatrix4(T); if (lejos) q.addScaledVector(q.clone().sub(centroCabeza).normalize(), lejos); if (!caja.containsPoint(q)) return;
+      const [a, b, c] = c3(q);
+      for (let x = a - 2; x <= a + 2; x++) for (let y = b - 2; y <= b + 2; y++) for (let z = c - 2; z <= c + 2; z++) for (const mapa of [celdas, sumaMenton]) for (const u of mapa.get(clave(x, y, z)) ?? []) d = Math.min(d, u.distanceTo(q));
     });
     return d;
   };
@@ -185,6 +201,6 @@ export async function cargarAvatar(file: string) {
   /** pose sostenida, con el contacto ya cerrado (una letra quieta) */
   const sostener = (p: RigPose) => { for (let i = 0; i < 8; i++) poner(p); };
   const base = (b: BaseHandPlan | null) => { ctl.setBaseHand(b && { side: "left", at: b.at, shift: b.shift, palm: b.palm, shape: b.shape, dom: b.dom }); if (!b) for (let i = 0; i < 12; i++) ctl.update(1 / 30); };   // al soltarla vuelve en 0,25 s
-  return { file, root, model, ctl, malla, estirados, cuadro, aCabeza, aTronco, enTronco, hundida, base, poner, sostener };
+  return { file, root, model, ctl, malla, estirados, cuadro, aCabeza, yemasACabeza, aTronco, enTronco, hundida, base, poner, sostener };
 }
 export type AvatarNode = Awaited<ReturnType<typeof cargarAvatar>>;

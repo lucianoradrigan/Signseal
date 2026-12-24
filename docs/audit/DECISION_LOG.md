@@ -957,6 +957,17 @@ La persona aceptó corregir la medida, con condiciones. Esto se escribe antes de
    contacto, en los dos avatares. Si una sola no se cumple, sigue la medida de hoy. Si la de hoy no deja ningún error sin detectar, (b) no se puede mejorar: tampoco se adopta y se le dice a la persona.
 7. **Límite:** quien mira es Claude, que no domina ASL. El contacto se ve o no se ve; si la seña es correcta, no se juzga.
 
+### La medida nueva, escrita antes de calcularla sobre las 40
+
+Diseñada con las otras 455 palabras en que la mano pasa por la cara; en 79 T13 había anotado qué hace el video. Nada del movimiento distingue "toca" de "está delante": ni la duración, ni la velocidad, ni la profundidad de MediaPipe, ni el tamaño de la mano (el que más, acierta el 66 %). Lo que sí distingue es ASL-LEX: de las 48 "delante", ninguna es una seña de la cara.
+
+1. **No se juzga** si ASL-LEX dice que la seña se hace en otro lugar: en el aire, en la otra mano, en el brazo o en el cuerpo. Si dice "cara", o si no conoce la palabra, se juzga como hoy.
+2. **Qué se mide:** la distancia a la cabeza de la última falange de los dedos cuya yema está en el óvalo de la cara en el video (en ese cuadro, 3 antes o 3 después). Hoy vale cualquier parte de la mano, aunque lo que roce sea la muñeca y el pelo.
+3. **El mentón de Woman cuenta como cabeza** (D-I8-51): la piel por encima del mentón que pesa entre la cabeza y el cuello.
+4. **Sin cambios:** los tramos posibles, los 3 cuadros de margen, manda el peor tramo y el límite, 2,5 cm.
+5. **Lo que se espera:** fuera de las 40, las fallas pasan de 80 a unas 73. No corrige las falsas alarmas de las palabras que ASL-LEX no conoce (28 de las 48).
+6. **Contacto quitado a propósito:** 24 palabras de la cara con contacto según ASL-LEX, que pasen la medida nueva en los dos avatares, por hash `P30-control:<palabra>`; las yemas, 6 cm más lejos del centro de la cabeza.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
