@@ -23,7 +23,7 @@ const nueva = (x) => x.fuente === "clip i8", conEstado = (x) => {
   return { k: x.glosa, x, v, ojo, e: estado(x, ojo, nueva(x) ? antes.letters_i8?.[x.glosa] : antes.letters[x.glosa]) };
 };
 const letras = M.letras.map(conEstado), nuevas = letras.filter((y) => nueva(y.x)), deSiempre = [...letras.filter((y) => !nueva(y.x)), ...(M.letras_sin_i8 ?? []).map(conEstado)].sort((a, b) => (a.k < b.k ? -1 : 1));
-const PAL = { yemas: "forma", yemas_p90: "forma en algunos tramos", dedos: "dedos abiertos o cerrados", palma: "palma", posicion: "lugar", contacto_cara: "contacto con la cara", contacto_manos: "contacto entre manos", en_tronco: "mano dentro del cuerpo", amplitud: "tamaño del recorrido", desfase: "desfase" };
+const PAL = { yemas: "forma", yemas_p90: "forma en algunos tramos", dedos: "dedos abiertos o cerrados", palma: "palma", posicion: "lugar", contacto_cara: "contacto con la cara", contacto_manos: "contacto entre manos", en_tronco: "mano dentro del cuerpo", amplitud: "tamaño del recorrido", desfase: "desfase", salto: "salto de la mano o del codo", brazo_de_mas: "brazo que el video no muestra" };
 // causa de una palabra ROJA (D-I8-21, punto 5): la primera etapa donde aparece la falla. `ya_falla` trae lo que ya fallaba antes del avatar
 const CAUSAS = { referencia: "Referencia", extraccion: "Extracción", solver: "Solver", malla: "Malla o retarget", contacto: "Contacto", ojo: "Solo a ojo" }, CONTACTO = ["contacto_cara", "contacto_manos", "en_tronco"];
 const cortados = new Map(CORTES.clips.map((c) => [c.glosa, c])), malaRef = new Map(REF.palabras.map((r) => [r.glosa, r]));
@@ -87,6 +87,8 @@ M1 reconoce ${m1("woman")} letras en Woman y ${m1("man")} en Man. No decide el e
 | Mano dentro del cuerpo | ${n(cuenta((y) => falla(y, "en_tronco")))} |
 | Tamaño del recorrido | ${n(cuenta((y) => falla(y, "amplitud")))} |
 | Desfase con el video | ${n(cuenta((y) => falla(y, "desfase")))} |
+| Salto de la mano o del codo en un cuadro | ${n(cuenta((y) => falla(y, "salto")))} |
+| Brazo levantado que el video no muestra | ${n(cuenta((y) => falla(y, "brazo_de_mas")))} |
 | El video no sirve de referencia | ${n(cuenta((y) => y.ref))} |
 | Solo a ojo: el banco no la detectó | ${n(cuenta((y) => y.malos.length && !y.ref && !AV.some((q) => y.x[q].fallas.length)))} |
 

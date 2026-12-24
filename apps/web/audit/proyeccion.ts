@@ -194,28 +194,33 @@ export function comparar(ref: Serie, av: Serie, C: Cuadro[], tr: Tramo): Medicio
 }
 
 /** lo más que se mueven la muñeca o el codo de un cuadro al siguiente (m) sin que la mano del video se mueva así en esos cuadros (D-I8-52) */
-export function salto(ref: Serie, C: Cuadro[], tr: Tramo): number {
-  const S = dist(C[0].brazo.left.hombro, C[0].brazo.right.hombro); let peor = 0;
+export const salto = (ref: Serie, C: Cuadro[], tr: Tramo): number => saltoEn(ref, C, tr).v;
+export interface Donde { v: number; t: number; h: Lado }
+export function saltoEn(ref: Serie, C: Cuadro[], tr: Tramo): Donde {
+  const S = dist(C[0].brazo.left.hombro, C[0].brazo.right.hombro); let peor: Donde = { v: 0, t: tr.a, h: "right" };
   for (const h of LADOS) {
     const R = ref.mano[h], v = (t: number) => { const a = R[t - 1], b = R[t]; return a && b && a.ok[0] && b.ok[0] ? n2(a.w, b.w) * S : 0; };
     for (let t = tr.a + 1; t < tr.b; t++) {
       const d = Math.max(dist(C[t].mano[h][0], C[t - 1].mano[h][0]), dist(C[t].brazo[h].codo, C[t - 1].brazo[h].codo));
-      if (d <= peor) continue;
+      if (d <= peor.v) continue;
       let video = 0; for (let u = Math.max(1, t - M.ventana); u <= Math.min(R.length - 1, t + M.ventana); u++) video = Math.max(video, v(u));
-      if (d > U2.saltoVeces * video) peor = d;
+      if (d > U2.saltoVeces * video) peor = { v: d, t, h };
     }
   }
   return peor;
 }
 /** la racha más larga (cuadros) con un brazo levantado que el video no muestra, lejos de cuando lo muestra: ahí el brazo entra o sale (D-I8-52) */
-export function brazoDeMas(ref: Serie, C: Cuadro[], tr: Tramo): number {
-  if (!ref.brazo) return NaN;
-  const S = dist(C[0].brazo.left.hombro, C[0].brazo.right.hombro); let peor = 0;
+export const brazoDeMas = (ref: Serie, C: Cuadro[], tr: Tramo): number => brazoDeMasEn(ref, C, tr).v;
+/** `t`: el cuadro central de la racha */
+export function brazoDeMasEn(ref: Serie, C: Cuadro[], tr: Tramo): Donde {
+  let peor: Donde = { v: 0, t: tr.a, h: "left" };
+  if (!ref.brazo) return { ...peor, v: NaN };
+  const S = dist(C[0].brazo.left.hombro, C[0].brazo.right.hombro);
   for (const h of LADOS) {
     const V = ref.brazo[h]; let n = 0;
     for (let t = tr.a; t < tr.b; t++) {
       const cerca = V.slice(Math.max(0, t - M.entrada), t + M.entrada + 1).some(Boolean), y = (C[t].brazo.left.hombro[1] + C[t].brazo.right.hombro[1]) / 2;
-      n = !cerca && (y - C[t].mano[h][0][1]) / S < SUELTO.alto ? n + 1 : 0; peor = Math.max(peor, n);
+      n = !cerca && (y - C[t].mano[h][0][1]) / S < SUELTO.alto ? n + 1 : 0; if (n > peor.v) peor = { v: n, t: t - (n >> 1), h };
     }
   }
   return peor;
@@ -224,6 +229,11 @@ export const movimiento = (ref: Serie, C: Cuadro[], tr: Tramo): Rasgo[] => [
   medida("salto", "salto de la mano o del codo en un cuadro, que el video no muestra (m)", salto(ref, C, tr), "max", U2.salto),
   medida("brazo_de_mas", "cuadros seguidos con un brazo levantado que el video no muestra", brazoDeMas(ref, C, tr), "max", U2.brazo),
 ];
+
+/** cuadros en que `dedos` ya no juzga un dedo que el avatar tiene cerrado, porque los landmarks también lo doblan: para mirarlos (D-I8-52, punto 5) */
+export function sinJuzgar(ref: Serie, C: Cuadro[], tr: Tramo): { t: number; h: Lado }[] {
+  return LADOS.flatMap((h) => Array.from({ length: tr.b - tr.a }, (_, i) => tr.a + i).filter((t) => { const r = ref.mano[h][t]; return !!r?.dobla && [1, 2, 3, 4].some((f) => { const b = f * 4 + 1, x = doblez3(C[t].mano[h], f); return [0, b, b + 1, b + 3].every((j) => r.ok[j]) && n2(r.dedos[b + 3], r.dedos[b]) >= 0.85 * (f === 4 ? 0.7 : 0.9) && r.dobla![f - 1] >= U2.dobla && x[1] + x[2] > 75; }); }).map((t) => ({ t, h })));
+}
 
 /** tramos (≥ 3 cuadros) donde el video permite un contacto: es una imagen plana, así que el contacto es posible, no seguro */
 export interface Tramos { cara: Record<Lado, Tramo[]>; manos: Tramo[] }

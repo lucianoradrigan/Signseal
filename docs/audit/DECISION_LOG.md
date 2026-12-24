@@ -816,6 +816,16 @@ Escrito antes de medir ninguna palabra con estas medidas; solo se probaron con d
 7. **Cómo se informa.** Los clips no cambian en este paso. Las palabras que cambien de estado se cuentan como "por la medida", aparte de las que cambien por el avatar.
 8. **Volver atrás:** revertir el commit y repetir `--todo` y `pnpm audit:states`.
 
+### Resultado de D-I8-52 (T14, 2026-12-24)
+
+- **Son válidas** en los dos avatares: `dedos` falla con el puño o con la mano abierta en 23 de 23 palabras; `salto`, en 19 de 21; `brazo_de_mas`, en 7 de 7.
+- **Cambian de estado 201 palabras por la medida y ninguna por el avatar:** los 1 951 clips son los mismos, por hash, y ningún valor de las medidas de antes cambió, salvo `dedos`. Pasan de ROJA a AMARILLA 113, todas por `dedos` (de 169 fallas a 23). Pasan de AMARILLA a ROJA 88: 80 solo por
+  `salto`, 7 por `salto` y `brazo_de_mas` y 1 solo por `brazo_de_mas`. Quedan 433 ROJA y 1 518 AMARILLA. La lista está en `medidas_t14.json`.
+- **`salto`, a la vista: 9 de 12 son reales.** Casi siempre es una mano que aparece, desaparece o sube sola. En MISTLETOE la mano del video también baja de golpe, borrosa, y el detector no la sigue; NEGATIVE THINKING y GLORY son dudosas por lo mismo. Decide estados.
+- **`brazo_de_mas`: la muestra prevista no alcanza.** Solo CAP pasa a ROJA únicamente por ella, y es una falsa alarma: la mano está detrás de la cabeza. Miré las 12 que marca: 9 son reales y 3 no (CAP, CAST y SNEAKERS, donde el detector no ve una mano que sí está). Leído al pie de la letra, el punto 5
+  la dejaría como informativa. **La dejo decidir**, porque acierta en 9 de 12 y lo único que cambia es CAP, que queda ROJA: el ojo no sube un estado (D-I8-12).
+- **`dedos`, a la vista:** en 10 de 12 los dedos están como en el video; POTATO y SLOTH son dudosas. El límite era 3: la corrección se adopta.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52, por decisión de la persona. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
