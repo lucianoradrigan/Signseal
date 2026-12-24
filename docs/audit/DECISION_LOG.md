@@ -697,6 +697,39 @@ Escrito tras contar los casos y mirar sus videos, y antes de preparar el primer 
 5. **Sesgo conocido:** las constantes salieron de mirar estas mismas palabras.
 6. **Volver atrás:** como en D-I8-44; las que no estaban ajustadas, quitándolas de `activos.json` (o devolviéndoles `palabras/indice.json` si lo tenían). Los clips terminan en `_aj13.f16` y el lote lleva `"ajuste": 13`.
 
+## D-I8-47 — La respuesta de la persona a P-25 reemplaza a D-I8-40 (2026-12-24)
+
+La persona respondió que todavía no se ajustan todas las AMARILLA: primero, una prueba con 40. T12 no pudo ver esa respuesta y ajustó 364 por D-I8-40, que **queda reemplazada**.
+
+1. **Vuelven a su clip anterior** las 244 que D-I8-40 había activado. Cada una se comprobó por hash contra el clip que se veía antes de T12 (`db3d49f`).
+2. **45 llevaban encima otro ajuste** de T12 (mano que aparece de golpe, altura o brazo suelto). También se deshace, porque se hizo sobre el clip de D-I8-40. La candidata conserva los dos cambios.
+3. **Los clips nuevos no se borran:** son candidatos, en `private/i8/palabras/candidatas_p25.json`. En `lotes.json` figuran como "candidata", y `docs/audit/p25.json` los lista con sus hashes.
+4. `lotes.mjs` rechaza estas palabras mientras no se activen con `node tools/audit/p25.mjs activar`.
+
+## D-I8-48 — Comprobación independiente de la prueba de 40 (P-25), escrita antes de medir (2026-12-24)
+
+**Qué se compara:** el clip anterior y el candidato de 40 de las 244, elegidas por hash `P25-40:<palabra>`. Ninguna se cambia por otra.
+
+**Señales.** El ajuste persigue la distancia entre las yemas proyectadas del esqueleto y los landmarks del video. Aquí se usa lo que no persigue:
+
+| Señal | Cómo se mide | Mejora | Empeora |
+|---|---|---|---|
+| MediaPipe | Error de las yemas entre la mano **dibujada** y la del video, leídas las dos por HandLandmarker en 9 instantes; media de Woman y Man | baja ≥ 0,02 palmas | sube > 0,02 en algún avatar |
+| Detección | Instantes en que MediaPipe ve la mano dibujada, de 18 | sube ≥ 2 | baja ≥ 2 |
+| Contactos | Distancia de la piel a la cara y entre manos, donde el video los permite | baja > 2 mm en alguno y no sube en otro | sube > 2 mm en alguno |
+| Amplitud | Lejanía de 1 del recorrido avatar / video, \|ln\|; el peor avatar | baja > 0,05 | sube > 0,05 |
+| Temblor | p90 en las pausas; el peor avatar | baja > 10 % y > 0,005 | sube > 10 % y > 0,005 |
+| Imagen | Lámina a ciegas: video y dos versiones, A y B, en orden por hash `P25-ciego:<palabra>`. El juicio se guarda antes de ver cuál es cuál | se prefiere la candidata | se prefiere la anterior |
+
+**El grupo pasa** si se cumple todo: la mediana de la diferencia de error de MediaPipe es menor que 0, con el intervalo de confianza del 95 % (bootstrap, 10 000 remuestras, semilla 25) entero por debajo de 0; en la imagen se prefiere más veces la candidata que la anterior; y ninguna señal
+empeora, es decir, en ninguna hay más palabras que empeoran que el mayor entre 2 y las que mejoran, ni más de 4 que empeoran.
+
+**Una palabra cumple** si mejora en MediaPipe o en la imagen y no empeora en ninguna señal.
+
+**Qué pasa después.** Si el grupo pasa, se activan una por una las que cumplen, y la misma comprobación se extiende al resto de las 244. Si no pasa, las 244 quedan descartadas, también las que cumplirían solas.
+
+**Límites que ya se conocen.** La lectura de MediaPipe sobre el dibujo es independiente del ajuste; la del video se parece a la referencia que usó el ajuste, así que esta señal no es del todo ajena. Quien mira las láminas es Claude, que no domina ASL: juzga qué versión se parece más al video, no si la seña es correcta.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
