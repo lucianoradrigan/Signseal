@@ -6,6 +6,7 @@
 //   node tools/audit/lotes.mjs cerrar 1 '{"glosa":"motivo"}'  después de MIRAR las láminas: activa las que cumplen, menos las que se nombren, y anota todo en docs/audit/lotes.json
 //   node tools/audit/lotes.mjs repasar                         vuelve a medir las palabras activadas con la regla de ahora (D-I8-31), menos las de la quinta vuelta en adelante; saca láminas de las que cambian de pasos
 //   node tools/audit/lotes.mjs repasar aplicar '{"GLOSA": "motivo"}'   guarda los pasos que cambian y desactiva las que ya no cumplen, y las que se nombran
+//   node tools/audit/lotes.mjs retirar '{"glosa":"motivo"}'    desactiva una palabra ya activada que rompe algo fuera del banco; luego hay que medir de nuevo
 //   node tools/audit/lotes.mjs comprobar [ref]                 tras `audit:fidelity --todo --json docs/audit/fidelidad_medida.json`: control y palabras ajenas al lote, iguales que en git
 //   node tools/audit/lotes.mjs preparar 80 --segunda 20       segundo ajuste (D-I8-34, pesos AJUSTE_2) de las palabras que no cumplieron porque los dedos se atraviesan
 //   node tools/audit/lotes.mjs preparar 89 --tercera 20       tercero (D-I8-35, AJUSTE_3) de las rechazadas al mirarlas porque un puño o un dedo cerrado se abría
@@ -136,8 +137,8 @@ if (orden === "causas") {
       Object.assign(p, { sha256: sha.slice(0, 12), pasos: Object.keys(f.pasos).join("+") || "ninguno", ...(f.parte ? { parte: f.parte } : {}), ...(f.contacto ? { contacto: f.contacto } : {}), ...(f.supuestas ? { supuestas: f.supuestas } : {}), ...(f.pasos.entry ? { salto: [f.saltos.antes, f.saltos.nuevo].map((x) => +Math.max(...AV.flatMap((q) => [x[q].mano, x[q].codo])).toFixed(2)) } : {}), ...(f.pasos.high ? { lugar: antesYahora(f, "posicion"), recorrido: antesYahora(f, "amplitud") } : {}), forma: { hoy: par(f.antes.woman), nuevo: par(f.nuevo.woman) }, ...(f.gana.length ? { gana: f.gana } : {}), ...(!motivo && f.pierde.length ? { pierde: f.pierde } : {}), ...(!motivo && quedanF.length ? { quedan: quedanF } : {}) });
       if (!motivo) {
         if (existsSync(d) && hash(readFileSync(d)) !== sha) throw new Error(`${d} ya existe con otro contenido`);
-        copyFileSync(o, d); const previa = antes.has(f.glosa) && aj.senas.find((e) => e.glosa === f.glosa); if (previa) { const v = viejas.senas.find((e) => e.glosa === f.glosa); if (v) (viejas.mas_antes ??= []).push(v); viejas.senas = [...viejas.senas.filter((e) => e.glosa !== f.glosa), previa]; }
-        aj.senas = [...aj.senas.filter((e) => e.glosa !== f.glosa), f.entrada]; (act.palabras ??= {})[f.glosa] = "palabras/ajustadas.json";
+        copyFileSync(o, d); const previa = antes.has(f.glosa) && aj.senas.find((e) => e.glosa === f.entrada.glosa); if (previa) { const v = viejas.senas.find((e) => e.glosa === f.entrada.glosa); if (v) (viejas.mas_antes ??= []).push(v); viejas.senas = [...viejas.senas.filter((e) => e.glosa !== f.entrada.glosa), previa]; }
+        aj.senas = [...aj.senas.filter((e) => e.glosa !== f.entrada.glosa), f.entrada]; (act.palabras ??= {})[f.entrada.glosa] = "palabras/ajustadas.json";   // la clave es el nombre del clip: BEFORE usa el de PAST
       }
     }
     palabras.push(p);
@@ -165,11 +166,21 @@ if (orden === "causas") {
   }
   if (lote === "aplicar") { writeFileSync(F_AJ, `${JSON.stringify(aj, null, 1)}\n`); writeFileSync(F_ACT, `${JSON.stringify(act, null, 1)}\n`); guardar(); }
   console.log(`${activas.length} activadas: ${cambian} cambian de pasos, ${salen} dejan de estar activas${lote === "aplicar" ? " (aplicado)" : ". Falta mirar las que cambian"}`);
+} else if (orden === "retirar") {
+  // una palabra que se activó por primera vez en la quinta vuelta o después y rompe algo fuera del banco: vuelve a su clip de partida, que sigue en su sitio
+  const no = JSON.parse(lote ?? "{}"), F_AJ = path.join(PAL, "ajustadas.json"), F_ACT = path.join(I8, "activos.json"), aj = json(F_AJ), act = json(F_ACT), veces = (g) => registro.lotes.flatMap((l) => l.palabras).filter((p) => p.glosa === g && p.resultado === "activada").length;
+  for (const [g, motivo] of Object.entries(no)) {
+    const p = vigentes().get(g), e = aj.senas.find((x) => x.glosa === g); if (!p || !e || veces(g) !== 1 || p.desde !== "el de hoy" || e.ajustado_de.i8) throw new Error(`${g}: solo se retira así una palabra activada una vez desde su clip privado; las demás vuelven con "palabras/ajustadas_antes.json"`);
+    aj.senas = aj.senas.filter((x) => x !== e); delete act.palabras[g]; Object.assign(p, { resultado: "sin activar", motivo: `retirada: ${motivo}` }); delete p.quedan; delete p.pierde; console.log(`✗ ${g}: ${p.motivo}`);
+  }
+  writeFileSync(F_AJ, `${JSON.stringify(aj, null, 1)}\n`); writeFileSync(F_ACT, `${JSON.stringify(act, null, 1)}\n`); guardar();
 } else if (orden === "comprobar") {
   // lo que no es del lote no debe cambiar: ni el control ni ninguna otra letra o palabra
   const viejos = new Set(JSON.parse(execFileSync("git", ["show", `${lote ?? "HEAD"}:docs/audit/lotes.json`], { cwd: R, encoding: "utf8", maxBuffer: 1 << 28 })).lotes.map((l) => l.lote)), delLote = new Set(registro.lotes.filter((l) => !viejos.has(l.lote)).flatMap((l) => l.palabras.filter((p) => p.resultado === "activada").map((p) => p.glosa)));
   const antes = JSON.parse(execFileSync("git", ["show", `${lote ?? "HEAD"}:docs/audit/fidelidad_medida.json`], { cwd: R, encoding: "utf8", maxBuffer: 1 << 28 })), ahora = json(MED), C = ahora.columnas_de_valores_en_palabras, previa = JSON.stringify(antes.columnas_de_valores_en_palabras) === JSON.stringify(C), M = (x) => new Map([...x.letras, ...x.palabras].map((p) => [p.id, p])), a = M(antes), b = M(ahora), v = (x) => JSON.stringify(AV.map((q) => [x[q].fallas, x[q].valores]));
   const cambian = [...b.values()].filter((x) => a.has(x.id) && v(x) !== v(a.get(x.id))), mismos = cambian.filter((x) => x.sha256 === a.get(x.id).sha256), mismoClip = cambian.filter((x) => !delLote.has(x.glosa)), delControl = cambian.filter((x) => control.has(x.glosa)), nf = (x) => AV.reduce((k, q) => k + x[q].fallas.length, 0), peor = cambian.filter((x) => nf(x) > nf(a.get(x.id)));
   console.log(`cambian ${cambian.length} de ${b.size}; con el mismo clip ${mismos.length}; sin haberse activado en un lote nuevo ${mismoClip.length}; del control ${delControl.length}; fallan más que antes ${peor.length}${peor.length ? ` (${peor.map((x) => x.glosa).join(", ")})` : ""}`);
+  // cada palabra activada muestra el clip de su lote; si no, se activó con otro nombre y la app sigue con el de antes
+  const medida = new Map(ahora.palabras.map((p) => [p.glosa, p.sha256])), sinEfecto = [...vigentes().values()].filter((p) => !medida.get(p.glosa)?.startsWith(p.sha256)).map((p) => p.glosa); if (sinEfecto.length) { console.error(`✗ activadas que no muestran el clip de su lote: ${sinEfecto.join(", ")}`); process.exit(1); }
   const roto = !previa || a.size !== b.size || mismoClip.length || delControl.length || [...a.keys()].some((k) => !b.has(k)); if (roto) { console.error("✗ hay regresiones o cambios ajenos al lote", mismoClip.slice(0, 10).map((x) => x.glosa)); process.exit(1); } console.log("✓ el control y todo lo que no es de un lote da los mismos valores");
-} else { console.error(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 9).map((l) => l.slice(3)).join("\n")); process.exit(2); }
+} else { console.error(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 10).map((l) => l.slice(3)).join("\n")); process.exit(2); }

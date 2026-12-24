@@ -229,6 +229,9 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** activarlas. Llevan "Not reviewed yet", o "Low accuracy" si alguna medida falla (383 de ellas).
 - **Revertir una:** quitar su línea de `palabras` en `apps/web/public/avatars/private/i8/activos.json`. **Todas las de T11:** quitar las que apuntan a `palabras/ajustadas.json`; las que T10 había activado (`palabras/indice.json`) vuelven a
   la versión de antes de T10, salvo que se vuelva a poner ese valor. Después, `pnpm audit:fidelity --todo --json docs/audit/fidelidad_medida.json` y `pnpm audit:states`.
+- **T12 añade palabras y vuelve a cambiar muchas de estas:** la lista está en los lotes 107 en adelante de `docs/audit/lotes.json`, y también las revisé yo. Conviene mirar primero las que tocan la cara (lotes con `"ajuste"` 5, 6 y 10) y las que cambian la altura de la mano (12).
+- **Revertir una de T12:** si ya estaba activada (lotes con `"ajuste"` 5, 7, 10, 11, 12 o 13), basta con apuntar su línea de `activos.json` a `palabras/ajustadas_antes.json`, que guarda su versión anterior; las más viejas están ahí mismo, en `mas_antes`. Si se activó por primera vez,
+  quitar la línea. Después, volver a medir como arriba.
 
 ## P-23 (T11). ¿Se aceptan palabras cuya forma mejora pero que incumplen una regla por poco?
 
@@ -262,3 +265,27 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Recomendado:** exigir además que los landmarks doblen el dedo menos de 75° entre las dos últimas articulaciones, y volver a medir todo. Hay que escribirlo en `DECISION_LOG.md` antes de medir y decir cuántas palabras cambian de estado por la medida y no
   por el avatar.
 - **Si la respuesta es sí:** se cambia el límite del 85 % en `apps/web/audit/proyeccion.ts`, y después `pnpm audit:fidelity --autoprueba`, `--todo` y `pnpm audit:states`.
+
+## P-27 (T12). ¿Se añaden al banco tres defectos que hoy no mide?
+
+- **Situación:** los encontré al mirar láminas y tiras de movimiento, y una palabra con ellos puede salir "sin ninguna falla":
+  - **Saltos:** la mano o el codo cambian de lugar en un cuadro. Lo mide la regla de los lotes (`Saltos`, `apps/web/audit/lotes.ts`), pero no decide ningún estado.
+  - **Brazo que el video no muestra:** corregido en los lotes de la undécima y la decimotercera vuelta (D-I8-44 y D-I8-46). No hay una medida que avise si vuelve a pasar.
+  - **Mano plana que apunta a la cámara:** en `shelf`, la palma mira al suelo en el video; en los avatares la mano queda más levantada y se ve la palma. De frente, las dos posturas dejan los puntos casi en el mismo sitio, y el banco solo compara la imagen. No es que el ajuste voltee
+    la mano: lo medí en las 2 774 manos ajustadas y solo pasa de forma sostenida en `weapon` y `veterans day`. No sé en cuántas palabras se nota.
+- **Elegido:** no tocar el banco. U2 está congelado (D-I8-13) y añadir medidas cambiaría estados sin que cambie el avatar.
+- **Recomendado:** añadir los dos primeros en T14, con el umbral escrito antes de medir. Para el tercero hace falta otra señal, como el largo aparente de los dedos o una persona que lo mire.
+
+## P-28 (T12). ¿Se acepta que la mano quede algo más baja sobre el pecho, sobre todo en Man?
+
+- **Situación:** la mano se coloca respecto de la nariz hasta bien entrado el pecho. El cuello de Man es corto (su mentón está 0,04 anchos de hombro por encima de los hombros; en quien seña, 0,27), y la mano queda entre 0,11 y 0,15 anchos de hombro más baja que en el video. En Woman, entre 0,02 y 0,07.
+- **Elegido:** corregirlo solo en las palabras donde más se nota (paso `high`, D-I8-45). Las demás siguen como estaban.
+- **Límite:** en Man queda una diferencia de 0,1 a 0,2 que es de su cuerpo. Subir más la mano la pone sobre la barba: lo probé y se veía mal.
+- **Si se quiere en todas:** encender `high` por defecto en `VIDEO_STEPS` cambia todas las palabras a la vez. Hay que volver a medirlas y mirar sus láminas; no lo recomiendo antes de T14.
+
+## P-29 (T12). ¿Se corrige el encuadre de Man para poder activar la `hello` ajustada?
+
+- **Situación:** `hello` es la seña de ejemplo de Look up, y la prueba del encuadre (D-I8-08) mide en su cuadro central cuánto lienzo ocupa Man: pide más de 25 %. En T04 ya cumplía casi sin margen (25,1 %). Con la mano ajustada a la imagen (lote 156), la mano se ve algo más de lado y Man ocupa 24,98 %. El encuadre es el mismo; solo cambia la silueta de la mano.
+- **Elegido:** no tocar el umbral ni la prueba. `hello` vuelve a su clip de antes (`lhts/g6X4lRA_MFo_01200.f16`), con el que Man ocupa 25,09 %. Sigue AMARILLA y sin fallas, pero su mano se parece menos al video: las yemas quedan a 0,13 y no a 0,05.
+- **Cómo activar la ajustada:** el clip sigue en `private/i8/palabras/g6X4lRA_MFo_01200_aj8.f16`. Hay que volver a pasar `hello` por un lote; `retirar` quitó su entrada de `ajustadas.json`.
+- **Recomendado:** dar margen al encuadre en `computeFraming` (`apps/web/src/avatar/scene.ts`). Man tiene 12,66 % de aire sobre el pelo y el objetivo es 12 %. Cambia lo que se ve en todas las palabras, así que hay que mirar láminas de los dos avatares, incluidas las de manos altas.
