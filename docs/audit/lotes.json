@@ -2764,6 +2764,28 @@
  {"glosa":"twenty","resultado":"activada","desde":"el de hoy","sha256":"bd24b40a3826","pasos":"soft+depth+face","forma":{"hoy":[0.104,0.288],"nuevo":[0.045,0.128]}},
  {"glosa":"wind","resultado":"activada","desde":"el de hoy","sha256":"e13cd75af2db","pasos":"soft+depth","forma":{"hoy":[0.115,0.232],"nuevo":[0.071,0.124]}},
  {"glosa":"cousin","resultado":"activada","desde":"el de hoy","sha256":"8b2d5de1c9ea","pasos":"ninguno","forma":{"hoy":[0.088,0.194],"nuevo":[0.045,0.115]}}
+]},
+{ "lote": 132, "causa": "AMARILLA sin ajustar", "fecha": "2026-12-24", "ajuste": 8, "activadas": 13, "sin_fallas": 13, "palabras": [
+ {"glosa":"twenty three","resultado":"sin activar","motivo":"a la vista: el dedo medio se dobla delante del índice; en el video los dos quedan rectos","desde":"el de hoy","sha256":"399b2f40adf2","pasos":"soft+depth+face","forma":{"hoy":[0.153,0.249],"nuevo":[0.045,0.119]}},
+ {"glosa":"paper","resultado":"activada","desde":"el de hoy","sha256":"f9052c252707","pasos":"soft+depth+face","forma":{"hoy":[0.115,0.308],"nuevo":[0.045,0.101]}},
+ {"glosa":"not me","resultado":"activada","desde":"el de hoy","sha256":"6a550e89b1a1","pasos":"soft+depth+face","forma":{"hoy":[0.119,0.247],"nuevo":[0.047,0.09]}},
+ {"glosa":"well built","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"6e78a7bfd273","pasos":"soft+depth+face","forma":{"hoy":[0.147,0.347],"nuevo":[0.068,0.295]}},
+ {"glosa":"stupid","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"755a788cb227","pasos":"soft+depth+face","forma":{"hoy":[0.176,0.323],"nuevo":[0.109,0.263]}},
+ {"glosa":"health","resultado":"activada","desde":"el de hoy","sha256":"b48715b5523f","pasos":"soft+depth","forma":{"hoy":[0.131,0.294],"nuevo":[0.066,0.15]}},
+ {"glosa":"smell","resultado":"activada","desde":"el de hoy","sha256":"762c30ab1e88","pasos":"soft+depth+face","forma":{"hoy":[0.132,0.24],"nuevo":[0.093,0.147]}},
+ {"glosa":"say","resultado":"activada","desde":"el de hoy","sha256":"43f830a22c2d","pasos":"soft+depth","forma":{"hoy":[0.092,0.219],"nuevo":[0.063,0.154]}},
+ {"glosa":"mountain climbing","resultado":"activada","desde":"el de hoy","sha256":"6734d2e44ae3","pasos":"soft+depth+face","forma":{"hoy":[0.11,0.192],"nuevo":[0.026,0.055]}},
+ {"glosa":"crucify","resultado":"sin activar","motivo":"a la vista: el puño se estira y el índice queda largo y hacia arriba","desde":"el de hoy","sha256":"b595dd223a19","pasos":"soft+depth","forma":{"hoy":[0.143,0.333],"nuevo":[0.056,0.119]}},
+ {"glosa":"lasik","resultado":"activada","desde":"el de hoy","sha256":"785aa2540b0e","pasos":"soft+depth+face","forma":{"hoy":[0.123,0.277],"nuevo":[0.063,0.127]}},
+ {"glosa":"p","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"bf7ce136cccd","pasos":"soft+depth+face","forma":{"hoy":[0.101,0.312],"nuevo":[0.115,0.2]}},
+ {"glosa":"happy","resultado":"activada","desde":"el de hoy","sha256":"d852b5624629","pasos":"soft+depth","forma":{"hoy":[0.14,0.327],"nuevo":[0.064,0.169]}},
+ {"glosa":"bake","resultado":"activada","desde":"el de hoy","sha256":"fbc9f2c62f4c","pasos":"soft+depth+face","forma":{"hoy":[0.136,0.316],"nuevo":[0.069,0.159]}},
+ {"glosa":"less","resultado":"activada","desde":"el de hoy","sha256":"d96c37adb103","pasos":"soft+depth","forma":{"hoy":[0.154,0.339],"nuevo":[0.067,0.152]}},
+ {"glosa":"which","resultado":"activada","desde":"el de hoy","sha256":"70dc780bf111","pasos":"soft+depth+face","forma":{"hoy":[0.179,0.335],"nuevo":[0.055,0.134]}},
+ {"glosa":"speeding","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"bc5b77b57ba5","pasos":"soft+depth+face","forma":{"hoy":[0.099,0.226],"nuevo":[0.085,0.278]}},
+ {"glosa":"wednesday","resultado":"activada","desde":"el de hoy","sha256":"aad0a5abfaee","pasos":"soft+depth+face","forma":{"hoy":[0.132,0.335],"nuevo":[0.095,0.213]}},
+ {"glosa":"pink","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"3a372c584dd5","pasos":"soft+depth+face","forma":{"hoy":[0.121,0.227],"nuevo":[0.046,0.178]}},
+ {"glosa":"december","resultado":"activada","desde":"el de hoy","sha256":"35ba58ff9904","pasos":"soft+depth+face","forma":{"hoy":[0.099,0.222],"nuevo":[0.038,0.115]}}
 ]}
 ]
 }
