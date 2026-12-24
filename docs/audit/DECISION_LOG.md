@@ -749,6 +749,23 @@ Se midió después del commit de D-I8-48 (`b98e0e4`) y los 40 juicios de imagen 
 - **Al evaluar** se corrigió el programa antes de tener ningún resultado: los contactos venían en metros, y una señal que no se puede medir en una palabra cuenta como igual. El criterio no cambió.
 - **Qué implica para lo demás:** las palabras que eran ROJA y se activaron en T11 y T12 usan el mismo ajuste. Esta prueba no las mide, pero tampoco permite darlas por buenas: por eso T14 comprueba 60 AMARILLA al azar.
 
+## D-I8-50 — Criterios de T13 y decimocuarta vuelta: gira la mano, los dedos casi no cambian (T13, 2026-12-24)
+
+Escrito tras probar con palabras de desarrollo y antes de preparar el primer lote de T13.
+
+1. **Alcance** (decisión de la persona, D-I8-49): solo palabras ROJA. No entran las de `p25.json` ni las 20 de control.
+2. **Condición nueva para activar, además de la regla de siempre** (D-I8-28, D-I8-31, D-I8-32 y D-I8-33) **y de mirar la lámina:** la palabra tiene que cumplir sola el criterio por palabra de D-I8-48, comparada con lo que se ve hoy: mejora en MediaPipe o en la imagen a
+   ciegas, y ninguna de las seis señales empeora. Los límites son los de D-I8-48, sin cambios. El juicio a ciegas se guarda antes de ver los números y antes de abrir la lámina del lote, que dice cuál es la nueva. Es más estricto que en T11 y T12: ahí decidían las mismas medidas que
+   persigue el ajuste, y la prueba de 40 mostró que eso no basta.
+3. **Cuándo se abandona una vuelta:** si, juntando sus dos primeros lotes, entre las palabras que cumplen la regla medida no hay más que mejoren que las que empeoren, tanto en MediaPipe como en la imagen. Se cuenta antes de quitar las que no cumplen, para no elegir solo las buenas.
+4. **Qué cambia en esta vuelta.** De las 86 ROJA con buen video que nunca se activaron, a unas 45 las rechacé a la vista en T11 y T12, casi siempre porque un puño se abría o los dedos se doblaban mal; a otras las dejó fuera que los dedos se atraviesan. El ajuste
+   movía a la vez la muñeca y los dedos. Aquí se prueba primero a girar la mano entera con los dedos de hoy (`angulo` 10 en vez de 0,05) y después con los dedos casi quietos (0,6). La muñeca se queda en su lugar, como en D-I8-36. Se enciende `entry` y se quita lo supuesto (D-I8-44 y D-I8-46).
+   Si falta el contacto con la cara se prueban las cinco formas de D-I8-43, y `high` si falla el lugar o el recorrido. Gana la de menos fallas; si empatan, la que menos cambia los dedos.
+5. **Cómo se eligió:** con 40 de las 86 (hash `T13-dev14:<palabra>`), solo con la regla medida. Cumplen 19 con los dedos fijos, 25 con 0,6 y 21 con 0,25; antes, ninguna. Las 40 entran luego en los lotes, así que ese resultado es optimista. Las señales independientes no se miraron para elegir.
+6. **Quiénes entran, una sola vez,** por hash `T13-lote:<palabra>`: (a) las ROJA que nunca se activaron, desde el clip de su último intento; (b) las ya activadas que fallan en la forma (`yemas` o `yemas_p90`), ajustadas otra vez desde el clip sin ajustar.
+   Las de clip cortado (D-I8-33) comparan las señales con el mismo clip completo sin ajustar, que dura lo mismo. No entran las que cambian de video: lo de hoy es otra seña y las señales no se pueden comparar.
+7. **Volver atrás:** quitar la palabra de `palabras` en `activos.json`; las del grupo (b), apuntarlas a `palabras/ajustadas_antes.json`. Los clips terminan en `_aj14.f16` y el lote lleva `"ajuste": 14`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

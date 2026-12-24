@@ -11,7 +11,7 @@ if (orden !== "medir" || !lista) { console.error(readFileSync(import.meta.filena
 const G = lista.split(",").map((x) => x.trim()).filter(Boolean), P = Math.min(4, G.length), tmp = path.join(AQUI, "out", `ind_${process.pid}`), t0 = Date.now(); mkdirSync(tmp, { recursive: true });
 try {
   writeFileSync(path.join(tmp, "lista.json"), JSON.stringify(G));
-  await Promise.all(Array.from({ length: P }, (_, k) => correr("node", [path.join(AQUI, "cargador.mjs"), "independiente.ts", path.join(tmp, "lista.json"), path.join(tmp, `${k}.json`), prefijo, String(k), String(P)], { maxBuffer: 1 << 26, env: { ...process.env, SIGNSEAL_AUDIT_PORT: String(5190 + k * 7) } })));
+  await Promise.all(Array.from({ length: P }, (_, k) => correr("node", [path.join(AQUI, "cargador.mjs"), "independiente.ts", path.join(tmp, "lista.json"), path.join(tmp, `${k}.json`), prefijo, String(k), String(P)], { maxBuffer: 1 << 26, env: { ...process.env, SIGNSEAL_AUDIT_PORT: String(Number(process.env.SIGNSEAL_AUDIT_PORT ?? 5190) + k * 7) } })));
   const filas = Array.from({ length: P }, (_, k) => JSON.parse(readFileSync(path.join(tmp, `${k}.json`), "utf8"))).flat().sort((a, b) => G.indexOf(a.glosa) - G.indexOf(b.glosa));
   writeFileSync(salida, `[\n${filas.map((f) => JSON.stringify(f)).join(",\n")}\n]\n`); console.log(`${filas.length} palabras en ${Math.round((Date.now() - t0) / 1000)} s · ${salida}`);
 } finally { rmSync(tmp, { recursive: true, force: true }); }
