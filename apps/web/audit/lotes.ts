@@ -11,13 +11,14 @@ import { type RigPose, restPose } from "@signseal/asl-core";
 import type { LpEntry } from "@/lib/lifeprint";
 import { ASL_MODELS } from "@/lib/playerPoses";
 import { decodeF16 } from "@/lib/signs";
-import { AJUSTE_2, AJUSTE_3, ajustarManos, manoAvatar, PESOS } from "./ajuste_mano";
+import { AJUSTE_2, AJUSTE_3, ajustarManos, correrManos, manoAvatar, PESOS } from "./ajuste_mano";
 import { type AvatarNode, cargarAvatar } from "./avatar";
-import { type Animacion, buscar, cargarCatalogo, glb, palabra, PUBLICO, QUIENES, type Quien } from "./catalogo";
+import { type Animacion, buscar, cargarCatalogo, glb, palabra, PUBLICO, QUIENES, type Quien, reloj } from "./catalogo";
 import { dist, type Lado } from "./geom";
 import { fotografiar, pedidoPalabra } from "./laminas";
 import { medirPalabra, recorrer, tramoDe } from "./medir";
 import { cargarModelos } from "./modelos";
+import { serieAvatar } from "./proyeccion";
 import { atraviesa, Mano } from "./rasgos";
 import { type Entrada, original, type Referencia, refPalabra } from "./referencia";
 
@@ -37,6 +38,8 @@ type Saltos = Record<Quien, { mano: number; codo: number; hunde: number }>;
 const SALTO = { mano: 0.08, codo: 0.1, veces: 1.5 };                             // D-I8-31
 const HUNDE = 0.05;                                                              // D-I8-32
 const TOPE = 0.15;                                                               // D-I8-33: con un clip completo en lugar de uno cortado, lo más que se mueve algo en un cuadro
+/** D-I8-36: cuántas veces se corrige la muñeca, qué parte de lo que falta cada vez y lo más que se corre (anchos de hombro) */
+const QUIETA = { vueltas: 4, paso: 0.8, tope: 0.35 };
 type Medidas = Record<Quien, { v: Record<string, number | null>; f: string[]; m2: boolean | null; medible: number }>;
 export interface Fila { glosa: string; id: string; fuente: string; base: string; motivo?: string; antes?: Medidas; nuevo?: Medidas; atraviesa?: { antes: number; nuevo: number }; saltos?: { antes: Saltos; nuevo: Saltos }; pasos?: (typeof PASOS)[number]; pierde?: string[]; gana?: string[]; porque?: string[]; entrada?: Entrada; clave?: string; cuadros?: number; abiertos?: number }
 interface Pedido { salida: string; /** otros pesos, solo para elegirlos con las palabras de desarrollo */ pesos?: Partial<typeof PESOS>; sinTomas?: boolean; palabras: { glosa: string; /** índice de private/i8/palabras con otro clip de partida, y cuál de sus entradas */ indice?: string; origen?: string; base?: string; /** el video de hoy muestra otra seña: "no empeora" no se aplica (D-I8-28, punto 5) */ otra?: boolean; /** ya activada: se vuelve a medir contra su clip de antes, con las reglas de ahora; los pasos que tiene */ repaso?: string; /** 2: con los pesos de la segunda vuelta (D-I8-34) */ ajuste?: number }[] }
@@ -75,6 +78,24 @@ async function medir(pedido: string, parte: number, de: number) {
     for (const q of QUIENES) { const n = { left: 0, right: 0 }, C = recorrer(av[q], a, (t) => { if (t >= tr.a && t < tr.b) for (const h of LADOS) n[h] += Number(av[q].hundida(h) >= 0.5); }); let mano = 0, codo = 0; for (let t = tr.a + 1; t < tr.b; t++) for (const h of LADOS) { mano = Math.max(mano, dist(C[t].mano[h][0], C[t - 1].mano[h][0])); codo = Math.max(codo, dist(C[t].brazo[h].codo, C[t - 1].brazo[h].codo)); } o[q] = { mano, codo, hunde: Math.max(n.left, n.right) / Math.max(1, tr.b - tr.a) }; }
     return o;
   };
+  /**
+   * cuarta vuelta (D-I8-36): el controlador coloca la mano promediando la muñeca y tres yemas, así que al cambiar la forma de los dedos se corre la muñeca. Aquí
+   * se corren los landmarks de la mano lo mismo en sentido contrario, hasta que la muñeca pasa por donde pasa con el clip de partida y los mismos pasos
+   */
+  const quieta = async (dato: (f?: Float32Array) => Promise<A>, F: Float32Array, aspect: number): Promise<Float32Array> => {
+    const muneca = (a: A) => QUIENES.map((q) => serieAvatar(recorrer(av[q], a)).mano), a0 = await dato(), meta = muneca(a0), ref = a0.ref!, T = ref.cuadros.length, r = reloj(a0, ref), tr = tramoDe(a0), paso = r(1) - r(0) || 1;
+    const nada = () => ({ left: Array(T).fill([0, 0]), right: Array(T).fill([0, 0]) }) as Record<Lado, [number, number][]>, C = nada(), E = { left: Array(T).fill(Infinity), right: Array(T).fill(Infinity) } as Record<Lado, number[]>; let D = nada();
+    for (let it = 0; it <= QUIETA.vueltas; it++) {
+      const m = muneca(await dato(correrManos(F, aspect, D))), sig = nada();
+      for (const h of LADOS) for (let t = 0; t < T; t++) {
+        const u = Math.min(tr.b - 1, Math.max(tr.a, t / paso)), i = Math.floor(u), k = u - i, j = Math.min(tr.b - 1, i + 1), en = (n: number, e: number) => QUIENES.reduce((c, _, q) => c + meta[q][h][n]!.w[e] - m[q][h][n]!.w[e], 0) / QUIENES.length;
+        const falta = [0, 1].map((e) => (en(i, e) * (1 - k) + en(j, e) * k) * ref.hombros), queda = Math.hypot(...falta); if (queda < E[h][t]) { E[h][t] = queda; C[h][t] = D[h][t]; } else falta[0] = falta[1] = 0;
+        const v = [0, 1].map((e) => C[h][t][e] + QUIETA.paso * falta[e]), l = Math.hypot(...v), tope = QUIETA.tope * ref.hombros; sig[h][t] = v.map((x) => (l > tope ? (x * tope) / l : x)) as [number, number];
+      }
+      D = sig;
+    }
+    return correrManos(F, aspect, C);
+  };
   const filas: Fila[] = [], tomas: unknown[] = [], videos: Promise<unknown>[] = [];
   for (const [n, w] of P.palabras.entries()) {
     if (n % de !== parte) continue;
@@ -88,21 +109,24 @@ async function medir(pedido: string, parte: number, de: number) {
     const e: Entrada = otra ? { ...e0, ...otra, sign_id: e0.sign_id, fuente: otra.fuente ?? e0.fuente, i8: true } : e0, ref = e.ajustado_de ? null : refPalabra(e);
     if (!ref) { f.motivo = e.ajustado_de ? "ya está ajustada" : "sus landmarks de referencia no están en esta máquina"; continue; }
     if (ref.girada) { f.motivo = "la persona no está de frente: la forma no se puede medir ni ajustar"; continue; }
-    Object.assign(PESOS, PESOS_1, w.ajuste === 2 ? AJUSTE_2 : w.ajuste === 3 ? AJUSTE_3 : {});
-    const r = ajustarManos(decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", e.file))).buffer), e.aspect, ref.palma, MA), dato = f16(r.frames), frames = decodeF16(dato.buffer as ArrayBuffer);
+    Object.assign(PESOS, PESOS_1, w.ajuste === 2 || w.ajuste === 4 ? AJUSTE_2 : {}, w.ajuste === 3 || w.ajuste === 4 ? AJUSTE_3 : {});
+    const r = ajustarManos(decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", e.file))).buffer), e.aspect, ref.palma, MA); let dato = f16(r.frames), frames = decodeF16(dato.buffer as ArrayBuffer);
     f.cuadros = r.cuadros.left + r.cuadros.right; f.abiertos = +r.abiertos.toFixed(3); f.antes = await mide(hoy);
     // D-I8-33: el clip de hoy está cortado; lo que depende de cuánto dura se compara con el completo sin ajustar
     let base = hoy, completo: { m: Medidas; hoy: Saltos } | undefined;
     if (w.base === "rehecho" && otra && !w.otra) { cat.byId.set(s.sign_id, e as LpEntry); base = await palabra(cat, s); completo = { m: await mide(base), hoy: salta(hoy) }; }
-    const mAntes = mete(base), sAntes = salta(base); let mejor: { x: ReturnType<typeof regla>; m: Medidas; a: A; at: { antes: number; nuevo: number }; sa: { antes: Saltos; nuevo: Saltos }; steps: (typeof PASOS)[number] } | null = null;
+    const mAntes = mete(base), sAntes = salta(base); let mejor: { x: ReturnType<typeof regla>; m: Medidas; a: A; at: { antes: number; nuevo: number }; sa: { antes: Saltos; nuevo: Saltos }; steps: (typeof PASOS)[number]; dato: Uint16Array } | null = null;
     for (const steps of PASOS) {
+      if (w.ajuste === 4) {
+        dato = f16(await quieta((x) => { cat.byId.set(s.sign_id, { ...e, ...(x ? { touch: r.touch } : {}), steps } as LpEntry); return palabra(cat, s, x && (() => x)); }, r.frames, e.aspect)); frames = decodeF16(dato.buffer as ArrayBuffer);
+      }
       cat.byId.set(s.sign_id, { ...e, touch: r.touch, steps } as LpEntry); const a = await palabra(cat, s, () => frames), m = await mide(a), at = { antes: mAntes, nuevo: mete(a) }, sa = { antes: sAntes, nuevo: salta(a) }, x = regla(f.antes, m, at, w.otra ? undefined : sa, completo);
-      const puntos = (y: { x: typeof x; m: Medidas }) => (w.otra ? 0 : y.x.porque.length ? 100 : 0) + QUIENES.reduce((k, q) => k + y.m[q].f.length, 0);
-      if (!mejor || puntos({ x, m }) < puntos(mejor)) mejor = { x, m, a, at, sa, steps };
+      const puntos = (y: { x: typeof x; m: Medidas }) => (w.otra ? 0 : 100 * y.x.porque.length) + QUIENES.reduce((k, q) => k + y.m[q].f.length, 0);
+      if (!mejor || puntos({ x, m }) < puntos(mejor)) mejor = { x, m, a, at, sa, steps, dato };
       if ((!x.porque.length || w.otra) && QUIENES.every((q) => !m[q].f.length)) break;
     }
     cat.byId.set(s.sign_id, suya as LpEntry);
-    const { x, m, a, at, sa, steps } = mejor!, clave = `${path.basename(e.file, ".f16")}_aj${w.ajuste ?? ""}`; writeFileSync(path.join(dir, `${clave}.f16`), dato);
+    const { x, m, a, at, sa, steps, dato: elegido } = mejor!, clave = `${path.basename(e.file, ".f16")}_aj${w.ajuste ?? ""}`; writeFileSync(path.join(dir, `${clave}.f16`), elegido);
     const limpia: Entrada = { ...e, file: `i8/palabras/${clave}.f16`, touch: r.touch, steps, ajustado_de: { file: e.file, ...(e.i8 ? { i8: true } : {}) } }; delete limpia.i8;
     Object.assign(f, { nuevo: m, atraviesa: at, saltos: sa, pasos: steps, pierde: x.pierde, gana: x.gana, porque: w.otra ? [] : x.porque, entrada: limpia, clave });
     if (P.sinTomas || f.porque!.length || w.repaso === (Object.keys(steps).join("+") || "ninguno")) continue;                                // la que no cumple la regla no se activa: no hace falta mirarla

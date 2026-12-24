@@ -9,6 +9,7 @@
 //   node tools/audit/lotes.mjs comprobar [ref]                 tras `audit:fidelity --todo --json docs/audit/fidelidad_medida.json`: control y palabras ajenas al lote, iguales que en git
 //   node tools/audit/lotes.mjs preparar 80 --segunda 20       segundo ajuste (D-I8-34, pesos AJUSTE_2) de las palabras que no cumplieron porque los dedos se atraviesan
 //   node tools/audit/lotes.mjs preparar 89 --tercera 20       tercero (D-I8-35, AJUSTE_3) de las rechazadas al mirarlas porque un puño o un dedo cerrado se abría
+//   node tools/audit/lotes.mjs preparar 93 --cuarta 20        cuarto (D-I8-36) de las que no cumplieron la regla medida: además, la muñeca se queda donde la deja el clip de partida
 // Una palabra vuelve a como estaba quitándola de "palabras" en private/i8/activos.json. Nada se sobrescribe: los clips nuevos terminan en _aj.f16.
 import { execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -24,20 +25,20 @@ function quedan() {
   const f = path.join(AQUI, "out/causas.json"); execFileSync("node", [path.join(AQUI, "estados.mjs"), "--causas", f], { stdio: "ignore" });
   return json(f).filter((x) => x.estado === "ROJA" && !control.has(x.glosa) && !hechas.has(x.glosa));
 }
-/** palabras sin activar que admiten otro ajuste, una sola vez cada uno: 2, los dedos se atraviesan (D-I8-34); 3, un puño o un dedo cerrado se abría a la vista (D-I8-35) */
-const VUELTAS = { 2: { causa: "segunda vuelta", desde: ["el de hoy", "rehecho"], si: /dedos se atraviesan/ }, 3: { causa: "tercera vuelta", desde: ["el de hoy", "rehecho", "otro video"], si: /^a la vista: .*(puño|cerrad|se abre|se estira|doblad|mano abierta|se pierde (la V|la pinza|el índice|la mano en Y)|dedos colgando|tres dedos|pierde el cierre|en gancho|como una O)/, no: /yemas|se mete|se hunde|malla|grieta|(manos|dedos) se atraviesan|atraviesa la otra/ } };
+/** palabras sin activar que admiten otro ajuste, una sola vez cada uno: 2, los dedos se atraviesan (D-I8-34); 3, un puño o un dedo cerrado se abría a la vista (D-I8-35); 4, no cumplió la regla medida: primero las del recorrido de la muñeca (D-I8-36) */
+const VUELTAS = { 2: { causa: "segunda vuelta", desde: ["el de hoy", "rehecho"], si: /dedos se atraviesan/ }, 3: { causa: "tercera vuelta", desde: ["el de hoy", "rehecho", "otro video"], si: /^a la vista: .*(puño|cerrad|se abre|se estira|doblad|mano abierta|se pierde (la V|la pinza|el índice|la mano en Y)|dedos colgando|tres dedos|pierde el cierre|en gancho|como una O)/, no: /yemas|se mete|se hunde|malla|grieta|(manos|dedos) se atraviesan|atraviesa la otra/ }, 4: { causa: "cuarta vuelta", desde: ["el de hoy", "rehecho"], si: /^(?!a la vista|en el repaso)/, antes: /recorrido/ } };
 function otraVuelta(n) {
   const v = VUELTAS[n], todas = registro.lotes.flatMap((l) => l.palabras.map((p) => ({ ...p, lote: l.lote, ajuste: l.ajuste }))), activas = new Set(todas.filter((p) => p.resultado === "activada").map((p) => p.glosa)), ya = new Set(todas.filter((p) => p.ajuste === n).map((p) => p.glosa)), ult = new Map(todas.map((p) => [p.glosa, p]));
   const de = (p) => (p.desde === "rehecho" ? { indice: "indice.json", base: "rehecho" } : p.desde === "otro video" ? (({ glosa, ajuste, ...x }) => x)(json(path.join(AQUI, "out/lotes", String(p.lote), "pedido.json"), { palabras: [] }).palabras.find((x) => x.glosa === p.glosa) ?? {}) : {});
   return [...ult.values()].filter((p) => !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && v.desde.includes(p.desde) && v.si.test(p.motivo) && !v.no?.test(p.motivo))
-    .sort((a, b) => (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).map((p) => ({ glosa: p.glosa, ajuste: n, ...de(p) }));
+    .sort((a, b) => Number(!!v.antes?.test(b.motivo)) - Number(!!v.antes?.test(a.motivo)) || (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).map((p) => ({ glosa: p.glosa, ajuste: n, ...de(p) }));
 }
 const guardar = () => writeFileSync(REG, `{\n"_": ${JSON.stringify(registro._ ?? "Lotes de palabras corregidas (T11, D-I8-28 y D-I8-29). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas")},\n"lotes": [\n${registro.lotes.map((l) => `{ "lote": ${l.lote}, "causa": ${JSON.stringify(l.causa)}, "fecha": "${l.fecha}",${l.ajuste ? ` "ajuste": ${l.ajuste},` : ""}${l.regla ? ` "regla": "${l.regla}",` : ""} "activadas": ${l.palabras.filter((p) => p.resultado === "activada").length}, "sin_fallas": ${l.palabras.filter((p) => p.resultado === "activada" && !p.quedan).length}, "palabras": [\n${l.palabras.map((p) => ` ${JSON.stringify(p)}`).join(",\n")}\n]}`).join(",\n")}\n]\n}\n`);
 
 if (orden === "causas") {
   const c = {}; for (const x of quedan()) c[x.causas[0]] = (c[x.causas[0]] ?? 0) + 1; console.log(c);
 } else if (orden === "preparar") {
-  const i = args.indexOf("--pedido"), v = args.includes("--segunda") ? 2 : args.includes("--tercera") ? 3 : 0, causa = v ? VUELTAS[v].causa : i >= 0 ? args[i + 2] ?? "referencia" : args[0], tam = Number(args[1]) || 20;
+  const i = args.indexOf("--pedido"), v = args.includes("--segunda") ? 2 : args.includes("--tercera") ? 3 : args.includes("--cuarta") ? 4 : 0, causa = v ? VUELTAS[v].causa : i >= 0 ? args[i + 2] ?? "referencia" : args[0], tam = Number(args[1]) || 20;
   const palabras = v ? otraVuelta(v).slice(0, Number(args[1]) || 20) : i >= 0 ? json(path.resolve(args[i + 1])) : quedan().filter((x) => x.causas[0] === causa).sort((a, b) => (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).slice(0, tam).map((x) => ({ glosa: x.glosa }));
   if (!palabras.length) { console.error(`no quedan palabras con la causa ${causa}`); process.exit(1); }
   const prohibidas = palabras.filter((x) => control.has(x.glosa)); if (prohibidas.length) { console.error(`son del conjunto fijo y no entran en ningún lote (D-I8-28): ${prohibidas.map((x) => x.glosa).join(", ")}`); process.exit(1); }

@@ -523,6 +523,18 @@ abierta que apunta a la cámara tienen los mismos puntos en la imagen. El punto 
    Tampoco las rechazadas por la medida: en 30 cuyos dedos se atraviesan, cumplirían 0 (2 si se suma `AJUSTE_2`).
 4. El clip nuevo termina en `_aj3.f16` y el lote lleva `"ajuste": 3`. Se vuelve atrás igual que las demás: quitando la palabra de `private/i8/activos.json`.
 
+## D-I8-36 — Cuarta vuelta: la muñeca se queda en su lugar (T11, 2026-12-24)
+
+Escrito tras probar con palabras de desarrollo y antes de preparar el lote 93. Entre las palabras rechazadas por la medida, la causa más frecuente es el recorrido de la muñeca: 123. Un mismo clip pasa por el controlador del avatar, que
+coloca la mano promediando la muñeca y tres yemas. Si el ajuste estira o gira los dedos, la muñeca se corre aunque en el clip no se haya movido.
+
+1. **Cambio:** después del ajuste, los landmarks de la mano se corren en el plano de la imagen, cuadro por cuadro, hasta que la muñeca del avatar pasa por donde pasaba con el clip de partida y los mismos pasos (`quieta`, en `lotes.ts`; `correrManos`,
+   en `ajuste_mano.ts`). Se promedian los dos avatares, son cuatro correcciones del 80 % de lo que falta, y nunca más de 0,35 anchos de hombro. Se suman `AJUSTE_2` y `AJUSTE_3`. La app no cambia: la corrección queda en el clip.
+2. **Cómo se eligió:** con 60 palabras de desarrollo (hash `T11-dev5:<palabra>`): 30 de las 123 y 30 de las 106 rechazadas por otras medidas. De las primeras cumplen la regla 0 con la primera vuelta, 5 con `AJUSTE_3`, 17 si se suma la corrección y 19
+   si se suma `AJUSTE_2`. De las segundas, 9 con la corrección y 12 con todo. Las 60 entran luego en los lotes, así que su resultado es optimista. El lote 93 se preparó primero sin `AJUSTE_2` y cumplían 7 de 20; se preparó de nuevo, sin haberlo mirado.
+3. **Quiénes entran:** las rechazadas por la medida que parten del clip de hoy o del rehecho, una sola vez; primero las del recorrido. No entran las rechazadas a la vista. La regla, los umbrales y la mirada son los mismos. Cuando ninguna combinación de pasos cumple, `lotes.json` anota ahora la que tiene menos motivos en contra; no cambia quién se activa.
+4. El clip nuevo termina en `_aj4.f16` y el lote lleva `"ajuste": 4`. Se vuelve atrás igual que las demás.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

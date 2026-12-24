@@ -31,6 +31,12 @@ export const PESOS = { yema: 1.6, z: 0.12, giro: 0.12, angulo: 0.05, distal: 0.1
 export const AJUSTE_2 = { choca: 8, holgura: -0.02 };
 /** tercera vuelta (D-I8-35), solo para las rechazadas a la vista porque un puño o un dedo cerrado se abría: los dedos que hoy están cerrados conservan sus ángulos */
 export const AJUSTE_3 = { firme: 1 };
+/** landmarks de las manos corridos en el plano de la imagen, cuadro por cuadro: `d[lado][t]`, en altos de imagen con Y hacia arriba. Los demás puntos no cambian */
+export function correrManos(frames: Float32Array, aspect: number, d: Record<Side, (readonly [number, number] | null)[]>): Float32Array {
+  const out = new Float32Array(frames), T = frames.length / (K * 4);
+  for (const side of ["left", "right"] as Side[]) for (let t = 0; t < T; t++) { const v = d[side][t]; if (v) for (let j = 0; j < 21; j++) { const i = (t * K + HAND0[side] + j) * 4; out[i] += v[0] / aspect; out[i + 1] -= v[1]; } }
+  return out;
+}
 /**
  * grados: [mínimo, máximo] de cada parámetro. Dedos: nudillo, apertura, falange media, distal. Pulgar: flexión, apertura, dos bisagras y giro del eje. El
  * nudillo no pasa de 78°: cerca de 90° el solver no puede leer la apertura del dedo y el redondeo del archivo lo hacía saltar 30° de un cuadro a otro

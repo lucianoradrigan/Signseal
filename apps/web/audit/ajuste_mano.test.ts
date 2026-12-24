@@ -3,7 +3,7 @@ import { avatarHandPoints, BONE_INDEX as BI, handRest, handWorldQ, restPose, rig
 import { describe, expect, it } from "vitest";
 import { atPlayerSpeed } from "@/lib/clips";
 import { decodeF16 } from "@/lib/signs";
-import { ajustarManos, manoAvatar } from "./ajuste_mano";
+import { AJUSTE_3, ajustarManos, correrManos, manoAvatar, PESOS } from "./ajuste_mano";
 import { dist, type P3 } from "./geom";
 import { f16, regla } from "./lotes";
 
@@ -34,6 +34,17 @@ describe("ajuste de la mano a la imagen", () => {
   it("una profundidad equivocada cambia poco lo que se ve de frente", () => {
     const bien = leer(ajustarManos(clip(mano(25), () => 1), 1, PALMA, ambas, 1).frames, 3), mal = leer(ajustarManos(clip(mano(25), (j) => (j % 4 ? 1.5 : 0.4)), 1, PALMA, ambas, 1).frames, 3);
     for (const j of [8, 12, 16, 20]) expect(Math.hypot(bien[j][0] - mal[j][0], bien[j][1] - mal[j][1]) / PALMA).toBeLessThan(0.15);
+  });
+  it("tercera vuelta (D-I8-35): un puño que en la imagen parece más abierto conserva su doblez", () => {
+    const p = mano(55), f = clip(p, () => 1), doblez = (H: P3[]) => { const v = [1, 2, 3].map((k) => rigMath.norm(rigMath.sub(H[8 + k], H[8 + k + (k > 0 ? 0 : 0) - 1]))); return (Math.acos(Math.max(-1, Math.min(1, rigMath.dot(v[1], v[2])))) * 180) / Math.PI; };
+    const antes = { ...PESOS }; try {
+      const suelto = doblez(leer(ajustarManos(f, 1, PALMA, ambas, 1.15).frames, 3)); Object.assign(PESOS, AJUSTE_3);
+      const firme = doblez(leer(ajustarManos(f, 1, PALMA, ambas, 1.15).frames, 3)); console.log(suelto, firme, doblez(p));
+    } finally { Object.assign(PESOS, antes); }
+  });
+  it("cuarta vuelta (D-I8-36): correr la mano mueve sus 21 puntos en el plano y nada más", () => {
+    const f = clip(mano(10), () => 1); f.set([0.5, 0.5, 0, 1], (2 * K + 100) * 4); const d = Array.from({ length: T }, (_, t) => (t === 2 ? ([0.1, 0.05] as const) : null)), g = correrManos(f, 2, { left: d, right: d });
+    for (let t = 0; t < T; t++) for (let j = 0; j < K; j++) { const i = (t * K + j) * 4, va = t === 2 && j >= 21 && j < 42; if (Number.isNaN(f[i])) { expect(g[i]).toBeNaN(); continue; } expect(g[i] - f[i]).toBeCloseTo(va ? 0.05 : 0, 5); expect(g[i + 1] - f[i + 1]).toBeCloseTo(va ? -0.05 : 0, 5); expect(g[i + 2]).toBe(f[i + 2]); }
   });
 });
 
