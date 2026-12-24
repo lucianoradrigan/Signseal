@@ -1,5 +1,5 @@
 {
-"_": "Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-43). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada",
+"_": "Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-44). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada",
 "lotes": [
 { "lote": 1, "causa": "solver", "fecha": "2026-12-24", "activadas": 16, "sin_fallas": 10, "palabras": [
  {"glosa":"pepsi","resultado":"activada","desde":"el de hoy","sha256":"d87b1d041aa0","pasos":"soft+depth+face","forma":{"hoy":[0.239,0.579],"nuevo":[0.052,0.137]},"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
@@ -3398,6 +3398,28 @@
  {"glosa":"picnic","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"7b1abd428730","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.167,0.298],"nuevo":[0.095,0.321]}},
  {"glosa":"happy independence day","resultado":"sin activar","motivo":"a la vista: el índice se cierra al abrir los brazos; en el video ya apunta","desde":"el de hoy","sha256":"a638137250bf","pasos":"ninguno","parte":0.75,"forma":{"hoy":[0.162,0.357],"nuevo":[0.088,0.215]}},
  {"glosa":"that","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"a98aa8c71caf","pasos":"ninguno","parte":0.75,"forma":{"hoy":[0.11,0.195],"nuevo":[0.105,0.196]}}
+]},
+{ "lote": 162, "causa": "una parte del ajuste", "fecha": "2026-12-24", "ajuste": 9, "activadas": 4, "sin_fallas": 4, "palabras": [
+ {"glosa":"fire","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"4b7fb2c2b3aa","pasos":"soft","parte":0.75,"forma":{"hoy":[0.162,0.277],"nuevo":[0.09,0.243]}},
+ {"glosa":"creepy creatures","resultado":"sin activar","motivo":"recorrido 0.884 → 0.678 (M)","desde":"el de hoy","sha256":"52df992f887a","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.08,0.184],"nuevo":[0.041,0.118]}},
+ {"glosa":"grandfather","resultado":"activada","desde":"el de hoy","sha256":"fd3fef72d567","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.1,0.217],"nuevo":[0.067,0.162]}},
+ {"glosa":"serious","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"c3e7527afc60","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[null,null],"nuevo":[null,null]}},
+ {"glosa":"disgusted","resultado":"activada","desde":"el de hoy","sha256":"4074ee352d51","pasos":"soft+depth+face","parte":0.5,"forma":{"hoy":[0.1,0.2],"nuevo":[0.057,0.103]}},
+ {"glosa":"christmas eve","resultado":"sin activar","motivo":"deja de pasar: yemas_p90 (W), yemas_p90 (M); fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"0c6bb1a28187","pasos":"soft+depth","parte":0.75,"forma":{"hoy":[0.118,0.308],"nuevo":[0.072,0.415]}},
+ {"glosa":"fifteen","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"b9b090ff1c61","pasos":"soft+depth","parte":0.5,"forma":{"hoy":[0.159,0.26],"nuevo":[0.137,0.216]}},
+ {"glosa":"hat","resultado":"activada","desde":"el de hoy","sha256":"7f71c13215fd","pasos":"ninguno","parte":0.5,"forma":{"hoy":[0.132,0.246],"nuevo":[0.081,0.15]}},
+ {"glosa":"boiling mad","resultado":"activada","desde":"el de hoy","sha256":"740a2aac7eda","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.101,0.204],"nuevo":[0.052,0.105]}},
+ {"glosa":"bathroom","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"d0ebc9f95f91","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[null,null],"nuevo":[null,null]}},
+ {"glosa":"thirteen","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"b83c65256f49","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.122,0.258],"nuevo":[0.088,0.268]}},
+ {"glosa":"table","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"ffbf2f2de910","pasos":"ninguno","parte":0.75,"forma":{"hoy":[0.123,0.26],"nuevo":[0.075,0.2]}},
+ {"glosa":"woman","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"b5a733f7d2aa","pasos":"soft+depth","parte":0.5,"forma":{"hoy":[0.151,0.285],"nuevo":[0.136,0.23]}},
+ {"glosa":"allergies","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"c0b71f461fb0","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.111,0.233],"nuevo":[0.083,0.222]}},
+ {"glosa":"doll","resultado":"sin activar","motivo":"deja de pasar: yemas_p90 (W), yemas_p90 (M); fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"4c275b44f3a7","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.11,0.349],"nuevo":[0.073,0.377]}},
+ {"glosa":"abstract","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"372619e245cc","pasos":"soft+depth+face","parte":0.75,"forma":{"hoy":[0.137,0.248],"nuevo":[0.118,0.206]}},
+ {"glosa":"about","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"f8fd1ff723b4","pasos":"soft+depth","parte":0.75,"forma":{"hoy":[0.158,0.285],"nuevo":[0.104,0.239]}},
+ {"glosa":"hedgehog","resultado":"sin activar","motivo":"a la vista: la palma se mete en la ropa y solo se ven los dedos; hoy queda delante","desde":"el de hoy","sha256":"69cdb8ef53cd","pasos":"soft+depth","parte":0.75,"forma":{"hoy":[0.161,0.331],"nuevo":[0.08,0.148]}},
+ {"glosa":"dishes","resultado":"sin activar","motivo":"deja de pasar: yemas_p90 (W); fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"164043e3cb12","pasos":"soft+depth+face","parte":0.5,"forma":{"hoy":[0.159,0.308],"nuevo":[0.118,0.37]}},
+ {"glosa":"sweetheart","resultado":"sin activar","motivo":"la mano se hunde en el cuerpo en más cuadros: 0.50 → 0.83 (W); la mano se hunde en el cuerpo en más cuadros: 0.10 → 0.48 (M)","desde":"el de hoy","sha256":"907c86de3977","pasos":"soft+depth","parte":0.75,"forma":{"hoy":[0.143,0.243],"nuevo":[0.069,0.138]}}
 ]}
 ]
 }

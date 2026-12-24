@@ -42,7 +42,7 @@ ida y vuelta (`avatarFlags.json`).
 | Letras | 26 | 0 | 0 | 26 | — | — |
 | Palabras | 1 951 | 0 | 531 | 1 420 | — | — |
 
-Medido el 2026-12-24 en el commit `4d1adcb`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `00407ca`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -106,8 +106,8 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Malla o retarget | 60 | 111 | La pose cumple y el avatar no: proporciones, retarget o piel |
 | Contacto | 117 | 188 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 
-- 1 675 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 340 ROJA y 1 335 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
-- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 637 palabras.
+- 1 679 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 340 ROJA y 1 339 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 641 palabras.
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 109 palabras tienen alguna parte sin medir, y en EAR y YESTERDAY no se pudo medir nada.
 - M2 reconoce 79 de 168 palabras de su vocabulario en Woman y 78 de 168 en Man. No decide el estado.
 
@@ -287,7 +287,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | bobsledding | lhts, nuevo | ROJA | Extracción, Solver | dedos abiertos o cerrados, forma en algunos tramos |  |  |
 | body | lhts, nuevo | AMARILLA |  | — |  |  |
 | body odor | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| boiling mad | lhts | AMARILLA |  | — |  | recorrido |
+| boiling mad | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | bones | lhts, nuevo | AMARILLA |  | — |  |  |
 | book | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | booth | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -578,7 +578,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | disappoint | lhts, nuevo | AMARILLA |  | — |  |  |
 | disaster | lhts, nuevo | AMARILLA |  | — |  |  |
 | discharge | lhts, nuevo | AMARILLA |  | — |  |  |
-| disgusted | lhts | AMARILLA |  | — |  |  |
+| disgusted | lhts, nuevo | AMARILLA |  | — |  |  |
 | dishes | lhts | AMARILLA |  | — |  |  |
 | disney | lhts, nuevo | AMARILLA |  | — |  |  |
 | divide | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -862,7 +862,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | gram | lifeprint, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | grandchildren | lhts, nuevo | AMARILLA |  | — |  |  |
 | granddaughter | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
-| grandfather | lhts | AMARILLA |  | — |  |  |
+| grandfather | lhts, nuevo | AMARILLA |  | — |  |  |
 | grandma | lhts, nuevo | AMARILLA |  | — |  |  |
 | grandmother | lhts | AMARILLA |  | — |  |  |
 | grandpa | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -922,7 +922,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | hard nosed | lhts, nuevo | AMARILLA |  | — |  |  |
 | harp | lifeprint, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | hashtag | lhts, nuevo | AMARILLA |  | — |  | recorrido |
-| hat | lhts | AMARILLA |  | — |  |  |
+| hat | lhts, nuevo | AMARILLA |  | — |  |  |
 | haunted house | lhts, nuevo | AMARILLA |  | — |  |  |
 | have | lifeprint, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | hawaii | lifeprint, nuevo | AMARILLA |  | — |  |  |
