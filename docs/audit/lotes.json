@@ -3172,6 +3172,28 @@
  {"glosa":"movie","resultado":"activada","desde":"el de hoy","sha256":"901b7e00b99e","pasos":"soft+depth+face","forma":{"hoy":[0.092,0.228],"nuevo":[0.048,0.131]}},
  {"glosa":"sour","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"eef87ee1a322","pasos":"soft+depth+face","forma":{"hoy":[0.143,0.219],"nuevo":[0.073,0.199]}},
  {"glosa":"holiday","resultado":"activada","desde":"el de hoy","sha256":"6f1edce78164","pasos":"soft+depth+face","forma":{"hoy":[0.158,0.296],"nuevo":[0.032,0.082]}}
+]},
+{ "lote": 151, "causa": "AMARILLA sin ajustar", "fecha": "2026-12-24", "ajuste": 8, "activadas": 15, "sin_fallas": 15, "palabras": [
+ {"glosa":"jungle","resultado":"sin activar","motivo":"a la vista: la mano se abre plana en el segundo árbol; en el video es un puño con el meñique arriba","desde":"el de hoy","sha256":"ba65555b4441","pasos":"soft+depth+face","forma":{"hoy":[0.095,0.302],"nuevo":[0.067,0.171]}},
+ {"glosa":"boy","resultado":"activada","desde":"el de hoy","sha256":"265dc96e121a","pasos":"soft+depth+face","forma":{"hoy":[0.157,0.259],"nuevo":[0.065,0.108]}},
+ {"glosa":"dad","resultado":"activada","desde":"el de hoy","sha256":"ed9be8474d67","pasos":"soft+depth+face","forma":{"hoy":[0.097,0.246],"nuevo":[0.057,0.109]}},
+ {"glosa":"plane","resultado":"activada","desde":"el de hoy","sha256":"27385d396974","pasos":"soft+depth","forma":{"hoy":[0.167,0.272],"nuevo":[0.069,0.17]}},
+ {"glosa":"spell","resultado":"sin activar","motivo":"los dedos se atraviesan -0.10 → -0.04","desde":"el de hoy","sha256":"69f4d4c21c95","pasos":"soft+depth+face","forma":{"hoy":[0.101,0.265],"nuevo":[0.043,0.118]}},
+ {"glosa":"blanket","resultado":"activada","desde":"el de hoy","sha256":"d900645034b2","pasos":"soft+depth+face","forma":{"hoy":[0.137,0.25],"nuevo":[0.042,0.115]}},
+ {"glosa":"wireless","resultado":"activada","desde":"el de hoy","sha256":"88d69956ebf8","pasos":"soft+depth","forma":{"hoy":[0.137,0.282],"nuevo":[0.059,0.155]}},
+ {"glosa":"z","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"3739724f7d4a","pasos":"soft+depth+face","forma":{"hoy":[0.164,0.286],"nuevo":[0.057,0.353]}},
+ {"glosa":"lunch","resultado":"activada","desde":"el de hoy","sha256":"6c53536de803","pasos":"soft+depth+face","forma":{"hoy":[0.126,0.249],"nuevo":[0.074,0.146]}},
+ {"glosa":"listen","resultado":"activada","desde":"el de hoy","sha256":"f76303060e38","pasos":"soft+depth","forma":{"hoy":[0.133,0.309],"nuevo":[0.094,0.214]}},
+ {"glosa":"broil","resultado":"activada","desde":"el de hoy","sha256":"2671144331b5","pasos":"soft+depth+face","forma":{"hoy":[0.13,0.306],"nuevo":[0.053,0.11]}},
+ {"glosa":"pose","resultado":"activada","desde":"el de hoy","sha256":"e4ebdea672cf","pasos":"soft+depth+face","forma":{"hoy":[0.16,0.308],"nuevo":[0.033,0.134]}},
+ {"glosa":"hallway","resultado":"activada","desde":"el de hoy","sha256":"83b8ad35f6e8","pasos":"soft+depth+face","forma":{"hoy":[0.132,0.274],"nuevo":[0.038,0.148]}},
+ {"glosa":"bright","resultado":"activada","desde":"el de hoy","sha256":"317a0d6fefc5","pasos":"soft+depth+face","forma":{"hoy":[0.121,0.283],"nuevo":[0.039,0.119]}},
+ {"glosa":"hospital","resultado":"activada","desde":"el de hoy","sha256":"f1b3c60294b3","pasos":"soft+depth+face","forma":{"hoy":[0.142,0.258],"nuevo":[0.051,0.097]}},
+ {"glosa":"staff","resultado":"activada","desde":"el de hoy","sha256":"2b4693e40a29","pasos":"soft+depth","forma":{"hoy":[0.101,0.246],"nuevo":[0.039,0.084]}},
+ {"glosa":"eyeth","resultado":"activada","desde":"el de hoy","sha256":"7abdfc027169","pasos":"soft+depth+face","forma":{"hoy":[0.162,0.33],"nuevo":[0.057,0.156]}},
+ {"glosa":"high","resultado":"activada","desde":"el de hoy","sha256":"ddb58a3060dd","pasos":"ninguno","forma":{"hoy":[0.146,0.348],"nuevo":[0.092,0.23]}},
+ {"glosa":"touchdown","resultado":"sin activar","motivo":"a la vista: los dedos se doblan arriba; la mano del video sale del cuadro y hoy queda recta","desde":"el de hoy","sha256":"5b01696d0b15","pasos":"soft+depth+face","forma":{"hoy":[0.138,0.351],"nuevo":[0.082,0.171]}},
+ {"glosa":"negative thinking","resultado":"sin activar","motivo":"a la vista: el índice deja de llegar a la palma; en el video la toca","desde":"el de hoy","sha256":"92ccbb6019b6","pasos":"soft+depth+face","forma":{"hoy":[0.144,0.289],"nuevo":[0.049,0.144]}}
 ]}
 ]
 }
