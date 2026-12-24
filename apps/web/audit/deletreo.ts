@@ -8,6 +8,8 @@ import * as THREE from "three";
 import { decodeClip, mirrorPose, slerpPose, type RigPose, type TimelineSegment } from "@signseal/asl-core";
 import { spellClips, spellTiming } from "@/lib/clips";
 import { SPELL_WORDS } from "@/lib/letters";
+import { createHandCamera, handReader } from "@/avatar/handCamera";
+import { autoView, NEAR } from "@/lib/handView";
 import { buildSequence, handFollow, isStillLetter, type PlayerClip } from "@/lib/playerPoses";
 import { type AvatarNode, cargarAvatar, type Cuadro } from "./avatar";
 import { type Catalogo, cargarCatalogo, glb, letra, type Quien } from "./catalogo";
@@ -21,11 +23,11 @@ export const RITMOS = [1, 2, 3, 4], MIN_BUENOS = 3, EN_SITIO = 0.25, SALTO = 0.5
 export const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
-export interface Deletreo { palabra: string; ritmo: number; poses: RigPose[]; segs: TimelineSegment[]; slide: [number, number, number][]; clips: PlayerClip[] }
+export interface Deletreo { palabra: string; ritmo: number; poses: RigPose[]; segs: TimelineSegment[]; slide: [number, number, number][]; room: [number, number, number][]; clips: PlayerClip[] }
 /** lo que el reproductor arma para una palabra en Spelling */
 export function armar(cat: Catalogo, palabra: string, ritmo: number): Deletreo {
   const s = buildSequence(spellClips(palabra, cat.alpha, ritmo), cat.lib, spellTiming(ritmo).trans);
-  return { palabra, ritmo, poses: s.poses, segs: s.segments, slide: s.slide, clips: s.clips };
+  return { palabra, ritmo, poses: s.poses, segs: s.segments, slide: s.slide, room: s.room, clips: s.clips };
 }
 
 export interface LetraMedida { letra: string; /** cuadros sostenidos */ cuadros: number; /** la racha más larga de cuadros con todos los rasgos y en su sitio */ buenos: number; /** rasgos que fallan en más cuadros */ falla: string; /** segunda de una doble: cuánto se desplaza hacia afuera (palmas, de frente) y en cuántos cuadros */ doble?: number; paso?: number }
@@ -83,15 +85,15 @@ export interface Recuadro { palabra: string; letras: string; ritmo: number; velo
 /** la misma cámara que SignPlayer, a 60 cuadros de pantalla por segundo: dónde queda la mano en el cuadro a la mitad de cada letra */
 export function recuadro(av: AvatarNode, d: Deletreo, mano: Dominante, velocidad: number): Recuadro[] {
   const lado: Lado = mano === "zurda" ? "left" : "right", B = (n: string) => av.model.bones.get(lado + n)!.getWorldPosition(new THREE.Vector3()), k = av.ctl.reach.scale.body, m = mano === "zurda" ? -1 : 1;
-  const S = d.segs.filter((s) => !s.transition), medio = S.map((s) => (s.start + s.end - 1) / 2), visto = new Map<number, number>(), tgt = new THREE.Vector3();
-  let palma = 1, primero = true;
+  const S = d.segs.filter((s) => !s.transition), medio = S.map((s) => (s.start + s.end - 1) / 2), visto = new Map<number, number>(), camara = createHandCamera(), leer = handReader(av.root);
+  let palma = 1;
   for (let t = 0; t < d.poses.length - 1; t += velocidad / 2) {
     const i = Math.floor(t), j = i + 1, w = t - i, p = slerpPose(d.poses[i], d.poses[j], w), sl = d.slide[i].map((x, c) => (x + (d.slide[j][c] - x) * w) * k);
     av.poner(mano === "zurda" ? mirrorPose(p) : p, 1 / 60);
     const a = B("Hand"), b = B("MiddleProximal"); palma = a.distanceTo(b);
-    const c = a.lerp(b, 0.95), meta = c.clone().sub(new THREE.Vector3(m * sl[0], sl[1], sl[2]));
-    tgt.lerp(meta, primero ? 1 : handFollow(tgt.distanceTo(meta), isStillLetter(d.clips[d.segs.find((g) => t >= g.start && t < g.end)?.clip ?? -1]))); primero = false;
-    medio.forEach((x, n) => { if (Math.abs(t - x) <= velocidad / 4 + 1e-9) visto.set(n, (-m * (c.x - tgt.x)) / palma); });
+    const c = a.lerp(b, 0.95), clip = d.segs.find((g) => t >= g.start && t < g.end)?.clip ?? 0, r = d.room[clip];
+    camara.update({ hands: [leer(lado)!], view: autoView(), aspect: 0.93, near: NEAR.alone, slide: new THREE.Vector3(m * sl[0], sl[1], sl[2]), room: new THREE.Vector3(m * r[0], r[1], r[2]).multiplyScalar(k), follow: (q) => handFollow(q, isStillLetter(d.clips[clip])) });
+    medio.forEach((x, n) => { if (Math.abs(t - x) <= velocidad / 4 + 1e-9) visto.set(n, (-m * (c.x - camara.camera.position.x)) / palma); });
   }
   return S.flatMap((_, n) => (n && d.palabra[n] === d.palabra[n - 1] ? [{ palabra: d.palabra, letras: d.palabra[n] + d.palabra[n], ritmo: d.ritmo, velocidad, corre: r3(visto.get(n)! - visto.get(n - 1)!) }] : []));
 }

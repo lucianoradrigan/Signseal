@@ -397,8 +397,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
           if (hands.length) {
             // letras dobles: la cámara mira donde estaría la mano sin correrse; si la siguiera, a velocidad lenta las dos letras
             // se verían iguales y en el mismo sitio (I8, T09)
-            const alone = handOnly || handsAlone(s.hand), k = useGlb ? glb!.scale ?? 1 : 1, sl = tl.slide[i0].map((x, n) => (x + (tl.slide[i1][n] - x) * wgt) * k), slide = new THREE.Vector3(s.mirror ? -sl[0] : sl[0], sl[1], sl[2]);
-            zoomer.update({ hands, view: s.hand, aspect: handAspect, near: alone ? NEAR.alone : NEAR.body, slide, follow: (d) => (s.playing ? handFollow(d, isStillLetter(eff[clip])) : 1) });
+            const alone = handOnly || handsAlone(s.hand), k = useGlb ? glb!.scale ?? 1 : 1, sl = tl.slide[i0].map((x, n) => x + (tl.slide[i1][n] - x) * wgt), aside = (q: number[], n: number) => new THREE.Vector3(s.mirror ? -q[0] : q[0], q[1], q[2]).multiplyScalar(n);
+            zoomer.update({ hands, view: s.hand, aspect: handAspect, near: alone ? NEAR.alone : NEAR.body, slide: aside(sl, k), room: aside(tl.room[clip] ?? [0, 0, 0], k), follow: (d) => (s.playing ? handFollow(d, isStillLetter(eff[clip])) : 1) });
             // solo las manos: se dibuja una copia con la muñeca rígida y el borde tapado (zoomHand.ts) y el resto se oculta mientras se dibuja el
             // recuadro. Sin planos de recorte: cortaban dedos según la pose
             const hidden: { visible: boolean }[] = [], zoom = root && alone ? sides.flatMap((x) => zoomHandMeshes(THREE, root, x)) : [];

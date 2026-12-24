@@ -145,6 +145,8 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
     per[i] = per[i].map((p) => slideOut(p, "right", run * SLIDE));
     slides[i] = handCenter(per[i][0]).map((x, k) => x - a[k]) as [number, number, number];
   }
+  // y cuánto llegará a correrse en la última de la serie: el recuadro reserva ese sitio desde la primera (T17)
+  const room = slides.slice(); for (let i = room.length - 2; i >= 0; i--) if (clips[i].kind === "letter" && clips[i + 1].kind === "letter" && clips[i].label === clips[i + 1].label) room[i] = room[i + 1];
   const out: RigPose[] = [], slide: [number, number, number][] = [];
   const first = per[0]?.[0], last = per[per.length - 1]?.at(-1);
   if (first) for (let k = 1; k <= rest.in; k++) { out.push(idle ? slerpPose(idle, first, ease(k / (rest.in + 1))) : first); slide.push(slides[0]); }
@@ -156,7 +158,7 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
     for (const p of ps) { out.push(p); slide.push(slides[i]); }
   });
   if (last) for (let k = 1; k <= rest.out; k++) { out.push(idle ? slerpPose(last, idle, ease(k / (rest.out + 1))) : last); slide.push(slides[slides.length - 1]); }
-  return { poses: out, slide };
+  return { poses: out, slide, room };
 }
 
 /**
@@ -164,7 +166,7 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
  * cuadro, cuánto se corrió la mano por ser una letra repetida (metros del contrato). `rest`: subir y bajar el brazo en cuadros
  * aparte si el primer o el último clip es una letra.
  */
-export interface Sequence { clips: PlayerClip[]; frames: Frames; segments: TimelineSegment[]; poses: RigPose[]; slide: [number, number, number][] }
+export interface Sequence { clips: PlayerClip[]; frames: Frames; segments: TimelineSegment[]; poses: RigPose[]; slide: [number, number, number][]; /** por clip: lo que se corre la última letra de su serie repetida */ room: [number, number, number][] }
 export function buildSequence(clips: PlayerClip[], lib: ClipLib | null, trans = TRANS, rest = true): Sequence {
   const eff = effectiveClips(clips, lib), n = (c?: PlayerClip) => (rest && c?.kind === "letter" ? REST : 0), r = { in: n(eff[0]), out: n(eff.at(-1)) };
   return { clips: eff, ...buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? trans : 0, r), ...sequencePoses(eff, lib, trans, r) };

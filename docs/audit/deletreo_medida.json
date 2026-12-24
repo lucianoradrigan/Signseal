@@ -1,5 +1,5 @@
 {
- "commit": "22fb5fb",
+ "commit": "362098f+cambios",
  "criterios": "D-I8-19",
  "limites": {
   "buenos": 3,
@@ -41,7 +41,7 @@
    "entre_letras_max": 0.15,
    "cruce_entre_letras_max": 0.188,
    "doble_min": 0.372,
-   "doble_en_recuadro_min": 0.342,
+   "doble_en_recuadro_min": 0.331,
    "alfabeto_alcanzan": {
     "1/s": 26,
     "2/s": 26,
@@ -133,7 +133,7 @@
    "entre_letras_max": 0.153,
    "cruce_entre_letras_max": 0.188,
    "doble_min": 0.374,
-   "doble_en_recuadro_min": 0.342,
+   "doble_en_recuadro_min": 0.332,
    "alfabeto_alcanzan": {
     "1/s": 26,
     "2/s": 26,
@@ -230,7 +230,7 @@
    "entre_letras_max": 0.232,
    "cruce_entre_letras_max": 0.188,
    "doble_min": 0.334,
-   "doble_en_recuadro_min": 0.305,
+   "doble_en_recuadro_min": 0.295,
    "alfabeto_alcanzan": {
     "1/s": 26,
     "2/s": 26,
@@ -322,7 +322,7 @@
    "entre_letras_max": 0.225,
    "cruce_entre_letras_max": 0.185,
    "doble_min": 0.349,
-   "doble_en_recuadro_min": 0.32,
+   "doble_en_recuadro_min": 0.31,
    "alfabeto_alcanzan": {
     "1/s": 26,
     "2/s": 26,

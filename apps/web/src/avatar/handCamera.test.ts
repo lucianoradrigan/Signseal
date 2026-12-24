@@ -52,10 +52,11 @@ describe("encuadre", () => {
     const h = [mano(letra("B")), mano(mirrorPose(letra("B")), "left")], c = createHandCamera(); c.update({ ...quieta, hands: h, view: autoView() });
     expect(peor(h, c.camera)).toBeLessThan(0.95);
   });
-  it("la segunda letra de una doble se ve corrida: la cámara no sigue ese corrimiento", () => {
-    const c = createHandCamera(), h = mano(letra("L")), d = new THREE.Vector3(-0.03, 0, 0), x = (m: HandPoints) => m.pts[0].clone().project(c.camera).x;
-    c.update({ ...quieta, hands: [h], view: autoView() }); const a = x(h), m = { side: h.side, pts: h.pts.map((p) => p.clone().add(d)) };
-    c.update({ ...quieta, hands: [m], view: autoView(), slide: d }); expect(a - x(m)).toBeGreaterThan(0.15);
+  it("letras dobles: la cámara es la misma para las dos, así que la segunda se ve corrida entera", () => {
+    for (const L of ["L", "F", "W"]) {
+      const c = createHandCamera(), h = mano(letra(L)), room = new THREE.Vector3(-0.06, 0, 0), palma = h.pts[0].distanceTo(h.pts[9]), ver = (slide: THREE.Vector3) => { const m = { side: h.side, pts: h.pts.map((p) => p.clone().add(slide)) }; c.update({ ...quieta, hands: [m], view: autoView(), slide, room }); expect(peor([m], c.camera)).toBeLessThan(0.95); return m.pts[0].x - c.camera.position.x; };
+      const a = ver(new THREE.Vector3()), b = ver(room); expect((a - b) / palma).toBeCloseTo(0.06 / palma, 3);
+    }
   });
 });
 

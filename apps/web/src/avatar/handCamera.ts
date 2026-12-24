@@ -62,7 +62,7 @@ export interface HandCamInput {
   /** manos que entran en el cuadro; la primera es la que seña */ hands: HandPoints[];
   view: HandView; aspect: number;
   /** distancia mínima (m): una mano sola no llena el cuadro y se nota si se mueve */ near: number;
-  /** lo que la mano se corrió por ser una letra repetida: la cámara no lo sigue */ slide?: THREE.Vector3;
+  /** letras repetidas: lo que la mano se ha corrido ya y lo que llegará a correrse. La cámara no lo sigue: deja el sitio */ slide?: THREE.Vector3; room?: THREE.Vector3;
   /** fracción de la distancia que recorre la cámara en este cuadro; 1 en pausa */ follow: (d: number) => number;
 }
 
@@ -87,21 +87,24 @@ export function createHandCamera() {
     camera,
     /** el próximo cuadro se encuadra de una vez, sin seguir desde donde estaba */
     cut() { first = true; },
-    update({ hands, view, aspect, near, slide, follow }: HandCamInput) {
+    update({ hands, view, aspect, near, slide, room, follow }: HandCamInput) {
       if (!hands.length) return;
+      // la mano donde está, donde estaría sin correrse y donde acabará: con las tres dentro, el cuadro no cambia de una letra a la siguiente
+      const ends = slide && room && slide.lengthSq() + room.lengthSq() > 0 ? [slide.clone().negate(), room.clone().sub(slide)] : [];
+      const all = ends.length ? [...hands, ...ends.flatMap((e) => hands.map((h) => ({ side: h.side, pts: h.pts.map((p) => p.clone().add(e)) })))] : hands;
       const tx = tan * aspect, want = viewRotation(view.view, hands[0]);
-      box.makeEmpty(); for (const h of hands) for (const p of h.pts) box.expandByPoint(p);
-      box.getCenter(center); goal.copy(center); if (slide) goal.sub(slide);
+      box.makeEmpty(); for (const h of all) for (const p of h.pts) box.expandByPoint(p);
+      box.getCenter(center); goal.copy(center);
       const k = first ? 1 : follow(target.distanceTo(goal));
       if (first || k === 1 || last !== view.view) base.copy(want); else base.slerp(want, Math.max(k, 0.2));
       last = view.view;
       q.copy(base).multiply(turnQ.setFromEuler(euler.set(-view.pitch, view.yaw, 0, "YXZ")));
       X.set(1, 0, 0).applyQuaternion(q); Y.set(0, 1, 0).applyQuaternion(q); Z.set(0, 0, 1).applyQuaternion(q);
-      let need = span(hands, center, tx);
+      let need = span(all, center, tx);
       goal.addScaledVector(X, (r[0] - r[1]) / 2).addScaledVector(Y, (r[2] - r[3]) / 2);
       target.lerp(goal, k); dist += (Math.max(near, need) - dist) * k; first = false;
       // con la cámara ya movida: si algo queda fuera, se aleja y se corre solo lo que falte
-      need = span(hands, target, tx); dist = Math.max(dist, need);
+      need = span(all, target, tx); dist = Math.max(dist, need);
       const dx = into(r[0], r[1], dist * tx), dy = into(r[2], r[3], dist * tan), tall = (2 * dist * tan) / HAND_CAM.fill;
       target.addScaledVector(X, dx).addScaledVector(Y, dy);
       camera.aspect = aspect; camera.zoom = view.zoom; camera.quaternion.copy(q);
