@@ -853,6 +853,13 @@ Tres cosas no salieron como estaba escrito. Los límites (0,08 y 2,5 cm) no camb
 - **`zona`, a la vista: 5 de 6 son reales** (THIRSTY, CURIOUS, WARM, BELIEVE y RECENT; VAMPIRE es dudosa). En THIRSTY y CURIOUS la mano baja de la garganta a la camisa, que es lo que la persona no acepta. En WARM, BELIEVE y RECENT la mano está frente a la boca o en la mejilla en el video y bajo el mentón en los dos avatares.
 - **En Woman no decide,** pero ahí 29 de las 275 también se salen de la zona, casi todas de la cara. Queda anotado en P-31.
 
+## D-I8-54 — Más margen en el encuadre de Man, y HELLO ajustada (T14, P-29, 2026-12-24)
+
+- **Encuadre:** el aire sobre el pelo de Man baja de 12 % a **11 %** (`HAIR_AIR`, `apps/web/src/avatar/scene.ts`). Woman sigue en 12 %. La especificación pide 12 % ± 2 y la prueba no se tocó. En la seña de ejemplo, Man ocupa ahora el **25,57 %** del lienzo (pide más de 25 %) y tiene 11,6 % de aire.
+- **A la vista:** 9 palabras en su cuadro más alto (HELLO, GIRAFFE, TALL, SUN, RAINBOW, HEAVEN, KING, PLEASE y TREE), en los dos avatares: ninguna mano se corta.
+- **HELLO ajustada, activada.** Cumple sola el criterio por palabra de D-I8-48: MediaPipe baja 0,152 palmas de media (Woman, de 0,259 a 0,127; Man, de 0,282 a 0,110), a ciegas se prefirió la ajustada y ninguna otra señal empeora. El juicio se guardó antes de abrir los números. Es el lote 231 de `lotes.json`.
+- **Volver atrás:** `node tools/audit/lotes.mjs retirar '{"hello":"motivo"}'`; el encuadre, con `man: 0.12`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52, por decisión de la persona. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { BONE_INDEX as BI, fk, restPose, rigMath, type RigPose } from "@signseal/asl-core";
 const qaxis = rigMath.qaxis;
 import { createAvatarController } from "./controller";
-import { computeFraming, highestHand } from "./scene";
+import { computeFraming, HAIR_AIR, highestHand } from "./scene";
 import { ARKIT_52, HAND_SHAPES, parseHeadMotion, PRESETS, toArkit } from "./spec";
 import { syntheticModel } from "./synthetic";
 import { makeRetarget } from "./retarget";
@@ -335,6 +335,14 @@ describe("encuadre", () => {
     const cam = new THREE.PerspectiveCamera(f.fov, 4 / 3, 0.01, 20); cam.position.copy(f.position); cam.lookAt(f.target); cam.updateMatrixWorld(true);
     expect(new THREE.Vector3(0, alto, 0).project(cam).y).toBeLessThan(1);
     expect(new THREE.Vector3(0, alto, 0).applyMatrix4(cam.matrixWorldInverse).z).toBeLessThan(0);
+  });
+  it("Man lleva algo menos de aire sobre el pelo (P-29), siempre dentro del 12 % ± 2 de la especificación", () => {
+    const model = syntheticModel({ apose: true });
+    for (const air of Object.values(HAIR_AIR)) {
+      const f = computeFraming(model, 4 / 3, 0, -Infinity, air), alto = (f.target.y - f.bottom) * 2;
+      expect((f.bottom + alto - f.top) / alto).toBeCloseTo(air, 5); expect(air).toBeGreaterThan(0.1); expect(air).toBeLessThan(0.14);
+    }
+    expect(computeFraming(model, 4 / 3)).toEqual(computeFraming(model, 4 / 3, 0, -Infinity, HAIR_AIR.woman));
   });
   it("highestHand: la altura de la mano más alta del clip", () => {
     const model = syntheticModel({ apose: true }), c = createAvatarController(model, { log: () => {} });

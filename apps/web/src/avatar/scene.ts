@@ -27,14 +27,17 @@ export function addAslLights(scene: THREE.Object3D) {
   return g;
 }
 
+/** aire sobre el pelo, en fracción del alto del cuadro. Man lleva menos: con 12 % ocupaba el 25,1 % del lienzo y D-I8-08 pide más de 25 % (P-29, T14) */
+export const HAIR_AIR = { woman: 0.12, man: 0.11 } as const;
+
 export interface Framing { position: THREE.Vector3; target: THREE.Vector3; fov: number; top: number; bottom: number; halfWidth: number }
 
 /**
- * Desde la cintura (hips) hasta 12 % por encima del pelo, ancho para los codos extendidos, fov 32°. `yawDeg`: vista ¾.
+ * Desde la cintura (hips) hasta `air` por encima del pelo (12 %), ancho para los codos extendidos, fov 32°. `yawDeg`: vista ¾.
  * Arriba del pelo: la caja de la malla si hay; si no, la cabeza + 1,3 × (cabeza − cuello).
  * `handTop`: altura máxima de las manos en lo que se va a mostrar; si pasa del pelo, el cuadro se abre para no cortarlas.
  */
-export function computeFraming(model: AslModel, aspect: number, yawDeg = 0, handTop = -Infinity): Framing {
+export function computeFraming(model: AslModel, aspect: number, yawDeg = 0, handTop = -Infinity, air: number = HAIR_AIR.woman): Framing {
   const { root, bones } = model;
   root.updateMatrixWorld(true);
   const P = (n: string) => bones.get(n)?.getWorldPosition(new THREE.Vector3());
@@ -57,7 +60,7 @@ export function computeFraming(model: AslModel, aspect: number, yawDeg = 0, hand
   const shoulderHalf = l && r ? l.distanceTo(r) / 2 : 0.18;
   const reach = le && l && lh ? l.distanceTo(le) + 0.55 * le.distanceTo(lh) : 0.42;
   const halfWidth = shoulderHalf + reach * 0.75;               // codos extendidos hacia los lados (espacio de señas)
-  const H = Math.max((top - bottom) / (1 - 0.12), (handTop - bottom) / (1 - 0.04));   // 12 % sobre el pelo, 4 % sobre la mano
+  const H = Math.max((top - bottom) / (1 - air), (handTop - bottom) / (1 - 0.04));   // `air` sobre el pelo, 4 % sobre la mano
   const fov = CAMERA.fov_deg;
   const t = Math.tan((fov * Math.PI) / 360);
   const dist = Math.max(H / 2 / t, halfWidth / (t * aspect));

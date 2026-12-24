@@ -6,7 +6,7 @@ import * as THREE from "three";
 import type { RigPose } from "@signseal/asl-core";
 import { createAvatarController } from "@/avatar/controller";
 import { loadAslModel } from "@/avatar/load";
-import { addAslLights, computeFraming, setupRenderer } from "@/avatar/scene";
+import { addAslLights, computeFraming, HAIR_AIR, setupRenderer } from "@/avatar/scene";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
 
 export interface Toma {
@@ -41,7 +41,7 @@ async function foto(t: Toma): Promise<string> {
   const cam = new THREE.PerspectiveCamera(30, t.W / t.H, 0.01, 20), ocultas: THREE.Object3D[] = [];
   let zoom: THREE.SkinnedMesh[] = [];
   if (t.vista === "cuerpo") {
-    const f = computeFraming(model, t.W / t.H, 0, Math.max(P("leftMiddleDistal").y, P("rightMiddleDistal").y) + 0.03);
+    const f = computeFraming(model, t.W / t.H, 0, Math.max(P("leftMiddleDistal").y, P("rightMiddleDistal").y) + 0.03, HAIR_AIR[t.url.includes("hombre") ? "man" : "woman"]);
     cam.fov = f.fov; cam.position.copy(f.position); cam.lookAt(f.target);
   } else if (t.vista === "cara") {
     const c = P("head").add(new THREE.Vector3(0, -0.02, 0.06)), g = ((t.giro ?? 0) * Math.PI) / 180, d = 0.3 / Math.tan((15 * Math.PI) / 180);

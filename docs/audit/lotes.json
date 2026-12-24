@@ -4850,6 +4850,9 @@
  {"glosa":"mad","resultado":"sigue la de antes","motivo":"fallan las mismas y la forma no mejora un 20 %; recorrido 1.154 → 1.235 (M)","desde":"el de hoy","sha256":"7199d4b3bac1","pasos":"soft+depth+face+skin+shoulder+entry","contacto":{"glide":5,"tope":0.6},"salto":[0.07,0.07],"forma":{"hoy":[0.047,0.128],"nuevo":[0.049,0.128]}},
  {"glosa":"quite","resultado":"sin activar","motivo":"deja de pasar: yemas_p90 (M)","desde":"el de hoy","sha256":"e6a48cb2f175","pasos":"soft+depth+face+skin+shoulder+entry","contacto":{"glide":5,"tope":1},"salto":[0.19,0.08],"forma":{"hoy":[0.149,0.348],"nuevo":[0.148,0.34]},"gana":["contacto_cara (W)"]},
  {"glosa":"oxygen","resultado":"sigue la de antes","motivo":"recorrido 1.209 → 1.433 (W); recorrido 1.31 → 1.551 (M)","desde":"el de hoy","sha256":"13cc45eb92af","pasos":"soft+skin+shoulder+entry","contacto":{"glide":5,"tope":1},"salto":[0.05,0.07],"forma":{"hoy":[0.154,0.236],"nuevo":[0.155,0.244]},"gana":["contacto_cara (W)","contacto_cara (M)"]}
+]},
+{ "lote": 231, "causa": "HELLO ajustada, sola (P-29, T14)", "fecha": "2026-12-24", "ajuste": 8, "activadas": 1, "sin_fallas": 1, "palabras": [
+ {"glosa":"hello","resultado":"activada","desde":"el de hoy","sha256":"7ab284268ffe","pasos":"soft+depth","independiente":{"mediapipe":1,"deteccion":0,"contactos":0,"amplitud":0,"temblor":0,"imagen":1},"forma":{"hoy":[0.13,0.185],"nuevo":[0.05,0.07]}}
 ]}
 ]
 }
