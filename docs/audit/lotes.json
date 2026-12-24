@@ -3194,6 +3194,28 @@
  {"glosa":"high","resultado":"activada","desde":"el de hoy","sha256":"ddb58a3060dd","pasos":"ninguno","forma":{"hoy":[0.146,0.348],"nuevo":[0.092,0.23]}},
  {"glosa":"touchdown","resultado":"sin activar","motivo":"a la vista: los dedos se doblan arriba; la mano del video sale del cuadro y hoy queda recta","desde":"el de hoy","sha256":"5b01696d0b15","pasos":"soft+depth+face","forma":{"hoy":[0.138,0.351],"nuevo":[0.082,0.171]}},
  {"glosa":"negative thinking","resultado":"sin activar","motivo":"a la vista: el índice deja de llegar a la palma; en el video la toca","desde":"el de hoy","sha256":"92ccbb6019b6","pasos":"soft+depth+face","forma":{"hoy":[0.144,0.289],"nuevo":[0.049,0.144]}}
+]},
+{ "lote": 152, "causa": "AMARILLA sin ajustar", "fecha": "2026-12-24", "ajuste": 8, "activadas": 13, "sin_fallas": 13, "palabras": [
+ {"glosa":"filipino","resultado":"activada","desde":"el de hoy","sha256":"73054495b71b","pasos":"soft+depth+face","forma":{"hoy":[0.162,0.304],"nuevo":[0.091,0.145]}},
+ {"glosa":"just happened","resultado":"activada","desde":"el de hoy","sha256":"c1999a7f5a5b","pasos":"soft+depth+face","forma":{"hoy":[0.172,0.274],"nuevo":[0.079,0.16]}},
+ {"glosa":"humble","resultado":"activada","desde":"el de hoy","sha256":"a7d446376804","pasos":"soft+depth+face","forma":{"hoy":[0.103,0.206],"nuevo":[0.051,0.107]}},
+ {"glosa":"february","resultado":"sin activar","motivo":"los dedos se atraviesan -0.03 → 0.03","desde":"el de hoy","sha256":"6fa1b993264f","pasos":"soft+depth+face","forma":{"hoy":[0.109,0.318],"nuevo":[0.047,0.11]}},
+ {"glosa":"citizen","resultado":"activada","desde":"el de hoy","sha256":"cc1d6a64e1c5","pasos":"soft+depth+face","forma":{"hoy":[0.12,0.293],"nuevo":[0.068,0.127]}},
+ {"glosa":"ear","resultado":"sin activar","motivo":"la persona no está de frente: la forma no se puede medir ni ajustar","desde":"el de hoy"},
+ {"glosa":"w","resultado":"activada","desde":"el de hoy","sha256":"27444581d89d","pasos":"soft+depth+face","forma":{"hoy":[0.131,0.339],"nuevo":[0.034,0.09]}},
+ {"glosa":"corna","resultado":"sin activar","motivo":"deja de pasar: yemas_p90 (W), yemas_p90 (M); fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"332eee2bc7c7","pasos":"ninguno","forma":{"hoy":[0.132,0.308],"nuevo":[0.093,0.373]}},
+ {"glosa":"yes please","resultado":"activada","desde":"el de hoy","sha256":"18278d30316f","pasos":"soft+depth+face","forma":{"hoy":[0.144,0.316],"nuevo":[0.05,0.238]}},
+ {"glosa":"kindergarten","resultado":"activada","desde":"el de hoy","sha256":"4e357f83aa5c","pasos":"soft+depth+face","forma":{"hoy":[0.144,0.302],"nuevo":[0.05,0.125]}},
+ {"glosa":"magic","resultado":"activada","desde":"el de hoy","sha256":"d648dff8072f","pasos":"soft+depth","forma":{"hoy":[0.144,0.308],"nuevo":[0.04,0.086]}},
+ {"glosa":"biology","resultado":"sin activar","motivo":"los dedos se atraviesan -0.02 → 0.07","desde":"el de hoy","sha256":"8a0e444ed426","pasos":"soft+depth+face","forma":{"hoy":[0.156,0.312],"nuevo":[0.043,0.099]}},
+ {"glosa":"help","resultado":"activada","desde":"el de hoy","sha256":"2abc91e3fdec","pasos":"soft+depth+face","forma":{"hoy":[0.15,0.329],"nuevo":[0.046,0.176]}},
+ {"glosa":"quarterback","resultado":"activada","desde":"el de hoy","sha256":"cdbd70114b0f","pasos":"soft+depth+face","forma":{"hoy":[0.158,0.354],"nuevo":[0.053,0.164]}},
+ {"glosa":"c","resultado":"sin activar","motivo":"a la vista: los dedos quedan más rectos que hoy; en el video hacen la curva de la C","desde":"el de hoy","sha256":"f99730e17e24","pasos":"soft+depth+face","forma":{"hoy":[0.139,0.218],"nuevo":[0.049,0.086]}},
+ {"glosa":"valentines day","resultado":"activada","desde":"el de hoy","sha256":"53d1fddc2a48","pasos":"soft+depth+face","forma":{"hoy":[0.139,0.29],"nuevo":[0.06,0.126]}},
+ {"glosa":"crochet","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"c4b005589a21","pasos":"soft+depth+face","forma":{"hoy":[0.147,0.323],"nuevo":[0.103,0.271]}},
+ {"glosa":"hopeful","resultado":"activada","desde":"el de hoy","sha256":"c80f06032274","pasos":"soft+depth+face","forma":{"hoy":[0.126,0.313],"nuevo":[0.043,0.124]}},
+ {"glosa":"shark","resultado":"sin activar","motivo":"a la vista: el índice se dobla en la aleta; en el video la mano está recta, como hoy","desde":"el de hoy","sha256":"81667f55966d","pasos":"soft+depth+face","forma":{"hoy":[0.122,0.296],"nuevo":[0.059,0.151]}},
+ {"glosa":"clinton","resultado":"activada","desde":"el de hoy","sha256":"b640650c2c10","pasos":"soft+depth","forma":{"hoy":[0.157,0.331],"nuevo":[0.058,0.124]}}
 ]}
 ]
 }
