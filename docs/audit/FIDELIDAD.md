@@ -42,7 +42,7 @@ ida y vuelta (`avatarFlags.json`).
 | Letras | 26 | 0 | 0 | 26 | — | — |
 | Palabras | 1 951 | 0 | 498 | 1 453 | — | — |
 
-Medido el 2026-12-24 en el commit `c7cb348`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `30eb00f`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -86,7 +86,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 
 | Motivo de las ROJA (una palabra puede tener varios) | Palabras |
 |---|---|
-| Forma de la mano o dedos | 331 |
+| Forma de la mano o dedos | 330 |
 | Contacto con la cara perdido | 110 |
 | Contacto entre manos perdido | 36 |
 | Lugar de la mano | 11 |
@@ -101,10 +101,10 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Causa | Es la primera | Aparece | Qué quiere decir |
 |---|---|---|---|
 | Referencia | 116 | 116 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
-| Extracción | 159 | 168 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
+| Extracción | 158 | 167 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
 | Solver | 79 | 164 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 50 | 95 | La pose cumple y el avatar no: proporciones, retarget o piel |
-| Contacto | 94 | 152 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
+| Contacto | 95 | 152 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 
 - 1 703 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 329 ROJA y 1 374 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 669 palabras.
@@ -1671,7 +1671,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | sleeping bag | lhts, nuevo | AMARILLA |  | — |  |  |
 | sleepy | lhts, nuevo | AMARILLA |  | — |  |  |
 | sleeve | lhts, nuevo | AMARILLA |  | — |  |  |
-| sleigh | lhts, nuevo | ROJA | Extracción, Contacto | dedos abiertos o cerrados, contacto con la cara (W) |  |  |
+| sleigh | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | slippers | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | sloth | lifeprint, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | slow | lifeprint, nuevo | ROJA | Solver | forma en algunos tramos (W) |  |  |
@@ -1700,7 +1700,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | soda pop coke | lhts, nuevo | AMARILLA |  | — |  |  |
 | soft | lhts | ROJA | Malla o retarget | forma, forma en algunos tramos (M) |  |  |
 | softball | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
-| software | lhts, nuevo | ROJA | Solver | tamaño del recorrido |  |  |
+| software | lhts, nuevo | ROJA | Solver | tamaño del recorrido (M) |  |  |
 | software engineer | lhts, nuevo | AMARILLA |  | — |  |  |
 | soldier | lhts, nuevo | AMARILLA |  | — |  |  |
 | sometimes | lhts, nuevo | AMARILLA |  | — |  |  |
