@@ -16,9 +16,12 @@ export interface LpEntry {
   i8?: boolean;
   /** contacto pulgar–dedo por cuadro de un clip con la mano ajustada al video (T11) */
   touch?: { left?: string; right?: string };
-  /** pasos de limpieza de `videoPoses` encendidos solo en esta palabra (T11): `soft` quita el retraso, `depth` lleva la mano hasta la cara y `face` usa las medidas de la cara del avatar */
-  steps?: { soft?: boolean; depth?: boolean; face?: boolean };
+  /** pasos de limpieza de `videoPoses` encendidos solo en esta palabra (T11): `soft` quita el retraso, `depth` lleva la mano hasta la cara `face` usa las medidas de la cara del avatar y `skin` lleva la yema que toca hasta su piel (T12) */
+  steps?: { soft?: boolean; depth?: boolean; face?: boolean; skin?: boolean };
+  /** contacto con la cara (T12): tramos de cuadros del clip desde `t`, con las yemas que tocan y, por cuadro, [X, Y, peso] de `FaceTouch` */
+  skin?: { left?: SkinSpan[]; right?: SkinSpan[] };
 }
+export interface SkinSpan { t: number; tips: number[]; at: [number, number, number][] }
 export const LP_PREFIX = "LP:";
 export const isLp = (id?: string | null) => !!id && id.startsWith(LP_PREFIX);
 

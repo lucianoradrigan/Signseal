@@ -2,10 +2,10 @@
  * Clips del reproductor compartidos por Spelling, Words y Look up: una seña (video de referencia o plantilla del
  * diccionario) y el deletreo de una palabra con el alfabeto ASL-HG.
  */
-import { type Chip, holdClip, letterFrame, nFrames, PLAYER_FPS, resampleFps } from "@signseal/asl-core";
+import { type Chip, type FaceTouch, holdClip, letterFrame, mixTouch, nFrames, PLAYER_FPS, resampleFps, type SkinTracks } from "@signseal/asl-core";
 import type { PlayerClip } from "@/components/SignPlayer";
 import { LETTER_MOTION } from "@/lib/letters";
-import { LP_PREFIX, type LpEntry } from "@/lib/lifeprint";
+import { LP_PREFIX, type LpEntry, type SkinSpan } from "@/lib/lifeprint";
 import { decodeF16, type Sign } from "@/lib/signs";
 
 export interface AlphaEntry { letra: string; mano: number[][]; ancho: number; alto: number }
@@ -50,7 +50,7 @@ export async function signClip(sign: Sign, lp: LpEntry | undefined, pkg: string)
   if (lp) {
     const r = await fetch(`/avatars/private/${lp.file}`);
     if (!r.ok) throw new Error(`no reference clip for ${sign.glosa}`);
-    return { label: sign.glosa, kind: "sign", frames: decodeF16(await r.arrayBuffer()), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps, ...(lp.i8 ? { i8: true } : {}), ...(lp.touch ? { touch: lp.touch } : {}), ...(lp.steps ? { steps: lp.steps } : {}) };
+    return { label: sign.glosa, kind: "sign", frames: decodeF16(await r.arrayBuffer()), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps, ...(lp.i8 ? { i8: true } : {}), ...(lp.touch ? { touch: lp.touch } : {}), ...(lp.steps ? { steps: lp.steps } : {}), ...(lp.skin ? { skin: skinTracks(lp.skin, lp.n) } : {}) };
   }
   return { label: sign.glosa, kind: "sign", frames: await template(sign, pkg), id: sign.sign_id };
 }
@@ -67,10 +67,22 @@ export async function chipClips(chips: Chip[], o: { signs: Sign[]; byId?: Map<st
   return out;
 }
 
+/** de los tramos del índice a un contacto por cuadro, y al revés */
+export function skinTracks(s: NonNullable<LpEntry["skin"]>, n: number): SkinTracks {
+  const en = (x?: SkinSpan[]) => { const o: (FaceTouch | null)[] = Array(n).fill(null); for (const { t, tips, at } of x ?? []) at.forEach(([u, v, w], i) => { if (t + i < n) o[t + i] = { tips, at: [u, v], w }; }); return o; };
+  return { ...(s.left ? { left: en(s.left) } : {}), ...(s.right ? { right: en(s.right) } : {}) };
+}
+export function skinSpans(x: (FaceTouch | null)[]): SkinSpan[] {
+  const o: SkinSpan[] = [];
+  x.forEach((c, t) => { if (!c) return; const u = o.at(-1); if (u && u.t + u.at.length === t && String(u.tips) === String(c.tips)) u.at.push([...c.at, c.w]); else o.push({ t, tips: c.tips, at: [[...c.at, c.w]] }); });
+  return o;
+}
+
 /** el clip a la velocidad real de su video: cuadros a 30 fps, que es a lo que avanza el reproductor (I8, H1) */
 export function atPlayerSpeed(c: PlayerClip): PlayerClip {
   const frames = resampleFps(c.frames, c.fps);
   if (frames === c.frames) return c;
   const n = nFrames(frames), m = nFrames(c.frames), en = (s?: string) => s && Array.from({ length: n }, (_, i) => s[Math.min(m - 1, Math.round((i * (c.fps ?? PLAYER_FPS)) / PLAYER_FPS))] ?? "-").join("");
-  return { ...c, frames, fps: PLAYER_FPS, ...(c.touch ? { touch: { left: en(c.touch.left), right: en(c.touch.right) } } : {}) };
+  const k = (c.fps ?? PLAYER_FPS) / PLAYER_FPS, piel = (s?: (FaceTouch | null)[]) => s && Array.from({ length: n }, (_, i) => { const x = Math.min(m - 1, i * k), a = Math.floor(x); return mixTouch(s[a] ?? undefined, s[Math.min(m - 1, a + 1)] ?? undefined, x - a) ?? null; });
+  return { ...c, frames, fps: PLAYER_FPS, ...(c.skin ? { skin: { left: piel(c.skin.left), right: piel(c.skin.right) } } : {}), ...(c.touch ? { touch: { left: en(c.touch.left), right: en(c.touch.right) } } : {}) };
 }

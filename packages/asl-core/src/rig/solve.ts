@@ -5,7 +5,7 @@
  */
 import { K } from "../layout";
 import { add, basis, clamp, cross, DEG, dot, len, norm, type Q, qangle, qfromBasis, qfromTo, qinv, qmul, qrot, qaxis, qclampAngle, QI, scale, slerp, sub, type V3 } from "./math";
-import { fk, type RigPose, restPose } from "./fk";
+import { type FaceTouch, fk, type RigPose, restPose } from "./fk";
 import { BODY, BONE_INDEX as BI, BONES, EAR_WIDTH, FINGER_LM, FINGERS, HEAD_NOSE, handRest, SHOULDER_WIDTH, type Side } from "./skeleton";
 
 const FR = K * 4;
@@ -406,13 +406,16 @@ export function mirrorPose(p: RigPose): RigPose {
     face[k] = p.face[m] ?? 0;
   }
   const touch = p.touch ? { left: p.touch.right, right: p.touch.left } : undefined;
-  return { rot, root: [-p.root[0], p.root[1], p.root[2]], face, ...(touch ? { touch } : {}), ...(p.anchor ? { anchor: p.anchor } : {}) };
+  const flip = (s?: FaceTouch): FaceTouch | undefined => s && { ...s, at: [-s.at[0], s.at[1]] }, skin = p.skin ? { left: flip(p.skin.right), right: flip(p.skin.left) } : undefined;
+  return { rot, root: [-p.root[0], p.root[1], p.root[2]], face, ...(touch ? { touch } : {}), ...(p.anchor ? { anchor: p.anchor } : {}), ...(skin ? { skin } : {}) };
 }
+export const mixTouch = (a: FaceTouch | undefined, b: FaceTouch | undefined, t: number): FaceTouch | undefined =>
+  (a && b ? { tips: (t < 0.5 ? a : b).tips, at: [a.at[0] + (b.at[0] - a.at[0]) * t, a.at[1] + (b.at[1] - a.at[1]) * t], w: a.w * (1 - t) + b.w * t } : a ? { ...a, w: a.w * (1 - t) } : b && { ...b, w: b.w * t });
 export function slerpPose(a: RigPose, b: RigPose, t: number): RigPose {
   const face: Record<string, number> = {};
   for (const k of new Set([...Object.keys(a.face), ...Object.keys(b.face)])) face[k] = (a.face[k] ?? 0) * (1 - t) + (b.face[k] ?? 0) * t;
-  const touch = (t < 0.5 ? a : b).touch, anchor = (a.anchor ?? 0) * (1 - t) + (b.anchor ?? 0) * t;
-  return { rot: a.rot.map((q, i) => slerp(q, b.rot[i], t)), root: [a.root[0] + (b.root[0] - a.root[0]) * t, a.root[1] + (b.root[1] - a.root[1]) * t, a.root[2] + (b.root[2] - a.root[2]) * t], face, ...(touch ? { touch } : {}), ...(anchor ? { anchor } : {}) };
+  const touch = (t < 0.5 ? a : b).touch, anchor = (a.anchor ?? 0) * (1 - t) + (b.anchor ?? 0) * t, skin = a.skin || b.skin ? { left: mixTouch(a.skin?.left, b.skin?.left, t), right: mixTouch(a.skin?.right, b.skin?.right, t) } : undefined;
+  return { rot: a.rot.map((q, i) => slerp(q, b.rot[i], t)), root: [a.root[0] + (b.root[0] - a.root[0]) * t, a.root[1] + (b.root[1] - a.root[1]) * t, a.root[2] + (b.root[2] - a.root[2]) * t], face, ...(touch ? { touch } : {}), ...(anchor ? { anchor } : {}), ...(skin ? { skin } : {}) };
 }
 
 /** 21 puntos de una mano del avatar (mundo) */

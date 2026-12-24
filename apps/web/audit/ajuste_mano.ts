@@ -5,7 +5,7 @@
  * anatómicos. La profundidad medida solo desempata. Devuelve los mismos landmarks con otra mano: ni el tiempo ni el lugar de la muñeca cambian,
  * y el solver de la app reconstruye la pose sin saber que hubo un ajuste.
  */
-import { avatarHandPoints, BONE_INDEX as BI, BONES, fk, FINGER_LM, FINGERS, handRest, handWorldQ, restPose, type RigPose, rigMath, solveHand, type Side } from "@signseal/asl-core";
+import { avatarHandPoints, BONE_INDEX as BI, BONES, fk, FINGER_LM, FINGERS, handRest, handWorldQ, restPose, type RigPose, rigMath, type SkinTracks, solveHand, type Side } from "@signseal/asl-core";
 import { cuantil, dist, type P3 } from "./geom";
 
 const { add, clamp, cross, DEG, dot, len, norm, qangle, qaxis, qinv, qmul, qrot, scale, sub } = rigMath;
@@ -24,13 +24,16 @@ export function manoAvatar(H: P3[]): ManoAvatar {
  * frente un puño y una mano abierta que apunta a la cámara se parecen; `choca`: dedos que se meten en otro o en la palma; `quieto`: cuánto más pesa
  * el cuadro vecino si la imagen casi no cambió, para que la mano no tiemble en una pausa; `toca`: yema del
  * pulgar contra la del dedo donde el video las muestra juntas (D-I8-30). `holgura`: cuánto pueden meterse dos pieles, en palmas;
- * `firme`: cuánto conserva sus ángulos de hoy un dedo que hoy está cerrado (de 0 con 130° de doblez total a todo con 180°)
+ * `firme`: cuánto conserva sus ángulos de hoy un dedo que hoy está cerrado (de 0 con 130° de doblez total a todo con 180°). `cara`: donde una yema toca la cara, la
+ * muñeca queda al menos `delante` palmas más cerca de la cámara que esa yema, como en una mano que apunta a la cara (T12)
  */
-export const PESOS = { yema: 1.6, z: 0.12, giro: 0.12, angulo: 0.05, distal: 0.12, abre: 0.12, tiempo: 0.25, huber: 0.15, pulgar: 0.12, doblez: 0.2, choca: 3, quieto: 3, toca: 1, holgura: 0.02, firme: 0 };
+export const PESOS = { yema: 1.6, z: 0.12, giro: 0.12, angulo: 0.05, distal: 0.12, abre: 0.12, tiempo: 0.25, huber: 0.15, pulgar: 0.12, doblez: 0.2, choca: 3, quieto: 3, toca: 1, holgura: 0.02, firme: 0, cara: 0, delante: 0.75 };
 /** segunda vuelta (D-I8-34), solo para las palabras rechazadas porque los dedos se atraviesan: chocar pesa más y las pieles quedan separadas en vez de tocarse */
 export const AJUSTE_2 = { choca: 8, holgura: -0.02 };
 /** tercera vuelta (D-I8-35), solo para las rechazadas a la vista porque un puño o un dedo cerrado se abría: los dedos que hoy están cerrados conservan sus ángulos */
 export const AJUSTE_3 = { firme: 1 };
+/** quinta vuelta (D-I8-37), para las que tocan la cara: la mano apunta a ella en vez de quedar plana a su lado */
+export const AJUSTE_5 = { cara: 0.8, delante: 0.75 };
 /** landmarks de las manos corridos en el plano de la imagen, cuadro por cuadro: `d[lado][t]`, en altos de imagen con Y hacia arriba. Los demás puntos no cambian */
 export function correrManos(frames: Float32Array, aspect: number, d: Record<Side, (readonly [number, number] | null)[]>): Float32Array {
   const out = new Float32Array(frames), T = frames.length / (K * 4);
@@ -85,7 +88,7 @@ interface Estado { R: Q; a: number[] }
 /** la mano de un cuadro vecino y cuánto debe parecerse a ella */
 type Vecino = Estado & { w: number };
 /** una mano en un cuadro: puntos del video respecto a la muñeca, en palmas de quien seña */
-interface Dato { q: V3[]; ini: Estado; /** dedo que toca la yema del pulgar en este cuadro: 1 índice, 2 medio */ toca?: number }
+interface Dato { q: V3[]; ini: Estado; /** dedo que toca la yema del pulgar en este cuadro: 1 índice, 2 medio */ toca?: number; /** yemas que tocan la cara (0 pulgar … 4 meñique) y cuánto (0–1) */ cara?: { dedos: number[]; w: number } }
 
 /** radio de la piel de cada falange de los avatares, en palmas (medido en las dos mallas), y parejas de dedos que pueden chocar */
 const RADIO = [[0.135, 0.107, 0.084], [0.111, 0.084, 0.075], [0.113, 0.092, 0.081], [0.11, 0.083, 0.073], [0.096, 0.073, 0.061]], PAREJAS = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4]], PALMA_HONDA = 0.2, YEMAS_JUNTAS = 0.12;
@@ -131,9 +134,11 @@ function residuos(m: ManoAvatar, side: Side, x: Estado, D: Dato, cerca: Vecino[]
   } else n += PAREJAS.length + 5;
   if (D.toca) { if (solo === -2 || solo === 0 || solo === D.toca) { const A = solo === 0 ? UNO : LOC, B = solo === D.toca ? UNO : LOC, i = 9, j = D.toca * 12 + 9; o[n] = P.toca * Math.max(0, Math.hypot(A[i] - B[j], A[i + 1] - B[j + 1], A[i + 2] - B[j + 2]) - YEMAS_JUNTAS); } } else o[n] = 0;
   n++;
+  if (P.cara && D.cara) { let z = 0; for (const f of D.cara.dedos) { const A = f === solo ? UNO : LOC, i = f * 12 + 9, tx = 2 * (qy * A[i + 2] - qz * A[i + 1]), ty = 2 * (qz * A[i] - qx * A[i + 2]); z += A[i + 2] + qw * 2 * (qx * A[i + 1] - qy * A[i]) + qx * ty - qy * tx; } o[n] = P.cara * D.cara.w * Math.max(0, P.delante + z / D.cara.dedos.length); } else o[n] = 0;
+  n++;
   for (const v of cerca) { if (solo < 0) for (const c of vec(qmul(x.R, qinv(v.R)) as Q)) o[n++] = v.w * c; else n += 3; for (let i = 0; i < 21; i++) o[n++] = v.w * (a[i] - v.a[i]); }
 }
-const cuantos = (cerca: Vecino[]) => 60 + 3 + 21 + 12 + 1 + PAREJAS.length + 5 + 1 + cerca.length * 24, suma2 = (o: Float64Array) => { let s = 0; for (const r of o) s += r * r; return s; };
+const cuantos = (cerca: Vecino[]) => 60 + 3 + 21 + 12 + 1 + PAREJAS.length + 5 + 2 + cerca.length * 24, suma2 = (o: Float64Array) => { let s = 0; for (const r of o) s += r * r; return s; };
 /** dedo al que pertenece cada parámetro; −1: la muñeca, que los mueve a todos */
 const DEDO = Array.from({ length: NP }, (_, k) => (k < 3 ? -2 : k < 8 ? 0 : 1 + ((k - 8) >> 2)));
 function resolver(A: Float64Array, b: Float64Array, n: number): Float64Array {
@@ -182,7 +187,7 @@ function contacto(D: (number[] | null)[]): string {
 
 export interface Ajustado { frames: Float32Array; /** contacto pulgar–dedo por cuadro (letras de `ClipData`) */ touch: { left: string; right: string }; /** cuadros ajustados de cada mano */ cuadros: Record<Side, number>; escala: number; /** fracción de dedos que quedan 60° o más abiertos que hoy */ abiertos: number }
 /** `hombros` y `palma`: ancho de hombros y largo de palma de quien seña, en altos de imagen (los del banco, D-I8-10) */
-export function ajustarManos(frames: Float32Array, aspect: number, palma: number, manos: Record<Side, ManoAvatar>, escala?: number): Ajustado {
+export function ajustarManos(frames: Float32Array, aspect: number, palma: number, manos: Record<Side, ManoAvatar>, escala?: number, cara?: SkinTracks): Ajustado {
   const T = frames.length / (K * 4), out = new Float32Array(frames), pt = (t: number, k: number): V3 | null => { const i = (t * K + k) * 4; return frames[i] === frames[i] ? [(frames[i] - 0.5) * aspect, -(frames[i + 1] - 0.5), -frames[i + 2] * aspect] : null; };
   const mano = (t: number, side: Side): V3[] | null => { const p = Array.from({ length: 21 }, (_, j) => pt(t, HAND0[side] + j)); return p.every(Boolean) ? (p as V3[]) : null; };
   // largo de palma de la persona: el que se ve cuando la mano está de frente a la cámara, sin alejarse más de un 15 % del de su canal
@@ -192,7 +197,7 @@ export function ajustarManos(frames: Float32Array, aspect: number, palma: number
     const m = manos[side], D: (Dato | null)[] = Array.from({ length: T }, (_, t) => {
       const p = mano(t, side); if (!p) return null;
       const pose = restPose(), R = handWorldQ(side, p) as Q; solveHand(pose, side, p, R);          // la pose de hoy, sin brazo: solo interesa la mano
-      return { q: p.map((x) => scale(sub(x, p[0]), 1 / P) as V3), ini: { R, a: angulosDe(pose, side) } };
+      return { q: p.map((x) => scale(sub(x, p[0]), 1 / P) as V3), ini: { R, a: angulosDe(pose, side) }, ...(cara?.[side]?.[t] ? { cara: { dedos: cara[side][t].tips.map((j) => j / 4 - 1), w: cara[side][t].w } } : {}) };
     });
     // el punto de partida tiembla con los landmarks: se promedia con sus vecinos, sin cruzar un hueco
     for (let k = 0; k < 2; k++) { const I = D.map((d) => d?.ini); D.forEach((d, t) => { if (!d) return; const v = [I[t - 1], I[t + 1]].filter((x): x is Estado => !!x), y = d.ini; if (v.length === 2) d.ini = { R: rigMath.slerp(y.R, rigMath.slerp(v[0].R, v[1].R, 0.5), 0.5) as Q, a: y.a.map((x, i) => (2 * x + v[0].a[i] + v[1].a[i]) / 4) }; }); }

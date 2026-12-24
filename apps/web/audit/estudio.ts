@@ -13,7 +13,8 @@ export interface Toma {
   /** dirección del GLB */ url: string;
   /** hasta 9 cuadros seguidos: se dibuja el último y los anteriores cierran el contacto pulgar–dedo */
   poses: RigPose[];
-  vista: "cuerpo" | "mano"; lado: "left" | "right";
+  /** `cara`: la cabeza y lo que la toca (T12) */
+  vista: "cuerpo" | "mano" | "cara"; lado: "left" | "right";
   /** solo la mano, como en Spelling */ sola?: boolean;
   giro?: number; W: number; H: number;
   /** alto que abarca la vista de la mano, en largos de palma */ palmas?: number;
@@ -42,6 +43,9 @@ async function foto(t: Toma): Promise<string> {
   if (t.vista === "cuerpo") {
     const f = computeFraming(model, t.W / t.H, 0, Math.max(P("leftMiddleDistal").y, P("rightMiddleDistal").y) + 0.03);
     cam.fov = f.fov; cam.position.copy(f.position); cam.lookAt(f.target);
+  } else if (t.vista === "cara") {
+    const c = P("head").add(new THREE.Vector3(0, -0.02, 0.06)), g = ((t.giro ?? 0) * Math.PI) / 180, d = 0.3 / Math.tan((15 * Math.PI) / 180);
+    cam.position.copy(c).add(new THREE.Vector3(Math.sin(g) * d, 0, Math.cos(g) * d)); cam.lookAt(c);
   } else {
     const w = P(`${t.lado}Hand`), m = P(`${t.lado}MiddleProximal`), L = w.distanceTo(m), c = w.clone().lerp(m, 0.95), g = ((t.giro ?? 0) * Math.PI) / 180;
     const d = ((t.palmas ?? 3.4) * L) / 2 / Math.tan((15 * Math.PI) / 180);

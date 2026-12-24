@@ -535,6 +535,26 @@ coloca la mano promediando la muñeca y tres yemas. Si el ajuste estira o gira l
 3. **Quiénes entran:** las rechazadas por la medida que parten del clip de hoy o del rehecho, una sola vez; primero las del recorrido. No entran las rechazadas a la vista. La regla, los umbrales y la mirada son los mismos. Cuando ninguna combinación de pasos cumple, `lotes.json` anota ahora la que tiene menos motivos en contra; no cambia quién se activa.
 4. El clip nuevo termina en `_aj4.f16` y el lote lleva `"ajuste": 4`. Se vuelve atrás igual que las demás.
 
+## D-I8-37 — Quinta vuelta: la yema toca la piel de cada avatar (T12, 2026-12-24)
+
+Escrito tras probar con palabras de desarrollo y antes de preparar el lote 107. De las 383 palabras que T11 activó y siguen en ROJA, la causa más frecuente es el contacto con la cara: 183 lo incumplen, 158 solo por eso. La yema que en el video toca
+queda a 4–8 cm de la piel, casi siempre en Woman. Hay dos motivos. `faceDepth` cierra la profundidad contra una cara media, y el controlador reparte el alcance entre la muñeca y tres yemas, sin saber cuál toca. Además, los landmarks casi no traen
+profundidad y dejan la mano plana junto a la cara: la muñeca tendría que estar a menos de 14 cm del hombro de Woman, y su codo no se dobla tanto.
+
+1. **Cambio en la app:** un paso nuevo de `videoPoses`, `skin`, apagado como los demás y encendido palabra por palabra. De los landmarks del clip **sin ajustar** se lee qué yemas tocan, en qué punto de la cara de quien seña y en qué cuadros
+   (`faceTrack`), y viaja con la palabra. El controlador lleva esas yemas al mismo punto de la piel de cada avatar (`toSkin`). Si el brazo no llega, inclina la mano hasta 20° con la muñeca hacia delante; si ni así, la mano se separa de la cara.
+   La yema no se corre en el plano si ya está a menos de 1,5 cm de su punto. La mano pasa de su camino al contacto, y de vuelta, en 5 cuadros. Sin `skin`, nada cambia.
+2. **Cambio en el clip:** se prueba primero con la mano que la palabra ya tiene. Si no cumple la regla, se ajusta otra vez con `AJUSTE_5`, que pide que la muñeca quede al menos 0,75 palmas más cerca de la cámara que la yema que toca.
+3. **Cómo se eligió:** con 48 de las 183 palabras (hash `T12-dev:<palabra>`). Cumplen toda la regla, contra lo que se ve hoy: 9 con la primera versión; 18 al separar la mano hacia delante en lugar de acercarla al hombro; 21 con 5 cuadros de paso en vez de 7
+   o 9; 28 con el margen de 1,5 cm (22 con 2 cm); 32 si se suma el segundo ajuste. La inclinación máxima casi no influye: 21 con 14° y 22 con 28°, contra 21 con 20°. Las 48 entran luego en los lotes, así que su resultado es optimista.
+4. **Quiénes entran:** las ya activadas que en la medida de hoy fallan en `contacto_cara`, una sola vez, por hash `T12-lote:<palabra>`. No entran las de control. Se comparan con el clip que se ve hoy, es decir, el de T11.
+5. **La regla, los umbrales y la mirada son los mismos** (D-I8-28, D-I8-31 y D-I8-32). La lámina suma los dos contactos más largos, de frente y de lado, en Woman y Man, junto al video. Se rechaza a la vista un contacto que el video no muestra, una mano que se
+   tuerce para llegar y una yema que cambia de lugar en la cara.
+6. **Lo que empeora:** el error de las yemas de Woman sube, de 0,062 a 0,071 palmas en la mediana de esas 48, porque la mano se inclina. Sigue dentro del umbral y es menos de la mitad del que había antes de T11 en esas palabras.
+7. **Volver atrás:** la entrada anterior queda en `private/i8/palabras/ajustadas_antes.json`; basta con apuntar ahí la palabra en `activos.json`. Los clips del segundo ajuste terminan en `_aj5.f16` y el lote lleva `"ajuste": 5`. `lotes.json` guarda las dos
+   entradas de cada palabra y vale la última activada.
+8. **`comprobar` es más estricto:** ahora falla si cambia cualquier palabra que no se haya activado en un lote nuevo. Antes toleraba las de cualquier lote ya cerrado, y con casi todas en alguno la prueba había perdido su fuerza.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

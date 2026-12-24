@@ -10,9 +10,9 @@
  * En la cara, el valor final de cada blendshape lo da la capa más alta que lo define: el idle nunca pisa a las otras.
  */
 import * as THREE from "three";
-import { BONE_INDEX as CBI, FACE_MAP, fk, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, type RigPose } from "@signseal/asl-core";
+import { BONE_INDEX as CBI, FACE_MAP, type FaceTouch, fk, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, type RigPose } from "@signseal/asl-core";
 import { makeRetarget } from "./retarget";
-import { trunkFront } from "./trunk";
+import { headFront, trunkFront } from "./trunk";
 import { ARKIT_52, arkitAliases, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
 
 export type Side = "left" | "right";
@@ -333,6 +333,43 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   })();
   const reachOn = !!noseGlb && ["leftUpperArm", "rightUpperArm", "head"].every((n) => B(n));
   const chestBone = B("chest") ?? B("spine"), front = chestBone ? trunkFront(root, chestBone) : null;   // con el avatar en reposo
+  // contacto con la cara (`pose.skin`, I8, T12): medio ancho de la cara a la altura de la nariz y la piel de esta cabeza, delante de cada punto
+  const faceSkin = (() => {
+    const hb = B("head"); if (!noseGlb || !faceFit || !hb) return null;
+    const front = headFront(root, hb, noseGlb.y + faceFit.chin), v = new THREE.Vector3(), out = (x: number) => { const g = front(v.set(noseGlb.x + x, noseGlb.y - 0.02, noseGlb.z)); return g === -Infinity || g < -0.09; };
+    let half = 0.05; while (half < 0.12 && !out(half) && !out(-half)) half += 0.005;
+    return { front, half, top: 0.16, chin: -faceFit.chin };
+  })();
+  const TIP_OF: Record<number, FingerName> = { 4: "thumb", 8: "index", 12: "middle", 16: "ring", 20: "little" }, SKIN = { tilt: 20 * DEG, room: 0.01, free: 0.015 };
+  /**
+   * Cuánto hay que mover y girar la mano para que sus yemas `s.tips` queden sobre el punto `s.at` de la cara, con el primer punto de la mano apoyado en la piel. Los
+   * landmarks casi no traen profundidad y dejan la mano plana junto a la cara, con la muñeca pegada al hombro, más cerca de lo que el codo permite: entonces la
+   * mano se inclina sobre la yema, con la muñeca hacia delante, lo justo para que el brazo llegue (hasta `SKIN.tilt`, con `room` metros de sobra). De frente casi no
+   * se nota. En el plano de la cara la yema queda donde ya estaba si dista menos de `free` metros de su punto: moverla más solo cambiaba el recorrido de la mano
+   */
+  const toSkin = (side: Side, s: FaceTouch, nose: THREE.Vector3, S: THREE.Vector3, dMin: number): { d: THREE.Vector3; q: THREE.Quaternion } | null => {
+    const F = faceSkin!, W = wpos(B(`${side}Hand`)!), pts: { p: THREE.Vector3; r: number }[] = [], tips: THREE.Vector3[] = [];
+    for (const [f, names] of Object.entries(SEG)) {
+      const t = tip(side, f as FingerName)?.sub(W); if (t) { pts.push({ p: t, r: 0.006 }); if (s.tips.some((j) => TIP_OF[j] === f)) tips.push(t); }
+      for (const n of names) { const b = B(`${side}${n}`); if (b) pts.push({ p: wpos(b).sub(W), r: 0.01 }); }
+    }
+    if (!tips.length) return null;
+    const turn = wquat(B("head")!).multiply(rt.restW.get("head")!.clone().invert()), spot = (x: number, y: number) => nose.clone().add(new THREE.Vector3(x * F.half, y * (y > 0 ? F.top : F.chin), 0).applyQuaternion(turn)), at = spot(s.at[0], s.at[1]);
+    const mid = tips.reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / tips.length), ax = mid.clone().negate().cross(new THREE.Vector3(0, 0, 1)); ax.lengthSq() < 1e-8 ? ax.set(1, 0, 0) : ax.normalize();
+    const off = W.clone().add(mid).sub(at).setZ(0); at.add(off.clampLength(0, SKIN.free));
+    // profundidad de la piel donde apoyan las yemas, sin salirse de la cara: debajo del mentón vale la del mentón
+    const on = spot(clamp(s.at[0], -0.85, 0.85), clamp(s.at[1], -0.92, 0.95)), skinZ = on.z + F.front(on) + 0.006; if (!Number.isFinite(skinZ)) return null;
+    const plan = (g: number) => {
+      const q = new THREE.Quaternion().setFromAxisAngle(ax, g), m = mid.clone().applyQuaternion(q), T = at.clone().sub(m), v = new THREE.Vector3(); T.z = skinZ - m.z; let z = 0;
+      for (const { p, r } of pts) z = Math.max(z, F.front(v.copy(p).applyQuaternion(q).add(T)) + r);                              // si otra parte de la mano llega antes a la piel, manda ella
+      T.z += z; return { d: T.clone().sub(W), q, room: T.distanceTo(S) - dMin };
+    };
+    let best = plan(0);
+    if (best.room < 0) { let lo = 0, hi = SKIN.tilt; best = plan(hi); if (best.room >= 0) for (let i = 0; i < 6; i++) { const g = (lo + hi) / 2, x = plan(g); if (x.room >= 0) { hi = g; best = x; } else lo = g; } }
+    // si ni así llega, la mano se separa de la cara hacia delante: acercarla al hombro en línea recta la correría de lado, y el codo saltaría
+    if (best.room < 0) { const T = W.clone().add(best.d).sub(S), flat = Math.hypot(T.x, T.y); if (flat < dMin) best.d.z += Math.max(0, Math.sqrt(dMin * dMin - flat * flat) - T.z); }
+    return best;
+  };
   const reachDbg: Record<Side, { dx: number; cTip?: number[]; gTip?: number[] | null; lift?: number } | null> = { left: null, right: null };
   const reach = (pose: RigPose) => {
     if (!reachOn) return;
@@ -363,29 +400,29 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       }
       if (!ws) continue;
       delta.multiplyScalar(1 / ws);
+      const hq = wquat(hd), S = wpos(ua), E = wpos(la), W = wpos(hd), a = E.distanceTo(S), b = W.distanceTo(E), dMin = Math.max(Math.abs(a - b) + 1e-4, Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow))));
+      const sk = pose.skin?.[side], ds = sk && sk.w > 1e-3 && faceSkin ? toSkin(side, sk, noseNow, S, dMin + SKIN.room) : null, turnW = Math.max(pose.anchor ?? 0, ds ? sk!.w : 0);
+      if (ds) { delta.lerp(ds.d, sk!.w); hq.premultiply(new THREE.Quaternion().slerp(ds.q, sk!.w)); }
       // mano base activa: el recorrido de la mano dominante se lleva sobre ella (desplazamiento del contrato)
       if (base && base.side !== side) { const a_ = arms[base.side]; if (a_) delta.add(base.shift.clone().multiplyScalar(reachScale.body * tv(a_.on))); }
       // solo la mano levantada: la que cuelga junto a la cadera (mano de apoyo ausente en el clip) queda como está
       const lift = V3(f.pos[CBI[`${side}Hand`]]).y - V3(f.pos[CBI.hips]).y;
       const up = clamp((lift - 0.05) / 0.15, 0, 1); delta.multiplyScalar(up);
       // una mano sobre el pecho o el vientre queda delante de la ropa del avatar, no dentro (`pose.anchor`, I8, T11)
-      if (pose.anchor && front) {
+      if (turnW && front) {
         let z = 0;
         for (const p of [...["Hand", "IndexProximal", "MiddleProximal", "LittleProximal"].map((n) => B(`${side}${n}`)).map((b) => b && wpos(b)), ...(["index", "middle", "ring", "little"] as const).map((n) => tip(side, n))]) if (p) z = Math.max(z, front(p.add(delta)) + 0.01);
-        delta.z += Math.min(z, 0.12) * pose.anchor * up;
+        delta.z += Math.min(z, 0.12) * turnW * up;
       }
       { const mt = tip(side, "middle"), cm = V3(f.pos[CBI[`${side}MiddleTip`]]); const r3 = (v: THREE.Vector3) => [v.x, v.y, v.z].map((x) => +x.toFixed(3));
         reachDbg[side] = { dx: +delta.length().toFixed(3), cTip: r3(cm.clone().sub(cn)), gTip: mt ? r3(mt.clone().sub(noseNow)) : null, lift: +lift.toFixed(3) }; }
       if (delta.lengthSq() < 1e-8) continue;
-      const hq = wquat(hd), S = wpos(ua), E = wpos(la), W = wpos(hd);
-      const a = E.distanceTo(S), b = W.distanceTo(E);
       const T = W.clone().add(delta), toT = T.clone().sub(S);
-      const dMin = Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow)));
-      const d = clamp(toT.length(), Math.max(Math.abs(a - b) + 1e-4, dMin), a + b - 1e-4);
+      const d = clamp(toT.length(), dMin, a + b - 1e-4);
       const u = toT.normalize();
       let v = E.clone().sub(S);
       // con la mano junto a la cara, el codo gira con la dirección hombro–mano: si se queda donde estaba, salta de lado cuando ambos casi se alinean (D-I8-31)
-      if (pose.anchor) v.applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(W.clone().sub(S).normalize(), u), pose.anchor));
+      if (turnW) v.applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(W.clone().sub(S).normalize(), u), turnW));
       v.sub(u.clone().multiplyScalar(v.dot(u)));
       if (v.lengthSq() < 1e-8) v = new THREE.Vector3(0, -1, -1).applyQuaternion(wquat(root)).sub(u.clone().multiplyScalar(u.dot(new THREE.Vector3(0, -1, -1).applyQuaternion(wquat(root)))));
       v.normalize();
