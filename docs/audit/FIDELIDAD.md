@@ -38,9 +38,9 @@ ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA |
 |---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — |
-| Palabras | 1 951 | 0 | 740 | 1 211 | — | — |
+| Palabras | 1 951 | 0 | 739 | 1 212 | — | — |
 
-Medido el 2026-12-24 en el commit `5c71b8a+cambios`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `b26ed92+cambios`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -84,7 +84,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 
 | Motivo de las ROJA (una palabra puede tener varios) | Palabras |
 |---|---|
-| Forma de la mano o dedos | 436 |
+| Forma de la mano o dedos | 435 |
 | Contacto con la cara perdido | 266 |
 | Contacto entre manos perdido | 78 |
 | Lugar de la mano | 26 |
@@ -101,10 +101,10 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Referencia | 125 | 125 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
 | Extracción | 165 | 175 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
 | Solver | 138 | 253 | Los landmarks cumplen y la pose calculada no |
-| Malla o retarget | 89 | 164 | La pose cumple y el avatar no: proporciones, retarget o piel |
+| Malla o retarget | 88 | 163 | La pose cumple y el avatar no: proporciones, retarget o piel |
 | Contacto | 223 | 339 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 
-- 1 337 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 428 ROJA y 909 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- 1 339 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 429 ROJA y 910 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14).
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 110 palabras tienen alguna parte sin medir, y en EAR y YESTERDAY no se pudo medir nada.
 - M2 reconoce 75 de 168 palabras de su vocabulario en Woman y 76 de 168 en Man. No decide el estado.
@@ -1181,7 +1181,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | match | lhts, nuevo | AMARILLA |  | — |  |  |
 | math | lhts, nuevo | AMARILLA |  | — |  |  |
 | mathematician | lhts, nuevo | AMARILLA |  | — |  |  |
-| may | lhts | ROJA | Contacto | contacto con la cara |  | recorrido |
+| may | lhts, nuevo | ROJA | Contacto | contacto con la cara |  | recorrido |
 | maybe | lhts, nuevo | AMARILLA |  | — |  |  |
 | maybe well see | lhts, nuevo | AMARILLA |  | — |  |  |
 | mayor | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  | recorrido |
@@ -1945,7 +1945,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | vacation | lhts, nuevo | AMARILLA |  | — |  |  |
 | vaccine | lhts | ROJA | Extracción, Solver | dedos abiertos o cerrados, forma, forma en algunos tramos |  |  |
 | valentines day | lhts, nuevo | AMARILLA |  | — |  |  |
-| vampire | lhts | ROJA | Malla o retarget | forma |  |  |
+| vampire | lhts, nuevo | AMARILLA |  | — |  |  |
 | van | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | vary | lhts, nuevo | AMARILLA |  | — |  |  |
 | vegetable | lifeprint, nuevo | ROJA | Contacto | contacto con la cara |  |  |
