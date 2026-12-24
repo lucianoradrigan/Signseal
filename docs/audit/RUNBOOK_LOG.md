@@ -458,3 +458,80 @@
   - Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
 - **Siguiente paso exacto:** T12. Lo que queda ya no se arregla repitiendo estos ajustes. Por orden de alcance: (1) yemas juntas que quedan abiertas, como MONEY, SHOP, SOFT y ERRANDS: hace falta una señal de contacto que no salga de la profundidad de los landmarks; (2) antebrazo o mano
   hundidos en el pecho o el pelo, como GOOD, MOTHER, ROAD y MALL: medir también el antebrazo en `hundida`; (3) contacto con la cara o entre manos, primera causa de 225 ROJA, muchas ya ajustadas. Antes conviene leer P-23 y P-25.
+
+## T12 / Fase 4 — Palabras: 120 lotes (2026-12-24, `db3d49f` → commit de T12)
+
+- **Resultado:** cumple "Listo cuando": 120 lotes cerrados (107 a 226), sin cambios en las 20 palabras de control. Las palabras pasan de 1 219 AMARILLA y 732 ROJA a **1 490 AMARILLA y 461 ROJA**; ninguna pasa de AMARILLA a ROJA. Se activaron 879 palabras distintas, 438 por
+  primera vez; ya hay 1 681. No es "sin trabajo restante": de las 461 ROJA, 281 están ajustadas y todavía fallan algo, 115 se probaron sin activarse, 48 no se probaron porque su video no sirve y 17 son de control.
+- **Cambios:** nueve ajustes nuevos, cada uno con su decisión en `DECISION_LOG.md`. Solo los usan las palabras de los lotes.
+  - **Contacto con la cara:** la yema llega a la piel de cada avatar (paso `skin`, D-I8-37 y D-I8-38) y el contacto puede ser más lento o a medias (D-I8-43).
+  - **Contacto entre manos:** las manos se tocan donde se tocan en el video (`hands`, D-I8-39).
+  - **Forma:** la mano de las AMARILLA que nunca se habían ajustado (D-I8-40, responde P-25) y, en las rechazadas, solo el 75 o el 50 % del ajuste (D-I8-42).
+  - **Movimiento:** una mano ya no aparece de golpe ni sube sin que el video la muestre (`entry`, D-I8-44; brazo entero, D-I8-46). La mano queda a la altura del tronco que muestra el video (`high`, D-I8-45).
+  - Descartados con medidas: dedos que "se ven estirados" (D-I8-38) y contacto sin vaivén (D-I8-41).
+  - `lotes.mjs`: una orden por ajuste, `retirar`, y dos avisos nuevos en `comprobar`: activadas que no muestran el clip de su lote y palabras que pasan a ROJA.
+  - 15 palabras más con mal video usan otro tramo que sí muestra su seña. CRIB ya no enseña la británica.
+- **Evidencia:**
+
+  | Ajuste | Lotes | Cantidad | Intentos | Activadas | Sin ninguna falla | Rechazadas a la vista |
+  |---|---|---|---|---|---|---|
+  | Quinta: piel de la cara | 107–116 | 10 | 183 | 107 | 87 | 8 |
+  | Sexta: piel, en las nunca activadas | 117–124 | 8 | 145 | 48 | 41 | 18 |
+  | Séptima: las dos manos | 125–127, 210 | 4 | 53 | 39 | 30 | 0 |
+  | Octava: AMARILLA sin ajustar | 128–135, 150–160 | 19 | 364 | 244 | 244 | 26 |
+  | Novena: parte del ajuste | 136–149, 161–164 | 18 | 340 | 108 | 72 | 76 |
+  | Décima: contacto más lento o a medias | 165–172 | 8 | 156 | 40 | 28 | 15 |
+  | Undécima: entradas de golpe | 173–189 | 17 | 329 | 254 | 215 | 5 |
+  | Duodécima: altura de la mano | 190–206, 211–226 | 33 | 647 | 176 | 142 | 7 |
+  | Decimotercera: brazo que no está | 207–209 | 3 | 51 | 44 | 35 | 0 |
+  | **Total** | | **120** | **2 268** | **1 060** | **894** | **155** |
+
+  | Las 1 951 palabras (peor avatar en los conteos; Woman / Man en las medianas) | Antes | Ahora |
+  |---|---|---|
+  | Error de las yemas, mediana (palmas) | 0,080 / 0,082 | 0,070 / 0,072 |
+  | Error de las yemas, p90 de cada palabra | 0,201 / 0,200 | 0,172 / 0,172 |
+  | Distancia en los contactos con la cara (cm; límite, 2,5) | 3,3 / 0,4 | 1,5 / 0,2 |
+  | Distancia en los contactos entre manos (cm) | 0,3 / 0,1 | 0,1 / 0,1 |
+  | Lugar de la mano (anchos de hombro) | 0,062 / 0,097 | 0,057 / 0,088 |
+  | Recorrido de la muñeca frente al video | 0,965 / 0,942 | 0,976 / 0,952 |
+  | Temblor en pausa / desfase, en Woman (cuadros) | 0,041 / 0,054 | 0,038 / 0,015 |
+  | Fallan la forma, mediana / p90 | 243 / 265 | 140 / 172 |
+  | Fallan el contacto con la cara / entre manos | 266 / 78 | 104 / 31 |
+  | Fallan dedos / tamaño / lugar / mano en el cuerpo | 174 / 41 / 26 / 16 | 169 / 23 / 10 / 12 |
+  | Sin ninguna falla medida | 1 241 | 1 504 |
+  | Con mal video | 74 | 59 |
+  | M2 reconoce, de 168 (Woman / Man) | 75 / 76 | 78 / 77 |
+
+  | Primera causa de las ROJA | Antes | Ahora |
+  |---|---|---|
+  | Referencia | 124 | 83 |
+  | Extracción | 162 | 162 |
+  | Solver | 135 | 78 |
+  | Malla o retarget | 86 | 49 |
+  | Contacto | 225 | 89 |
+
+  - En las 879 activadas, el error de las yemas baja de 0,104 a 0,068 y la distancia a la cara, de 4,0 a 1,5 cm (Woman).
+  - HAMBURGER, LBJ y NON FICTION fallan ahora `dedos`, que antes pasaban. Mostraban otra seña y ahora usan su tramo; los dedos son una falsa alarma del puño (P-26).
+  - En imagen: la lámina de cada palabra que cumplía la regla, y tiras de movimiento de 18 palabras. 16 siguen al video; CONGRESS levantaba una segunda mano que no existe, y de ahí salió D-I8-46; SHELF deja la mano más alta que el video (P-27).
+- **Archivos (SHA-256):** `private/i8/activos.json` `bd6acd93…74eb` · `i8/palabras/ajustadas.json` `ccd2a5c0…6a83` · `ajustadas_antes.json` `8e9e115f…16b9` · `fidelidad_medida.json` `83e1be3b…0b98` · `lotes.json` `08174884…aa68`. Sin cambios: `letras/clips_i8.json`
+  `9750baa2…9519`, `avatar_asl_mujer.glb` `660a4cf7…3587`, `avatar_asl_hombre.glb` `53e16950…4a26a`, los 2 599 privados y los 297 de la release. Los 1 681 clips que muestra la app coinciden con el hash de `lotes.json`.
+- **Pruebas:** typecheck pasa · `pnpm -r test` 576 pasan, 3 omitidas (las de T01; en T11, 522) · API 20 y analizador 5 · `--autoprueba` detecta los cuatro errores en los dos avatares · `--contraste` 0 mm entre el banco y la app · `pnpm audit:spelling` da solo las dos líneas de P-18 ·
+  E2E completa, con avatares activos y públicos: 180 pasan y 3 se omiten (igual que en T11). La primera corrida falló en una prueba, `avatar_visible.spec.ts` (encuadre de Man): era un defecto de T12, no de la prueba (abajo). Las dos siguientes las detuve yo a medias porque el estado
+  iba a cambiar. Nuevas: `skin`, `hands`, `entry` y `high` en `packages/asl-core/test/`; `piel` y `manos` en `apps/web/audit/`; `supuestas` en `apps/web/src/lib/`; y tres casos en `ajuste_mano.test.ts`.
+- **Errores propios, corregidos:**
+  - **La mano ajustada de HELLO rompió la prueba del encuadre y no lo vi hasta el cierre.** Desde el lote 156, Man ocupaba 24,98 % del lienzo en la seña de ejemplo y se pide más de 25 %. No toqué la prueba: HELLO volvió a su clip de antes, con las yemas a 0,13 y no a 0,05 (P-29).
+  - **BEFORE figuró como activada desde el lote 155 y la app seguía con el clip viejo.** `cerrar` usó la palabra visible y el manifiesto pide el nombre del clip (PAST). Lo encontró la comparación de hashes del cierre; ahora la hace `comprobar`.
+  - **Desde el lote 173, `FIDELIDAD.md` dio por ROJA a palabras correctas, 36 al final.** Al reactivar una palabra que T11 había pasado a otro tramo, se perdía su procedencia y heredaba el defecto del video viejo. Comprobé las 41 afectadas una por una. Los commits intermedios
+    dicen de más en ROJA.
+  - El primer diseño de `high` daba mejores números y ponía la mano sobre la barba de Man: se rehízo. El contacto con el mentón usaba un punto equivocado de la malla de la cara (129 en vez de 128).
+  - `lotes.json` volvió a guardar pares de cifras que la prueba de privacidad toma por landmarks. Se cambió el formato, no la prueba (`c5e62b2`).
+  - Una tarea de cierre de lotes llegó a su límite de 2 h y se detuvo; se retomó desde el último lote cerrado.
+- **No cubierto y riesgos:**
+  - **AMARILLA no quiere decir correcta.** Los ajustes persiguen las mismas medidas que más mejoran. M2, más independiente, casi no se mueve: de 75 a 78 y de 76 a 77.
+  - El ojo que revisó es el mío, no domino ASL y miré tres instantes por palabra (P-22). Solo 18 se vieron en movimiento.
+  - Algunas palabras entraron en varias vueltas (hasta cuatro activaciones, contando T11). Cada una se comparó con la versión anterior, no con la primera.
+  - Los lotes 116, 124, 127, 149, 160, 164, 189, 209, 210 y 226 tienen menos de 15 palabras: eran las últimas de su causa.
+  - Defectos que el banco no mide: mano demasiado alzada, mano girada y brazo fantasma (P-27). En Man, la mano queda algo más baja sobre el pecho (P-28).
+  - Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
+- **Siguiente paso exacto:** T13. Repetir estos ajustes rinde poco: el último lote activó 1 de 7. Por orden: (1) 74 activadas que siguen lejos de la cara y 14 con las manos separadas; (2) decidir P-23, que deja fuera palabras que ya se tocarían, como HOUSE, SHARE y DECORATE; (3) dedos que se
+  atraviesan, lo único que frena a unas 10 (COW, ALARM, BOOTS, AREA); (4) saltos que no bajan, como CANDY, MOUNTAIN y WORRY. BIRTHDAY, que es de control, también levanta un brazo que el video no muestra.

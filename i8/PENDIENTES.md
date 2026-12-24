@@ -219,6 +219,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   - **APARTMENT, CRIB y GOOD AFTERNOON siguen enseñando la seña británica.** Su tramo en ASL se probó y se rechazó a la vista: el rótulo del video tapa una mano, o los dedos se atraviesan.
   - Otras 19 también se probaron y no se activaron; el motivo de cada una está en `docs/audit/lotes.json`.
   - 51 no se intentaron: casi todas son títulos de capítulo, conversaciones o entradas de una letra (`m`, `r`, `t`, `v`). LETS GET STARTED y ALL TOGETHER también son títulos.
+- **Avance de T12:** quedan 59. Otras 15 usan ya un tramo que muestra su seña, entre ellas CRIB, en ASL (lote 147), HAMBURGER, STORM, JEANS y COMFORTABLE. APARTMENT y GOOD AFTERNOON siguen con la británica: el rótulo tapa una mano y todos los intentos se rechazaron a la vista.
 - **Sigue sin decidir** si esas palabras se deletrean y si los títulos salen de Words. Recomiendo las dos cosas, en T14.
 
 ## P-22 (T11). ¿Las palabras corregidas se ven bien?
