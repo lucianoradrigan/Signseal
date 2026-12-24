@@ -863,7 +863,7 @@ Tres cosas no salieron como estaba escrito. Los límites (0,08 y 2,5 cm) no camb
 ## D-I8-55 — Sin una seña válida, la palabra se deletrea (T14, P-21, 2026-12-24)
 
 - **Cuáles:** las de `referencias.json` cuyo clip no se rehízo con otro tramo del video. La app las deja en Words, las deletrea y avisa: "No sign available for this word yet". No descarga ese clip. En Look up se deletrea la expresión entera: GOOD AFTERNOON no se arma con GOOD y AFTERNOON, y no vale otra seña que tenga ese nombre como variante.
-- **Los títulos de capítulo salen de Words** (`"titulo": true`): 35, entre ellos TIPS, CLOSING THOUGHTS y LETS GET STARTED. Solo marqué nombres de una sección del video. FINISH TOUCH y TRAIN GO SORRY son expresiones que se señan, y se deletrean.
+- **Los títulos de capítulo salen de Words** (`"no_sale": true` en `referencias.json`): 35, entre ellos TIPS, CLOSING THOUGHTS y LETS GET STARTED. Solo marqué nombres de una sección del video. FINISH TOUCH y TRAIN GO SORRY son expresiones que se señan, y se deletrean.
 - **Seis más, que no estaban en la lista:** COMPUTER, YOUTUBE, THIS, AMBULANCE, IX THIS y MACHINE CL. Su clip es la oración entera del video: después de COMPUTER vienen CAN, YOU y FIX. T10 miró dos fotogramas por palabra y no se notaba; salió al leer los títulos de los 374 videos de Lifeprint. Los de Learn How to Sign no dan esa pista: su título es la palabra.
 - **Total: 31 deletreadas y 35 fuera de Words.** Words pasa de 1 951 a 1 916.
 - **Cómo:** `estados.mjs` escribe `DELETREADA` o `TITULO` en `fidelity.json`, por versión del clip, y `withLifeprint` lo aplica. Así vale también si se borra `activos.json`. El banco sigue midiendo los 1 951 clips, pero esas palabras no cuentan ni como ROJA ni como AMARILLA.

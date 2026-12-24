@@ -46,7 +46,7 @@ const conEstadoP = (x) => {
   const nulo = (id) => AV.every((q) => x[q].valores[C.indexOf(id)] === null), nada = Object.keys(PAL).every(nulo);
   const falta = nada ? "nada medible" : [nulo("yemas") && "forma", nulo("amplitud") && "recorrido"].filter(Boolean).join(" y ");
   const no60 = noPasa(x), ref = [r && r.motivo, corte && (corte.resultado === "sin rehacer" ? "clip cortado, sin pausa en 8 s" : corte.resultado === "activado" ? "clip cortado" : "clip cortado; el rehecho empeora otra medida")].filter(Boolean).join("; ");
-  return { k: x.id, x, v, malos, nada, falta, ref, no60, causas: causas(x, ref, malos, no60), e: malaRef.get(x.glosa)?.titulo ? "TITULO" : r ? "DELETREADA" : estado(x, malos.length > 0 || !!ref || !!no60, (x.i8 ? antes.signs_i8 : antes.signs)?.[x.id]) };
+  return { k: x.id, x, v, malos, nada, falta, ref, no60, causas: causas(x, ref, malos, no60), e: malaRef.get(x.glosa)?.no_sale ? "TITULO" : r ? "DELETREADA" : estado(x, malos.length > 0 || !!ref || !!no60, (x.i8 ? antes.signs_i8 : antes.signs)?.[x.id]) };
 };
 // como en las letras: lo que se ve, y aparte la versión de antes de las palabras que tienen una nueva (T10)
 // `clips`: todo lo medido; `palabras`: lo que el avatar muestra

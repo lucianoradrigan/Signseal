@@ -36,7 +36,7 @@ const PUB = path.resolve(import.meta.dirname, "../../public"), REF = path.resolv
 describe.skipIf(!hay)("con los videos de esta máquina", () => {
   afterEach(() => { vi.unstubAllGlobals(); });
   const json = <T,>(f: string) => JSON.parse(readFileSync(f, "utf8")) as T;
-  const refs = json<{ palabras: { glosa: string; motivo: string; titulo?: boolean }[] }>(path.join(REF, "referencias.json")).palabras;
+  const refs = json<{ palabras: { glosa: string; motivo: string; no_sale?: boolean }[] }>(path.join(REF, "referencias.json")).palabras;
   const rehechas = new Set(json<{ lotes: { palabras: { glosa: string; resultado: string; desde: string }[] }[] }>(path.join(REF, "lotes.json")).lotes.flatMap((l) => l.palabras).filter((p) => p.resultado === "activada" && p.desde === "otro video").map((p) => p.glosa));
   const cargar = async (manifiesto: boolean) => {
     vi.stubGlobal("fetch", async (u: string) => { const f = path.join(PUB, u); return existsSync(f) && (manifiesto || u !== MANIFIESTO) ? new Response(readFileSync(f), { headers: { "content-type": "application/json" } }) : new Response(null, { status: 404 }); });
@@ -47,11 +47,11 @@ describe.skipIf(!hay)("con los videos de esta máquina", () => {
     const malas = refs.filter((r) => !con || !rehechas.has(r.glosa));
     for (const r of malas) {
       expect([...x.byId.values()].some((y) => y.glosa === r.glosa), `${r.glosa} no debe tener clip`).toBe(false);
-      expect(glosas.has(r.glosa), r.glosa).toBe(!r.titulo); expect(deletreadas.has(r.glosa), r.glosa).toBe(!r.titulo);
-      if (!r.titulo && r.glosa.length > 1) expect(ver(r.glosa, idx), r.glosa).toEqual([`${r.glosa.toUpperCase().replace(/[^A-Z]/g, "")}:no_sign`]);
+      expect(glosas.has(r.glosa), r.glosa).toBe(!r.no_sale); expect(deletreadas.has(r.glosa), r.glosa).toBe(!r.no_sale);
+      if (!r.no_sale && r.glosa.length > 1) expect(ver(r.glosa, idx), r.glosa).toEqual([`${r.glosa.toUpperCase().replace(/[^A-Z]/g, "")}:no_sign`]);
     }
-    expect(x.spelled.size).toBe(malas.filter((r) => !r.titulo).length);
+    expect(x.spelled.size).toBe(malas.filter((r) => !r.no_sale).length);
     for (const g of ["apartment", "good afternoon"]) expect(deletreadas.has(g), `${g}: era la seña británica`).toBe(true);
-    if (con) expect(Object.values(tabla.signs_i8).filter((v) => v === "TITULO").length + Object.entries(tabla.signs).filter(([k, v]) => v === "TITULO" && !(k in tabla.signs_i8)).length).toBe(refs.filter((r) => r.titulo).length);
+    if (con) expect(Object.values(tabla.signs_i8).filter((v) => v === "TITULO").length + Object.entries(tabla.signs).filter(([k, v]) => v === "TITULO" && !(k in tabla.signs_i8)).length).toBe(refs.filter((r) => r.no_sale).length);
   });
 });
