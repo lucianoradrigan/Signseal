@@ -22,6 +22,9 @@ describe.each(["woman_comic", "man_comic"])("%s", (f) => {
       const k = (i: number) => `${pos.getX(i).toFixed(4)},${pos.getY(i).toFixed(4)},${pos.getZ(i).toFixed(4)}`, n = new Map<string, number>();
       for (let t = 0; t < idx.count; t += 3) for (let e = 0; e < 3; e++) { const a = k(idx.getX(t + e)), b = k(idx.getX(t + ((e + 1) % 3))); if (a !== b) { const q = a < b ? `${a}|${b}` : `${b}|${a}`; n.set(q, (n.get(q) ?? 0) + 1); } }
       expect([...n.values()].filter((x) => x === 1).length, "aristas sueltas").toBe(0);
+      // y con el mismo sentido: la tapa no deja triángulos del revés (cada arista se recorre una vez en cada dirección)
+      const d = new Map<string, number>(); for (let t = 0; t < idx.count; t += 3) for (let e = 0; e < 3; e++) { const a = k(idx.getX(t + e)), b = k(idx.getX(t + ((e + 1) % 3))); if (a !== b) d.set(`${a}|${b}`, (d.get(`${a}|${b}`) ?? 0) + 1); }
+      expect([...d.values()].filter((x) => x > 1).length, "aristas recorridas dos veces en el mismo sentido").toBe(0);
     }
   });
 });

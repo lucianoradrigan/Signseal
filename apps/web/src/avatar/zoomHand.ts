@@ -79,6 +79,7 @@ function capAndRigid(THREE: typeof T, src: T.BufferGeometry, bones: T.Bone[], bo
   };
   const cutCache = new Map<string, number>();
   const cut = (i: number, j: number) => { const k = i < j ? `${i}_${j}` : `${j}_${i}`; let v = cutCache.get(k); if (v === undefined) { v = lerpVert(i, j); cutCache.set(k, v); } return v; };
+  // cada tramo del corte, en el sentido en que lo recorre la tapa: así todos sus triángulos miran hacia afuera
   const tris: number[] = []; const seg: [number, number][] = [];
   for (let t = 0; t < idx.count; t += 3) {
     const v = [idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)];
@@ -90,22 +91,28 @@ function capAndRigid(THREE: typeof T, src: T.BufferGeometry, bones: T.Bone[], bo
     const lone = nk === 1 ? keep.indexOf(true) : keep.indexOf(false);
     const a = v[lone], b = v[(lone + 1) % 3], c = v[(lone + 2) % 3];
     const ab = cut(a, b), ac = cut(a, c);
-    if (nk === 1) { tris.push(a, ab, ac); seg.push([ab, ac]); }
+    if (nk === 1) { tris.push(a, ab, ac); seg.push([ac, ab]); }
     else { tris.push(ab, b, c, ab, c, ac); seg.push([ab, ac]); }
   }
+  let capFrom = count;
   // tapa: abanico desde el centro de los puntos de corte (el corte es plano: queda limpio)
   if (seg.length >= 3) {
     const cp: number[] = [...new Set(seg.flat())];
     const center = A.map((a) => { const out = new Array(a.size).fill(0); for (const v of cp) for (let k = 0; k < a.size; k++) out[k] += a.data[v * a.size + k] / cp.length; return out; });
     for (const [ai, a] of A.entries()) for (let k = 0; k < a.size; k++) a.data.push(a.nm === "skinIndex" ? (k === 0 ? handIdx : 0) : a.nm === "skinWeight" ? (k === 0 ? one : 0) : a.nm === "normal" ? 0 : center[ai][k]);
     const c0 = count++;
-    for (const [x, y] of seg) tris.push(x, y, c0);
+    // el borde se repite para la tapa, con el color de un solo punto y mirando hacia afuera: con los suyos, la textura se estiraba en rayos y
+    // desde detrás de la mano se veía un abanico (T17)
+    const rim = new Map(cp.map((v) => { for (const a of A) for (let k = 0; k < a.size; k++) a.data.push(a.data[(/^(uv|color)/.test(a.nm) ? cp[0] : v) * a.size + k]); return [v, count++] as const; }));
+    for (const a of A) if (/^(uv|color)/.test(a.nm)) for (let k = 0; k < a.size; k++) a.data[c0 * a.size + k] = a.data[cp[0] * a.size + k];
+    for (const [x, y] of seg) tris.push(rim.get(x)!, rim.get(y)!, c0);
+    capFrom = c0;
   }
   const out = new THREE.BufferGeometry();
   for (const a of A) out.setAttribute(a.nm, new THREE.BufferAttribute(new (a.at.array.constructor as { new (n: number): T.TypedArray })(a.data.length).map((_, i) => a.data[i]) as T.TypedArray, a.size, a.at.normalized));
   // normal de la tapa: hacia afuera de la mano (en espacio de malla)
   const nAt = out.getAttribute("normal") as T.BufferAttribute | undefined;
-  if (nAt) { const nl = nrm.clone().negate().transformDirection(new THREE.Matrix4().copy(bindM).invert()); nAt.setXYZ(count - 1, nl.x, nl.y, nl.z); }
+  if (nAt) { const nl = nrm.clone().negate().transformDirection(new THREE.Matrix4().copy(bindM).invert()); for (let v = capFrom; v < count; v++) nAt.setXYZ(v, nl.x, nl.y, nl.z); }
   out.setIndex(tris);
   out.computeBoundingSphere();
   return out;

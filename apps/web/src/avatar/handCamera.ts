@@ -56,8 +56,8 @@ export function viewRotation(view: HandViewName, lead: HandPoints): THREE.Quater
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, dir.clone().cross(x), dir));
 }
 
-/** ángulo de visión, grosor de la piel alrededor de los puntos (m) y parte del cuadro que se usa: el resto es margen */
-export const HAND_CAM = { fov: 30, skin: 0.01, fill: 0.94 } as const;
+/** ángulo de visión, grosor de la piel alrededor de los puntos y de la muñeca (m) y parte del cuadro que se usa: el resto es margen */
+export const HAND_CAM = { fov: 30, skin: 0.01, wrist: 0.03, fill: 0.94 } as const;
 export interface HandCamInput {
   /** manos que entran en el cuadro; la primera es la que seña */ hands: HandPoints[];
   view: HandView; aspect: number;
@@ -74,9 +74,9 @@ export function createHandCamera() {
   const box = new THREE.Box3(), center = new THREE.Vector3(), goal = new THREE.Vector3(), r = [0, 0, 0, 0];
   /** en ejes de cámara y desde `from`, un punto cabe si |x| ≤ (d − z)·tan: con los extremos de ±x + z·tan sale la distancia justa para que quepan todos */
   const span = (hands: HandPoints[], from: THREE.Vector3, tx: number) => {
-    r.fill(-Infinity); const s = HAND_CAM.skin;
+    r.fill(-Infinity);
     for (const h of hands) for (const p of h.pts) {
-      const a = p.x - from.x, b = p.y - from.y, c = p.z - from.z, x = a * X.x + b * X.y + c * X.z, y = a * Y.x + b * Y.y + c * Y.z, z = a * Z.x + b * Z.y + c * Z.z;
+      const s = p === h.pts[0] ? HAND_CAM.wrist : HAND_CAM.skin, a = p.x - from.x, b = p.y - from.y, c = p.z - from.z, x = a * X.x + b * X.y + c * X.z, y = a * Y.x + b * Y.y + c * Y.z, z = a * Z.x + b * Z.y + c * Z.z;
       r[0] = Math.max(r[0], x + s + z * tx); r[1] = Math.max(r[1], s - x + z * tx); r[2] = Math.max(r[2], y + s + z * tan); r[3] = Math.max(r[3], s - y + z * tan);
     }
     return Math.max((r[0] + r[1]) / (2 * tx), (r[2] + r[3]) / (2 * tan));
