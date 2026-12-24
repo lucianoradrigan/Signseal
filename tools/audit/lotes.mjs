@@ -41,7 +41,7 @@ const enCurso = () => Array.from({ length: Number(lote) - 107 }, (_, i) => i + 1
 const yaEn = (n) => new Set(registro.lotes.filter((l) => l.ajuste === n).flatMap((l) => l.palabras.map((p) => p.glosa)).concat(enCurso())), porHash = (a, b) => (hash(`T12-lote:${a.glosa}`) < hash(`T12-lote:${b.glosa}`) ? -1 : 1);
 function sinTocar(ajuste = 5, falta = "contacto_cara") {
   const ya = yaEn(ajuste), falla = new Set(json(MED).palabras.filter((p) => AV.some((q) => p[q].fallas.includes(falta))).map((p) => p.glosa));
-  return [...vigentes().values()].filter((p) => falla.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa)).sort(porHash).map((p) => ({ glosa: p.glosa, ajuste, base: p.desde, previo: p.ajuste ?? 1 }));
+  return [...vigentes().values()].filter((p) => falla.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa)).sort(porHash).map((p) => ({ glosa: p.glosa, ajuste, base: p.desde, previo: p.ajuste >= 8 ? 4 : p.ajuste ?? 1 }));
 }
 /** octava vuelta (D-I8-40): las que pasan todas las medidas y nunca entraron en un lote; su mano sale de los landmarks sin ajustar a la imagen */
 function sinAjustar() {
