@@ -40,9 +40,9 @@ ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA |
 |---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — |
-| Palabras | 1 951 | 0 | 499 | 1 452 | — | — |
+| Palabras | 1 951 | 0 | 495 | 1 456 | — | — |
 
-Medido el 2026-12-24 en el commit `7455e6b`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `2844349`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -87,8 +87,8 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Motivo de las ROJA (una palabra puede tener varios) | Palabras |
 |---|---|
 | Forma de la mano o dedos | 330 |
-| Contacto con la cara perdido | 107 |
-| Contacto entre manos perdido | 36 |
+| Contacto con la cara perdido | 106 |
+| Contacto entre manos perdido | 31 |
 | Lugar de la mano | 11 |
 | Mano dentro del cuerpo | 13 |
 | Tamaño del recorrido | 23 |
@@ -104,9 +104,9 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Extracción | 157 | 167 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
 | Solver | 79 | 163 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 50 | 95 | La pose cumple y el avatar no: proporciones, retarget o piel |
-| Contacto | 92 | 149 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
+| Contacto | 88 | 144 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 
-- 1 712 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 337 ROJA y 1 375 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- 1 712 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 333 ROJA y 1 379 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 680 palabras.
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 108 palabras tienen alguna parte sin medir, y en EAR y YESTERDAY no se pudo medir nada.
 - M2 reconoce 79 de 168 palabras de su vocabulario en Woman y 78 de 168 en Man. No decide el estado.
@@ -529,7 +529,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | cut | lifeprint | ROJA | Solver, Malla o retarget, Contacto | contacto entre manos, forma (W), forma en algunos tramos |  |  |
 | cut hands | lhts, nuevo | AMARILLA |  | — |  |  |
 | cute | lhts, nuevo | AMARILLA |  | — |  |  |
-| d | lhts, nuevo | ROJA | Contacto | contacto con la cara (W), contacto entre manos (M) |  |  |
+| d | lhts, nuevo | AMARILLA |  | — |  |  |
 | dad | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | daisy duck | lhts, nuevo | AMARILLA |  | — |  |  |
 | dance | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -797,7 +797,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | fruit | lifeprint, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | frustrated | lhts, nuevo | ROJA | Referencia (empieza con la seña anterior) | — |  |  |
 | full | lhts | AMARILLA |  | — |  | recorrido |
-| fun | lifeprint, nuevo | ROJA | Contacto | contacto entre manos |  |  |
+| fun | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | fun facts | lhts | ROJA | Referencia, Solver (habla y no hace la seña) | forma, forma en algunos tramos |  |  |
 | funny | lhts, nuevo | AMARILLA |  | — |  |  |
 | future | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -910,7 +910,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | hamster | lhts, nuevo | AMARILLA |  | — |  |  |
 | handsome | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | hang out | lhts, nuevo | AMARILLA |  | — |  |  |
-| hanukkah | lhts, nuevo | ROJA | Contacto | contacto entre manos (M) |  |  |
+| hanukkah | lhts, nuevo | AMARILLA |  | — |  |  |
 | happy | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | happy birthday song | lhts | ROJA | Referencia, Solver (habla y no hace la seña) | forma, forma en algunos tramos |  |  |
 | happy easter | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1132,7 +1132,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | live | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | live chats | lhts | ROJA | Referencia, Solver (habla y no hace la seña) | forma, forma en algunos tramos |  |  |
 | live interpreter | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| living room | lhts, nuevo | ROJA | Referencia, Solver, Contacto (clip cortado; el rehecho empeora otra medida) | contacto entre manos, forma en algunos tramos |  |  |
+| living room | lhts, nuevo | ROJA | Referencia, Solver (clip cortado; el rehecho empeora otra medida) | forma en algunos tramos |  |  |
 | lizard | lhts, nuevo | ROJA | Referencia (habla y no hace la seña) | — |  |  |
 | llama | lhts | ROJA | Solver | forma en algunos tramos, tamaño del recorrido |  |  |
 | loan | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1517,7 +1517,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | relief | lhts, nuevo | AMARILLA |  | — |  |  |
 | religion | lhts, nuevo | AMARILLA |  | — |  |  |
 | renew | lhts, nuevo | AMARILLA |  | — |  |  |
-| rent | lifeprint, nuevo | ROJA | Contacto | contacto entre manos (W) |  |  |
+| rent | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | repairman | lhts, nuevo | AMARILLA |  | — |  |  |
 | repeat | lhts, nuevo | AMARILLA |  | — |  |  |
 | repent | lifeprint, nuevo | AMARILLA |  | — |  |  |

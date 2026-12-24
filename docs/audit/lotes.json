@@ -4420,6 +4420,14 @@
  {"glosa":"stripes","resultado":"activada","desde":"el de hoy","sha256":"07b023c5d1df","pasos":"soft+depth+face+entry","supuestas":2,"salto":[0.15,0.1],"forma":{"hoy":[0.061,0.105],"nuevo":[0.062,0.105]}},
  {"glosa":"tornado siren","resultado":"sin activar","motivo":"el salto no baja lo suficiente: 0.28 → 0.16 m en un cuadro","desde":"el de hoy","sha256":"d90d21f94fc8","pasos":"entry","supuestas":11,"salto":[0.28,0.16],"forma":{"hoy":[0.202,0.483],"nuevo":[0.197,0.491]}},
  {"glosa":"wifi","resultado":"activada","desde":"el de hoy","sha256":"5591afe0fb1e","pasos":"soft+depth+face+entry","supuestas":2,"salto":[0.1,0.1],"forma":{"hoy":[0.081,0.197],"nuevo":[0.081,0.197]}}
+]},
+{ "lote": 210, "causa": "contacto entre las manos", "fecha": "2026-12-24", "ajuste": 7, "activadas": 5, "sin_fallas": 4, "palabras": [
+ {"glosa":"hanukkah","resultado":"activada","desde":"el de hoy","sha256":"0c940647af34","pasos":"soft+skin+hands","forma":{"hoy":[0.033,0.103],"nuevo":[0.033,0.103]},"gana":["contacto_manos (M)"]},
+ {"glosa":"d","resultado":"activada","desde":"el de hoy","sha256":"610a69152a75","pasos":"soft+depth+face+skin+hands","forma":{"hoy":[0.104,0.22],"nuevo":[0.104,0.22]},"gana":["contacto_cara (W)","contacto_manos (M)"]},
+ {"glosa":"greece","resultado":"sigue la de antes","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"101360d682a3","pasos":"hands","forma":{"hoy":[0.069,0.199],"nuevo":[0.069,0.199]}},
+ {"glosa":"fun","resultado":"activada","desde":"el de hoy","sha256":"a35f2b018597","pasos":"hands","forma":{"hoy":[0.108,0.224],"nuevo":[0.106,0.222]},"gana":["contacto_manos (W)","contacto_manos (M)"]},
+ {"glosa":"living room","resultado":"activada","desde":"el de hoy","sha256":"065832b9ec82","pasos":"entry+hands","salto":[0.07,0.07],"forma":{"hoy":[0.17,0.378],"nuevo":[0.17,0.378]},"gana":["contacto_manos (W)","contacto_manos (M)"],"quedan":["yemas_p90 (W)","yemas_p90 (M)"]},
+ {"glosa":"rent","resultado":"activada","desde":"el de hoy","sha256":"1fb400e5300d","pasos":"soft+depth+hands","forma":{"hoy":[0.135,0.236],"nuevo":[0.135,0.236]},"gana":["contacto_manos (W)"]}
 ]}
 ]
 }
