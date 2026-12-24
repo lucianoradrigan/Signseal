@@ -7,8 +7,8 @@ import { execFile } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import { faceTrack, type RigPose, restPose } from "@signseal/asl-core";
-import { skinSpans, skinTracks } from "@/lib/clips";
+import { faceTrack, handTrack, type RigPose, restPose } from "@signseal/asl-core";
+import { handSpans, skinSpans, skinTracks } from "@/lib/clips";
 import type { LpEntry } from "@/lib/lifeprint";
 import { ASL_MODELS } from "@/lib/playerPoses";
 import { decodeF16 } from "@/lib/signs";
@@ -35,12 +35,16 @@ export function f16(f: Float32Array): Uint16Array {
 /** variantes de los pasos de limpieza, en orden de preferencia: se queda la primera con menos fallas entre las que cumplen la regla */
 export const PASOS: { soft?: boolean; depth?: boolean; face?: boolean }[] = [{ soft: true, depth: true, face: true }, { soft: true, depth: true }, { soft: true }, {}];
 /** quinta vuelta (T12, D-I8-37): contacto con la piel de la cara. Primero, lo que la palabra ya tiene más ese paso */
-type Pasos = (typeof PASOS)[number] & { skin?: boolean };
-const conPiel = (hoy: Pasos): Pasos[] => [hoy, PASOS[0], PASOS[2]].map((p) => ({ ...p, skin: true })).filter((p, i, a) => a.findIndex((q) => JSON.stringify(q) === JSON.stringify(p)) === i);
+type Pasos = (typeof PASOS)[number] & { skin?: boolean; hands?: boolean };
+const conPiel = (hoy: Pasos, mas: Pasos = { skin: true }): Pasos[] => [hoy, PASOS[0], PASOS[2]].map((p) => ({ ...p, ...mas })).filter((p, i, a) => a.findIndex((q) => JSON.stringify(q) === JSON.stringify(p)) === i);
 /** contacto con la cara, leído de los landmarks del clip sin ajustar */
 export function piel(e: Entrada): NonNullable<LpEntry["skin"]> {
   const o = original(e), f = decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", o.file))).buffer);
   return Object.fromEntries((["left", "right"] as const).map((h) => [h, skinSpans(faceTrack(f, o.aspect, h))] as const).filter((x) => x[1].length));
+}
+/** séptima vuelta (D-I8-39): contacto entre las manos, leído también del clip sin ajustar */
+export function manos(e: Entrada): NonNullable<LpEntry["hands"]> {
+  const o = original(e); return handSpans(handTrack(decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", o.file))).buffer), o.aspect));
 }
 /** lo más que se mueven la muñeca y el codo de un cuadro al siguiente (m), y la fracción de cuadros con una mano hundida en el cuerpo, en cada avatar */
 type Saltos = Record<Quien, { mano: number; codo: number; hunde: number }>;
@@ -120,12 +124,14 @@ async function medir(pedido: string, parte: number, de: number) {
     const f: Fila = { glosa: s.glosa, id: hoy.id, fuente: hoy.fuente, base: w.base ?? "el de hoy" }; filas.push(f);
     if (w.indice && !otra) { f.motivo = `no hay ${w.origen ?? "clip"} en ${w.indice}`; continue; }
     // quinta vuelta (D-I8-37): la mano ya está ajustada; se prueba con el contacto sobre la piel y, si no basta, se ajusta otra vez para que apunte a la cara. Sexta
-    // (D-I8-38): lo mismo con las que no se habían activado, que no tienen una mano ajustada de la que partir
-    const ya = w.ajuste === 5 && e0.ajustado_de ? e0 : null; if (ya) { const { touch: _t, steps: _s, skin: _k, ajustado_de: _a, ...x } = original(e0); e0 = x as Entrada; }
-    const conCara = (w.ajuste ?? 1) >= 5, previo = conCara ? w.previo ?? 1 : w.ajuste ?? 1;
+    // (D-I8-38): lo mismo con las que no se habían activado, que no tienen una mano ajustada de la que partir. Séptima (D-I8-39): las dos manos se juntan donde se tocan; la
+    // mano y el contacto con la cara que ya tenía la palabra no cambian
+    const otra7 = w.ajuste === 7, ya = (w.ajuste === 5 || otra7) && e0.ajustado_de ? e0 : null; if (ya) { const { touch: _t, steps: _s, skin: _k, hands: _h, ajustado_de: _a, ...x } = original(e0); e0 = x as Entrada; }
+    const conCara = w.ajuste === 5 || w.ajuste === 6 || (otra7 && !!ya?.steps?.skin), previo = (w.ajuste ?? 1) >= 5 ? w.previo ?? 1 : w.ajuste ?? 1;
     const e: Entrada = otra ? { ...e0, ...otra, sign_id: e0.sign_id, fuente: otra.fuente ?? e0.fuente, i8: true } : e0, ref = e.ajustado_de ? null : refPalabra(e);
     if (!ref) { f.motivo = e.ajustado_de ? "ya está ajustada" : "sus landmarks de referencia no están en esta máquina"; continue; }
     if (ref.girada) { f.motivo = "la persona no está de frente: la forma no se puede medir ni ajustar"; continue; }
+    const juntas = otra7 ? manos(e) : []; if (otra7 && !juntas.length) { f.motivo = "el video no muestra las manos tocándose"; continue; }
     const cara = conCara ? piel(e) : {}; if (conCara && !Object.keys(cara).length) { f.motivo = "el video no muestra ninguna yema quieta sobre la cara"; continue; }
     Object.assign(PESOS, PESOS_1, [2, 4].includes(previo) ? AJUSTE_2 : {}, [3, 4].includes(previo) ? AJUSTE_3 : {}, conCara ? AJUSTE_5 : {});
     const lee = (g: string) => decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", g))).buffer), crudo = lee(e.file), r = ajustarManos(crudo, e.aspect, ref.palma, MA, undefined, conCara ? skinTracks(cara, crudo.length / (132 * 4)) : undefined);
@@ -133,21 +139,21 @@ async function medir(pedido: string, parte: number, de: number) {
     // D-I8-33: el clip de hoy está cortado; lo que depende de cuánto dura se compara con el completo sin ajustar
     let base = hoy, completo: { m: Medidas; hoy: Saltos } | undefined;
     if (w.base === "rehecho" && otra && !w.otra) { cat.byId.set(s.sign_id, e as LpEntry); base = await palabra(cat, s); completo = { m: await mide(base), hoy: salta(hoy) }; }
-    const nueva = `${path.basename(e.file, ".f16")}_aj${w.ajuste ?? ""}`, pasos: Pasos[] = conCara ? conPiel(ya?.steps ?? PASOS[0]) : PASOS;
-    const planes = [...(ya ? pasos.map((steps) => ({ steps, clave: path.basename(ya.file, ".f16"), touch: ya.touch!, frames: lee(ya.file) as Float32Array | null })) : []), ...pasos.map((steps) => ({ steps, clave: nueva, touch: r.touch, frames: null as Float32Array | null }))];
+    const nueva = `${path.basename(e.file, ".f16")}_aj${w.ajuste ?? ""}`, pasos: Pasos[] = otra7 ? conPiel(ya?.steps ?? PASOS[0], { ...(conCara ? { skin: true } : {}), hands: true }) : conCara ? conPiel(ya?.steps ?? PASOS[0]) : PASOS;
+    const planes = [...(ya ? pasos.map((steps) => ({ steps, clave: path.basename(ya.file, ".f16"), touch: ya.touch!, frames: lee(ya.file) as Float32Array | null })) : []), ...(ya && otra7 ? [] : pasos.map((steps) => ({ steps, clave: nueva, touch: r.touch, frames: null as Float32Array | null })))];
     const mAntes = mete(base), sAntes = salta(base); let mejor: { x: ReturnType<typeof regla>; m: Medidas; a: A; at: { antes: number; nuevo: number }; sa: { antes: Saltos; nuevo: Saltos }; plan: (typeof planes)[number]; dato: Uint16Array } | null = null;
     for (const plan of planes) {
       const { steps } = plan; let F = plan.frames;
-      if (!F) F = previo === 4 ? await quieta((x) => { cat.byId.set(s.sign_id, { ...e, ...(x ? { touch: r.touch } : {}), steps: { ...steps, skin: false } } as LpEntry); return palabra(cat, s, x && (() => x)); }, r.frames, e.aspect) : r.frames;
+      if (!F) F = previo === 4 ? await quieta((x) => { cat.byId.set(s.sign_id, { ...e, ...(x ? { touch: r.touch } : {}), steps: { ...steps, skin: false, hands: false } } as LpEntry); return palabra(cat, s, x && (() => x)); }, r.frames, e.aspect) : r.frames;
       const dato = f16(F), frames = decodeF16(dato.buffer as ArrayBuffer);
-      cat.byId.set(s.sign_id, { ...e, touch: plan.touch, steps, ...(steps.skin ? { skin: cara } : {}) } as LpEntry); const a = await palabra(cat, s, () => frames), m = await mide(a), at = { antes: mAntes, nuevo: mete(a) }, sa = { antes: sAntes, nuevo: salta(a) }, x = regla(f.antes, m, at, w.otra ? undefined : sa, completo);
+      cat.byId.set(s.sign_id, { ...e, touch: plan.touch, steps, ...(steps.skin ? { skin: cara } : {}), ...(steps.hands ? { hands: juntas } : {}) } as LpEntry); const a = await palabra(cat, s, () => frames), m = await mide(a), at = { antes: mAntes, nuevo: mete(a) }, sa = { antes: sAntes, nuevo: salta(a) }, x = regla(f.antes, m, at, w.otra ? undefined : sa, completo);
       const puntos = (y: { x: typeof x; m: Medidas }) => (w.otra ? 0 : 100 * y.x.porque.length) + QUIENES.reduce((k, q) => k + y.m[q].f.length, 0);
       if (!mejor || puntos({ x, m }) < puntos(mejor)) mejor = { x, m, a, at, sa, plan, dato };
       if ((!x.porque.length || w.otra) && QUIENES.every((q) => !m[q].f.length)) break;
     }
     cat.byId.set(s.sign_id, suya as LpEntry);
     const { x, m, a, at, sa, dato: elegido, plan: { steps, clave, touch } } = mejor!; writeFileSync(path.join(dir, `${clave}.f16`), elegido);
-    const limpia: Entrada = { ...e, file: `i8/palabras/${clave}.f16`, touch, steps, ...(steps.skin ? { skin: cara } : {}), ajustado_de: { file: e.file, ...(e.i8 ? { i8: true } : {}) } }; delete limpia.i8;
+    const limpia: Entrada = { ...e, file: `i8/palabras/${clave}.f16`, touch, steps, ...(steps.skin ? { skin: cara } : {}), ...(steps.hands ? { hands: juntas } : {}), ajustado_de: { file: e.file, ...(e.i8 ? { i8: true } : {}) } }; delete limpia.i8;
     Object.assign(f, { nuevo: m, atraviesa: at, saltos: sa, pasos: steps, pierde: x.pierde, gana: x.gana, porque: w.otra ? [] : x.porque, entrada: limpia, clave });
     if (P.sinTomas || f.porque!.length || w.repaso === (Object.keys(steps).join("+") || "ninguno")) continue;                                // la que no cumple la regla no se activa: no hace falta mirarla
     // tomas de la lámina: tres instantes de la mano (hoy, nuevo y nuevo de lado) y el cuerpo en el pico; del video, los mismos instantes
@@ -161,7 +167,7 @@ async function medir(pedido: string, parte: number, de: number) {
     const p = pn.instantes[1]; for (const [k, y, q, i] of [["ch", hoy, "woman", ph.instantes[1].i], ["cn", a, "woman", p.i], ["cm", a, "man", p.i]] as const) pinta(k, y, i, p.lado, q, { vista: "cuerpo" });
     // y los dos contactos más largos con la cara, de frente y de lado: lo que cambia en la quinta vuelta
     const contacto: unknown[] = [];
-    if (conCara) {
+    if (conCara && !otra7) {
       const { serie, cara: ov } = serieDe(a, ref), tr = contactosPosibles(serie, ov, ref.hombros, tramoDe(a)).cara, T = LADOS.flatMap((h) => tr[h].map((t) => ({ h, i: Math.floor((t.a + t.b) / 2), n: t.b - t.a }))).sort((p1, p2) => p2.n - p1.n).slice(0, 2);
       for (const [k, { h, i }] of T.entries()) {
         const c = ref.cuadros[Math.min(ref.cuadros.length - 1, Math.round(reloj(a, ref)(i)))].cara, lado70 = h === "right" ? -70 : 70;
@@ -170,8 +176,18 @@ async function medir(pedido: string, parte: number, de: number) {
         contacto.push({ cara: c && { centro: c.c, ry: c.ry } });
       }
     }
+    // las tres veces que más duran juntas las manos, igual: lo que cambia en la séptima vuelta
+    if (otra7) {
+      const { serie, cara: ov } = serieDe(a, ref), T = contactosPosibles(serie, ov, ref.hombros, tramoDe(a)).manos.sort((p1, p2) => p2.b - p2.a - (p1.b - p1.a)).slice(0, 3);
+      for (const [k, x7] of T.entries()) {
+        const i = Math.floor((x7.a + x7.b) / 2), c = ref.cuadros[Math.min(ref.cuadros.length - 1, Math.round(reloj(a, ref)(i)))], P0 = LADOS.flatMap((h) => c.mano[h]?.p ?? []), xs = P0.map((q) => q[0]), ys = P0.map((q) => q[1]);
+        for (const [id, y, q, giro] of [["h0", hoy, "woman", 0], ["h7", hoy, "woman", -70], ["n0", a, "woman", 0], ["n7", a, "woman", -70], ["i0", hoy, "man", 0], ["m0", a, "man", 0], ["m7", a, "man", -70]] as const) pinta(`t${k}${id}`, y, i, "right", q, { vista: "manos", giro });
+        if (ref.video) videos.push(correr(FFMPEG, ["-v", "error", "-y", "-ss", (ref.video.t0 + reloj(a, ref)(i) / ref.fps).toFixed(4), "-i", ref.video.archivo, "-frames:v", "1", path.join(dir, `${nom}_t${k}v.png`)]).catch(() => null));
+        contacto.push({ mano: { centro: P0.length ? [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2] : null, palma: ref.palma * 1.25 } });
+      }
+    }
     // y los dos cuadros en que más cambia el doblez de un dedo, de frente y de lado: ahí se ve si un puño se abre (D-I8-38)
-    if (w.ajuste !== 5 && hoy.poses.length === a.poses.length) {
+    if (w.ajuste !== 5 && !otra7 && hoy.poses.length === a.poses.length) {
       const Ch = recorrer(av.woman, hoy), Cn = recorrer(av.woman, a), r2 = reloj(a, ref), en = (i: number) => ref.cuadros[Math.min(ref.cuadros.length - 1, Math.round(r2(i)))], tr = tramoDe(a), X: { h: Lado; i: number; v: number }[] = [];
       for (const h of LADOS) for (let i = tr.a; i < tr.b; i++) if (en(i).mano[h]) X.push({ h, i, v: Math.max(...[5, 9, 13, 17].map((b) => Math.abs(doblez(Ch[i].mano[h], b) - doblez(Cn[i].mano[h], b)))) });
       X.sort((p1, p2) => p2.v - p1.v); const dos = X.slice(0, 1).concat(X.filter((x) => Math.abs(x.i - X[0].i) > 8 || x.h !== X[0].h).slice(0, 1));

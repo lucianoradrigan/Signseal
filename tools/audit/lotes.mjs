@@ -4,7 +4,7 @@
 //   node tools/audit/lotes.mjs preparar 1 solver [20]         elige el lote por hash, ajusta, mide y deja sus láminas en tools/audit/out/lotes/1/
 //   node tools/audit/lotes.mjs preparar 9 --pedido x.json     lo mismo con una lista escrita: [{ "glosa", "indice", "origen", "base", "otra" }]
 //   node tools/audit/lotes.mjs cerrar 1 '{"glosa":"motivo"}'  después de MIRAR las láminas: activa las que cumplen, menos las que se nombren, y anota todo en docs/audit/lotes.json
-//   node tools/audit/lotes.mjs repasar                         vuelve a medir las palabras activadas con la regla de ahora (D-I8-31), menos las de la quinta y la sexta vuelta; saca láminas de las que cambian de pasos
+//   node tools/audit/lotes.mjs repasar                         vuelve a medir las palabras activadas con la regla de ahora (D-I8-31), menos las de la quinta vuelta en adelante; saca láminas de las que cambian de pasos
 //   node tools/audit/lotes.mjs repasar aplicar '{"GLOSA": "motivo"}'   guarda los pasos que cambian y desactiva las que ya no cumplen, y las que se nombran
 //   node tools/audit/lotes.mjs comprobar [ref]                 tras `audit:fidelity --todo --json docs/audit/fidelidad_medida.json`: control y palabras ajenas al lote, iguales que en git
 //   node tools/audit/lotes.mjs preparar 80 --segunda 20       segundo ajuste (D-I8-34, pesos AJUSTE_2) de las palabras que no cumplieron porque los dedos se atraviesan
@@ -12,7 +12,8 @@
 //   node tools/audit/lotes.mjs preparar 93 --cuarta 20        cuarto (D-I8-36) de las que no cumplieron la regla medida: además, la muñeca se queda donde la deja el clip de partida
 //   node tools/audit/lotes.mjs preparar 107 --quinta 20       quinto (D-I8-37, T12) de las ya activadas que siguen sin tocar la cara: las yemas van a la piel de cada avatar
 //   node tools/audit/lotes.mjs preparar 117 --sexta 20        sexto (D-I8-38, T12) de las que nunca se activaron y en el video tocan la cara: el contacto de la quinta vuelta
-// Una palabra vuelve a como estaba quitándola de "palabras" en private/i8/activos.json. Una de la quinta vuelta vuelve a su clip
+//   node tools/audit/lotes.mjs preparar 125 --septima 20      séptimo (D-I8-39, T12) de las ya activadas cuyas manos se tocan en el video y no en el avatar
+// Una palabra vuelve a como estaba quitándola de "palabras" en private/i8/activos.json. Una de la quinta o la séptima vuelta vuelve a su versión
 // anterior poniendo ahí "palabras/ajustadas_antes.json". Nada se sobrescribe: los clips nuevos terminan en _aj.f16.
 import { execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -34,11 +35,11 @@ const VUELTAS = { 2: { causa: "segunda vuelta", desde: ["el de hoy", "rehecho"],
 const vigentes = () => new Map(registro.lotes.flatMap((l) => l.palabras.filter((p) => p.resultado === "activada").map((p) => [p.glosa, Object.defineProperty(p, "ajuste", { value: l.ajuste, enumerable: false })])));
 /** palabras de los lotes anteriores a este que ya se prepararon y todavía no se cierran: se pueden preparar varios seguidos y mirarlos después */
 const enCurso = () => Array.from({ length: Number(lote) - 107 }, (_, i) => i + 107).filter((n) => !registro.lotes.some((l) => l.lote === n)).flatMap((n) => json(path.join(AQUI, "out/lotes", String(n), "pedido.json"), { palabras: [] }).palabras.map((p) => p.glosa));
-/** quinta vuelta (D-I8-37): activadas cuya medida de hoy falla en el contacto con la cara, una sola vez. `previo`: con qué ajuste se hizo su primer clip */
+/** quinta vuelta (D-I8-37): activadas cuya medida de hoy falla en el contacto con la cara, una sola vez; la séptima (D-I8-39), en el de las dos manos. `previo`: con qué ajuste se hizo su primer clip */
 const yaEn = (n) => new Set(registro.lotes.filter((l) => l.ajuste === n).flatMap((l) => l.palabras.map((p) => p.glosa)).concat(enCurso())), porHash = (a, b) => (hash(`T12-lote:${a.glosa}`) < hash(`T12-lote:${b.glosa}`) ? -1 : 1);
-function sinTocar() {
-  const ya = yaEn(5), falla = new Set(json(MED).palabras.filter((p) => AV.some((q) => p[q].fallas.includes("contacto_cara"))).map((p) => p.glosa));
-  return [...vigentes().values()].filter((p) => falla.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa)).sort(porHash).map((p) => ({ glosa: p.glosa, ajuste: 5, base: p.desde, previo: p.ajuste ?? 1 }));
+function sinTocar(ajuste = 5, falta = "contacto_cara") {
+  const ya = yaEn(ajuste), falla = new Set(json(MED).palabras.filter((p) => AV.some((q) => p[q].fallas.includes(falta))).map((p) => p.glosa));
+  return [...vigentes().values()].filter((p) => falla.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa)).sort(porHash).map((p) => ({ glosa: p.glosa, ajuste, base: p.desde, previo: p.ajuste ?? 1 }));
 }
 /** de qué clip partió una palabra que no se activó, para volver a partir de él */
 const partida = (p) => (p.desde === "rehecho" ? { indice: "indice.json", base: "rehecho" } : p.desde === "otro video" ? (({ glosa, ajuste, previo, ...x }) => x)(json(path.join(AQUI, "out/lotes", String(p.lote), "pedido.json"), { palabras: [] }).palabras.find((x) => x.glosa === p.glosa) ?? {}) : {});
@@ -55,13 +56,13 @@ function otraVuelta(n) {
   return [...ultimas().values()].filter((p) => !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && v.desde.includes(p.desde) && v.si.test(p.motivo) && !v.no?.test(p.motivo))
     .sort((a, b) => Number(!!v.antes?.test(b.motivo)) - Number(!!v.antes?.test(a.motivo)) || (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).map((p) => ({ glosa: p.glosa, ajuste: n, ...partida(p) }));
 }
-const guardar = () => writeFileSync(REG, `{\n"_": ${JSON.stringify("Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-38). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada")},\n"lotes": [\n${registro.lotes.map((l) => `{ "lote": ${l.lote}, "causa": ${JSON.stringify(l.causa)}, "fecha": "${l.fecha}",${l.ajuste ? ` "ajuste": ${l.ajuste},` : ""}${l.regla ? ` "regla": "${l.regla}",` : ""} "activadas": ${l.palabras.filter((p) => p.resultado === "activada").length}, "sin_fallas": ${l.palabras.filter((p) => p.resultado === "activada" && !p.quedan).length}, "palabras": [\n${l.palabras.map((p) => ` ${JSON.stringify(p)}`).join(",\n")}\n]}`).join(",\n")}\n]\n}\n`);
+const guardar = () => writeFileSync(REG, `{\n"_": ${JSON.stringify("Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-39). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada")},\n"lotes": [\n${registro.lotes.map((l) => `{ "lote": ${l.lote}, "causa": ${JSON.stringify(l.causa)}, "fecha": "${l.fecha}",${l.ajuste ? ` "ajuste": ${l.ajuste},` : ""}${l.regla ? ` "regla": "${l.regla}",` : ""} "activadas": ${l.palabras.filter((p) => p.resultado === "activada").length}, "sin_fallas": ${l.palabras.filter((p) => p.resultado === "activada" && !p.quedan).length}, "palabras": [\n${l.palabras.map((p) => ` ${JSON.stringify(p)}`).join(",\n")}\n]}`).join(",\n")}\n]\n}\n`);
 
 if (orden === "causas") {
   const c = {}; for (const x of quedan()) c[x.causas[0]] = (c[x.causas[0]] ?? 0) + 1; console.log(c);
 } else if (orden === "preparar") {
-  const i = args.indexOf("--pedido"), v = args.includes("--segunda") ? 2 : args.includes("--tercera") ? 3 : args.includes("--cuarta") ? 4 : args.includes("--quinta") ? 5 : args.includes("--sexta") ? 6 : 0, causa = v === 5 ? "contacto con la cara" : v === 6 ? "sin activar que tocan la cara" : v ? VUELTAS[v].causa : i >= 0 ? args[i + 2] ?? "referencia" : args[0], tam = Number(args[1]) || 20;
-  const palabras = v ? (v === 5 ? sinTocar() : v === 6 ? sinActivar() : otraVuelta(v)).slice(0, Number(args[1]) || 20) : i >= 0 ? json(path.resolve(args[i + 1])) : quedan().filter((x) => x.causas[0] === causa).sort((a, b) => (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).slice(0, tam).map((x) => ({ glosa: x.glosa }));
+  const i = args.indexOf("--pedido"), v = args.includes("--segunda") ? 2 : args.includes("--tercera") ? 3 : args.includes("--cuarta") ? 4 : args.includes("--quinta") ? 5 : args.includes("--sexta") ? 6 : args.includes("--septima") ? 7 : 0, causa = v === 5 ? "contacto con la cara" : v === 6 ? "sin activar que tocan la cara" : v === 7 ? "contacto entre las manos" : v ? VUELTAS[v].causa : i >= 0 ? args[i + 2] ?? "referencia" : args[0], tam = Number(args[1]) || 20;
+  const palabras = v ? (v === 5 ? sinTocar() : v === 6 ? sinActivar() : v === 7 ? sinTocar(7, "contacto_manos") : otraVuelta(v)).slice(0, Number(args[1]) || 20) : i >= 0 ? json(path.resolve(args[i + 1])) : quedan().filter((x) => x.causas[0] === causa).sort((a, b) => (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).slice(0, tam).map((x) => ({ glosa: x.glosa }));
   if (!palabras.length) { console.error(`no quedan palabras con la causa ${causa}`); process.exit(1); }
   const prohibidas = palabras.filter((x) => control.has(x.glosa)); if (prohibidas.length) { console.error(`son del conjunto fijo y no entran en ningún lote (D-I8-28): ${prohibidas.map((x) => x.glosa).join(", ")}`); process.exit(1); }
   if (registro.lotes.some((l) => l.lote === Number(lote))) { console.error(`el lote ${lote} ya está cerrado`); process.exit(1); }

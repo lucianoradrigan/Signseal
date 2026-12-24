@@ -4,7 +4,7 @@
  */
 import {
   BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipData, type ClipFile, decodeClip, FR, type Frames, fk, type Handshape, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose,
-  type SkinTracks, slerpPose, solveLetter, TEMPLATE_ASPECT, type TimelineSegment, VIDEO_STEPS, videoPoses, type VideoSteps,
+  type HandTouch, type SkinTracks, slerpPose, solveLetter, TEMPLATE_ASPECT, type TimelineSegment, VIDEO_STEPS, videoPoses, type VideoSteps,
 } from "@signseal/asl-core";
 import { atPlayerSpeed } from "@/lib/clips";
 import { MOTION_LETTERS } from "@/lib/letters";
@@ -27,6 +27,8 @@ export interface PlayerClip {
   steps?: Partial<VideoSteps>;
   /** contacto con la cara de cada cuadro de `frames`, si el clip lo trae (T12) */
   skin?: SkinTracks;
+  /** contacto entre las manos de cada cuadro de `frames`, si el clip lo trae (T12) */
+  hands?: (HandTouch | null)[];
 }
 /** GLB activos de cada vista (I7) */
 export const ASL_MODELS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
@@ -119,7 +121,7 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
     const clean = lib?.clips[clipKey(c)];
     if (clean) return resamplePoses(decodeClip(clean), n);
     if (c.kind === "letter" && c.hand) { const p = solveLetter(c.hand.pts, c.hand.aspect, "right"); return Array.from({ length: n }, () => p); }
-    return videoPoses(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT), c.steps && { ...VIDEO_STEPS, ...c.steps }, lib?.shapes?.[c.id ?? ""], c.touch, c.skin);
+    return videoPoses(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT), c.steps && { ...VIDEO_STEPS, ...c.steps }, lib?.shapes?.[c.id ?? ""], c.touch, c.skin, c.hands);
   });
   // I4: entrada y salida desde/hacia el reposo (los clips empiezan y terminan en "idle"). Solo las señas la toman de sus propios
   // cuadros; en un deletreo rápido, eso dejaba al brazo un solo cuadro para subir: las letras usan los de `rest` (I8, T09)

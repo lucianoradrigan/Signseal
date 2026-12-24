@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { avatarHandPoints, BONE_INDEX as BI, faceSurface, fk, HEAD_NOSE, type RigPose, solveSequence, VIDEO_STEPS, videoPoses, type VideoSteps } from "../src";
 
-const K = 132, T = 40, OFF: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false };
+const K = 132, T = 40, OFF: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false, hands: false };
 /** persona de frente; la mano derecha, plana, sube al mentón, se queda quieta (cuadros 15 a 25) y baja. `lejos`: se queda junto a la cara */
 function frames(lejos = 0): Float32Array {
   const f = new Float32Array(T * K * 4).fill(NaN);

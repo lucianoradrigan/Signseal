@@ -7,7 +7,7 @@
  * Nombres: `idle`, `letter_<X>`, `sign_<id>`.
  */
 import { BONE_INDEX as BI, BONES, HEAD_NOSE, NB, type Side } from "./skeleton";
-import { clonePose, type FaceTouch, fk, restPose, type RigPose } from "./fk";
+import { clonePose, type FaceTouch, fk, type HandTouch, restPose, type RigPose } from "./fk";
 import { add, type Q, qmul, qrot, sub, type V3 } from "./math";
 import { K as K_ } from "../layout";
 import { FR as FR_ } from "../sequence";
@@ -376,19 +376,50 @@ export function faceTrack(frames: Float32Array, asp: number, side: Side): (FaceT
 /** contacto con la cara de cada mano, por cuadro del clip */
 export type SkinTracks = Partial<Record<Side, (FaceTouch | null)[]>>;
 
+/** dos manos que se tocan: dos de sus landmarks a menos de `near` palmas en la imagen durante `min` cuadros o más, como lo cuenta el banco (I8, T12) */
+const HANDS = { near: 0.1, min: 2 };
+/**
+ * Contacto entre las manos (I8, T12). El avatar tiene las manos más chicas que quien seña respecto a sus hombros: si cada muñeca va a su lugar, las yemas de una no
+ * alcanzan a la otra. Aquí se lee, de los landmarks del video, qué puntos se tocan y cómo están uno respecto del otro; el controlador junta las dos manos ahí.
+ */
+export function handTrack(frames: Float32Array, asp: number): (HandTouch | null)[] {
+  const n = frames.length / (K_ * 4), xy = (t: number, k: number): [number, number] => [frames[(t * K_ + k) * 4] * asp, -frames[(t * K_ + k) * 4 + 1]], largo: number[] = [];
+  for (let t = 0; t < n; t++) for (const h of [0, 21]) { const a = xy(t, h), b = xy(t, h + 9), d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d === d) largo.push(d); }
+  if (!largo.length) return []; const palm = largo.sort((a, b) => a - b)[Math.floor(0.95 * (largo.length - 1))];
+  const gap = (t: number, i: number, j: number) => { const a = xy(t, i), b = xy(t, 21 + j); return Math.hypot(a[0] - b[0], a[1] - b[1]) / palm; };
+  const hit = Array.from({ length: n }, (_, t) => { if (!(gap(t, 0, 0) >= 0)) return false; for (let i = 0; i < 21; i++) for (let j = 0; j < 21; j++) if (gap(t, i, j) < HANDS.near) return true; return false; });
+  const at = hit.flatMap((x, t) => (x ? [t] : [])), runs: { a: number; b: number; l: number; r: number; d: [number, number][] }[] = [], r3 = (x: number) => Math.round(x * 1000) / 1000;
+  for (let i = 0; i < at.length; ) {
+    let k = i; while (k + 1 < at.length && at[k + 1] - at[k] <= RAMP) k++;
+    const T = at.slice(i, k + 1); i = k + 1; if (T.length < HANDS.min) continue;
+    // los dos puntos que más juntos van, los mismos de principio a fin para que las manos no salten; el que resbala sobre la otra mano se sigue con `d`
+    let best = Infinity, l = 0, r = 0; for (let x = 0; x < 21; x++) for (let y = 0; y < 21; y++) { let s = 0; for (const t of T) s += gap(t, x, y); if (s < best) { best = s; l = x; r = y; } }
+    let last: [number, number] = [0, 0]; const o = hit.map((_, t) => { const a = xy(t, l), b = xy(t, 21 + r), v: [number, number] = [(a[0] - b[0]) / palm, (a[1] - b[1]) / palm]; return v[0] === v[0] ? v : null; }), q0 = o.slice(T[0]).find((x) => x); if (q0) last = q0;
+    const q = o.map((x, t) => [...(t < T[0] ? (x ?? last) : (last = x ?? last))] as [number, number]);
+    for (let t = 1; t < n; t++) for (const e of [0, 1]) q[t][e] = q[t - 1][e] + 0.6 * (q[t][e] - q[t - 1][e]);
+    for (let t = n - 2; t >= 0; t--) for (const e of [0, 1]) q[t][e] = q[t + 1][e] + 0.6 * (q[t][e] - q[t + 1][e]);
+    runs.push({ a: T[0], b: T[T.length - 1], l, r, d: q });
+  }
+  if (!runs.length) return [];
+  return hit.map((_, t) => {
+    const far = (x: { a: number; b: number }) => Math.max(0, x.a - t, t - x.b), x = runs.reduce((p, q) => (far(q) < far(p) ? q : p)), d = far(x); if (d > GLIDE) return null;
+    return { l: x.l, r: x.r, d: [r3(x.d[t][0]), r3(x.d[t][1])], w: r3(ease(1 - d / (GLIDE + 1))) };
+  });
+}
+
 /**
  * Pasos de limpieza de las señas que salen de un video (I8, H5). `filter`, `contact` y `shapes` son los de `wordClip`, que no cumplieron
  * (D-I8-24); `soft` y `depth`, su variante. Los decide el banco con D-I8-21; el estudio los cambia para medirlos por separado.
  */
-export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean; face: boolean; skin: boolean }
-export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false };
+export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean; face: boolean; skin: boolean; hands: boolean }
+export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false, hands: false };
 
 /**
  * poses de una seña desde sus landmarks; `shapes`: formas asignadas y revisadas de la palabra, si las tiene. `touch`: contacto pulgar–dedo por
  * cuadro, con las letras de `ClipData`, si el clip lo trae (T11): sin él, el solver lo supone cuando están a menos de 0,4 palmas en una profundidad poco fiable.
- * `skin`: contacto con la cara por cuadro (`faceTrack`), que solo se usa con el paso del mismo nombre
+ * `skin`: contacto con la cara por cuadro (`faceTrack`), que solo se usa con el paso del mismo nombre; `hands`, igual, el de una mano con la otra (`handTrack`)
  */
-export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps: VideoSteps = VIDEO_STEPS, shapes: Handshape[] = [], touch?: ClipData["touch"], skin?: SkinTracks): RigPose[] {
+export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps: VideoSteps = VIDEO_STEPS, shapes: Handshape[] = [], touch?: ClipData["touch"], skin?: SkinTracks, hands?: (HandTouch | null)[]): RigPose[] {
   const ps = solveSequence(frames, aspect, steps.filter || steps.soft ? 0 : undefined, !!touch), raw = steps.shapes && shapes.length ? ps.map(clonePose) : ps;
   if (touch) ps.forEach((p, t) => { for (const side of ["left", "right"] as const) { const f = TOUCH_FINGER[touch[side]?.[t] ?? "-"]; if (f) (p.touch ??= {})[side] = f; } });
   const finger = (b: { name: string }) => FINGER_RE.test(b.name), bones = (f: (b: { name: string }) => boolean) => BONES.flatMap((b, i) => (f(b) ? [i] : []));
@@ -403,5 +434,6 @@ export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps
   if (steps.depth) for (const [side, from] of [["left", 0], ["right", 21]] as const) faceDepth(ps, frames, aspect, side, from, steps.face);
   if (steps.face) for (const p of ps) p.anchor = 1;
   if (steps.skin && skin) ps.forEach((p, t) => { for (const side of ["left", "right"] as const) { const c = skin[side]?.[t]; if (c) (p.skin ??= {})[side] = c; } });
+  if (steps.hands && hands) ps.forEach((p, t) => { const c = hands[t]; if (c) p.hands = c; });
   return ps;
 }

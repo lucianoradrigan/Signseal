@@ -571,6 +571,23 @@ Corregida el mismo día, antes de cerrar ningún lote con ella. La primera versi
    sola vez, por hash `T12-lote:<palabra>`, y no entran las de control. Se comparan con lo que se ve hoy, con la misma regla y la misma mirada.
 6. **Volver atrás:** quitar la palabra de `palabras` en `activos.json`. Los clips terminan en `_aj6.f16` y el lote lleva `"ajuste": 6`.
 
+## D-I8-39 — Séptima vuelta: las dos manos se tocan donde se tocan en el video (T12, 2026-12-24)
+
+Escrito tras probar con palabras de desarrollo y antes de preparar el primer lote de esta vuelta. Es la causa más frecuente que queda entre las activadas, sin contar las falsas alarmas de `dedos`: 46 fallan en `contacto_manos`. Las manos de los avatares
+son más chicas que las de quien seña respecto a sus hombros. Si cada muñeca va a su lugar, los puntos que en el video se tocan quedan a 3–5 cm, casi siempre de lado: el techo de HOUSE no se cierra.
+
+1. **Cambio en la app:** un paso nuevo de `videoPoses`, `hands`, apagado como los demás y encendido palabra por palabra. De los landmarks del clip **sin ajustar** se lee qué punto de cada mano toca a la otra, cómo está uno respecto del otro y en qué
+   cuadros (`handTrack`: menos de 0,1 palmas en la imagen durante 2 cuadros o más, como lo cuenta el banco). El controlador (`joinHands`) lleva las dos manos a esa posición relativa, medida en palmas del avatar, y las acerca hasta que una piel toca la otra.
+   Cada mano pone la mitad; la que ya toca la cara, nada. La orientación y los dedos no cambian. Sin `hands`, y en las palabras con mano base (`base`), nada cambia.
+2. **El clip no cambia:** se usan los mismos clips que ya se ven, sin otro ajuste. El lote compara el clip con y sin el paso.
+3. **Cómo se eligió:** con las 46 palabras. Cumplen toda la regla, según lo que se tolera en el plano antes de mover: 35 con 1 cm, 35 con 1,5 cm y 34 con 2 cm, si solo se cierra la profundidad; quedan sin ninguna falla 25, 27 y 25. Así, algunas manos seguían
+   separadas a la vista. Con 1,5 cm y cerrando también lo que falta en el plano hasta que las pieles se tocan, cumplen 33 y 25 quedan sin ninguna falla. **Elegida esta última**, aunque cumpla menos: es la única en que las manos se tocan de verdad.
+   El desplazamiento máximo, 30 cm entre las dos manos, no influye: con 14 cm da lo mismo. Las 46 son las que entran en los lotes, así que ese resultado no es independiente: es el de los lotes.
+4. **Quiénes entran:** las ya activadas que en la medida de hoy fallan en `contacto_manos`, una sola vez, por hash `T12-lote:<palabra>`. No entran las de control. Se comparan con lo que se ve hoy.
+5. **La regla, los umbrales y la mirada son los mismos.** La lámina suma los tres contactos más largos entre las manos, de frente y de lado, junto al video. Se rechaza a la vista un contacto que el video no muestra, unas manos que se atraviesan y una muñeca que se tuerce.
+   La medida y el paso miran lo mismo, así que aquí la mirada decide.
+6. **Volver atrás:** como en la quinta vuelta, con `ajustadas_antes.json`. El lote lleva `"ajuste": 7` y el clip es el mismo de antes.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

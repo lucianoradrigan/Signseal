@@ -13,8 +13,8 @@ export interface Toma {
   /** dirección del GLB */ url: string;
   /** hasta 9 cuadros seguidos: se dibuja el último y los anteriores cierran el contacto pulgar–dedo */
   poses: RigPose[];
-  /** `cara`: la cabeza y lo que la toca (T12) */
-  vista: "cuerpo" | "mano" | "cara"; lado: "left" | "right";
+  /** `cara`: la cabeza y lo que la toca; `manos`: las dos manos (T12) */
+  vista: "cuerpo" | "mano" | "cara" | "manos"; lado: "left" | "right";
   /** solo la mano, como en Spelling */ sola?: boolean;
   giro?: number; W: number; H: number;
   /** alto que abarca la vista de la mano, en largos de palma */ palmas?: number;
@@ -45,6 +45,9 @@ async function foto(t: Toma): Promise<string> {
     cam.fov = f.fov; cam.position.copy(f.position); cam.lookAt(f.target);
   } else if (t.vista === "cara") {
     const c = P("head").add(new THREE.Vector3(0, -0.02, 0.06)), g = ((t.giro ?? 0) * Math.PI) / 180, d = 0.3 / Math.tan((15 * Math.PI) / 180);
+    cam.position.copy(c).add(new THREE.Vector3(Math.sin(g) * d, 0, Math.cos(g) * d)); cam.lookAt(c);
+  } else if (t.vista === "manos") {
+    const c = ["leftMiddleProximal", "rightMiddleProximal"].map(P).reduce((a, b) => a.add(b)).multiplyScalar(0.5), g = ((t.giro ?? 0) * Math.PI) / 180, d = 0.2 / Math.tan((15 * Math.PI) / 180);
     cam.position.copy(c).add(new THREE.Vector3(Math.sin(g) * d, 0, Math.cos(g) * d)); cam.lookAt(c);
   } else {
     const w = P(`${t.lado}Hand`), m = P(`${t.lado}MiddleProximal`), L = w.distanceTo(m), c = w.clone().lerp(m, 0.95), g = ((t.giro ?? 0) * Math.PI) / 180;

@@ -16,11 +16,14 @@ export interface LpEntry {
   i8?: boolean;
   /** contacto pulgar–dedo por cuadro de un clip con la mano ajustada al video (T11) */
   touch?: { left?: string; right?: string };
-  /** pasos de limpieza de `videoPoses` encendidos solo en esta palabra (T11): `soft` quita el retraso, `depth` lleva la mano hasta la cara `face` usa las medidas de la cara del avatar y `skin` lleva la yema que toca hasta su piel (T12) */
-  steps?: { soft?: boolean; depth?: boolean; face?: boolean; skin?: boolean };
+  /** pasos de limpieza de `videoPoses` encendidos solo en esta palabra (T11): `soft` quita el retraso, `depth` lleva la mano hasta la cara, `face` usa las medidas de la cara del avatar, `skin` lleva la yema que toca hasta su piel y `hands` junta las dos manos donde se tocan (T12) */
+  steps?: { soft?: boolean; depth?: boolean; face?: boolean; skin?: boolean; hands?: boolean };
   /** contacto con la cara (T12): tramos de cuadros del clip desde `t`, con las yemas que tocan y, por cuadro, [X, Y, peso] de `FaceTouch` */
   skin?: { left?: SkinSpan[]; right?: SkinSpan[] };
+  /** contacto entre las manos (T12): tramos desde `t`, con el landmark de cada mano que toca y, por cuadro, [X, Y, peso] de `HandTouch` */
+  hands?: HandSpan[];
 }
+export interface HandSpan { t: number; l: number; r: number; at: [number, number, number][] }
 export interface SkinSpan { t: number; tips: number[]; at: [number, number, number][] }
 export const LP_PREFIX = "LP:";
 export const isLp = (id?: string | null) => !!id && id.startsWith(LP_PREFIX);

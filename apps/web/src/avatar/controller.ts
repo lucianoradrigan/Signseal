@@ -10,7 +10,7 @@
  * En la cara, el valor final de cada blendshape lo da la capa más alta que lo define: el idle nunca pisa a las otras.
  */
 import * as THREE from "three";
-import { BONE_INDEX as CBI, FACE_MAP, type FaceTouch, fk, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, type RigPose } from "@signseal/asl-core";
+import { BONE_INDEX as CBI, FACE_MAP, type FaceTouch, fk, type HandTouch, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, type RigPose } from "@signseal/asl-core";
 import { makeRetarget } from "./retarget";
 import { headFront, trunkFront } from "./trunk";
 import { ARKIT_52, arkitAliases, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
@@ -24,6 +24,14 @@ export interface ControllerOpts { log?: (msg: string) => void; random?: () => nu
 const DEG = Math.PI / 180;
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
+/** vector más corto del segmento `c`–`d` al `a`–`b` corrido `v` */
+const between = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, v: THREE.Vector3) => {
+  const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, wx = d.x - c.x, wy = d.y - c.y, wz = d.z - c.z, rx = a.x + v.x - c.x, ry = a.y + v.y - c.y, rz = a.z + v.z - c.z;
+  const A = ux * ux + uy * uy + uz * uz, E = wx * wx + wy * wy + wz * wz, F = wx * rx + wy * ry + wz * rz, C = ux * rx + uy * ry + uz * rz, H = ux * wx + uy * wy + uz * wz, den = A * E - H * H;
+  let s = den > 1e-12 ? clamp((H * F - C * E) / den, 0, 1) : 0, t = (H * s + F) / Math.max(E, 1e-12);
+  if (t < 0) { t = 0; s = clamp(-C / Math.max(A, 1e-12), 0, 1); } else if (t > 1) { t = 1; s = clamp((H - C) / Math.max(A, 1e-12), 0, 1); }
+  return { x: rx + ux * s - wx * t, y: ry + uy * s - wy * t, z: rz + uz * s - wz * t };
+};
 const FINGERS: FingerName[] = ["thumb", "index", "middle", "ring", "little"];
 const SEG: Record<FingerName, string[]> = {
   thumb: ["ThumbMetacarpal", "ThumbProximal", "ThumbDistal"], index: ["IndexProximal", "IndexIntermediate", "IndexDistal"],
@@ -370,6 +378,53 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     if (best.room < 0) { const T = W.clone().add(best.d).sub(S), flat = Math.hypot(T.x, T.y); if (flat < dMin) best.d.z += Math.max(0, Math.sqrt(dMin * dMin - flat * flat) - T.z); }
     return best;
   };
+  /** mueve la muñeca `delta` metros con IK de dos huesos, en el plano del codo; la mano queda con la orientación `hq`. `turn`: cuánto gira el codo con la dirección hombro–mano */
+  const moveHand = (side: Side, delta: THREE.Vector3, hq: THREE.Quaternion, turn: number) => {
+    const ua = B(`${side}UpperArm`)!, la = B(`${side}LowerArm`)!, hd = B(`${side}Hand`)!, S = wpos(ua), E = wpos(la), W = wpos(hd), a = E.distanceTo(S), b = W.distanceTo(E);
+    const toT = W.clone().add(delta).sub(S), d = clamp(toT.length(), Math.max(Math.abs(a - b) + 1e-4, Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow)))), a + b - 1e-4);
+    const u = toT.normalize();
+    let v = E.clone().sub(S);
+    // con la mano junto a la cara, el codo gira con la dirección hombro–mano: si se queda donde estaba, salta de lado cuando ambos casi se alinean (D-I8-31)
+    if (turn) v.applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(W.clone().sub(S).normalize(), u), turn));
+    v.sub(u.clone().multiplyScalar(v.dot(u)));
+    if (v.lengthSq() < 1e-8) v = new THREE.Vector3(0, -1, -1).applyQuaternion(wquat(root)).sub(u.clone().multiplyScalar(u.dot(new THREE.Vector3(0, -1, -1).applyQuaternion(wquat(root)))));
+    v.normalize();
+    const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
+    const e = S.clone().add(u.clone().multiplyScalar(a * ca)).add(v.multiplyScalar(a * Math.sqrt(1 - ca * ca)));
+    rotW(ua, new THREE.Quaternion().setFromUnitVectors(E.clone().sub(S).normalize(), e.clone().sub(S).normalize()));
+    const E2 = wpos(la), W2 = wpos(hd), T2 = S.clone().add(u.clone().multiplyScalar(d));
+    rotW(la, new THREE.Quaternion().setFromUnitVectors(W2.clone().sub(E2).normalize(), T2.sub(E2).normalize()));
+    setWorldQ(hd, hq);
+  };
+  /** punto de una mano por su landmark (0–20) */
+  const handPoint = (side: Side, j: number): THREE.Vector3 | null => {
+    const f = FINGERS[Math.ceil(j / 4) - 1], k = (j - 1) % 4, b = j ? (k < 3 ? B(`${side}${SEG[f][k]}`) : null) : B(`${side}Hand`); return b ? wpos(b) : j && k === 3 ? tip(side, f) : null;
+  };
+  // huesos de una mano, por landmark, y su grosor en palmas: así se sabe cuándo una piel toca la otra sin recorrer las mallas
+  const LINKS: [number, number, number][] = [[0, 5, 0.17], [0, 9, 0.17], [0, 17, 0.17], [5, 17, 0.14], ...[0, 1, 2, 3, 4].flatMap((f) => [1, 2, 3].map((k): [number, number, number] => [f * 4 + k, f * 4 + k + 1, f ? 0.12 - 0.015 * k : 0.15 - 0.02 * k]))];
+  const HANDS = { free: 0.015, reach: 0.3, tries: 3 };
+  /**
+   * Junta las dos manos donde el video las muestra tocándose (`pose.hands`, I8, T12). En el plano, el punto de una queda respecto del de la otra como en el video, medido en
+   * palmas, si le faltan más de `free` metros; después se acercan hasta que una piel toca la otra. Cada mano pone la mitad, menos la que ya toca la cara. Orientación y dedos no cambian.
+   */
+  const joinHands = (pose: RigPose, c: HandTouch) => {
+    const f = fk(pose), y = f.pos[CBI.hips][1], up = Math.min(...(["left", "right"] as Side[]).map((s) => clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.05) / 0.15, 0, 1))), w = c.w * up; if (w < 1e-3) return;
+    const P = { left: [] as (THREE.Vector3 | null)[], right: [] as (THREE.Vector3 | null)[] }; for (const s of ["left", "right"] as Side[]) for (let j = 0; j < 21; j++) P[s].push(handPoint(s, j));
+    const L = P.left[c.l], R = P.right[c.r], l0 = P.left[0], l9 = P.left[9], r0 = P.right[0], r9 = P.right[9]; if (!L || !R || !l0 || !l9 || !r0 || !r9) return;
+    const palm = (l0.distanceTo(l9) + r0.distanceTo(r9)) / 2, v = new THREE.Vector3(c.d[0] * palm - (L.x - R.x), c.d[1] * palm - (L.y - R.y), 0), far = v.length();
+    v.multiplyScalar(far > HANDS.free ? Math.min(far - HANDS.free, HANDS.reach) / far : 0);
+    // segmentos más cercanos de las dos manos, con la izquierda corrida `v`
+    const near = () => { let best = Infinity, o = { x: 0, y: 0, z: 0, flat: 0, r: 0 }; for (const [a, b, r1] of LINKS) for (const [p, q, r2] of LINKS) { const A = P.left[a], A2 = P.left[b], C = P.right[p], C2 = P.right[q]; if (!A || !A2 || !C || !C2) continue; const g = between(A, A2, C, C2, v), r = (r1 + r2) * palm, d = Math.hypot(g.x, g.y, g.z) - r; if (d < best) { best = d; o = { x: g.x, y: g.y, z: g.z, flat: Math.hypot(g.x, g.y), r }; } } return { gap: best, ...o }; };
+    for (let k = 0; k < HANDS.tries; k++) {
+      const n = near(); if (n.gap < 0.002) break;
+      v.z = clamp(v.z + (n.flat < n.r ? Math.sign(n.z) * Math.sqrt(n.r * n.r - n.flat * n.flat) : 0) - n.z, -HANDS.reach, HANDS.reach);
+      if (n.flat > n.r) { const s = (n.flat - n.r) / n.flat; v.x -= n.x * s; v.y -= n.y * s; }                                    // no se cruzan: lo que falta, en el plano
+    }
+    const free = (s: Side) => 1 - (pose.skin?.[s]?.w ?? 0), sum = free("left") + free("right"), kl = sum > 1e-3 ? free("left") / sum : 0.5, D = { left: v.clone().multiplyScalar(kl * w), right: v.clone().multiplyScalar(-(1 - kl) * w) };
+    // las dos quedan delante de la ropa
+    if (front) { let z = 0; for (const s of ["left", "right"] as Side[]) for (const j of [0, 5, 9, 17, 8, 12, 16, 20]) { const p = P[s][j]; if (p && D[s].z < 0) z = Math.max(z, Math.min(-D[s].z, front(p.clone().add(D[s])) + 0.01)); } D.left.z += z; D.right.z += z; }
+    for (const s of ["left", "right"] as Side[]) if (D[s].lengthSq() > 1e-8) moveHand(s, D[s], wquat(B(`${s}Hand`)!), 1);
+  };
   const reachDbg: Record<Side, { dx: number; cTip?: number[]; gTip?: number[] | null; lift?: number } | null> = { left: null, right: null };
   const reach = (pose: RigPose) => {
     if (!reachOn) return;
@@ -417,22 +472,9 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       { const mt = tip(side, "middle"), cm = V3(f.pos[CBI[`${side}MiddleTip`]]); const r3 = (v: THREE.Vector3) => [v.x, v.y, v.z].map((x) => +x.toFixed(3));
         reachDbg[side] = { dx: +delta.length().toFixed(3), cTip: r3(cm.clone().sub(cn)), gTip: mt ? r3(mt.clone().sub(noseNow)) : null, lift: +lift.toFixed(3) }; }
       if (delta.lengthSq() < 1e-8) continue;
-      const T = W.clone().add(delta), toT = T.clone().sub(S);
-      const d = clamp(toT.length(), dMin, a + b - 1e-4);
-      const u = toT.normalize();
-      let v = E.clone().sub(S);
-      // con la mano junto a la cara, el codo gira con la dirección hombro–mano: si se queda donde estaba, salta de lado cuando ambos casi se alinean (D-I8-31)
-      if (turnW) v.applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(W.clone().sub(S).normalize(), u), turnW));
-      v.sub(u.clone().multiplyScalar(v.dot(u)));
-      if (v.lengthSq() < 1e-8) v = new THREE.Vector3(0, -1, -1).applyQuaternion(wquat(root)).sub(u.clone().multiplyScalar(u.dot(new THREE.Vector3(0, -1, -1).applyQuaternion(wquat(root)))));
-      v.normalize();
-      const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
-      const e = S.clone().add(u.clone().multiplyScalar(a * ca)).add(v.multiplyScalar(a * Math.sqrt(1 - ca * ca)));
-      rotW(ua, new THREE.Quaternion().setFromUnitVectors(E.clone().sub(S).normalize(), e.clone().sub(S).normalize()));
-      const E2 = wpos(la), W2 = wpos(hd), T2 = S.clone().add(u.clone().multiplyScalar(d));
-      rotW(la, new THREE.Quaternion().setFromUnitVectors(W2.clone().sub(E2).normalize(), T2.sub(E2).normalize()));
-      setWorldQ(hd, hq);
+      moveHand(side, delta, hq, turnW);
     }
+    if (pose.hands && pose.hands.w > 1e-3 && !base) joinHands(pose, pose.hands);
   };
 
   // ---------------------------------------------------------------- mano base (I7)
