@@ -235,6 +235,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Situación:** 274 palabras se probaron y no se activaron: 97 porque a la vista empeoraban, 174 porque una medida empeora y 3 sin clip nuevo. En algunas la regla puede ser demasiado estricta:
   - **Dedos que se atraviesan:** no se acepta un aumento de más de 0,05 palmas, aunque los dedos no lleguen a tocarse. Por eso quedan fuera ALL DONE, DATABASE, HANUKKAH, OXYGEN y TERRIFIED.
   - **Recorrido de la muñeca:** no se acepta que cambie más de un 5 % si no se acerca al del video. Es lo único que deja fuera a 14, entre ellas BLOOD, ENGLISH, FUN, LANGUAGE y WET.
+  - **T12 lo confirma:** el recorrido es lo que más palabras deja fuera al corregir contactos. Acercar la mano a la cara o a la otra mano alarga su camino, y la regla no distingue ese cambio de un error. HOUSE, SHARE, CUBICLE, FRESHMAN, STINGRAY, UNIFIED, DECORATE y ROLE ya se
+    tocarían como en el video y quedan fuera solo por eso.
 - **No las he visto:** solo se sacan láminas de las palabras que cumplen la regla. Que se vean mejor está por comprobar.
 - **Elegido:** respetar la regla, que se escribió antes de medir (D-I8-28).
 - **Si la respuesta es sí:** anotar la regla nueva en `DECISION_LOG.md` antes de volver a medir, cambiar `regla` en `apps/web/audit/lotes.ts` y preparar un lote con esas palabras (`lotes.mjs preparar N --pedido x.json`). Hay que mirarlas antes de activarlas.
@@ -248,8 +250,9 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 ## P-25 (T11). ¿Se ajustan también las palabras que ya eran AMARILLA y las 20 de control?
 
 - **Situación:** los lotes solo tocan palabras ROJA. Las AMARILLA sin ajustar pasan las medidas, pero su mano se parece menos al video: el error de las yemas es 0,145 palmas en Woman, contra 0,064 en las ajustadas. No comprobé si la diferencia se nota en la app.
-- **Elegido:** no tocarlas. T11 pide corregir las que fallan, y las 20 de control deben quedarse quietas hasta T14, porque prueban que un lote no cambia lo ajeno.
-- **Recomendado:** ajustar en T12 o T13 las AMARILLA, con la misma regla, con `lotes.mjs preparar N --pedido x.json`, y las de control solo al cierre: `lotes.mjs` las rechaza a propósito.
+- **Elegido en T11:** no tocarlas. **Elegido en T12:** ajustar las 364 AMARILLA con la misma regla (octava vuelta, D-I8-40), porque se puede deshacer palabra por palabra y ninguna medida puede empeorar. Siguen en AMARILLA: mejora la mano, no el estado.
+- **Las 20 de control no se tocan** hasta T14, porque prueban que un lote no cambia lo ajeno. `lotes.mjs` las rechaza a propósito.
+- **Revertir:** quitar de `palabras` en `activos.json` las activadas en los lotes con `"ajuste": 8` de `docs/audit/lotes.json`.
 
 ## P-26 (T12). ¿Se corrige la medida `dedos`, que da puños por dedos estirados?
 

@@ -48,6 +48,12 @@ describe("ajuste de la mano a la imagen", () => {
     const f = clip(mano(10), () => 1); f.set([0.5, 0.5, 0, 1], (2 * K + 100) * 4); const d = Array.from({ length: T }, (_, t) => (t === 2 ? ([0.1, 0.05] as const) : null)), g = correrManos(f, 2, { left: d, right: d });
     for (let t = 0; t < T; t++) for (let j = 0; j < K; j++) { const i = (t * K + j) * 4, va = t === 2 && j >= 21 && j < 42; if (Number.isNaN(f[i])) { expect(g[i]).toBeNaN(); continue; } expect(g[i] - f[i]).toBeCloseTo(va ? 0.05 : 0, 5); expect(g[i + 1] - f[i + 1]).toBeCloseTo(va ? -0.05 : 0, 5); expect(g[i + 2]).toBe(f[i + 2]); }
   });
+  it("novena vuelta (D-I8-42): una parte del ajuste queda entre la mano de hoy y la ajustada, y todo el ajuste es el de siempre", () => {
+    const f = clip(mano(25), (j) => (j % 4 ? 1.5 : 0.4)), r = ajustarManos(f, 1, PALMA, ambas, 1.15), todo = leer(r.parcial(1), 3), igual = leer(r.frames, 3), hoy = leer(r.parcial(0), 3), medio = leer(r.parcial(0.5), 3);
+    todo.forEach((p, j) => expect(dist(p, igual[j])).toBeLessThan(1e-6));
+    for (const j of [8, 12, 16, 20]) { const d = dist(hoy[j], igual[j]); expect(d / PALMA).toBeGreaterThan(0.05); expect(dist(medio[j], hoy[j])).toBeLessThan(d); expect(dist(medio[j], igual[j])).toBeLessThan(d); }
+    expect(medio[0]).toEqual(igual[0]); expect(Number.isNaN(r.parcial(0.5)[0])).toBe(true);
+  });
 });
 
 describe("clips nuevos", () => {

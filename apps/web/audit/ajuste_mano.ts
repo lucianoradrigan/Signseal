@@ -185,7 +185,7 @@ function contacto(D: (number[] | null)[]): string {
   return s.join("");
 }
 
-export interface Ajustado { frames: Float32Array; /** contacto pulgar–dedo por cuadro (letras de `ClipData`) */ touch: { left: string; right: string }; /** cuadros ajustados de cada mano */ cuadros: Record<Side, number>; escala: number; /** fracción de dedos que quedan 60° o más abiertos que hoy */ abiertos: number }
+export interface Ajustado { frames: Float32Array; /** los mismos cuadros con solo una parte del ajuste (0: la mano de hoy; 1: `frames`) */ parcial: (parte: number) => Float32Array; /** contacto pulgar–dedo por cuadro (letras de `ClipData`) */ touch: { left: string; right: string }; /** cuadros ajustados de cada mano */ cuadros: Record<Side, number>; escala: number; /** fracción de dedos que quedan 60° o más abiertos que hoy */ abiertos: number }
 /** `hombros` y `palma`: ancho de hombros y largo de palma de quien seña, en altos de imagen (los del banco, D-I8-10) */
 export function ajustarManos(frames: Float32Array, aspect: number, palma: number, manos: Record<Side, ManoAvatar>, escala?: number, cara?: SkinTracks): Ajustado {
   const T = frames.length / (K * 4), out = new Float32Array(frames), pt = (t: number, k: number): V3 | null => { const i = (t * K + k) * 4; return frames[i] === frames[i] ? [(frames[i] - 0.5) * aspect, -(frames[i + 1] - 0.5), -frames[i + 2] * aspect] : null; };
@@ -193,6 +193,9 @@ export function ajustarManos(frames: Float32Array, aspect: number, palma: number
   // largo de palma de la persona: el que se ve cuando la mano está de frente a la cámara, sin alejarse más de un 15 % del de su canal
   if (escala === undefined) { const l: number[] = []; for (const s of ["left", "right"] as Side[]) for (let t = 0; t < T; t++) { const p = mano(t, s); if (p) l.push(Math.hypot(p[9][0] - p[0][0], p[9][1] - p[0][1])); } escala = clamp(cuantil(l, 0.9) / palma, 0.85, 1.15); }
   let abre = 0, total = 0; const P = palma * escala, cuadros = { left: 0, right: 0 }, touch = { left: "", right: "" };
+  /** escribe la mano `x` en el cuadro `t`, sin mover la muñeca */
+  const poner = (o: Float32Array, side: Side, t: number, x: Estado) => salida(side, x).forEach((q, j) => { if (!j) return; const w = mano(t, side)![0], i = (t * K + HAND0[side] + j) * 4; o[i] = (w[0] + q[0] * P) / aspect + 0.5; o[i + 1] = -(w[1] + q[1] * P) + 0.5; o[i + 2] = -(w[2] + q[2] * P) / aspect; });
+  const hecho: Partial<Record<Side, { D: (Dato | null)[]; X: (Estado | null)[] }>> = {};
   for (const side of ["left", "right"] as Side[]) {
     const m = manos[side], D: (Dato | null)[] = Array.from({ length: T }, (_, t) => {
       const p = mano(t, side); if (!p) return null;
@@ -215,14 +218,19 @@ export function ajustarManos(frames: Float32Array, aspect: number, palma: number
     const junto = contacto(X.map((x, t) => { if (!x) return null; const h = puntos(m, side, x), q = D[t]!.q; return [8, 12].map((j) => (Math.hypot(q[4][0] - q[j][0], q[4][1] - q[j][1]) <= TOCA.imagen ? dist(h[4], h[j]) : Infinity)); }));
     if (PESOS.toca && /[im]/.test(junto)) { D.forEach((d, t) => { if (d && junto[t] !== "-") d.toca = junto[t] === "i" ? 1 : 2; }); barrer(0); barrer(1); }
     touch[side] = PESOS.toca ? "-".repeat(T) : junto;
+    hecho[side] = { D, X };
     for (let t = 0; t < T; t++) {
       const x = X[t]; if (!x) continue; cuadros[side]++;
       for (let k = 5; k < 21; k += 4) { const b = D[t]!.ini.a, c = (v: number[]) => v[k] + v[k + 2] + v[k + 3]; total++; if (c(b) - c(x.a) > 60 * DEG) abre++; }
-      const p = salida(side, x), w = mano(t, side)![0];
-      p.forEach((q, j) => { if (!j) return; const i = (t * K + HAND0[side] + j) * 4; out[i] = (w[0] + q[0] * P) / aspect + 0.5; out[i + 1] = -(w[1] + q[1] * P) + 0.5; out[i + 2] = -(w[2] + q[2] * P) / aspect; });
+      poner(out, side, t, x);
     }
   }
-  return { frames: out, touch, cuadros, escala, abiertos: total ? abre / total : 0 };
+  const parcial = (parte: number) => {
+    const o = new Float32Array(frames);
+    for (const side of ["left", "right"] as Side[]) hecho[side]!.X.forEach((x, t) => { if (!x) return; const y = hecho[side]!.D[t]!.ini; poner(o, side, t, { R: rigMath.slerp(y.R, x.R, parte) as Q, a: y.a.map((v, i) => v + (x.a[i] - v) * parte) }); });
+    return o;
+  };
+  return { frames: out, parcial, touch, cuadros, escala, abiertos: total ? abre / total : 0 };
 }
 
 /** la mano en las proporciones del contrato, que es lo que lee el solver. El eje del pulgar lo mezcla con el suyo: se corrige hasta que devuelva las direcciones pedidas */

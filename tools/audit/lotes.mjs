@@ -14,6 +14,7 @@
 //   node tools/audit/lotes.mjs preparar 117 --sexta 20        sexto (D-I8-38, T12) de las que nunca se activaron y en el video tocan la cara: el contacto de la quinta vuelta
 //   node tools/audit/lotes.mjs preparar 125 --septima 20      séptimo (D-I8-39, T12) de las ya activadas cuyas manos se tocan en el video y no en el avatar
 //   node tools/audit/lotes.mjs preparar 128 --octava 20       octavo (D-I8-40, T12) de las AMARILLA que nunca se ajustaron: la forma de la mano
+//   node tools/audit/lotes.mjs preparar 147 --novena 20       noveno (D-I8-42, T12) de las que nunca se activaron: solo una parte del ajuste, la que cumple la regla
 // Una palabra vuelve a como estaba quitándola de "palabras" en private/i8/activos.json. Una de la quinta o la séptima vuelta vuelve a su versión
 // anterior poniendo ahí "palabras/ajustadas_antes.json". Nada se sobrescribe: los clips nuevos terminan en _aj.f16.
 import { execFile, execFileSync } from "node:child_process";
@@ -56,18 +57,24 @@ function sinActivar() {
   writeFileSync(f, JSON.stringify([...ultimas().values()].filter((p) => !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256).sort(porHash).map((p) => ({ glosa: p.glosa, ajuste: 6, previo: p.ajuste ?? 1, ...partida(p) }))));
   execFileSync("node", [path.join(AQUI, "cargador.mjs"), "lotes.ts", "tocan", f, g], { stdio: "ignore" }); return json(g);
 }
+/** novena vuelta (D-I8-42): las que nunca se activaron, una sola vez, con una parte del ajuste; las rechazadas al mirarlas van al final */
+const PARTES = [0.75, 0.5], aLaVista = (p) => Number(/^a la vista/.test(p.motivo ?? ""));
+function enParte() {
+  const ya = yaEn(9), activas = vigentes();
+  return [...ultimas().values()].filter((p) => !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256).sort((a, b) => aLaVista(a) - aLaVista(b) || porHash(a, b)).map((p) => ({ glosa: p.glosa, ajuste: 9, previo: 4, ...partida(p), partes: PARTES }));
+}
 function otraVuelta(n) {
   const v = VUELTAS[n], activas = vigentes(), ya = new Set(registro.lotes.filter((l) => l.ajuste === n).flatMap((l) => l.palabras.map((p) => p.glosa)));
   return [...ultimas().values()].filter((p) => !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && v.desde.includes(p.desde) && v.si.test(p.motivo) && !v.no?.test(p.motivo))
     .sort((a, b) => Number(!!v.antes?.test(b.motivo)) - Number(!!v.antes?.test(a.motivo)) || (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).map((p) => ({ glosa: p.glosa, ajuste: n, ...partida(p) }));
 }
-const guardar = () => writeFileSync(REG, `{\n"_": ${JSON.stringify("Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-40). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada")},\n"lotes": [\n${registro.lotes.map((l) => `{ "lote": ${l.lote}, "causa": ${JSON.stringify(l.causa)}, "fecha": "${l.fecha}",${l.ajuste ? ` "ajuste": ${l.ajuste},` : ""}${l.regla ? ` "regla": "${l.regla}",` : ""} "activadas": ${l.palabras.filter((p) => p.resultado === "activada").length}, "sin_fallas": ${l.palabras.filter((p) => p.resultado === "activada" && !p.quedan).length}, "palabras": [\n${l.palabras.map((p) => ` ${JSON.stringify(p)}`).join(",\n")}\n]}`).join(",\n")}\n]\n}\n`);
+const guardar = () => writeFileSync(REG, `{\n"_": ${JSON.stringify("Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-42). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada")},\n"lotes": [\n${registro.lotes.map((l) => `{ "lote": ${l.lote}, "causa": ${JSON.stringify(l.causa)}, "fecha": "${l.fecha}",${l.ajuste ? ` "ajuste": ${l.ajuste},` : ""}${l.regla ? ` "regla": "${l.regla}",` : ""} "activadas": ${l.palabras.filter((p) => p.resultado === "activada").length}, "sin_fallas": ${l.palabras.filter((p) => p.resultado === "activada" && !p.quedan).length}, "palabras": [\n${l.palabras.map((p) => ` ${JSON.stringify(p)}`).join(",\n")}\n]}`).join(",\n")}\n]\n}\n`);
 
 if (orden === "causas") {
   const c = {}; for (const x of quedan()) c[x.causas[0]] = (c[x.causas[0]] ?? 0) + 1; console.log(c);
 } else if (orden === "preparar") {
-  const i = args.indexOf("--pedido"), v = args.includes("--segunda") ? 2 : args.includes("--tercera") ? 3 : args.includes("--cuarta") ? 4 : args.includes("--quinta") ? 5 : args.includes("--sexta") ? 6 : args.includes("--septima") ? 7 : args.includes("--octava") ? 8 : 0, causa = v === 5 ? "contacto con la cara" : v === 6 ? "sin activar que tocan la cara" : v === 7 ? "contacto entre las manos" : v === 8 ? "AMARILLA sin ajustar" : v ? VUELTAS[v].causa : i >= 0 ? args[i + 2] ?? "referencia" : args[0], tam = Number(args[1]) || 20;
-  const palabras = v ? (v === 5 ? sinTocar() : v === 6 ? sinActivar() : v === 7 ? sinTocar(7, "contacto_manos") : v === 8 ? sinAjustar() : otraVuelta(v)).slice(0, Number(args[1]) || 20) : i >= 0 ? json(path.resolve(args[i + 1])) : quedan().filter((x) => x.causas[0] === causa).sort((a, b) => (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).slice(0, tam).map((x) => ({ glosa: x.glosa }));
+  const i = args.indexOf("--pedido"), v = args.includes("--segunda") ? 2 : args.includes("--tercera") ? 3 : args.includes("--cuarta") ? 4 : args.includes("--quinta") ? 5 : args.includes("--sexta") ? 6 : args.includes("--septima") ? 7 : args.includes("--octava") ? 8 : args.includes("--novena") ? 9 : 0, causa = v === 5 ? "contacto con la cara" : v === 6 ? "sin activar que tocan la cara" : v === 7 ? "contacto entre las manos" : v === 8 ? "AMARILLA sin ajustar" : v === 9 ? "una parte del ajuste" : v ? VUELTAS[v].causa : i >= 0 ? args[i + 2] ?? "referencia" : args[0], tam = Number(args[1]) || 20;
+  const palabras = v ? (v === 5 ? sinTocar() : v === 6 ? sinActivar() : v === 7 ? sinTocar(7, "contacto_manos") : v === 8 ? sinAjustar() : v === 9 ? enParte() : otraVuelta(v)).slice(0, Number(args[1]) || 20) : i >= 0 ? json(path.resolve(args[i + 1])) : quedan().filter((x) => x.causas[0] === causa).sort((a, b) => (hash(`T11-lote:${a.glosa}`) < hash(`T11-lote:${b.glosa}`) ? -1 : 1)).slice(0, tam).map((x) => ({ glosa: x.glosa }));
   if (!palabras.length) { console.error(`no quedan palabras con la causa ${causa}`); process.exit(1); }
   const prohibidas = palabras.filter((x) => control.has(x.glosa)); if (prohibidas.length) { console.error(`son del conjunto fijo y no entran en ningún lote (D-I8-28): ${prohibidas.map((x) => x.glosa).join(", ")}`); process.exit(1); }
   if (registro.lotes.some((l) => l.lote === Number(lote))) { console.error(`el lote ${lote} ya está cerrado`); process.exit(1); }
@@ -78,7 +85,7 @@ if (orden === "causas") {
   await ts("fotos", DIR, P);
   const hojas = (await correr("/home/seven/asl/.venv/bin/python", ["-I", path.join(AQUI, "lamina_lote.py"), DIR])).stdout.trim(), filas = Array.from({ length: P }, (_, k) => json(path.join(DIR, `filas_${k}.json`))).flat().sort((a, b) => palabras.findIndex((p) => p.glosa === a.glosa) - palabras.findIndex((p) => p.glosa === b.glosa));
   writeFileSync(path.join(DIR, "filas.json"), JSON.stringify(filas));
-  for (const f of filas) console.log(f.motivo ? `✗ ${f.glosa}: ${f.motivo}` : `${f.porque.length ? "✗" : "✓"} ${f.glosa}: ${AV.map((q) => `${f.antes[q].f.join(" ") || "0"} → ${f.nuevo[q].f.join(" ") || "0"}`).join(" / ")} | yemas ${f.antes.woman.v.yemas} → ${f.nuevo.woman.v.yemas}, p90 ${f.antes.woman.v.yemas_p90} → ${f.nuevo.woman.v.yemas_p90} | ${Object.keys(f.pasos).join("+") || "sin pasos"}${f.porque.length ? ` | ${f.porque.join("; ")}` : ""}`);
+  for (const f of filas) console.log(f.motivo ? `✗ ${f.glosa}: ${f.motivo}` : `${f.porque.length ? "✗" : "✓"} ${f.glosa}: ${AV.map((q) => `${f.antes[q].f.join(" ") || "0"} → ${f.nuevo[q].f.join(" ") || "0"}`).join(" / ")} | yemas ${f.antes.woman.v.yemas} → ${f.nuevo.woman.v.yemas}, p90 ${f.antes.woman.v.yemas_p90} → ${f.nuevo.woman.v.yemas_p90} | ${Object.keys(f.pasos).join("+") || "sin pasos"}${f.parte ? ` | ${100 * f.parte} % del ajuste` : ""}${f.porque.length ? ` | ${f.porque.join("; ")}` : ""}`);
   console.log(`${hojas}\n${filas.filter((f) => f.porque && !f.porque.length).length} de ${filas.length} cumplen la regla medida (${Math.round((Date.now() - t0) / 1000)} s). Falta mirar las láminas`);
 } else if (orden === "cerrar") {
   const no = JSON.parse(args[0] ?? "{}"), filas = json(path.join(DIR, "filas.json")), { causa, palabras: pedidas } = json(path.join(DIR, "pedido.json")); if (registro.lotes.some((l) => l.lote === Number(lote))) throw new Error(`el lote ${lote} ya está cerrado`);
@@ -88,7 +95,7 @@ if (orden === "causas") {
     const motivo = f.motivo ?? (f.porque.length ? f.porque.join("; ") : no[f.glosa] ? `a la vista: ${no[f.glosa]}` : null), p = { glosa: f.glosa, resultado: motivo ? (antes.has(f.glosa) ? "sigue la de antes" : "sin activar") : "activada", ...(motivo ? { motivo } : {}), desde: f.base };
     if (f.nuevo) {
       const o = path.join(DIR, `${f.clave}.f16`), d = path.join(PAL, `${f.clave}.f16`), sha = hash(readFileSync(o)), quedanF = [...new Set(AV.flatMap((q) => f.nuevo[q].f.map((id) => `${id} (${q === "woman" ? "W" : "M"})`)))];
-      Object.assign(p, { sha256: sha.slice(0, 12), pasos: Object.keys(f.pasos).join("+") || "ninguno", forma: { hoy: par(f.antes.woman), nuevo: par(f.nuevo.woman) }, ...(f.gana.length ? { gana: f.gana } : {}), ...(!motivo && f.pierde.length ? { pierde: f.pierde } : {}), ...(!motivo && quedanF.length ? { quedan: quedanF } : {}) });
+      Object.assign(p, { sha256: sha.slice(0, 12), pasos: Object.keys(f.pasos).join("+") || "ninguno", ...(f.parte ? { parte: f.parte } : {}), forma: { hoy: par(f.antes.woman), nuevo: par(f.nuevo.woman) }, ...(f.gana.length ? { gana: f.gana } : {}), ...(!motivo && f.pierde.length ? { pierde: f.pierde } : {}), ...(!motivo && quedanF.length ? { quedan: quedanF } : {}) });
       if (!motivo) {
         if (existsSync(d) && hash(readFileSync(d)) !== sha) throw new Error(`${d} ya existe con otro contenido`);
         copyFileSync(o, d); const previa = antes.has(f.glosa) && aj.senas.find((e) => e.glosa === f.glosa); if (previa) { const v = viejas.senas.find((e) => e.glosa === f.glosa); if (v) (viejas.mas_antes ??= []).push(v); viejas.senas = [...viejas.senas.filter((e) => e.glosa !== f.glosa), previa]; }

@@ -601,6 +601,29 @@ un error de las yemas de 0,145 palmas en Woman, contra 0,064 en las ajustadas. P
 5. **Qué no cambia:** su estado. Siguen en AMARILLA, y el número de ROJA no baja con esta vuelta. Lo que mejora es cuánto se parece la mano a la del video.
 6. **Volver atrás:** quitar la palabra de `palabras` en `activos.json`. Los clips terminan en `_aj8.f16` y el lote lleva `"ajuste": 8`.
 
+## D-I8-41 — Contacto sin vaivén en el plano: descartado (T12, 2026-12-24)
+
+En la quinta y la sexta vuelta, 42 palabras de desarrollo quedan fuera solo por el recorrido de la muñeca: la mano se corre al llegar a la cara, vuelve a su camino y se corre otra vez en el contacto siguiente. Probé, en una copia aparte, a mantener el
+corrimiento a lo ancho y a lo alto entre dos contactos separados por 40 cuadros o menos, y a soltar solo la profundidad.
+
+- **Resultado:** 4 de las 42 cumplen la regla. Con 12 cuadros de entrada y salida, en vez de los de D-I8-37, son 3. En las demás el recorrido sigue cambiando más de un 5 %.
+- **Decisión:** no se adopta; el código no entró al repo. Lo que las deja fuera es el límite del recorrido, no el vaivén. Esa pregunta es P-23.
+
+## D-I8-42 — Novena vuelta: solo una parte del ajuste (T12, 2026-12-24)
+
+Escrito tras probar con palabras de desarrollo y antes de preparar el primer lote de esta vuelta. Quedan 215 palabras que se probaron y nunca se activaron: a 160 las deja fuera una medida (los dedos se atraviesan, la muñeca cambia de recorrido, la mano se
+hunde en el cuerpo o salta) y a 55 las rechacé al mirarlas. En casi todas la forma mejora mucho y el daño es pequeño, así que cabe un punto intermedio.
+
+1. **Cambio en el clip:** el ajuste de la cuarta vuelta (D-I8-36), aplicado al 75 % o al 50 %. En cada cuadro, la orientación de la mano y los ángulos de los dedos quedan entre los de hoy y los ajustados (`parcial` en `apps/web/audit/ajuste_mano.ts`). La muñeca
+   no se mueve por eso, y no hay ningún peso nuevo ni cambia la app.
+2. **Cómo se eligió:** con 40 de las 160 (hash `T12-dev9b:<palabra>`). Con 75 % y 50 % cumplen toda la regla 24, y 14 quedan sin ninguna falla; antes, ninguna. Con 85 %, 65 % y 35 % son también 24, con 12 sin fallas. Juntar las cinco proporciones da 26: no vale
+   la pena. Las 40 entran luego en los lotes, así que ese resultado es optimista.
+3. **Cuál se queda:** la de menos fallas entre las que cumplen la regla; si empatan, el 75 %.
+4. **Quiénes entran:** las que nunca se activaron, una sola vez, por hash `T12-lote:<palabra>`. Primero las que dejó fuera una medida y al final las rechazadas a la vista, porque ahí la regla no detecta el defecto y todo depende de volver a mirarlas. También entran las
+   de la octava vuelta que no cumplan. Las 20 de control, no.
+5. **La regla, los umbrales y la mirada son los mismos.** Es el quinto intento para algunas palabras, y probar más veces da más ocasiones de cumplir por azar. Lo que protege es que la regla compara contra lo que se ve hoy y que miro cada lámina.
+6. **Volver atrás:** quitar la palabra de `palabras` en `activos.json`. Los clips terminan en `_aj9.f16`, el lote lleva `"ajuste": 9` y cada palabra, su `parte`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
