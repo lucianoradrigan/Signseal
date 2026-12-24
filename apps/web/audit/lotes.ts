@@ -78,6 +78,7 @@ async function medir(pedido: string, parte: number, de: number) {
     if (n % de !== parte) continue;
     const s = buscar(cat, w.glosa); if (!s) { filas.push({ glosa: w.glosa, id: "", fuente: "", base: "", motivo: "no está entre las palabras visibles" }); continue; }
     let e0 = cat.byId.get(s.sign_id) as Entrada; const suya = e0;
+    if (!e0) { filas.push({ glosa: w.glosa, id: s.sign_id, fuente: "", base: "", motivo: "no viene de un video: es una de las animaciones públicas" }); continue; }
     if (w.repaso !== undefined && e0.ajustado_de) { const { touch: _t, steps: _s, ...x } = original(e0); delete x.ajustado_de; e0 = x as Entrada; cat.byId.set(s.sign_id, e0 as LpEntry); }
     const hoy = await palabra(cat, s), otra = w.indice ? (JSON.parse(readFileSync(path.join(PUBLICO, "avatars/private/i8/palabras", w.indice), "utf8")) as { senas: (Entrada & { origen?: string })[] }).senas.find((e) => e.glosa === s.glosa && (!w.origen || e.origen === w.origen)) : null;
     const f: Fila = { glosa: s.glosa, id: hoy.id, fuente: hoy.fuente, base: w.base ?? "el de hoy" }; filas.push(f);
