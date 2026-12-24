@@ -357,6 +357,32 @@ En la primera muestra el detector y el ojo coincidieron en 20 de 30 (67 %; meta,
 
 Con esto, la primera muestra daría 26 de 30, pero ya no cuenta como validación: la corrección salió de ella.
 
+## D-I8-23 — El detector de clips cortados queda validado (T10, 2026-12-23)
+
+1. **Segunda muestra: 23 de 28 (82 %; meta, 80 %).** Dos de las 30 ya habían salido en la primera y no se cuentan. Los cinco desacuerdos son del mismo lado: BRUSH TEETH, DENTAL ASSISTANT, WREATH, R y RECENT se ven
+   completas y el detector las da por cortadas. En esta muestra no dejó pasar ninguna cortada; alargar un clip completo solo añade una repetición o la bajada de la mano.
+2. **De los 898 clips recortados a 3 s, 419 están cortados** (386 en movimiento, 33 antes de completar) y 479 están completos. Los otros 2 clips de 96 cuadros o más terminan solos.
+3. **Se pueden rehacer 408.** Terminan en el cambio de toma (213), en una pausa (163), con la mano abajo (30) o en el fin del capítulo (2). En los otros 11 no hay pausa antes de 8 s: ALLIGATOR, CALM DOWN, JUNGLE, LAUGH, OLYMPICS,
+   PERSONAL PRONOUNS, PURSE, SEA TURTLE, SHOULDER SHIFTING TECHNIQUE, SOCIAL WORKER y UNIFORM. Quedan ROJA.
+
+## D-I8-24 — Los pasos de `wordClip` no sirven tal cual; una sola variante (T10, 2026-12-23)
+
+Los números de esta primera medición están en `docs/audit/camino_unico.json`. Con los criterios de D-I8-21, sobre las 20 palabras y los dos avatares:
+
+1. **Filtro (0,6 en el cuerpo y 0,5 en los dedos): no.** Quita desfase (0,28 → 0,11 cuadros) y temblor (0,063 → 0,034), pero el error de las yemas no baja y recorta el recorrido (mediana 0,978; mínimo 0,882).
+2. **Contactos: no.** La distancia mediana baja de 3,2 a 1,9 cm y se recuperan nueve medidas, pero se pierden tres y FAMILY queda con el 44 % de su recorrido. Causa: ese paso coloca la mano otra vez en el plano, con la escala de los
+   hombros, cuando el solver ya la coloca con la de la cara desde I3.1. Lo único que le falta al solver es la profundidad.
+3. **Formas de la biblioteca: descartadas.** En las cuatro palabras con forma asignada se pierden diez medidas y no se gana ninguna. Los dedos medidos se parecen más al video.
+
+**Variante, escrita antes de medirla. Es la única:** si no cumple los mismos criterios, el camino queda como hoy.
+
+- **Contacto solo en profundidad.** Hay contacto posible donde una yema del video está dentro del óvalo de la cara y se mueve menos de 0,04 anchos de hombro por cuadro. Ahí la mano se acerca o se aleja en línea recta hasta que
+  el primero de sus 21 puntos queda a 1 cm de la cara, sin cambiar su lugar en el plano, su orientación ni sus dedos. Entra y sale en 5 cuadros y no puede atravesar la cara. La superficie de la cara es una fórmula
+  ajustada al relieve de los dos GLB, relativa a la nariz.
+- **Filtro más suave.** 0,8 en vez de 0,6 y 0,5: en teoría conserva la misma amplitud que el suavizado de hoy, pero sin desfase.
+
+Riesgo: una imagen plana no distingue una mano que toca la cara de otra quieta delante de ella. El banco supone lo mismo, así que esto se revisa en imagen.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
