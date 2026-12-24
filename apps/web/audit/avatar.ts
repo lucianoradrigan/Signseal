@@ -148,10 +148,10 @@ export async function cargarAvatar(file: string) {
   };
   // frente del tronco (piel y ropa, sin brazos ni cabeza) como mapa de profundidad quieto respecto al pecho, en celdas de 1 cm
   const pecho = H("chest") ?? H("spine"), invP = pecho.matrixWorld.clone().invert(), PASO = 0.01, frente = new Map<number, number>(), cl = (x: number, y: number) => (Math.floor(x / PASO) + 4096) * 8192 + Math.floor(y / PASO) + 4096;
-  root.traverse((o) => {
+  const llenar = (frente: Map<number, number>, huesos: RegExp) => root.traverse((o) => {
     const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
     const si = m.geometry.getAttribute("skinIndex"), sw = m.geometry.getAttribute("skinWeight"), idx = m.geometry.getIndex(); if (!si || !sw || !idx) return;
-    const tronco = m.skeleton.bones.map((b) => /^(hips|spine|chest|upperChest)$/i.test(b.name));
+    const tronco = m.skeleton.bones.map((b) => huesos.test(b.name));
     const P: (THREE.Vector3 | null)[] = Array.from({ length: si.count }, (_, i) => { let w = 0; for (let k = 0; k < 4; k++) if (tronco[si.getComponent(i, k)]) w += sw.getComponent(i, k); return w < 0.7 ? null : m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld); });
     for (let t = 0; t < idx.count; t += 3) {
       const [a, b, c] = [0, 1, 2].map((k) => P[idx.getX(t + k)]); if (!a || !b || !c) continue;
@@ -159,17 +159,22 @@ export async function cargarAvatar(file: string) {
       for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) { const u = i / n, w = j / n, q = v.set(0, 0, 0).addScaledVector(a, u).addScaledVector(b, w).addScaledVector(c, 1 - u - w), k = cl(q.x, q.y); if (q.z > (frente.get(k) ?? -Infinity)) frente.set(k, q.z); }
     }
   });
-  /** fracción de los 21 puntos de una mano que quedan 1 cm o más por detrás del frente del tronco: la mano se mete en el cuerpo */
-  const enTronco = (lado: Lado): number => {
+  llenar(frente, /^(hips|spine|chest|upperChest)$/i);
+  const detras = (lado: Lado, mapa: Map<number, number>): number => {
     const T = pecho.matrixWorld.clone().multiply(invP).invert(), q = new THREE.Vector3(); let n = 0;
-    for (const p of cuadro().mano[lado]) { q.set(...p).applyMatrix4(T); const z = frente.get(cl(q.x, q.y)); if (z !== undefined && q.z < z - 0.01) n++; }
+    for (const p of cuadro().mano[lado]) { q.set(...p).applyMatrix4(T); const z = mapa.get(cl(q.x, q.y)); if (z !== undefined && q.z < z - 0.01) n++; }
     return n / 21;
   };
+  /** fracción de los 21 puntos de una mano que quedan 1 cm o más por detrás del frente del tronco: la mano se mete en el cuerpo */
+  const enTronco = (lado: Lado): number => detras(lado, frente);
+  // el de arriba mide para U2 y está congelado (D-I8-13), pero tiene huecos donde la ropa pesa hacia los hombros; este los llena y solo lo usa la regla de los lotes (D-I8-32)
+  const frenteAmplio = new Map<number, number>(); llenar(frenteAmplio, /^(hips|spine|chest|upperChest|neck|(left|right)Shoulder)$/i);
+  const hundida = (lado: Lado): number => detras(lado, frenteAmplio);
   /** el contacto pulgar–dedo del controlador entra en 1/8 s: a 30 cuadros por segundo, como en el reproductor */
   const poner = (p: RigPose, dt = 1 / 30) => { ctl.setSignPose(p); ctl.update(dt); };
   /** pose sostenida, con el contacto ya cerrado (una letra quieta) */
   const sostener = (p: RigPose) => { for (let i = 0; i < 8; i++) poner(p); };
   const base = (b: BaseHandPlan | null) => { ctl.setBaseHand(b && { side: "left", at: b.at, shift: b.shift, palm: b.palm, shape: b.shape, dom: b.dom }); if (!b) for (let i = 0; i < 12; i++) ctl.update(1 / 30); };   // al soltarla vuelve en 0,25 s
-  return { file, root, model, ctl, malla, estirados, cuadro, aCabeza, enTronco, base, poner, sostener };
+  return { file, root, model, ctl, malla, estirados, cuadro, aCabeza, enTronco, hundida, base, poner, sostener };
 }
 export type AvatarNode = Awaited<ReturnType<typeof cargarAvatar>>;

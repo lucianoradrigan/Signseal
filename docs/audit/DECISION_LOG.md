@@ -478,6 +478,13 @@ en OCEAN y TEENAGER, activadas en el lote 1: el codo se mueve hasta 0,52 m en un
 Se prueban las mismas cuatro variantes de pasos, así que muchas pasan sin `depth` o sin `face`. Es una condición más: ningún umbral baja. Los valores se eligieron viendo la distribución de los lotes 1 a 6, no a ciegas.
 Las palabras ya activadas se vuelven a medir con la regla nueva; la que no cumpla deja de estar activa.
 
+## D-I8-32 — Una mano que se hunde en el cuerpo no se activa (T11, 2026-12-24)
+
+**Qué se vio.** En INTERNET (lote 12, sin cerrar) la mano derecha desaparecía dentro del pecho de Woman, y cumplía la regla. `depth` acerca la mano a la cara de la persona; sin `face`, nada la deja delante de la ropa del avatar.
+`en_tronco` (U2) no lo ve por dos razones: tolera hasta un 25 % de los cuadros, y su mapa tiene huecos donde la chaqueta pesa hacia los hombros. U2 está congelado (D-I8-13) y no se toca.
+**Regla.** Se añade a D-I8-28, punto 4: con un mapa del tronco que incluye los hombros (`hundida`, en `apps/web/audit/avatar.ts`), la fracción de cuadros con media mano o más hundida no puede pasar la de hoy en más de 0,05, en ningún avatar.
+El margen se eligió con las 162 palabras activadas a la vista: empeoran más que eso 3 (EVERY MONTH, FEE y ZOO KEEPER) y mejoran 8. Se vuelven a medir todas con `lotes.mjs repasar`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

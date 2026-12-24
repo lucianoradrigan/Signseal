@@ -32,9 +32,10 @@ export function f16(f: Float32Array): Uint16Array {
 
 /** variantes de los pasos de limpieza, en orden de preferencia: se queda la primera con menos fallas entre las que cumplen la regla */
 export const PASOS: { soft?: boolean; depth?: boolean; face?: boolean }[] = [{ soft: true, depth: true, face: true }, { soft: true, depth: true }, { soft: true }, {}];
-/** lo más que se mueven la muñeca y el codo de un cuadro al siguiente (m), en cada avatar */
-type Saltos = Record<Quien, { mano: number; codo: number }>;
+/** lo más que se mueven la muñeca y el codo de un cuadro al siguiente (m), y la fracción de cuadros con una mano hundida en el cuerpo, en cada avatar */
+type Saltos = Record<Quien, { mano: number; codo: number; hunde: number }>;
 const SALTO = { mano: 0.08, codo: 0.1, veces: 1.5 };                             // D-I8-31
+const HUNDE = 0.05;                                                              // D-I8-32
 type Medidas = Record<Quien, { v: Record<string, number | null>; f: string[]; m2: boolean | null; medible: number }>;
 export interface Fila { glosa: string; id: string; fuente: string; base: string; motivo?: string; antes?: Medidas; nuevo?: Medidas; atraviesa?: { antes: number; nuevo: number }; saltos?: { antes: Saltos; nuevo: Saltos }; pasos?: (typeof PASOS)[number]; pierde?: string[]; gana?: string[]; porque?: string[]; entrada?: Entrada; clave?: string; cuadros?: number; abiertos?: number }
 interface Pedido { salida: string; /** otros pesos, solo para elegirlos con las palabras de desarrollo */ pesos?: Partial<typeof PESOS>; sinTomas?: boolean; palabras: { glosa: string; /** índice de private/i8/palabras con otro clip de partida, y cuál de sus entradas */ indice?: string; origen?: string; base?: string; /** el video de hoy muestra otra seña: "no empeora" no se aplica (D-I8-28, punto 5) */ otra?: boolean; /** ya activada: se vuelve a medir contra su clip de antes, con las reglas de ahora; los pasos que tiene */ repaso?: string }[] }
@@ -54,6 +55,7 @@ export function regla(a: Medidas, n: Medidas, at: { antes: number; nuevo: number
   }
   if (at.nuevo > at.antes + 0.05) porque.push(`los dedos se atraviesan ${at.antes.toFixed(2)} → ${at.nuevo.toFixed(2)}`);
   if (sa) for (const q of QUIENES) for (const k of ["mano", "codo"] as const) { const x = sa.antes[q][k], y = sa.nuevo[q][k]; if (y > SALTO[k] && y > SALTO.veces * x) porque.push(`${k === "mano" ? "la mano" : "el codo"} salta ${x.toFixed(2)} → ${y.toFixed(2)} m en un cuadro (${W(q)})`); }
+  if (sa) for (const q of QUIENES) if (sa.nuevo[q].hunde > sa.antes[q].hunde + HUNDE) porque.push(`la mano se hunde en el cuerpo en más cuadros: ${sa.antes[q].hunde.toFixed(2)} → ${sa.nuevo[q].hunde.toFixed(2)} (${W(q)})`);
   return { pierde, gana, porque };
 }
 
@@ -68,7 +70,7 @@ async function medir(pedido: string, parte: number, de: number) {
   const mete = (a: A) => { const tr = tramoDe(a), hay = LADOS.filter((h) => (a.ref?.cuadros.filter((c) => c.mano[h]).length ?? 0) > 3); let x = -1; for (let k = 0; k < 5; k++) { av.woman.sostener(a.poses[Math.round(tr.a + ((tr.b - 1 - tr.a) * k) / 4)]); const C = av.woman.cuadro(); for (const h of hay) x = Math.max(x, atraviesa(new Mano(C.mano[h], h, av.woman.malla(h))).valor); } return x; };
   const salta = (a: A): Saltos => {
     const o = {} as Saltos, tr = tramoDe(a);
-    for (const q of QUIENES) { const C = recorrer(av[q], a); let mano = 0, codo = 0; for (let t = tr.a + 1; t < tr.b; t++) for (const h of LADOS) { mano = Math.max(mano, dist(C[t].mano[h][0], C[t - 1].mano[h][0])); codo = Math.max(codo, dist(C[t].brazo[h].codo, C[t - 1].brazo[h].codo)); } o[q] = { mano, codo }; }
+    for (const q of QUIENES) { const n = { left: 0, right: 0 }, C = recorrer(av[q], a, (t) => { if (t >= tr.a && t < tr.b) for (const h of LADOS) n[h] += Number(av[q].hundida(h) >= 0.5); }); let mano = 0, codo = 0; for (let t = tr.a + 1; t < tr.b; t++) for (const h of LADOS) { mano = Math.max(mano, dist(C[t].mano[h][0], C[t - 1].mano[h][0])); codo = Math.max(codo, dist(C[t].brazo[h].codo, C[t - 1].brazo[h].codo)); } o[q] = { mano, codo, hunde: Math.max(n.left, n.right) / Math.max(1, tr.b - tr.a) }; }
     return o;
   };
   const filas: Fila[] = [], tomas: unknown[] = [], videos: Promise<unknown>[] = [];
