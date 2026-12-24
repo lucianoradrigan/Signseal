@@ -38,9 +38,9 @@ ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA |
 |---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — |
-| Palabras | 1 951 | 0 | 1 454 | 497 | — | — |
+| Palabras | 1 951 | 0 | 1 453 | 498 | — | — |
 
-Medido el 2026-12-24 en el commit `3157c06+cambios`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `e169a27+cambios`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -84,28 +84,28 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 
 | Motivo de las ROJA (una palabra puede tener varios) | Palabras |
 |---|---|
-| Forma de la mano o dedos | 1 199 |
+| Forma de la mano o dedos | 1 198 |
 | Contacto con la cara perdido | 356 |
 | Contacto entre manos perdido | 114 |
 | Lugar de la mano | 64 |
 | Mano dentro del cuerpo | 28 |
 | Tamaño del recorrido | 76 |
 | Desfase con el video | 3 |
-| El video no sirve de referencia | 215 |
+| El video no sirve de referencia | 214 |
 | Solo a ojo: el banco no la detectó | 1 |
 
 **Causa** (D-I8-21): la primera etapa donde aparece cada falla. Toda palabra ROJA tiene al menos una.
 
 | Causa | Es la primera | Aparece | Qué quiere decir |
 |---|---|---|---|
-| Referencia | 215 | 215 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
-| Extracción | 223 | 244 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
+| Referencia | 214 | 214 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
+| Extracción | 223 | 243 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
 | Solver | 526 | 774 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 346 | 640 | La pose cumple y el avatar no: proporciones, retarget o piel |
 | Contacto | 143 | 462 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 | Solo a ojo | 1 | 1 | El banco no la detectó; se vio distinta en la lámina |
 
-- 471 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 276 ROJA y 195 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- 472 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 276 ROJA y 196 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14).
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 114 palabras tienen alguna parte sin medir, y en EAR y YESTERDAY no se pudo medir nada.
 - M2 reconoce 66 de 168 palabras de su vocabulario en Woman y 69 de 168 en Man. No decide el estado.
@@ -607,7 +607,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | drug | lhts, nuevo | AMARILLA |  | — |  |  |
 | dry | lifeprint | ROJA | Extracción, Malla o retarget | dedos abiertos o cerrados, forma |  |  |
 | duck | lhts | ROJA | Malla o retarget | forma, forma en algunos tramos | Distinta: forma. El pico nunca se cierra: índice y medio no llegan al pulgar. | recorrido |
-| duty | lhts | ROJA | Referencia, Extracción (clip cortado; el rehecho empeora otra medida) | dedos abiertos o cerrados |  |  |
+| duty | lhts, nuevo | AMARILLA |  | — |  |  |
 | e | lhts | AMARILLA |  | — |  |  |
 | each | lhts | ROJA | Solver, Malla o retarget, Contacto | contacto con la cara, forma, forma en algunos tramos |  |  |
 | ear | lifeprint | AMARILLA |  | — |  | nada medible |
