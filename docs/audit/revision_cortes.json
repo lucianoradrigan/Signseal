@@ -1,0 +1,15 @@
+{
+ "_": "Juicio a ojo de clips de 3 s (D-I8-21, punto 2), hecho por Claude mirando tiras de fotogramas cada 0,2 s y escrito antes de ver qué dice el detector. true: el clip termina en plena seña o antes de completarla. No domina ASL.",
+ "rondas": {
+  "1": {
+   "presidents day": true, "dessert": false, "museum": false, "roll": true, "cute": true, "grouchy": false, "land": false, "flight attendant": true, "senate": false, "comfort": true,
+   "maybe well see": true, "desert": true, "every night": true, "scientist": true, "elementary": true, "games": false, "melon": false, "fit": false, "kwanzaa": false, "happy independence day": true,
+   "privacy": false, "boring": false, "sweet potato": true, "grief": true, "visit": false, "senior": false, "clouds": true, "far": true, "google": false, "weightlifting": true
+  }
+ },
+ "notas": {
+  "fit": "Al terminar el clip las manos ya bajan: la seña está completa.",
+  "google": "El video enseña otra seña, YOUTUBE, con su logotipo.",
+  "maybe well see": "Dudosa: los dedos se mueven poco junto al ojo."
+ }
+}
