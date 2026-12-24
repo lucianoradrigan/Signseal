@@ -1024,6 +1024,19 @@ Escrito antes de medir. Las 58 de `comprobacion_60.json` siguen ROJA.
 - **MediaPipe no es fiable sobre el avatar.** Falla los tres límites en los cuatro grupos: letras Man 81 % de manos vistas, error mediano 0,142 y 33 % sobre 0,22; letras Woman 65 %, 0,188 y 47 %; palabras Man 63 %, 0,186 y 36 %; palabras Woman 58 %, 0,246 y 57 %. Queda como dato informativo (`mediapipe_avatar.json`). Las 58 siguen ROJA por decisión de la persona.
 - **Revisión:** `revision_p22.json` empieza por las 25 que fallan sin contar MediaPipe.
 
+## D-I8-61 — Cámara del zoom de manos: qué debe cumplir (T17, 2026-12-24)
+
+Escrito antes de medir la cámara de hoy y de programar la nueva.
+
+1. **Qué manos entran.** En un deletreo, la que seña. En una seña, cada mano que la seña usa: la que está a más de 10 cm de su sitio de reposo en el 30 % o más de sus cuadros. Se decide una vez por seña, no por cuadro, para que el cuadro no salte. En las palabras que ASL-LEX conoce informo cuántas veces coincide con su dato de una o dos manos; no es una puerta.
+2. **Encuadre, puerta:** las cinco yemas y la muñeca de cada mano que entra, proyectadas con la cámara de ese cuadro, quedan dentro del cuadro en el **100 %** de los cuadros. Las yemas son las del banco (sobre la piel, `avatar.ts`), no las que calcula la cámara. Se mide en todas las letras y las palabras visibles, con Woman y Man, en las cinco vistas, parado en cada cuadro y reproduciendo a 0,25×, 1× y 1,5×, y con las formas de recuadro de la app: 0,65 (junto a la cámara), 0,93 (escritorio) y 1,2 (móvil).
+3. **Vistas.** Front: desde delante de quien seña, a la altura de la mano. Palm y Back: sobre la normal de la palma y su contraria. Side: desde el lado del pulgar. Top: desde la punta de los dedos. Las cuatro últimas siguen la orientación de la mano que seña en cada cuadro. **Puerta:** en pausa, la dirección de la cámara y el eje de la mano medido aparte difieren 2° o menos.
+4. **Movimiento manual.** Girar, acercar y desplazar se suman a la vista, que sigue a la mano. Al acercar o desplazar ya no se garantiza el encuadre: lo decide la persona. "Follow hand" lo borra y vuelve al encuadre automático en la misma vista.
+5. **Fuera de Front el cuerpo se oculta** en Words, como ya ocurre en Spelling: la cámara quedaría dentro del tronco o detrás de él. El sitio de la seña respecto a la cara se mira en Front y en el cuerpo entero.
+6. **H8:** si el GLB no trae `hand_left` y `hand_right`, la mano se recorta de la malla del cuerpo por sus pesos. No se cambia ningún GLB.
+7. **No debe empeorar:** la segunda letra de una doble se sigue viendo correrse (0,25 palmas o más, D-I8-19) y el trazo de J y Z no se anula: en el recuadro conserva la mitad o más del recorrido que se veía antes.
+8. **Volver atrás:** revertir los commits de T17. No cambia ningún clip, GLB ni manifiesto.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
