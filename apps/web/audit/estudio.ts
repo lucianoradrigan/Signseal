@@ -53,9 +53,8 @@ async function foto(t: Toma): Promise<string> {
     const w = P(`${t.lado}Hand`), m = P(`${t.lado}MiddleProximal`), L = w.distanceTo(m), c = w.clone().lerp(m, 0.95), g = ((t.giro ?? 0) * Math.PI) / 180;
     const d = ((t.palmas ?? 3.4) * L) / 2 / Math.tan((15 * Math.PI) / 180);
     cam.position.copy(c).add(new THREE.Vector3(Math.sin(g) * d, 0, Math.cos(g) * d)); cam.lookAt(c);
-    const nodo = t.sola ? model.root.getObjectByName(`hand_${t.lado}`) : undefined;
-    if (nodo) {
-      zoom = zoomHandMeshes(THREE, nodo, t.lado);
+    zoom = t.sola ? zoomHandMeshes(THREE, model.root, t.lado) : [];
+    if (zoom.length) {
       model.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.visible) { o.visible = false; ocultas.push(o); } });
       for (const z of zoom) z.visible = true;
     }

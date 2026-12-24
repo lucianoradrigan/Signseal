@@ -18,8 +18,8 @@ export type Zona = "cara" | "cuello" | "pecho";
 export type Lugar = { zona: Zona | "fuera"; toca: boolean } | null;
 const Z = { bajo: -0.7, cuello: 0.18, pecho: 0.6, min: 3 }, LADOS: Lado[] = ["left", "right"];
 
-const limpia = (s: string) => s.toLowerCase().replace(/[_\W]+/g, " ").trim();
-function csv(t: string): string[][] {
+export const limpia = (s: string) => s.toLowerCase().replace(/[_\W]+/g, " ").trim();
+export function csv(t: string): string[][] {
   const filas: string[][] = []; let f: string[] = [], c = "", q = false;
   for (let i = 0; i < t.length; i++) { const x = t[i]; if (q) { if (x !== '"') c += x; else if (t[i + 1] === '"') { c += x; i++; } else q = false; } else if (x === '"') q = true; else if (x === ",") { f.push(c); c = ""; } else if (x === "\n") { f.push(c.replace(/\r$/, "")); filas.push(f); f = []; c = ""; } else c += x; }
   return filas;

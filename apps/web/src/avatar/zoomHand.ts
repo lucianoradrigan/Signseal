@@ -1,11 +1,12 @@
 /**
- * Copia de una mano del avatar para el recuadro "solo la mano" de Spelling.
+ * Copia de una mano del avatar para el recuadro "solo la mano" de Spelling y para las vistas del zoom en que el cuerpo taparía la mano.
  *
  * La malla hand_left / hand_right del GLB termina abierta en la muñeca y sus vértices de ese borde siguen al antebrazo:
  * en la vista completa la manga lo tapa, pero sin cuerpo se ve el hueco por dentro y, con la muñeca doblada (I, J, P),
  * el borde se estira en punta. La copia comparte esqueleto y material, pero:
  *  - todo el peso que no es de la mano o los dedos pasa al hueso de la mano (la muñeca queda rígida);
  *  - se corta con un plano recto justo pasando el borde abierto (irregular en algunas mallas) y el corte se tapa.
+ * Los GLB públicos no traen esas mallas: la mano se recorta antes de la malla del cuerpo, por los pesos de sus vértices (I8, H8).
  * Se carga con three dinámicamente desde SignPlayer; aquí solo tipos.
  */
 import type * as T from "three";
@@ -65,12 +66,14 @@ function capAndRigid(THREE: typeof T, src: T.BufferGeometry, bones: T.Bone[], bo
   // atributos en arreglos planos para poder añadir vértices
   const names = Object.keys(g.attributes);
   const A = names.map((nm) => { const at = g.getAttribute(nm) as T.BufferAttribute; return { nm, at, size: at.itemSize, data: Array.from(at.array as ArrayLike<number>) }; });
+  // en los GLB públicos los pesos son enteros normalizados: ahí un peso entero es 255 o 65535, no 1
+  const one = sw.normalized ? (sw.array.BYTES_PER_ELEMENT === 1 ? 255 : 65535) : 1;
   let count = pos.count;
   const lerpVert = (i: number, j: number) => {
     const t = d[i] / (d[i] - d[j]);
     for (const a of A) for (let k = 0; k < a.size; k++) {
       const vi = a.data[i * a.size + k], vj = a.data[j * a.size + k];
-      a.data.push(a.nm === "skinIndex" ? (k === 0 ? handIdx : 0) : a.nm === "skinWeight" ? (k === 0 ? 1 : 0) : vi + (vj - vi) * t);
+      a.data.push(a.nm === "skinIndex" ? (k === 0 ? handIdx : 0) : a.nm === "skinWeight" ? (k === 0 ? one : 0) : vi + (vj - vi) * t);
     }
     d.push(0); return count++;
   };
@@ -94,7 +97,7 @@ function capAndRigid(THREE: typeof T, src: T.BufferGeometry, bones: T.Bone[], bo
   if (seg.length >= 3) {
     const cp: number[] = [...new Set(seg.flat())];
     const center = A.map((a) => { const out = new Array(a.size).fill(0); for (const v of cp) for (let k = 0; k < a.size; k++) out[k] += a.data[v * a.size + k] / cp.length; return out; });
-    for (const [ai, a] of A.entries()) for (let k = 0; k < a.size; k++) a.data.push(a.nm === "skinIndex" ? (k === 0 ? handIdx : 0) : a.nm === "skinWeight" ? (k === 0 ? 1 : 0) : a.nm === "normal" ? 0 : center[ai][k]);
+    for (const [ai, a] of A.entries()) for (let k = 0; k < a.size; k++) a.data.push(a.nm === "skinIndex" ? (k === 0 ? handIdx : 0) : a.nm === "skinWeight" ? (k === 0 ? one : 0) : a.nm === "normal" ? 0 : center[ai][k]);
     const c0 = count++;
     for (const [x, y] of seg) tris.push(x, y, c0);
   }
@@ -108,23 +111,46 @@ function capAndRigid(THREE: typeof T, src: T.BufferGeometry, bones: T.Bone[], bo
   return out;
 }
 
-/** Devuelve (y cachea) la copia de las mallas de esa mano, añadida junto al original e invisible fuera del recuadro. */
-const cache = new WeakMap<T.Object3D, T.SkinnedMesh[]>();
-export function zoomHandMeshes(THREE: typeof T, handNode: T.Object3D, side: "left" | "right"): T.SkinnedMesh[] {
-  const hit = cache.get(handNode);
-  if (hit) return hit;
-  const out: T.SkinnedMesh[] = [];
-  const srcs: T.SkinnedMesh[] = [];
-  handNode.traverse((o) => { if ((o as T.SkinnedMesh).isSkinnedMesh) srcs.push(o as T.SkinnedMesh); });
+/** la parte de una malla que mueven la mano y los dedos (más de la mitad del peso), solo con los vértices que usa; null si no tiene */
+function handPart(THREE: typeof T, src: T.BufferGeometry, bones: T.Bone[], side: "left" | "right"): T.BufferGeometry | null {
+  const si = src.getAttribute("skinIndex"), sw = src.getAttribute("skinWeight"), idx = src.getIndex();
+  if (!si || !sw || !idx) return null;
+  const isHand = bones.map((b) => b.name.startsWith(side) && HAND_RE.test(b.name.slice(side.length)));
+  const inHand = Array.from({ length: si.count }, (_, v) => [0, 1, 2, 3].reduce((w, k) => w + (isHand[si.getComponent(v, k)] ? sw.getComponent(v, k) : 0), 0) > 0.5);
+  const ids: number[] = [], to = new Map<number, number>(), tris: number[] = [];
+  for (let t = 0; t < idx.count; t += 3) {
+    const v = [idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)];
+    if (v.every((x) => inHand[x])) for (const x of v) { if (!to.has(x)) { to.set(x, ids.length); ids.push(x); } tris.push(to.get(x)!); }
+  }
+  if (tris.length < 300) return null;                          // un botón o un reloj no es una mano
+  const g = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(src.attributes)) {
+    const at = a as T.BufferAttribute, out = new THREE.BufferAttribute(new (at.array.constructor as { new (n: number): T.TypedArray })(ids.length * at.itemSize), at.itemSize, at.normalized);
+    ids.forEach((v, i) => { for (let k = 0; k < at.itemSize; k++) out.setComponent(i, k, at.getComponent(v, k)); });
+    g.setAttribute(name, out);
+  }
+  g.setIndex(tris);
+  return g;
+}
+
+/** Devuelve (y cachea) la copia de esa mano, añadida junto al original e invisible fuera del recuadro. `root`: el avatar entero. */
+const cache = new WeakMap<T.Object3D, Partial<Record<"left" | "right", T.SkinnedMesh[]>>>();
+export function zoomHandMeshes(THREE: typeof T, root: T.Object3D, side: "left" | "right"): T.SkinnedMesh[] {
+  const done = cache.get(root) ?? {}; cache.set(root, done);
+  if (done[side]) return done[side];
+  const own = root.getObjectByName(`hand_${side}`), srcs: T.SkinnedMesh[] = [], out: T.SkinnedMesh[] = [];
+  (own ?? root).traverse((o) => { if ((o as T.SkinnedMesh).isSkinnedMesh && !/_(zoom|outline)$/.test(o.name)) srcs.push(o as T.SkinnedMesh); });
   for (const m of srcs) {
-    const geo = capAndRigid(THREE, m.geometry, m.skeleton.bones, m.skeleton.boneInverses, m.bindMatrix, side);
+    const part = own ? m.geometry : handPart(THREE, m.geometry, m.skeleton.bones, side);
+    if (!part) continue;
+    const geo = capAndRigid(THREE, part, m.skeleton.bones, m.skeleton.boneInverses, m.bindMatrix, side);
     const cp = new THREE.SkinnedMesh(geo, m.material);
-    cp.name = `${m.name}_zoom`; cp.frustumCulled = false; cp.visible = false;
+    cp.name = `${m.name}_${side}_zoom`; cp.frustumCulled = false; cp.visible = false;
     cp.position.copy(m.position); cp.quaternion.copy(m.quaternion); cp.scale.copy(m.scale);
     m.parent?.add(cp);
     cp.bind(m.skeleton, m.bindMatrix);
     out.push(cp);
   }
-  cache.set(handNode, out);
+  done[side] = out;
   return out;
 }

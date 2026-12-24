@@ -15,7 +15,7 @@ export const CAPTURE_KEY = "e2e-capture-key";
 const BASE = process.env.SIGNSEAL_E2E_BASE;
 const off = { screenshot: "off", video: "off", trace: "off" } as const;
 /** pruebas que muestran al avatar: se repiten con los públicos (?avatar=legacy); ver e2e/avatars.ts */
-const CON_AVATAR = "(a11y|avatar_clips|avatar_visible|letters|lookup|routes|speed|spelling|testdrive)";
+const CON_AVATAR = "(a11y|avatar_clips|avatar_visible|letters|lookup|routes|speed|spelling|testdrive|zoom)";
 const fake = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"];
 
 export default defineConfig<{ avatars: Avatars }>({

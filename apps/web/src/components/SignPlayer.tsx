@@ -8,10 +8,10 @@
  * zurdos. Barra de reproducción grande; en paso a paso, el panel "What to watch". three.js y el solver se cargan aquí,
  * en diferido: solo Look up y la referencia de práctica lo usan.
  */
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { StepBack, StepForward, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
-  BONE_INDEX, RIG_CFG, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
+  BONE_INDEX, BONES, decodeClip, RIG_CFG, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
@@ -24,10 +24,14 @@ import { fidelityOf } from "@/lib/fidelity";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/card";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
+import { autoView, handsAlone, handsInUse, type HandView, leadHand, NEAR, type Side } from "@/lib/handView";
+import { handKey, HandZoomControls, useHandGestures } from "./HandZoomControls";
 import { ARMADAS, armadaPlan, baseAnchor, type BaseHandPlan, baseHandSpec, type Phonology } from "@/avatar/baseHand";
 
 export type { PlayerClip };
-const SPEEDS = [0.25, 0.5, 0.75, 1];
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5];
+/** los 21 puntos de cada mano en el rig de asl-core, para las figuras sin GLB */
+const RIG_HAND = Object.fromEntries((["left", "right"] as const).map((s) => [s, BONES.flatMap((b, i) => (b.name.startsWith(s) && b.landmark !== undefined ? [{ i, lm: b.landmark }] : [])).sort((a, b) => a.lm - b.lm).map((x) => x.i)])) as Record<Side, number[]>;
 const VIEWS: { v: AvatarView; label: string }[] = [
   { v: "woman", label: "Woman" }, { v: "man", label: "Man" },
   { v: "woman_3d", label: "Woman (likeness)" }, { v: "man_3d", label: "Man (likeness)" },
@@ -101,6 +105,12 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   const [step, setStep] = useState(false);
   const [loop, setLoop] = useState(!still);
   const [clipIdx, setClipIdx] = useState(0);
+  // cámara del zoom de manos: fuera del bucle de dibujo, así que cambiar de Woman a Man la conserva (I8, T17)
+  const [handView, setHandView] = useState<HandView>(() => autoView());
+  const [handMove, setHandMove] = useState(false);
+  const onHand = useCallback((f: (v: HandView) => HandView) => setHandView(f), []);
+  useHandGestures(handHost, onHand, handMove, handZoom);
+  const handHelp = useId();
   const [t, setT] = useState(0);
   const [glbIds, setGlbIds] = useState<string[] | null>(null);
   const [lib, setLib] = useState<ClipLib | null>(null);
@@ -165,9 +175,21 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
     ? { hand: mirror ? "left" : "right", palm: LETTER_MOTION[c.label]?.palm ?? "Toward the viewer (fingerspelling position)", movement: LETTER_MOTION[c.label]?.movement ?? "Holds still", handshape: `The letter ${c.label}` }
     : describeSign(c.frames, c.aspect ?? TEMPLATE_ASPECT, mirror))), [clips, mirror]);
 
+  // qué manos entran en el zoom, por clip y sin espejo: en un deletreo la que seña; en una seña, las que usa, primero la que guía
+  const handsOf = useMemo<Side[][]>(() => {
+    if (!handZoom) return [];
+    const idle = lib?.clips.idle ? decodeClip(lib.clips.idle)[0] : null;
+    return eff.map((c, i) => {
+      const seg = tl.segments.find((g) => !g.transition && g.clip === i);
+      if (handOnly || c.kind === "letter" || !seg) return ["right"];
+      const ps = poses.slice(seg.start, seg.end), used: Side[] = baseRef.current[i] ? ["left", "right"] : handsInUse(ps, idle), lead = leadHand(ps, used);
+      return [lead, ...used.filter((s) => s !== lead)];
+    });
+  }, [tl, lib, handZoom, handOnly, fono, aslMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  const handsRef = useRef(handsOf); handsRef.current = handsOf;
   // estado compartido con el bucle de render (sin re-render por frame)
-  const st = useRef({ t: 0, playing, speed, step, loop, view: effView, mirror, seek: null as number | null, focus: "body" as "body" | "hands" | "face", orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
-  Object.assign(st.current, { playing, speed, step, loop, mirror });
+  const st = useRef({ t: 0, playing, speed, step, loop, view: effView, mirror, seek: null as number | null, hand: handView, focus: "body" as "body" | "hands" | "face", orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
+  Object.assign(st.current, { playing, speed, step, loop, mirror, hand: handView });
   const seek = (f: number) => { st.current.seek = Math.max(0, Math.min(T - 1, f)); };
   useEffect(() => { st.current.t = 0; setT(0); setClipIdx(0); }, [tl]);
   useEffect(() => { if (slow > 0) { setSpeed(0.25); st.current.seek = 0; setPlaying(true); } }, [slow]);
@@ -187,7 +209,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const { createRigFigure } = await import("./player/rigFigure");
       const { createClassic } = await import("./player/classicFigure");
       const aslScene = aslMode ? await import("@/avatar/scene") : null;
-      const contorno = handZoom && handOnly ? await import("three/examples/jsm/effects/OutlineEffect.js") : null;
+      const contorno = handZoom ? await import("three/examples/jsm/effects/OutlineEffect.js") : null;
+      const zoomCam = handZoom ? await import("@/avatar/handCamera") : null;
       // todo lo que se descarga va antes de esta comprobación: si la palabra cambiaba a mitad de la carga, quedaba vivo un segundo bucle con
       // sus lienzos y el deletreo iba al doble de la velocidad elegida (I8, T09)
       if (disposed || !host.current) return;
@@ -198,19 +221,18 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
       renderer.domElement.setAttribute("aria-hidden", "true");
       el.appendChild(renderer.domElement);
-      // recuadro de manos: segundo lienzo con la misma escena y una cámara corta que sigue las manos activas
-      let handR: InstanceType<typeof THREE.WebGLRenderer> | null = null, handCam: InstanceType<typeof THREE.PerspectiveCamera> | null = null;
-      const handTgt = new THREE.Vector3(), handDist = { v: 0.5 };
-      let handFirst = true;
-      if (handZoom && handHost.current) {
-        const hw = handHost.current.clientWidth || 240;
-        handR = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        handR.setPixelRatio(Math.min(2, devicePixelRatio)); handR.setSize(hw, h);
-        handR.toneMapping = THREE.ACESFilmicToneMapping; handR.toneMappingExposure = 1.05;
-        handR.domElement.setAttribute("aria-hidden", "true");
-        handHost.current.appendChild(handR.domElement);
-        handCam = new THREE.PerspectiveCamera(30, hw / h, 0.01, 20);
-        handR.setPixelRatio(Math.min(2.5, devicePixelRatio * 1.25));
+      // zoom de manos: segundo lienzo con la misma escena y su propia cámara (avatar/handCamera.ts)
+      let handR: InstanceType<typeof THREE.WebGLRenderer> | null = null, handSize: ResizeObserver | null = null, handAspect = 1;
+      const zoomer = zoomCam?.createHandCamera() ?? null, handCam = zoomer?.camera ?? null;
+      if (zoomer && handHost.current) {
+        const hh = handHost.current, hr = handR = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        hr.setPixelRatio(Math.min(2.5, devicePixelRatio * 1.25));
+        // el lienzo sigue el ancho del recuadro: al girar un teléfono, uno fijo quedaba cortado y con él los dedos
+        const fit = () => { const hw = hh.clientWidth || 240; handAspect = hw / h; hr.setSize(hw, h); };
+        fit(); handSize = new ResizeObserver(fit); handSize.observe(hh);
+        hr.toneMapping = THREE.ACESFilmicToneMapping; hr.toneMappingExposure = 1.05;
+        hr.domElement.setAttribute("aria-hidden", "true");
+        hh.appendChild(hr.domElement);
       }
       const scene = new THREE.Scene();
       // luz suave de tres puntos + cielo neutro
@@ -239,46 +261,55 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const rigRoot = new THREE.Group(), imgRoot = new THREE.Group(), glbRoot = new THREE.Group();
       scene.add(rigRoot, imgRoot, glbRoot);
       const rig = createRigFigure(rigRoot), classic = createClassic(imgRoot);
-      let glb: { apply: (p: RigPose) => void; id: string; tick?: (dt: number) => void; idle?: (on: boolean) => void; base?: (b: BaseHandPlan | null, mirror: boolean) => void; baseU?: (u: number) => void; /** metros del avatar por metro del contrato */ scale?: number } | null = null;
+      let glb: { apply: (p: RigPose) => void; id: string; tick?: (dt: number) => void; idle?: (on: boolean) => void; base?: (b: BaseHandPlan | null, mirror: boolean) => void; hands?: ReturnType<typeof import("@/avatar/handCamera").handReader>; baseU?: (u: number) => void; /** metros del avatar por metro del contrato */ scale?: number } | null = null;
       let lastBase: BaseHandPlan | null | undefined, lastMirror = false;
+      // `asked`: la última vista pedida gana, aunque su GLB llegue antes que otro pedido previo; `loading`: el reloj espera al avatar
+      let asked = 0, loading = false;
+      /** cuánto giró y acercó la persona la cámara del cuerpo, respecto a la posición de partida */
+      const spin = () => { const s = (p: InstanceType<typeof THREE.Vector3>, t: InstanceType<typeof THREE.Vector3>) => new THREE.Spherical().setFromVector3(p.clone().sub(t)), a = s(camera.position, controls.target), b = s(presets.rig.pos, presets.rig.target); return { theta: a.theta - b.theta, phi: a.phi - b.phi, k: st.current.focus === "body" ? a.radius / b.radius : 1 }; };
+      const respin = ({ theta, phi, k }: ReturnType<typeof spin>) => { const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); s.theta += theta; s.phi = Math.min(Math.PI - 0.05, Math.max(0.05, s.phi + phi)); s.radius *= k; camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s)); };
       const preset = (k: "rig" | "img") => { camera.position.copy(presets[k].pos); controls.target.copy(presets[k].target); };
       const kind = (v: AvatarView) => (v === "skeleton" || v === "classic" ? "img" : "rig");
       preset(kind(st.current.view));
+      let shownKind: AvatarView = st.current.view;
       st.current.setView = async (v) => {
-        preset(kind(v));
+        const mine = ++asked, turned = kind(shownKind) === "rig" && kind(v) === "rig" ? spin() : null;
+        preset(kind(v)); if (turned) respin(turned); shownKind = v; loading = false;
         if (isGlbView(v) && glb?.id !== v) {
+          loading = true;
           setStatus(aslMode ? "Loading signer…" : "Loading the 3D signer…"); setAvatar("loading"); setAvatarErr("");
           try {
             if (aslScene) {
               const { loadAslModel } = await import("@/avatar/load");
               const { createAvatarController } = await import("@/avatar/controller");
               const model = await loadAslModel(renderer, v === "man" ? ASL_MODELS.man : ASL_MODELS.woman, (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
-              if (disposed) return;
+              if (disposed || mine !== asked) return;
               const ctl = createAvatarController(model);
               if (dbg) (window as unknown as { __aslCtl?: unknown }).__aslCtl = ctl;   // diagnóstico (?debug=1)
               glbRoot.clear(); glbRoot.add(model.root);
               const f = aslScene.computeFraming(model, w / h, 0, aslScene.highestHand(model, ctl, poses), aslScene.HAIR_AIR[v === "man" ? "man" : "woman"]);
               camera.fov = f.fov; camera.updateProjectionMatrix(); camera.position.copy(f.position); controls.target.copy(f.target);
-              presets.rig = { pos: f.position.clone(), target: f.target.clone() };
+              presets.rig = { pos: f.position.clone(), target: f.target.clone() }; if (turned) respin(turned);
               glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), idle: (on) => ctl.setIdle(on), id: v,
                 base: (b, m) => ctl.setBaseHand(b && { side: m ? "right" : "left", at: [m ? -b.at[0] : b.at[0], b.at[1], b.at[2]], shift: [m ? -b.shift[0] : b.shift[0], b.shift[1], b.shift[2]], palm: b.palm, shape: b.shape, dom: b.dom }),
-                baseU: (u) => ctl.setBaseProgress(u), scale: ctl.reach.scale.body }; setStatus(""); setAvatar("ready"); clearAvatarError();
+                baseU: (u) => ctl.setBaseProgress(u), scale: ctl.reach.scale.body, hands: zoomCam?.handReader(model.root) }; lastBase = undefined; zoomer?.cut(); loading = false; setStatus(""); setAvatar("ready"); clearAvatarError();
               return;
             }
             const m = await import("./player/glbAvatar");
             const entry = (await m.availableAvatars()).find((a) => a.id === v);
             if (!entry) throw new Error(`${v}.glb is not listed in /avatars/index.json`);
             const g = await m.loadGlb(entry, renderer, (f) => setStatus(`Loading the 3D signer… ${Math.round(f * 100)}%`));
-            if (disposed) return;
-            glbRoot.clear(); glbRoot.add(g.root); glb = { apply: g.apply, id: v }; setStatus(""); setAvatar("ready"); clearAvatarError();
+            if (disposed || mine !== asked) return;
+            glbRoot.clear(); glbRoot.add(g.root); glb = { apply: g.apply, id: v, hands: zoomCam?.handReader(g.root) }; zoomer?.cut(); loading = false; setStatus(""); setAvatar("ready"); clearAvatarError();
           } catch (e) {
             // D-I3.1-03: nunca cambiar en silencio a otra figura; con ?debug=1 se sigue viendo la figura simple
-            glb = null; setStatus(""); setAvatar("error");
+            if (disposed || mine !== asked) return;
+            glb = null; loading = false; setStatus(""); setAvatar("error");
             const msg = e instanceof Error ? e.message : String(e);
             setAvatarErr(msg); recordAvatarError(v, msg);
             console.error(`[signseal] 3D signer "${v}" failed to load:`, e);
           }
-        } else if (!isGlbView(v)) setAvatar("none");
+        } else { setStatus(""); setAvatar(isGlbView(v) ? "ready" : "none"); }
       };
       void st.current.setView(st.current.view);
 
@@ -303,7 +334,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         try {
         if (s.playing) idleT += dt;     // respiración y parpadeo solo al reproducir: en pausa la imagen queda quieta (estudio)
         if (s.seek !== null) { s.t = s.seek; s.seek = null; }
-        else if (s.playing && T > 1) {
+        else if (s.playing && T > 1 && !loading) {
           const prev = s.t;
           s.t += dt * PLAYER_FPS * s.speed;
           if (s.step) {                                   // paso a paso: pausa al final de cada seña
@@ -316,11 +347,13 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         const i0 = Math.min(Math.max(0, T - 1), Math.floor(s.t)), i1 = Math.min(T - 1, i0 + 1), wgt = Math.max(0, s.t - i0);
         const v = s.view, isImg = v === "skeleton" || v === "classic", useGlb = isGlbView(v) && glb?.id === v;
         imgRoot.visible = isImg; rigRoot.visible = !isImg && !useGlb && (dbg || !isGlbView(v)); glbRoot.visible = useGlb;
+        let posed: RigPose | null = null;
         if (T > 0 && poses.length >= T) {
           if (isImg) classic.draw(wgt > 0.01 ? lerpFrame(tl.frames.subarray(i0 * FR, (i0 + 1) * FR), tl.frames.subarray(i1 * FR, (i1 + 1) * FR), wgt) : tl.frames.subarray(i0 * FR, (i0 + 1) * FR), s.mirror, v as "skeleton" | "classic");
           else {
             let p = wgt > 0.01 ? slerpPose(poses[i0], poses[i1], wgt) : poses[i0];
             if (s.mirror) p = mirrorPose(p);
+            posed = p;
             if (useGlb && glb!.base) {
               const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end);
               const b = seg && !seg.transition ? baseRef.current[seg.clip] ?? null : null;
@@ -356,56 +389,29 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
           }
         }
         controls.update(); renderer.render(scene, camera);
-        if (handR && handCam && T > 0 && poses.length >= T) {
-          // manos levantadas (las que están cerca de la más alta); la de reposo, abajo, queda fuera del cuadro
-          const useGlb = isGlbView(s.view) && glb?.id === s.view;
-          let ps: InstanceType<typeof THREE.Vector3>[] = [];
-          if (useGlb) {
-            glbRoot.updateMatrixWorld(true);
-            ps = ["leftHand", "rightHand"].map((n) => glbRoot.getObjectByName(n)?.getWorldPosition(new THREE.Vector3())).filter(Boolean) as InstanceType<typeof THREE.Vector3>[];
-          } else if (s.view !== "skeleton" && s.view !== "classic") {
-            const i0 = Math.min(T - 1, Math.max(0, Math.floor(s.t)));
-            const p = s.mirror ? mirrorPose(poses[i0]) : poses[i0], w_ = fk(p).pos;
-            ps = [BONE_INDEX.leftHand, BONE_INDEX.rightHand].map((i) => new THREE.Vector3(...w_[i]).applyMatrix4(rigRoot.matrixWorld));
-          }
-          if (ps.length) {
-            // en un deletreo seña siempre la misma mano: buscar la más alta mostraba la otra con los dos brazos abajo (I8, T09)
-            const top = Math.max(...ps.map((q) => q.y)), una = handOnly ? ps[s.mirror ? 0 : 1] : null, up = una ? [una] : ps.filter((q) => q.y > top - 0.12);
-            const tgt = up.reduce((a, q) => a.add(q), new THREE.Vector3()).divideScalar(up.length);
-            const spread = up.length > 1 ? up[0].distanceTo(up[1]) : 0;
-            // hacia los dedos: el hueso de la mano está en la muñeca. Solo la mano: el centro real (muñeca → base del dedo
-            // medio, casi en los nudillos), apunte donde apunte la mano
-            const hs = handOnly && useGlb ? (ps.indexOf(up[0]) === 0 ? "left" : "right") : null;
-            const mp = hs ? glbRoot.getObjectByName(`${hs}MiddleProximal`)?.getWorldPosition(new THREE.Vector3()) : null;
-            if (mp) tgt.lerp(mp, 0.95); else tgt.y += 0.06;
+        if (handR && zoomer && handCam && posed) {
+          const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end), clip = seg?.clip ?? eff.length - 1, swap = (x: Side): Side => (s.mirror ? (x === "left" ? "right" : "left") : x);
+          const sides = (handsRef.current[clip] ?? ["right"]).map(swap), root = useGlb ? glbRoot.children[0] : null; let world: number[][] | null = null;
+          if (root) glbRoot.updateMatrixWorld(true);
+          const hands = useGlb ? sides.flatMap((x) => glb!.hands?.(x) ?? []) : isGlbView(v) && !dbg ? [] : sides.map((side) => ({ side, pts: RIG_HAND[side].map((i) => new THREE.Vector3(...(world ??= fk(posed!).pos)[i]).applyMatrix4(rigRoot.matrixWorld)) }));
+          if (hands.length) {
             // letras dobles: la cámara mira donde estaría la mano sin correrse; si la siguiera, a velocidad lenta las dos letras
             // se verían iguales y en el mismo sitio (I8, T09)
-            const j0 = Math.min(T - 1, Math.max(0, Math.floor(s.t))), j1 = Math.min(T - 1, j0 + 1), sl = tl.slide[j0].map((x, k) => (x + (tl.slide[j1][k] - x) * (s.t - j0)) * (useGlb ? glb!.scale ?? 1 : 1));
-            tgt.sub(new THREE.Vector3(s.mirror ? -sl[0] : sl[0], sl[1], sl[2]));
-            // seguimiento lento: la cámara no anula el trazo de J y Z
-            // pero si la mano se aleja mucho (sube desde el reposo al empezar una palabra) la alcanza: si no, el recuadro
-            // quedaba vacío un instante. Los trazos de J/Z y los deslizamientos son de pocos cm y siguen con el paso lento
-            const k = handFirst || !s.playing ? 1 : handFollow(handTgt.distanceTo(tgt), isStillLetter(eff[tl.segments.find((g) => s.t >= g.start && s.t < g.end)?.clip ?? -1])); handFirst = false;
-            handTgt.lerp(tgt, k); handDist.v += ((handOnly ? 0.44 : 0.62) + spread * 1.2 - handDist.v) * k;
-            // de frente y a la altura de la mano (como una cámara frente a quien seña): desde arriba se ve el puño por
-            // encima y las letras cerradas (A, S, E…) parecen abiertas
-            const dir = camera.position.clone().sub(controls.target); dir.y = 0; dir.normalize();
-            handCam.position.copy(handTgt).addScaledVector(dir, handDist.v); handCam.lookAt(handTgt);
-            // solo la mano: el avatar trae cada mano como malla propia (hand_left / hand_right); el resto se oculta solo
-            // mientras se dibuja el recuadro (sin planos de recorte: cortaban dedos según la pose)
-            // Se dibuja una copia de esa mano con la muñeca rígida y el borde tapado (zoomHand.ts): la original, sin la
-            // manga, mostraba el hueco de la muñeca y en I / J / P el borde estirado en punta
-            const hidden: { visible: boolean }[] = [];
-            const handNode = handOnly && hs ? glbRoot.getObjectByName(`hand_${hs}`) : undefined;
-            const zoom = handNode ? zoomHandMeshes(THREE, handNode, hs!) : [];
+            const alone = handOnly || handsAlone(s.hand), k = useGlb ? glb!.scale ?? 1 : 1, sl = tl.slide[i0].map((x, n) => (x + (tl.slide[i1][n] - x) * wgt) * k), slide = new THREE.Vector3(s.mirror ? -sl[0] : sl[0], sl[1], sl[2]);
+            zoomer.update({ hands, view: s.hand, aspect: handAspect, near: alone ? NEAR.alone : NEAR.body, slide, follow: (d) => (s.playing ? handFollow(d, isStillLetter(eff[clip])) : 1) });
+            // solo las manos: se dibuja una copia con la muñeca rígida y el borde tapado (zoomHand.ts) y el resto se oculta mientras se dibuja el
+            // recuadro. Sin planos de recorte: cortaban dedos según la pose
+            const hidden: { visible: boolean }[] = [], zoom = root && alone ? sides.flatMap((x) => zoomHandMeshes(THREE, root, x)) : [];
             if (zoom.length) {
               glbRoot.traverse((o) => { if ((o as { isMesh?: boolean }).isMesh && o.visible) { o.visible = false; hidden.push(o); } });
               for (const z of zoom) z.visible = true;
             }
-            if (outline && handLights) { handLights.visible = true; outline.render(scene, handCam); handLights.visible = false; }
+            if (outline && handLights && (zoom.length || handOnly)) { handLights.visible = true; outline.render(scene, handCam); handLights.visible = false; }
             else handR.render(scene, handCam);
             for (const z of zoom) z.visible = false;
             for (const o of hidden) o.visible = true;
+            // ?debug=1: la prueba de encuadre proyecta los huesos por su cuenta en cada cuadro dibujado
+            if (dbg) { const w = window as unknown as { __signsealZoom?: { onFrame?: (f: unknown) => void } }; (w.__signsealZoom ??= {}).onFrame?.({ t: s.t, camera: handCam, root: glbRoot, sides, alone: zoom.length > 0 }); }
           }
         }
         if (now - lastUi > 100) { lastUi = now; setT(s.t); const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg) setClipIdx(seg.clip); }
@@ -419,7 +425,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       cleanup = () => {
         cancelAnimationFrame(raf); controls.dispose(); rig.dispose(); classic.dispose(); renderer.dispose();
         el.removeChild(renderer.domElement);
-        if (handR) { handR.dispose(); handR.domElement.remove(); } st.current.orbit = null; st.current.setView = null;
+        handSize?.disconnect(); if (handR) { handR.dispose(); handR.domElement.remove(); } st.current.orbit = null; st.current.setView = null;
       };
     })();
     return () => { disposed = true; cleanup(); };
@@ -432,6 +438,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
     const k = d > 0 ? keys.find((x) => x > cur + 0.5) : [...keys].reverse().find((x) => x < cur - 0.5);
     if (k !== undefined) seek(k); setPlaying(false);
   };
+  /** un cuadro de la línea de tiempo (1/30 s); varios toques seguidos se suman aunque la pantalla no haya llegado a dibujar */
+  const goFrame = (d: number) => { const c = st.current.seek ?? st.current.t; seek(d > 0 ? Math.floor(c + 1e-6) + 1 : Math.ceil(c - 1e-6) - 1); setPlaying(false); };
   const repeatSign = () => { const s = signSegs[clipIdx]; if (s) { seek(s.start); setPlaying(true); } };
   const onKey = (e: React.KeyboardEvent) => {
     const tag = (e.target as HTMLElement).tagName;
@@ -440,6 +448,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
     if (e.key === " ") { e.preventDefault(); setPlaying((p) => !p); }
     else if (e.key === "ArrowRight") { e.preventDefault(); e.shiftKey ? goSign(1) : goKey(1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); e.shiftKey ? goSign(-1) : goKey(-1); }
+    else if (e.key === "." || e.key === ",") { e.preventDefault(); goFrame(e.key === "." ? 1 : -1); }
     else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); repeatSign(); }
   };
   const cur = clips[clipIdx];
@@ -488,12 +497,15 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       </div>
       {handZoom && (
         <div className="relative">
-          <div ref={handHost} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f3f1f8_70%,#e9e3f7_100%)] ring-1 ring-line" role="img"
-            aria-label="Close-up of the hands" data-testid="hand-zoom" />
-          <p className="pointer-events-none absolute left-3 top-3 rounded-xl bg-white/95 px-3 py-1 text-sm font-semibold text-brand-950 shadow-sm"><Hand aria-hidden className="mr-1 inline h-4 w-4" />{handOnly ? "Hand close-up" : "Hands close-up"}</p>
+          <div ref={handHost} className="w-full cursor-grab touch-none overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f3f1f8_70%,#e9e3f7_100%)] ring-1 ring-line active:cursor-grabbing" role="group" tabIndex={0}
+            aria-label="Close-up of the hands" aria-describedby={handHelp} data-testid="hand-zoom" onKeyDown={(e) => { handKey(e, onHand, handMove); }} />
+          {/* debajo y no encima: una etiqueta sobre el recuadro taparía los dedos */}
+          <p className="mt-1 text-sm font-semibold text-brand-950"><Hand aria-hidden className="mr-1 inline h-4 w-4" />{handOnly ? "Hand close-up" : "Hands close-up"}</p>
+          <p id={handHelp} className="sr-only">Arrow keys rotate the camera, Shift and arrow keys move it, plus and minus zoom, 1 to 5 choose the view: front, side, palm, back, top. 0 follows the hand again.</p>
         </div>
       )}
       </div>
+      {handZoom && <HandZoomControls view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact={compact} />}
       {lowList.length > 0 && <p className="rounded-xl bg-rose-100 px-4 py-2 text-sm text-rose-700" data-testid="fidelity-low-list"><strong>Low accuracy:</strong> {lowList.join(", ")}. The 3D signer may show {lowList.length > 1 ? "these" : "this one"} wrong.</p>}
       <div className="relative pb-1">
         <input type="range" min={0} max={Math.max(0, T - 1)} step={1} value={Math.round(t)} aria-label="Position"
@@ -507,13 +519,15 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-2" role="toolbar" aria-label="Playback">
         <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(-1)} aria-label="Previous sign"><ChevronsLeft aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(-1)} aria-label="Previous keyframe"><ChevronLeft aria-hidden /></Button>
+        <Button variant="ghost" size="icon" className={ib} onClick={() => goFrame(-1)} aria-label="Previous frame" data-testid="prev-frame"><StepBack aria-hidden /></Button>
         <Button size="icon" className="h-14 w-14 rounded-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} data-testid="play">
           {playing ? <Pause aria-hidden /> : <Play aria-hidden />}</Button>
+        <Button variant="ghost" size="icon" className={ib} onClick={() => goFrame(1)} aria-label="Next frame" data-testid="next-frame"><StepForward aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(1)} aria-label="Next keyframe" data-testid="next-key"><ChevronRight aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(1)} aria-label="Next sign" data-testid="next-sign"><ChevronsRight aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={repeatSign} aria-label="Repeat this sign" data-testid="repeat-sign"><Repeat1 aria-hidden /></Button>
         <Button variant="ghost" className={tog(loop)} onClick={() => setLoop((l) => !l)} aria-pressed={loop} data-testid="loop"><Repeat aria-hidden className="h-5 w-5" />Loop</Button>
-        <div role="radiogroup" aria-label="Speed" className="flex items-center rounded-xl bg-white p-1 ring-1 ring-line" data-testid="speed">
+        <div role="radiogroup" aria-label="Speed" className="flex flex-wrap items-center rounded-xl bg-white p-1 ring-1 ring-line" data-testid="speed">
           {SPEEDS.map((s) => <button key={s} type="button" role="radio" aria-checked={speed === s} onClick={() => setSpeed(s)} data-testid={`speed-${s}`}
             className={cn("min-h-10 min-w-12 rounded-lg px-2 text-sm font-medium", speed === s ? "bg-brand-900 text-white" : "text-brand-900 hover:bg-brand-100")}>{s}×</button>)}
         </div>
@@ -543,7 +557,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         {([["left", ArrowLeft, "Rotate left"], ["right", ArrowRight, "Rotate right"], ["up", ArrowUp, "Look from above"], ["down", ArrowDown, "Look from below"], ["reset", RotateCcw, "Whole body"]] as const).map(([d, I, l]) => (
           <Button key={d} variant="ghost" size="icon" className={ib} onClick={() => st.current.orbit?.(d)} aria-label={l}><I aria-hidden /></Button>
         ))}
-        <span className="ml-auto text-xs text-muted">Space: play/pause · ←/→: keyframe · Shift+←/→: sign · R: repeat sign · drag to rotate</span>
+        <span className="ml-auto text-xs text-muted">Space: play/pause · ←/→: keyframe · , / . : one frame · Shift+←/→: sign · R: repeat sign · drag to rotate</span>
       </div>}
     </section>
   );
