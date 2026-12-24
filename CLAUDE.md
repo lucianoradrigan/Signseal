@@ -18,6 +18,7 @@ node tools/audit/inventario.mjs   # letras y palabras visibles, con fuente, fps 
 pnpm audit:states                 # tras --todo con --json docs/audit/fidelidad_medida.json: escribe FIDELIDAD.md y los avisos
 pnpm audit:fidelity --letra T     # avatar contra video, con lámina; también --palabra mother, --todo (~70 s) y --autoprueba
 pnpm audit:spelling                # deletreo a 1–4 letras/s y modo zurdo (~20 s): escribe docs/audit/deletreo_medida.json
+node tools/audit/encuadre.mjs             # zoom de manos: yemas y muñeca dentro del cuadro en todas las señas (~1 min); --completo escribe docs/audit/encuadre_zoom.json (~5 min)
 node tools/audit/lotes.mjs                # lotes de palabras (T11 y T12): causas, preparar, cerrar, retirar y comprobar; el uso está al inicio del archivo
 node tools/audit/revision.mjs lista       # qué señas debe revisar una persona (P-22): escribe docs/audit/revision_p22.json; la página se arma con pagina_revision.ts
 node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en tools/audit/out/laminas/ (~20 s)
@@ -29,6 +30,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 |---|---|
 | Landmarks → pose, formas de mano, clips | `packages/asl-core/src/rig/` |
 | Pose → GLB, zoom | `apps/web/src/avatar/`, `apps/web/src/components/SignPlayer.tsx` |
+| Cámara del zoom de manos (vistas, encuadre, gestos) | `apps/web/src/avatar/handCamera.ts`, `apps/web/src/lib/handView.ts`, `apps/web/src/components/HandZoomControls.tsx`; criterios en D-I8-61 |
 | Qué palabras se ven y de dónde salen | `apps/web/src/lib/{lifeprint,clips}.ts` |
 | Modelos (solo lectura) | `/mnt/datos/asl-datset/release/modelos-v1.0.1` |
 | Avatares activos (fuera de git) | `apps/web/public/models/avatar_asl_{mujer,hombre}.glb` |
@@ -65,6 +67,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
   VALIDADA, que una persona pone en `apps/web/src/lib/fidelity.json` con el id del clip (`LP:…` si es video).
 - La Content-Security-Policy está en `apps/web/csp.ts` y copiada en `infra/Caddyfile`. Bloquea `fetch(data:)`, `eval` y `<style>`.
 - Las E2E importan `test` de `e2e/avatars.ts`: elige los avatares y falla si se carga un GLB del otro grupo.
+- `e2e/zoom.spec.ts` puede ir en paralelo (`--project=ui --workers=2`): sin GPU dibujar es lento, y con más procesos se agota la máquina. Con `?debug=1` el reproductor llama a `window.__signsealZoom.onFrame` en cada cuadro del zoom.
 - Vite no deja abrir dos servidores de la web a la vez: cierra el tuyo antes de una E2E.
 - Playwright arranca los servidores antes de `globalSetup`. El service worker no se registra sin confiar en la CA local.
 - Una E2E suelta puede quedar en blanco por `ERR_NETWORK_CHANGED` si otro proyecto crea o borra contenedores: repítela sola.

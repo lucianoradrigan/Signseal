@@ -1,0 +1,180 @@
+{
+ "criterio": "D-I8-61: todas las yemas y la muñeca dentro (peor ≤ 1) en el 100 % de los cuadros",
+ "camara": "T17",
+ "senas": 2003,
+ "cuadros": 64347120,
+ "fuera": 0,
+ "por_vista": {
+  "back": {
+   "cuadros": 12869424,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9253,
+   "donde": "LP:shark man back 0.65 0× cuadro 54"
+  },
+  "front": {
+   "cuadros": 12869424,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9248,
+   "donde": "LP:skirt man front 0.65 0.25× cuadro 38"
+  },
+  "palm": {
+   "cuadros": 12869424,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9259,
+   "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
+  },
+  "side": {
+   "cuadros": 12869424,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9251,
+   "donde": "LP:sky man side 1.2 0× cuadro 28"
+  },
+  "top": {
+   "cuadros": 12869424,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9249,
+   "donde": "LP:swimming man top 0.65 1.5× cuadro 66.75"
+  }
+ },
+ "por_velocidad": {
+  "0.25×": {
+   "cuadros": 41659770,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9258,
+   "donde": "LP:skirt man palm 1.2 0.25× cuadro 37.5"
+  },
+  "1.5×": {
+   "cuadros": 6967290,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9259,
+   "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
+  },
+  "1×": {
+   "cuadros": 10460010,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9259,
+   "donde": "LP:skirt man palm 1.2 1× cuadro 38"
+  },
+  "en pausa": {
+   "cuadros": 5260050,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9258,
+   "donde": "LP:skirt man palm 1.2 0× cuadro 37"
+  }
+ },
+ "por_forma": {
+  "0.65": {
+   "cuadros": 21449040,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9256,
+   "donde": "LP:skirt man palm 0.65 1.5× cuadro 39"
+  },
+  "0.93": {
+   "cuadros": 21449040,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9257,
+   "donde": "LP:skirt man palm 0.93 1.5× cuadro 38.25"
+  },
+  "1.2": {
+   "cuadros": 21449040,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9259,
+   "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
+  }
+ },
+ "por_tipo": {
+  "letra man": {
+   "cuadros": 548370,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.8473,
+   "donde": "letter_U man back 0.65 0.25× cuadro 0.125"
+  },
+  "letra woman": {
+   "cuadros": 548370,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.844,
+   "donde": "letter_J zurda woman side 0.93 1.5× cuadro 12"
+  },
+  "palabra man": {
+   "cuadros": 31625190,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.9259,
+   "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
+  },
+  "palabra woman": {
+   "cuadros": 31625190,
+   "fuera": 0,
+   "senas_con_alguno": 0,
+   "peor": 0.925,
+   "donde": "LP:skirt woman palm 1.2 1.5× cuadro 38.25"
+  }
+ },
+ "eje_grados": 0,
+ "trazo": {
+  "J woman": 0.5086,
+  "J woman zurda": 0.509,
+  "Z woman": 0.7353,
+  "Z woman zurda": 0.7371,
+  "J man": 0.6234,
+  "J man zurda": 0.5867,
+  "Z man": 0.7581,
+  "Z man zurda": 0.7656
+ },
+ "alto_que_ocupa": 0.4374,
+ "manos": {
+  "una": 642,
+  "dos": 1309,
+  "en_asllex": 855,
+  "coinciden": 715,
+  "una_aqui_dos_alli": [
+   "LP:germany",
+   "LP:cabinet",
+   "LP:sweatshirt",
+   "LP:thin",
+   "LP:past",
+   "LP:full",
+   "LP:pregnant",
+   "LP:truck",
+   "LP:beard",
+   "LP:glasses",
+   "LP:judge",
+   "LP:adult",
+   "LP:march",
+   "LP:step",
+   "LP:none",
+   "LP:area",
+   "LP:park",
+   "LP:fish",
+   "LP:person",
+   "LP:donkey",
+   "LP:heart",
+   "LP:pen",
+   "LP:sit",
+   "LP:weather",
+   "LP:cemetery",
+   "LP:suit",
+   "LP:giraffe",
+   "LP:junior",
+   "LP:what",
+   "LP:earring",
+   "LP:mischievous",
+   "LP:trip"
+  ],
+  "dos_aqui_una_alli": 108
+ }
+}
