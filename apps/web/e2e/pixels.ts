@@ -63,3 +63,19 @@ export async function aLaVista(canvas: Locator) {
 export const seek = (page: Page, v: number) => page.getByRole("slider", { name: "Position" }).evaluate((el, x) => {
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!; set.call(el, String(x)); el.dispatchEvent(new Event("input", { bubbles: true }));
 }, v);
+
+/** silueta de lo que hay en un lienzo: una rejilla de 48 × 48 y sus bordes izquierdo y derecho (0 a 1), sobre un fondo verde liso */
+export async function silueta(page: Page, canvas: Locator): Promise<{ filas: boolean[][]; x0: number; x1: number }> {
+  const fondo = (on: boolean) => canvas.evaluate((el, o) => { const s = el.parentElement!.style; s.background = o ? "#00ff00" : ""; s.borderRadius = o ? "0" : ""; s.boxShadow = o ? "none" : "";
+    for (const x of el.parentElement!.parentElement!.querySelectorAll<HTMLElement>(".absolute")) x.style.visibility = o ? "hidden" : ""; }, on);
+  await fondo(true); const png = (await canvas.screenshot()).toString("base64"); await fondo(false);
+  return page.evaluate(async (a64) => {
+    const bm = await createImageBitmap(new Blob([Uint8Array.from(atob(a64), (c) => c.charCodeAt(0))])), N = 48;
+    const c = new OffscreenCanvas(bm.width, bm.height), g = c.getContext("2d")!; g.drawImage(bm, 0, 0);
+    const { data: D, width: W, height: H } = g.getImageData(0, 0, bm.width, bm.height), filas = Array.from({ length: N }, () => Array<boolean>(N).fill(false));
+    let x0 = W, x1 = 0;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = (y * W + x) * 4; if (D[i] + 255 - D[i + 1] + D[i + 2] > 80) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } }
+    for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) { const i = (Math.floor(((r + 0.5) * H) / N) * W + Math.floor(((k + 0.5) * W) / N)) * 4; filas[r][k] = D[i] + 255 - D[i + 1] + D[i + 2] > 80; }
+    return { filas, x0: x0 / W, x1: x1 / W };
+  }, png);
+}

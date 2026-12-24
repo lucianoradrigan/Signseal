@@ -11,10 +11,10 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  BONE_INDEX, RIG_CFG, buildTimeline, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
+  BONE_INDEX, RIG_CFG, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
-import { ASL_MODELS, buildPoses, clipKey, type ClipLib, effectiveClips, hasCleanClip, isI8, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
+import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION } from "@/lib/letters";
 import { reducedMotion } from "@/lib/device";
 import { cn } from "@/lib/utils";
@@ -86,9 +86,10 @@ export function useAslAvatars(): boolean {
 /**
  * `handOnly` (deletreo): el recuadro muestra solo la mano, sin brazo ni cuerpo.
  * `transFrames`: cuadros de transición entre clips (deletreo a distinta velocidad); `handZoom`: recuadro al lado del
- * avatar con la cámara cerca de las manos activas (Words).
+ * avatar con la cámara cerca de las manos activas (Words); `rest`: en un deletreo, el brazo sube y baja (false: la letra
+ * queda en su sitio, para mostrar una sola sin que el brazo vaya y venga).
  */
-export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false, transFrames, handZoom = false, handOnly = false, seekClip }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean; transFrames?: number; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number } }) {
+export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number } }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -134,9 +135,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
     .filter((o) => !PRIVATE_VIEWS.has(o.v) || !!glbIds?.includes(o.v));
 
   // velocidad de cada video y duración de los clips limpios: ver lib/playerPoses.ts
-  const eff = useMemo(() => effectiveClips(clips, lib), [clips, lib]);
-  const tl = useMemo(() => buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? transFrames ?? TRANS : 0), [eff, transFrames]);
-  const poses = useMemo(() => buildPoses(eff, lib, transFrames ?? TRANS), [eff, lib, transFrames]);
+  const tl = useMemo(() => buildSequence(clips, lib, transFrames ?? TRANS, rest), [clips, lib, transFrames, rest]);
+  const { clips: eff, poses } = tl;
   const T = nFrames(tl.frames);
   const signSegs = tl.segments.filter((s) => !s.transition);
   // I7: mano base de las señas sobre la otra mano (solo visor ASL): fonología de la seña + punto bajo el recorrido dominante
@@ -186,6 +186,10 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const { OrbitControls } = await import("three/examples/jsm/controls/OrbitControls.js");
       const { createRigFigure } = await import("./player/rigFigure");
       const { createClassic } = await import("./player/classicFigure");
+      const aslScene = aslMode ? await import("@/avatar/scene") : null;
+      const contorno = handZoom && handOnly ? await import("three/examples/jsm/effects/OutlineEffect.js") : null;
+      // todo lo que se descarga va antes de esta comprobación: si la palabra cambiaba a mitad de la carga, quedaba vivo un segundo bucle con
+      // sus lienzos y el deletreo iba al doble de la velocidad elegida (I8, T09)
       if (disposed || !host.current) return;
       const el = host.current;
       const w = el.clientWidth, h = Math.max(compact ? 260 : 320, Math.round(w * (compact ? 0.8 : 0.72)));
@@ -214,21 +218,19 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const key = new THREE.DirectionalLight(0xfff3e8, 2.3); key.position.set(0.7, 2.1, 1.6); scene.add(key);
       const fill = new THREE.DirectionalLight(0xeef0ff, 0.9); fill.position.set(-1.2, 1.4, 1.0); scene.add(fill);
       const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(0, 2.0, -1.6); scene.add(rim);
-      const aslScene = aslMode ? await import("@/avatar/scene") : null;
       if (aslScene) { scene.clear(); aslScene.setupRenderer(renderer); if (handR) aslScene.setupRenderer(handR); aslScene.addAslLights(scene); }
       // luces propias del recuadro de la mano (siguen a su cámara; apagadas para la vista principal) y contorno fino en
       // cada dedo (casco invertido, sirve con mallas con esqueleto): los dedos se separan y M / N / E se leen mejor
       let handLights: InstanceType<typeof THREE.Group> | null = null;
       let outline: { render: (s: InstanceType<typeof THREE.Scene>, c: InstanceType<typeof THREE.PerspectiveCamera>) => void } | null = null;
-      if (handR && handCam && handOnly) {
+      if (handR && handCam && contorno) {
         handLights = new THREE.Group();
         const k1 = new THREE.DirectionalLight(0xfff1e6, 0.9); k1.position.set(-0.35, 0.45, 0.6);
         const k2 = new THREE.DirectionalLight(0xe8eeff, 0.25); k2.position.set(0.5, -0.1, 0.4);
         const k3 = new THREE.DirectionalLight(0xffffff, 0.7); k3.position.set(0.1, 0.5, -0.8);
         for (const l of [k1, k2, k3]) { l.target.position.set(0, 0, -1); handLights.add(l, l.target); }
         handCam.add(handLights); scene.add(handCam); handLights.visible = false;
-        const { OutlineEffect } = await import("three/examples/jsm/effects/OutlineEffect.js");
-        outline = new OutlineEffect(handR, { defaultThickness: 0.007, defaultColor: [0.24, 0.12, 0.08], defaultAlpha: 1 });
+        outline = new contorno.OutlineEffect(handR, { defaultThickness: 0.007, defaultColor: [0.24, 0.12, 0.08], defaultAlpha: 1 });
       }
       const camera = new THREE.PerspectiveCamera(compact ? 34 : 30, w / h, 0.01, 20);
       const presets = { rig: { pos: new THREE.Vector3(0, 1.4, 1.75), target: new THREE.Vector3(0, 1.36, 0.08) }, img: { pos: new THREE.Vector3(0, 0.05, 2.1), target: new THREE.Vector3(0, 0.05, 0) } };
@@ -237,7 +239,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       const rigRoot = new THREE.Group(), imgRoot = new THREE.Group(), glbRoot = new THREE.Group();
       scene.add(rigRoot, imgRoot, glbRoot);
       const rig = createRigFigure(rigRoot), classic = createClassic(imgRoot);
-      let glb: { apply: (p: RigPose) => void; id: string; tick?: (dt: number) => void; idle?: (on: boolean) => void; base?: (b: BaseHandPlan | null, mirror: boolean) => void; baseU?: (u: number) => void } | null = null;
+      let glb: { apply: (p: RigPose) => void; id: string; tick?: (dt: number) => void; idle?: (on: boolean) => void; base?: (b: BaseHandPlan | null, mirror: boolean) => void; baseU?: (u: number) => void; /** metros del avatar por metro del contrato */ scale?: number } | null = null;
       let lastBase: BaseHandPlan | null | undefined, lastMirror = false;
       const preset = (k: "rig" | "img") => { camera.position.copy(presets[k].pos); controls.target.copy(presets[k].target); };
       const kind = (v: AvatarView) => (v === "skeleton" || v === "classic" ? "img" : "rig");
@@ -260,7 +262,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
               presets.rig = { pos: f.position.clone(), target: f.target.clone() };
               glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), idle: (on) => ctl.setIdle(on), id: v,
                 base: (b, m) => ctl.setBaseHand(b && { side: m ? "right" : "left", at: [m ? -b.at[0] : b.at[0], b.at[1], b.at[2]], shift: [m ? -b.shift[0] : b.shift[0], b.shift[1], b.shift[2]], palm: b.palm, shape: b.shape, dom: b.dom }),
-                baseU: (u) => ctl.setBaseProgress(u) }; setStatus(""); setAvatar("ready"); clearAvatarError();
+                baseU: (u) => ctl.setBaseProgress(u), scale: ctl.reach.scale.body }; setStatus(""); setAvatar("ready"); clearAvatarError();
               return;
             }
             const m = await import("./player/glbAvatar");
@@ -367,7 +369,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             ps = [BONE_INDEX.leftHand, BONE_INDEX.rightHand].map((i) => new THREE.Vector3(...w_[i]).applyMatrix4(rigRoot.matrixWorld));
           }
           if (ps.length) {
-            const top = Math.max(...ps.map((q) => q.y)), up = handOnly ? [ps.reduce((a, q) => (q.y > a.y ? q : a))] : ps.filter((q) => q.y > top - 0.12);
+            // en un deletreo seña siempre la misma mano: buscar la más alta mostraba la otra con los dos brazos abajo (I8, T09)
+            const top = Math.max(...ps.map((q) => q.y)), una = handOnly ? ps[s.mirror ? 0 : 1] : null, up = una ? [una] : ps.filter((q) => q.y > top - 0.12);
             const tgt = up.reduce((a, q) => a.add(q), new THREE.Vector3()).divideScalar(up.length);
             const spread = up.length > 1 ? up[0].distanceTo(up[1]) : 0;
             // hacia los dedos: el hueso de la mano está en la muñeca. Solo la mano: el centro real (muñeca → base del dedo
@@ -375,11 +378,14 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             const hs = handOnly && useGlb ? (ps.indexOf(up[0]) === 0 ? "left" : "right") : null;
             const mp = hs ? glbRoot.getObjectByName(`${hs}MiddleProximal`)?.getWorldPosition(new THREE.Vector3()) : null;
             if (mp) tgt.lerp(mp, 0.95); else tgt.y += 0.06;
-            // seguimiento lento: la cámara no anula el trazo de J y Z (ni el deslizamiento de las letras dobles)
+            // letras dobles: la cámara mira donde estaría la mano sin correrse; si la siguiera, a velocidad lenta las dos letras
+            // se verían iguales y en el mismo sitio (I8, T09)
+            const j0 = Math.min(T - 1, Math.max(0, Math.floor(s.t))), j1 = Math.min(T - 1, j0 + 1), sl = tl.slide[j0].map((x, k) => (x + (tl.slide[j1][k] - x) * (s.t - j0)) * (useGlb ? glb!.scale ?? 1 : 1));
+            tgt.sub(new THREE.Vector3(s.mirror ? -sl[0] : sl[0], sl[1], sl[2]));
+            // seguimiento lento: la cámara no anula el trazo de J y Z
             // pero si la mano se aleja mucho (sube desde el reposo al empezar una palabra) la alcanza: si no, el recuadro
             // quedaba vacío un instante. Los trazos de J/Z y los deslizamientos son de pocos cm y siguen con el paso lento
-            const lejos = handTgt.distanceTo(tgt);
-            const k = handFirst || !s.playing ? 1 : Math.min(1, Math.max(0.05, (lejos - 0.05) / 0.1)); handFirst = false;
+            const k = handFirst || !s.playing ? 1 : handFollow(handTgt.distanceTo(tgt), isStillLetter(eff[tl.segments.find((g) => s.t >= g.start && s.t < g.end)?.clip ?? -1])); handFirst = false;
             handTgt.lerp(tgt, k); handDist.v += ((handOnly ? 0.44 : 0.62) + spread * 1.2 - handDist.v) * k;
             // de frente y a la altura de la mano (como una cámara frente a quien seña): desde arriba se ve el puño por
             // encima y las letras cerradas (A, S, E…) parecen abiertas

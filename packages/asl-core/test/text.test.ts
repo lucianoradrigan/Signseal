@@ -63,6 +63,17 @@ describe("secuencias y keyframes (I2.2)", () => {
     const o = lerpFrame(a, b, 0.25);
     expect(o[0]).toBeCloseTo(0.25); expect(o[4]).toBe(1);
   });
+  it("buildTimeline: con `rest`, sube y baja en tramos aparte y los clips no pierden ningún frame", () => {
+    const c1 = holdClip(letterFrame(hand), 10), c2 = holdClip(letterFrame(hand), 12);
+    const { frames, segments } = buildTimeline([c1, c2], 8, { in: 5, out: 6 });
+    expect(segments).toEqual([
+      { start: 0, end: 5, clip: 0, transition: true }, { start: 5, end: 15, clip: 0, transition: false }, { start: 15, end: 23, clip: 1, transition: true },
+      { start: 23, end: 35, clip: 1, transition: false }, { start: 35, end: 41, clip: 1, transition: true },
+    ]);
+    expect(nFrames(frames)).toBe(41);
+    expect(frames.subarray(0, FR)).toEqual(c1.subarray(0, FR)); expect(frames.subarray(40 * FR)).toEqual(c2.subarray(11 * FR));
+    expect(buildTimeline([], 8, { in: 5, out: 6 }).segments).toEqual([]);
+  });
   it("buildTimeline: clips + transiciones de n frames", () => {
     const c1 = holdClip(letterFrame(hand), 10), c2 = holdClip(letterFrame(null), 5);
     const { frames, segments } = buildTimeline([c1, c2], 8);

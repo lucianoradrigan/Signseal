@@ -3,10 +3,11 @@
  * apps/web/audit) mida exactamente lo que se ve y no una copia de esta lógica.
  */
 import {
-  BONE_INDEX, BONES as RIG_BONES, type ClipFile, decodeClip, FR, type Frames, fk, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose,
-  slerpPose, solveLetter, solveSequence, TEMPLATE_ASPECT,
+  BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipFile, decodeClip, FR, type Frames, fk, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose,
+  slerpPose, solveLetter, solveSequence, TEMPLATE_ASPECT, type TimelineSegment,
 } from "@signseal/asl-core";
 import { atPlayerSpeed } from "@/lib/clips";
+import { MOTION_LETTERS } from "@/lib/letters";
 
 export interface PlayerClip {
   label: string; kind: "sign" | "letter"; frames: Frames; note?: string;
@@ -23,6 +24,9 @@ export interface PlayerClip {
 export const ASL_MODELS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
 /** cuadros de transición entre clips, si el reproductor no recibe otros */
 export const TRANS = 8;
+
+/** cuadros en que el brazo sube a la primera letra de un deletreo, o baja desde la última (I8, T09) */
+export const REST = 20;
 
 /** `i8`: letras que salen de la versión nueva elegida en el manifiesto (su estado de fidelidad es otro) */
 export interface ClipLib extends ClipFile { i8?: string[] }
@@ -91,8 +95,17 @@ function slideOut(p: RigPose, side: "left" | "right", ang: number): RigPose {
   return q;
 }
 
+const ease = (t: number) => t * t * (3 - 2 * t);
+/** letras repetidas: cuánto gira el brazo en cada repetición, y cuántas como máximo (la palabra la escribe la persona) */
+const SLIDE = -7 * rigMath.DEG, SLIDES = 3;
+/** centro de la mano (cerca de los nudillos) en el espacio del contrato */
+const handCenter = (p: RigPose): [number, number, number] => { const f = fk(p).pos, w = f[BONE_INDEX.rightHand], m = f[BONE_INDEX.rightMiddleProximal]; return [0, 1, 2].map((k) => w[k] + (m[k] - w[k]) * 0.95) as [number, number, number]; };
+
 /** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
-export function buildPoses(clips: PlayerClip[], lib: ClipFile | null, trans = TRANS): RigPose[] {
+export function buildPoses(clips: PlayerClip[], lib: ClipFile | null, trans = TRANS, rest: { in: number; out: number } = { in: 0, out: 0 }): RigPose[] {
+  return sequencePoses(clips, lib, trans, rest).poses;
+}
+function sequencePoses(clips: PlayerClip[], lib: ClipFile | null, trans: number, rest: { in: number; out: number }) {
   const per = clips.map((c) => {
     const n = nFrames(c.frames);
     const clean = lib?.clips[clipKey(c)];
@@ -100,30 +113,59 @@ export function buildPoses(clips: PlayerClip[], lib: ClipFile | null, trans = TR
     if (c.kind === "letter" && c.hand) { const p = solveLetter(c.hand.pts, c.hand.aspect, "right"); return Array.from({ length: n }, () => p); }
     return solveSequence(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT));
   });
-  // I4: entrada y salida desde/hacia el reposo (los clips empiezan y terminan en "idle")
+  // I4: entrada y salida desde/hacia el reposo (los clips empiezan y terminan en "idle"). Solo las señas la toman de sus propios
+  // cuadros; en un deletreo rápido, eso dejaba al brazo un solo cuadro para subir: las letras usan los de `rest` (I8, T09)
   const idle = lib?.clips.idle ? decodeClip(lib.clips.idle)[0] : null;
   if (idle && per.length) {
     const cleanFirst = !!lib?.clips[clipKey(clips[0])] && (lib?.clips[clipKey(clips[0])]?.n ?? 0) > 1;
     const cleanLast = !!lib?.clips[clipKey(clips[clips.length - 1])] && (lib?.clips[clipKey(clips[clips.length - 1])]?.n ?? 0) > 1;
-    const first = per[0], last = per[per.length - 1], K = Math.min(7, Math.floor(Math.min(first.length, last.length) / 4));
-    if (!cleanFirst) for (let k = 0; k < Math.min(K, first.length); k++) first[k] = slerpPose(idle, first[k], (k + 1) / (K + 1));
-    if (!cleanLast) for (let k = 0; k < Math.min(K, last.length); k++) { const i = last.length - 1 - k; last[i] = slerpPose(idle, last[i], (k + 1) / (K + 1)); }
+    const first = per[0], last = per[per.length - 1], signs = [[clips[0], first], [clips[clips.length - 1], last]].filter(([c]) => (c as PlayerClip).kind === "sign").map(([, p]) => (p as RigPose[]).length);
+    const K = Math.min(7, Math.floor(Math.min(...signs) / 4));
+    if (!cleanFirst && clips[0].kind === "sign") for (let k = 0; k < Math.min(K, first.length); k++) first[k] = slerpPose(idle, first[k], (k + 1) / (K + 1));
+    if (!cleanLast && clips[clips.length - 1].kind === "sign") for (let k = 0; k < Math.min(K, last.length); k++) { const i = last.length - 1 - k; last[i] = slerpPose(idle, last[i], (k + 1) / (K + 1)); }
   }
-  // letras dobles (LL, ZZ…): la segunda se desliza un poco hacia afuera (como en el deletreo real); la transición
-  // entre las dos hace el movimiento. Se gira el brazo en el hombro alrededor de la vertical y se conserva la
-  // orientación de la mano.
-  for (let i = 1; i < per.length; i++) {
-    if (clips[i].kind !== "letter" || clips[i - 1].kind !== "letter" || clips[i].label !== clips[i - 1].label) continue;
-    per[i] = per[i].map((p) => slideOut(p, "right", -7 * rigMath.DEG));
+  // letras dobles (LL, ZZ…): la segunda se desliza un poco hacia afuera (como en el deletreo real), y una tercera (WWW), otro
+  // poco; la transición entre las dos hace el movimiento. Se gira el brazo en el hombro alrededor de la vertical y se
+  // conserva la orientación de la mano. `slides`: cuánto se corrió la mano, para que la cámara del recuadro no lo anule.
+  const slides = per.map(() => [0, 0, 0] as [number, number, number]);
+  for (let i = 1, run = 0; i < per.length; i++) {
+    if (clips[i].kind !== "letter" || clips[i - 1].kind !== "letter" || clips[i].label !== clips[i - 1].label) { run = 0; continue; }
+    run = Math.min(SLIDES, run + 1);
+    const a = handCenter(per[i][0]);
+    per[i] = per[i].map((p) => slideOut(p, "right", run * SLIDE));
+    slides[i] = handCenter(per[i][0]).map((x, k) => x - a[k]) as [number, number, number];
   }
-  const out: RigPose[] = [];
+  const out: RigPose[] = [], slide: [number, number, number][] = [];
+  const first = per[0]?.[0], last = per[per.length - 1]?.at(-1);
+  if (first) for (let k = 1; k <= rest.in; k++) { out.push(idle ? slerpPose(idle, first, ease(k / (rest.in + 1))) : first); slide.push(slides[0]); }
   per.forEach((ps, i) => {
     if (i > 0 && clips.length > 1) {
       const a = per[i - 1][per[i - 1].length - 1], b = ps[0];
-      for (let k = 1; k <= trans; k++) out.push(slerpPose(a, b, k / (trans + 1)));
+      for (let k = 1; k <= trans; k++) { const w = k / (trans + 1); out.push(slerpPose(a, b, w)); slide.push(slides[i].map((x, j) => slides[i - 1][j] + (x - slides[i - 1][j]) * w) as [number, number, number]); }
     }
-    out.push(...ps);
+    for (const p of ps) { out.push(p); slide.push(slides[i]); }
   });
-  return out;
+  if (last) for (let k = 1; k <= rest.out; k++) { out.push(idle ? slerpPose(last, idle, ease(k / (rest.out + 1))) : last); slide.push(slides[slides.length - 1]); }
+  return { poses: out, slide };
 }
+
+/**
+ * Todo lo que el reproductor necesita de una lista de clips, con los mismos tramos en los cuadros y en las poses. `slide`: por
+ * cuadro, cuánto se corrió la mano por ser una letra repetida (metros del contrato). `rest`: subir y bajar el brazo en cuadros
+ * aparte si el primer o el último clip es una letra.
+ */
+export interface Sequence { clips: PlayerClip[]; frames: Frames; segments: TimelineSegment[]; poses: RigPose[]; slide: [number, number, number][] }
+export function buildSequence(clips: PlayerClip[], lib: ClipFile | null, trans = TRANS, rest = true): Sequence {
+  const eff = effectiveClips(clips, lib), n = (c?: PlayerClip) => (rest && c?.kind === "letter" ? REST : 0), r = { in: n(eff[0]), out: n(eff.at(-1)) };
+  return { clips: eff, ...buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? trans : 0, r), ...sequencePoses(eff, lib, trans, r) };
+}
+
+/**
+ * Seguimiento del recuadro de la mano: qué fracción de la distancia `d` (metros) recorre su cámara en este cuadro de pantalla. Lento de
+ * cerca, para no anular el trazo de J y Z ni el de una seña; si la mano se aleja mucho (al subir desde el reposo) la alcanza. En una
+ * letra quieta (`still`) no hay trazo que perder y la cámara llega antes de que la letra termine, también a 4 por segundo (I8, T09).
+ */
+export const handFollow = (d: number, still = false) => Math.min(1, Math.max(still ? 0.4 : 0.05, (d - 0.05) / 0.1));
+/** ¿el clip es una letra que no se mueve? */
+export const isStillLetter = (c?: PlayerClip) => c?.kind === "letter" && !MOTION_LETTERS.has(c.label.toUpperCase());
 

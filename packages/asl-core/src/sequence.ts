@@ -74,11 +74,20 @@ export interface TimelineSegment { start: number; end: number; clip: number; tra
 /**
  * Une los clips con transiciones de `trans` frames (≈ 0,2–0,3 s a 30 fps) interpoladas entre el último frame de un clip
  * y el primero del siguiente. Devuelve los frames y los tramos (clip o transición) en frames del resultado.
+ * `rest`: frames que se añaden antes del primer clip y después del último, para subir y bajar el brazo sin quitarles tiempo
+ * (I8, T09). Son tramos de transición de ese clip; aquí repiten su primer o último frame.
  */
-export function buildTimeline(clips: Frames[], trans = 8): { frames: Frames; segments: TimelineSegment[] } {
+export function buildTimeline(clips: Frames[], trans = 8, rest: { in: number; out: number } = { in: 0, out: 0 }): { frames: Frames; segments: TimelineSegment[] } {
   const parts: Float32Array[] = [];
   const segments: TimelineSegment[] = [];
   let t = 0;
+  const hold = (f: Float32Array, n: number, clip: number) => {
+    if (n <= 0) return;
+    for (let k = 0; k < n; k++) parts.push(f);
+    segments.push({ start: t, end: t + n, clip, transition: true });
+    t += n;
+  };
+  if (clips.length) hold(clips[0].subarray(0, FR), rest.in, 0);
   clips.forEach((c, i) => {
     if (i > 0 && trans > 0) {
       const prev = clips[i - 1], a = prev.subarray(prev.length - FR), b = c.subarray(0, FR);
@@ -91,6 +100,7 @@ export function buildTimeline(clips: Frames[], trans = 8): { frames: Frames; seg
     segments.push({ start: t, end: t + n, clip: i, transition: false });
     t += n;
   });
+  if (clips.length) { const u = clips[clips.length - 1]; hold(u.subarray(u.length - FR), rest.out, clips.length - 1); }
   const frames = new Float32Array(t * FR);
   let o = 0;
   for (const p of parts) { frames.set(p, o); o += p.length; }

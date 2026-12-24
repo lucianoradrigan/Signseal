@@ -14,11 +14,14 @@ export interface AlphaEntry { letra: string; mano: number[][]; ancho: number; al
 export const SPELL_RATES = [
   { r: 1, label: "Slow" }, { r: 2, label: "Normal" }, { r: 3, label: "Fast" }, { r: 4, label: "Native" },
 ] as const;
-/** cuadros por letra a 30 fps: sostén + transición (la transición la arma el reproductor) */
-export function spellTiming(rate: number): { hold: number; trans: number } {
-  const per = Math.max(6, Math.round(30 / rate));
-  const trans = Math.max(3, Math.round(per * 0.4));
-  return { hold: per - trans, trans };
+/**
+ * Cuadros por letra a 30 fps: sostén + transición (la transición la arma el reproductor). Cada letra empieza en el cuadro más
+ * cercano a su hora, así que el sostén alterna (5, 4, 5…) si 30 / ritmo no es entero: a 4 letras por segundo, un sostén fijo
+ * de 5 daba 3,75 (I8, T09).
+ */
+export function spellTiming(rate: number): { hold: (i: number) => number; trans: number } {
+  const per = Math.max(6, 30 / rate), trans = Math.max(3, Math.round(per * 0.4));
+  return { hold: (i) => Math.round((i + 1) * per) - Math.round(i * per) - trans, trans };
 }
 
 /** una letra como clip del reproductor, sostenida `hold` cuadros sobre el cuerpo neutro */
@@ -29,9 +32,10 @@ export function letterClip(L: string, alpha: AlphaEntry[], hold: number): Player
     note: LETTER_MOTION[L]?.note };
 }
 
-/** deletreo de una palabra (solo letras A–Z) */
-export function spellClips(word: string, alpha: AlphaEntry[], hold: number): PlayerClip[] {
-  return [...word.toUpperCase().replace(/[^A-Z]/g, "")].map((L) => letterClip(L, alpha, hold));
+/** deletreo de una palabra (solo letras A–Z) a `rate` letras por segundo */
+export function spellClips(word: string, alpha: AlphaEntry[], rate: number): PlayerClip[] {
+  const { hold } = spellTiming(rate);
+  return [...word.toUpperCase().replace(/[^A-Z]/g, "")].map((L, i) => letterClip(L, alpha, hold(i)));
 }
 
 async function template(sign: Sign, pkg: string): Promise<Float32Array> {

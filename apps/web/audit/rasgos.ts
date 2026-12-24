@@ -61,9 +61,11 @@ export class Mano {
     if (!this.M) return NaN;
     const v = this.vista(hacia, eje), filas: number[] = [];
     for (let y = 0; y < v.W; y++) {
-      const col = (d: number) => { let i = Infinity, j = -Infinity; for (let x = 0; x < v.W; x++) { const p = v.parte[y * v.W + x]; if (p >> 2 === d && (p & 3) >= desde) { i = Math.min(i, x); j = Math.max(j, x); } } return [i, j]; };
-      const [a0, a1] = col(a), [b0, b1] = col(b);
-      if (a1 >= a0 && b1 >= b0) filas.push(Math.max(0, Math.max(a0, b0) - Math.min(a1, b1) - 1));
+      // cuentan las filas donde ya se ven las falanges pedidas, pero el borde es el del dedo entero: en la articulación, la falange de un
+      // triángulo depende del orden de sus vértices y una astilla del otro lado del dedo se leía como un hueco (D-I8-20)
+      const col = (d: number) => { let i = Infinity, j = -Infinity, si = false; for (let x = 0; x < v.W; x++) { const p = v.parte[y * v.W + x]; if (p >> 2 === d) { i = Math.min(i, x); j = Math.max(j, x); si ||= (p & 3) >= desde; } } return si ? [i, j] : null; };
+      const A = col(a), B = col(b);
+      if (A && B) filas.push(Math.max(0, Math.max(A[0], B[0]) - Math.min(A[1], B[1]) - 1));
     }
     return filas.length ? (cuantil(filas, 0.9) * v.px) / this.m.L : NaN;
   }

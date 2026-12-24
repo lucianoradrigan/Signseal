@@ -32,6 +32,7 @@
     "analyze-log": "${ASL_PY:-/home/seven/asl/.venv/bin/python} tools/analyze-log/analyze.py",
     "avatars:build:comic": "bash tools/avatars/build_comic.sh",
     "audit:fidelity": "node tools/audit/fidelidad.mjs",
+    "audit:spelling": "node tools/audit/deletreo.mjs",
     "audit:states": "node tools/audit/estados.mjs"
   },
   "devDependencies": {
