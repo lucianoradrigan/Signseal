@@ -12,6 +12,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Revertir:** borrar esa carpeta.
 - **Si se quiere más:** los landmarks y clips intermedios ocupan unos 16 GB (`learnhowtosign` 14 GB, `refinado_manos`
   1 GB, `lifeprint_signs` 0,9 GB) y existen en un solo disco. Rehacerlos exige los videos y horas de cálculo.
+- **DECIDIDO por la persona (2026-12-23):** sí, pero solo en un disco externo, y preguntándole antes de copiar. Nunca en el mismo disco ni en la nube.
+- **Estado:** pendiente. El 2026-12-23 no había ningún disco externo conectado, solo los dos internos. No se copió nada.
 
 ## P-02 (T01). ¿Pueden estar los clips privados en el build local?
 
@@ -20,6 +22,10 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no cambiar nada en T01. El sitio escucha solo en `127.0.0.1`. T18 debe resolverlo.
 - **Mientras tanto:** no usar `pnpm start --lan` ni compartir `dist`.
 - **Si se quiere usar `--lan` antes:** hay que excluir esa carpeta del build primero.
+- **DECIDIDO por la persona (2026-12-23):** los clips privados se quedan en el build local. No deben quedar accesibles con `--lan` ni en un build para
+  publicar.
+- **Para T18:** su "Listo cuando" dice que ningún clip privado queda en el build. Manda esta decisión: en el build local sí se permiten.
+- **Estado:** decidido, sin implementar (T18).
 
 ## P-03 (T01). ¿Qué hacer con los 900 clips de Learn How to Sign recortados a 3 segundos?
 
@@ -30,6 +36,10 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no tocarlos. Se clasifican en T10.
 - **Si alguna está cortada:** se vuelve a recortar en `private/i8/`, sin modificar el clip actual. Los landmarks
   completos están en `/mnt/datos/asl-datset/derived/learnhowtosign/landmarks`.
+- **DECIDIDO por la persona (2026-12-23):** es la prioridad de T10. Detectar los que terminan con la mano aún en movimiento o antes de completar la seña.
+  Si el video original está en la máquina, volver a extraerlos completos en `private/i8/`, sin tocar los actuales. Si no está, marcarlos ROJA con su
+  causa. Informar cuántos estaban cortados.
+- **Estado:** decidido, sin implementar (T10).
 
 ## P-04 (T01). ¿THANK YOU debe volver al diccionario?
 
@@ -38,6 +48,9 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no cambiar la regla, porque la decidió la persona el 19-12. La prueba `lookup.spec.ts` que la espera como
   seña fallaba por esto. T04 la separó en dos: con el diccionario original es una seña; con los videos, se deletrea.
 - **Si la respuesta es sí:** basta añadirla como excepción, igual que las preguntas WH, en `apps/web/src/lib/lifeprint.ts`.
+- **DECIDIDO por la persona (2026-12-23):** debe volver como seña. Buscar primero un movimiento ya disponible en la máquina, medirlo y revisarlo en
+  imagen. Si ninguno sirve, seguir deletreándola y proponer una fuente, sin descargar nada. Reemplaza, solo para esta palabra, la regla del 19-12.
+- **Estado:** decidido, sin implementar (T10).
 
 ## P-05 (T02). ¿Look up debe mostrar la letra cuando se busca una sola letra?
 
@@ -46,6 +59,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   comprobó si esos videos muestran la letra u otra seña.
 - **Elegido:** no cambiarlo. En palabras deletreadas y en Spelling se usa siempre la letra.
 - **Si la respuesta es sí:** que Look up deletree las entradas de una letra y quitarlas de Words. Encaja en T10.
+- **DECIDIDO por la persona (2026-12-23):** Look up con una sola letra muestra la letra de Spelling, no el video del diccionario. Añadir una prueba.
+- **Estado:** decidido, sin implementar (T10).
 
 ## P-06 (T04). ¿Cuándo se actualiza el sitio de `https://localhost`?
 

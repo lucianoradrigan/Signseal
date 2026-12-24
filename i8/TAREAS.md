@@ -50,7 +50,11 @@ Una tarea por sesión, en este orden. El detalle técnico está en la fase indic
 
 ## T10. Palabras: clasificación y camino único (Fase 4)
 - Puntos 1 y 2 de la Fase 4. Fija el conjunto de 20 palabras de control antes de medir.
-- **Listo cuando:** cada palabra visible tiene causa asignada o cumple; la comparación antes/después del conjunto fijo está registrada; y el camino nuevo se adoptó o se descartó con números.
+- Decisiones de la persona (2026-12-23), detalle en `i8/PENDIENTES.md`:
+  - **Primero, clips de 3 segundos (P-03):** detecta los que terminan con la mano aún en movimiento o antes de completar la seña. Si el video original está en la máquina, vuelve a extraerlos completos en `private/i8/`, sin tocar los actuales. Si no está, márcalos ROJA con su causa.
+  - **THANK YOU (P-04):** debe volver como seña. Busca un movimiento ya disponible en la máquina, mídelo y revísalo en imagen. Si ninguno sirve, sigue deletreándola y propón una fuente, sin descargar nada.
+  - **Look up con una sola letra (P-05):** muestra la letra de Spelling, no el video del diccionario. Añade una prueba.
+- **Listo cuando:** cada palabra visible tiene causa asignada o cumple; la comparación antes/después del conjunto fijo está registrada; el camino nuevo se adoptó o se descartó con números; se informa cuántos clips de 3 segundos estaban cortados, cuántos se rehicieron y cuántos quedan ROJA; THANK YOU se muestra como seña o consta por qué no y qué fuente se propone; y pasa la prueba de Look up con una sola letra.
 
 ## T11, T12 y T13. Palabras: lotes (Fase 4)
 - Puntos 3 a 5 de la Fase 4. Haz tantos lotes completos de 15 a 20 palabras como alcance la sesión, empezando por la causa que afecte a más palabras.
