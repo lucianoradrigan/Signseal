@@ -84,13 +84,13 @@ async function deGolpe() {
   return [...L.filter((g) => o[g]).map((g) => [g, o[g]]).filter(([, x]) => (x.salto > 0.15 || x.supuestas >= 3)).sort((a, b) => b[1].salto - a[1].salto).map(([glosa]) => ({ glosa, ajuste: 11 })),
     ...[...ultimas().values()].filter((p) => !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && /se mueve|salta/.test(p.motivo)).sort(porHash).map(de)];
 }
-/** duodécima vuelta (D-I8-45): las activadas que fallan en el lugar o en el recorrido; las que nunca se activaron porque una medida las dejó fuera; y las demás activadas que tienen la mano a más de LEJOS de su lugar en algún avatar, de más a menos */
+/** duodécima vuelta (D-I8-45): las activadas que fallan en el lugar o en el recorrido; las que siguen sin tocar la cara; las que nunca se activaron porque una medida las dejó fuera; y las demás activadas que tienen la mano a más de LEJOS de su lugar en algún avatar, de más a menos */
 const LEJOS = 0.12;
 function deAltura() {
   const ya = yaEn(12), activas = vigentes(), m = json(MED), i = m.columnas_de_valores_en_palabras.indexOf("posicion"), lugar = (p) => Math.max(...AV.map((q) => p[q].valores[i] ?? 0)), falla = (p) => Number(AV.some((q) => p[q].fallas.some((x) => x === "posicion" || x === "amplitud")));
   const A = m.palabras.filter((p) => activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa)), pide = (p) => ({ glosa: p.glosa, ajuste: 12 }), rojas = new Set(m.palabras.filter((p) => AV.some((q) => p[q].fallas.length)).map((p) => p.glosa));
-  return [...A.filter(falla).sort((a, b) => lugar(b) - lugar(a)).map(pide), ...[...ultimas().values()].filter((p) => rojas.has(p.glosa) && !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && !aLaVista(p)).sort(porHash).map((p) => ({ ...pide(p), previo: 4, ...partida(p), partes: [1, 0.75] })),
-    ...A.filter((p) => !falla(p) && lugar(p) > LEJOS).sort((a, b) => lugar(b) - lugar(a)).map(pide)];
+  return [...A.filter(falla).sort((a, b) => lugar(b) - lugar(a)).map(pide), ...sinTocar(12).map((p) => ({ ...p, piel: true })), ...[...ultimas().values()].filter((p) => rojas.has(p.glosa) && !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && !aLaVista(p)).sort(porHash).map((p) => ({ ...pide(p), previo: 4, ...partida(p), partes: [1, 0.75] })),
+    ...A.filter((p) => !falla(p) && !AV.some((q) => p[q].fallas.includes("contacto_cara")) && lugar(p) > LEJOS).sort((a, b) => lugar(b) - lugar(a)).map(pide)];
 }
 function otraVuelta(n) {
   const v = VUELTAS[n], activas = vigentes(), ya = new Set(registro.lotes.filter((l) => l.ajuste === n).flatMap((l) => l.palabras.map((p) => p.glosa)));
