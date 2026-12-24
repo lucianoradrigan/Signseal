@@ -36,25 +36,27 @@ export const PASOS: { soft?: boolean; depth?: boolean; face?: boolean }[] = [{ s
 type Saltos = Record<Quien, { mano: number; codo: number; hunde: number }>;
 const SALTO = { mano: 0.08, codo: 0.1, veces: 1.5 };                             // D-I8-31
 const HUNDE = 0.05;                                                              // D-I8-32
+const TOPE = 0.15;                                                               // D-I8-33: con un clip completo en lugar de uno cortado, lo más que se mueve algo en un cuadro
 type Medidas = Record<Quien, { v: Record<string, number | null>; f: string[]; m2: boolean | null; medible: number }>;
 export interface Fila { glosa: string; id: string; fuente: string; base: string; motivo?: string; antes?: Medidas; nuevo?: Medidas; atraviesa?: { antes: number; nuevo: number }; saltos?: { antes: Saltos; nuevo: Saltos }; pasos?: (typeof PASOS)[number]; pierde?: string[]; gana?: string[]; porque?: string[]; entrada?: Entrada; clave?: string; cuadros?: number; abiertos?: number }
 interface Pedido { salida: string; /** otros pesos, solo para elegirlos con las palabras de desarrollo */ pesos?: Partial<typeof PESOS>; sinTomas?: boolean; palabras: { glosa: string; /** índice de private/i8/palabras con otro clip de partida, y cuál de sus entradas */ indice?: string; origen?: string; base?: string; /** el video de hoy muestra otra seña: "no empeora" no se aplica (D-I8-28, punto 5) */ otra?: boolean; /** ya activada: se vuelve a medir contra su clip de antes, con las reglas de ahora; los pasos que tiene */ repaso?: string }[] }
 
 const W = (q: Quien) => (q === "woman" ? "W" : "M"), num = (x: number | null | undefined): x is number => typeof x === "number" && Number.isFinite(x);
 /** D-I8-28, punto 4, sin la parte que se mira: por qué no se puede activar (vacío si se puede) */
-export function regla(a: Medidas, n: Medidas, at: { antes: number; nuevo: number }, sa?: { antes: Saltos; nuevo: Saltos }): { pierde: string[]; gana: string[]; porque: string[] } {
+export function regla(a: Medidas, n: Medidas, at: { antes: number; nuevo: number }, sa?: { antes: Saltos; nuevo: Saltos }, /** D-I8-33: el clip de hoy está cortado y el nuevo no; el mismo clip completo, sin ajustar, y los saltos de hoy */ completo?: { m: Medidas; hoy: Saltos }): { pierde: string[]; gana: string[]; porque: string[] } {
   const fallas = (m: Medidas) => QUIENES.flatMap((q) => m[q].f.map((id) => `${id} (${W(q)})`)), A = fallas(a), N = fallas(n), pierde = N.filter((x) => !A.includes(x)), gana = A.filter((x) => !N.includes(x)), porque: string[] = [];
   if (pierde.length) porque.push(`deja de pasar: ${pierde.join(", ")}`);
   const baja = (id: string) => QUIENES.every((q) => { const x = a[q].v[id], y = n[q].v[id]; return num(x) && num(y) && y <= 0.8 * x; });
-  if (!gana.length && !(baja("yemas") && baja("yemas_p90"))) porque.push("fallan las mismas y la forma no mejora un 20 %");
+  if (!completo && !gana.length && !(baja("yemas") && baja("yemas_p90"))) porque.push("fallan las mismas y la forma no mejora un 20 %");
   for (const q of QUIENES) {
-    const x = a[q].v, y = n[q].v;
+    const x = (completo?.m ?? a)[q].v, y = n[q].v;
     if (num(x.amplitud) && num(y.amplitud) && Math.abs(y.amplitud / x.amplitud - 1) > 0.05 && Math.abs(y.amplitud - 1) >= Math.abs(x.amplitud - 1)) porque.push(`recorrido ${x.amplitud} → ${y.amplitud} (${W(q)})`);
     if (num(x.temblor) && num(y.temblor) && y.temblor - x.temblor > 0.02) porque.push(`temblor ${x.temblor} → ${y.temblor} (${W(q)})`);
     if (a[q].m2 && n[q].m2 === false) porque.push(`M2 deja de reconocerla (${W(q)})`);
   }
   if (at.nuevo > at.antes + 0.05) porque.push(`los dedos se atraviesan ${at.antes.toFixed(2)} → ${at.nuevo.toFixed(2)}`);
   if (sa) for (const q of QUIENES) for (const k of ["mano", "codo"] as const) { const x = sa.antes[q][k], y = sa.nuevo[q][k]; if (y > SALTO[k] && y > SALTO.veces * x) porque.push(`${k === "mano" ? "la mano" : "el codo"} salta ${x.toFixed(2)} → ${y.toFixed(2)} m en un cuadro (${W(q)})`); }
+  if (sa && completo) for (const q of QUIENES) for (const k of ["mano", "codo"] as const) { const y = sa.nuevo[q][k]; if (y > TOPE && y > completo.hoy[q][k]) porque.push(`${k === "mano" ? "la mano" : "el codo"} se mueve ${y.toFixed(2)} m en un cuadro (${W(q)})`); }
   if (sa) for (const q of QUIENES) if (sa.nuevo[q].hunde > sa.antes[q].hunde + HUNDE) porque.push(`la mano se hunde en el cuerpo en más cuadros: ${sa.antes[q].hunde.toFixed(2)} → ${sa.nuevo[q].hunde.toFixed(2)} (${W(q)})`);
   return { pierde, gana, porque };
 }
@@ -88,9 +90,12 @@ async function medir(pedido: string, parte: number, de: number) {
     if (ref.girada) { f.motivo = "la persona no está de frente: la forma no se puede medir ni ajustar"; continue; }
     const r = ajustarManos(decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", e.file))).buffer), e.aspect, ref.palma, MA), dato = f16(r.frames), frames = decodeF16(dato.buffer as ArrayBuffer);
     f.cuadros = r.cuadros.left + r.cuadros.right; f.abiertos = +r.abiertos.toFixed(3); f.antes = await mide(hoy);
-    const mAntes = mete(hoy), sAntes = salta(hoy); let mejor: { x: ReturnType<typeof regla>; m: Medidas; a: A; at: { antes: number; nuevo: number }; sa: { antes: Saltos; nuevo: Saltos }; steps: (typeof PASOS)[number] } | null = null;
+    // D-I8-33: el clip de hoy está cortado; lo que depende de cuánto dura se compara con el completo sin ajustar
+    let base = hoy, completo: { m: Medidas; hoy: Saltos } | undefined;
+    if (w.base === "rehecho" && otra && !w.otra) { cat.byId.set(s.sign_id, e as LpEntry); base = await palabra(cat, s); completo = { m: await mide(base), hoy: salta(hoy) }; }
+    const mAntes = mete(base), sAntes = salta(base); let mejor: { x: ReturnType<typeof regla>; m: Medidas; a: A; at: { antes: number; nuevo: number }; sa: { antes: Saltos; nuevo: Saltos }; steps: (typeof PASOS)[number] } | null = null;
     for (const steps of PASOS) {
-      cat.byId.set(s.sign_id, { ...e, touch: r.touch, steps } as LpEntry); const a = await palabra(cat, s, () => frames), m = await mide(a), at = { antes: mAntes, nuevo: mete(a) }, sa = { antes: sAntes, nuevo: salta(a) }, x = regla(f.antes, m, at, w.otra ? undefined : sa);
+      cat.byId.set(s.sign_id, { ...e, touch: r.touch, steps } as LpEntry); const a = await palabra(cat, s, () => frames), m = await mide(a), at = { antes: mAntes, nuevo: mete(a) }, sa = { antes: sAntes, nuevo: salta(a) }, x = regla(f.antes, m, at, w.otra ? undefined : sa, completo);
       const puntos = (y: { x: typeof x; m: Medidas }) => (w.otra ? 0 : y.x.porque.length ? 100 : 0) + QUIENES.reduce((k, q) => k + y.m[q].f.length, 0);
       if (!mejor || puntos({ x, m }) < puntos(mejor)) mejor = { x, m, a, at, sa, steps };
       if ((!x.porque.length || w.otra) && QUIENES.every((q) => !m[q].f.length)) break;

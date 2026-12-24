@@ -22,7 +22,7 @@ function quedan() {
   const f = path.join(AQUI, "out/causas.json"); execFileSync("node", [path.join(AQUI, "estados.mjs"), "--causas", f], { stdio: "ignore" });
   return json(f).filter((x) => x.estado === "ROJA" && !control.has(x.glosa) && !hechas.has(x.glosa));
 }
-const guardar = () => writeFileSync(REG, `{\n"_": ${JSON.stringify(registro._ ?? "Lotes de palabras corregidas (T11, D-I8-28 y D-I8-29). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas")},\n"lotes": [\n${registro.lotes.map((l) => `{ "lote": ${l.lote}, "causa": ${JSON.stringify(l.causa)}, "fecha": "${l.fecha}", "activadas": ${l.palabras.filter((p) => p.resultado === "activada").length}, "sin_fallas": ${l.palabras.filter((p) => p.resultado === "activada" && !p.quedan).length}, "palabras": [\n${l.palabras.map((p) => ` ${JSON.stringify(p)}`).join(",\n")}\n]}`).join(",\n")}\n]\n}\n`);
+const guardar = () => writeFileSync(REG, `{\n"_": ${JSON.stringify(registro._ ?? "Lotes de palabras corregidas (T11, D-I8-28 y D-I8-29). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas")},\n"lotes": [\n${registro.lotes.map((l) => `{ "lote": ${l.lote}, "causa": ${JSON.stringify(l.causa)}, "fecha": "${l.fecha}",${l.regla ? ` "regla": "${l.regla}",` : ""} "activadas": ${l.palabras.filter((p) => p.resultado === "activada").length}, "sin_fallas": ${l.palabras.filter((p) => p.resultado === "activada" && !p.quedan).length}, "palabras": [\n${l.palabras.map((p) => ` ${JSON.stringify(p)}`).join(",\n")}\n]}`).join(",\n")}\n]\n}\n`);
 
 if (orden === "causas") {
   const c = {}; for (const x of quedan()) c[x.causas[0]] = (c[x.causas[0]] ?? 0) + 1; console.log(c);
@@ -58,7 +58,7 @@ if (orden === "causas") {
     palabras.push(p);
   }
   writeFileSync(F_AJ, `${JSON.stringify({ fuente: "Lifeprint y Learn How to Sign (derechos reservados): solo uso local", ...aj }, null, 1)}\n`); writeFileSync(F_ACT, `${JSON.stringify(act, null, 1)}\n`);
-  registro.lotes.push({ lote: Number(lote), causa, fecha: new Date().toISOString().slice(0, 10), palabras }); registro.lotes.sort((a, b) => a.lote - b.lote); guardar();
+  registro.lotes.push({ lote: Number(lote), causa, fecha: new Date().toISOString().slice(0, 10), ...(filas.some((f) => f.base === "rehecho") ? { regla: "D-I8-33" } : {}), palabras }); registro.lotes.sort((a, b) => a.lote - b.lote); guardar();
   console.log(`lote ${lote} (${causa}): ${palabras.filter((p) => p.resultado === "activada").length} activadas, ${palabras.filter((p) => p.resultado === "activada" && !p.quedan).length} sin ninguna falla, ${palabras.filter((p) => p.motivo).length} sin activar`);
 } else if (orden === "repasar") {
   const D = path.join(AQUI, "out/lotes/repaso"), activas = registro.lotes.flatMap((l) => l.palabras.filter((p) => p.resultado === "activada")), P = Math.min(10, activas.length), clave = (o) => Object.keys(o).join("+") || "ninguno";
