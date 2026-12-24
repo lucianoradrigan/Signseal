@@ -31,7 +31,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Modelos (solo lectura) | `/mnt/datos/asl-datset/release/modelos-v1.0.1` |
 | Avatares activos (fuera de git) | `apps/web/public/models/avatar_asl_{mujer,hombre}.glb` |
 | Letras y palabras activas (fuera de git) | `apps/web/public/avatars/private/{letras,lifeprint,lhts}/` |
-| Letras nuevas de I8 (fuera de git) y sus ángulos (en git) | `apps/web/public/avatars/private/i8/`; `tools/avatars/letras_i8.json` |
+| Letras y palabras nuevas de I8 (fuera de git); ángulos de las letras (en git) | `apps/web/public/avatars/private/i8/{letras,palabras}/`; `tools/avatars/letras_i8.json` |
 | Generadores de lo privado (fuera de git) | `/mnt/datos/asl-datset/derived/*/scripts`, `assets_src/avatar_asl/scripts` |
 | Línea base, decisiones, estados | `docs/audit/` |
 | Banco de fidelidad: señales, errores a propósito, láminas | `apps/web/audit/`, `tools/audit/`; láminas en `tools/audit/out/` (fuera de git) |
@@ -43,8 +43,9 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 - **Lo versionado no es lo que se ve.** Los archivos privados reemplazan a los públicos. Indica siempre qué archivo
   mediste y su SHA-256. `?avatar=legacy` muestra los avatares públicos y se recuerda en la pestaña.
 - **Las letras privadas también incluyen J y Z.** Cambiar solo `avatars/clips.json` no cambia ninguna letra en pantalla.
-- **`private/i8/activos.json` manda sobre las letras privadas**, letra por letra. Lo escribe `node tools/audit/cargador.mjs generar_i8.ts activar <todas
-  las letras, con comas>`; borrarlo devuelve las de antes. Cada letra tiene dos estados: `letters` y `letters_i8` en `fidelity.json`.
+- **`private/i8/activos.json` manda sobre las letras y las palabras privadas**, una por una. Lo escriben `node tools/audit/cargador.mjs generar_i8.ts activar <todas
+  las letras, con comas>` y `node tools/audit/palabras_i8.mjs activar`; borrarlo devuelve lo de antes. Cada versión tiene su estado: `letters` y `letters_i8`, `signs` y `signs_i8`.
+- `videoPoses` tiene pasos de limpieza **apagados a propósito** (`VIDEO_STEPS`, D-I8-25). `SIGNSEAL_CAMINO=suave,profundidad` los enciende solo en el banco.
 - `apps/web/.artifacts` tiene enlaces de directorio a la release: escribir ahí modifica la release.
 - `pnpm build` copia `avatars/private/` y los GLB privados a `dist`: ese build no se publica ni se comparte.
 - `extraer.py` de Lifeprint, `letras.test.ts` y `elegir.py --desplegar` sobrescriben los clips activos. No ejecutarlos.

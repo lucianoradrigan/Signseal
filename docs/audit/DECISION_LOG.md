@@ -383,6 +383,31 @@ Los números de esta primera medición están en `docs/audit/camino_unico.json`.
 
 Riesgo: una imagen plana no distingue una mano que toca la cara de otra quieta delante de ella. El banco supone lo mismo, así que esto se revisa en imagen.
 
+## D-I8-25 — El camino único no se adopta (T10, 2026-12-23)
+
+1. **La variante (`suave,profundidad`) cumple todo menos el recorrido.** Error de las yemas 0,205 → 0,202 y p90 0,357 → 0,349; contactos 3,2 → 1,6 cm; desfase 0,28 → 0,09 cuadros; temblor 0,063 → 0,054. Gana siete medidas y no
+   pierde ninguna. Pero JOURNALISM baja a 0,924 de su recorrido en Woman y el mínimo fijado era 0,95. Por separado tampoco cumplen: el filtro suave deja ADULT en 0,944 y el contacto en profundidad, en 0,902.
+2. **El límite no se mueve.** Medir las 1 950 palabras lo respalda: en 370 de 3 660 combinaciones el recorrido baja de 0,95, y en 38, de 0,8. Aparecen 47 fallas de tamaño y se corrigen 13.
+3. **También hay una mejora real, y se deja a la vista:** 68 palabras dejan de fallar y 7 empiezan a fallar (CINDERELLA, DECIMALS, FOCUS, HOW, ORTHODOX, PLASTIC, WHICH). Los contactos con la cara perdidos bajan de 606 a 341
+   entre los dos avatares. Lo decide la persona (P-20).
+4. **Dónde se pierde el recorrido.** El contacto en profundidad no mueve la mano en el plano dentro de la pose del solver (lo comprueba `video.test.ts`), así que la pérdida aparece después, al llevarla al GLB. T11 y T12 deberían
+   empezar por ahí.
+5. **Qué queda en el código:** los pasos están en `videoPoses` (`packages/asl-core/src/rig/clips.ts`), todos apagados en `VIDEO_STEPS`. `wordClip` se partió en funciones y los clips limpios salen idénticos byte a byte. El banco los
+   enciende con `SIGNSEAL_CAMINO`, y `tools/audit/camino.mjs` repite la comparación.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
+
+## D-I8-26 — Qué cuenta como mala referencia (T10, 2026-12-24)
+
+El criterio de "Referencia" de D-I8-21 no decía cómo se reconoce un video que no es la seña. Al mirar dos fotogramas de cada una de las 1 949 palabras con video aparecieron seis casos, y con ellos se escribió esta regla. Es posterior a mirar,
+así que no se usa para afirmar que algo mejoró: solo puede pasar palabras a ROJA.
+
+1. **Es mala referencia** si el clip muestra la seña anterior u otra del mismo video, si empieza con la anterior, si la persona habla o conversa en vez de hacer la seña, si habla antes de hacerla, o si el detector siguió a otra persona. Cada caso
+   se comprobó con ocho fotogramas del clip activo. La lista está en `docs/audit/referencias.json`.
+2. **No lo es** que haya más gente en cuadro si el detector siguió a quien hace la seña (SNEAKERS, FAIR, ORANGE), ni un acercamiento de cámara a mitad del clip.
+3. **Origen.** Los capítulos de Learn How to Sign empiezan en segundos enteros, a veces con la seña anterior sin terminar, y el extractor cortó en la primera pausa. En el video de señas de verano los capítulos van una seña adelantados.
+   En cinco palabras de la comparación entre ASL y BSL, el detector siguió a la persona que hace la seña británica.
+4. **Lifeprint no tiene ninguna:** siempre hay una sola persona haciendo la seña.
+5. **No se corrige en T10.** En muchas, la seña correcta está unos segundos después en el mismo capítulo, así que se pueden volver a extraer sin descargar nada. Es el primer lote propuesto para T11.
