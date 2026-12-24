@@ -38,9 +38,9 @@ ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA |
 |---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — |
-| Palabras | 1 951 | 0 | 911 | 1 040 | — | — |
+| Palabras | 1 951 | 0 | 906 | 1 045 | — | — |
 
-Medido el 2026-12-24 en el commit `0f86a15+cambios`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `c622846+cambios`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -85,10 +85,10 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Motivo de las ROJA (una palabra puede tener varios) | Palabras |
 |---|---|
 | Forma de la mano o dedos | 599 |
-| Contacto con la cara perdido | 300 |
-| Contacto entre manos perdido | 91 |
+| Contacto con la cara perdido | 296 |
+| Contacto entre manos perdido | 90 |
 | Lugar de la mano | 32 |
-| Mano dentro del cuerpo | 22 |
+| Mano dentro del cuerpo | 21 |
 | Tamaño del recorrido | 47 |
 | Desfase con el video | 2 |
 | El video no sirve de referencia | 151 |
@@ -102,10 +102,10 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Extracción | 173 | 188 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
 | Solver | 224 | 362 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 137 | 254 | La pose cumple y el avatar no: proporciones, retarget o piel |
-| Contacto | 225 | 386 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
+| Contacto | 220 | 381 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 | Solo a ojo | 1 | 1 | El banco no la detectó; se vio distinta en la lámina |
 
-- 1 107 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 369 ROJA y 738 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- 1 117 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 374 ROJA y 743 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14).
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 110 palabras tienen alguna parte sin medir, y en EAR y YESTERDAY no se pudo medir nada.
 - M2 reconoce 73 de 168 palabras de su vocabulario en Woman y 74 de 168 en Man. No decide el estado.
@@ -322,7 +322,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | broken | lhts, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | bronze | lhts | AMARILLA |  | — |  |  |
 | brother | lhts, nuevo | AMARILLA |  | — |  |  |
-| brown | lhts | ROJA | Contacto | contacto con la cara (W) |  |  |
+| brown | lhts, nuevo | AMARILLA |  | — |  |  |
 | bruise | lifeprint, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | brunch | lhts, nuevo | AMARILLA |  | — |  |  |
 | brush hair | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -574,7 +574,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | director | lhts, nuevo | ROJA | Extracción, Solver, Malla o retarget | dedos abiertos o cerrados, forma, forma en algunos tramos, tamaño del recorrido (M) |  |  |
 | dirty | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | disagree | lhts | ROJA | Malla o retarget | forma |  |  |
-| disappoint | lhts | ROJA | Contacto | contacto con la cara |  |  |
+| disappoint | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | disaster | lhts, nuevo | AMARILLA |  | — |  |  |
 | discharge | lhts, nuevo | ROJA | Contacto | contacto entre manos |  |  |
 | disgusted | lhts | AMARILLA |  | — |  |  |
@@ -704,10 +704,10 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | farmer | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
 | fast | lhts, nuevo | ROJA | Extracción | dedos abiertos o cerrados |  |  |
 | fast food | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
-| fasting | lifeprint | ROJA | Contacto | contacto con la cara (W) |  |  |
+| fasting | lifeprint, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | father | lifeprint | AMARILLA |  | — |  |  |
 | fathers day | lhts, nuevo | AMARILLA |  | — |  |  |
-| favorite | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
+| favorite | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | fear | lhts, nuevo | AMARILLA |  | — |  |  |
 | feast | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | february | lhts | AMARILLA |  | — |  | recorrido |
@@ -949,7 +949,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | highway | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | hike | lhts, nuevo | ROJA | Solver | tamaño del recorrido (M) |  |  |
 | hiking | lhts, nuevo | AMARILLA |  | — |  |  |
-| hippo | lhts | ROJA | Contacto | contacto con la cara |  |  |
+| hippo | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
 | hippopotamus | lhts | ROJA | Extracción, Solver | dedos abiertos o cerrados, forma, forma en algunos tramos |  |  |
 | hispanic | lhts, nuevo | AMARILLA |  | — |  |  |
 | hit | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1006,7 +1006,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | ignore | lifeprint | ROJA | Solver, Contacto | contacto con la cara, forma en algunos tramos |  |  |
 | important | lifeprint, nuevo | ROJA | Contacto | contacto entre manos |  |  |
 | improve | lhts | ROJA | Malla o retarget | forma, forma en algunos tramos |  |  |
-| incense | lifeprint | ROJA | Contacto | contacto con la cara |  |  |
+| incense | lifeprint, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | increase finger dexterity | lhts | ROJA | Referencia, Solver, Malla o retarget, Contacto (habla y no hace la seña) | mano dentro del cuerpo, forma, forma en algunos tramos |  |  |
 | independent | lhts | ROJA | Solver, Malla o retarget | forma, forma en algunos tramos |  |  |
 | index cards | lhts | ROJA | Referencia (clip cortado; el rehecho empeora otra medida) | — |  |  |
@@ -1155,7 +1155,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | lunchbox | lhts, nuevo | AMARILLA |  | — |  |  |
 | lungs | lifeprint | AMARILLA |  | — |  |  |
 | m | lhts | ROJA | Referencia, Solver (habla y no hace la seña) | forma en algunos tramos |  | recorrido |
-| machine cl | lifeprint | ROJA | Contacto | contacto con la cara, contacto entre manos |  |  |
+| machine cl | lifeprint, nuevo | ROJA | Contacto | contacto con la cara |  |  |
 | mad | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | magazine | lhts, nuevo | AMARILLA |  | — |  |  |
 | magic | lhts | AMARILLA |  | — |  |  |
@@ -1524,7 +1524,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | republican | lhts | ROJA | Malla o retarget | forma |  |  |
 | rescue | lhts, nuevo | AMARILLA |  | — |  |  |
 | reserves | lhts | ROJA | Extracción, Solver | dedos abiertos o cerrados, forma, forma en algunos tramos |  |  |
-| respect | lhts | ROJA | Contacto | contacto con la cara (W) |  |  |
+| respect | lhts, nuevo | AMARILLA |  | — |  |  |
 | responsible | lhts | AMARILLA |  | — |  |  |
 | rest | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | restaurant | lifeprint, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
@@ -1849,7 +1849,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | things | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | think | lifeprint | AMARILLA |  | — |  |  |
 | think self | lhts, nuevo | AMARILLA |  | — |  |  |
-| thirsty | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
+| thirsty | lhts, nuevo | AMARILLA |  | — |  |  |
 | thirteen | lhts | AMARILLA |  | — |  | recorrido |
 | thirty | lhts, nuevo | AMARILLA |  | — |  |  |
 | thirty five dollars | lifeprint | AMARILLA |  | — |  |  |
@@ -1949,7 +1949,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | vampire | lhts | ROJA | Malla o retarget | forma |  |  |
 | van | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | vary | lhts, nuevo | AMARILLA |  | — |  |  |
-| vegetable | lifeprint | ROJA | Contacto | contacto con la cara |  |  |
+| vegetable | lifeprint, nuevo | ROJA | Contacto | contacto con la cara |  |  |
 | vegetables | lhts | ROJA | Contacto | contacto con la cara |  |  |
 | vermont | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | verse | lifeprint | AMARILLA |  | — |  |  |
@@ -2041,7 +2041,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | wrestling | lhts, nuevo | AMARILLA |  | — |  |  |
 | wrinkles | lhts | ROJA | Malla o retarget, Contacto | contacto con la cara, forma, tamaño del recorrido |  |  |
 | write | lhts, nuevo | AMARILLA |  | — |  |  |
-| wrong | lhts | ROJA | Contacto | contacto con la cara (W) |  |  |
+| wrong | lhts, nuevo | AMARILLA |  | — |  |  |
 | x | lhts, nuevo | AMARILLA |  | — |  |  |
 | x ray | lhts | ROJA | Contacto | contacto con la cara (W) |  |  |
 | xylophone | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -2060,7 +2060,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | yuck | lhts, nuevo | AMARILLA |  | — |  |  |
 | z | lhts | AMARILLA |  | — |  |  |
 | zebra | lhts | AMARILLA |  | — |  |  |
-| zipper | lhts | ROJA | Contacto | mano dentro del cuerpo |  |  |
+| zipper | lhts, nuevo | AMARILLA |  | — |  |  |
 | zombie | lhts | ROJA | Solver | forma, forma en algunos tramos |  |  |
 | zoo | lhts | ROJA | Contacto | contacto con la cara (W) |  |  |
 | zoo keeper | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
