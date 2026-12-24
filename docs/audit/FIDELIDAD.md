@@ -30,29 +30,31 @@ ida y vuelta (`avatarFlags.json`).
 
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA |
 |---|---|---|---|---|---|---|
-| Letras | 26 | 0 | 22 | 4 | — | — |
+| Letras | 26 | 0 | 13 | 13 | — | — |
 | Palabras | 1 950 | 0 | 1 559 | 391 | — | — |
 
-Medido el 2026-12-23 en el commit `4434d0f`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-24 en el commit `a5de50c`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
+La tabla cuenta lo que se ve en esta máquina: B D F I J R S T U usan la versión nueva de `private/i8` (`letras/clips_i8.json` `bd726e66f178`). Si se borra
+`private/i8/activos.json`, vuelven las de antes y sus avisos: B ROJA, D ROJA, F ROJA, I ROJA, J ROJA, R ROJA, S ROJA, T ROJA, U ROJA.
 
 ## Letras
 
-- **ROJA y además distinta a ojo (9):** B D I J K P T U W. Son las primeras que conviene corregir.
-- **ROJA solo por el banco (13):** F G H M N O Q R S V X Y Z. Incumplen un rasgo medido, pero a ojo se leyeron como la letra (D-I8-14).
+- **ROJA y además distinta a ojo (3):** K P W. Son las primeras que conviene corregir.
+- **ROJA solo por el banco (10):** G H M N O Q V X Y Z. Incumplen un rasgo medido, pero a ojo se leyeron como la letra (D-I8-14).
 
 | Letra | Estado | Qué falla en el banco | A ojo | Justo dentro del límite |
 |---|---|---|---|---|
 | A | AMARILLA | — | El meñique no apoya del todo; se lee como A. | meñique llega a la palma o al pulgar, pulgar e índice se tocan, error mediano de las yemas (palmas), error p90 de las yemas (palmas) |
-| B | ROJA | índice y medio sin separación visible, medio y anular sin separación visible, anular y meñique sin separación visible (W) | Distinta. Se ve separación entre índice y medio, y el pulgar no cruza la palma. | error p90 de las yemas (palmas) |
+| B | AMARILLA | — | Cuatro dedos juntos y el pulgar cruza la palma. Los dedos se cierran hacia la punta y queda una ranura fina en la base. | — |
 | C | AMARILLA | — | De lado se ve un hueco fino entre los dedos; de frente, no. | índice y medio sin separación visible, medio y anular sin separación visible |
-| D | ROJA | pulgar y medio se tocan | Distinta. El pulgar queda lejos del dedo medio. | — |
+| D | AMARILLA | — | Índice recto y pulgar contra el medio. En el video el anular y el meñique cierran más. | error mediano de las yemas (palmas), error p90 de las yemas (palmas) |
 | E | AMARILLA | — | Yemas dobladas y pulgar por debajo; el puño queda algo abierto. | — |
-| F | ROJA | meñique recto | Índice y pulgar se tocan; la piel se estira entre los dedos en Woman. | — |
+| F | AMARILLA | — | Pulgar e índice cierran el anillo; los otros tres, abiertos. En Woman la piel se estira entre los dedos. | — |
 | G | ROJA | índice sin doblar en el nudillo, meñique llega a la palma o al pulgar (W), índice y pulgar paralelos, error mediano de las yemas (palmas), abertura entre pulgar e índice (M) | Índice y pulgar paralelos, con la mano horizontal. | anular llega a la palma o al pulgar, meñique llega a la palma o al pulgar (M) |
 | H | ROJA | índice sin doblar en el nudillo, medio sin doblar en el nudillo, índice y medio sin separación visible, meñique llega a la palma o al pulgar | Índice y medio juntos; el índice se arquea. | anular llega a la palma o al pulgar |
-| I | ROJA | pulgar sobre el puño, no al costado, el pulgar se ve por delante, error mediano de las yemas (palmas), error p90 de las yemas (palmas) | Distinta. El pulgar queda al costado, bajo la punta del índice, no sobre el puño. | — |
-| J | ROJA | anular llega a la palma o al pulgar, pulgar sobre el puño, no al costado, error mediano de las yemas (palmas), error p90 de las yemas (palmas), forma del recorrido de la yema (fracción de su tamaño), tamaño del recorrido, avatar / video, palma o dorso al terminar igual que en el video | Distinta. Empieza con el pulgar abierto, como una Y, y la palma no termina hacia el cuerpo. | medio llega a la palma o al pulgar |
+| I | AMARILLA | — | Pulgar por delante del puño, también de lado. En Woman hay una membrana entre el meñique y el anular. | error mediano de las yemas (palmas), error p90 de las yemas (palmas) |
+| J | AMARILLA | — | Empieza como I con el pulgar a la vista, baja, engancha y termina con el dorso al frente. A mitad del giro la muñeca queda más de canto que en el video. | — |
 | K | ROJA | medio más adelantado que el índice, el pulgar toca el dedo medio, meñique llega a la palma o al pulgar (W), error mediano de las yemas (palmas), error p90 de las yemas (palmas) | Distinta. El pulgar queda por fuera del índice, no entre índice y medio. | anular llega a la palma o al pulgar (W), meñique llega a la palma o al pulgar (M) |
 | L | AMARILLA | — | El índice se arquea hacia delante. | meñique llega a la palma o al pulgar, error p90 de las yemas (palmas) |
 | M | ROJA | meñique llega a la palma o al pulgar (W), anular por encima del pulgar | Pulgar bajo tres dedos. | meñique llega a la palma o al pulgar (M) |
@@ -60,17 +62,17 @@ letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medi
 | O | ROJA | el pulgar toca las yemas del índice o el medio | De frente el círculo casi cierra; de lado se ve un hueco entre yemas y pulgar. | índice y medio sin separación visible, error mediano de las yemas (palmas) |
 | P | ROJA | medio recto, el pulgar toca el dedo medio, el índice apunta hacia abajo, error mediano de las yemas (palmas), error p90 de las yemas (palmas) | Distinta. El medio sale curvado y el pulgar no lo toca. | — |
 | Q | ROJA | índice recto, meñique llega a la palma o al pulgar (W), índice y pulgar paralelos, abertura entre pulgar e índice, error mediano de las yemas (palmas) | Índice y pulgar hacia abajo; el pulgar se separa un poco. | error p90 de las yemas (palmas), meñique llega a la palma o al pulgar (M) |
-| R | ROJA | índice recto, medio recto, índice y medio cruzados, error mediano de las yemas (palmas) | Los dedos se cruzan cerca de la punta. | meñique llega a la palma o al pulgar |
-| S | ROJA | meñique llega a la palma o al pulgar | El pulgar pasa por delante del índice; el meñique no cierra del todo. | error mediano de las yemas (palmas), error p90 de las yemas (palmas) |
-| T | ROJA | la yema del pulgar queda entre índice y medio | Distinta. La yema del pulgar no asoma entre índice y medio, y la piel del pulgar se rasga. | meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) |
-| U | ROJA | índice recto, índice y medio sin separación visible, anular llega a la palma o al pulgar, meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) | Distinta. Se ve separación entre índice y medio a todo lo largo. | error p90 de las yemas (palmas) |
+| R | AMARILLA | — | Índice por delante del medio, como en el video; el cruce se ve de frente y desde su izquierda. Desde su derecha los dedos casi se tapan. | meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) |
+| S | AMARILLA | — | Puño cerrado con el pulgar por delante. En el video el pulgar apoya más arriba. | meñique llega a la palma o al pulgar |
+| T | AMARILLA | — | El índice tapa el pulgar y la yema asoma entre índice y medio, menos que en el video. | meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) |
+| U | AMARILLA | — | Índice y medio juntos de la mitad a la punta. En la base queda una ranura fina, más visible en Man. | meñique llega a la palma o al pulgar, error p90 de las yemas (palmas) |
 | V | ROJA | índice recto, meñique llega a la palma o al pulgar | Dedos separados; la piel se estira entre ellos en Woman. | anular llega a la palma o al pulgar, error mediano de las yemas (palmas), error p90 de las yemas (palmas) |
 | W | ROJA | índice recto, pulgar y meñique se tocan | Distinta. El pulgar no llega al meñique. | error p90 de las yemas (palmas) |
 | X | ROJA | índice en gancho, meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) (M) | Índice en gancho; el pulgar queda separado del puño. | error mediano de las yemas (palmas) (W) |
 | Y | ROJA | error mediano de las yemas (palmas) | Pulgar y meñique extendidos. | — |
 | Z | ROJA | meñique llega a la palma o al pulgar, error mediano de las yemas (palmas), error p90 de las yemas (palmas), forma del recorrido de la yema (fracción de su tamaño), tamaño del recorrido, avatar / video | Forma correcta. Con tres instantes no se puede juzgar el trazo. | anular llega a la palma o al pulgar |
 
-M1 reconoce 19 de 24 letras en Woman y 19 de 24 en Man. No decide el estado.
+M1 reconoce 20 de 24 letras en Woman y 20 de 24 en Man. No decide el estado.
 
 ## Palabras
 

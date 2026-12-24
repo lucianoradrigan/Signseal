@@ -28,6 +28,17 @@
     "Y": "ROJA",
     "Z": "ROJA"
   },
+  "letters_i8": {
+    "B": "AMARILLA",
+    "D": "AMARILLA",
+    "F": "AMARILLA",
+    "I": "AMARILLA",
+    "J": "AMARILLA",
+    "R": "AMARILLA",
+    "S": "AMARILLA",
+    "T": "AMARILLA",
+    "U": "AMARILLA"
+  },
   "signs": {
     "LP:about": "AMARILLA",
     "LP:abstract": "AMARILLA",
