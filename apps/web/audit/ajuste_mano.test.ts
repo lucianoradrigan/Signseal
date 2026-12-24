@@ -3,7 +3,7 @@ import { avatarHandPoints, BONE_INDEX as BI, handRest, handWorldQ, restPose, rig
 import { describe, expect, it } from "vitest";
 import { atPlayerSpeed } from "@/lib/clips";
 import { decodeF16 } from "@/lib/signs";
-import { AJUSTE_3, ajustarManos, correrManos, manoAvatar, PESOS } from "./ajuste_mano";
+import { AJUSTE_3, ajustarManos, correrManos, manoAvatar, PESOS, sinSupuestas } from "./ajuste_mano";
 import { dist, type P3 } from "./geom";
 import { f16, regla } from "./lotes";
 
@@ -54,6 +54,24 @@ describe("ajuste de la mano a la imagen", () => {
     for (const j of [8, 12, 16, 20]) { const d = dist(hoy[j], igual[j]); expect(d / PALMA).toBeGreaterThan(0.05); expect(dist(medio[j], hoy[j])).toBeLessThan(d); expect(dist(medio[j], igual[j])).toBeLessThan(d); }
     expect(medio[0]).toEqual(igual[0]); expect(Number.isNaN(r.parcial(0.5)[0])).toBe(true);
   });
+});
+
+describe("un brazo que el video no muestra (D-I8-46)", () => {
+  const N = 60, pon = (f: Float32Array, t: number, k: number, y: number, c = 0.95) => f.set([0.5, y, 0, c], (t * K + k) * 4), ve = (f: Float32Array, t: number, k: number) => !Number.isNaN(f[(t * K + k) * 4]);
+  /** hombros a la altura 0,4 y separados 0,2; la muñeca izquierda del cuerpo en los cuadros `a`–`b`, a la altura `y`; la mano izquierda, detectada en `mano` */
+  const cuerpo = (a: number, b: number, y: number, mano: number[] = [], c = 0.95) => {
+    const f = new Float32Array(N * K * 4).fill(NaN); for (let t = 0; t < N; t++) { f.set([0.6, 0.4, 0, 1], (t * K + 53) * 4); f.set([0.4, 0.4, 0, 1], (t * K + 54) * 4); }
+    for (let t = a; t <= b; t++) pon(f, t, 57, y, c); for (const t of mano) for (let j = 0; j < 21; j++) pon(f, t, j, y); return f;
+  };
+  it("la muñeca levantada que nadie ve antes ni después se quita, aunque su confianza sea alta", () => {
+    const r = sinSupuestas(cuerpo(20, 25, 0.5), 1); expect(r.sueltos).toBe(6); for (let t = 0; t < N; t++) expect(ve(r.F, t, 57)).toBe(false);
+  });
+  it("si cuelga, si toca un tramo con mano o si está entre dos cercanos, se queda", () => {
+    expect(sinSupuestas(cuerpo(20, 25, 0.65), 1).sueltos).toBe(0);
+    const junto = sinSupuestas(cuerpo(20, 25, 0.5, [26, 27, 28, 29, 30, 31]), 1); expect(junto.sueltos).toBe(0); expect(ve(junto.F, 22, 57)).toBe(true);
+    expect(sinSupuestas(cuerpo(20, 22, 0.5, [10, 11, 12, 13, 14, 15, 16, 28, 29, 30, 31]), 1).sueltos).toBe(0);
+  });
+  it("una mano detectada solo en un cuadro de todo el clip no la salva", () => { const r = sinSupuestas(cuerpo(20, 25, 0.5, [23]), 1); expect(r.sueltos).toBeGreaterThan(0); expect(ve(r.F, 23, 0)).toBe(false); expect(ve(r.F, 22, 57)).toBe(false); });
 });
 
 describe("clips nuevos", () => {

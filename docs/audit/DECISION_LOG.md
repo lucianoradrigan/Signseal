@@ -682,6 +682,21 @@ al pasar de la medida de la cara a la de los hombros, la mano baja y su recorrid
 7. **Límite conocido:** en Man la medida `posicion` no puede llegar a cero, porque cuenta desde los hombros y su mentón está más bajo. Un resto de 0,1 a 0,2 es la diferencia de cuerpo y no un error.
 8. **Volver atrás:** como en la quinta vuelta, con `ajustadas_antes.json`; las del grupo (b), quitándolas de `activos.json`. En el grupo (a) el clip no cambia, solo `steps`. El lote lleva `"ajuste": 12` y cada palabra, su `lugar` y su `recorrido` ([Woman, Man], hoy y nuevo).
 
+## D-I8-46 — Decimotercera vuelta: un brazo que el video no muestra (T12, 2026-12-24)
+
+Escrito tras contar los casos y mirar sus videos, y antes de preparar el primer lote de esta vuelta. En las tiras de movimiento de 14 palabras activadas, `congress` levantaba un instante una segunda mano que en el video no existe. Ninguna medida del banco lo marca.
+
+- **Causa:** cuando una mano pasa por delante del cuerpo, MediaPipe coloca detrás la muñeca del brazo que cuelga, con confianza de más de 0,8. D-I8-44 solo quitaba las de menos, y solo en las palabras de su vuelta.
+- **Alcance:** 53 de las 1 951 palabras, entre ellas `food`, `they` y `trip`. Miré un cuadro del video de 26: en casi todas se ve una sola mano. En `pancake` y `army` las dos manos sí están, y la condición de abajo no las toca.
+
+1. **Datos del clip** (`sinSupuestas`): se quita también la muñeca del cuerpo, con cualquier confianza, en un tramo que (a) no toca ningún cuadro con esa mano detectada, (b) no está en un hueco de hasta 15 cuadros entre dos tramos con mano y (c) sube en algún momento a menos de 0,9 anchos de
+   hombro por debajo de los hombros. Una mano detectada en 3 cuadros o menos de todo el clip, y en menos de uno de cada diez, no cuenta como detectada. No se añade nada: el brazo queda colgando, como en los demás cuadros.
+2. **Quiénes entran, una sola vez:** todas las palabras con algún cuadro así, ajustadas o no, de más a menos cuadros. Las 20 de control, no. La mano de hoy no se vuelve a ajustar; las que no estaban ajustadas conservan la suya. Se enciende `entry` para la entrada y la salida.
+3. **Regla:** la del grupo (a) de D-I8-44: ningún rasgo deja de pasar y nada de lo demás empeora. No se pide que la forma mejore, porque no cambia. Tampoco cambia el estado de una ROJA: esto corrige un defecto que el banco no mide.
+4. **Lo que se mira:** el salto mayor y el cuadro en que más cambia un brazo, junto al video. Se rechaza si el brazo cuelga y en el video está levantado.
+5. **Sesgo conocido:** las constantes salieron de mirar estas mismas palabras.
+6. **Volver atrás:** como en D-I8-44; las que no estaban ajustadas, quitándolas de `activos.json` (o devolviéndoles `palabras/indice.json` si lo tenían). Los clips terminan en `_aj13.f16` y el lote lleva `"ajuste": 13`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

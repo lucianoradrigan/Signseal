@@ -251,18 +251,38 @@ export const entrePalmas = (side: Side, a: V3[], b: V3[]) => qangle(qmul(handWor
  * (cuadros). `lejos` y `cerca`: con las dos manos detectadas, una es la otra repetida si está más lejos que eso de su muñeca y más cerca que eso de la otra (en largo más ancho de palma)
  */
 const SUPUESTO = { confianza: 0.8, hueco: 15, lejos: 1, cerca: 0.6 };
+/** decimotercera vuelta (D-I8-46): la muñeca está levantada si queda a menos de eso bajo los hombros (anchos de hombro); con esos cuadros o menos en todo el clip, la mano detectada es una falsa alarma */
+const SUELTO = { alto: 0.9, mano: 3 };
 /** quita lo que MediaPipe solo supone: el brazo que el video no muestra queda colgando en vez de subir y bajar, y una mano detectada dos veces deja de contar como las dos */
-export function sinSupuestas(F: Float32Array, aspect: number): { F: Float32Array; quitados: number } {
-  const o = new Float32Array(F), T = F.length / (132 * 4); let quitados = 0;
+export function sinSupuestas(F: Float32Array, aspect: number): { F: Float32Array; quitados: number; /** de ellos, los del brazo que se levanta sin que la mano se vea ni antes ni después */ sueltos: number } {
+  const o = new Float32Array(F), T = F.length / (132 * 4); let quitados = 0, sueltos = 0;
   const ve = (t: number, k: number) => !Number.isNaN(o[(t * 132 + k) * 4]), d = (t: number, i: number, j: number) => Math.hypot((F[(t * 132 + i) * 4] - F[(t * 132 + j) * 4]) * aspect, F[(t * 132 + i) * 4 + 1] - F[(t * 132 + j) * 4 + 1]);
   for (let t = 0; t < T; t++) if (ve(t, 0) && ve(t, 21) && ve(t, 57) && ve(t, 58)) for (const [h0, suya, otra] of [[0, 57, 58], [21, 58, 57]] as const) {
     const p = d(t, h0, h0 + 9) + d(t, h0 + 5, h0 + 17); if (d(t, h0, suya) > SUPUESTO.lejos * p && d(t, h0, otra) < SUPUESTO.cerca * p) { o.fill(NaN, (t * 132 + h0) * 4, (t * 132 + h0 + 21) * 4); quitados++; break; }
   }
+  // D-I8-46: la muñeca que tapa la otra mano sale con confianza alta aunque el brazo cuelgue; si no se ve la mano ni antes ni después, tampoco cuenta
+  const aisla = () => { for (const [h0, pw] of [[0, 57], [21, 58]] as const) {
+    const con = Array.from({ length: T }, (_, t) => t).filter((t) => ve(t, h0)), quita: number[] = []; if (con.length && con.length <= SUELTO.mano && T > 10 * con.length) quita.push(...con); const mano = (t: number) => ve(t, h0) && !quita.includes(t);
+    const alta = (t: number) => { const y = (k: number) => F[(t * 132 + k) * 4 + 1]; return (y(pw) - (y(53) + y(54)) / 2) / d(t, 53, 54) < SUELTO.alto; }, solos: number[] = [];
+    for (let t = 0; t < T; t++) {
+      if (mano(t) || !ve(t, pw)) continue;
+      let b = t; while (b < T && !mano(b) && ve(b, pw)) b++;
+      let i = t, k = b; while (i > 0 && !mano(i - 1)) i--; while (k < T && !mano(k)) k++;
+      const toca = (t > 0 && mano(t - 1)) || (b < T && mano(b)), corto = i > 0 && k < T && k - i <= SUPUESTO.hueco;
+      if (!toca && !corto && Array.from({ length: b - t }, (_, j) => t + j).some(alta)) for (let u = t; u < b; u++) solos.push(u);
+      t = b;
+    }
+    if (!solos.length) continue;
+    for (const u of quita) o.fill(NaN, (u * 132 + h0) * 4, (u * 132 + h0 + 21) * 4); for (const u of solos) o.fill(NaN, (u * 132 + pw) * 4, (u * 132 + pw) * 4 + 4);
+    sueltos += solos.length; quitados += solos.length;
+  } };
+  aisla();
   for (const [h0, pw] of [[0, 57], [21, 58]] as const) for (let t = 0; t < T; t++) {
     if (ve(t, h0)) continue;
     let b = t; while (b < T && !ve(b, h0)) b++;
     if (!(t > 0 && b < T && b - t <= SUPUESTO.hueco)) for (let u = t; u < b; u++) { const i = (u * 132 + pw) * 4; if (F[i] === F[i] && F[i + 3] < SUPUESTO.confianza) { o.fill(NaN, i, i + 4); quitados++; } }
     t = b;
   }
-  return { F: o, quitados };
+  aisla();
+  return { F: o, quitados, sueltos };
 }
