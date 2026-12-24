@@ -193,3 +193,51 @@
   - No se corrieron las E2E de turnos, captura, privacidad y rendimiento, ni el smoke. `https://localhost` sigue con el build anterior (P-06).
 - **Siguiente paso exacto:** T07 y T08. Empezar por las 9 letras ROJA que además se ven distintas: B D I J K P T U W. La R también:
   el banco tiene razón, los dedos no se cruzan.
+
+## T07 / Fase 3 — B D F I J R S T U en los activos reales (2026-12-23, `6e802cc` → commit de T07)
+
+- **Resultado:** las nueve letras tienen versión nueva, cumplen §6 en Woman y Man, de frente y a ± 40°, y son las que se ven. Quedan
+  AMARILLA: ninguna persona las ha revisado (P-11). Letras: 13 ROJA y 13 AMARILLA; antes, 22 y 4. Las palabras no cambian.
+- **Cambios:**
+  - `tools/avatars/letras_i8.json`: ángulos de ocho letras, puestos a mano y ajustados sobre la malla (D-I8-16). La J usa la forma de I y un trazo
+    ajustado contra el video, que queda fuera de git.
+  - `private/i8/activos.json` elige la versión letra por letra. Sin ese archivo todo queda como antes, también los avisos.
+  - El banco mide además a ± 40° y si un dedo atraviesa otro (D-I8-15, escrito antes de medir), y conserva la medida de la versión anterior.
+  - `antes_despues.ts` hace la lámina antes/después; `generar_i8.ts` escribe los clips, los activa o repite el ajuste.
+- **Evidencia:** `pnpm audit:fidelity --todo` en `a5de50c`, Woman / Man, distancias en palmas:
+
+  | Letra | Medida que fallaba | Antes | Ahora | Límite |
+  |---|---|---|---|---|
+  | T | Lugar de la yema del pulgar, de lado (0: eje de la palma; más: hacia el pulgar) | 0,27 / 0,27, fuera | 0,15 / 0,15, entre los dos | entre medio e índice |
+  | U | Ranura entre índice y medio | 0,17 / 0,13 | 0,02 / 0 | ≤ 0,04 |
+  | R | Cruce de índice y medio (negativo: sin cruzar) | −0,17 / −0,17 | 0,19 / 0,19 | ≥ 0,05 |
+  | J | Error del trazo (fracción de su tamaño) | 0,28 / 0,27 | 0,04 / 0,04 | ≤ 0,15 |
+  | J | Tamaño del trazo, avatar / video | 0,47 / 0,44 | 0,90 / 0,89 | 0,7 a 1,3 |
+  | J | Termina con el dorso al frente, como el video | no | sí | sí |
+  | I | Pulgar visible | 0,24 / 0,28 | 1 / 1 | ≥ 0,5 |
+  | B | Ranura entre índice y medio | 0,18 / 0,19 | 0 / 0,02 | ≤ 0,04 |
+  | D | Del pulgar al medio | 0,46 / 0,46 | 0,03 / 0,03 | ≤ 0,05 |
+  | F | Meñique recto (°) | 42 / 42 | 8 / 8 | ≤ 40 |
+  | S | Meñique a la palma | 0,33 / 0,33 | 0,15 / 0,15 | ≤ 0,17 |
+
+  - Ningún rasgo que pasaba dejó de pasar. Las otras 17 letras y las 1 950 palabras dan valores idénticos a T06.
+  - Abrí las láminas de las nueve letras en los dos avatares, de frente y a ± 40°, y el trazo de la J en nueve instantes. En la app miré T, U, J y D en Spelling.
+  - El trazo de la J dura 0,67 s, igual que en el video; con las pausas, el clip dura 0,97 s.
+  - El ajuste, repetido con la misma semilla, da los mismos ángulos en las ocho letras.
+- **Archivos (SHA-256):** `private/i8/letras/clips_i8.json` `bd726e66…183b` · `private/letras/clips.json` `31e3dc99…57d0` · `avatar_asl_mujer.glb`
+  `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a`. Los 2 599 privados y los 297 archivos de la release: intactos.
+- **Pruebas:** typecheck pasa · `pnpm -r test` 354 pasan, 3 omitidas (las de T01) · API 20 y analizador 5 · `--autoprueba` detecta los cuatro
+  errores en los dos avatares · `--contraste` 0 mm entre el banco y la app · E2E completa, con avatares activos y públicos: 170 pasan y 3 se omiten.
+  Nuevas: `lettersI8.test.ts` (24), `letras_i8.test.ts` (21), `i8.test.ts` (9) y una E2E de la vuelta atrás. Una E2E de avisos cambió: simula también
+  `letters_i8`, porque la B que se ve ahora es la nueva.
+- **No cubierto y riesgos:**
+  - **U y B:** queda una ranura fina en la base de los dedos. Es de la malla y ninguna pose la cierra (P-12, T16).
+  - **Woman:** membranas entre dedos en F, I, R y U. Ya estaban, pero hay más triángulos estirados que antes en U (22 → 34), J
+    (3 → 21), D (0 → 9), R (31 → 35) y B (2 → 5). Man no tiene ninguno.
+  - **Margen justo:** I queda en 0,18 de error de yemas (límite 0,18) y 0,42 en p90 (límite 0,43). B y D se alejan algo del video, dentro del límite.
+  - El ojo que revisó es el mío y miré después de medir. No domino ASL.
+  - Transiciones a distintas velocidades y modo zurdo: T09. La biblioteca pública conserva los defectos de B, D, F y S (P-13).
+  - Las letras nuevas no están en el respaldo del ejecutor. Las ocho quietas se regeneran desde git; el trazo de la J, no: es `trazo_J.json`.
+  - Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
+- **Siguiente paso exacto:** T08, con K, P y W, que además se ven distintas. E, M, N, O, W y Z tienen dedos que se atraviesan más de 0,05 palmas; añadirlas a
+  `CON_LIMITE` en `apps/web/audit/medir.ts` cuando se corrijan. Escribir sus ángulos en `letras_i8.json` y activar con la lista completa de letras.

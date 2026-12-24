@@ -87,3 +87,32 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Alternativas:** ocultar el avatar en las ROJA y mostrar el deletreo, u ofrecer primero las 391 AMARILLA. Se decide en `fidelity.ts` y
   `SignPlayer.tsx`.
 - **Para volver al aviso anterior:** dejar vacíos `letters` y `signs` en `apps/web/src/lib/fidelity.json`; la prueba de estados fallará a propósito.
+
+## P-11 (T07). ¿Las nueve letras nuevas están bien?
+
+- **Situación:** B D F I J R S T U tienen versión nueva y es la que se ve. Cumplen §6 en las medidas y yo las leí como la letra, pero no domino ASL. T, U, R y J
+  responden a correcciones tuyas, así que conviene que las mires de nuevo.
+- **Dónde mirar:** `tools/audit/out/laminas/antes_despues.jpg` y `antes_despues_trazo_J.jpg` (se rehacen con `node tools/audit/cargador.mjs antes_despues.ts`), o
+  Spelling en la app.
+- **Elegido:** activarlas, porque corrigen fallas y ningún rasgo que pasaba dejó de pasar. Quedan AMARILLA ("Not reviewed yet").
+- **Qué empeoró dentro del límite:** el error de yemas contra el video sube en B (0,07 → 0,12 palmas) y en D (0,11 → 0,16); el máximo es 0,18. En B, los dedos juntos
+  convergen más que en el video. M1 lee la S con menos seguridad (0,93 → 0,71). Leí "no empeora en ningún rasgo" como "ninguno deja de cumplirse" (D-I8-15).
+- **Revertir una:** quitar su línea de `apps/web/public/avatars/private/i8/activos.json`. **Todas:** borrar ese archivo. Después, `pnpm audit:fidelity --todo --json
+  docs/audit/fidelidad_medida.json` y `pnpm audit:states`.
+- **Aprobar una:** ponerla VERDE en `letters_i8` de `apps/web/src/lib/fidelity.json` y correr `pnpm audit:states`.
+
+## P-12 (T07). ¿Se acepta la ranura que queda en la base de la U y la B?
+
+- **Situación:** pediste la U sin separación. Índice y medio se tocan desde la mitad del dedo hasta la punta, pero de frente queda una ranura fina junto a los
+  nudillos (~0,055 palmas), más visible en Man. Los nudillos están a 0,28 palmas y cada dedo mide 0,22 de ancho en la base: ninguna pose la cierra.
+- **Elegido:** dejarla, como ya preveía la Fase 3 de la rutina ("es de la malla, Fase 5"). El límite del banco mide desde la segunda falange, por eso no la marca.
+- **Para cerrarla:** engrosar la base de los dedos o acercar los nudillos en el GLB (T16). Ahí también se corrigen las membranas entre dedos de Woman, que se ven en
+  F, I, R y U y que ya existían.
+
+## P-13 (T07). ¿Se corrigen también B, D, F y S en la biblioteca pública?
+
+- **Situación:** los archivos públicos (`tools/avatars/handshapes.json` y `avatars/clips.json`) conservan esos defectos. En esta máquina no se ven, porque las letras
+  privadas los tapan; en un clon sin archivos privados, sí. T07 pedía los activos reales.
+- **Elegido:** no tocarlos. Esas formas también las usan las 10 palabras limpias, y cambiarlas obligaría a volver a medirlas.
+- **Si la respuesta es sí:** copiar los ángulos de `tools/avatars/letras_i8.json` a la biblioteca y rehacer esas cuatro letras de `clips.json`, sin regenerar las palabras. Antes hay que
+  mirarlas en los avatares públicos: el ajuste se hizo sobre la malla de los activos.

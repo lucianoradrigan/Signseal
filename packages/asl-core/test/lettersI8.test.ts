@@ -1,7 +1,7 @@
 /**
  * Letras corregidas en I8 T07 (tools/avatars/letras_i8.json), una prueba geométrica por letra sobre el esqueleto del contrato. Cada una
  * tiene que pasar con la forma nueva y fallar con la defectuosa: la que tenía la biblioteca pública antes de I8. Corre sin los archivos
- * privados; sobre la malla de los avatares activos, contra lo que se veía antes, lo hace apps/web/audit/letras.test.ts.
+ * privados; sobre la malla de los avatares activos, contra lo que se veía antes, lo hace apps/web/audit/letras_i8.test.ts.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

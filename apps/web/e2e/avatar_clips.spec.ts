@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { conVista, expect, hayActivos, sinVideos, test } from "./avatars";
 import { diff, seek } from "./pixels";
 
@@ -69,7 +71,7 @@ test("una ROJA de FIDELIDAD.md avisa: letra, palabra de video y palabra deletrea
   const mod = await request.get("/src/lib/fidelity.json?import");
   test.skip(!/javascript/.test(mod.headers()["content-type"] ?? ""), "solo contra el servidor de desarrollo");
   await page.route(/\/src\/lib\/fidelity\.json/, (r) => r.fulfill({ contentType: "text/javascript", headers: { "Cross-Origin-Resource-Policy": "same-origin" },
-    body: `export default ${JSON.stringify({ letters: { B: "ROJA" }, signs: { "LP:zzroja": "ROJA" } })}` }));
+    body: `export default ${JSON.stringify({ letters: { B: "ROJA" }, letters_i8: { B: "ROJA" }, signs: { "LP:zzroja": "ROJA" } })}` }));
   const senas = ["zzroja", "zzotra"].map((glosa) => ({ glosa, n: 30, fps: 30, file: `lhts/${glosa}.f16`, aspect: 16 / 9, sign_id: null, titulo: "", video_id: "", variantes: [glosa] }));
   await page.route("**/avatars/private/lifeprint/index.json", (r) => r.fulfill({ json: { senas: [] } }));
   await page.route("**/avatars/private/lhts/index.json", (r) => r.fulfill({ json: { senas } }));
@@ -88,6 +90,26 @@ test("una ROJA de FIDELIDAD.md avisa: letra, palabra de video y palabra deletrea
   await expect(page.getByTestId("fidelity-low-list")).toContainText("Low accuracy: B.");
   await page.getByTestId("letter-B").click();
   await expect(page.getByTestId("fidelity-low")).toBeVisible();
+});
+
+/** I8: el manifiesto local elige las letras nuevas; sin él vuelven las de antes, con su aviso (T07) */
+test("private/i8/activos.json cambia la T y su aviso; sin el archivo, todo vuelve atrás", async ({ page, request }) => {
+  const m = await request.get("/avatars/private/i8/activos.json"), activas = /json/.test(m.headers()["content-type"] ?? "") ? ((await m.json()) as { letras?: Record<string, string> }).letras ?? {} : {};
+  test.skip(!activas.T, "esta máquina no tiene la T nueva activada");
+  const tabla = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../src/lib/fidelity.json"), "utf8")) as { letters: Record<string, string>; letters_i8: Record<string, string> };
+  const aviso = (e: string) => (e === "ROJA" ? "low" : e === "AMARILLA" ? "unreviewed" : "reviewed");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await conVista(page, "woman");
+  const player = page.getByTestId("sign-player");
+  const pedidos: string[] = []; page.on("request", (r) => { if (r.url().includes("/private/i8/")) pedidos.push(new URL(r.url()).pathname); });
+  await page.goto("/spelling"); await page.getByTestId("letter-T").click();
+  await expect(player).toHaveAttribute("data-fidelity", aviso(tabla.letters_i8.T));
+  expect(pedidos).toContain(`/avatars/private/i8/${activas.T}`);
+  await page.route("**/avatars/private/i8/activos.json", (r) => r.fulfill({ status: 404, body: "" }));
+  pedidos.length = 0;
+  await page.goto("/spelling"); await page.getByTestId("letter-T").click();
+  await expect(player).toHaveAttribute("data-fidelity", aviso(tabla.letters.T));
+  expect(pedidos).not.toContain(`/avatars/private/i8/${activas.T}`);
 });
 
 test("sin los GLB privados se muestran los públicos", async ({ page, request, avatars }) => {
