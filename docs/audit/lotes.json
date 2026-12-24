@@ -1,5 +1,5 @@
 {
-"_": "Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-38). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta o la sexta vuelta (ajuste 5 y 6) ya tenía clip nuevo: vale su última entrada activada",
+"_": "Lotes de palabras corregidas (T11 y T12, D-I8-28 a D-I8-38). Lo escribe tools/audit/lotes.mjs al cerrar un lote, después de mirar sus láminas. sha256: clip nuevo; pasos: limpieza de videoPoses encendida solo en esa palabra; forma: error de las yemas [mediana, p90] de Woman, hoy y nuevo, en palmas. Una palabra de la quinta vuelta (ajuste 5) ya tenía clip nuevo: vale su última entrada activada",
 "lotes": [
 { "lote": 1, "causa": "solver", "fecha": "2026-12-24", "activadas": 16, "sin_fallas": 10, "palabras": [
  {"glosa":"pepsi","resultado":"activada","desde":"el de hoy","sha256":"d87b1d041aa0","pasos":"soft+depth+face","forma":{"hoy":[0.239,0.579],"nuevo":[0.052,0.137]},"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
@@ -2391,6 +2391,28 @@
  {"glosa":"fasting","resultado":"activada","desde":"el de hoy","sha256":"9db1e1f97e41","pasos":"soft+skin","forma":{"hoy":[0.046,0.086],"nuevo":[0.114,0.236]},"gana":["contacto_cara (W)"]},
  {"glosa":"subway","resultado":"activada","desde":"el de hoy","sha256":"c62defe9423c","pasos":"soft+depth+skin","forma":{"hoy":[0.069,0.144],"nuevo":[0.071,0.159]},"gana":["contacto_cara (W)"]},
  {"glosa":"hot chocolate","resultado":"activada","desde":"el de hoy","sha256":"c87953c1d3c8","pasos":"soft+depth+face+skin","forma":{"hoy":[0.058,0.142],"nuevo":[0.065,0.15]},"gana":["contacto_cara (W)"]}
+]},
+{ "lote": 113, "causa": "contacto con la cara", "fecha": "2026-12-24", "ajuste": 5, "activadas": 10, "sin_fallas": 7, "palabras": [
+ {"glosa":"highway","resultado":"sigue la de antes","motivo":"el codo salta 0.05 → 0.10 m en un cuadro (M)","desde":"el de hoy","sha256":"5a5a5233f4aa","pasos":"soft+skin","forma":{"hoy":[0.062,0.153],"nuevo":[0.063,0.192]},"gana":["contacto_cara (W)"]},
+ {"glosa":"rock climbing","resultado":"activada","desde":"el de hoy","sha256":"03f2552209bd","pasos":"soft+skin","forma":{"hoy":[0.038,0.08],"nuevo":[0.043,0.172]},"gana":["contacto_cara (M)"],"quedan":["contacto_cara (W)"]},
+ {"glosa":"high school","resultado":"sigue la de antes","motivo":"deja de pasar: yemas_p90 (W); recorrido 1.149 → 0.756 (W)","desde":"el de hoy","sha256":"1aee0495ca41","pasos":"soft+skin","forma":{"hoy":[0.093,0.2],"nuevo":[0.126,0.536]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"cafeteria","resultado":"sigue la de antes","motivo":"la mano salta 0.03 → 0.10 m en un cuadro (M); el codo salta 0.04 → 0.15 m en un cuadro (M)","desde":"el de hoy","sha256":"6c3d4ae5e9e1","pasos":"soft+depth+skin","forma":{"hoy":[0.056,0.103],"nuevo":[0.055,0.107]},"gana":["contacto_cara (W)"]},
+ {"glosa":"chocolate","resultado":"sigue la de antes","motivo":"recorrido 1.151 → 1.35 (M)","desde":"el de hoy","sha256":"3fc911e4944a","pasos":"soft+skin","forma":{"hoy":[0.034,0.089],"nuevo":[0.046,0.122]},"gana":["contacto_cara (W)"]},
+ {"glosa":"flirt","resultado":"sigue la de antes","motivo":"recorrido 1.01 → 1.303 (W); recorrido 1.157 → 1.4 (M)","desde":"el de hoy","sha256":"880e2347e635","pasos":"soft+skin","forma":{"hoy":[0.054,0.122],"nuevo":[0.066,0.312]},"gana":["contacto_cara (M)"]},
+ {"glosa":"teen","resultado":"activada","desde":"el de hoy","sha256":"812fff36682c","pasos":"soft+skin","forma":{"hoy":[0.087,0.212],"nuevo":[0.125,0.245]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"romantic","resultado":"sigue la de antes","motivo":"recorrido 0.964 → 1.19 (W); recorrido 1.11 → 1.246 (M); la mano salta 0.06 → 0.10 m en un cuadro (M)","desde":"el de hoy","sha256":"102980c1de32","pasos":"soft+depth+skin","forma":{"hoy":[0.079,0.153],"nuevo":[0.079,0.153]},"gana":["contacto_cara (W)"]},
+ {"glosa":"delicious","resultado":"sigue la de antes","motivo":"deja de pasar: yemas_p90 (W), yemas_p90 (M); la mano salta 0.03 → 0.09 m en un cuadro (M); el codo salta 0.05 → 0.16 m en un cuadro (M)","desde":"el de hoy","sha256":"627cb4adb669","pasos":"skin","forma":{"hoy":[0.128,0.336],"nuevo":[0.139,0.421]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"thankful","resultado":"activada","desde":"el de hoy","sha256":"22c6d4f614db","pasos":"soft+depth+skin","forma":{"hoy":[0.086,0.172],"nuevo":[0.086,0.172]},"gana":["contacto_cara (M)"],"quedan":["contacto_cara (W)"]},
+ {"glosa":"ref","resultado":"activada","desde":"el de hoy","sha256":"b9162270ddbd","pasos":"soft+depth+skin","forma":{"hoy":[0.053,0.112],"nuevo":[0.063,0.146]},"gana":["contacto_cara (W)"]},
+ {"glosa":"pizza","resultado":"activada","desde":"el de hoy","sha256":"3097e62ac9a1","pasos":"soft+depth+face+skin","forma":{"hoy":[0.072,0.19],"nuevo":[0.101,0.202]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"zoo keeper","resultado":"activada","desde":"el de hoy","sha256":"309971d6e709","pasos":"soft+skin","forma":{"hoy":[0.07,0.137],"nuevo":[0.08,0.166]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"nose","resultado":"activada","desde":"el de hoy","sha256":"c8bf07e0c45a","pasos":"soft+skin","forma":{"hoy":[0.048,0.089],"nuevo":[0.059,0.122]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"smile","resultado":"sigue la de antes","motivo":"la mano salta 0.04 → 0.10 m en un cuadro (M)","desde":"el de hoy","sha256":"2aac70237eb6","pasos":"soft+skin","forma":{"hoy":[0.059,0.135],"nuevo":[0.06,0.154]},"gana":["contacto_cara (W)"]},
+ {"glosa":"agriculture","resultado":"sigue la de antes","motivo":"deja de pasar: yemas_p90 (W)","desde":"el de hoy","sha256":"37aa2220c7a3","pasos":"soft+depth+face+skin","forma":{"hoy":[0.078,0.35],"nuevo":[0.119,0.39]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"vermont","resultado":"activada","desde":"el de hoy","sha256":"dac14f3bdaf4","pasos":"skin","forma":{"hoy":[0.068,0.258],"nuevo":[0.116,0.255]},"gana":["contacto_cara (W)"]},
+ {"glosa":"class","resultado":"sigue la de antes","motivo":"la mano salta 0.03 → 0.10 m en un cuadro (W)","desde":"el de hoy","sha256":"c6127235b1d1","pasos":"soft+skin","forma":{"hoy":[0.064,0.156],"nuevo":[0.065,0.166]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"predict","resultado":"activada","desde":"el de hoy","sha256":"4ba84fcf8620","pasos":"soft+skin","forma":{"hoy":[0.04,0.094],"nuevo":[0.052,0.205]},"gana":["contacto_cara (W)","contacto_cara (M)"]},
+ {"glosa":"wife","resultado":"activada","desde":"el de hoy","sha256":"5dcfc2ea54ed","pasos":"soft+depth+face+skin","forma":{"hoy":[0.079,0.161],"nuevo":[0.081,0.164]},"gana":["contacto_cara (W)"],"quedan":["dedos (W)","dedos (M)"]}
 ]}
 ]
 }
