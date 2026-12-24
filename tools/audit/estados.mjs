@@ -96,7 +96,7 @@ M1 reconoce ${m1("woman")} letras en Woman y ${m1("man")} en Man. No decide el e
 ${Object.entries(CAUSAS).map(([k, t]) => [k, t, cuenta((y) => y.causas[0] === k), cuenta((y) => y.causas.includes(k))]).filter(([, , , c]) => c).map(([k, t, a, c]) => `| ${t} | ${n(a)} | ${n(c)} | ${QUE[k]} |`).join("\n")}
 
 ${palNuevas.length ? `- ${n(palNuevas.length)} palabras usan la versión nueva de \`private/i8\` (marcadas "nuevo" en la fuente): ${n(palNuevas.filter((y) => y.e === "ROJA").length)} ROJA y ${n(palNuevas.filter((y) => y.e === "AMARILLA").length)} AMARILLA. Sin \`activos.json\` vuelven las de antes${palNuevas.some((y) => !palDeSiempre.some((z) => z.k === y.k)) ? `; ${palNuevas.filter((y) => !palDeSiempre.some((z) => z.k === y.k)).map((y) => y.x.glosa.toUpperCase()).join(", ")} se deletrea` : ""}.
-` : ""}- Se miraron a ojo ${V.palabras.length} palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14).
+` : ""}- Se miraron a ojo ${V.palabras.length} palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (\`lotes.json\`): ${n(new Set(LOTES.lotes.flatMap((l) => l.palabras.filter((p) => p.resultado === "activada").map((p) => p.glosa))).size)} palabras.
 - **AMARILLA no significa correcta:** ninguna medida automática falló. ${n(cuenta((y) => y.falta && !y.nada))} palabras tienen alguna parte sin medir, y en ${palabras.filter((y) => y.nada).map((y) => y.x.glosa.toUpperCase()).join(" y ")} no se pudo medir nada.
 - M2 reconoce ${m2("woman")} palabras de su vocabulario en Woman y ${m2("man")} en Man. No decide el estado.
 

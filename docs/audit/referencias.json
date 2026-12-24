@@ -1,5 +1,5 @@
 {
-"_": "Palabras cuyo video de referencia no muestra bien la seña (T10, D-I8-26). Revisión a ojo de Claude, sin una persona que domine ASL: dos fotogramas de cada una de las 1 949 palabras con video y, en las dudosas, ocho del clip activo. Quedan ROJA. Se edita a mano; lo lee tools/audit/estados.mjs.",
+"_": "Palabras cuyo video de referencia no muestra bien la seña (T10, D-I8-26). Revisión a ojo de Claude, sin una persona que domine ASL: dos fotogramas de cada una de las 1 949 palabras con video y, en las dudosas, ocho del clip activo. Quedan ROJA, salvo las 64 que T11 rehízo con otro tramo del mismo video o capítulo (docs/audit/lotes.json, desde: otro video). Se edita a mano; lo lee tools/audit/estados.mjs.",
 "palabras": [
 {"glosa": "address common mistakes", "motivo": "habla y no hace la seña"},
 {"glosa": "advanced ride strategies", "motivo": "habla y no hace la seña", "nota": "Es una escena de un parque, sin nadie que haga señas."},
@@ -54,6 +54,7 @@
 {"glosa": "freedom", "motivo": "muestra la seña anterior del video"},
 {"glosa": "frustrated", "motivo": "empieza con la seña anterior"},
 {"glosa": "fun facts", "motivo": "habla y no hace la seña"},
+{"glosa": "game", "motivo": "muestra otra seña", "nota": "Visto en T11 (lote 63): gesticula con las palmas abiertas, no parece GAME."},
 {"glosa": "getting someones attention", "motivo": "habla y no hace la seña"},
 {"glosa": "good afternoon", "motivo": "sigue a quien hace la seña británica (BSL)"},
 {"glosa": "good night", "motivo": "sigue a quien hace la seña británica (BSL)"},

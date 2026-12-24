@@ -23,6 +23,8 @@ Una letra puede tener dos versiones: la de siempre (`letters`) y la nueva de `pr
 que quitar `private/i8/activos.json` devuelve también el aviso de antes. Una VERDE va en la lista de la versión que se revisó. Con las palabras pasa lo mismo: `signs`
 y `signs_i8` (T10).
 
+Las palabras corregidas en T11 salen de `private/i8/palabras/ajustadas.json`. `lotes.json` dice, para cada una, en qué lote entró, qué ganó y, si no se activó, por qué (D-I8-28 a D-I8-36).
+
 Una palabra también queda **ROJA** si su video no sirve de referencia, aunque pase las medidas: clip cortado (`clips_rehechos.json`), dos personas u otra seña
 (`referencias.json`). Cada ROJA lleva su causa: la primera etapa donde aparece la falla (D-I8-21).
 
@@ -91,21 +93,21 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Mano dentro del cuerpo | 16 |
 | Tamaño del recorrido | 41 |
 | Desfase con el video | 2 |
-| El video no sirve de referencia | 123 |
+| El video no sirve de referencia | 124 |
 | Solo a ojo: el banco no la detectó | 0 |
 
 **Causa** (D-I8-21): la primera etapa donde aparece cada falla. Toda palabra ROJA tiene al menos una.
 
 | Causa | Es la primera | Aparece | Qué quiere decir |
 |---|---|---|---|
-| Referencia | 123 | 123 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
-| Extracción | 163 | 173 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
+| Referencia | 124 | 124 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
+| Extracción | 162 | 173 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
 | Solver | 135 | 248 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 86 | 159 | La pose cumple y el avatar no: proporciones, retarget o piel |
 | Contacto | 225 | 339 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 
 - 1 349 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 432 ROJA y 917 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
-- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14).
+- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, T11 abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 243 palabras.
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 110 palabras tienen alguna parte sin medir, y en EAR y YESTERDAY no se pudo medir nada.
 - M2 reconoce 75 de 168 palabras de su vocabulario en Woman y 76 de 168 en Man. No decide el estado.
 
@@ -800,7 +802,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | funny | lhts, nuevo | AMARILLA |  | — |  |  |
 | future | lhts | AMARILLA |  | — |  |  |
 | g | lhts, nuevo | ROJA | Solver | forma en algunos tramos |  |  |
-| game | lhts | ROJA | Extracción, Solver, Malla o retarget | dedos abiertos o cerrados, forma, forma en algunos tramos |  |  |
+| game | lhts | ROJA | Referencia, Extracción, Solver, Malla o retarget (muestra otra seña) | dedos abiertos o cerrados, forma, forma en algunos tramos |  |  |
 | game room | lhts, nuevo | AMARILLA |  | — |  |  |
 | games | lhts, nuevo | AMARILLA |  | — |  |  |
 | garage | lhts, nuevo | AMARILLA |  | — |  |  |

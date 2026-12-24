@@ -60,7 +60,8 @@ test("Texto → Seña: THANK YOU es una seña en esta máquina", async ({ page, 
   await expect(chips.locator("button")).toHaveAttribute("data-kind", "sign");
   await expect(player).toHaveAttribute("data-clip-key", "sign_LP:thank you");
   await expect(page.getByTestId("lifeprint-note")).toContainText("Lifeprint");
-  await expect(page.getByTestId("fidelity-low")).toBeVisible();              // las yemas no llegan al mentón: avisa
+  await expect(page.getByTestId("fidelity-unreviewed")).toBeVisible();       // desde T11 (lote 12) las yemas tocan el mentón: AMARILLA, sin revisar por una persona
+  await expect(page.getByTestId("fidelity-low")).toHaveCount(0);
   await page.route(`**${MANIFIESTO}`, (r) => r.fulfill({ status: 404 }));
   await page.reload();
   await expect(chips).toHaveCount(2);

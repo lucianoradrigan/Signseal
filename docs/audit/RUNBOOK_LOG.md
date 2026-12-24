@@ -388,3 +388,73 @@
   - Los clips que el detector dio por completos no se revisaron uno por uno: en la muestra no dejó pasar ninguno cortado.
   - El ojo que revisó es el mío. No domino ASL. Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
 - **Siguiente paso exacto:** T11. Primer lote: volver a extraer, del mismo capítulo, las 38 palabras que muestran la seña anterior, empiezan con ella o empiezan hablando (`referencias.json`). Segundo: las cinco en BSL, siguiendo a la otra persona del cuadro.
+
+## T11 / Fase 4 — Palabras: 106 lotes (2026-12-24, `0129e97` → commit de T11)
+
+- **Resultado:** cumple "Listo cuando": 106 lotes cerrados, sin cambios en las 20 palabras de control. Las palabras pasan de 359 AMARILLA y 1 592 ROJA a **1 219 AMARILLA y 732 ROJA**. Hay 1 243 activadas con la mano ajustada a su video, 860 sin ninguna falla
+  medida. No es "sin trabajo restante": quedan 274 probadas sin activar y 58 sin probar.
+- **Cambios:**
+  - **Ajuste de la mano a la imagen** (`apps/web/audit/ajuste_mano.ts`, D-I8-28 a D-I8-30): cada palabra recibe un clip nuevo en `private/i8/palabras/`. No se tocó ningún clip, GLB ni letra anterior.
+  - `tools/audit/lotes.mjs` (`causas`, `preparar`, `cerrar`, `repasar`, `comprobar`) y `docs/audit/lotes.json`, con el resultado y el motivo de cada palabra.
+  - `rig/clips.ts` y `controller.ts`: paso nuevo `face`, que lleva la mano a la cara del avatar. `rig/solve.ts`: el codo gira con el brazo y no salta (D-I8-31). Solo los usan las palabras de los lotes.
+  - La regla se endureció dos veces por defectos vistos en láminas que ninguna medida detectaba: codo que salta (D-I8-31) y mano hundida en el cuerpo (D-I8-32). Las ya activadas se volvieron a medir.
+  - Lectura aparte para clips que estaban cortados (D-I8-33, P-24) y tres ajustes más para las rechazadas: dedos que se atraviesan (D-I8-34), puños que se abren (D-I8-35) y muñeca que se corre (D-I8-36).
+  - 64 de las 137 palabras con mal video usan ahora otro tramo donde el rótulo muestra la seña. GAME se añadió a `referencias.json`.
+- **Evidencia:**
+
+  | Lotes | Cantidad | Intentos | Activadas | Sin ninguna falla |
+  |---|---|---|---|---|
+  | Solver | 33 | 660 | 468 | 374 |
+  | Malla o retarget | 18 | 347 | 238 | 198 |
+  | Contacto | 7 | 135 | 95 | 37 |
+  | Extracción | 11 | 220 | 147 | 47 |
+  | Referencia, con otro tramo o clip rehecho | 6 | 113 | 64 | 47 |
+  | Clips que estaban cortados (D-I8-33) | 4 | 67 | 17 | 11 |
+  | Segunda vuelta | 9 | 167 | 88 | 70 |
+  | Tercera vuelta | 4 | 71 | 37 | 30 |
+  | Cuarta vuelta | 14 | 267 | 89 | 46 |
+  | **Total** | **106** | **2 047** | **1 243** | **860** |
+
+  | Las 1 951 palabras (peor avatar en los conteos; Woman en las medianas) | Antes | Ahora |
+  |---|---|---|
+  | Error de las yemas, mediana / p90 de cada palabra (palmas) | 0,188 / 0,379 | 0,080 / 0,20 |
+  | Distancia en los contactos con la cara (cm; límite, 2,5) | 4,0 | 3,3 |
+  | Recorrido de la muñeca frente al video | 0,94 | 0,965 |
+  | Temblor en pausa / desfase (cuadros) | 0,061 / 0,33 | 0,041 / 0,05 |
+  | Fallan la forma, mediana / p90 | 1 096 / 1 109 | 243 / 265 |
+  | Fallan el contacto con la cara / entre manos | 369 / 119 | 266 / 78 |
+  | Fallan dedos / tamaño / lugar / mano en el cuerpo | 250 / 79 / 69 / 29 | 174 / 41 / 26 / 16 |
+  | Sin ninguna falla medida | 403 | 1 241 |
+  | M2 reconoce, de 168 (Woman / Man) | 65 / 68 | 75 / 76 |
+
+  | Primera causa de las 732 ROJA | Palabras |
+  |---|---|
+  | Referencia | 124 |
+  | Extracción | 162 |
+  | Solver | 135 |
+  | Malla o retarget | 86 |
+  | Contacto | 225 |
+
+  - En las activadas, el error de las yemas baja de 0,203 a 0,064 (Woman).
+  - 15 palabras fallan ahora una medida que antes pasaban: APP, CANDY, CLEAN, CONFLICT, FAST, HIGHLIGHTER, HIKE, JOGGERS, LAB, MAD, MOUNTAIN, ORNAMENT, SHELF, SHOW ME y TOY. Todas mostraban otra seña y ahora usan otro tramo (D-I8-28, punto 5).
+  - Sin activar: 97 porque a la vista empeoran, 174 por una medida y 3 sin clip nuevo.
+  - En imagen: la lámina de cada palabra que cumplía la regla, con el video, lo de antes y lo nuevo en tres instantes, y lo nuevo a 40° de lado.
+- **Archivos (SHA-256):** `private/i8/activos.json` `138088ee…1ee4` · `i8/palabras/ajustadas.json` `3e3a8b3f…2343` · `fidelidad_medida.json` `468c6bdb…8d41` · `lotes.json` `cc10f0f8…ff4b`. Sin cambios: `letras/clips_i8.json` `9750baa2…9519`,
+  `avatar_asl_mujer.glb` `660a4cf7…3587`, `avatar_asl_hombre.glb` `53e16950…4a26a`, los 2 599 privados y los 297 de la release. Los 1 243 clips coinciden con el hash de `lotes.json`.
+- **Pruebas:** typecheck pasa · `pnpm -r test` 522 pasan, 3 omitidas (las de T01; en T10, 497) · API 20 y analizador 5 · `--autoprueba` detecta los cuatro errores en los dos avatares · `--contraste` 0 mm entre el banco y la app ·
+  `pnpm audit:spelling` da solo las dos líneas de P-18 · E2E completa, con avatares activos y públicos: 180 pasan y 3 se omiten (igual que en T10). La primera corrida falló en una prueba, con los dos juegos de avatares: `lookup.spec.ts` esperaba "Low accuracy" en THANK YOU,
+  que ya no lo lleva porque el lote 12 le devolvió el contacto con el mentón (de 4,0 y 3,2 cm a 0,1; visto en la lámina). Ahora exige "Not reviewed yet" y que "Low accuracy" no salga. Nuevas: `codo.test.ts` y `ajuste_mano.test.ts`.
+- **Errores propios, corregidos:**
+  - **`pnpm -r test` falló en los commits intermedios, desde el lote 1 (`f602dcf`) hasta el 106.** La prueba de privacidad del banco (`privado.test.ts`) rechazaba `lotes.json`, porque guardaba la forma como lista de pares de números, igual que unos landmarks. Entre lotes solo corrí las
+    pruebas del ajuste y no lo vi hasta el cierre. Eran cifras de error, no datos de nadie. Se cambió el formato, no la prueba (`14e65d6`).
+  - WASHINGTON DC, que es de control, entró por error en el lote 29. `comprobar` lo detectó antes del commit: se sacó, se volvieron a medir los lotes 29 y 30 y `lotes.mjs` ya no admite palabras de control.
+- **No cubierto y riesgos:**
+  - **La medida que más mejora es la que el ajuste persigue.** El error de las yemas se mide contra los mismos puntos del video a los que se ajusta la mano, así que no prueba por sí solo que la seña esté bien. Las señales más independientes suben menos: M2, de 65 a 75 y de 68 a 76.
+  - Los ajustes se eligieron con palabras que después entraron en los lotes: 60 de la primera vuelta, 30 de la segunda, 90 de la tercera y 60 de la cuarta. Su resultado es optimista.
+  - Los umbrales de U2 no cambiaron, pero la regla de activación se completó durante la tarea (D-I8-31 a D-I8-33), viendo resultados. Cada decisión dice qué se había visto antes de escribirla.
+  - El ojo que revisó es el mío, no domino ASL y miré tres instantes por palabra (P-22). El recorrido entre esos instantes solo está medido.
+  - Los lotes 60, 88, 92 y 106 tienen 7, 7, 11 y 7 palabras: eran las últimas de su causa.
+  - APARTMENT, CRIB y GOOD AFTERNOON siguen enseñando la seña británica, con "Low accuracy" (P-21).
+  - Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
+- **Siguiente paso exacto:** T12. Lo que queda ya no se arregla repitiendo estos ajustes. Por orden de alcance: (1) yemas juntas que quedan abiertas, como MONEY, SHOP, SOFT y ERRANDS: hace falta una señal de contacto que no salga de la profundidad de los landmarks; (2) antebrazo o mano
+  hundidos en el pecho o el pelo, como GOOD, MOTHER, ROAD y MALL: medir también el antebrazo en `hundida`; (3) contacto con la cara o entre manos, primera causa de 225 ROJA, muchas ya ajustadas. Antes conviene leer P-23 y P-25.

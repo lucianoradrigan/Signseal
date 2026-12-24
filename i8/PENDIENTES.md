@@ -41,6 +41,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   causa. Informar cuántos estaban cortados.
 - **Estado: hecho en T10.** De los 900, dos terminaban solos y 898 llegaban al tope. Estaban cortados 419: se rehicieron 408 y se activaron 330. Quedan 89 ROJA por esta causa: 78 cuyo clip nuevo empeora otra
   medida y 11 sin pausa antes de 8 s. Lista en `docs/audit/clips_rehechos.json`. Para volver atrás, borrar `palabras` de `private/i8/activos.json`.
+- **T11** activó, ajustadas, 17 más con la regla de D-I8-33 (P-24) y otras en lotes comunes. Quedan 58 ROJA con esta causa: 47 cuyo clip completo no cumple y 11 sin pausa.
 
 ## P-04 (T01). ¿THANK YOU debe volver al diccionario?
 
@@ -53,6 +54,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   imagen. Si ninguno sirve, seguir deletreándola y proponer una fuente, sin descargar nada. Reemplaza, solo para esta palabra, la regla del 19-12.
 - **Estado: hecho en T10.** Se muestra como seña, con un video de Lifeprint que ya estaba en la máquina. Sale con "Low accuracy" porque las yemas llegan al borde de la barbilla y no a los labios. Falta que lo mire alguien que domine ASL.
   Para volver atrás, quitar `thank you` de `private/i8/activos.json`: se deletrea.
+- **T11 (lote 12):** las yemas ya tocan el mentón en los dos avatares, y pasa a AMARILLA: sale con "Not reviewed yet". En el video llegan más arriba, a los labios. Sigue faltando esa mirada.
 
 ## P-05 (T02). ¿Look up debe mostrar la letra cuando se busca una sola letra?
 
@@ -168,6 +170,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no tocar la carpeta de respaldo, que es del ejecutor.
 - **Para resguardarlos:** `cp -r apps/web/public/avatars/private/i8 <carpeta de respaldo>/`.
 - **T10** añadió `private/i8/palabras/` (unos 115 MB con sus referencias). Se rehace con `tools/audit/rehacer_cortados.py` y `palabra_nueva.py`, siempre que sigan los videos y los landmarks.
+- **T11** la dejó en 262 MB. Ahora importa más: rehacer las 1 243 palabras ajustadas pide repetir los 106 lotes.
 
 ## P-17 (T08). ¿Se corrige la guía "What to watch" en G, H, P y Q?
 
@@ -211,3 +214,39 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Recomendado:** que T11 empiece por volver a extraerlas, y que las que no tengan arreglo se deletreen. Los títulos de capítulo deberían salir de Words.
 - **Si la respuesta es quitarlas ya:** hace falta que `conI8` (`apps/web/src/lib/lifeprint.ts`) acepte una lista de palabras retiradas en `activos.json`; hoy solo reemplaza o añade.
 - **Conviene confirmar:** la revisión es mía y no domino ASL. Las seguras son las que tienen un rótulo en el video; en LAB, OVERSLEEP, PARK y TRAVEL no pude identificar qué seña se ve.
+- **Avance de T11:** 64 de las 137 ya muestran la seña, con otro tramo del mismo video o capítulo donde el rótulo la nombra (lotes 27 a 31 y 91). Entre ellas, EXCUSE ME, GOOD NIGHT, CLEAN, NEVER y HOT DOG.
+  Quedan 73, más GAME, que se añadió a `referencias.json` porque el video no parece mostrarla:
+  - **APARTMENT, CRIB y GOOD AFTERNOON siguen enseñando la seña británica.** Su tramo en ASL se probó y se rechazó a la vista: el rótulo del video tapa una mano, o los dedos se atraviesan.
+  - Otras 19 también se probaron y no se activaron; el motivo de cada una está en `docs/audit/lotes.json`.
+  - 51 no se intentaron: casi todas son títulos de capítulo, conversaciones o entradas de una letra (`m`, `r`, `t`, `v`). LETS GET STARTED y ALL TOGETHER también son títulos.
+- **Sigue sin decidir** si esas palabras se deletrean y si los títulos salen de Words. Recomiendo las dos cosas, en T14.
+
+## P-22 (T11). ¿Las palabras corregidas se ven bien?
+
+- **Situación:** T11 activó 1 243 palabras con la mano ajustada a la imagen de su video. Las medidas mejoran y abrí la lámina de cada una, pero no domino ASL y solo miré tres instantes por palabra. Nadie más las ha visto.
+- **Dónde mirar:** Words, en la app, o las láminas `tools/audit/out/lotes/<lote>/hoja_*.jpg` (video, antes y ahora). El lote de cada palabra está en `docs/audit/lotes.json`.
+- **Conviene empezar por:** las 64 que ahora usan otro tramo de video (`"desde": "otro video"`), porque cambia la seña y no solo la mano; y las de los lotes 89 a 105, donde el puño y la muñeca se fijan con lo que ya hacía el avatar y no con la imagen.
+- **Elegido:** activarlas. Llevan "Not reviewed yet", o "Low accuracy" si alguna medida falla (383 de ellas).
+- **Revertir una:** quitar su línea de `palabras` en `apps/web/public/avatars/private/i8/activos.json`. **Todas las de T11:** quitar las que apuntan a `palabras/ajustadas.json`; las que T10 había activado (`palabras/indice.json`) vuelven a
+  la versión de antes de T10, salvo que se vuelva a poner ese valor. Después, `pnpm audit:fidelity --todo --json docs/audit/fidelidad_medida.json` y `pnpm audit:states`.
+
+## P-23 (T11). ¿Se aceptan palabras cuya forma mejora pero que incumplen una regla por poco?
+
+- **Situación:** 274 palabras se probaron y no se activaron: 97 porque a la vista empeoraban, 174 porque una medida empeora y 3 sin clip nuevo. En algunas la regla puede ser demasiado estricta:
+  - **Dedos que se atraviesan:** no se acepta un aumento de más de 0,05 palmas, aunque los dedos no lleguen a tocarse. Por eso quedan fuera ALL DONE, DATABASE, HANUKKAH, OXYGEN y TERRIFIED.
+  - **Recorrido de la muñeca:** no se acepta que cambie más de un 5 % si no se acerca al del video. Es lo único que deja fuera a 14, entre ellas BLOOD, ENGLISH, FUN, LANGUAGE y WET.
+- **No las he visto:** solo se sacan láminas de las palabras que cumplen la regla. Que se vean mejor está por comprobar.
+- **Elegido:** respetar la regla, que se escribió antes de medir (D-I8-28).
+- **Si la respuesta es sí:** anotar la regla nueva en `DECISION_LOG.md` antes de volver a medir, cambiar `regla` en `apps/web/audit/lotes.ts` y preparar un lote con esas palabras (`lotes.mjs preparar N --pedido x.json`). Hay que mirarlas antes de activarlas.
+
+## P-24 (T11). ¿Vale la regla aparte para los clips que estaban cortados?
+
+- **Situación:** la regla común compara con lo que se ve hoy, y aquí lo de hoy es la seña sin su final. D-I8-33 compara con el mismo clip completo sin ajustar, y añade un tope para los saltos.
+- **Elegido:** usarla. Se escribió antes de medir y no baja ningún umbral. Activó 27 palabras: 17 de 67 en los lotes 76 a 79 y 10 en las vueltas posteriores.
+- **Si no se acepta:** quitar de `activos.json` esas 27. En `docs/audit/lotes.json` son las activadas con `"desde": "rehecho"` en los lotes con `"regla": "D-I8-33"`.
+
+## P-25 (T11). ¿Se ajustan también las palabras que ya eran AMARILLA y las 20 de control?
+
+- **Situación:** los lotes solo tocan palabras ROJA. Las AMARILLA sin ajustar pasan las medidas, pero su mano se parece menos al video: el error de las yemas es 0,145 palmas en Woman, contra 0,064 en las ajustadas. No comprobé si la diferencia se nota en la app.
+- **Elegido:** no tocarlas. T11 pide corregir las que fallan, y las 20 de control deben quedarse quietas hasta T14, porque prueban que un lote no cambia lo ajeno.
+- **Recomendado:** ajustar en T12 o T13 las AMARILLA, con la misma regla, con `lotes.mjs preparar N --pedido x.json`, y las de control solo al cierre: `lotes.mjs` las rechaza a propósito.
