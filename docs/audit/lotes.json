@@ -1291,6 +1291,15 @@
  {"glosa":"mistletoe","resultado":"activada","desde":"el de hoy","sha256":"0d22364d3979","pasos":"soft+depth+face","forma":[[0.266,0.457],[0.069,0.161]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
  {"glosa":"french fries","resultado":"activada","desde":"el de hoy","sha256":"5c6abb0e3219","pasos":"soft","forma":[[0.236,0.51],[0.075,0.164]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
  {"glosa":"considerate","resultado":"activada","desde":"el de hoy","sha256":"4f08c72cded3","pasos":"soft+depth+face","forma":[[0.338,0.644],[0.058,0.163]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]}
+]},
+{ "lote": 60, "causa": "malla", "fecha": "2026-12-24", "activadas": 2, "sin_fallas": 1, "palabras": [
+ {"glosa":"get dressed","resultado":"activada","desde":"el de hoy","sha256":"6cdd6141961c","pasos":"soft+depth+face","forma":[[0.188,0.293],[0.07,0.119]],"gana":["yemas (W)"]},
+ {"glosa":"republican","resultado":"sin activar","motivo":"deja de pasar: amplitud (W); recorrido 0.492 → 0.462 (W)","desde":"el de hoy","sha256":"accc810bcb21","pasos":"soft+depth","forma":[[0.218,0.317],[0.07,0.11]],"gana":["yemas (W)","yemas (M)"]},
+ {"glosa":"tie","resultado":"sin activar","motivo":"los dedos se atraviesan -0.05 → 0.02","desde":"el de hoy","sha256":"af69a7eee167","pasos":"soft+depth+face","forma":[[0.122,0.34],[0.055,0.146]],"gana":["amplitud (M)"]},
+ {"glosa":"soft","resultado":"sin activar","motivo":"a la vista: las yemas dejan de cerrarse: la mano queda más plana que hoy","desde":"el de hoy","sha256":"cf01b4521fcb","pasos":"soft+depth+face","forma":[[0.242,0.353],[0.098,0.219]],"gana":["yemas (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"grey","resultado":"activada","desde":"el de hoy","sha256":"b54f458b89db","pasos":"soft+depth+face","forma":[[0.15,0.348],[0.088,0.21]],"gana":["amplitud (W)"],"quedan":["contacto_manos (W)","contacto_manos (M)","amplitud (M)"]},
+ {"glosa":"pizza hut","resultado":"sin activar","motivo":"recorrido 1.212 → 1.277 (W); recorrido 1.276 → 1.385 (M); el codo salta 0.04 → 0.10 m en un cuadro (M); la mano se hunde en el cuerpo en más cuadros: 0.00 → 0.21 (W)","desde":"el de hoy","sha256":"eff5e0f16ce2","pasos":"soft+depth","forma":[[0.242,0.672],[0.091,0.169]],"gana":["contacto_cara (W)","yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"thursday","resultado":"sin activar","motivo":"recorrido 0.626 → 0.586 (W); recorrido 0.716 → 0.665 (M)","desde":"el de hoy","sha256":"492bb5aca91f","pasos":"soft+depth+face","forma":[[0.196,0.351],[0.122,0.299]],"gana":["yemas (W)","yemas (M)"]}
 ]}
 ]
 }
