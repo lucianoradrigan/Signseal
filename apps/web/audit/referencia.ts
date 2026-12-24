@@ -8,7 +8,8 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { decodeF16 } from "@/lib/signs";
 import type { LpEntry } from "@/lib/lifeprint";
-import { type Lado, mediana, type P3 } from "./geom";
+import { sinSupuestas } from "./ajuste_mano";
+import { ang, type Lado, mediana, type P3, sub } from "./geom";
 
 export const DATOS = process.env.ASL_DATA_ROOT ?? "/mnt/datos/asl-datset";
 export const VIDEO = {
@@ -17,8 +18,10 @@ export const VIDEO = {
   lifeprint: (archivo: string) => path.join(DATOS, "videos/Signs", archivo),
 };
 export type P2 = [number, number];
-export interface ManoRef { p: P2[]; ok: boolean[] }
-export interface CuadroRef { centro: P2; nariz: P2 | null; cara: { c: P2; rx: number; ry: number } | null; mano: Record<Lado, ManoRef | null> }
+/** `dobla`: cuánto doblan los landmarks las dos últimas articulaciones de índice…meñique (grados, con su profundidad). Solo sirve para no dar por estirado un dedo dudoso (D-I8-52) */
+export interface ManoRef { p: P2[]; ok: boolean[]; dobla?: number[] }
+/** `brazo`: el video muestra ese brazo; false si la muñeca no está o MediaPipe solo la supone (D-I8-44, D-I8-46 y D-I8-52) */
+export interface CuadroRef { centro: P2; nariz: P2 | null; cara: { c: P2; rx: number; ry: number } | null; mano: Record<Lado, ManoRef | null>; brazo?: Record<Lado, boolean> }
 /** `hombros`: ancho en el clip; `palma`: largo de palma de quien seña. Unidades: altos de imagen, con Y hacia arriba */
 export interface Referencia { fps: number; hombros: number; palma: number; cuadros: CuadroRef[]; unaSola: boolean; /** la persona no está de frente: los hombros no sirven de escala */ girada: boolean; video: { archivo: string; t0: number } | null }
 
@@ -43,6 +46,10 @@ export function unir(A: Float32Array, B: Float32Array | null, fps: number, aspec
   const pt = (d: Float32Array, t: number, k: number): P2 | null => { const i = (t * K + k) * 4; return Number.isFinite(d[i]) ? [d[i] * aspect, -d[i + 1]] : null; };
   const S = mediana(Array.from({ length: T }, (_, t) => { const a = pt(A, t, POSE + 11), b = pt(A, t, POSE + 12); return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : NaN; }));
   const palma = S * proporcion;
+  // el cuerpo de la primera detección con las manos de la segunda, como en los clips, sin lo que MediaPipe solo supone
+  const junto = new Float32Array(A.subarray(0, T * K * 4)); if (B) for (let t = 0; t < T; t++) for (const h of [0, 21]) { const i = (t * K + h) * 4; if (B[i] === B[i]) junto.set(B.subarray(i, i + 84), i); }
+  const limpio = sinSupuestas(junto, aspect).F, hay = (t: number, k: number) => limpio[(t * K + k) * 4] === limpio[(t * K + k) * 4];
+  const dobla = (t: number, h: number) => { const q = (j: number): P3 => { const i = (t * K + h + j) * 4; return [junto[i] * aspect, -junto[i + 1], -junto[i + 2] * aspect]; }; return [5, 9, 13, 17].map((b) => { const u = sub(q(b + 1), q(b)), v = sub(q(b + 2), q(b + 1)), w = sub(q(b + 3), q(b + 2)); return ang(u, v) + ang(v, w); }); };
   const cuadros = Array.from({ length: T }, (_, t): CuadroRef => {
     const a = pt(A, t, POSE + 11), b = pt(A, t, POSE + 12);
     const mano = (h: number): ManoRef | null => {
@@ -54,11 +61,11 @@ export function unir(A: Float32Array, B: Float32Array | null, fps: number, aspec
         p.push([(u[0] + w[0]) / 2, (u[1] + w[1]) / 2]);
         ok.push(!!x && !!y && Math.hypot(u[0] - w[0], u[1] - w[1]) <= ACUERDO * palma);
       }
-      return { p, ok };
+      return { p, ok, dobla: dobla(t, h) };
     };
     const f = [61, 62, 63, 64].map((j) => pt(A, t, CARA + j));
     const cara = f.every(Boolean) ? { c: [(f[2]![0] + f[3]![0]) / 2, (f[0]![1] + f[1]![1]) / 2] as P2, rx: Math.abs(f[2]![0] - f[3]![0]) / 2, ry: Math.abs(f[0]![1] - f[1]![1]) / 2 } : null;
-    return { centro: a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : [NaN, NaN], nariz: pt(A, t, POSE), cara, mano: { left: mano(0), right: mano(21) } };
+    return { centro: a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : [NaN, NaN], nariz: pt(A, t, POSE), cara, mano: { left: mano(0), right: mano(21) }, brazo: { left: hay(t, 0) || hay(t, POSE + 15), right: hay(t, 21) || hay(t, POSE + 16) } };
   });
   const frente = S / (2 * mediana(cuadros.map((c) => c.cara?.ry ?? NaN)));
   return { fps, hombros: S, palma, cuadros, unaSola: !B, girada: Math.abs(frente / DE_FRENTE - 1) > VARIA };

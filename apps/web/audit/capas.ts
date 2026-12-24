@@ -7,7 +7,7 @@ import { avatarHandPoints, BONE_INDEX as BI, fk, HEAD_NOSE, type RigPose, rigMat
 import type { Cuadro } from "./avatar";
 import { type Animacion, reloj } from "./catalogo";
 import type { Lado, P3 } from "./geom";
-import { comparar, serieAvatar, serieRef } from "./proyeccion";
+import { comparar, movimiento, serieAvatar, serieRef } from "./proyeccion";
 import type { Referencia } from "./referencia";
 
 const K = 132, POSE = 42, LADOS: Lado[] = ["left", "right"];
@@ -32,5 +32,7 @@ export function cuadroDePose(p: RigPose): Cuadro {
 export function capas(a: Animacion, ref: Referencia): Capas {
   const tr = { a: a.mezcla, b: a.poses.length - a.mezcla }, serie = serieRef(ref, reloj(a, ref), a.poses.length), DIST = new Set(["yemas", "yemas_p90", "posicion", "amplitud"]);
   const fallas = (C: Cuadro[], palma?: number) => comparar(serie, serieAvatar(C, palma), C, tr).medidas.filter((m) => m.ok === false && !(ref.girada && DIST.has(m.id))).map((m) => m.id);
-  return { landmarks: fallas(cuadrosDeLandmarks(a.sinAjuste ?? a.clip.frames, a.clip.aspect!, ref), ref.palma), contrato: fallas(a.poses.map(cuadroDePose)) };
+  // un salto que ya está en la pose es del solver; un brazo de más viene siempre de una muñeca que MediaPipe supone (D-I8-52)
+  const P = a.poses.map(cuadroDePose), mov = movimiento(serie, P, tr).filter((m) => m.ok === false).map((m) => m.id);
+  return { landmarks: [...fallas(cuadrosDeLandmarks(a.sinAjuste ?? a.clip.frames, a.clip.aspect!, ref), ref.palma), ...mov.filter((id) => id === "brazo_de_mas")], contrato: [...fallas(P), ...mov] };
 }

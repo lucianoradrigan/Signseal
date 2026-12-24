@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Cuadro } from "./avatar";
 import type { P3 } from "./geom";
-import { comparar, compararTrazo, contactosPosibles, desfase, serieAvatar, type Serie } from "./proyeccion";
+import { brazoDeMas, comparar, compararTrazo, contactosPosibles, desfase, movimiento, salto, serieAvatar, type Serie } from "./proyeccion";
 import type { P2 } from "./referencia";
 
 /** S2 con datos inventados: aquí se conoce la respuesta exacta. No usa avatares ni videos. */
@@ -59,6 +59,36 @@ describe("S2: proyección sobre el video", () => {
     const r = comparar(ciega, serieAvatar(video), video, TR);
     expect(r.medible).toBe(0); expect(r.medidas.every((m) => m.ok === null)).toBe(true);
   });
+});
+
+describe("dedos: un puño que en la imagen parece estirado no cuenta (D-I8-52, P-26)", () => {
+  // los landmarks del video doblan cada dedo `g` grados; el avatar tiene los dedos cerrados
+  const puno = video.map((c) => ({ ...c, mano: { ...c.mano, right: c.mano.right.map((p, j): P3 => { const k = (j - 1) % 4, b = c.mano.right[j - k]; return j < 5 || k < 1 ? p : k === 1 ? [b[0], b[1] + 0.02, b[2]] : k === 2 ? [b[0], b[1] + 0.02, b[2] - 0.02] : [b[0], b[1], b[2] - 0.02]; }) } }));
+  const con = (g?: number): Serie => ({ ...ref, mano: { left: ref.mano.left.map(() => null), right: ref.mano.right.map((c) => c && { ...c, ...(g === undefined ? {} : { dobla: [g, g, g, g] }) }) } });
+  it("si los landmarks lo doblan 96°, el cuadro no se juzga", () => expect(medir(puno, con(96)).dedos.ok).toBeNull());
+  it("si los landmarks lo ven recto, un puño del avatar sigue fallando", () => { expect(medir(puno, con(20)).dedos.valor).toBe(0); expect(medir(puno, con(74)).dedos.ok).toBe(false); });
+  it("sin ese dato, la medida es la de siempre", () => expect(medir(puno, con()).dedos.ok).toBe(false));
+});
+
+describe("saltos y brazos que el video no muestra (D-I8-52, P-27)", () => {
+  const mueve = (f: (t: number) => P3): Cuadro[] => video.map((c, t) => { const d = f(t); return { ...c, mano: { ...c.mano, right: c.mano.right.map((p): P3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]]) } }; });
+  const una = mueve((t) => (t === 30 ? [0, 0.2, 0] : [0, 0, 0])), S = 0.34;
+  it("la mano que salta 20 cm en un cuadro falla; la de siempre, no", () => { expect(salto(ref, video, TR)).toBeLessThan(0.05); expect(salto(ref, una, TR)).toBeCloseTo(0.2, 1); expect(movimiento(ref, una, TR)[0].ok).toBe(false); });
+  it("si en el video la mano se mueve igual, no es un salto; si se mueve la mitad, sí", () => {
+    const en = (k: number): Serie => ({ ...ref, mano: { ...ref.mano, right: ref.mano.right.map((c, t) => c && { ...c, w: (t >= 30 ? [c.w[0], c.w[1] + (k * 0.2) / S] : c.w) as P2 }) } });
+    const sube = mueve((t) => (t >= 30 ? [0, 0.2, 0] : [0, 0, 0]));
+    expect(salto(en(1), sube, TR)).toBeLessThan(0.05); expect(salto(en(0.5), sube, TR)).toBeGreaterThan(0.15); expect(salto(ref, sube, TR)).toBeGreaterThan(0.15);
+  });
+  it("también cuenta el codo, y una mano que el video no ve", () => {
+    const codo = video.map((c, t) => (t === 20 ? { ...c, brazo: { ...c.brazo, right: { ...c.brazo.right, codo: [0.2, 1.1, 0] as P3 } } } : c));
+    expect(salto(ref, codo, TR)).toBeGreaterThan(0.3);
+    expect(salto({ ...ref, mano: { ...ref.mano, right: ref.mano.right.map(() => null) } }, una, TR)).toBeGreaterThan(0.15);
+  });
+  const brazo = (v: (t: number) => boolean): Serie => ({ ...ref, brazo: { left: Array.from({ length: T }, (_, t) => v(t)), right: Array(T).fill(true) } });
+  const alto = video.map((c) => ({ ...c, mano: { ...c.mano, left: c.mano.left.map((p): P3 => [p[0], p[1] + 0.4, p[2]]) } }));
+  it("un brazo levantado que el video no muestra falla; colgando, no", () => { expect(brazoDeMas(brazo(() => false), alto, TR)).toBe(T); expect(movimiento(brazo(() => false), alto, TR)[1].ok).toBe(false); expect(brazoDeMas(brazo(() => false), video, TR)).toBe(0); });
+  it("si el video lo muestra, o acaba de mostrarlo, no falla", () => { expect(brazoDeMas(brazo(() => true), alto, TR)).toBe(0); expect(brazoDeMas(brazo((t) => t < 50), alto, TR)).toBe(2); expect(brazoDeMas(brazo((t) => t < 40), alto, TR)).toBe(12); });
+  it("una referencia sin ese dato no se juzga", () => expect(movimiento(ref, alto, TR)[1].ok).toBeNull());
 });
 
 describe("contactos posibles", () => {

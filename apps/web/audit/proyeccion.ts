@@ -2,6 +2,7 @@
  * S2: el avatar proyectado al plano del video contra lo que se ve en el video. Cámara de frente y sin perspectiva; escala por
  * el ancho de hombros y el largo de palma de cada persona. Umbrales congelados: D-I8-13.
  */
+import { SUELTO } from "./ajuste_mano";
 import type { Cuadro } from "./avatar";
 import { ang, cuantil, DEG, dist, type Lado, mediana, type P3, sub } from "./geom";
 import type { CuadroRef, ManoRef, P2, Referencia, RefLetra } from "./referencia";
@@ -18,11 +19,15 @@ export const U2 = {
   contacto: 0.025,                     // metros, piel con piel
   enTronco: 0.25,                      // fracción de cuadros con la mano metida en el cuerpo
   trazo: 0.15, trazoTam: [0.7, 1.3],
+  // añadidos en T14, antes de medir (D-I8-52)
+  dobla: 75,                           // grados: desde aquí los landmarks no dan el dedo por estirado, y ese cuadro no cuenta en `dedos`
+  salto: 0.15, saltoVeces: 1.5,        // metros de un cuadro al siguiente, y cuántas veces lo que se mueve la mano en el video
+  brazo: 2,                            // cuadros seguidos con un brazo levantado que el video no muestra
 } as const;
 /** valores de partida (§5 y D-I8-11) que la calibración abrió: pasar el umbral y no esto se anota como leve */
 const PARTIDA: Record<string, readonly [number, number]> = { yemas: [0, 0.15], yemas_p90: [0, 0.3], amplitud: [0.9, 1.1], posicion: [0, 0.25], contacto_cara: [0, 0.02], contacto_manos: [0, 0.02] };
 /** qué cuenta como medible */
-const M = { ajuste: 0.2, minCuadros: 8, area: 0.1, recorrido: 0.15, cercaCara: 0.35, dMax: 8, claro: 0.15 };
+const M = { ajuste: 0.2, minCuadros: 8, area: 0.1, recorrido: 0.15, cercaCara: 0.35, dMax: 8, claro: 0.15, ventana: 2, entrada: 8 };
 const YEMAS = [4, 8, 12, 16, 20], LADOS: Lado[] = ["left", "right"];
 const red = (x: number) => Math.round(x * 1000) / 1000;
 const n2 = (a: P2, b: P2) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -39,8 +44,9 @@ export function medida(id: string, dice: string, v: number, dir: Dir, u: number 
 }
 
 /** un cuadro en unidades comunes: la muñeca en anchos de hombro desde el centro de los hombros; los dedos en palmas */
-interface Comun { w: P2; dedos: P2[]; ok: boolean[]; area: number; cara: P2 | null }
-export interface Serie { mano: Record<Lado, (Comun | null)[]>; T: number; razon: number }
+interface Comun { w: P2; dedos: P2[]; ok: boolean[]; area: number; cara: P2 | null; dobla?: number[] }
+/** `brazo`: en qué cuadros muestra el video cada brazo; solo en la referencia */
+export interface Serie { mano: Record<Lado, (Comun | null)[]>; T: number; razon: number; brazo?: Record<Lado, boolean[]> }
 
 const comun = (p: P2[], ok: boolean[], centro: P2, S: number, L: number, nariz: P2 | null): Comun => ({
   w: [(p[0][0] - centro[0]) / S, (p[0][1] - centro[1]) / S], dedos: p.map((q) => [(q[0] - p[0][0]) / L, (q[1] - p[0][1]) / L]), ok, area: area(p) / (L * L),
@@ -56,9 +62,10 @@ export function serieRef(ref: Referencia, reloj: (i: number) => number, T: numbe
     const mez = (p: P2, q: P2): P2 => [p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w];
     const centro = mez(A.centro, B.centro);
     if (!Number.isFinite(centro[0])) return null;
-    return comun(x.p.map((p, j) => mez(p, y.p[j])), x.ok.map((o, j) => o && y.ok[j]), centro, ref.hombros, ref.palma, A.nariz && B.nariz ? mez(A.nariz, B.nariz) : null);
+    return { ...comun(x.p.map((p, j) => mez(p, y.p[j])), x.ok.map((o, j) => o && y.ok[j]), centro, ref.hombros, ref.palma, A.nariz && B.nariz ? mez(A.nariz, B.nariz) : null), ...(x.dobla && y.dobla ? { dobla: x.dobla.map((d, j) => d + (y.dobla![j] - d) * w) } : {}) };
   };
-  return { T, razon: ref.palma / ref.hombros, mano: Object.fromEntries(LADOS.map((h) => [h, Array.from({ length: T }, (_, i) => en(h, i))])) as Serie["mano"] };
+  const ve = (h: Lado, i: number) => { const t = reloj(i), n = ref.cuadros.length - 1; return [Math.floor(t + 1e-6), Math.ceil(t - 1e-6)].some((k) => ref.cuadros[Math.min(n, Math.max(0, k))].brazo?.[h]); };
+  return { T, razon: ref.palma / ref.hombros, ...(ref.cuadros[0]?.brazo ? { brazo: Object.fromEntries(LADOS.map((h) => [h, Array.from({ length: T }, (_, i) => ve(h, i))])) as Record<Lado, boolean[]> } : {}), mano: Object.fromEntries(LADOS.map((h) => [h, Array.from({ length: T }, (_, i) => en(h, i))])) as Serie["mano"] };
 }
 const plano = (p: P3): P2 => [p[0], p[1]];
 /** `palma`: largo de palma, si no se puede tomar del primer cuadro (landmarks, capas.ts) */
@@ -148,7 +155,7 @@ export function comparar(ref: Serie, av: Serie, C: Cuadro[], tr: Tramo): Medicio
     const b = f * 4 + 1, q = r.dedos;
     if (![b, b + 1, b + 3].every((j) => r.ok[j])) continue;
     const largo = f === 4 ? 0.7 : 0.9, dobl = doblez3(H, f), medio = Math.hypot(q[9][0], q[9][1]);
-    if (n2(q[b + 3], q[b]) >= 0.85 * largo) { claros++; if (dobl[1] + dobl[2] <= 75) bien++; }
+    if (n2(q[b + 3], q[b]) >= 0.85 * largo) { if (r.dobla && r.dobla[f - 1] >= U2.dobla) continue; claros++; if (dobl[1] + dobl[2] <= 75) bien++; }
     else if (medio >= 0.75 && Math.hypot(...q[b + 3]) < Math.hypot(...q[b + 1]) - 0.15) { claros++; if (dobl[0] + dobl[1] + dobl[2] >= 90) bien++; }
   }
   const amp: { r: number; a: number }[] = [], vel: number[] = [];
@@ -185,6 +192,38 @@ export function comparar(ref: Serie, av: Serie, C: Cuadro[], tr: Tramo): Medicio
     medida("escala", "corrección de escala aplicada", oNaN(s), "info"),
   ] };
 }
+
+/** lo más que se mueven la muñeca o el codo de un cuadro al siguiente (m) sin que la mano del video se mueva así en esos cuadros (D-I8-52) */
+export function salto(ref: Serie, C: Cuadro[], tr: Tramo): number {
+  const S = dist(C[0].brazo.left.hombro, C[0].brazo.right.hombro); let peor = 0;
+  for (const h of LADOS) {
+    const R = ref.mano[h], v = (t: number) => { const a = R[t - 1], b = R[t]; return a && b && a.ok[0] && b.ok[0] ? n2(a.w, b.w) * S : 0; };
+    for (let t = tr.a + 1; t < tr.b; t++) {
+      const d = Math.max(dist(C[t].mano[h][0], C[t - 1].mano[h][0]), dist(C[t].brazo[h].codo, C[t - 1].brazo[h].codo));
+      if (d <= peor) continue;
+      let video = 0; for (let u = Math.max(1, t - M.ventana); u <= Math.min(R.length - 1, t + M.ventana); u++) video = Math.max(video, v(u));
+      if (d > U2.saltoVeces * video) peor = d;
+    }
+  }
+  return peor;
+}
+/** la racha más larga (cuadros) con un brazo levantado que el video no muestra, lejos de cuando lo muestra: ahí el brazo entra o sale (D-I8-52) */
+export function brazoDeMas(ref: Serie, C: Cuadro[], tr: Tramo): number {
+  if (!ref.brazo) return NaN;
+  const S = dist(C[0].brazo.left.hombro, C[0].brazo.right.hombro); let peor = 0;
+  for (const h of LADOS) {
+    const V = ref.brazo[h]; let n = 0;
+    for (let t = tr.a; t < tr.b; t++) {
+      const cerca = V.slice(Math.max(0, t - M.entrada), t + M.entrada + 1).some(Boolean), y = (C[t].brazo.left.hombro[1] + C[t].brazo.right.hombro[1]) / 2;
+      n = !cerca && (y - C[t].mano[h][0][1]) / S < SUELTO.alto ? n + 1 : 0; peor = Math.max(peor, n);
+    }
+  }
+  return peor;
+}
+export const movimiento = (ref: Serie, C: Cuadro[], tr: Tramo): Rasgo[] => [
+  medida("salto", "salto de la mano o del codo en un cuadro, que el video no muestra (m)", salto(ref, C, tr), "max", U2.salto),
+  medida("brazo_de_mas", "cuadros seguidos con un brazo levantado que el video no muestra", brazoDeMas(ref, C, tr), "max", U2.brazo),
+];
 
 /** tramos (≥ 3 cuadros) donde el video permite un contacto: es una imagen plana, así que el contacto es posible, no seguro */
 export interface Tramos { cara: Record<Lado, Tramo[]>; manos: Tramo[] }

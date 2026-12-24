@@ -798,6 +798,24 @@ Escrito tras probar con palabras de desarrollo y antes de preparar el primer lot
 - **Otro defecto de `contacto_cara`, hallado al escribir la prueba del hombro:** en Woman, la piel del mentón está unida sobre todo al hueso del cuello y la medida solo cuenta como cabeza los vértices con un 60 % de su peso. Tocar el mentón marca unos 3 cm
   aunque la yema esté encima. Contándolo, de las 97 que fallan hoy pasarían 7; pesa más cuando la mano ya llega (GRATEFUL, THANKFUL, SISTER o MAD quedan entre 2,5 y 2,8 cm). Va a P-30: la medida no se toca.
 
+## D-I8-52 — `dedos` no juzga los puños dudosos; el banco mide saltos y brazos de más (T14, P-26 y P-27, 2026-12-24)
+
+Escrito antes de medir ninguna palabra con estas medidas; solo se probaron con datos inventados (`proyeccion.test.ts`). Lo decidió la persona. El resto de U2 no cambia.
+
+1. **`dedos` (P-26).** Un dedo que en la imagen parece estirado solo cuenta si, además, los landmarks del video lo doblan menos de 75° entre las dos últimas articulaciones (el mismo límite con que la medida da por estirado el dedo del avatar). Si no, ese dedo no se juzga en ese cuadro: no
+   cuenta ni a favor ni en contra. El doblez sale de la segunda detección, la del recorte ampliado, con su profundidad; si falta, de la primera. La profundidad no es fiable y por eso solo quita cuadros dudosos, nunca hace fallar nada.
+2. **`salto` (P-27).** Lo más que se mueven la muñeca o el codo de un cuadro al siguiente, en metros, dentro del tramo que se compara. **Falla si pasa de 0,15 m**, que son 4,5 m/s: es el tope de D-I8-33 y con el que D-I8-44 contó los saltos. No cuenta si el video muestra
+   un movimiento parecido: si la muñeca del video, a 2 cuadros o menos (el desfase que admite U2), se mueve al menos 1/1,5 de eso (la proporción de D-I8-31). Si el video no ve la mano, cuenta.
+3. **`brazo_de_mas` (P-27).** La racha más larga de cuadros en que el avatar tiene la muñeca a menos de 0,9 anchos de hombro bajo los hombros y el video no muestra ese brazo. "No lo muestra" es lo que quitan D-I8-44 y D-I8-46 (`sinSupuestas`), aplicado a las detecciones del video y no al clip.
+   Los 8 cuadros vecinos a uno en que sí lo muestra no cuentan: es lo que tarda el brazo en entrar o salir. **Falla desde 3 cuadros** (0,1 s).
+4. **Cuándo son válidas,** en las 24 palabras de D-I8-11 y en los dos avatares, al menos en el 90 % de los casos medibles: (a) con los dedos todos estirados o todos cerrados, `dedos` falla en una de las dos; (b) un brazo que se corre 40° en un solo cuadro hace fallar `salto`; (c) un brazo
+   izquierdo doblado a la altura del pecho, donde el video no muestra ninguno, hace fallar `brazo_de_mas`. Van en `--autoprueba`.
+5. **Comprobación en imagen.** De las palabras que pasen a ROJA solo por `salto` o solo por `brazo_de_mas`, miro 12 de cada una, por hash `T14-ojo:<palabra>`, en los cuadros de la falla y junto al video. **Si menos de la mitad son defectos de verdad, esa medida queda como informativa**
+   y no decide estados. Lo mismo, al revés, con 12 que pasen de ROJA a AMARILLA por `dedos`: si en más de 3 el avatar abre un puño o cierra un dedo estirado, vuelven todas a ROJA y la corrección no se adopta.
+6. **Causa de la falla** (D-I8-21): `brazo_de_mas` es de extracción, porque la muñeca la supone MediaPipe. Un `salto` que ya está en la pose calculada es del solver; si no, del avatar.
+7. **Cómo se informa.** Los clips no cambian en este paso. Las palabras que cambien de estado se cuentan como "por la medida", aparte de las que cambien por el avatar.
+8. **Volver atrás:** revertir el commit y repetir `--todo` y `pnpm audit:states`.
+
 ## Umbrales
 
-Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
+Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52, por decisión de la persona. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

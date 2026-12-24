@@ -252,7 +252,7 @@ export const entrePalmas = (side: Side, a: V3[], b: V3[]) => qangle(qmul(handWor
  */
 const SUPUESTO = { confianza: 0.8, hueco: 15, lejos: 1, cerca: 0.6 };
 /** decimotercera vuelta (D-I8-46): la muñeca está levantada si queda a menos de eso bajo los hombros (anchos de hombro); con esos cuadros o menos en todo el clip, la mano detectada es una falsa alarma */
-const SUELTO = { alto: 0.9, mano: 3 };
+export const SUELTO = { alto: 0.9, mano: 3 };
 /** quita lo que MediaPipe solo supone: el brazo que el video no muestra queda colgando en vez de subir y bajar, y una mano detectada dos veces deja de contar como las dos */
 export function sinSupuestas(F: Float32Array, aspect: number): { F: Float32Array; quitados: number; /** de ellos, los del brazo que se levanta sin que la mano se vea ni antes ni después */ sueltos: number } {
   const o = new Float32Array(F), T = F.length / (132 * 4); let quitados = 0, sueltos = 0;

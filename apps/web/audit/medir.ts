@@ -3,7 +3,7 @@ import type { AvatarNode, Cuadro } from "./avatar";
 import { type Animacion, type Catalogo, reloj } from "./catalogo";
 import { distNubes, type Lado, type P3 } from "./geom";
 import { landmarksDe, type Lectura, type Modelos } from "./modelos";
-import { comparar, compararLetra, compararTrazo, contactosPosibles, medida, serieAvatar, serieRef, type Serie, type Tramo, U2 } from "./proyeccion";
+import { comparar, compararLetra, compararTrazo, contactosPosibles, medida, movimiento, serieAvatar, serieRef, type Serie, type Tramo, U2 } from "./proyeccion";
 import { ATRAVIESA, atraviesa, Mano, type Rasgo, rasgos, rasgosGirados } from "./rasgos";
 import type { CuadroRef, Referencia, RefLetra } from "./referencia";
 
@@ -46,7 +46,7 @@ export function medirSerie(av: AvatarNode, a: Pick<Animacion, "poses" | "base">,
   const m = comparar(ref, serieAvatar(cuadros), cuadros, tr);
   // la peor de las dos manos, solo en los cuadros en que el video la muestra
   const dentro = LADOS.filter((h) => tapada[h].length >= 8).map((h) => tapada[h].reduce((x, y) => x + y, 0) / tapada[h].length);
-  const todas = [...m.medidas, medida("en_tronco", "cuadros con la mano metida en el cuerpo (fracción)", max(dentro), "max", U2.enTronco), medida("contacto_cara", "contacto posible con la cara: distancia de la piel (m)", max(cara), "max", U2.contacto), medida("contacto_manos", "contacto posible entre manos: distancia de la piel (m)", max(manos), "max", U2.contacto)];
+  const todas = [...m.medidas, medida("en_tronco", "cuadros con la mano metida en el cuerpo (fracción)", max(dentro), "max", U2.enTronco), medida("contacto_cara", "contacto posible con la cara: distancia de la piel (m)", max(cara), "max", U2.contacto), medida("contacto_manos", "contacto posible entre manos: distancia de la piel (m)", max(manos), "max", U2.contacto), ...movimiento(ref, cuadros, tr)];
   return { s1: todas.filter((x) => S1_PALABRA.has(x.id)), s2: todas.filter((x) => !S1_PALABRA.has(x.id)), s4: null, medible: m.medible, cuadros };
 }
 export function serieDe(a: Animacion, ref: Referencia) {

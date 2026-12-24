@@ -1,13 +1,13 @@
 /**
  * ¿Se puede confiar en el banco? Introduce los cuatro errores conocidos de T05 en los avatares activos y comprueba que cada uno se
- * detecta con la medida que le corresponde. Criterios fijados antes de medir: D-I8-11.
+ * detecta con la medida que le corresponde. Criterios fijados antes de medir: D-I8-11; los tres de T14, D-I8-52.
  */
 import { createHash } from "node:crypto";
 import type { RigPose } from "@signseal/asl-core";
 import type { AvatarNode } from "./avatar";
 import { cargarAvatar } from "./avatar";
 import { type Animacion, cargarCatalogo, type Catalogo, glb, letra, palabra, type Quien, QUIENES } from "./catalogo";
-import { dedosCruzados, desfasar, landmarksEspejados, manoEspejada, pinzaAbierta } from "./errores";
+import { brazoLevantado, brazoQueSalta, dedosCruzados, dedosIguales, desfasar, landmarksEspejados, manoEspejada, pinzaAbierta } from "./errores";
 import { type P3 } from "./geom";
 import { medirLetra, medirPalabra, medirSerie, recorrer, serieDe, tramoDe } from "./medir";
 import { compararLetra, serieAvatar } from "./proyeccion";
@@ -55,20 +55,30 @@ export async function autoprueba(quienes: readonly Quien[] = QUIENES): Promise<C
 
     // 3. errores en palabras reales
     let propias = 0, peorP = 0, nD = 0, okD = 0, nE = 0, okE = 0; const cambios: number[] = [], noD: string[] = [], noE: string[] = [], noP: string[] = [];
+    let nG = 0, okG = 0, nS = 0, okS = 0, nB = 0, okB = 0; const noG: string[] = [], noS: string[] = [], noB: string[] = [];
     for (const s of palabras) {
       const a = await palabra(cat, s); if (!a.ref) continue;
       const tr = tramoDe(a), { cara } = serieDe(a, a.ref);
-      const yo = medirSerie(av, a, tr, serieAvatar(recorrer(av, a)), cara, a.ref.hombros), rs = [...yo.s1, ...yo.s2].filter((r) => !r.id.startsWith("contacto"));
+      const yo = medirSerie(av, a, tr, serieAvatar(recorrer(av, a)), cara, a.ref.hombros), rs = [...yo.s1, ...yo.s2].filter((r) => !r.id.startsWith("contacto") && r.id !== "salto");   // contra sí mismo en 2D, un movimiento en profundidad parece un salto
       propias++; peorP = Math.max(peorP, dar(rs, "yemas_p90").valor || 0); if (rs.some((r) => r.ok === false)) noP.push(s.glosa);
       const antes = await medirPalabra(av, a, null), tarde = await medirPalabra(av, { ...a, poses: desfasar(a.poses, 5) }, null);
       const d0 = dar(antes.s2, "desfase").valor, d1 = dar(tarde.s2, "desfase").valor;
       if (Number.isFinite(d0)) { nD++; cambios.push(d1 - d0); if (Math.abs(d1 - d0 - 5) <= 1) okD++; else noD.push(`${s.glosa} (${d0} → ${d1})`); }
       const esp = await medirPalabra(av, await palabra(cat, s, landmarksEspejados), null), p0 = dar(antes.s1, "palma"), p1 = dar(esp.s1, "palma");
       if (p0.ok) { nE++; if (p1.ok === false) okE++; else noE.push(`${s.glosa} (${p0.valor} → ${p1.valor})`); }
+      // D-I8-52: el puño y la mano abierta no pueden pasar los dos; una mano que salta un cuadro; un brazo que el video no muestra
+      const mide = async (poses: RigPose[], id: string) => { const m = await medirPalabra(av, con(a, poses) as typeof a, null); return dar([...m.s1, ...m.s2], id); };
+      if (dar(antes.s1, "dedos").ok !== null) { nG++; const [x, y] = [await mide(dedosIguales(a.poses, 0), "dedos"), await mide(dedosIguales(a.poses, 80), "dedos")]; if (x.ok === false || y.ok === false) okG++; else noG.push(`${s.glosa} (${x.valor} y ${y.valor})`); }
+      const v0 = dar(antes.s2, "salto"), b0 = dar(antes.s2, "brazo_de_mas"), { serie } = serieDe(a, a.ref);
+      if (v0.ok) { nS++; const x = await mide(brazoQueSalta(a.poses, Math.round((tr.a + tr.b) / 2)), "salto"); if (x.ok === false) okS++; else noS.push(`${s.glosa} (${v0.valor} → ${x.valor})`); }
+      if (b0.ok && serie.brazo && !serie.brazo.left.some(Boolean)) { nB++; const x = await mide(brazoLevantado(a.poses), "brazo_de_mas"); if (x.ok === false) okB++; else noB.push(`${s.glosa} (${b0.valor} → ${x.valor})`); }
     }
     pon("palabras contra sí mismas", { ok: propias > 0 && !noP.length && peorP < 0.01, detalle: `${propias} palabras; error p90 máximo ${peorP} palmas; con fallas: ${noP.join(", ") || "ninguna"}` });
     pon("desfase de 5 cuadros", { ok: nD >= 12 && okD / nD >= 0.9, detalle: `cambia 5 ± 1 en ${pct(okD, nD)} medibles (${palabras.length - nD} no medibles); no: ${noD.join(", ") || "ninguna"}` });
     pon("mano espejada en palabras", { ok: nE >= 12 && okE / nE >= 0.9, detalle: `palma falla en ${pct(okE, nE)} que antes pasaban; no: ${noE.join(", ") || "ninguna"}` });
+    pon("puño y mano abierta", { ok: nG >= 12 && okG / nG >= 0.9, detalle: `dedos falla con uno de los dos en ${pct(okG, nG)} medibles; no: ${noG.join(", ") || "ninguna"}` });
+    pon("mano que salta un cuadro", { ok: nS >= 12 && okS / nS >= 0.9, detalle: `salto falla en ${pct(okS, nS)} que antes pasaban; no: ${noS.join(", ") || "ninguna"}` });
+    pon("brazo que el video no muestra", { ok: nB >= 6 && okB / nB >= 0.9, detalle: `brazo_de_mas falla en ${pct(okB, nB)} con ese brazo fuera del video; no: ${noB.join(", ") || "ninguna"}` });
   }
   return out;
 }
