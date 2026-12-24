@@ -17,7 +17,7 @@ export interface LpEntry {
   /** contacto pulgar–dedo por cuadro de un clip con la mano ajustada al video (T11) */
   touch?: { left?: string; right?: string };
   /** pasos de limpieza de `videoPoses` encendidos solo en esta palabra (T11): `soft` quita el retraso, `depth` lleva la mano hasta la cara, `face` usa las medidas de la cara del avatar, `skin` lleva la yema que toca hasta su piel, `hands` junta las dos manos donde se tocan, `entry` reparte el salto de una mano que aparece y `high` lleva la mano a la altura del video (T12) */
-  steps?: { soft?: boolean; depth?: boolean; face?: boolean; skin?: boolean; hands?: boolean; entry?: boolean; high?: boolean };
+  steps?: { soft?: boolean; depth?: boolean; face?: boolean; skin?: boolean; shoulder?: boolean; hands?: boolean; entry?: boolean; high?: boolean };
   /** contacto con la cara (T12): tramos de cuadros del clip desde `t`, con las yemas que tocan y, por cuadro, [X, Y, peso] de `FaceTouch` */
   skin?: { left?: SkinSpan[]; right?: SkinSpan[] };
   /** contacto entre las manos (T12): tramos desde `t`, con el landmark de cada mano que toca y, por cuadro, [X, Y, peso] de `HandTouch` */

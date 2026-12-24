@@ -350,7 +350,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     let half = 0.05; while (half < 0.12 && !out(half) && !out(-half)) half += 0.005;
     return { front, half, top: 0.16, chin: -faceFit.chin };
   })();
-  const TIP_OF: Record<number, FingerName> = { 4: "thumb", 8: "index", 12: "middle", 16: "ring", 20: "little" }, SKIN = { tilt: 20 * DEG, room: 0.01, free: 0.015 };
+  const TIP_OF: Record<number, FingerName> = { 4: "thumb", 8: "index", 12: "middle", 16: "ring", 20: "little" }, SKIN = { tilt: 20 * DEG, room: 0.01, free: 0.015, give: 0.03 };
   /**
    * Cuánto hay que mover y girar la mano para que sus yemas `s.tips` queden sobre el punto `s.at` de la cara, con el primer punto de la mano apoyado en la piel. Los
    * landmarks casi no traen profundidad y dejan la mano plana junto a la cara, con la muñeca pegada al hombro, más cerca de lo que el codo permite: entonces la
@@ -379,6 +379,18 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     // si ni así llega, la mano se separa de la cara hacia delante: acercarla al hombro en línea recta la correría de lado, y el codo saltaría
     if (best.room < 0) { const T = W.clone().add(best.d).sub(S), flat = Math.hypot(T.x, T.y); if (flat < dMin) best.d.z += Math.max(0, Math.sqrt(dMin * dMin - flat * flat) - T.z); }
     return best;
+  };
+  /**
+   * El hombro cede (`pose.shoulder`, I8, T13): si la muñeca tiene que ir más cerca del hombro de lo que deja el codo (`dMin`), la clavícula lo aparta de ahí lo que falta,
+   * hasta `most` metros, como hace quien se toca la cara. `delta` se corrige para que la muñeca vaya al mismo punto
+   */
+  const lend = (side: Side, W: THREE.Vector3, delta: THREE.Vector3, dMin: number, most: number) => {
+    const sh = B(`${side}Shoulder`)!, S = wpos(B(`${side}UpperArm`)!), J = wpos(sh), T = W.clone().add(delta), away = S.clone().sub(T), need = clamp(dMin - away.length(), 0, most);
+    if (need < 1e-4 || away.lengthSq() < 1e-8) return;
+    // la clavícula solo gira: se quita del empuje lo que la estiraría
+    const arm = S.clone().sub(J), n = arm.clone().normalize(), side_ = away.normalize().addScaledVector(n, -away.dot(n)); if (side_.lengthSq() < 1e-4) return;
+    rotW(sh, new THREE.Quaternion().setFromAxisAngle(n.clone().cross(side_).normalize(), Math.min(need / side_.length(), most) / arm.length()));
+    delta.copy(T).sub(wpos(B(`${side}Hand`)!));
   };
   /** mueve la muñeca `delta` metros con IK de dos huesos, en el plano del codo; la mano queda con la orientación `hq`. `turn`: cuánto gira el codo con la dirección hombro–mano */
   const moveHand = (side: Side, delta: THREE.Vector3, hq: THREE.Quaternion, turn: number) => {
@@ -458,7 +470,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       if (!ws) continue;
       delta.multiplyScalar(1 / ws);
       const hq = wquat(hd), S = wpos(ua), E = wpos(la), W = wpos(hd), a = E.distanceTo(S), b = W.distanceTo(E), dMin = Math.max(Math.abs(a - b) + 1e-4, Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow))));
-      const sk = pose.skin?.[side], ds = sk && sk.w > 1e-3 && faceSkin ? toSkin(side, sk, noseNow, S, dMin + SKIN.room) : null, turnW = Math.max(pose.anchor ?? 0, ds ? sk!.w : 0);
+      const sk = pose.skin?.[side], give = sk && B(`${side}Shoulder`) ? SKIN.give * (pose.shoulder ?? 0) : 0, ds = sk && sk.w > 1e-3 && faceSkin ? toSkin(side, sk, noseNow, S, dMin + SKIN.room - give) : null, turnW = Math.max(pose.anchor ?? 0, ds ? sk!.w : 0);
       // sobre el tronco, a la misma altura que en el video entre el vientre y el mentón (`pose.high`, I8, T12)
       const hg = chinHead === null ? undefined : pose.high?.[side], low = gSh.y - TRUNK_LOW * SHOULDER_WIDTH * reachScale.body; if (hg && hg.w > 1e-3) delta.y += (low + hg.u * (wpos(hb).y + chinHead! - low) - W.y - delta.y) * hg.w;
       if (ds) { delta.lerp(ds.d, sk!.w); hq.premultiply(new THREE.Quaternion().slerp(ds.q, sk!.w)); }
@@ -476,6 +488,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       }
       { const mt = tip(side, "middle"), cm = V3(f.pos[CBI[`${side}MiddleTip`]]); const r3 = (v: THREE.Vector3) => [v.x, v.y, v.z].map((x) => +x.toFixed(3));
         reachDbg[side] = { dx: +delta.length().toFixed(3), cTip: r3(cm.clone().sub(cn)), gTip: mt ? r3(mt.clone().sub(noseNow)) : null, lift: +lift.toFixed(3) }; }
+      if (give && ds) lend(side, W, delta, dMin + SKIN.room, give * sk!.w);
       if (delta.lengthSq() < 1e-8) continue;
       moveHand(side, delta, hq, turnW);
     }

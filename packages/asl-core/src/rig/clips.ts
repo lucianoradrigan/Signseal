@@ -461,8 +461,8 @@ export function wristHeights(ps: RigPose[], frames: Float32Array, aspect: number
   }
 }
 
-export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean; face: boolean; skin: boolean; hands: boolean; entry: boolean; high: boolean }
-export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false, hands: false, entry: false, high: false };
+export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean; face: boolean; skin: boolean; shoulder: boolean; hands: boolean; entry: boolean; high: boolean }
+export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false, shoulder: false, hands: false, entry: false, high: false };
 
 /**
  * poses de una seña desde sus landmarks; `shapes`: formas asignadas y revisadas de la palabra, si las tiene. `touch`: contacto pulgar–dedo por
@@ -486,6 +486,7 @@ export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps
   if (steps.high) wristHeights(ps, frames, aspect);
   if (steps.face) for (const p of ps) p.anchor = 1;
   if (steps.skin && skin) ps.forEach((p, t) => { for (const side of ["left", "right"] as const) { const c = skin[side]?.[t]; if (c) (p.skin ??= {})[side] = c; } });
+  if (steps.shoulder) for (const p of ps) if (p.skin) p.shoulder = 1;
   if (steps.hands && hands) ps.forEach((p, t) => { const c = hands[t]; if (c) p.hands = c; });
   return ps;
 }

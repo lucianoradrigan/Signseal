@@ -38,6 +38,12 @@ describe("contacto con la piel de la cara", () => {
     expect(b).toEqual(a); expect(c.map((p) => p.rot)).toEqual(a.map((p) => p.rot)); expect(c[20].skin).toEqual({ right: skin.right[20] }); expect(c[0].skin).toBeUndefined();
     expect(videoPoses(f, 1, { ...VIDEO_STEPS, skin: true })).toEqual(a);
   });
+  it("el hombro solo puede ceder con su paso y durante el contacto, y viaja con la pose (D-I8-51)", () => {
+    const f = frames(), skin = { right: faceTrack(f, 1, "right") }, on = { ...VIDEO_STEPS, skin: true, shoulder: true }, a = videoPoses(f, 1, { ...VIDEO_STEPS, skin: true }, [], undefined, skin), b = videoPoses(f, 1, on, [], undefined, skin);
+    expect(b.map((p) => !!p.shoulder)).toEqual(a.map((p) => !!p.skin)); expect(b.map(({ shoulder: _, ...p }) => p)).toEqual(a); expect(videoPoses(f, 1, on).some((p) => p.shoulder)).toBe(false);
+    const p = b[20], r = restPose(); expect(clonePose(p).shoulder).toBe(1); expect(mirrorPose(p).shoulder).toBe(1); expect(slerpPose(p, r, 0.25).shoulder).toBe(0.75); expect(slerpPose(r, p, 0.25).shoulder).toBe(0.25);
+    for (const q of [clonePose(r), mirrorPose(r), slerpPose(r, r, 0.5)]) expect("shoulder" in q).toBe(false);
+  });
   it("se copia, se espeja con la mano y se mezcla poco a poco", () => {
     const s: FaceTouch = { tips: [8, 12], at: [0.5, -0.4], w: 1 }, p = { ...restPose(), skin: { right: s } }, r = restPose();
     expect(clonePose(p).skin).toEqual({ right: s }); expect(mirrorPose(p).skin).toEqual({ left: { ...s, at: [-0.5, -0.4] }, right: undefined }); expect(mirrorPose(mirrorPose(p)).skin?.right).toEqual(s);

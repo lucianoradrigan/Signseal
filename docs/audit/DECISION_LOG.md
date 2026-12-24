@@ -766,6 +766,38 @@ Escrito tras probar con palabras de desarrollo y antes de preparar el primer lot
    Las de clip cortado (D-I8-33) comparan las señales con el mismo clip completo sin ajustar, que dura lo mismo. No entran las que cambian de video: lo de hoy es otra seña y las señales no se pueden comparar.
 7. **Volver atrás:** quitar la palabra de `palabras` en `activos.json`; las del grupo (b), apuntarlas a `palabras/ajustadas_antes.json`. Los clips terminan en `_aj14.f16` y el lote lleva `"ajuste": 14`.
 
+### Resultado de la decimocuarta vuelta: abandonada (T13, 2026-12-24)
+
+- Lotes 227 y 228, 28 palabras que cumplen la regla medida. MediaPipe: 15 mejoran, 2 igual, 11 empeoran. Imagen a ciegas: 10 mejoran, 8 igual, 10 empeoran. El punto 3 pedía más mejoras que retrocesos en las dos, así que no hay más lotes de esta vuelta.
+- **La imagen depende de dos juicios.** En el lote 227 quedaron dos versiones escritas de mis juicios, las dos sin haber visto los números: `stay` (= o B) y `next year` (A o =). No sé cuál es la buena, así que en cada una vale la menos favorable al clip
+  nuevo. Con las otras dos habría salido 11 a 9 y la vuelta seguiría. Lo elegí antes de medir el lote 228.
+- Entran las 5 que cumplen solas todo el punto 2 (INDEPENDENT, FRONT YARD, SPANISH, ERRANDS y BORED). En la prueba de 40, que tampoco pasó, cumplían solas 11 de 40: parte de estas 5 puede ser azar.
+
+## D-I8-51 — `contacto_cara` da falsas alarmas; decimoquinta vuelta: el hombro cede (T13, 2026-12-24)
+
+Escrito tras probar con palabras de desarrollo y antes de preparar el primer lote de esta vuelta.
+
+1. **Qué pasa.** 98 ROJA fallaban en `contacto_cara`. La medida cuenta como contacto posible cualquier yema quieta sobre el óvalo de la cara en la imagen, aunque la mano esté delante sin tocar. Miré tres fotogramas del video de cada una: en 23 toca, en 13 no
+   se distingue y en 62 está delante (`contacto_cara_visto.json`). En esas 62 no hay nada que corregir y forzar el contacto empeoraría la seña. **Los umbrales y la medida no cambian** (D-I8-13): la pregunta es P-30 y la decide la persona.
+2. **Qué falta en las que sí tocan.** Para tocarse la cara hay que acercar la muñeca al hombro más de lo que deja el codo, sobre todo en Woman. El contacto de la quinta vuelta inclina la mano hasta 20° y, si no basta, la deja separada.
+3. **Paso nuevo, `shoulder`, apagado por defecto y solo por palabra:** la clavícula gira lo que falta, hasta 3 cm (unos 12°), y el resto lo hace la inclinación de antes. Solo actúa durante el contacto y si el codo está al límite. Va con `skin` y `entry`, y con las cinco formas de
+   contacto de D-I8-43. Los dedos y el clip no cambian: se parte de lo que se ve hoy.
+4. **Cómo se eligió:** con 30 de las 36, solo mirando las medidas. DELICIOUS, PEACH y WITCH pasan de 3,3–3,7 cm a 0,8–1,8 cm en Woman; en otras no cambia nada. Las 30 entran luego en los lotes, así que ese resultado es optimista.
+5. **Quiénes entran, una sola vez,** por hash `T13-lote15:<palabra>`: las de `toca` y `dudosa` que sigan ROJA y fallen en `contacto_cara`.
+6. **Condiciones para activar:** las de D-I8-50, puntos 1 y 2, sin cambios. Los juicios a ciegas se escriben una sola vez, en el archivo. Además se rechaza a la vista un hombro o un cuello deformado, y una yema que toque donde el video no toca.
+7. **Cuándo se abandona:** como en D-I8-50, punto 3. Las que cumplen solas se activan igual.
+8. **Volver atrás:** las ya ajustadas, a `palabras/ajustadas_antes.json`; las demás, quitándolas de `palabras` en `activos.json`. El lote lleva `"ajuste": 15`.
+
+### Resultado de la decimoquinta vuelta: abandonada (T13, 2026-12-24)
+
+- Lotes 229 y 230, 35 palabras, con lo que se acaban las que podían entrar. 9 cumplen la regla medida. MediaPipe: 4 mejoran, 5 empeoran. Contactos: mejoran en las 9. Imagen a ciegas: 5 mejoran, 3 igual, 1 empeora. No hay más mejoras que retrocesos en
+  MediaPipe, así que la vuelta se abandona.
+- Entran ORDER y SOCIAL WORKER. SNAKE cumplía las señales y se rechazó a la vista: la muñeca de Woman se rasga y en el video la mano no toca la cara. IGNORE y JUICE se ven mejor (la mano llega a la boca y a la mejilla), pero MediaPipe
+  empeora más de 0,02 en un avatar y el criterio las deja fuera. Una mano sobre una cara es difícil de leer para MediaPipe; no se cambia el criterio después de medir.
+- A 14 las dejó fuera el recorrido (P-23): tocar la cara lo alarga, a veces porque la mano de Woman empieza más lejos que la de quien seña.
+- **Otro defecto de `contacto_cara`, hallado al escribir la prueba del hombro:** en Woman, la piel del mentón está unida sobre todo al hueso del cuello y la medida solo cuenta como cabeza los vértices con un 60 % de su peso. Tocar el mentón marca unos 3 cm
+  aunque la yema esté encima. Contándolo, de las 97 que fallan hoy pasarían 7; pesa más cuando la mano ya llega (GRATEFUL, THANKFUL, SISTER o MAD quedan entre 2,5 y 2,8 cm). Va a P-30: la medida no se toca.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -44,6 +44,15 @@ describe("ajuste de la mano a la imagen", () => {
       expect(suelto.cambio).toBeGreaterThan(0.1); expect(firme.cambio).toBeLessThan(0.7 * suelto.cambio); expect(firme.abierta).toBeCloseTo(suelto.abierta, 9);
     } finally { Object.assign(PESOS, antes); }
   });
+  it("decimocuarta vuelta (D-I8-50): con los dedos rígidos, la mano gira hacia la imagen y los dedos conservan su doblez", () => {
+    // palma de frente, con los dedos doblados hacia atrás y la profundidad aplastada: la imagen los muestra cortos y el clip, casi rectos. Con la rigidez de siempre se doblan; con 10, casi nada
+    const palma = mano(30).map((q) => rigMath.qrot(rigMath.qaxis([1, 0, 0], Math.PI / 2), q) as P3), f = clip(palma, () => 0.3), antes = PESOS.angulo;
+    const doblez = (p: P3[]) => { const u = rigMath.sub(p[6], p[5]), v = rigMath.sub(p[8], p[7]), c = rigMath.dot(u, v) / (rigMath.len(u) * rigMath.len(v)); return (Math.acos(Math.max(-1, Math.min(1, c))) * 180) / Math.PI; };
+    try {
+      const de = (k: number) => { PESOS.angulo = k; return doblez(leer(ajustarManos(f, 1, PALMA, ambas, 1).frames, 3)); }, quietos = de(100);
+      expect(Math.abs(de(10) - quietos)).toBeLessThan(3); expect(Math.abs(de(0.05) - quietos)).toBeGreaterThan(10);
+    } finally { PESOS.angulo = antes; }
+  });
   it("cuarta vuelta (D-I8-36): correr la mano mueve sus 21 puntos en el plano y nada más", () => {
     const f = clip(mano(10), () => 1); f.set([0.5, 0.5, 0, 1], (2 * K + 100) * 4); const d = Array.from({ length: T }, (_, t) => (t === 2 ? ([0.1, 0.05] as const) : null)), g = correrManos(f, 2, { left: d, right: d });
     for (let t = 0; t < T; t++) for (let j = 0; j < K; j++) { const i = (t * K + j) * 4, va = t === 2 && j >= 21 && j < 42; if (Number.isNaN(f[i])) { expect(g[i]).toBeNaN(); continue; } expect(g[i] - f[i]).toBeCloseTo(va ? 0.05 : 0, 5); expect(g[i + 1] - f[i + 1]).toBeCloseTo(va ? -0.05 : 0, 5); expect(g[i + 2]).toBe(f[i + 2]); }

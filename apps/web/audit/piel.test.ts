@@ -21,7 +21,7 @@ describe.each(casos)("yema sobre la cara en el avatar %s", (_, archivo) => {
   const mira = (p: RigPose) => { av.sostener(p); const C = av.cuadro(), y = C.mano.right[8], n = C.nariz; return { y, dx: y[0] - n[0], dy: y[1] - n[1], piel: av.aCabeza("right"), C }; };
 
   it.each([["la mejilla", [-0.6, -0.4], 0.016], ["el mentón", [0, -0.9], 0.035], ["la frente", [-0.3, 0.6], 0.016]] as [string, [number, number], number][])("en %s: llega a la piel y al lado que toca", (_n, at, hasta) => {
-    // en el mentón de Woman el codo no se dobla lo suficiente y la mano se queda a 3 cm: es el límite conocido del método
+    // en el mentón de Woman se leen 3 cm aunque la yema esté encima: esa piel va unida al hueso del cuello y `aCabeza` no la cuenta (P-30)
     const sin = mira(D), x = mira(con(at));
     expect(sin.piel).toBeGreaterThan(0.03); expect(x.piel).toBeLessThan(hasta);
     expect(Math.abs(x.dx - at[0] * 0.08)).toBeLessThan(0.045); expect(at[1] > 0 ? x.dy : -x.dy).toBeGreaterThan(0.02);
@@ -29,6 +29,17 @@ describe.each(casos)("yema sobre la cara en el avatar %s", (_, archivo) => {
   it("la muñeca no se dobla más de lo que hace falta y el codo sigue dentro de su límite", () => {
     const { C } = mira(con([-0.6, -0.4])), [w, e, s] = [C.mano.right[0], C.brazo.right.codo, C.brazo.right.hombro], a = dist(e, s), b = dist(w, e), d = dist(w, s);
     expect((Math.acos((a * a + b * b - d * d) / (2 * a * b)) * 180) / Math.PI).toBeGreaterThan(29.5);
+  });
+  it("el hombro cede hasta 3 cm si el codo no deja llegar, y si llega no se mueve (D-I8-51)", () => {
+    const cede = (at: [number, number], w = 1) => mira({ ...con(at, w), shoulder: 1 }), S = (x: ReturnType<typeof mira>) => x.C.brazo.right.hombro, codo = ({ C }: ReturnType<typeof mira>) => { const [w, e, s] = [C.mano.right[0], C.brazo.right.codo, C.brazo.right.hombro], a = dist(e, s), b = dist(w, e), d = dist(w, s); return (Math.acos((a * a + b * b - d * d) / (2 * a * b)) * 180) / Math.PI; };
+    const quieto = S(mira(D)); let mueve = 0;
+    for (const at of [[-0.6, -0.4], [0, -0.9], [-0.3, 0.6], [-0.8, -0.8]] as [number, number][]) {
+      const a = mira(con(at)), b = cede(at), d = dist(S(b), quieto); mueve = Math.max(mueve, d);
+      expect(S(a)).toEqual(quieto); expect(d).toBeLessThan(0.0305); expect(b.piel).toBeLessThan(a.piel + 0.002); expect(codo(b)).toBeGreaterThan(29.5);
+      if (codo(a) > 34) expect(d).toBeLessThan(1e-6);
+    }
+    if (_ === "Woman") expect(mueve).toBeGreaterThan(0.005);              // junto a la mandíbula; en los otros dos el brazo llega sin mover el hombro
+    expect(mira({ ...D, shoulder: 1 }).y).toEqual(mira(D).y); expect(cede([0, -0.9], 0).y).toEqual(mira(D).y);
   });
   it("con la mitad del peso queda a medio camino, y sin contacto o con peso 0 nada cambia", () => {
     const a = mira(D).y, b = mira(con([-0.6, -0.4])).y, m = mira(con([-0.6, -0.4], 0.5)).y, c = mira(con([-0.6, -0.4], 0)).y;
