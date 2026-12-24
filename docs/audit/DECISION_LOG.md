@@ -680,7 +680,7 @@ al pasar de la medida de la cara a la de los hombros, la mano baja y su recorrid
    Lo demás sigue igual.
 6. **Lo que se mira:** en cada palabra, el cuadro en que más cambia la altura y otro en que esa mano está lejos de ahí: video, Woman nuevo, Man hoy y Man nuevo. Se rechaza si la mano tapa la cara, toca la barba o cambia de lugar del cuerpo y en el video no.
 7. **Límite conocido:** en Man la medida `posicion` no puede llegar a cero, porque cuenta desde los hombros y su mentón está más bajo. Un resto de 0,1 a 0,2 es la diferencia de cuerpo y no un error.
-8. **Volver atrás:** como en la quinta vuelta, con `ajustadas_antes.json`; las del grupo (b), quitándolas de `activos.json`. En el grupo (a) el clip no cambia, solo `steps`. El lote lleva `"ajuste": 12` y cada palabra, su `lugar` y su `recorrido` ([Woman, Man], antes y después).
+8. **Volver atrás:** como en la quinta vuelta, con `ajustadas_antes.json`; las del grupo (b), quitándolas de `activos.json`. En el grupo (a) el clip no cambia, solo `steps`. El lote lleva `"ajuste": 12` y cada palabra, su `lugar` y su `recorrido` ([Woman, Man], hoy y nuevo).
 
 ## Umbrales
 
