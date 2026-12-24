@@ -841,6 +841,18 @@ Escrito antes de medir. La persona acepta la mano algo más baja en Man, salvo e
 7. **A la vista:** 12 de las palabras que pasen a ROJA solo por estas medidas (hash `T14-zona:<palabra>`), o todas si son menos; si no llegan a 6, se completa con otras que ellas marquen. Si menos de la mitad son reales, la medida solo informa.
 8. **Volver atrás:** quitar la llamada a `medirZonas` en `principal.ts` y repetir `--todo` y `pnpm audit:states`.
 
+### Resultado de D-I8-53 (T14, 2026-12-24)
+
+Tres cosas no salieron como estaba escrito. Los límites (0,08 y 2,5 cm) no cambiaron.
+
+- **El caso (c) no sirve:** en las palabras que ASL-LEX conoce, que Woman toque acierta el lugar en 215 de 662 (32 %), y la meta era 70 %. Por zonas tampoco llega: cara, 58 %. Woman roza el cuerpo en muchas señas que se hacen en el aire. Por eso **las dos medidas deciden solo en las palabras que ASL-LEX conoce**: 882 de 1 951 tienen lugar y
+  349 son de cara, cuello o pecho; en 275 de ellas la mano se pudo medir. En las otras 1 069 palabras no se sabe dónde se hace la seña y solo se informa (P-31).
+- **El error a propósito estaba mal elegido:** con la mano 0,35 más abajo fallaban 14 de 24, porque desde la frente o lo alto del pecho esa bajada no sale de la zona. Con 0,85, la zona más alta (0,7) más 0,15, fallan **23 de 24**. Queda en la autoprueba.
+- **`contacto_cuerpo`, por tramos, daba falsas alarmas:** de 9 palabras, vistas de lado, solo en LOYAL y VAMPIRE la mano queda separada; en las demás Woman roza el pecho de paso unos cuadros. Ahora cuenta lo más cerca que llega cada mano en toda la seña. Marca LOYAL, VAMPIRE y BLOUSE (esta, por 1 mm): 2 de 3 son reales y decide. Lo cambié
+  después de ver los datos; solo puede añadir palabras ROJA.
+- **`zona`, a la vista: 5 de 6 son reales** (THIRSTY, CURIOUS, WARM, BELIEVE y RECENT; VAMPIRE es dudosa). En THIRSTY y CURIOUS la mano baja de la garganta a la camisa, que es lo que la persona no acepta. En WARM, BELIEVE y RECENT la mano está frente a la boca o en la mejilla en el video y bajo el mentón en los dos avatares.
+- **En Woman no decide,** pero ahí 29 de las 275 también se salen de la zona, casi todas de la cara. Queda anotado en P-31.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52, por decisión de la persona. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -262,5 +262,45 @@
    "y",
    "yesterday"
   ]
+ },
+ "zona": {
+  "real": [
+   "thirsty",
+   "curious",
+   "warm",
+   "believe",
+   "recent"
+  ],
+  "dudosa": [
+   "vampire"
+  ]
+ },
+ "contacto_cuerpo": {
+  "por tramos (descartada)": {
+   "real": [
+    "loyal",
+    "vampire"
+   ],
+   "falsa": [
+    "character",
+    "blouse",
+    "lazy"
+   ],
+   "dudosa": [
+    "clothes",
+    "living room",
+    "monkey",
+    "leather"
+   ]
+  },
+  "por mano, la que decide": {
+   "real": [
+    "loyal",
+    "vampire"
+   ],
+   "falsa": [
+    "blouse"
+   ]
+  }
  }
 }

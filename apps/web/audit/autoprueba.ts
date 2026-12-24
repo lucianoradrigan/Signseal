@@ -1,18 +1,19 @@
 /**
  * ¿Se puede confiar en el banco? Introduce los cuatro errores conocidos de T05 en los avatares activos y comprueba que cada uno se
- * detecta con la medida que le corresponde. Criterios fijados antes de medir: D-I8-11; los tres de T14, D-I8-52.
+ * detecta con la medida que le corresponde. Criterios fijados antes de medir: D-I8-11; los de T14, D-I8-52 y D-I8-53.
  */
 import { createHash } from "node:crypto";
 import type { RigPose } from "@signseal/asl-core";
 import type { AvatarNode } from "./avatar";
 import { cargarAvatar } from "./avatar";
-import { type Animacion, cargarCatalogo, type Catalogo, glb, letra, palabra, type Quien, QUIENES } from "./catalogo";
+import { type Animacion, buscar, cargarCatalogo, type Catalogo, glb, letra, palabra, type Quien, QUIENES } from "./catalogo";
 import { brazoLevantado, brazoQueSalta, dedosCruzados, dedosIguales, desfasar, landmarksEspejados, manoEspejada, pinzaAbierta } from "./errores";
 import { type P3 } from "./geom";
 import { medirLetra, medirPalabra, medirSerie, recorrer, serieDe, tramoDe } from "./medir";
-import { compararLetra, serieAvatar } from "./proyeccion";
+import { compararLetra, serieAvatar, U2 } from "./proyeccion";
 import type { Rasgo } from "./rasgos";
 import { type RefLetra, refLetras } from "./referencia";
+import { conLugar, masAbajo, medirZonas } from "./zonas";
 
 export interface Control { control: string; avatar: Quien; ok: boolean; detalle: string }
 const dar = (rs: Rasgo[], id: string) => rs.find((r) => r.id === id)!;
@@ -78,6 +79,11 @@ export async function autoprueba(quienes: readonly Quien[] = QUIENES): Promise<C
     pon("mano espejada en palabras", { ok: nE >= 12 && okE / nE >= 0.9, detalle: `palma falla en ${pct(okE, nE)} que antes pasaban; no: ${noE.join(", ") || "ninguna"}` });
     pon("puño y mano abierta", { ok: nG >= 12 && okG / nG >= 0.9, detalle: `dedos falla con uno de los dos en ${pct(okG, nG)} medibles; no: ${noG.join(", ") || "ninguna"}` });
     pon("mano que salta un cuadro", { ok: nS >= 12 && okS / nS >= 0.9, detalle: `salto falla en ${pct(okS, nS)} que antes pasaban; no: ${noS.join(", ") || "ninguna"}` });
+    if (q === "man") {   // D-I8-53: decide solo en Man y compara con Woman; la primera mitad de la lista se puede quedar sin tramos que medir
+      const dos = { man: av, woman: await cargarAvatar(glb("woman")) }, vistas: { g: string; v: number }[] = [];
+      for (const g of conLugar(cat.signs.map((s) => s.glosa), 40)) { if (vistas.length === 24) break; const v = medirZonas(dos, await palabra(cat, buscar(cat, g)!), undefined, masAbajo(0.85)).medidas.man[0].valor; if (Number.isFinite(v)) vistas.push({ g, v }); }
+      const no = vistas.filter((x) => x.v <= U2.zona); pon("mano en otra zona del cuerpo", { ok: vistas.length === 24 && no.length <= 2, detalle: `zona falla en ${pct(24 - no.length, vistas.length)} con la mano 0,85 más abajo; no: ${no.map((x) => `${x.g} (${x.v})`).join(", ") || "ninguna"}` });
+    }
     pon("brazo que el video no muestra", { ok: nB >= 6 && okB / nB >= 0.9, detalle: `brazo_de_mas falla en ${pct(okB, nB)} con ese brazo fuera del video; no: ${noB.join(", ") || "ninguna"}` });
   }
   return out;

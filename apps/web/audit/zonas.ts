@@ -2,11 +2,12 @@
  * P-28 (D-I8-53): en las señas que se hacen en la cara, el cuello o el pecho, la mano del avatar tiene que quedar en la misma zona de su propio cuerpo y
  * no soltarlo. Decide solo en Man, que casi no tiene cuello; en Woman se informa. Alturas en anchos de hombro sobre la línea de los hombros.
  */
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { AvatarNode, Cuadro } from "./avatar";
 import { type Animacion, type Quien, QUIENES } from "./catalogo";
-import { dist, type Lado, mediana } from "./geom";
+import { dist, type Lado, mediana, type P3 } from "./geom";
 import { recorrer, serieDe, tramoDe } from "./medir";
 import { medida, type Serie, type Tramo, U2 } from "./proyeccion";
 import type { Rasgo } from "./rasgos";
@@ -65,12 +66,16 @@ export function salidaDe(q: TramoZona, C: Cuadro[], menton: number): number {
   return mediana(q.J.map((J, k) => { const c = C[q.a + k], S = dist(c.brazo.left.hombro, c.brazo.right.hombro), y0 = (c.brazo.left.hombro[1] + c.brazo.right.hombro[1]) / 2; return mediana(J.map((j) => sale(q.z, (c.mano[q.h][j][1] - y0) / S, (c.nariz[1] + menton - y0) / S))); }));
 }
 
-export interface Zonas { medidas: Record<Quien, Rasgo[]>; tramos: (TramoZona & { sale: Record<Quien, number>; piel: Record<Quien, number>; /** el contacto cuenta */ toca: boolean })[]; /** Woman toca la cabeza o el tronco 3 cuadros o más: para comprobar el caso (c) */ womanToca: boolean }
+export interface Zonas { medidas: Record<Quien, Rasgo[]>; tramos: (TramoZona & { sale: Record<Quien, number>; piel: Record<Quien, number>; /** el contacto cuenta */ toca: boolean })[]; /** dónde y cuántos cuadros toca Woman la cabeza o el tronco: para comprobar el caso (c) */ toques: { z: Zona; n: number }[] }
+/** la mano `d` anchos de hombro más abajo: el error a propósito de `zona` */
+export const masAbajo = (d: number) => (C: Cuadro[]): Cuadro[] => C.map((c) => { const k = d * dist(c.brazo.left.hombro, c.brazo.right.hombro), b = (m: P3[]) => m.map((p): P3 => [p[0], p[1] - k, p[2]]); return { ...c, mano: { left: b(c.mano.left), right: b(c.mano.right) } }; });
+/** `n` palabras con lugar conocido en la cara, el cuello o el pecho, por hash */
+export const conLugar = (glosas: string[], n: number) => { const h = (g: string) => createHash("sha256").update(`T14-zona:${g}`).digest("hex"); return glosas.filter((g) => { const L = lugarDe(g); return L && L.zona !== "fuera"; }).sort((a, b) => (h(a) < h(b) ? -1 : 1)).slice(0, n); };
 /** `cambiar`: para introducir un error en Man */
 export function medirZonas(av: Record<Quien, AvatarNode>, a: Animacion & { ref: Referencia | null }, L: Lugar = lugarDe(a.glosa), cambiar?: (C: Cuadro[]) => Cuadro[]): Zonas {
   const nada = (v = NaN): Rasgo[] => [medida("zona", "cuánto sale la mano de su zona: cara, cuello o pecho (anchos de hombro)", v, "max", U2.zona), medida("contacto_cuerpo", "contacto con el cuello o el pecho: distancia de la piel (m)", NaN, "max", U2.contacto)];
   const informa = (rs: Rasgo[], q: Quien) => (q === "man" ? rs : rs.map((r) => ({ ...r, ok: null })));
-  if (!a.ref || a.ref.girada) return { medidas: { woman: informa(nada(), "woman"), man: nada() }, tramos: [], womanToca: false };
+  if (!a.ref || a.ref.girada) return { medidas: { woman: informa(nada(), "woman"), man: nada() }, tramos: [], toques: [] };
   const S = a.ref.hombros, { serie, cara } = serieDe(a, a.ref), tr = tramoDe(a), menton = (q: Quien) => av[q].ctl.reach.face?.chin ?? NaN;
   // en qué zona está la mano del video: la de ASL-LEX si se conoce; si no, la que tiene más puntos
   const zonaEn = (h: Lado, t: number, todas: boolean) => { const zs = L && !todas ? (L.zona === "fuera" ? [] : [L.zona]) : (["cara", "cuello", "pecho"] as Zona[]); return zs.map((z) => ({ z, J: puntosEn(serie, cara(t), S, h, t, z) })).sort((x, y) => y.J.length - x.J.length).filter((x) => x.J.length)[0] ?? null; };
@@ -79,11 +84,14 @@ export function medirZonas(av: Record<Quien, AvatarNode>, a: Animacion & { ref: 
   const cerca = (h: Lado, i: number): Zona | null => { for (let d = 0; d <= 3; d++) for (const t of [i - d, i + d]) if (t >= tr.a && t < tr.b) { const z = zonaEn(h, t, !L || L.zona === "fuera"); if (z) return z.z; } return null; };
   const C = { woman: mide("woman", cerca) } as Record<Quien, Cuadro[]>, tocaW = (h: Lado, t: number) => (D.woman[h][t] ?? Infinity) <= U2.contacto;
   const porToque = LADOS.flatMap((h) => rachas(tr, h, (t) => (tocaW(h, t) ? zonaEn(h, t, true) : null)));
+  const toques = porToque.map((q) => ({ z: q.z, n: q.b - q.a }));
   const T = L ? LADOS.flatMap((h) => rachas(tr, h, (t) => zonaEn(h, t, false))) : porToque;
-  if (!T.length) return { medidas: { woman: informa(nada(), "woman"), man: nada() }, tramos: [], womanToca: porToque.length > 0 };
+  if (!T.length) return { medidas: { woman: informa(nada(), "woman"), man: nada() }, tramos: [], toques };
   C.man = mide("man", (h, i) => T.find((q) => q.h === h && i >= q.a - 3 && i < q.b + 3)?.z ?? null); if (cambiar) C.man = cambiar(C.man);
   const piel = (q: Quien, x: TramoZona) => Math.min(0.04, ...D[q][x.h].slice(Math.max(0, x.a - 3), x.b + 3).filter((d) => d !== undefined));
   const tramos = T.map((x) => { const p = { woman: piel("woman", x), man: piel("man", x) }; return { ...x, sale: Object.fromEntries(QUIENES.map((q) => [q, salidaDe(x, C[q], menton(q))])) as Record<Quien, number>, piel: p, toca: x.z !== "cara" && p.woman <= U2.contacto && (L ? L.toca : true) }; });
-  const de = (q: Quien) => { const c = tramos.filter((x) => x.toca).map((x) => x.piel[q]), rs = nada(Math.max(...tramos.map((x) => x.sale[q]))); return [rs[0], medida("contacto_cuerpo", rs[1].dice, c.length ? Math.max(...c) : NaN, "max", U2.contacto)]; };
-  return { medidas: { woman: informa(de("woman"), "woman"), man: de("man") }, tramos, womanToca: porToque.length > 0 };
+  // cada mano que toca, lo más cerca que llega en toda la seña: en un tramo corto Woman puede rozar el cuerpo de paso (D-I8-53, resultado)
+  const de = (q: Quien) => { const c = LADOS.map((h) => tramos.filter((x) => x.toca && x.h === h).map((x) => x.piel[q])).filter((x) => x.length).map((x) => Math.min(...x)), rs = nada(Math.max(...tramos.map((x) => x.sale[q]))); return [rs[0], medida("contacto_cuerpo", rs[1].dice, c.length ? Math.max(...c) : NaN, "max", U2.contacto)]; };
+  // sin lugar conocido, los tramos de Woman no bastan para decidir: aciertan en el 32 % (D-I8-53, resultado)
+  return { medidas: { woman: informa(de("woman"), "woman"), man: L ? de("man") : informa(de("man"), "woman") }, tramos, toques };
 }
