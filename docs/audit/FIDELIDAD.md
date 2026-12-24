@@ -40,7 +40,7 @@ ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA | Deletreadas |
 |---|---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — | — |
-| Palabras | 1 916 | 0 | 955 | 930 | — | — | 31 |
+| Palabras | 1 916 | 0 | 1 038 | 847 | — | — | 31 |
 
 Medido el 2026-12-24 en el commit `d0d2607+cambios`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
@@ -101,7 +101,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | El video no sirve de referencia | 24 |
 | Comprobación independiente: tamaño del recorrido | 625 |
 | Comprobación independiente: temblor | 76 |
-| Comprobación independiente: se ve distinta a ciegas | 0 |
+| Comprobación independiente: se ve distinta a ciegas | 89 |
 | No pasó la comprobación de 60 AMARILLA al azar (D-I8-57) | 58 |
 | Solo a ojo: el banco no la detectó | 0 |
 
@@ -114,9 +114,9 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Solver | 181 | 214 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 119 | 156 | La pose cumple y el avatar no: proporciones, retarget o piel |
 | Contacto | 81 | 128 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
-| Comprobación independiente | 530 | 704 | Pasaba el banco y falló en alguna señal que el ajuste no persigue (D-I8-57 y D-I8-60) |
+| Comprobación independiente | 613 | 789 | Pasaba el banco y falló en alguna señal que el ajuste no persigue (D-I8-57 y D-I8-60) |
 
-- 1 495 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 715 ROJA y 780 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- 1 495 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 786 ROJA y 709 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, en T11 y T12 se abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 445 palabras.
 - **De 60 AMARILLA al azar, 2 pasan la comprobación independiente: 3,3 %** (IC 95 %: 0,9 a 11,4 %). Las que no, son ROJA (`comprobacion_60.json`, D-I8-57). Buena parte de esa cifra es error de MediaPipe al leer una mano dibujada, así que ya no decide estados. A todas las AMARILLA se les aplican las otras señales: contactos, recorrido, temblor y la imagen a ciegas (D-I8-60).
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 103 palabras tienen alguna parte sin medir.
@@ -169,7 +169,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | about | lifeprint | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | abstract | lifeprint | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | accent | lifeprint | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| accident | lhts, nuevo | AMARILLA |  | — |  |  |
+| accident | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | accountant | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | activity center | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | actor | lhts, nuevo | ROJA | Malla o retarget, Comprobación independiente | otra zona del cuerpo; señal independiente: tamaño del recorrido |  |  |
@@ -177,7 +177,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | administrator | lhts | ROJA | Solver, Comprobación independiente | forma, forma en algunos tramos; señal independiente: tamaño del recorrido, temblor |  |  |
 | adopt | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | adult | lifeprint | ROJA | Malla o retarget, Contacto | contacto con la cara, forma |  |  |
-| affection | lhts, nuevo | AMARILLA |  | — |  | recorrido |
+| affection | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  | recorrido |
 | africa | lifeprint, nuevo | ROJA | Malla o retarget, Comprobación independiente | tamaño del recorrido (M); señal independiente: tamaño del recorrido |  |  |
 | afternoon | lhts, nuevo | AMARILLA |  | — |  |  |
 | again | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -185,13 +185,13 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | age | lhts | ROJA | Solver, Malla o retarget, Comprobación independiente | forma, forma en algunos tramos, otra zona del cuerpo, tamaño del recorrido (M), lugar (M); señal independiente: tamaño del recorrido |  |  |
 | agency | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | agent marker | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| aggressive | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| aggressive | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | agree | lhts, nuevo | AMARILLA |  | — |  |  |
 | agriculture | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | ai | lhts, nuevo | ROJA | Solver, Contacto | contacto con la cara (W), forma en algunos tramos |  | recorrido |
 | air | lhts, nuevo | AMARILLA |  | — |  |  |
 | air force | lhts, nuevo | ROJA | Contacto | mano dentro del cuerpo (W) |  |  |
-| alarm | lhts | ROJA | Solver | forma en algunos tramos, salto de la mano o del codo |  |  |
+| alarm | lhts | ROJA | Solver, Comprobación independiente | forma en algunos tramos, salto de la mano o del codo; señal independiente: distinta a ciegas |  |  |
 | alcohol | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | algebra | lhts, nuevo | AMARILLA |  | — |  |  |
 | all | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -225,7 +225,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | arose | lhts, nuevo | AMARILLA |  | — |  |  |
 | arrest | lhts, nuevo | AMARILLA |  | — |  |  |
 | arrogant | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| art | lhts | AMARILLA |  | — |  |  |
+| art | lhts | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | artichoke | lhts, nuevo | ROJA | Extracción, Malla o retarget, Contacto, Comprobación independiente | contacto con la cara (W), otra zona que en el video (provisional) (M); señal independiente: tamaño del recorrido |  |  |
 | artist | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | ash wednesday | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -276,7 +276,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | basketball | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | bat | lhts | AMARILLA |  | — |  | recorrido |
 | bathroom | lifeprint | ROJA | Solver | salto de la mano o del codo |  | forma y recorrido |
-| batman | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| batman | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | battery | lhts, nuevo | AMARILLA |  | — |  |  |
 | bbq | lhts, nuevo | AMARILLA |  | — |  |  |
 | beach | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
@@ -289,7 +289,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | behavior | lhts | AMARILLA |  | — |  |  |
 | believe | lhts, nuevo | ROJA | Malla o retarget | otra zona del cuerpo |  |  |
 | bell | lhts, nuevo | ROJA | Solver | dedos abiertos o cerrados |  |  |
-| belle | lhts, nuevo | AMARILLA |  | — |  |  |
+| belle | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | bennett | lhts | ROJA | Comprobación independiente | señal independiente: temblor |  |  |
 | berry | lhts, nuevo | ROJA | Contacto | contacto entre manos |  | recorrido |
 | best friend | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -322,13 +322,13 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | blowtorch | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | blue | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | bluetooth | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
-| board games | lhts, nuevo | AMARILLA |  | — |  |  |
+| board games | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | boat | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | bobsledding | lhts, nuevo | ROJA | Solver, Comprobación independiente | forma en algunos tramos, salto de la mano o del codo; señal independiente: tamaño del recorrido |  |  |
 | body | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | body odor | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | boiling mad | lhts, nuevo | AMARILLA |  | — |  | recorrido |
-| bones | lhts, nuevo | AMARILLA |  | — |  |  |
+| bones | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | book | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | booth | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | boots | lhts | ROJA | Solver | forma, forma en algunos tramos, salto de la mano o del codo |  |  |
@@ -336,8 +336,8 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | boring | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | born | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | both | lifeprint | ROJA | Malla o retarget, Contacto, Comprobación independiente | contacto con la cara, forma, forma en algunos tramos; señal independiente: temblor |  |  |
-| boundaries | lhts, nuevo | AMARILLA |  | — |  |  |
-| bow tie | lhts, nuevo | ROJA | Extracción, Malla o retarget, Comprobación independiente | otra zona que en el video (provisional), lugar (M); señal independiente: tamaño del recorrido |  |  |
+| boundaries | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
+| bow tie | lhts, nuevo | ROJA | Extracción, Malla o retarget, Comprobación independiente | otra zona que en el video (provisional), lugar (M); señal independiente: tamaño del recorrido, distinta a ciegas |  |  |
 | bowling | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | boxing | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | boy | lhts | AMARILLA |  | — |  |  |
@@ -411,8 +411,8 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | car dealership | lhts, nuevo | AMARILLA |  | — |  |  |
 | caramel | lifeprint, nuevo | ROJA | Malla o retarget, Comprobación independiente | otra zona que en el video (provisional) (M); señal independiente: tamaño del recorrido |  |  |
 | card | lhts, nuevo | AMARILLA |  | — |  |  |
-| card games | lhts, nuevo | AMARILLA |  | — |  |  |
-| care | lhts | AMARILLA |  | — |  |  |
+| card games | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
+| care | lhts | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | carpenter | lhts | ROJA | Referencia, Solver, Comprobación independiente (clip cortado; el rehecho empeora otra medida) | forma, forma en algunos tramos; señal independiente: tamaño del recorrido, temblor |  |  |
 | carrot | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | case manager | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -447,7 +447,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | chef | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | chemist | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | chemistry | lhts | ROJA | Solver | salto de la mano o del codo |  |  |
-| cherish | lhts, nuevo | AMARILLA |  | — |  |  |
+| cherish | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | cherry | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | chicken | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | child | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -461,7 +461,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | christmas | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | christmas card | lhts, nuevo | AMARILLA |  | — |  |  |
 | christmas eve | lhts | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, temblor |  |  |
-| christmas stockings | lhts, nuevo | AMARILLA |  | — |  |  |
+| christmas stockings | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | chubby | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | church | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | cinderella | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -473,7 +473,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | clean | lhts, nuevo | ROJA | Solver, Comprobación independiente | salto de la mano o del codo; señal independiente: tamaño del recorrido |  |  |
 | clinic | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | clinton | lhts | ROJA | Solver, Comprobación independiente | salto de la mano o del codo; señal independiente: tamaño del recorrido |  |  |
-| clipboard | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| clipboard | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | closet | lhts, nuevo | AMARILLA |  | — |  |  |
 | clothes | lhts, nuevo | AMARILLA |  | — |  |  |
 | clothing store | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -484,7 +484,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | coat | lhts, nuevo | ROJA | Contacto | mano dentro del cuerpo |  |  |
 | cobra | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | coffee | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| coffee shop | lhts, nuevo | AMARILLA |  | — |  |  |
+| coffee shop | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | coke | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: temblor |  |  |
 | cold | lhts | AMARILLA |  | — |  |  |
 | collar | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -503,7 +503,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | community | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | complain | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido, temblor |  |  |
 | computer programmer | lhts, nuevo | AMARILLA |  | — |  |  |
-| concussion | lhts | AMARILLA |  | — |  |  |
+| concussion | lhts | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | confidential | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | conflict | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | confused | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -519,7 +519,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | cookie | lhts, nuevo | ROJA | Malla o retarget, Comprobación independiente | tamaño del recorrido (M); señal independiente: tamaño del recorrido |  |  |
 | cookies | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | cool | lhts | AMARILLA |  | — |  |  |
-| cooperate | lhts, nuevo | AMARILLA |  | — |  |  |
+| cooperate | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | corn | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | corn maze | lhts, nuevo | AMARILLA |  | — |  |  |
 | corna | lifeprint | AMARILLA |  | — |  |  |
@@ -535,7 +535,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | cow | lhts | ROJA | Solver, Comprobación independiente | forma, forma en algunos tramos; señal independiente: tamaño del recorrido, temblor |  |  |
 | cpc | lifeprint | AMARILLA |  | — |  |  |
 | crab | lhts, nuevo | AMARILLA |  | — |  |  |
-| crackers | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| crackers | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | crayon | lifeprint, nuevo | ROJA | Solver, Comprobación independiente | dedos abiertos o cerrados; señal independiente: tamaño del recorrido |  |  |
 | crayons | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | cream | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -549,14 +549,14 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | cross | lhts | AMARILLA |  | — |  |  |
 | cross country | lhts | ROJA | Referencia, Solver, Contacto, Comprobación independiente (clip cortado; el rehecho empeora otra medida) | salto de la mano o del codo, contacto entre manos (M); señal independiente: tamaño del recorrido |  |  |
 | cross country skiing | lhts, nuevo | ROJA | Solver, Comprobación independiente | salto de la mano o del codo; señal independiente: tamaño del recorrido |  |  |
-| crucify | lhts, nuevo | AMARILLA |  | — |  |  |
+| crucify | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | cruise | lhts | ROJA | Solver, Comprobación independiente | salto de la mano o del codo; señal independiente: tamaño del recorrido, temblor |  |  |
 | cry | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | cuba | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | cubicle | lifeprint, nuevo | ROJA | Contacto, Comprobación independiente | contacto entre manos; señal independiente: tamaño del recorrido |  |  |
 | cucumber | lhts, nuevo | AMARILLA |  | — |  |  |
 | curious | lhts, nuevo | ROJA | Malla o retarget | otra zona del cuerpo (M) |  | recorrido |
-| curling | lhts, nuevo | AMARILLA |  | — |  |  |
+| curling | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | curly hair | lhts, nuevo | AMARILLA |  | — |  |  |
 | current | lhts, nuevo | AMARILLA |  | — |  |  |
 | cut | lifeprint, nuevo | ROJA | Contacto | contacto entre manos |  |  |
@@ -582,7 +582,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | december | lhts | AMARILLA |  | — |  | recorrido |
 | decimals | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | decorate | lifeprint, nuevo | ROJA | Contacto | contacto entre manos |  |  |
-| deep | lhts, nuevo | AMARILLA |  | — |  |  |
+| deep | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | deer | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | defense | lhts, nuevo | ROJA | Solver | forma en algunos tramos |  |  |
 | delicious | lhts, nuevo | ROJA | Malla o retarget, Contacto, Comprobación independiente | contacto con la cara, otra zona del cuerpo (W); señal independiente: tamaño del recorrido |  |  |
@@ -595,7 +595,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | depression | lhts, nuevo | AMARILLA |  | — |  |  |
 | desert | lhts | ROJA | Referencia, Solver, Malla o retarget (clip cortado; el rehecho empeora otra medida) | forma, forma en algunos tramos, otra zona del cuerpo |  |  |
 | designer | lhts, nuevo | AMARILLA |  | — |  |  |
-| dessert | lhts, nuevo | AMARILLA |  | — |  |  |
+| dessert | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | devil | lhts | AMARILLA |  | — |  |  |
 | diaper | lifeprint, nuevo | AMARILLA |  | — |  | recorrido |
 | diapers | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -614,7 +614,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | dishes | lhts | ROJA | Comprobación independiente | señal independiente: temblor |  |  |
 | disney | lhts, nuevo | AMARILLA |  | — |  |  |
 | divide | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
-| diving | lhts, nuevo | AMARILLA |  | — |  |  |
+| diving | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | divorce | lhts, nuevo | AMARILLA |  | — |  |  |
 | divorced | lhts, nuevo | AMARILLA |  | — |  |  |
 | diwali | lhts, nuevo | AMARILLA |  | — |  | recorrido |
@@ -640,12 +640,12 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | duck | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | duty | lhts, nuevo | AMARILLA |  | — |  |  |
 | e | lhts | AMARILLA |  | — |  |  |
-| each | lhts, nuevo | AMARILLA |  | — |  |  |
+| each | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | ear | lifeprint | AMARILLA |  | — |  | forma y recorrido |
 | ear piercing | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | early | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| earn | lhts, nuevo | AMARILLA |  | — |  |  |
-| earring | lhts | AMARILLA |  | — |  |  |
+| earn | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
+| earring | lhts | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | ears | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | earth | lhts, nuevo | AMARILLA |  | — |  |  |
 | earthquake | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -686,19 +686,19 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | enlist | lhts | ROJA | Referencia, Malla o retarget, Contacto (clip cortado; el rehecho empeora otra medida) | contacto entre manos, forma (M) |  |  |
 | entrance | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | entrepreneur | lhts, nuevo | AMARILLA |  | — |  |  |
-| environment | lhts, nuevo | AMARILLA |  | — |  |  |
+| environment | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | equal | lhts, nuevo | AMARILLA |  | — |  |  |
 | equality | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | equation | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | er | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| eraser | lhts, nuevo | AMARILLA |  | — |  |  |
+| eraser | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | errands | lhts, nuevo | AMARILLA |  | — |  |  |
 | ethnicity | lhts, nuevo | AMARILLA |  | — |  |  |
 | europe | lifeprint | AMARILLA |  | — |  |  |
 | evacuate | lhts, nuevo | AMARILLA |  | — |  |  |
 | every afternoon | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | every day | lhts, nuevo | AMARILLA |  | — |  |  |
-| every monday | lhts, nuevo | AMARILLA |  | — |  |  |
+| every monday | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | every month | lhts | ROJA | Solver, Malla o retarget, Contacto | contacto con la cara, forma en algunos tramos, salto de la mano o del codo, otra zona que en el video (provisional) |  |  |
 | every morning | lhts | ROJA | Malla o retarget | forma (W) |  |  |
 | every night | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
@@ -737,7 +737,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | fathers day | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | favorite | lhts, nuevo | AMARILLA |  | — |  |  |
 | fear | lhts, nuevo | AMARILLA |  | — |  |  |
-| feast | lhts, nuevo | AMARILLA |  | — |  |  |
+| feast | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | february | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | federal | lhts, nuevo | AMARILLA |  | — |  |  |
 | fee | lhts, nuevo | ROJA | Solver | forma en algunos tramos |  |  |
@@ -822,13 +822,13 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | front yard | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | fruit | lifeprint, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | frustrated | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| full | lhts | AMARILLA |  | — |  | recorrido |
+| full | lhts | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  | recorrido |
 | fun | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | funny | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | future | lhts | AMARILLA |  | — |  |  |
 | g | lhts, nuevo | ROJA | Solver | forma en algunos tramos |  |  |
 | game room | lhts, nuevo | AMARILLA |  | — |  |  |
-| games | lhts, nuevo | AMARILLA |  | — |  |  |
+| games | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | garage | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | gardening | lhts | ROJA | Solver, Malla o retarget | forma, forma en algunos tramos |  |  |
 | garlic | lifeprint | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
@@ -864,7 +864,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | god | lhts, nuevo | AMARILLA |  | — |  |  |
 | god bless america | lhts, nuevo | ROJA | Malla o retarget | otra zona que en el video (provisional) |  |  |
 | gold | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| golf | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| golf | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | good | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: temblor |  |  |
 | good bye | lhts | AMARILLA |  | — |  |  |
 | good friday | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -959,14 +959,14 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | hell | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | hello | lhts, nuevo | AMARILLA |  | — |  |  |
 | help | lifeprint | ROJA | Solver, Comprobación independiente | salto de la mano o del codo; señal independiente: tamaño del recorrido |  |  |
-| helpful | lhts, nuevo | AMARILLA |  | — |  |  |
+| helpful | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | hi | lhts | AMARILLA |  | — |  |  |
-| hide | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| hide | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | high | lhts | AMARILLA |  | — |  |  |
 | high heels | lhts, nuevo | ROJA | Solver, Comprobación independiente | forma en algunos tramos; señal independiente: tamaño del recorrido |  |  |
 | high school | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara; señal independiente: tamaño del recorrido |  |  |
 | highlighter | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
-| highway | lhts, nuevo | AMARILLA |  | — |  |  |
+| highway | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | hike | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | hiking | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | hippo | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -999,8 +999,8 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | hotel | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  | recorrido |
 | hour | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | house | lifeprint, nuevo | ROJA | Contacto, Comprobación independiente | contacto entre manos; señal independiente: tamaño del recorrido |  |  |
-| how | lifeprint | AMARILLA |  | — |  | recorrido |
-| hug | lhts, nuevo | AMARILLA |  | — |  |  |
+| how | lifeprint | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  | recorrido |
+| hug | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | human resources | lhts, nuevo | AMARILLA |  | — |  |  |
 | humble | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | hungry | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1013,7 +1013,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | i | lhts, nuevo | ROJA | Solver, Comprobación independiente | forma en algunos tramos; señal independiente: tamaño del recorrido |  |  |
 | i am excited | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | i love pineapple | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| i need help | lhts, nuevo | AMARILLA |  | — |  |  |
+| i need help | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | i need water | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe no ve la mano, distinta a ciegas |  |  |
 | ice | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: temblor |  | recorrido |
 | ice cream | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1053,7 +1053,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | january | lhts, nuevo | AMARILLA |  | — |  |  |
 | japan | lifeprint, nuevo | ROJA | Solver | dedos abiertos o cerrados |  |  |
 | jealous | lhts, nuevo | AMARILLA |  | — |  |  |
-| jeans | lhts, nuevo | AMARILLA |  | — |  |  |
+| jeans | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | jellyfish | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara (W); señal independiente: tamaño del recorrido |  |  |
 | jesus | lhts, nuevo | AMARILLA |  | — |  |  |
 | jewelry | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1100,7 +1100,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | lamb | lhts, nuevo | AMARILLA |  | — |  |  |
 | land | lhts, nuevo | ROJA | Solver | forma en algunos tramos (W), salto de la mano o del codo |  |  |
 | lane | lhts, nuevo | AMARILLA |  | — |  | recorrido |
-| language | lifeprint, nuevo | ROJA | Solver | forma en algunos tramos (W) |  |  |
+| language | lifeprint, nuevo | ROJA | Solver, Comprobación independiente | forma en algunos tramos (W); señal independiente: distinta a ciegas |  |  |
 | laptop | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | large | lhts, nuevo | AMARILLA |  | — |  |  |
 | lasik | lifeprint | AMARILLA |  | — |  |  |
@@ -1157,10 +1157,10 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | look like | lhts | AMARILLA |  | — |  |  |
 | lord | lhts, nuevo | AMARILLA |  | — |  |  |
 | lose | lhts, nuevo | AMARILLA |  | — |  |  |
-| losing | lhts, nuevo | AMARILLA |  | — |  |  |
+| losing | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | lost | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | lotion | lifeprint, nuevo | ROJA | Solver | forma en algunos tramos (W) |  |  |
-| love | lhts, nuevo | AMARILLA |  | — |  |  |
+| love | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | low | lhts | AMARILLA |  | — |  |  |
 | loyal | lhts, nuevo | ROJA | Contacto | contacto con el cuello o el pecho (M) |  |  |
 | lunch | lifeprint | ROJA | Malla o retarget, Comprobación independiente | otra zona del cuerpo (W); señal independiente: tamaño del recorrido |  |  |
@@ -1173,7 +1173,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | maine | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | mainstream | lhts, nuevo | AMARILLA |  | — |  |  |
 | major | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: temblor |  |  |
-| make | lhts, nuevo | AMARILLA |  | — |  |  |
+| make | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | makeup | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | mall | lhts, nuevo | AMARILLA |  | — |  |  |
 | mammoth | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1201,15 +1201,15 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | meat | lifeprint | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido, temblor, distinta a ciegas |  |  |
 | mechanic | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | medal | lhts, nuevo | AMARILLA |  | — |  |  |
-| medical | lhts, nuevo | ROJA | Solver, Comprobación independiente | forma, forma en algunos tramos, salto de la mano o del codo; señal independiente: tamaño del recorrido, temblor |  |  |
+| medical | lhts, nuevo | ROJA | Solver, Comprobación independiente | forma, forma en algunos tramos, salto de la mano o del codo; señal independiente: tamaño del recorrido, temblor, distinta a ciegas |  |  |
 | medical assistant | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | medicine | lhts, nuevo | AMARILLA |  | — |  |  |
 | medium | lhts, nuevo | AMARILLA |  | — |  |  |
 | meet | lhts, nuevo | AMARILLA |  | — |  |  |
 | melon | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara (W); señal independiente: tamaño del recorrido |  |  |
 | memorial day | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
-| mental health | lhts, nuevo | AMARILLA |  | — |  |  |
-| meow | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| mental health | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
+| meow | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | meredith | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | merry christmas | lhts, nuevo | AMARILLA |  | — |  |  |
 | metathesis | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -1224,14 +1224,14 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | milk | lifeprint | ROJA | Malla o retarget | forma |  |  |
 | milkshake | lhts, nuevo | AMARILLA |  | — |  |  |
 | million | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| minor | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| minor | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | minute | lhts | ROJA | Solver, Contacto | contacto con la cara, salto de la mano o del codo |  | recorrido |
 | miracle | lhts, nuevo | AMARILLA |  | — |  |  |
 | mischievous | lhts, nuevo | AMARILLA |  | — |  |  |
 | mistletoe | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | mix | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | mom | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| monday | lhts, nuevo | AMARILLA |  | — |  |  |
+| monday | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | money | lhts, nuevo | AMARILLA |  | — |  |  |
 | mongolia | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | monkey | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
@@ -1257,7 +1257,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | movie | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  | recorrido |
 | movie theater | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | mow | lifeprint | ROJA | Malla o retarget | forma |  |  |
-| multiply | lhts, nuevo | AMARILLA |  | — |  |  |
+| multiply | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | mummy | lhts | ROJA | Extracción, Solver | forma, forma en algunos tramos, salto de la mano o del codo |  |  |
 | museum | lhts, nuevo | AMARILLA |  | — |  |  |
 | music | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1334,7 +1334,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | optometrist | lhts, nuevo | AMARILLA |  | — |  |  |
 | oral | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | orange | lhts, nuevo | ROJA | Contacto | mano dentro del cuerpo (M) |  | recorrido |
-| order | lhts, nuevo | ROJA | Referencia, Solver, Malla o retarget, Comprobación independiente (clip cortado; el rehecho empeora otra medida) | forma, forma en algunos tramos; señal independiente: tamaño del recorrido, temblor |  |  |
+| order | lhts, nuevo | ROJA | Referencia, Solver, Malla o retarget, Comprobación independiente (clip cortado; el rehecho empeora otra medida) | forma, forma en algunos tramos; señal independiente: tamaño del recorrido, temblor, distinta a ciegas |  |  |
 | oregon | lifeprint | AMARILLA |  | — |  |  |
 | organize | lhts, nuevo | AMARILLA |  | — |  |  |
 | ornament | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1380,7 +1380,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | pay | lhts, nuevo | AMARILLA |  | — |  |  |
 | pay attention | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | pe | lhts, nuevo | AMARILLA |  | — |  |  |
-| peace | lhts, nuevo | AMARILLA |  | — |  |  |
+| peace | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | peach | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara (W); señal independiente: tamaño del recorrido |  |  |
 | pear | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | peas | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1404,17 +1404,17 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | photographer | lhts, nuevo | AMARILLA |  | — |  |  |
 | photography | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | physical | lifeprint | AMARILLA |  | — |  |  |
-| physical health | lhts, nuevo | AMARILLA |  | — |  |  |
+| physical health | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | physical therapist | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | physicist | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, tamaño del recorrido, distinta a ciegas |  |  |
-| physics | lhts, nuevo | AMARILLA |  | — |  |  |
+| physics | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | physiologist | lhts, nuevo | AMARILLA |  | — |  |  |
 | physiology | lhts | AMARILLA |  | — |  |  |
 | picnic | lhts, nuevo | AMARILLA |  | — |  |  |
 | picture | lhts | ROJA | Solver | salto de la mano o del codo |  |  |
 | pie | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | pig | lhts, nuevo | AMARILLA |  | — |  | recorrido |
-| pilgrim | lhts | AMARILLA |  | — |  |  |
+| pilgrim | lhts | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | pillow | lhts, nuevo | ROJA | Contacto | contacto con la cara |  | forma y recorrido |
 | pilot | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | pineapple | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1429,12 +1429,12 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | plant | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | plastic | lhts, nuevo | AMARILLA |  | — |  |  |
 | play | lhts, nuevo | AMARILLA |  | — |  |  |
-| play outside | lhts, nuevo | AMARILLA |  | — |  |  |
+| play outside | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | players | lhts, nuevo | AMARILLA |  | — |  |  |
 | playroom | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | please | lifeprint | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | plumber | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| plus | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| plus | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | pluto | lhts, nuevo | ROJA | Solver, Comprobación independiente | dedos abiertos o cerrados, salto de la mano o del codo; señal independiente: tamaño del recorrido |  |  |
 | pneumonia | lifeprint, nuevo | ROJA | Solver | dedos abiertos o cerrados |  |  |
 | poetry | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1461,10 +1461,10 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | preach | lifeprint, nuevo | ROJA | Solver | forma en algunos tramos |  |  |
 | predict | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | pregnant | lhts, nuevo | AMARILLA |  | — |  |  |
-| present | lhts, nuevo | AMARILLA |  | — |  |  |
+| present | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | president | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | presidents day | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe no ve la mano |  |  |
-| pretty | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| pretty | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | pride | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | priest | lhts, nuevo | ROJA | Malla o retarget | otra zona del cuerpo, lugar (M) |  |  |
 | principal | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1525,7 +1525,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | represent | lhts, nuevo | AMARILLA |  | — |  |  |
 | republican | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | rescue | lhts, nuevo | AMARILLA |  | — |  |  |
-| reserves | lhts, nuevo | AMARILLA |  | — |  |  |
+| reserves | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | respect | lhts, nuevo | AMARILLA |  | — |  |  |
 | responsible | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | rest | lhts, nuevo | AMARILLA |  | — |  | recorrido |
@@ -1536,7 +1536,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | return | lhts, nuevo | ROJA | Malla o retarget | forma en algunos tramos |  |  |
 | reverse | lifeprint | ROJA | Solver, Comprobación independiente | forma, forma en algunos tramos; señal independiente: tamaño del recorrido |  |  |
 | rhino | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| right | lhts, nuevo | AMARILLA |  | — |  |  |
+| right | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | rights | lhts, nuevo | AMARILLA |  | — |  |  |
 | road | lhts, nuevo | AMARILLA |  | — |  |  |
 | roast beef | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1546,7 +1546,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | role | lifeprint, nuevo | ROJA | Contacto | contacto entre manos |  |  |
 | roll | lhts, nuevo | AMARILLA |  | — |  |  |
 | roller coaster | lhts, nuevo | AMARILLA |  | — |  |  |
-| roller skating | lhts, nuevo | AMARILLA |  | — |  |  |
+| roller skating | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | romantic | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | room | lifeprint, nuevo | ROJA | Malla o retarget | forma en algunos tramos |  |  |
 | roommate | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1583,7 +1583,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | saturday | lhts | ROJA | Malla o retarget | forma |  |  |
 | sausage | lhts, nuevo | AMARILLA |  | — |  |  |
 | save | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| say | lhts | AMARILLA |  | — |  |  |
+| say | lhts | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | scar | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | scared | lhts, nuevo | AMARILLA |  | — |  |  |
 | scarf | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1592,10 +1592,10 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | science | lhts, nuevo | ROJA | Solver, Comprobación independiente | salto de la mano o del codo; señal independiente: tamaño del recorrido, temblor |  |  |
 | scientist | lhts, nuevo | AMARILLA |  | — |  |  |
 | scissors | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| scoop neck | lhts, nuevo | AMARILLA |  | — |  |  |
+| scoop neck | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | score | lhts, nuevo | AMARILLA |  | — |  |  |
 | scream | lhts, nuevo | AMARILLA |  | — |  |  |
-| sea turtle | lhts | ROJA | Referencia, Solver, Comprobación independiente (clip cortado, sin pausa en 8 s) | forma, forma en algunos tramos; señal independiente: tamaño del recorrido, temblor |  |  |
+| sea turtle | lhts | ROJA | Referencia, Solver, Comprobación independiente (clip cortado, sin pausa en 8 s) | forma, forma en algunos tramos; señal independiente: tamaño del recorrido, temblor, distinta a ciegas |  |  |
 | seal | lhts, nuevo | AMARILLA |  | — |  |  |
 | season | lhts, nuevo | AMARILLA |  | — |  |  |
 | second | lhts | AMARILLA |  | — |  | recorrido |
@@ -1607,7 +1607,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | senate | lhts, nuevo | AMARILLA |  | — |  |  |
 | senior | lhts, nuevo | AMARILLA |  | — |  |  |
 | september | lhts, nuevo | AMARILLA |  | — |  |  |
-| serious | lhts | AMARILLA |  | — |  | forma y recorrido |
+| serious | lhts | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  | forma y recorrido |
 | serve | lhts | ROJA | Comprobación independiente | señal independiente: temblor |  |  |
 | seven | lhts, nuevo | AMARILLA |  | — |  |  |
 | seven dollars | lifeprint | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -1630,7 +1630,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | shoes | lhts, nuevo | AMARILLA |  | — |  |  |
 | shoot | lhts, nuevo | AMARILLA |  | — |  |  |
 | shop | lhts | ROJA | Solver, Malla o retarget | forma, forma en algunos tramos |  |  |
-| shopping | lhts, nuevo | AMARILLA |  | — |  |  |
+| shopping | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | short | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | short hair | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | short sleeves | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1640,7 +1640,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | shower | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | shred | lifeprint | ROJA | Solver, Contacto, Comprobación independiente | forma, forma en algunos tramos, mano dentro del cuerpo (M); señal independiente: tamaño del recorrido |  |  |
 | shrimp | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| shy | lhts, nuevo | AMARILLA |  | — |  |  |
+| shy | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | sick | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | sideburns | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | sighted person | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1677,7 +1677,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | smell | lifeprint | ROJA | Malla o retarget | otra zona del cuerpo (W) |  |  |
 | smile | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | smoking | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| snail | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| snail | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | snake | lhts, nuevo | ROJA | Malla o retarget, Contacto | contacto con la cara, otra zona del cuerpo |  |  |
 | snap | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | sneakers | lhts, nuevo | ROJA | Extracción, Solver, Comprobación independiente | dedos abiertos o cerrados, salto de la mano o del codo, brazo que el video no muestra; señal independiente: tamaño del recorrido |  |  |
@@ -1694,7 +1694,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | social worker | lhts, nuevo | ROJA | Referencia, Solver, Comprobación independiente (clip cortado, sin pausa en 8 s) | forma, forma en algunos tramos, salto de la mano o del codo; señal independiente: temblor |  |  |
 | sociology | lhts, nuevo | AMARILLA |  | — |  |  |
 | socks | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| soda pop coke | lhts, nuevo | AMARILLA |  | — |  |  |
+| soda pop coke | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | soft | lhts | ROJA | Malla o retarget, Comprobación independiente | forma, forma en algunos tramos (M); señal independiente: tamaño del recorrido, temblor |  |  |
 | softball | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
 | software | lhts, nuevo | ROJA | Solver, Comprobación independiente | tamaño del recorrido (M); señal independiente: tamaño del recorrido |  |  |
@@ -1707,10 +1707,10 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | sore throat | lhts, nuevo | ROJA | Malla o retarget | otra zona que en el video (provisional) (M) |  | recorrido |
 | sorry | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | soup | lhts, nuevo | AMARILLA |  | — |  |  |
-| sour | lhts | AMARILLA |  | — |  | recorrido |
+| sour | lhts | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  | recorrido |
 | southeast | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | southwest | lifeprint | AMARILLA |  | — |  |  |
-| spaghetti | lhts, nuevo | AMARILLA |  | — |  |  |
+| spaghetti | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | spain | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | spanish | lhts, nuevo | AMARILLA |  | — |  |  |
 | specialist | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -1727,12 +1727,12 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | sports | lhts, nuevo | AMARILLA |  | — |  |  |
 | sprain | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | spring | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| squirrel | lhts, nuevo | AMARILLA |  | — |  |  |
+| squirrel | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | stadium | lhts, nuevo | AMARILLA |  | — |  |  |
 | staff | lifeprint | AMARILLA |  | — |  |  |
 | stage | lhts, nuevo | ROJA | Solver | forma en algunos tramos |  |  |
 | stairs | lhts, nuevo | AMARILLA |  | — |  |  |
-| stand | lhts, nuevo | AMARILLA |  | — |  |  |
+| stand | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | staple | lifeprint | ROJA | Solver, Comprobación independiente | forma, forma en algunos tramos, salto de la mano o del codo; señal independiente: tamaño del recorrido, temblor |  |  |
 | star | lhts, nuevo | AMARILLA |  | — |  |  |
 | starfish | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1745,11 +1745,11 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | stingray | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto entre manos; señal independiente: tamaño del recorrido |  |  |
 | stink | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | stockings | lhts, nuevo | ROJA | Solver, Comprobación independiente | dedos abiertos o cerrados; señal independiente: tamaño del recorrido |  |  |
-| stop | lhts, nuevo | AMARILLA |  | — |  |  |
+| stop | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | store | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| store manager | lhts, nuevo | AMARILLA |  | — |  |  |
+| store manager | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | storm | lhts, nuevo | AMARILLA |  | — |  |  |
-| story | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| story | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | straight hair | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | strange | lhts, nuevo | AMARILLA |  | — |  |  |
 | strawberry | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1760,12 +1760,12 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | stubborn | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | student | lifeprint, nuevo | ROJA | Malla o retarget, Comprobación independiente | forma en algunos tramos; señal independiente: tamaño del recorrido, temblor |  |  |
 | student center | lhts, nuevo | AMARILLA |  | — |  |  |
-| study | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| study | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | stuffing | lhts, nuevo | ROJA | Malla o retarget, Comprobación independiente | salto de la mano o del codo (M); señal independiente: tamaño del recorrido |  |  |
 | stupid | lhts | AMARILLA |  | — |  |  |
 | subscribe | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | subtract | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| subway | lhts, nuevo | AMARILLA |  | — |  |  |
+| subway | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | suit | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | summer | lhts, nuevo | AMARILLA |  | — |  |  |
 | sun | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1837,7 +1837,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | that | lifeprint | AMARILLA |  | — |  |  |
 | theater | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | therapy | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido, temblor |  |  |
-| there | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| there | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | thermometer | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | they | lhts, nuevo | AMARILLA |  | — |  |  |
 | thin | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1865,7 +1865,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | tired | lhts | ROJA | Comprobación independiente | señal independiente: temblor |  |  |
 | tissue paper | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | toast | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
-| today | lhts, nuevo | AMARILLA |  | — |  |  |
+| today | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | together | lhts | ROJA | Extracción, Solver, Malla o retarget | forma, forma en algunos tramos, lugar (M) |  |  |
 | toilet paper | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | tomato | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -1921,7 +1921,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | two | lhts | AMARILLA |  | — |  |  |
 | two dollars | lifeprint | AMARILLA |  | — |  |  |
 | u | lhts | AMARILLA |  | — |  |  |
-| umbrella | lhts, nuevo | AMARILLA |  | — |  |  |
+| umbrella | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | uncle | lhts, nuevo | AMARILLA |  | — |  |  |
 | under | lifeprint | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | understand | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -1935,7 +1935,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | v neck | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | vacation | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | vaccine | lhts | ROJA | Extracción, Solver, Comprobación independiente | dedos abiertos o cerrados, forma, forma en algunos tramos; señal independiente: tamaño del recorrido, temblor |  |  |
-| valentines day | lhts, nuevo | AMARILLA |  | — |  |  |
+| valentines day | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | vampire | lhts, nuevo | ROJA | Malla o retarget, Contacto | otra zona del cuerpo (M), contacto con el cuello o el pecho (M) |  |  |
 | van | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | vary | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -1980,12 +1980,12 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | web developer | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | wedding coordinator | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | wednesday | lhts | AMARILLA |  | — |  |  |
-| week | lhts, nuevo | AMARILLA |  | — |  |  |
+| week | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | weekend | lhts, nuevo | AMARILLA |  | — |  |  |
 | weeks | lhts, nuevo | AMARILLA |  | — |  |  |
 | weightlifting | lhts, nuevo | AMARILLA |  | — |  |  |
 | welder | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| well built | lhts | AMARILLA |  | — |  |  |
+| well built | lhts | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | werewolf | lhts, nuevo | AMARILLA |  | — |  |  |
 | wet | lifeprint | ROJA | Malla o retarget | forma |  |  |
 | whale | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1999,7 +1999,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | white | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | who | plantilla | ROJA | Extracción | dedos abiertos o cerrados |  | forma y recorrido |
 | whole foods | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara; señal independiente: tamaño del recorrido |  |  |
-| why | lifeprint | AMARILLA |  | — |  |  |
+| why | lifeprint | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | wife | lhts, nuevo | AMARILLA |  | — |  |  |
 | wifi | lhts, nuevo | AMARILLA |  | — |  |  |
 | will | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -2042,7 +2042,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | yesterday | lifeprint | ROJA | Malla o retarget | salto de la mano o del codo (M) |  | forma y recorrido |
 | yoga | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | yogurt | lhts | AMARILLA |  | — |  |  |
-| young | lhts, nuevo | AMARILLA |  | — |  |  |
+| young | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | yuck | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | z | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | zebra | lhts | AMARILLA |  | — |  |  |

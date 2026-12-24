@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import type { APIRequestContext } from "@playwright/test";
 import { conVista, expect, glbDe, hayActivos, sinVideos, test } from "./avatars";
+
+const FIDELIDAD = JSON.parse(readFileSync(new URL("../src/lib/fidelity.json", import.meta.url), "utf8")) as { signs_i8: Record<string, string> };
 
 /** Texto → Seña (I2.2): chips, aviso de gramática, reproductor paso a paso y "Practice this sign". Sin cámara. */
 test("Texto → Seña: frase con seña, deletreo y número", async ({ page }) => {
@@ -60,8 +63,11 @@ test("Texto → Seña: THANK YOU es una seña en esta máquina", async ({ page, 
   await expect(chips.locator("button")).toHaveAttribute("data-kind", "sign");
   await expect(player).toHaveAttribute("data-clip-key", "sign_LP:thank you");
   await expect(page.getByTestId("lifeprint-note")).toContainText("Lifeprint");
-  await expect(page.getByTestId("fidelity-unreviewed")).toBeVisible();       // desde T11 (lote 12) las yemas tocan el mentón: AMARILLA, sin revisar por una persona
-  await expect(page.getByTestId("fidelity-low")).toHaveCount(0);
+  // el aviso es el del estado registrado de este clip, que cambia cuando cambian las medidas (AMARILLA en T11, ROJA desde D-I8-60 por el recorrido)
+  const estado = FIDELIDAD.signs_i8["LP:thank you"], [sale, noSale] = estado === "ROJA" ? ["fidelity-low", "fidelity-unreviewed"] : ["fidelity-unreviewed", "fidelity-low"];
+  expect(["ROJA", "AMARILLA"]).toContain(estado);
+  await expect(page.getByTestId(sale)).toBeVisible();
+  await expect(page.getByTestId(noSale)).toHaveCount(0);
   await page.route(`**${MANIFIESTO}`, (r) => r.fulfill({ status: 404 }));
   await page.reload();
   await expect(chips).toHaveCount(2);

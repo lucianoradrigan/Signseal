@@ -336,7 +336,9 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Otro defecto:** en Woman, la medida no cuenta como cabeza la piel del mentón, y marca unos 3 cm aunque la yema esté encima. Contándola, pasarían 7 de las 97 que fallaban al escribir D-I8-51.
 - **Elegido:** no tocar la medida (D-I8-13). Esas palabras siguen ROJA. Lo anotó D-I8-51; esta entrada se escribió en la pausa, porque T13 se detuvo antes.
 - **Recomendado:** corregir las dos cosas, con la regla escrita antes de medir. Que Claude haya visto "delante" en tres fotogramas no basta para quitar la falla palabra por palabra: conviene que esas 62 vayan a la lista de revisión.
-- **Estado:** sin decidir. T14 no cambia esta medida.
+- **DECIDIDO por la persona (2026-12-24):** corregirla solo si mejora frente a 40 palabras anotadas a ciegas (20 que fallan y 20 que pasan) y sigue detectando contactos quitados a propósito.
+- **Hecho (D-I8-58): no se adopta.** En las 34 palabras claras de las 40, las falsas alarmas bajan de 10 a 9, pero los errores no detectados suben de 1 a 4 y la coincidencia baja de 23 a 21. En Man, además, solo detecta 18 de 24 contactos quitados. La medida queda como estaba y ningún estado cambia.
+- **Riesgo que queda:** de las 15 palabras claras que hoy marca, 10 son falsas alarmas. Hay palabras ROJA que podrían estar bien.
 
 ## P-31 (T14). ¿Quién dice dónde se hace la seña en las palabras que ASL-LEX no conoce?
 
@@ -345,7 +347,9 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no juzgar las que no se conocen. Puede haber palabras AMARILLA con la mano fuera de su lugar en Man.
 - **Recomendado:** que quien revise la lista de P-22 anote también el lugar de la seña, y aplicar la regla a Woman con el mismo límite.
 - **Si la respuesta es sí para Woman:** en `apps/web/audit/zonas.ts`, hacer que `informa` devuelva las medidas sin tocar también en Woman, y repetir `--todo` y `pnpm audit:states`.
-- **Estado:** sin decidir.
+- **DECIDIDO por la persona (2026-12-24):** Woman usa la misma regla que Man; la zona correcta la anotará quien revise y, hasta entonces, vale la zona del video.
+- **Hecho (D-I8-59):** las 29 de Woman quedan ROJA (12 eran AMARILLA y 17 ya lo eran). La zona del video hace fallar a 29 AMARILLA más, 18 de ellas solo por eso. De 12 que miré, 7 son defectos de verdad y 5 no lo parecen. La página de revisión tiene el campo para la zona.
+- **Falta:** que una persona anote las zonas. Después se cambia la zona provisional por la anotada.
 
 ## P-32 (T14). ¿Qué se hace con las 58 que no pasaron la comprobación y con las AMARILLA que no se comprobaron?
 
@@ -356,4 +360,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Opciones:** (a) dejarlo así hasta la revisión humana; (b) repetir la prueba con otras 60, sin usar MediaPipe como condición y con los límites escritos antes; (c) devolver a AMARILLA las 33 que solo fallan en MediaPipe.
 - **Recomendado:** (a), y empezar la revisión de P-22 por las 25 que fallan en algo más. No recomiendo (c): sería cambiar el criterio después de ver el resultado.
 - **Volver atrás:** borrar `docs/audit/comprobacion_60.json` y ejecutar `pnpm audit:states`; las 58 vuelven a AMARILLA.
-- **Estado:** sin decidir.
+- **DECIDIDO por la persona (2026-12-24):** las 58 quedan ROJA y la revisión empieza por las 25 que fallan sin MediaPipe. Las señales que no usan MediaPipe se aplican a todas las AMARILLA, y la que falle es ROJA. MediaPipe solo decide si es fiable sobre el avatar.
+- **Hecho (D-I8-60):** 598 AMARILLA pasan a ROJA, contando las de P-31. Quedan 1 038 ROJA, 847 AMARILLA y 31 deletreadas. MediaPipe no es fiable sobre el avatar y queda como dato informativo.
+- **Lo más débil:** la imagen a ciegas (83 de esas palabras) apenas distingue los controles malos de los demás; la diferencia puede ser azar. Las 847 AMARILLA siguen sin revisar. En la interfaz dicen "Not reviewed yet".
+- **Falta:** la revisión de una persona que domine ASL (P-22).

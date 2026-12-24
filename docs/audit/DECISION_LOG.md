@@ -996,6 +996,13 @@ Escrito antes de medir. Lo decidió la persona; los límites de D-I8-53 no cambi
 6. **Revisión:** la página añade un campo para anotar la zona correcta: cara, cuello, pecho, otra parte del cuerpo o en el aire.
 7. **Volver atrás:** quitar `zona_video` de `medirZonas`, y para Woman volver a `informa`.
 
+**Resultado de D-I8-59 (2026-12-24).** Medido con `pnpm audit:fidelity --todo`; ningún valor de las medidas anteriores cambió.
+
+- **Woman:** 29 palabras fuera de la zona de ASL-LEX. Las 29 quedan ROJA: 17 ya lo eran y 12 eran AMARILLA.
+- **`zona_video`:** falla en 24 palabras en Woman y 38 en Man. De las AMARILLA de antes, 29 fallan en ella y 18 solo en ella.
+- **Las 12 que miré** (de esas 18): 7 son defectos de verdad (BLACK BERRY, HALFTIME, REFEREE, NIXON, PLAINS, OBAMA y FRIENDS: la mano queda en el pecho y en el video está junto a la barbilla). Las otras 5 no lo parecen (SKINNY, SORE THROAT, TARGET, D y HASHTAG). Siguen ROJA hasta que una persona anote la zona.
+- **Error a propósito:** `zona` falla en 24 de 24 en Woman y 23 de 24 en Man; `zona_video`, en 24 de 24 en los dos.
+
 ## D-I8-60 — Señales independientes en todas las AMARILLA, y si MediaPipe sirve sobre el avatar (P-32, 2026-12-24)
 
 Escrito antes de medir. Las 58 de `comprobacion_60.json` siguen ROJA.
@@ -1007,6 +1014,15 @@ Escrito antes de medir. Las 58 de `comprobacion_60.json` siguen ROJA.
    más del 10 % pasa de 0,22. Si falla algo, `mediapipe` y `deteccion` quedan como dato informativo y no deciden más estados. Las 58 siguen ROJA igual, por decisión de la persona.
 4. **Lista de revisión:** empieza por las 25 de las 60 que fallan sin contar MediaPipe; después, el orden de D-I8-57.
 5. **Volver atrás:** quitar `independientes` en `estados.mjs`, o borrar `imagen_ciega.json`, y ejecutar `pnpm audit:states`.
+
+**Resultado de D-I8-60 (2026-12-24).**
+
+- **Estados:** de 440 ROJA, 1 445 AMARILLA y 31 deletreadas a **1 038, 847 y 31**. Cambian 598 palabras, todas de AMARILLA a ROJA, contando las de D-I8-59. Las 26 letras siguen AMARILLA.
+- **Qué falló en las 1 445** (una palabra puede fallar en varias): recorrido 468 (441 solo en eso), imagen a ciegas 83 (solo se miró lo que pasaba lo demás), temblor 35 (21), zona del video 29 (18), zona de ASL-LEX 12 (6).
+- **La imagen a ciegas distingue poco.** Los 48 controles reciben un 2 en 6 casos (12,5 %) y las 930 AMARILLA en 83 (8,9 %). La regla escrita pedía "más" y se cumple, así que se aplica; pero una diferencia así sale por azar una de cada cuatro veces (Fisher, una cola, p = 0,27). La regla debió pedir una diferencia mínima.
+  Consecuencia: las 83 son sospechas mías, no defectos probados, y las 847 que quedan **no** están comprobadas por haber pasado esta mirada: de 48 que el banco da por malas, la mirada solo señaló 6.
+- **MediaPipe no es fiable sobre el avatar.** Falla los tres límites en los cuatro grupos: letras Man 81 % de manos vistas, error mediano 0,142 y 33 % sobre 0,22; letras Woman 65 %, 0,188 y 47 %; palabras Man 63 %, 0,186 y 36 %; palabras Woman 58 %, 0,246 y 57 %. Queda como dato informativo (`mediapipe_avatar.json`). Las 58 siguen ROJA por decisión de la persona.
+- **Revisión:** `revision_p22.json` empieza por las 25 que fallan sin contar MediaPipe.
 
 ## Umbrales
 

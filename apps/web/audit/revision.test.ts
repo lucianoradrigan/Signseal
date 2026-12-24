@@ -27,9 +27,12 @@ describe("lista de revisión (P-22 a P-24)", () => {
   const L = json("revision_p22.json") as { palabras: { orden: number; grupo: string; glosa: string; estado: string }[]; regla_aparte: { palabras: string[]; ROJA: number; AMARILLA: number; DELETREADA: number } };
   const lotes = (json("lotes.json") as { lotes: { regla?: string; palabras: { glosa: string; resultado: string; desde?: string }[] }[] }).lotes;
   it("va en el orden pedido, sin repetir, con las 60 completas", () => {
-    expect([...new Set(L.palabras.map((p) => p.grupo))]).toEqual(["cambió de tramo de video", "60 al azar", "más comunes", "por poco"]);
+    expect([...new Set(L.palabras.map((p) => p.grupo))]).toEqual(["fallan sin contar MediaPipe", "cambió de tramo de video", "60 al azar", "más comunes", "por poco"]);
     const G = L.palabras.map((p) => p.glosa); expect(new Set(G).size).toBe(G.length); expect(L.palabras.map((p) => p.orden)).toEqual(G.map((_, i) => i + 1));
     const c60 = json("comprobacion_60.json").palabras as { glosa: string }[]; expect(c60).toHaveLength(60); expect(c60.filter((p) => !G.includes(p.glosa))).toEqual([]);
+  });
+  it("empieza por las 25 de las 60 que fallan sin contar MediaPipe (P-32)", () => {
+    const c = (json("comprobacion_60.json").palabras as { glosa: string; falla: string[] }[]).filter((p) => p.falla.some((k) => k !== "mediapipe" && k !== "deteccion")).map((p) => p.glosa); expect(c).toHaveLength(25); expect(new Set(L.palabras.slice(0, 25).map((p) => p.glosa))).toEqual(new Set(c));
   });
   it('las "por poco" siguen ROJA', () => { const p = L.palabras.filter((x) => x.grupo === "por poco"); expect(p.length).toBeGreaterThan(0); expect(p.filter((x) => x.estado !== "ROJA")).toEqual([]); });
   it("la regla aparte cuenta solo los clips que estaban cortados", () => {

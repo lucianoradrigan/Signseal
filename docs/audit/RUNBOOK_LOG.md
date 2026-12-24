@@ -585,3 +585,17 @@
   - En 1 069 palabras no se sabe dónde va la seña y P-28 no las juzga. En Woman, 29 de 275 también se salen de la zona y solo se informa (P-31).
   - No hubo build ni smoke: `https://localhost` sigue con la versión anterior.
 - **Siguiente paso exacto:** T15 (auditoría de los avatares, Fase 5). Antes conviene que la persona empiece la revisión de P-22 y decida P-30, P-31 y P-32.
+
+## Decisiones P-30, P-31 y P-32 — después de T14 (2026-12-24, `a3514ac` → commit de esta entrada)
+
+- **Resultado:** 1 038 ROJA, 847 AMARILLA y 31 deletreadas (antes 440, 1 445 y 31). Ningún clip, avatar ni modelo cambió; solo los estados. Las 26 letras siguen AMARILLA.
+- **P-30 (D-I8-58), no se adopta:** falsas alarmas de 10 a 9, errores no detectados de 1 a 4, sobre 34 palabras claras de 40. `contacto_cara` sigue igual.
+- **P-31 (D-I8-59):** Woman usa la regla de Man; `zona_video` es provisional; la página de revisión tiene el campo "zona correcta".
+- **P-32 (D-I8-60):** recorrido, temblor e imagen a ciegas en todas las AMARILLA. MediaPipe no es fiable sobre el avatar y solo informa. La revisión empieza por las 25 que fallan sin él.
+- **Archivos nuevos:** `docs/audit/{contacto_40,contacto_40_resultado,imagen_ciega,imagen_ciega_juicios,mediapipe_avatar}.json`, `tools/audit/p32.mjs`, `tools/audit/ciego_todas.py`, `tools/audit/ruido_mediapipe.py`, `apps/web/audit/{ciego_todas,ruido_mediapipe,ver_zona_video}.ts`.
+- **Pruebas:** typecheck · unitarias de JS (3 omitidas, como antes) · 20 de la API y 5 del analizador · `--autoprueba` completa · `--contraste` 0 mm · `audit:spelling` da solo las dos líneas de P-18 · hashes de la release y de los dos GLB sin cambios.
+- **E2E:** la primera corrida dio 180 pasan, 3 omitidas y 2 fallan. Las dos son la misma prueba, en los dos grupos de avatares: esperaba "Not reviewed yet" en THANK YOU, que ahora es ROJA por el recorrido. Ahora comprueba el aviso del estado registrado.
+- **Errores propios, corregidos:** al pasar los juicios de las láminas 56 a 59 copié mal cuatro filas, solo entre 0 y 1; se corrigieron antes de guardar y de abrir la mezcla.
+- **Riesgos:** la imagen a ciegas distingue poco (6 de 48 controles frente a 83 de 930; puede ser azar). `contacto_cara` sigue con falsas alarmas. Hay ROJA que podrían estar bien y AMARILLA con defectos: solo lo resuelve la revisión de P-22.
+- **Respaldo de `private/i8`:** `private_i8_20261224-192305/`, 3 142 archivos, verificado por hash.
+- **Siguiente paso exacto:** T17 a T20, autorizadas por la persona. T15 y T16 quedan para después.

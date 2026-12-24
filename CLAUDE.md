@@ -46,8 +46,8 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
   mediste y su SHA-256. `?avatar=legacy` muestra los avatares públicos y se recuerda en la pestaña.
 - **En `fidelity.json`, `DELETREADA` y `TITULO` no son estados de calidad:** la app deletrea esas 31 palabras con un aviso y saca de Words 35 títulos (D-I8-55). Salen de
   `docs/audit/referencias.json`. El banco mide los 1 951 clips; la app muestra 1 916 palabras.
-- **`docs/audit/comprobacion_60.json` deja en ROJA 58 palabras** que el banco da por buenas, mientras su clip sea el mismo (D-I8-57). MediaPipe lee mal muchas manos dibujadas: no usarlo solo
-  para decidir (P-32).
+- **`comprobacion_60.json` e `imagen_ciega.json` (en `docs/audit/`) dejan en ROJA palabras que el banco da por buenas**, mientras su clip sea el mismo; el recorrido y el temblor también, en `independientes` de `estados.mjs`
+  (D-I8-57 y D-I8-60). MediaPipe lee mal las manos dibujadas (`mediapipe_avatar.json`): solo informa, no decide. `zona_video` es provisional hasta que una persona anote la zona (D-I8-59).
 - **Las letras privadas también incluyen J y Z.** Cambiar solo `avatars/clips.json` no cambia ninguna letra en pantalla.
 - **`private/i8/activos.json` manda sobre las letras y las palabras privadas**, una por una. Lo escriben `node tools/audit/cargador.mjs generar_i8.ts activar <todas
   las letras, con comas>`, `node tools/audit/palabras_i8.mjs activar` y `node tools/audit/lotes.mjs cerrar`; borrarlo devuelve lo de antes. Cada versión tiene su estado: `letters` y `letters_i8`, `signs` y `signs_i8`.
