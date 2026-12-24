@@ -301,6 +301,51 @@ Los límites de D-I8-19 no se tocaron. Estas decisiones son posteriores a medir.
 7. **No se cumple una parte del punto 6 de D-I8-19:** el reflejo exacto a 5 mm. Llega a 5,8 mm en Woman (26 letras) y a 7,3 mm en Man (15). La forma de la mano sí es el reflejo (0,2 mm): lo que difiere es
    el largo de los brazos y de la palma en los GLB. El límite se queda como está y el caso pasa a T15/T16 (P-18).
 
+## D-I8-21 — Criterios de T10 (2026-12-23)
+
+Escrito antes de medir el camino nuevo y antes de correr el detector de clips cortados. Los umbrales de D-I8-13 no cambian. Para escribirlo se miraron 24 capítulos de Learn How to Sign en
+tiras de fotogramas, sin ninguna medida: cada uno suele tener una toma de frente, con la seña dos veces, y después la repite desde otro ángulo.
+
+1. **Conjunto de control.** Veinte palabras elegidas por hash dentro de seis grupos (`tools/audit/control.mjs`, `docs/audit/control_palabras.json`): con forma de mano asignada (no, yes, drink, eat),
+   contacto con la cara (both, adult, steak, family), contacto entre manos (reverse, when, journalism, busy), solo recorrido (yellow, check off, vaccine, washington dc), mano casi quieta (address
+   common mistakes, birthday) y clip de 3 s (deposit, wrinkles). No se cambia en T11–T14.
+
+2. **Clip de 3 segundos cortado.** Se decide con los landmarks del capítulo completo. *Toma*: desde que empieza el clip hasta que baja la mano, cambia la toma o se acaba el capítulo. *Rapidez*: la mayor
+   entre muñecas y yemas, en palmas por segundo y en 2D. *Pausa*: rapidez menor que 1,5 durante 0,2 s o más.
+   - **Cortado en movimiento:** no hay pausa en los 0,2 s que terminan en el corte (el corte es el final del tramo útil, sin los 4 cuadros de margen).
+   - **Cortado antes de completar:** hay pausa en el corte, pero lo que queda de la toma tiene movimiento nuevo: ningún trozo del clip se le parece (error medio de las yemas y la muñeca, alineando el tiempo, mayor que
+     0,5 palmas).
+   - **Completo:** lo demás. Lo que quedó fuera es la mano en espera o una repetición.
+   - **Validación:** 30 clips por hash, juzgados mirando la tira **antes** de ver qué dice el detector. Meta: 80 % de acuerdo en cortado o no. Si no llega, se permite una sola corrección y otra muestra nueva.
+
+3. **Volver a extraer.** Solo los cortados, con el mismo inicio. El final es el de la toma si dura 6 s o menos; si dura más, la primera pausa después del corte. Si no hay pausa antes de 8 s, el video no aísla la seña: no se
+   rehace y queda ROJA. Las manos pasan por el mismo refinado que los demás clips. Van a `private/i8/palabras/`, y se activan una por una en `activos.json` solo si el clip nuevo termina en pausa, con la mano abajo o en el
+   cambio de toma, y ninguna medida que hoy pasa deja de pasar. Los cortados que no se puedan activar quedan ROJA con su causa.
+
+4. **Camino único.** Se prueban por separado, sobre las 20 palabras y los dos avatares, los tres pasos de `wordClip`: filtro sin desfase, contactos y formas de la biblioteca (solo en las cuatro que tienen forma asignada).
+   Un paso se adopta si, comparado con lo de hoy:
+   - baja la mediana del error de las yemas **y** la de su p90, o, en el paso de contactos, baja la distancia mediana de los contactos y no sube ninguna de esas dos más de 0,005;
+   - la razón de amplitud, nueva entre vieja, tiene mediana ≥ 0,98 y ninguna palabra baja de 0,95;
+   - ninguna medida que pasaba deja de pasar en más de una de las 40 combinaciones, y son más las que empiezan a pasar;
+   - el desfase mediano no crece y el temblor en pausa tampoco.
+
+   Después se comprueba en las 1 950: si deja más palabras ROJA que hoy, no se adopta.
+
+5. **Causa de cada palabra ROJA.** Se busca la primera etapa donde aparece la falla, midiendo lo mismo en cada una contra la misma referencia:
+
+   | Causa | Regla |
+   |---|---|
+   | Referencia | Dos personas en cuadro, persona girada, seña que no se aísla, clip cortado sin rehacer o, al mirarlo, un video que no es la seña |
+   | Extracción | Los landmarks que entran al solver ya fallan, o el video deja ver menos de la mitad de las yemas |
+   | Solver | Los landmarks cumplen y la pose del contrato, ya calculada, falla |
+   | Malla o retarget | La pose del contrato cumple y el avatar falla |
+   | Contacto | Lo único que falla es un contacto o la mano metida en el cuerpo |
+
+   Una palabra puede tener varias; se nombra primero la que aparece antes. *Mano base* y *cara* se anotan aparte cuando se pueda comprobar; el banco no mide la cara.
+
+6. **THANK YOU.** Candidatos: el clip limpio de I4 y los videos de la máquina que la muestran sola. Gana el que no tenga ninguna falla en los dos avatares; si hay varios, el de menor error p90. Se mira en imagen antes de
+   activarlo. Si todos fallan pero alguno se lee bien, se muestra con su aviso de "Low accuracy"; si ninguno se lee, se sigue deletreando.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

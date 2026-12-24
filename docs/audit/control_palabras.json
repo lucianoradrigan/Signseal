@@ -1,0 +1,37 @@
+{
+ "_": "Conjunto fijo de la Fase 4 (D-I8-21), elegido por hash antes de medir. No se cambia. Lo escribe tools/audit/control.mjs",
+ "grupos": {
+  "con forma de mano asignada (manos_por_palabra.json)": [
+   "no",
+   "yes",
+   "drink",
+   "eat"
+  ],
+  "contacto posible con la cara": [
+   "both",
+   "adult",
+   "steak",
+   "family"
+  ],
+  "contacto posible entre manos": [
+   "reverse",
+   "when",
+   "journalism",
+   "busy"
+  ],
+  "sin contacto, con recorrido": [
+   "yellow",
+   "check off",
+   "vaccine",
+   "washington dc"
+  ],
+  "mano casi quieta: importa la forma": [
+   "address common mistakes",
+   "birthday"
+  ],
+  "clip que llegó al tope de 3 segundos": [
+   "deposit",
+   "wrinkles"
+  ]
+ }
+}
