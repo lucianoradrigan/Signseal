@@ -40,7 +40,7 @@ ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA | Deletreadas |
 |---|---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — | — |
-| Palabras | 1 916 | 0 | 382 | 1 503 | — | — | 31 |
+| Palabras | 1 916 | 0 | 440 | 1 445 | — | — | 31 |
 
 Medido el 2026-12-24 en el commit `062af8b`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
@@ -98,7 +98,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | En Man, la mano cambia de zona: cara, cuello o pecho | 12 |
 | En Man, contacto con el cuello o el pecho perdido | 3 |
 | El video no sirve de referencia | 24 |
-| No pasa la comprobación independiente (de 60 AMARILLA al azar) | 0 |
+| No pasa la comprobación independiente (de 60 AMARILLA al azar) | 58 |
 | Solo a ojo: el banco no la detectó | 0 |
 
 **Causa** (D-I8-21): la primera etapa donde aparece cada falla. Toda palabra ROJA tiene al menos una.
@@ -110,10 +110,12 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Solver | 181 | 214 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 71 | 101 | La pose cumple y el avatar no: proporciones, retarget o piel |
 | Contacto | 86 | 128 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
+| Comprobación independiente | 58 | 58 | Pasaba el banco y falló en alguna señal que el ajuste no persigue (D-I8-57) |
 
-- 1 495 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 246 ROJA y 1 249 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- 1 495 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 293 ROJA y 1 202 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, en T11 y T12 se abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 445 palabras.
-- **AMARILLA no significa correcta:** ninguna medida automática falló. 103 palabras tienen alguna parte sin medir, y en  no se pudo medir nada.
+- **De 60 AMARILLA al azar, 2 pasan la comprobación independiente: 3,3 %** (IC 95 %: 0,9 a 11,4 %). Las que no, son ROJA (`comprobacion_60.json`, D-I8-57). En las demás AMARILLA no se comprobó. Buena parte de esa cifra es error de MediaPipe al leer una mano dibujada: D-I8-57, resultado.
+- **AMARILLA no significa correcta:** ninguna medida automática falló. 103 palabras tienen alguna parte sin medir.
 - M2 reconoce 77 de 168 palabras de su vocabulario en Woman y 77 de 168 en Man. No decide el estado.
 
 ### Se deletrean (31)
@@ -212,7 +214,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | apple | lhts, nuevo | AMARILLA |  | — |  |  |
 | april | lhts, nuevo | AMARILLA |  | — |  |  |
 | aquarium | lhts, nuevo | AMARILLA |  | — |  |  |
-| arab | lhts, nuevo | AMARILLA |  | — |  | recorrido |
+| arab | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  | recorrido |
 | archery | lhts | AMARILLA |  | — |  |  |
 | area | lhts, nuevo | ROJA | Solver | forma, forma en algunos tramos |  |  |
 | army | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
@@ -244,7 +246,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | bachelors degree | lhts, nuevo | AMARILLA |  | — |  |  |
 | backpack | lhts, nuevo | AMARILLA |  | — |  |  |
 | backyard | lhts, nuevo | AMARILLA |  | — |  |  |
-| bacon | lhts, nuevo | AMARILLA |  | — |  |  |
+| bacon | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido, distinta a ciegas |  |  |
 | bad | lhts, nuevo | AMARILLA |  | — |  |  |
 | badminton | lhts, nuevo | AMARILLA |  | — |  |  |
 | bake | lhts | AMARILLA |  | — |  |  |
@@ -324,7 +326,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | boiling mad | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | bones | lhts, nuevo | AMARILLA |  | — |  |  |
 | book | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| booth | lhts, nuevo | AMARILLA |  | — |  |  |
+| booth | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | boots | lhts | ROJA | Solver | forma, forma en algunos tramos, salto de la mano o del codo |  |  |
 | bored | lhts, nuevo | AMARILLA |  | — |  |  |
 | boring | lhts, nuevo | AMARILLA |  | — |  | recorrido |
@@ -335,7 +337,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | bowling | lhts, nuevo | AMARILLA |  | — |  |  |
 | boxing | lhts, nuevo | AMARILLA |  | — |  |  |
 | boy | lhts | AMARILLA |  | — |  |  |
-| boyfriend | lhts, nuevo | AMARILLA |  | — |  |  |
+| boyfriend | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | bra | lhts, nuevo | AMARILLA |  | — |  |  |
 | bracelet | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | braid | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -382,7 +384,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | bye disney | lhts | ROJA | Solver, Malla o retarget | forma, forma en algunos tramos, salto de la mano o del codo |  |  |
 | c | lhts | ROJA | Malla o retarget | salto de la mano o del codo |  |  |
 | cabinet | lhts, nuevo | AMARILLA |  | — |  |  |
-| cafeteria | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| cafeteria | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | cake | lhts, nuevo | AMARILLA |  | — |  |  |
 | calculator | lifeprint | ROJA | Malla o retarget | tamaño del recorrido (M) |  |  |
 | calculus | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -390,7 +392,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | calm | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | calm down | lhts | ROJA | Referencia, Solver (clip cortado, sin pausa en 8 s) | forma, forma en algunos tramos |  |  |
 | camel | lhts, nuevo | AMARILLA |  | — |  |  |
-| camp | lhts, nuevo | AMARILLA |  | — |  |  |
+| camp | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | can | lifeprint | AMARILLA |  | — |  |  |
 | candidate | lhts, nuevo | AMARILLA |  | — |  |  |
 | candle | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -454,7 +456,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | choir | lhts | AMARILLA |  | — |  |  |
 | christmas | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | christmas card | lhts, nuevo | AMARILLA |  | — |  |  |
-| christmas eve | lhts | AMARILLA |  | — |  |  |
+| christmas eve | lhts | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, temblor |  |  |
 | christmas stockings | lhts, nuevo | AMARILLA |  | — |  |  |
 | chubby | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | church | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
@@ -498,7 +500,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | complain | lhts, nuevo | AMARILLA |  | — |  |  |
 | computer programmer | lhts, nuevo | AMARILLA |  | — |  |  |
 | concussion | lhts | AMARILLA |  | — |  |  |
-| confidential | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| confidential | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | conflict | lhts, nuevo | AMARILLA |  | — |  |  |
 | confused | lhts, nuevo | AMARILLA |  | — |  |  |
 | congratulations | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -617,14 +619,14 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | doctors office | lhts, nuevo | AMARILLA |  | — |  |  |
 | dog | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | doll | lhts | AMARILLA |  | — |  | recorrido |
-| dollar | lhts, nuevo | AMARILLA |  | — |  |  |
+| dollar | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | dolphin | lhts, nuevo | AMARILLA |  | — |  |  |
 | domino's | lifeprint | AMARILLA |  | — |  |  |
 | donkey | lhts, nuevo | ROJA | Solver | tamaño del recorrido |  |  |
 | door | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | dozen | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | dragonfly | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| draw | lhts, nuevo | AMARILLA |  | — |  |  |
+| draw | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, tamaño del recorrido |  |  |
 | dress | lhts, nuevo | AMARILLA |  | — |  |  |
 | drink | lhts | AMARILLA |  | — |  |  |
 | drive | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -651,7 +653,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | eat lunch | lhts, nuevo | AMARILLA |  | — |  |  |
 | ebola | lifeprint, nuevo | ROJA | Solver | forma en algunos tramos |  |  |
 | economics | lhts, nuevo | AMARILLA |  | — |  |  |
-| economist | lhts, nuevo | AMARILLA |  | — |  |  |
+| economist | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, tamaño del recorrido |  |  |
 | editor | lhts | AMARILLA |  | — |  | recorrido |
 | egg | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | egypt | lifeprint | ROJA | Solver | salto de la mano o del codo |  |  |
@@ -682,7 +684,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | entrepreneur | lhts, nuevo | AMARILLA |  | — |  |  |
 | environment | lhts, nuevo | AMARILLA |  | — |  |  |
 | equal | lhts, nuevo | AMARILLA |  | — |  |  |
-| equality | lhts, nuevo | AMARILLA |  | — |  |  |
+| equality | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | equation | lhts, nuevo | AMARILLA |  | — |  |  |
 | er | lhts | AMARILLA |  | — |  |  |
 | eraser | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -726,7 +728,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | farmer | lhts, nuevo | AMARILLA |  | — |  |  |
 | fast | lhts, nuevo | AMARILLA |  | — |  |  |
 | fast food | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
-| fasting | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| fasting | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | father | lifeprint | AMARILLA |  | — |  |  |
 | fathers day | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | favorite | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -766,7 +768,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | flag | lhts, nuevo | AMARILLA |  | — |  |  |
 | flag day | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | flamingo | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
-| flashlight | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| flashlight | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, distinta a ciegas |  |  |
 | flight attendant | lhts | ROJA | Referencia, Solver (clip cortado; el rehecho empeora otra medida) | forma, forma en algunos tramos |  |  |
 | flirt | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
 | flood | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -809,7 +811,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | freshman | lhts, nuevo | ROJA | Contacto | contacto entre manos (W) |  |  |
 | friday | lhts | AMARILLA |  | — |  |  |
 | friend | lhts, nuevo | AMARILLA |  | — |  | recorrido |
-| friendly | lhts, nuevo | AMARILLA |  | — |  |  |
+| friendly | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | friends | lhts, nuevo | AMARILLA |  | — |  |  |
 | frog | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | from | lhts | ROJA | Solver | forma, forma en algunos tramos |  |  |
@@ -825,7 +827,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | games | lhts, nuevo | AMARILLA |  | — |  |  |
 | garage | lhts, nuevo | AMARILLA |  | — |  |  |
 | gardening | lhts | ROJA | Solver, Malla o retarget | forma, forma en algunos tramos |  |  |
-| garlic | lifeprint | AMARILLA |  | — |  |  |
+| garlic | lifeprint | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | gas station | lhts, nuevo | AMARILLA |  | — |  |  |
 | generous | lhts, nuevo | AMARILLA |  | — |  |  |
 | geography | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -849,7 +851,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | glass | lhts, nuevo | AMARILLA |  | — |  |  |
 | glasses | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | glory | lhts | ROJA | Solver | salto de la mano o del codo |  |  |
-| gloves | lhts, nuevo | AMARILLA |  | — |  |  |
+| gloves | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | glue | lhts, nuevo | AMARILLA |  | — |  |  |
 | go | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | goal | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -866,7 +868,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | good night | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | goodbye | lhts | ROJA | Malla o retarget | tamaño del recorrido (W) |  |  |
 | goofy | lhts, nuevo | AMARILLA |  | — |  |  |
-| google | lhts, nuevo | AMARILLA |  | — |  |  |
+| google | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | goose | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | gorilla | lhts | AMARILLA |  | — |  |  |
 | government | lhts | AMARILLA |  | — |  |  |
@@ -884,7 +886,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | grandpa | lhts, nuevo | AMARILLA |  | — |  |  |
 | grandparents day | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | grandson | lhts, nuevo | AMARILLA |  | — |  |  |
-| grapes | lhts, nuevo | AMARILLA |  | — |  |  |
+| grapes | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | grass | lhts, nuevo | AMARILLA |  | — |  |  |
 | grateful | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | grave | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -923,12 +925,12 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | hallway | lhts, nuevo | AMARILLA |  | — |  |  |
 | hamburger | lhts, nuevo | AMARILLA |  | — |  |  |
 | hamster | lhts, nuevo | AMARILLA |  | — |  |  |
-| handsome | lifeprint | AMARILLA |  | — |  |  |
+| handsome | lifeprint | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, tamaño del recorrido |  |  |
 | hang out | lhts, nuevo | AMARILLA |  | — |  |  |
 | hanukkah | lhts, nuevo | AMARILLA |  | — |  |  |
 | happy | lifeprint | ROJA | Solver | salto de la mano o del codo |  |  |
 | happy easter | lhts, nuevo | AMARILLA |  | — |  |  |
-| happy independence day | lhts, nuevo | AMARILLA |  | — |  |  |
+| happy independence day | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | happy mothers day | lhts, nuevo | AMARILLA |  | — |  |  |
 | happy new year | lhts, nuevo | AMARILLA |  | — |  |  |
 | happy valentines day | lhts, nuevo | ROJA | Solver | forma, forma en algunos tramos, salto de la mano o del codo |  |  |
@@ -946,7 +948,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | healthy | lhts | AMARILLA |  | — |  |  |
 | hearing | lhts, nuevo | AMARILLA |  | — |  |  |
 | hearing aid | lhts, nuevo | AMARILLA |  | — |  |  |
-| heart | lhts, nuevo | AMARILLA |  | — |  |  |
+| heart | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | heaven | lhts, nuevo | AMARILLA |  | — |  |  |
 | hedgehog | lhts | AMARILLA |  | — |  |  |
 | helicopter | lifeprint | AMARILLA |  | — |  |  |
@@ -985,12 +987,12 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | horseback riding | lhts, nuevo | AMARILLA |  | — |  |  |
 | hospice | lifeprint | AMARILLA |  | — |  |  |
 | hospital | lifeprint | ROJA | Extracción, Solver | salto de la mano o del codo, brazo que el video no muestra |  |  |
-| hostel | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| hostel | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, distinta a ciegas |  |  |
 | hot | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | hot chocolate | lhts, nuevo | AMARILLA |  | — |  |  |
 | hot dog | lhts, nuevo | AMARILLA |  | — |  |  |
 | hotdog | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| hotel | lhts, nuevo | AMARILLA |  | — |  | recorrido |
+| hotel | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  | recorrido |
 | hour | lhts, nuevo | AMARILLA |  | — |  |  |
 | house | lifeprint, nuevo | ROJA | Contacto | contacto entre manos |  |  |
 | how | lifeprint | AMARILLA |  | — |  | recorrido |
@@ -1008,7 +1010,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | i am excited | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | i love pineapple | lhts, nuevo | AMARILLA |  | — |  |  |
 | i need help | lhts, nuevo | AMARILLA |  | — |  |  |
-| i need water | lhts, nuevo | AMARILLA |  | — |  |  |
+| i need water | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe no ve la mano, distinta a ciegas |  |  |
 | ice | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | ice cream | lhts, nuevo | AMARILLA |  | — |  |  |
 | ice skate | lhts | ROJA | Malla o retarget | forma, forma en algunos tramos |  |  |
@@ -1032,7 +1034,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | insult | lifeprint, nuevo | ROJA | Solver, Malla o retarget | forma, forma en algunos tramos |  |  |
 | insurance | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | internet | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
-| intersection | lhts, nuevo | AMARILLA |  | — |  |  |
+| intersection | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | invite | lhts, nuevo | AMARILLA |  | — |  |  |
 | iowa | lhts, nuevo | AMARILLA |  | — |  |  |
 | ipad | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1061,7 +1063,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | judge | lhts, nuevo | AMARILLA |  | — |  |  |
 | judo | lhts | AMARILLA |  | — |  |  |
 | juice | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
-| july | lhts | AMARILLA |  | — |  |  |
+| july | lhts | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | june | lhts, nuevo | AMARILLA |  | — |  |  |
 | jungle | lhts | ROJA | Referencia, Solver (clip cortado, sin pausa en 8 s) | salto de la mano o del codo |  |  |
 | junior | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1077,13 +1079,13 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | kind | lhts, nuevo | AMARILLA |  | — |  |  |
 | kindergarten | lhts | AMARILLA |  | — |  |  |
 | king | lhts, nuevo | AMARILLA |  | — |  |  |
-| kiss | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| kiss | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | kitchen | lhts, nuevo | AMARILLA |  | — |  |  |
 | knife | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | knit | lhts, nuevo | AMARILLA |  | — |  |  |
 | know | lhts | AMARILLA |  | — |  |  |
 | know that | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| kwanzaa | lhts | AMARILLA |  | — |  |  |
+| kwanzaa | lhts | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | l | lhts | AMARILLA |  | — |  |  |
 | lab | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
 | labor day | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1120,7 +1122,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | less than | lhts, nuevo | AMARILLA |  | — |  |  |
 | lettuce | lhts | AMARILLA |  | — |  |  |
 | liberal | lifeprint, nuevo | ROJA | Malla o retarget | tamaño del recorrido |  |  |
-| liberty | lhts, nuevo | AMARILLA |  | — |  |  |
+| liberty | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | librarian | lhts, nuevo | AMARILLA |  | — |  |  |
 | library | lhts | AMARILLA |  | — |  |  |
 | license | lhts | AMARILLA |  | — |  |  |
@@ -1133,7 +1135,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | line | lhts | ROJA | Referencia, Solver, Contacto (clip cortado; el rehecho empeora otra medida) | contacto con la cara, forma en algunos tramos |  |  |
 | line up | lhts | ROJA | Contacto | contacto con la cara, contacto entre manos |  |  |
 | lion | lhts, nuevo | AMARILLA |  | — |  |  |
-| liquid | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| liquid | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, distinta a ciegas |  |  |
 | listen | lhts, nuevo | AMARILLA |  | — |  |  |
 | live | lifeprint | AMARILLA |  | — |  |  |
 | live interpreter | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1152,7 +1154,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | lord | lhts, nuevo | AMARILLA |  | — |  |  |
 | lose | lhts, nuevo | AMARILLA |  | — |  |  |
 | losing | lhts, nuevo | AMARILLA |  | — |  |  |
-| lost | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| lost | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | lotion | lifeprint, nuevo | ROJA | Solver | forma en algunos tramos (W) |  |  |
 | love | lhts, nuevo | AMARILLA |  | — |  |  |
 | low | lhts | AMARILLA |  | — |  |  |
@@ -1161,7 +1163,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | lunchbox | lhts, nuevo | AMARILLA |  | — |  |  |
 | lungs | lifeprint | AMARILLA |  | — |  |  |
 | mad | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
-| magazine | lhts, nuevo | AMARILLA |  | — |  |  |
+| magazine | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, tamaño del recorrido |  |  |
 | magic | lhts | AMARILLA |  | — |  |  |
 | mail | lhts, nuevo | AMARILLA |  | — |  |  |
 | maine | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1191,9 +1193,9 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | maybe well see | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | mayor | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | me | lhts, nuevo | ROJA | Malla o retarget | salto de la mano o del codo |  |  |
-| mean | lhts, nuevo | AMARILLA |  | — |  |  |
-| meat | lifeprint | AMARILLA |  | — |  |  |
-| mechanic | lhts, nuevo | AMARILLA |  | — |  |  |
+| mean | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
+| meat | lifeprint | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido, temblor, distinta a ciegas |  |  |
+| mechanic | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | medal | lhts, nuevo | AMARILLA |  | — |  |  |
 | medical | lhts, nuevo | ROJA | Solver | forma, forma en algunos tramos, salto de la mano o del codo |  |  |
 | medical assistant | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
@@ -1247,7 +1249,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | mountain climbing | lhts | AMARILLA |  | — |  |  |
 | mouse | lhts, nuevo | AMARILLA |  | — |  |  |
 | mouth | lhts, nuevo | AMARILLA |  | — |  |  |
-| move | lhts, nuevo | AMARILLA |  | — |  |  |
+| move | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | movie | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  | recorrido |
 | movie theater | lhts, nuevo | AMARILLA |  | — |  |  |
 | mow | lifeprint | ROJA | Malla o retarget | forma |  |  |
@@ -1318,7 +1320,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | oklahoma | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | old | lhts, nuevo | AMARILLA |  | — |  |  |
 | olympics | lhts | ROJA | Referencia, Solver, Contacto (clip cortado, sin pausa en 8 s) | contacto con la cara (W), contacto entre manos, forma en algunos tramos |  |  |
-| on | lifeprint | AMARILLA |  | — |  |  |
+| on | lifeprint | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | one | lhts, nuevo | AMARILLA |  | — |  |  |
 | one day | lhts, nuevo | AMARILLA |  | — |  |  |
 | one hundred | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1339,7 +1341,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | overalls | lhts | AMARILLA |  | — |  | recorrido |
 | overnight | lifeprint, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | oversleep | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
-| overtime | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| overtime | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | overwhelmed | lhts, nuevo | AMARILLA |  | — |  |  |
 | owl | lhts, nuevo | ROJA | Solver | dedos abiertos o cerrados |  |  |
 | ox | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1400,7 +1402,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | physical | lifeprint | AMARILLA |  | — |  |  |
 | physical health | lhts, nuevo | AMARILLA |  | — |  |  |
 | physical therapist | lhts, nuevo | AMARILLA |  | — |  |  |
-| physicist | lhts, nuevo | AMARILLA |  | — |  |  |
+| physicist | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, tamaño del recorrido, distinta a ciegas |  |  |
 | physics | lhts, nuevo | AMARILLA |  | — |  |  |
 | physiologist | lhts, nuevo | AMARILLA |  | — |  |  |
 | physiology | lhts | AMARILLA |  | — |  |  |
@@ -1432,13 +1434,13 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | pluto | lhts, nuevo | ROJA | Solver | dedos abiertos o cerrados, salto de la mano o del codo |  |  |
 | pneumonia | lifeprint, nuevo | ROJA | Solver | dedos abiertos o cerrados |  |  |
 | poetry | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| points | lhts | AMARILLA |  | — |  |  |
+| points | lhts | ROJA | Comprobación independiente | comprobación independiente: tamaño del recorrido |  |  |
 | poison | lhts, nuevo | AMARILLA |  | — |  |  |
 | police officer | lhts, nuevo | AMARILLA |  | — |  |  |
 | police station | lhts, nuevo | AMARILLA |  | — |  |  |
 | polite | lhts, nuevo | AMARILLA |  | — |  |  |
 | polka dot | lhts, nuevo | AMARILLA |  | — |  |  |
-| polka dots | lhts, nuevo | AMARILLA |  | — |  |  |
+| polka dots | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | ponytail | lhts, nuevo | AMARILLA |  | — |  |  |
 | pool | lhts, nuevo | ROJA | Solver | tamaño del recorrido, forma en algunos tramos (M) |  |  |
 | popcorn | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1447,17 +1449,17 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | pose | lifeprint | AMARILLA |  | — |  |  |
 | positive thinking | lhts, nuevo | AMARILLA |  | — |  |  |
 | post office | lhts, nuevo | AMARILLA |  | — |  |  |
-| potato | lhts, nuevo | AMARILLA |  | — |  |  |
+| potato | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | pow | lhts, nuevo | AMARILLA |  | — |  |  |
 | power | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | praise | lhts | AMARILLA |  | — |  |  |
-| pray | lifeprint | AMARILLA |  | — |  |  |
+| pray | lifeprint | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | preach | lifeprint, nuevo | ROJA | Solver | forma en algunos tramos |  |  |
 | predict | lhts, nuevo | AMARILLA |  | — |  |  |
 | pregnant | lhts, nuevo | AMARILLA |  | — |  |  |
 | present | lhts, nuevo | AMARILLA |  | — |  |  |
 | president | lhts | AMARILLA |  | — |  |  |
-| presidents day | lhts, nuevo | AMARILLA |  | — |  |  |
+| presidents day | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe no ve la mano |  |  |
 | pretty | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | pride | lhts, nuevo | AMARILLA |  | — |  |  |
 | priest | lhts, nuevo | ROJA | Malla o retarget | lugar (M), otra zona del cuerpo (M) |  |  |
@@ -1547,9 +1549,9 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | rooster | lhts, nuevo | AMARILLA |  | — |  |  |
 | rose | lhts | AMARILLA |  | — |  |  |
 | router | lhts, nuevo | AMARILLA |  | — |  |  |
-| routine | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| routine | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | rude | lhts, nuevo | ROJA | Contacto | contacto entre manos (W) |  |  |
-| rugby | lhts, nuevo | AMARILLA |  | — |  |  |
+| rugby | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | ruler | lhts, nuevo | AMARILLA |  | — |  |  |
 | run | lhts, nuevo | AMARILLA |  | — |  |  |
 | rv | lhts, nuevo | ROJA | Contacto | contacto con la cara |  |  |
@@ -1616,8 +1618,8 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | sheep | lhts | ROJA | Solver | forma, forma en algunos tramos |  |  |
 | shelf | lhts, nuevo | AMARILLA |  | — |  |  |
 | shelter | lhts, nuevo | AMARILLA |  | — |  |  |
-| shepherd | lhts, nuevo | AMARILLA |  | — |  |  |
-| shiny | lhts, nuevo | AMARILLA |  | — |  |  |
+| shepherd | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
+| shiny | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | shirt | lhts, nuevo | AMARILLA |  | — |  |  |
 | shit | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | shoe store | lhts | ROJA | Referencia, Solver (clip cortado; el rehecho empeora otra medida) | forma, forma en algunos tramos |  |  |
@@ -1661,7 +1663,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | sleep | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | sleeping bag | lhts, nuevo | AMARILLA |  | — |  |  |
 | sleepy | lhts, nuevo | AMARILLA |  | — |  |  |
-| sleeve | lhts, nuevo | AMARILLA |  | — |  |  |
+| sleeve | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | sleigh | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | slippers | lifeprint | AMARILLA |  | — |  |  |
 | sloth | lifeprint, nuevo | AMARILLA |  | — |  |  |
@@ -1717,7 +1719,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | spider | lhts, nuevo | AMARILLA |  | — |  |  |
 | spinach | lhts, nuevo | AMARILLA |  | — |  |  |
 | spirit | lhts, nuevo | AMARILLA |  | — |  |  |
-| spit | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| spit | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | sports | lhts, nuevo | AMARILLA |  | — |  |  |
 | sprain | lhts, nuevo | AMARILLA |  | — |  |  |
 | spring | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1778,7 +1780,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | surgery | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | surprise | lhts | AMARILLA |  | — |  |  |
 | sushi | lhts, nuevo | AMARILLA |  | — |  |  |
-| suv | lhts | AMARILLA |  | — |  |  |
+| suv | lhts | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | sweat | lhts | AMARILLA |  | — |  |  |
 | sweater | lhts, nuevo | AMARILLA |  | — |  |  |
 | sweatshirt | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1811,7 +1813,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | technician | lhts, nuevo | AMARILLA |  | — |  |  |
 | technology | lhts, nuevo | AMARILLA |  | — |  |  |
 | technology center | lhts, nuevo | AMARILLA |  | — |  |  |
-| teen | lhts, nuevo | AMARILLA |  | — |  |  |
+| teen | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, temblor |  |  |
 | teenager | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | telephone | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | tell | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1827,7 +1829,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | thai food | lhts, nuevo | ROJA | Solver | salto de la mano o del codo (W) |  |  |
 | thank you | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | thankful | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
-| thanksgiving | lhts, nuevo | AMARILLA |  | — |  |  |
+| thanksgiving | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe no ve la mano, tamaño del recorrido, distinta a ciegas |  |  |
 | that | lifeprint | AMARILLA |  | — |  |  |
 | theater | lhts, nuevo | AMARILLA |  | — |  |  |
 | therapy | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1842,7 +1844,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | thirteen | lhts | AMARILLA |  | — |  | recorrido |
 | thirty | lhts, nuevo | AMARILLA |  | — |  |  |
 | thirty five dollars | lifeprint | AMARILLA |  | — |  |  |
-| thought disappear | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| thought disappear | lifeprint, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, distinta a ciegas |  |  |
 | three | lhts, nuevo | AMARILLA |  | — |  |  |
 | three fifty dollars | lifeprint | AMARILLA |  | — |  |  |
 | thrilled | lhts | AMARILLA |  | — | Conserva el dedo medio doblado y el recorrido. |  |
@@ -1874,7 +1876,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | tournament | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | toy | lhts, nuevo | ROJA | Contacto | contacto con la cara |  | recorrido |
 | toys | lhts, nuevo | AMARILLA |  | — |  | recorrido |
-| track | lhts, nuevo | AMARILLA |  | — |  |  |
+| track | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | train | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | train station | lhts, nuevo | AMARILLA |  | — |  |  |
 | trainer | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1886,11 +1888,11 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | trillion | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | trinity | lhts, nuevo | AMARILLA |  | — |  |  |
 | trip | lhts, nuevo | AMARILLA |  | — |  |  |
-| trolley | lhts | AMARILLA |  | — |  |  |
+| trolley | lhts | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, tamaño del recorrido |  |  |
 | trounce | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | truck | lhts, nuevo | AMARILLA |  | — |  |  |
 | truck driver | lhts, nuevo | AMARILLA |  | — |  |  |
-| true | lhts, nuevo | AMARILLA |  | — |  |  |
+| true | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  |  |
 | trump | lifeprint | AMARILLA |  | — |  |  |
 | trust | lhts, nuevo | AMARILLA |  | — |  |  |
 | tuesday | lhts | AMARILLA |  | — |  |  |

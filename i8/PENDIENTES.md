@@ -245,7 +245,10 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **DECIDIDO por la persona (2026-12-24):** preparar una lista de revisión en este orden: las palabras que cambiaron de tramo de video, 60 AMARILLA elegidas al azar con semilla fija, y las palabras más comunes. Quien revise ve primero el avatar sin la etiqueta.
 - **Además:** aplicar a esas 60 la comprobación independiente de P-25 e informar qué porcentaje la pasa. Las que fallen vuelven a ROJA.
 - **AMARILLA nunca se presenta como "correcta"**, ni en los informes ni en la interfaz.
-- **Estado:** pendiente, en T14.
+- **Lista hecha en T14:** `docs/audit/revision_p22.json`, 263 palabras: 79 que cambiaron de tramo, 58 de las 60 al azar (las otras 2 ya estaban), 60 comunes según ASL-LEX y 66 "por poco" (P-23).
+- **Cómo revisar:** abrir `tools/audit/out/revision/index.html` en el navegador. Muestra el avatar en movimiento; la palabra, el estado y el video aparecen después, con un botón. Las respuestas se guardan en ese navegador y se descargan en un archivo. Es solo para uso local: lleva fragmentos de videos con derechos reservados.
+- **Las 60:** pasan 2 (3,3 %) y las otras 58 volvieron a ROJA. Esa cifra tiene un problema: ver P-32.
+- **Estado:** falta que alguien que domine ASL haga la revisión.
 
 ## P-23 (T11). ¿Se aceptan palabras cuya forma mejora pero que incumplen una regla por poco?
 
@@ -267,7 +270,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** usarla. Se escribió antes de medir y no baja ningún umbral. Activó 27 palabras: 17 de 67 en los lotes 76 a 79 y 10 en las vueltas posteriores.
 - **Si no se acepta:** quitar de `activos.json` esas 27. En `docs/audit/lotes.json` son las activadas con `"desde": "rehecho"` en los lotes con `"regla": "D-I8-33"`.
 - **DECIDIDO por la persona (2026-12-24):** mantener la regla aparte e informar esas palabras por separado.
-- **Estado:** el informe aparte, en T14.
+- **Informe aparte, en T14:** son 53 palabras con las que se activaron después en T12. De ellas, 50 están en AMARILLA y 3 en ROJA. La lista está en `docs/audit/revision_p22.json`, en `regla_aparte`.
+- **Estado:** cerrado.
 
 ## P-25 (T11). ¿Se ajustan también las palabras que ya eran AMARILLA y las 20 de control?
 
@@ -341,4 +345,15 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no juzgar las que no se conocen. Puede haber palabras AMARILLA con la mano fuera de su lugar en Man.
 - **Recomendado:** que quien revise la lista de P-22 anote también el lugar de la seña, y aplicar la regla a Woman con el mismo límite.
 - **Si la respuesta es sí para Woman:** en `apps/web/audit/zonas.ts`, hacer que `informa` devuelva las medidas sin tocar también en Woman, y repetir `--todo` y `pnpm audit:states`.
+- **Estado:** sin decidir.
+
+## P-32 (T14). ¿Qué se hace con las 58 que no pasaron la comprobación y con las AMARILLA que no se comprobaron?
+
+- **Situación:** de 60 AMARILLA al azar pasan 2. Las otras 58 volvieron a ROJA, como estaba decidido. Pero la señal que más falla, MediaPipe sobre el avatar dibujado, se equivoca sola: en 20 de las 30 palabras donde lo medí, su error al leer una mano cuya posición se conoce ya pasa del límite que fijé. Fue un error mío: puse el límite antes de medir ese ruido.
+- **Lo que sí dice la prueba:** 25 de las 60 (42 %) fallan también en señales que no dependen de MediaPipe: el tamaño del recorrido, el temblor o la imagen a ciegas. Las otras 33 fallan solo en MediaPipe o porque no ve la mano. El 42 % lo calculé después de ver los datos: es una orientación.
+- **Consecuencia:** es probable que muchas de las 1 445 AMARILLA tengan defectos que el banco no detecta. No se sabe cuáles.
+- **Elegido:** aplicar la regla tal como estaba escrita. Las 58 muestran "Low accuracy" y ninguna otra palabra cambió.
+- **Opciones:** (a) dejarlo así hasta la revisión humana; (b) repetir la prueba con otras 60, sin usar MediaPipe como condición y con los límites escritos antes; (c) devolver a AMARILLA las 33 que solo fallan en MediaPipe.
+- **Recomendado:** (a), y empezar la revisión de P-22 por las 25 que fallan en algo más. No recomiendo (c): sería cambiar el criterio después de ver el resultado.
+- **Volver atrás:** borrar `docs/audit/comprobacion_60.json` y ejecutar `pnpm audit:states`; las 58 vuelven a AMARILLA.
 - **Estado:** sin decidir.

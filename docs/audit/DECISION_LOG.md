@@ -921,6 +921,29 @@ La comprobación ya está evaluada: pasan 2 de 60, y 54 fallan en la señal de M
 - **Cómo se lee:** si la mediana por palabra de ese error es menor que 0,11 (la mitad del límite), las fallas son del avatar. Si pasa de 0,22 en más de la mitad, el límite no lo cumpliría ni una mano perfecta y la cifra mide sobre todo el instrumento. Entre medias, son las dos cosas.
 - **No cambia ningún estado,** salga lo que salga.
 
+### Resultado de D-I8-57 (T14, 2026-12-24)
+
+**Pasan 2 de 60: el 3,3 % (IC 95 %, de 0,9 a 11,4).** Son HI y J. Las otras 58 vuelven a ROJA. Los datos están en `comprobacion_60.json`.
+
+| Señal | Fallan, de 60 | Sin medir |
+|---|---|---|
+| MediaPipe | 54 | 0 |
+| Detección | 38 | 0 |
+| Amplitud | 18 | 2 |
+| Imagen, a ciegas | 9 | 0 |
+| Temblor | 3 | 10 |
+| Contactos | 0 | 26 |
+
+- **El ojo sí distingue:** vi "distinta" 10 de los 15 controles (67 %) y 9 de las 60 (15 %). Los 75 juicios se guardaron antes de evaluar. Los 15 controles fallan la comprobación.
+- **Buena parte de la cifra es error de MediaPipe al leer un dibujo.** En las 30 palabras donde lo medí, su error sobre una mano cuya posición se conoce tiene una mediana de 0,23 palmas en Woman y 0,17 en Man, y no ve la mano en el 26 % de los instantes. En **20 de las 30** pasa de 0,22 en algún avatar: ahí no pasaría ni una mano
+  perfecta. Contado por avatar son 28 de 60 (47 %). La regla pide los dos avatares, así que vale la primera cuenta, y según lo escrito antes de medir la cifra mide sobre todo el instrumento.
+- **Lo que no depende de MediaPipe:** 25 de las 60 (42 %) fallan también en amplitud, temblor o imagen. Las otras 33 fallan solo en MediaPipe o en detección. Ese 42 % lo calculé después de ver los datos: orienta, no reemplaza al 3,3 %.
+- **Error mío al fijar el límite:** lo saqué del ruido de la referencia, que es de videos reales, sin medir antes el de leer un dibujo. No lo cambio después de ver el resultado. Qué hacer con las 58 y con las AMARILLA que no se comprobaron lo decide la persona (P-32).
+- **Se rehace con** `ruido_mediapipe.ts` y `ruido_mediapipe.py`; los pasos están al inicio de cada uno.
+- **Volver atrás:** borrar `comprobacion_60.json` y ejecutar `pnpm audit:states`.
+
+**Listas.** `revision_p22.json` tiene 263 palabras: 79 con otro tramo de video, 58 de las 60 (las otras 2 ya estaban en el primer grupo), 60 comunes y 66 "por poco" (78 en total, con las 12 que ya estaban antes). La regla aparte de los clips cortados (P-24) activó 53 palabras: 3 están en ROJA y 50 en AMARILLA.
+
 ## Umbrales
 
-Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52, por decisión de la persona. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
+Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

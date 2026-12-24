@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error: programa de línea de comandos, sin tipos
 import { porPoco, senales } from "../../../tools/audit/revision.mjs";
@@ -19,4 +21,19 @@ describe("comprobación independiente de las 60 (D-I8-57)", () => {
 describe('"por poco" (D-I8-56)', () => {
   it.each([["recorrido 1.00 → 1.09 (W)", true], ["recorrido 1.00 → 1.12 (W)", false], ["recorrido 0.976 → 0.9 (M); los dedos se atraviesan -0.02 → 0.07", true], ["los dedos se atraviesan 0.10 → 0.21", false], ["temblor 0.02 → 0.059 (M)", true], ["la mano salta 0.03 → 0.17 m en un cuadro (W)", false], ["el codo salta 0.03 → 0.17 m en un cuadro (W)", true],
     ["la mano se mueve 0.31 m en un cuadro (W)", false], ["la mano se hunde en el cuerpo en más cuadros: 0.10 → 0.19 (M)", true], ["fallan las mismas y la forma no mejora un 20 %", false], ["deja de pasar: palma (W); recorrido 1.00 → 1.06 (W)", false], ["a la vista: el puño se abre", false], [undefined, false]])("%s → %s", (m, ok) => expect(porPoco(m)).toBe(ok));
+});
+describe("lista de revisión (P-22 a P-24)", () => {
+  const json = (f: string) => JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../../docs/audit", f), "utf8"));
+  const L = json("revision_p22.json") as { palabras: { orden: number; grupo: string; glosa: string; estado: string }[]; regla_aparte: { palabras: string[]; ROJA: number; AMARILLA: number; DELETREADA: number } };
+  const lotes = (json("lotes.json") as { lotes: { regla?: string; palabras: { glosa: string; resultado: string; desde?: string }[] }[] }).lotes;
+  it("va en el orden pedido, sin repetir, con las 60 completas", () => {
+    expect([...new Set(L.palabras.map((p) => p.grupo))]).toEqual(["cambió de tramo de video", "60 al azar", "más comunes", "por poco"]);
+    const G = L.palabras.map((p) => p.glosa); expect(new Set(G).size).toBe(G.length); expect(L.palabras.map((p) => p.orden)).toEqual(G.map((_, i) => i + 1));
+    const c60 = json("comprobacion_60.json").palabras as { glosa: string }[]; expect(c60).toHaveLength(60); expect(c60.filter((p) => !G.includes(p.glosa))).toEqual([]);
+  });
+  it('las "por poco" siguen ROJA', () => { const p = L.palabras.filter((x) => x.grupo === "por poco"); expect(p.length).toBeGreaterThan(0); expect(p.filter((x) => x.estado !== "ROJA")).toEqual([]); });
+  it("la regla aparte cuenta solo los clips que estaban cortados", () => {
+    const w = new Set(lotes.filter((l) => l.regla === "D-I8-33").flatMap((l) => l.palabras.filter((p) => p.resultado === "activada" && p.desde === "rehecho").map((p) => p.glosa)));
+    expect(new Set(L.regla_aparte.palabras)).toEqual(w); expect(L.regla_aparte.ROJA + L.regla_aparte.AMARILLA + L.regla_aparte.DELETREADA).toBe(w.size);
+  });
 });
