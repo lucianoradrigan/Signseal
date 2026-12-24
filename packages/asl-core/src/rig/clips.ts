@@ -8,7 +8,7 @@
  */
 import { BONE_INDEX as BI, BONES, HEAD_NOSE, NB, type Side } from "./skeleton";
 import { clonePose, type FaceTouch, fk, type HandTouch, restPose, type RigPose } from "./fk";
-import { add, type Q, qmul, qrot, sub, type V3 } from "./math";
+import { add, type Q, qmul, qrot, slerp, sub, type V3 } from "./math";
 import { K as K_ } from "../layout";
 import { FR as FR_ } from "../sequence";
 import { applyHandshape, type Handshape, type HandOrient, orientOf, setHandOrient } from "./handshape";
@@ -411,8 +411,31 @@ export function handTrack(frames: Float32Array, asp: number): (HandTouch | null)
  * Pasos de limpieza de las señas que salen de un video (I8, H5). `filter`, `contact` y `shapes` son los de `wordClip`, que no cumplieron
  * (D-I8-24); `soft` y `depth`, su variante. Los decide el banco con D-I8-21; el estudio los cambia para medirlos por separado.
  */
-export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean; face: boolean; skin: boolean; hands: boolean }
-export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false, hands: false };
+/** entrada y salida de una mano (D-I8-44): salto en un cuadro que se reparte (m), cuadros sin mano en que se reparte (`seen`: si se ve la muñeca) y cuadros con mano que tarda el solver en alcanzarla */
+const ENTRY = { jump: 0.12, out: 6, seen: 3, lag: 2 };
+/**
+ * Donde el video empieza a mostrar una mano, o deja de mostrarla, el brazo pasa de un cuadro a otro de estar colgando a estar en su sitio. Si ese paso es un salto, el
+ * brazo y los dedos van de una postura a la otra en los `out` cuadros en que la mano no se ve (la mitad si del brazo se ve la muñeca); si el clip empieza o termina antes, la mano ya está puesta. Lo que el
+ * video sí muestra no cambia, salvo los `lag` cuadros que el suavizado del solver tardaba en llegar.
+ */
+export function smoothEntry(ps: RigPose[], frames: Float32Array): void {
+  const T = ps.length, ve = (t: number, k: number) => frames[t * FR_ + k * 4] === frames[t * FR_ + k * 4];
+  for (const [side, h0, pw] of [["left", 0, 57], ["right", 21, 58]] as const) {
+    const bones = [...armBones(side), ...BONES.flatMap((b, i) => (isFingerOf(b.name, side) ? [i] : []))], hay = ps.map((_, t) => (ve(t, h0) ? 2 : ve(t, pw) ? 1 : 0));
+    const at = ps.map((p) => { const { pos } = fk(p); return [pos[BI[`${side}Hand`]], pos[BI[`${side}LowerArm`]]]; }), paso = (t: number) => (t < 1 || t >= T ? 0 : Math.max(...at[t].map((x, i) => Math.hypot(...sub(x, at[t - 1][i])))));
+    for (let t = 1; t < T; t++) {
+      if (hay[t] === hay[t - 1]) continue;
+      const entra = hay[t] > hay[t - 1], out = hay[t] && hay[t - 1] ? ENTRY.seen : ENTRY.out; if (Math.max(paso(t - 1), paso(t), paso(t + 1)) <= ENTRY.jump) continue;
+      let a: number, b: number;
+      if (entra) { b = Math.min(T - 1, t + ENTRY.lag); a = t - 1; while (a > t - 1 - out && a >= 0 && hay[a] === hay[t - 1]) a--; } else { a = t - 1; b = t; while (b < t + out && b < T && hay[b] === hay[t]) b++; }
+      const A = ps[a] && bones.map((i) => ps[a].rot[i]), B = ps[b] && bones.map((i) => ps[b].rot[i]);
+      for (let u = a + 1; u < b; u++) { const k = (u - a) / (b - a), e = k * k * (3 - 2 * k); bones.forEach((i, j) => { ps[u].rot[i] = [...(!A ? B![j] : !B ? A[j] : slerp(A[j], B[j], e))] as Q; }); }
+    }
+  }
+}
+
+export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean; face: boolean; skin: boolean; hands: boolean; entry: boolean }
+export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false, hands: false, entry: false };
 
 /**
  * poses de una seña desde sus landmarks; `shapes`: formas asignadas y revisadas de la palabra, si las tiene. `touch`: contacto pulgar–dedo por
@@ -432,6 +455,7 @@ export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps
   }
   if (steps.contact) for (const [side, from] of [["left", 0], ["right", 21]] as const) if (faceContact(ps, frames, aspect, side, [from])) zeroPhase(ps, 0.7, armBones(side));
   if (steps.depth) for (const [side, from] of [["left", 0], ["right", 21]] as const) faceDepth(ps, frames, aspect, side, from, steps.face);
+  if (steps.entry) smoothEntry(ps, frames);
   if (steps.face) for (const p of ps) p.anchor = 1;
   if (steps.skin && skin) ps.forEach((p, t) => { for (const side of ["left", "right"] as const) { const c = skin[side]?.[t]; if (c) (p.skin ??= {})[side] = c; } });
   if (steps.hands && hands) ps.forEach((p, t) => { const c = hands[t]; if (c) p.hands = c; });

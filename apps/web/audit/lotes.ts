@@ -12,7 +12,7 @@ import { handSpans, skinSpans, skinTracks } from "@/lib/clips";
 import type { LpEntry } from "@/lib/lifeprint";
 import { ASL_MODELS } from "@/lib/playerPoses";
 import { decodeF16 } from "@/lib/signs";
-import { AJUSTE_2, AJUSTE_3, AJUSTE_5, ajustarManos, correrManos, manoAvatar, PESOS } from "./ajuste_mano";
+import { AJUSTE_2, AJUSTE_3, AJUSTE_5, ajustarManos, correrManos, manoAvatar, PESOS, sinSupuestas } from "./ajuste_mano";
 import { type AvatarNode, cargarAvatar } from "./avatar";
 import { type Animacion, buscar, cargarCatalogo, glb, palabra, PUBLICO, QUIENES, type Quien, reloj } from "./catalogo";
 import { dist, type Lado, type P3 } from "./geom";
@@ -35,7 +35,7 @@ export function f16(f: Float32Array): Uint16Array {
 /** variantes de los pasos de limpieza, en orden de preferencia: se queda la primera con menos fallas entre las que cumplen la regla */
 export const PASOS: { soft?: boolean; depth?: boolean; face?: boolean }[] = [{ soft: true, depth: true, face: true }, { soft: true, depth: true }, { soft: true }, {}];
 /** quinta vuelta (T12, D-I8-37): contacto con la piel de la cara. Primero, lo que la palabra ya tiene más ese paso */
-type Pasos = (typeof PASOS)[number] & { skin?: boolean; hands?: boolean };
+type Pasos = (typeof PASOS)[number] & { skin?: boolean; hands?: boolean; entry?: boolean };
 const conPiel = (hoy: Pasos, mas: Pasos = { skin: true }): Pasos[] => [hoy, PASOS[0], PASOS[2]].map((p) => ({ ...p, ...mas })).filter((p, i, a) => a.findIndex((q) => JSON.stringify(q) === JSON.stringify(p)) === i);
 /** décima vuelta (D-I8-43): cuántos cuadros tarda la mano en entrar y salir del contacto, y qué parte del camino hasta la piel hace; de más a menos */
 interface Contacto { glide: number; tope: number }
@@ -57,18 +57,18 @@ const TOPE = 0.15;                                                              
 /** D-I8-36: cuántas veces se corrige la muñeca, qué parte de lo que falta cada vez y lo más que se corre (anchos de hombro) */
 const QUIETA = { vueltas: 4, paso: 0.8, tope: 0.35 };
 type Medidas = Record<Quien, { v: Record<string, number | null>; f: string[]; m2: boolean | null; medible: number }>;
-export interface Fila { glosa: string; id: string; fuente: string; base: string; motivo?: string; antes?: Medidas; nuevo?: Medidas; atraviesa?: { antes: number; nuevo: number }; saltos?: { antes: Saltos; nuevo: Saltos }; pasos?: Pasos; /** novena vuelta: qué parte del ajuste lleva */ parte?: number; /** décima vuelta: cómo entra en el contacto y qué parte lleva */ contacto?: Contacto; pierde?: string[]; gana?: string[]; porque?: string[]; entrada?: Entrada; clave?: string; cuadros?: number; abiertos?: number }
-interface Pedido { salida: string; /** otros pesos, solo para elegirlos con las palabras de desarrollo */ pesos?: Partial<typeof PESOS>; sinTomas?: boolean; palabras: { glosa: string; /** índice de private/i8/palabras con otro clip de partida, y cuál de sus entradas */ indice?: string; origen?: string; base?: string; /** el video de hoy muestra otra seña: "no empeora" no se aplica (D-I8-28, punto 5) */ otra?: boolean; /** ya activada: se vuelve a medir contra su clip de antes, con las reglas de ahora; los pasos que tiene */ repaso?: string; /** 2: con los pesos de la segunda vuelta (D-I8-34) */ ajuste?: number; /** quinta vuelta: con qué ajuste se activó la mano que tiene hoy */ previo?: number; /** novena vuelta: qué partes del ajuste se prueban, de más a menos */ partes?: number[] }[] }
+export interface Fila { glosa: string; id: string; fuente: string; base: string; motivo?: string; antes?: Medidas; nuevo?: Medidas; atraviesa?: { antes: number; nuevo: number }; saltos?: { antes: Saltos; nuevo: Saltos }; pasos?: Pasos; /** novena vuelta: qué parte del ajuste lleva */ parte?: number; /** décima vuelta: cómo entra en el contacto y qué parte lleva */ contacto?: Contacto; /** undécima vuelta: cuadros en que se quitó algo supuesto, de cada mano */ supuestas?: number; pierde?: string[]; gana?: string[]; porque?: string[]; entrada?: Entrada; clave?: string; cuadros?: number; abiertos?: number }
+interface Pedido { salida: string; /** otros pesos, solo para elegirlos con las palabras de desarrollo */ pesos?: Partial<typeof PESOS>; sinTomas?: boolean; /** solo dice cuánto saltan las palabras de la lista (D-I8-44) */ saltan?: boolean; palabras: { glosa: string; /** índice de private/i8/palabras con otro clip de partida, y cuál de sus entradas */ indice?: string; origen?: string; base?: string; /** el video de hoy muestra otra seña: "no empeora" no se aplica (D-I8-28, punto 5) */ otra?: boolean; /** ya activada: se vuelve a medir contra su clip de antes, con las reglas de ahora; los pasos que tiene */ repaso?: string; /** 2: con los pesos de la segunda vuelta (D-I8-34) */ ajuste?: number; /** quinta vuelta: con qué ajuste se activó la mano que tiene hoy */ previo?: number; /** novena vuelta: qué partes del ajuste se prueban, de más a menos */ partes?: number[] }[] }
 
 /** doblez de las dos últimas articulaciones del dedo largo que empieza en el nudillo `b`, en radianes */
 const doblez = (p: P3[], b: number) => { const u = (i: number) => { const d = [0, 1, 2].map((e) => p[i + 1][e] - p[i][e]), l = Math.hypot(...d) || 1; return d.map((x) => x / l); }, g = (i: number) => { const x = u(i), y = u(i + 1); return Math.acos(Math.max(-1, Math.min(1, x[0] * y[0] + x[1] * y[1] + x[2] * y[2]))); }; return g(b) + g(b + 1); };
 const W = (q: Quien) => (q === "woman" ? "W" : "M"), num = (x: number | null | undefined): x is number => typeof x === "number" && Number.isFinite(x);
 /** D-I8-28, punto 4, sin la parte que se mira: por qué no se puede activar (vacío si se puede) */
-export function regla(a: Medidas, n: Medidas, at: { antes: number; nuevo: number }, sa?: { antes: Saltos; nuevo: Saltos }, /** D-I8-33: el clip de hoy está cortado y el nuevo no; el mismo clip completo, sin ajustar, y los saltos de hoy */ completo?: { m: Medidas; hoy: Saltos }): { pierde: string[]; gana: string[]; porque: string[] } {
+export function regla(a: Medidas, n: Medidas, at: { antes: number; nuevo: number }, sa?: { antes: Saltos; nuevo: Saltos }, /** D-I8-33: el clip de hoy está cortado y el nuevo no; el mismo clip completo, sin ajustar, y los saltos de hoy */ completo?: { m: Medidas; hoy: Saltos }, /** D-I8-44: solo cambia cómo entra y sale la mano; lo que tiene que mejorar es el salto */ entrada = false): { pierde: string[]; gana: string[]; porque: string[] } {
   const fallas = (m: Medidas) => QUIENES.flatMap((q) => m[q].f.map((id) => `${id} (${W(q)})`)), A = fallas(a), N = fallas(n), pierde = N.filter((x) => !A.includes(x)), gana = A.filter((x) => !N.includes(x)), porque: string[] = [];
   if (pierde.length) porque.push(`deja de pasar: ${pierde.join(", ")}`);
   const baja = (id: string) => QUIENES.every((q) => { const x = a[q].v[id], y = n[q].v[id]; return num(x) && num(y) && y <= 0.8 * x; });
-  if (!completo && !gana.length && !(baja("yemas") && baja("yemas_p90"))) porque.push("fallan las mismas y la forma no mejora un 20 %");
+  if (!completo && !entrada && !gana.length && !(baja("yemas") && baja("yemas_p90"))) porque.push("fallan las mismas y la forma no mejora un 20 %");
   for (const q of QUIENES) {
     const x = (completo?.m ?? a)[q].v, y = n[q].v;
     if (num(x.amplitud) && num(y.amplitud) && Math.abs(y.amplitud / x.amplitud - 1) > 0.05 && Math.abs(y.amplitud - 1) >= Math.abs(x.amplitud - 1)) porque.push(`recorrido ${x.amplitud} → ${y.amplitud} (${W(q)})`);
@@ -79,6 +79,7 @@ export function regla(a: Medidas, n: Medidas, at: { antes: number; nuevo: number
   if (sa) for (const q of QUIENES) for (const k of ["mano", "codo"] as const) { const x = sa.antes[q][k], y = sa.nuevo[q][k]; if (y > SALTO[k] && y > SALTO.veces * x) porque.push(`${k === "mano" ? "la mano" : "el codo"} salta ${x.toFixed(2)} → ${y.toFixed(2)} m en un cuadro (${W(q)})`); }
   if (sa && completo) for (const q of QUIENES) for (const k of ["mano", "codo"] as const) { const y = sa.nuevo[q][k]; if (y > TOPE && y > completo.hoy[q][k]) porque.push(`${k === "mano" ? "la mano" : "el codo"} se mueve ${y.toFixed(2)} m en un cuadro (${W(q)})`); }
   if (sa) for (const q of QUIENES) if (sa.nuevo[q].hunde > sa.antes[q].hunde + HUNDE) porque.push(`la mano se hunde en el cuerpo en más cuadros: ${sa.antes[q].hunde.toFixed(2)} → ${sa.nuevo[q].hunde.toFixed(2)} (${W(q)})`);
+  if (sa && entrada) { const peor = (x: Saltos) => Math.max(...QUIENES.flatMap((q) => [x[q].mano, x[q].codo])), x = peor(sa.antes), y = peor(sa.nuevo); if (y > TOPE && y > x / 2) porque.push(`el salto no baja lo suficiente: ${x.toFixed(2)} → ${y.toFixed(2)} m en un cuadro`); }
   return { pierde, gana, porque };
 }
 
@@ -98,6 +99,13 @@ async function medir(pedido: string, parte: number, de: number) {
     for (const q of QUIENES) { const n = { left: 0, right: 0 }, C = recorrer(av[q], a, (t) => { if (t >= tr.a && t < tr.b) for (const h of LADOS) n[h] += Number(av[q].hundida(h) >= 0.5); }); let mano = 0, codo = 0; for (let t = tr.a + 1; t < tr.b; t++) for (const h of LADOS) { mano = Math.max(mano, dist(C[t].mano[h][0], C[t - 1].mano[h][0])); codo = Math.max(codo, dist(C[t].brazo[h].codo, C[t - 1].brazo[h].codo)); } o[q] = { mano, codo, hunde: Math.max(n.left, n.right) / Math.max(1, tr.b - tr.a) }; }
     return o;
   };
+  /** los cuadros del tramo en que más se mueve una mano de uno al siguiente, separados entre sí (D-I8-44) */
+  const saltosDe = (a: A) => {
+    const tr = tramoDe(a), C = recorrer(av.woman, a), X: { t: number; h: Lado; v: number }[] = [], o: typeof X = [];
+    for (let t = tr.a + 1; t < tr.b; t++) for (const h of LADOS) X.push({ t, h, v: Math.max(dist(C[t].mano[h][0], C[t - 1].mano[h][0]), dist(C[t].brazo[h].codo, C[t - 1].brazo[h].codo)) });
+    for (const x of X.sort((p, q) => q.v - p.v)) if (x.v > TOPE && o.every((y) => Math.abs(y.t - x.t) > 6)) o.push(x);
+    return o.length ? o : X.slice(0, 1);
+  };
   /**
    * cuarta vuelta (D-I8-36): el controlador coloca la mano promediando la muñeca y tres yemas, así que al cambiar la forma de los dedos se corre la muñeca. Aquí
    * se corren los landmarks de la mano lo mismo en sentido contrario, hasta que la muñeca pasa por donde pasa con el clip de partida y los mismos pasos
@@ -116,6 +124,11 @@ async function medir(pedido: string, parte: number, de: number) {
     }
     return correrManos(F, aspect, C);
   };
+  if (P.saltan) {                                                                    // D-I8-44: qué palabras de la lista tienen un salto o algo supuesto en el clip que se ve hoy
+    const o: Record<string, { salto: number; supuestas: number }> = {};
+    for (const [n, w] of P.palabras.entries()) { if (n % de !== parte) continue; const s = buscar(cat, w.glosa), e = s && (cat.byId.get(s.sign_id) as Entrada | undefined); if (!e?.ajustado_de) continue; const x = salta(await palabra(cat, s!)); o[w.glosa] = { salto: +Math.max(...QUIENES.flatMap((q) => [x[q].mano, x[q].codo])).toFixed(3), supuestas: sinSupuestas(decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", e.file))).buffer), e.aspect).quitados }; }
+    writeFileSync(path.join(dir, `saltan_${parte}.json`), JSON.stringify(o)); return;
+  }
   const filas: Fila[] = [], tomas: unknown[] = [], videos: Promise<unknown>[] = [];
   for (const [n, w] of P.palabras.entries()) {
     if (n % de !== parte) continue;
@@ -129,29 +142,30 @@ async function medir(pedido: string, parte: number, de: number) {
     // quinta vuelta (D-I8-37): la mano ya está ajustada; se prueba con el contacto sobre la piel y, si no basta, se ajusta otra vez para que apunte a la cara. Sexta
     // (D-I8-38): lo mismo con las que no se habían activado, que no tienen una mano ajustada de la que partir. Séptima (D-I8-39): las dos manos se juntan donde se tocan; la
     // mano y el contacto con la cara que ya tenía la palabra no cambian
-    const otra7 = w.ajuste === 7, otra5 = w.ajuste === 5 || w.ajuste === 10, ya = (otra5 || otra7) && e0.ajustado_de ? e0 : null; if (ya) { const { touch: _t, steps: _s, skin: _k, hands: _h, ajustado_de: _a, ...x } = original(e0); e0 = x as Entrada; }
-    const conCara = otra5 || w.ajuste === 6 || (otra7 && !!ya?.steps?.skin), previo = (w.ajuste ?? 1) >= 5 ? w.previo ?? 1 : w.ajuste ?? 1;
+    const entra = w.ajuste === 11, otra7 = w.ajuste === 7, medias = w.ajuste === 10 || entra, otra5 = w.ajuste === 5 || w.ajuste === 10, ya = (otra5 || otra7 || entra) && e0.ajustado_de ? e0 : null, solo = entra && !!ya; if (ya) { const { touch: _t, steps: _s, skin: _k, hands: _h, ajustado_de: _a, ...x } = original(e0); e0 = x as Entrada; }
+    let conCara = otra5 || w.ajuste === 6 || (otra7 && !!ya?.steps?.skin); const previo = (w.ajuste ?? 1) >= 5 ? w.previo ?? 1 : w.ajuste ?? 1;
     const e: Entrada = otra ? { ...e0, ...otra, sign_id: e0.sign_id, fuente: otra.fuente ?? e0.fuente, i8: true } : e0, ref = e.ajustado_de ? null : refPalabra(e);
     if (!ref) { f.motivo = e.ajustado_de ? "ya está ajustada" : "sus landmarks de referencia no están en esta máquina"; continue; }
     if (ref.girada) { f.motivo = "la persona no está de frente: la forma no se puede medir ni ajustar"; continue; }
-    const juntas = otra7 ? manos(e) : []; if (otra7 && !juntas.length) { f.motivo = "el video no muestra las manos tocándose"; continue; }
-    const cara = conCara ? piel(e) : {}; if (conCara && !Object.keys(cara).length) { f.motivo = "el video no muestra ninguna yema quieta sobre la cara"; continue; }
+    const juntas = solo ? ya!.hands ?? [] : otra7 ? manos(e) : []; if (otra7 && !juntas.length) { f.motivo = "el video no muestra las manos tocándose"; continue; }
+    const cara = solo ? ya!.skin ?? {} : conCara || entra ? piel(e) : {}; if (entra) conCara = Object.keys(cara).length > 0; if (conCara && !Object.keys(cara).length) { f.motivo = "el video no muestra ninguna yema quieta sobre la cara"; continue; }
     Object.assign(PESOS, PESOS_1, [2, 4].includes(previo) ? AJUSTE_2 : {}, [3, 4].includes(previo) ? AJUSTE_3 : {}, conCara ? AJUSTE_5 : {});
     const lee = (g: string) => decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", g))).buffer), crudo = lee(e.file), r = ajustarManos(crudo, e.aspect, ref.palma, MA, undefined, conCara ? skinTracks(cara, crudo.length / (132 * 4)) : undefined);
     f.cuadros = r.cuadros.left + r.cuadros.right; f.abiertos = +r.abiertos.toFixed(3); f.antes = await mide(hoy);
     // D-I8-33: el clip de hoy está cortado; lo que depende de cuánto dura se compara con el completo sin ajustar
     let base = hoy, completo: { m: Medidas; hoy: Saltos } | undefined;
     if (w.base === "rehecho" && otra && !w.otra) { cat.byId.set(s.sign_id, e as LpEntry); base = await palabra(cat, s); completo = { m: await mide(base), hoy: salta(hoy) }; }
-    const nueva = `${path.basename(e.file, ".f16")}_aj${w.ajuste ?? ""}`, pasos: Pasos[] = otra7 ? conPiel(ya?.steps ?? PASOS[0], { ...(conCara ? { skin: true } : {}), hands: true }) : conCara ? conPiel(ya?.steps ?? PASOS[0]) : PASOS;
-    const planes = [...(ya ? pasos.map((steps) => ({ steps, clave: path.basename(ya.file, ".f16"), touch: ya.touch!, frames: lee(ya.file) as Float32Array | null, parte: 1, F: r.frames })) : []), ...(ya && otra7 ? [] : (w.partes ?? [1]).flatMap((parte) => { const F = parte === 1 ? r.frames : r.parcial(parte); return pasos.map((steps) => ({ steps, clave: nueva, touch: r.touch, frames: null as Float32Array | null, parte, F })); }))];
-    const plenos = w.ajuste === 10 ? planes.flatMap((p) => CONTACTOS.map((c) => ({ ...p, c: c as Contacto | null, cara: piel(e, c) }))) : planes.map((p) => ({ ...p, c: null as Contacto | null, cara }));
+    const nueva = `${path.basename(e.file, ".f16")}_aj${w.ajuste ?? ""}`, pasos: Pasos[] = solo ? [{ ...ya!.steps, entry: true }] : otra7 ? conPiel(ya?.steps ?? PASOS[0], { ...(conCara ? { skin: true } : {}), hands: true }) : (conCara ? conPiel(ya?.steps ?? PASOS[0]) : PASOS as Pasos[]).map((p) => (entra ? { ...p, entry: true } : p));
+    const limpio = solo ? sinSupuestas(lee(ya!.file), e.aspect) : null; if (limpio) f.supuestas = limpio.quitados;
+    const planes = [...(ya ? pasos.map((steps) => ({ steps, clave: limpio?.quitados ? nueva : path.basename(ya.file, ".f16"), touch: ya.touch!, frames: (limpio?.F ?? lee(ya.file)) as Float32Array | null, parte: 1, F: r.frames })) : []), ...(ya && (otra7 || entra) ? [] : (w.partes ?? [1]).flatMap((parte) => { const F0 = parte === 1 ? r.frames : r.parcial(parte), F = entra ? sinSupuestas(F0, e.aspect).F : F0; return pasos.map((steps) => ({ steps, clave: nueva, touch: r.touch, frames: null as Float32Array | null, parte, F })); }))];
+    const plenos = medias && conCara && !solo ? planes.flatMap((p) => CONTACTOS.map((c) => ({ ...p, c: c as Contacto | null, cara: piel(e, c) }))) : planes.map((p) => ({ ...p, c: null as Contacto | null, cara }));
     const mAntes = mete(base), sAntes = salta(base); let mejor: { x: ReturnType<typeof regla>; m: Medidas; a: A; at: { antes: number; nuevo: number }; sa: { antes: Saltos; nuevo: Saltos }; plan: (typeof plenos)[number]; dato: Uint16Array } | null = null;
     const hechos = new Map<string, Float32Array>();                                  // las variantes del contacto comparten la mano ajustada
     for (const plan of plenos) {
       const { steps } = plan, paso = `${plan.parte} ${JSON.stringify(steps)}`; let F = plan.frames;
       if (!F) F = hechos.get(paso) ?? (previo === 4 ? await quieta((x) => { cat.byId.set(s.sign_id, { ...e, ...(x ? { touch: r.touch } : {}), steps: { ...steps, skin: false, hands: false } } as LpEntry); return palabra(cat, s, x && (() => x)); }, plan.F, e.aspect) : plan.F); if (!plan.frames) hechos.set(paso, F);
       const dato = f16(F), frames = decodeF16(dato.buffer as ArrayBuffer);
-      cat.byId.set(s.sign_id, { ...e, touch: plan.touch, steps, ...(steps.skin ? { skin: plan.cara } : {}), ...(steps.hands ? { hands: juntas } : {}) } as LpEntry); const a = await palabra(cat, s, () => frames), m = await mide(a), at = { antes: mAntes, nuevo: mete(a) }, sa = { antes: sAntes, nuevo: salta(a) }, x = regla(f.antes, m, at, w.otra ? undefined : sa, completo);
+      cat.byId.set(s.sign_id, { ...e, touch: plan.touch, steps, ...(steps.skin ? { skin: plan.cara } : {}), ...(steps.hands ? { hands: juntas } : {}) } as LpEntry); const a = await palabra(cat, s, () => frames), m = await mide(a), at = { antes: mAntes, nuevo: mete(a) }, sa = { antes: sAntes, nuevo: salta(a) }, x = regla(f.antes, m, at, w.otra ? undefined : sa, completo, solo);
       const puntos = (y: { x: typeof x; m: Medidas }) => (w.otra ? 0 : 100 * y.x.porque.length) + QUIENES.reduce((k, q) => k + y.m[q].f.length, 0);
       if (!mejor || puntos({ x, m }) < puntos(mejor)) mejor = { x, m, a, at, sa, plan, dato };
       if ((!x.porque.length || w.otra) && QUIENES.every((q) => !m[q].f.length)) break;
@@ -162,6 +176,15 @@ async function medir(pedido: string, parte: number, de: number) {
     Object.assign(f, { nuevo: m, atraviesa: at, saltos: sa, pasos: steps, ...(w.partes ? { parte: lleva } : {}), ...(contacta ? { contacto: contacta } : {}), pierde: x.pierde, gana: x.gana, porque: w.otra ? [] : x.porque, entrada: limpia, clave });
     if (P.sinTomas || f.porque!.length || w.repaso === (Object.keys(steps).join("+") || "ninguno")) continue;                                // la que no cumple la regla no se activa: no hace falta mirarla
     // tomas de la lámina: tres instantes de la mano (hoy, nuevo y nuevo de lado) y el cuerpo en el pico; del video, los mismos instantes
+    if (solo) {
+      const v = pedidoPalabra(a).instantes[1].video, r1 = reloj(a, ref), T = a.poses.length, S0 = saltosDe(hoy), X = S0.slice(0, 1), nom = `${String(n).padStart(2, "0")}`;
+      const Ch = recorrer(av.woman, hoy), Cn = recorrer(av.woman, a), tr = tramoDe(a), D = LADOS.flatMap((h) => Array.from({ length: tr.b - tr.a }, (_, i) => ({ t: tr.a + i, h, v: dist(Ch[tr.a + i].mano[h][0], Cn[tr.a + i].mano[h][0]) }))).sort((p, q) => q.v - p.v), lejos = [...D.filter((x) => x.v > 0.08), ...S0.slice(1)].find((x) => Math.abs(x.t - X[0].t) > 5); if (lejos) X.push(lejos);
+      for (const [k, { t }] of X.entries()) {
+        for (const [id, y, q, d] of [["h0", hoy, "woman", -1], ["h1", hoy, "woman", 0], ["n0", a, "woman", -4], ["n1", a, "woman", -2], ["n2", a, "woman", 0], ["n3", a, "woman", 2], ["m0", a, "man", 0]] as const) { const i = Math.min(T - 1, Math.max(0, t + d)); tomas.push({ f: `${nom}_s${k}${id}.png`, t: { url: ASL_MODELS[q], poses: y.poses.slice(Math.max(0, i - 8), i + 1), vista: "cuerpo", lado: "right", W: 300, H: 300 } }); }
+        if (ref.video) videos.push(correr(FFMPEG, ["-v", "error", "-y", "-ss", (ref.video.t0 + r1(t) / ref.fps).toFixed(4), "-i", ref.video.archivo, "-frames:v", "1", path.join(dir, `${nom}_s${k}v.png`)]).catch(() => null));
+      }
+      writeFileSync(path.join(dir, `plan_${nom}.json`), JSON.stringify({ n, nom, glosa: s.glosa, entrada: X, saltos: sa, video: v, antes: f.antes, nuevo: m, porque: f.porque })); continue;
+    }
     const pn = pedidoPalabra(a), ph = otra ? pedidoPalabra(hoy) : pn, poses = (y: A, i: number): RigPose[] => y.poses.slice(Math.max(0, i - 8), i + 1), nom = `${String(n).padStart(2, "0")}`;
     const pinta = (k: string, y: A, i: number, lado: Lado, q: Quien, mas: object) => tomas.push({ f: `${nom}_${k}.png`, t: { url: ASL_MODELS[q], poses: poses(y, i), vista: "mano", lado, W: 300, H: 300, ...mas } });
     const plan = pn.instantes.map((x2, k) => {

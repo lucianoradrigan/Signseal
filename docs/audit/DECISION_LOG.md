@@ -638,6 +638,27 @@ de más o salta, y la regla las deja fuera. El banco da por bueno el contacto ha
 4. **La regla, los umbrales y la mirada son los mismos.** Se rechaza a la vista una yema que quede a la deriva delante de la cara o que toque donde el video no toca.
 5. **Volver atrás:** como en la quinta vuelta, con `ajustadas_antes.json` para las que ya estaban activadas; las otras, quitándolas de `activos.json`. Los clips nuevos terminan en `_aj10.f16`, el lote lleva `"ajuste": 10` y cada palabra, su `contacto`.
 
+## D-I8-44 — Undécima vuelta: una mano que aparece de golpe o que el video no muestra (T12, 2026-12-24)
+
+Escrito tras probar con palabras de desarrollo y antes de preparar el primer lote de esta vuelta. Doce palabras no se activaban solo porque la mano o el codo saltan en un cuadro. Al medir lo mismo en las 1 636 activadas (sin las de control), 284 tienen un salto de
+más de 0,15 m (`TOPE`, D-I8-33): la regla solo compara con el clip de hoy, que ya saltaba, y ninguna medida del banco lo marca. Miré 12 (`me`, `dad`, `hospital`, `travel`, …) y vi dos causas:
+
+- **La mano entra en el encuadre.** Mientras no se ve, el brazo cuelga; en cuanto se detecta, está a media altura. En el avatar es un cuadro.
+- **MediaPipe supone lo que no ve.** Sin mano detectada, el solver usa la muñeca del cuerpo aunque su confianza sea baja: el brazo izquierdo sube y baja a tirones, y en el video cuelga fuera del encuadre. A veces, además, detecta la misma mano como las dos.
+
+1. **Datos del clip** (`sinSupuestas`, `apps/web/audit/ajuste_mano.ts`): se quita la muñeca sin mano con confianza menor que 0,8, salvo en huecos de hasta 15 cuadros entre dos tramos con mano, y la mano repetida: más lejos que una palma (largo más ancho) de su
+   muñeca y a menos de 0,6 de la otra. Con la mano detectada, la confianza es menor que 0,76 solo en el 5 % de los cuadros; en los tramos sin mano alrededor, su mediana es 0,70. No se añade nada: se deja de mostrar lo que el video no muestra.
+2. **Paso nuevo `entry`** (`smoothEntry`, `packages/asl-core/src/rig/clips.ts`), apagado salvo en las palabras que lo lleven: si la muñeca o el codo saltan más de 0,12 m donde la mano aparece o desaparece, el brazo va de una postura a la otra en 6 cuadros sin mano
+   (3 si se ve la muñeca) y los 2 que tarda el suavizado del solver. Si el clip empieza o termina antes, la mano ya está puesta. El resto de los cuadros no cambia.
+3. **Quiénes entran, una sola vez:** (a) las activadas con un salto de más de 0,15 m o con 3 cuadros supuestos o más, de más a menos salto; conservan la mano ajustada y sus pasos; (b) al final, las que nunca se activaron y un salto dejó fuera, con el ajuste entero o al
+   75 %. Las 20 de control, no.
+4. **Regla:** la misma, con un cambio para el grupo (a). Como su mano no se vuelve a ajustar, no se pide que la forma mejore un 20 %: se pide que el salto mayor baje de 0,15 m o, al menos, a la mitad. Lo demás sigue igual: ningún rasgo deja de pasar, y el
+   recorrido, el temblor, M2, los dedos, los saltos y la mano hundida no empeoran.
+5. **Lo que se mira:** en cada palabra, el salto mayor y el cuadro en que más cambia un brazo, junto al video. Se rechaza si el brazo cuelga y en el video está levantado, o si se levanta y en el video cuelga más que hoy.
+6. **Sesgo conocido:** las constantes salieron de los datos de las activadas y de mirar 12 de ellas, que entran luego en los lotes. No se probaron otras.
+7. **Volver atrás:** como en la quinta vuelta, con `ajustadas_antes.json`; las del grupo (b), quitándolas de `activos.json`. Los clips con algo quitado terminan en `_aj11.f16`; a los demás solo les cambia `steps`. El lote lleva `"ajuste": 11` y cada palabra, su `salto`
+   [antes, después] y sus cuadros `supuestas`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -245,3 +245,24 @@ function salida(side: Side, x: Estado): V3[] {
 }
 /** ángulo (grados) entre la palma que pide el ajuste y la de hoy: para las pruebas */
 export const entrePalmas = (side: Side, a: V3[], b: V3[]) => qangle(qmul(handWorldQ(side, a), qinv(handWorldQ(side, b))) as Q) / DEG;
+
+/**
+ * lo que MediaPipe supone (D-I8-44). `confianza`: por debajo, una muñeca del cuerpo sin mano detectada no se usa; `hueco`: salvo entre dos tramos con mano así de cercanos
+ * (cuadros). `lejos` y `cerca`: con las dos manos detectadas, una es la otra repetida si está más lejos que eso de su muñeca y más cerca que eso de la otra (en largo más ancho de palma)
+ */
+const SUPUESTO = { confianza: 0.8, hueco: 15, lejos: 1, cerca: 0.6 };
+/** quita lo que MediaPipe solo supone: el brazo que el video no muestra queda colgando en vez de subir y bajar, y una mano detectada dos veces deja de contar como las dos */
+export function sinSupuestas(F: Float32Array, aspect: number): { F: Float32Array; quitados: number } {
+  const o = new Float32Array(F), T = F.length / (132 * 4); let quitados = 0;
+  const ve = (t: number, k: number) => !Number.isNaN(o[(t * 132 + k) * 4]), d = (t: number, i: number, j: number) => Math.hypot((F[(t * 132 + i) * 4] - F[(t * 132 + j) * 4]) * aspect, F[(t * 132 + i) * 4 + 1] - F[(t * 132 + j) * 4 + 1]);
+  for (let t = 0; t < T; t++) if (ve(t, 0) && ve(t, 21) && ve(t, 57) && ve(t, 58)) for (const [h0, suya, otra] of [[0, 57, 58], [21, 58, 57]] as const) {
+    const p = d(t, h0, h0 + 9) + d(t, h0 + 5, h0 + 17); if (d(t, h0, suya) > SUPUESTO.lejos * p && d(t, h0, otra) < SUPUESTO.cerca * p) { o.fill(NaN, (t * 132 + h0) * 4, (t * 132 + h0 + 21) * 4); quitados++; break; }
+  }
+  for (const [h0, pw] of [[0, 57], [21, 58]] as const) for (let t = 0; t < T; t++) {
+    if (ve(t, h0)) continue;
+    let b = t; while (b < T && !ve(b, h0)) b++;
+    if (!(t > 0 && b < T && b - t <= SUPUESTO.hueco)) for (let u = t; u < b; u++) { const i = (u * 132 + pw) * 4; if (F[i] === F[i] && F[i + 3] < SUPUESTO.confianza) { o.fill(NaN, i, i + 4); quitados++; } }
+    t = b;
+  }
+  return { F: o, quitados };
+}
