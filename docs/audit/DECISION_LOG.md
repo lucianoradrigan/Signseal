@@ -228,6 +228,30 @@ Escrito antes de generar o medir ninguna letra nueva. Los umbrales de D-I8-13 no
    antes. Una versión nueva sin medir sale como no revisada: no hereda el estado de otra animación.
 7. **`atraviesa`** cuenta como falla solo en las nueve letras de T07. En las demás se mide y se informa, hasta T08.
 
+## D-I8-17 — Criterios para el resto del alfabeto (T08, 2026-12-23)
+
+Escrito antes de generar o medir ninguna letra nueva de T08. Los umbrales de D-I8-13 no cambian. D-I8-15 (de frente, sin atravesarse, imagen, regla para activar,
+sin video en git) vale igual para estas letras. Se añade:
+
+1. **`atraviesa` cuenta en las 26 letras** (≤ 0,05 palmas), como preveía D-I8-16. Las versiones de antes de E, M, N, O, W y Z lo incumplen.
+2. **Rasgos nuevos**, sacados de §6 y de mirar el video. Todos hacen la prueba más estricta; ninguno reemplaza a otro:
+
+   | Letra | Rasgo | Límite |
+   |---|---|---|
+   | E | El pulgar se ve por debajo de las yemas, de frente | ≥ 0,25 |
+   | H | Índice y medio sin ranura, vistos de frente y a ± 40°, midiendo a través de los dedos | ≤ 0,04 |
+   | K, P | La yema del pulgar queda entre índice y medio, de lado a lado | como en la T |
+   | K | El pulgar se ve de frente | ≥ 0,25 |
+   | P | El medio apunta hacia abajo | seno ≤ −0,7 (45°) |
+
+   En las demás letras, lo que pide §6 se mide en 3D y no depende de la vista: a ± 40° se comprueba en imagen.
+3. **G y H.** En el video los nudillos se doblan unos 55° y la palma queda casi vertical; el límite del nudillo es 45°. No se abre el límite: se inclina la muñeca
+   hasta que los dedos queden horizontales. La mano resulta algo más tumbada que en el video, más cerca de la forma habitual.
+4. **P.** En el video el índice sale casi horizontal y lo que apunta hacia abajo es el medio. El límite pide que el índice baje al menos 12°; se cumplen las dos cosas.
+5. **Z.** Trazo ≤ 0,15 y tamaño de 0,7 a 1,3, como hasta ahora. Duración entre 0,7 y 1,3 veces la del video (0,77 s), igual que la J. El trazo se ajusta contra el video
+   y por eso vive solo en `private/i8/`.
+6. **Letras que ya pasan (A, C, L).** Se cambian solo si mejoran a la vista y ningún rasgo empeora hasta incumplirse; si no, quedan como están.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
