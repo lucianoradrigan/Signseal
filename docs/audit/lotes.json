@@ -2786,6 +2786,28 @@
  {"glosa":"wednesday","resultado":"activada","desde":"el de hoy","sha256":"aad0a5abfaee","pasos":"soft+depth+face","forma":{"hoy":[0.132,0.335],"nuevo":[0.095,0.213]}},
  {"glosa":"pink","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"3a372c584dd5","pasos":"soft+depth+face","forma":{"hoy":[0.121,0.227],"nuevo":[0.046,0.178]}},
  {"glosa":"december","resultado":"activada","desde":"el de hoy","sha256":"35ba58ff9904","pasos":"soft+depth+face","forma":{"hoy":[0.099,0.222],"nuevo":[0.038,0.115]}}
+]},
+{ "lote": 133, "causa": "AMARILLA sin ajustar", "fecha": "2026-12-24", "ajuste": 8, "activadas": 15, "sin_fallas": 15, "palabras": [
+ {"glosa":"two dollars","resultado":"activada","desde":"el de hoy","sha256":"7e53ae9fc7b8","pasos":"ninguno","forma":{"hoy":[0.155,0.303],"nuevo":[0.11,0.228]}},
+ {"glosa":"boring","resultado":"sin activar","motivo":"a la vista: el índice, recto contra la nariz en el video, se dobla y queda junto a la mejilla","desde":"el de hoy","sha256":"f1af2e08ad32","pasos":"soft","forma":{"hoy":[0.174,0.319],"nuevo":[0.072,0.191]}},
+ {"glosa":"picture","resultado":"activada","desde":"el de hoy","sha256":"6d478bd335b3","pasos":"soft+depth+face","forma":{"hoy":[0.169,0.281],"nuevo":[0.044,0.113]}},
+ {"glosa":"subtract","resultado":"sin activar","motivo":"la mano se hunde en el cuerpo en más cuadros: 0.00 → 0.10 (M)","desde":"el de hoy","sha256":"a772f4916234","pasos":"soft+depth","forma":{"hoy":[0.171,0.271],"nuevo":[0.06,0.138]}},
+ {"glosa":"cashier","resultado":"activada","desde":"el de hoy","sha256":"fb3ef9029bb5","pasos":"ninguno","forma":{"hoy":[0.117,0.209],"nuevo":[0.063,0.115]}},
+ {"glosa":"responsible","resultado":"activada","desde":"el de hoy","sha256":"9e6d7c4a7cb0","pasos":"soft+depth+face","forma":{"hoy":[0.152,0.343],"nuevo":[0.054,0.15]}},
+ {"glosa":"binoculars","resultado":"sin activar","motivo":"deja de pasar: dedos (W), dedos (M)","desde":"el de hoy","sha256":"e30dfec8e488","pasos":"soft+depth","forma":{"hoy":[0.088,0.191],"nuevo":[0.034,0.07]}},
+ {"glosa":"snow","resultado":"activada","desde":"el de hoy","sha256":"0041c793e15c","pasos":"soft+depth","forma":{"hoy":[0.148,0.358],"nuevo":[0.055,0.118]}},
+ {"glosa":"personality","resultado":"sin activar","motivo":"a la vista: la muñeca se retuerce y la malla de la mano se deforma","desde":"el de hoy","sha256":"8c8e6b5adc10","pasos":"soft+depth+face","forma":{"hoy":[0.12,0.203],"nuevo":[0.065,0.142]}},
+ {"glosa":"v","resultado":"activada","desde":"el de hoy","sha256":"a95c818bfd20","pasos":"soft+depth+face","forma":{"hoy":[0.145,0.236],"nuevo":[0.095,0.17]}},
+ {"glosa":"instagram","resultado":"activada","desde":"el de hoy","sha256":"0ac1ed123d21","pasos":"soft+depth","forma":{"hoy":[0.167,0.294],"nuevo":[0.08,0.153]}},
+ {"glosa":"father","resultado":"activada","desde":"el de hoy","sha256":"b2738170876c","pasos":"ninguno","forma":{"hoy":[0.103,0.285],"nuevo":[0.072,0.137]}},
+ {"glosa":"photography","resultado":"activada","desde":"el de hoy","sha256":"e70ab6acccb1","pasos":"soft+depth+face","forma":{"hoy":[0.111,0.241],"nuevo":[0.059,0.088]}},
+ {"glosa":"bring it","resultado":"sin activar","motivo":"fallan las mismas y la forma no mejora un 20 %","desde":"el de hoy","sha256":"576d3aa1e722","pasos":"soft+depth","forma":{"hoy":[0.172,0.272],"nuevo":[0.111,0.307]}},
+ {"glosa":"care","resultado":"activada","desde":"el de hoy","sha256":"cac561b21ebe","pasos":"soft+depth","forma":{"hoy":[0.119,0.262],"nuevo":[0.052,0.09]}},
+ {"glosa":"firefighter","resultado":"activada","desde":"el de hoy","sha256":"a2aebdcea03b","pasos":"soft+depth+face","forma":{"hoy":[0.15,0.353],"nuevo":[0.064,0.13]}},
+ {"glosa":"whats up","resultado":"activada","desde":"el de hoy","sha256":"44b54db61be5","pasos":"soft+depth+face","forma":{"hoy":[0.12,0.219],"nuevo":[0.059,0.124]}},
+ {"glosa":"columbus day","resultado":"activada","desde":"el de hoy","sha256":"51fa5356e568","pasos":"soft+depth+face","forma":{"hoy":[0.151,0.288],"nuevo":[0.056,0.141]}},
+ {"glosa":"points","resultado":"activada","desde":"el de hoy","sha256":"62e1e438022e","pasos":"soft+depth+face","forma":{"hoy":[0.164,0.355],"nuevo":[0.038,0.118]}},
+ {"glosa":"neighborhood","resultado":"activada","desde":"el de hoy","sha256":"010c5137bf44","pasos":"soft+depth+face","forma":{"hoy":[0.137,0.354],"nuevo":[0.064,0.165]}}
 ]}
 ]
 }
