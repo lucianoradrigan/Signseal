@@ -16,7 +16,7 @@ import { refLetras, VIDEO } from "./referencia";
 
 const PASOS = 9, PY = process.env.ASL_PY ?? "/home/seven/asl/.venv/bin/python", FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 export default async function ([letras = "B,D,F,I,J,R,S,T,U", sufijo = ""]: string[]) {
-  const ahora = await cargarCatalogo(), cats = [["antes", antesDeI8(ahora)], ["ahora", ahora]] as const, refs = refLetras();
+  const ahora = await cargarCatalogo(), cats = [["antes", await antesDeI8(ahora)], ["ahora", ahora]] as const, refs = refLetras();
   const tmp = path.join(SALIDA, `ad_${process.pid}`); mkdirSync(tmp, { recursive: true }); mkdirSync(path.join(SALIDA, "laminas"), { recursive: true });
   const fotos: { f: string; poses: RigPose[]; q: Quien; giro: number }[] = [], video = (f: string, t: number) => { if (refs) execFileSync(FFMPEG, ["-v", "error", "-y", "-ss", t.toFixed(4), "-i", VIDEO.alfabeto, "-frames:v", "1", path.join(tmp, f)]); return f; };
   const foto = (f: string, ps: RigPose[], i: number, q: Quien, giro: number) => { fotos.push({ f, poses: ps.slice(Math.max(0, i - 8), i + 1), q, giro }); return f; };

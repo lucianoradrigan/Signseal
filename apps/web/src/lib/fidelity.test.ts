@@ -35,6 +35,10 @@ describe("fidelidad de lo que muestra el avatar (H5)", () => {
     expect(fidelityOf(b, true, false, t)).toBe("low");
     expect(fidelityOf({ kind: "letter", label: "d" }, true, true, t)).toBe("unreviewed");   // versión nueva sin medir: no hereda el estado de otra animación
   });
+  it("lo mismo con una palabra: cada versión tiene su estado (T10)", () => {
+    const t: FidelityTable = { letters: {}, signs: { "LP:deposit": "ROJA", "LP:cat": "ROJA" }, signs_i8: { "LP:deposit": "AMARILLA" } };
+    expect([fidelityOf(sign("LP:deposit"), false, true, t), fidelityOf(sign("LP:deposit"), false, false, t), fidelityOf(sign("LP:cat"), false, true, t)]).toEqual(["unreviewed", "low", "unreviewed"]);
+  });
   it("un intento propio (sin id) no es una referencia: sin aviso", () => expect(fidelityOf(sign(undefined), false, false, T)).toBeNull());
 });
 
@@ -42,21 +46,23 @@ describe("fidelity.json", () => {
   const inv = JSON.parse(readFileSync(path.join(docs, "inventario_visible.json"), "utf8")) as { palabras: { glosa: string; id: string; fuente: string }[] };
   // id del clip que se reproduce: el del video si lo hay, si no el del diccionario. BEFORE usa el video de PAST
   const ids = new Set(inv.palabras.map((p) => (/^(lifeprint|lhts)$/.test(p.fuente) ? (p.glosa === "before" ? "LP:past" : `LP:${p.glosa}`) : p.id)));
-  const letras = Object.entries(tabla.letters as Record<string, string>), nuevas = Object.entries((tabla as FidelityTable).letters_i8 ?? {}), senas = Object.entries(tabla.signs as Record<string, string>);
+  const letras = Object.entries(tabla.letters as Record<string, string>), nuevas = Object.entries((tabla as FidelityTable).letters_i8 ?? {}), senas = Object.entries(tabla.signs as Record<string, string>), senasI8 = Object.entries((tabla as FidelityTable).signs_i8 ?? {});
   it("estados válidos y claves que existen", () => {
     for (const [k, e] of [...letras, ...nuevas]) { expect(k).toMatch(/^[A-Z]$/); expect(ESTADOS).toContain(e); }
-    for (const [k, e] of senas) { expect(ESTADOS).toContain(e); expect(ids.has(k) || k.startsWith("ASLLEX:"), k).toBe(true); }
+    for (const [k, e] of [...senas, ...senasI8]) { expect(ESTADOS).toContain(e); expect(ids.has(k) || k.startsWith("ASLLEX:"), k).toBe(true); }
   });
   it("cada letra y cada palabra visible tiene estado (puerta de la Fase 2)", () => {
     expect(letras.map(([k]) => k).sort().join("")).toBe("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
-    expect([...ids].filter((k) => !(k in tabla.signs))).toEqual([]);
+    expect([...ids].filter((k) => !(k in tabla.signs) && !(k in ((tabla as FidelityTable).signs_i8 ?? {})))).toEqual([]);
+    // toda versión nueva reemplaza a una que también tiene estado, salvo las palabras que antes se deletreaban (T10)
+    expect(senasI8.map(([k]) => k).filter((k) => !(k in tabla.signs))).toEqual(["LP:thank you"]);
   });
   it("estados, tabla y avisos salen de las medidas guardadas", () => {
     expect(() => execFileSync("node", [path.resolve(docs, "../../tools/audit/estados.mjs"), "--comprobar"], { stdio: "pipe" })).not.toThrow();
   });
   it("mismos totales que la tabla de FIDELIDAD.md", () => {
     const md = readFileSync(path.join(docs, "FIDELIDAD.md"), "utf8");
-    for (const [fila, xs] of [["Letras", Object.entries({ ...tabla.letters, ...(tabla as FidelityTable).letters_i8 })], ["Palabras", senas.filter(([k]) => ids.has(k))]] as const) {
+    for (const [fila, xs] of [["Letras", Object.entries({ ...tabla.letters, ...(tabla as FidelityTable).letters_i8 })], ["Palabras", Object.entries({ ...tabla.signs, ...(tabla as FidelityTable).signs_i8 }).filter(([k]) => ids.has(k))]] as const) {
       const c = md.match(new RegExp(`^\\| ${fila} \\|(.+)\\|$`, "m"))![1].split("|").map((x) => Number(x.replace(/[\s\u202f\u00a0]/g, "").replace("—", "0")));
       expect(c.slice(2), fila).toEqual(ESTADOS.map((e) => xs.filter(([, v]) => v === e).length));       // total | sin medir | ROJA | AMARILLA | VERDE | VALIDADA
     }

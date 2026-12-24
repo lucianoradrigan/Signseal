@@ -37,6 +37,13 @@ describe("resolución de texto (I2.2)", () => {
     expect(c[1]).toMatchObject({ kind: "spell", letters: "DOGS".split(""), reason: "not_in_lexicon" });
     expect(c[2]).toMatchObject({ kind: "spell", letters: "TWELVE".split(""), reason: "number" });
   });
+  it("una sola letra es la letra de Spelling, no la entrada del diccionario (I8, P-05)", () => {
+    const lex = [{ sign_id: "LP:c", glosa: "c", variantes_de_glosa: ["c"] }, { sign_id: "LP:j", glosa: "J" }, { sign_id: "LP:me", glosa: "me", variantes_de_glosa: ["i", "me"] }, ...LEX];
+    for (const q of ["c", " C! ", "i"]) expect(resolveText(q, lex), q).toEqual([{ kind: "spell", text: q.toLowerCase().replace(/[^a-z]/g, ""), letters: [q.toUpperCase().replace(/[^A-Z]/g, "")], reason: "not_in_lexicon", moving: [] }]);
+    expect(resolveText("j", lex)[0]).toMatchObject({ kind: "spell", letters: ["J"], moving: ["J"] });
+    // dentro de una frase, la letra también se deletrea; "I" es la variante de ME
+    expect(resolveText("I look c", lex).map((x) => (x.kind === "sign" ? x.sign_id : x.letters.join("")))).toEqual(["LP:me", "S:look1", "C"]);
+  });
   it("texto vacío o solo puntuación → nada", () => { expect(resolveText(" ?!. ", LEX)).toEqual([]); });
   it("léxico real del paquete: 'thank you' y variantes", () => {
     const p = "/mnt/datos/asl-datset/release/modelos-v1.0.1/datos/lexico.json";

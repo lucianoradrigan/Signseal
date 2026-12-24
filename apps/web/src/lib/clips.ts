@@ -50,7 +50,7 @@ export async function signClip(sign: Sign, lp: LpEntry | undefined, pkg: string)
   if (lp) {
     const r = await fetch(`/avatars/private/${lp.file}`);
     if (!r.ok) throw new Error(`no reference clip for ${sign.glosa}`);
-    return { label: sign.glosa, kind: "sign", frames: decodeF16(await r.arrayBuffer()), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps };
+    return { label: sign.glosa, kind: "sign", frames: decodeF16(await r.arrayBuffer()), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps, ...(lp.i8 ? { i8: true } : {}) };
   }
   return { label: sign.glosa, kind: "sign", frames: await template(sign, pkg), id: sign.sign_id };
 }

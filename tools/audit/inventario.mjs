@@ -35,7 +35,12 @@ const letrasI8 = json(path.join(PRIV, "i8/activos.json"))?.letras ?? {}, clipI8 
 // ---------- palabras
 const leer = (f, fuente) => (json(path.join(PRIV, f, "index.json"))?.senas ?? []).map((e) => ({ ...e, fuente }));
 const lifeprint = leer("lifeprint", "lifeprint"), ya = new Set(lifeprint.map((e) => e.glosa));
-const lp = [...lifeprint, ...leer("lhts", "lhts").filter((e) => !ya.has(e.glosa))];
+const deSiempre = [...lifeprint, ...leer("lhts", "lhts").filter((e) => !ya.has(e.glosa))];
+/** versiones nuevas elegidas palabra por palabra (T10): misma regla que `loadLifeprint` */
+const palabrasI8 = json(path.join(PRIV, "i8/activos.json"))?.palabras ?? {}, nuevas = new Map();
+for (const [g, f] of Object.entries(palabrasI8)) { const e = json(path.join(PRIV, "i8", f))?.senas.find((x) => x.glosa === g); if (e) nuevas.set(g, { ...e, i8: true }); }
+const conocidas = new Set(deSiempre.map((e) => e.glosa));
+const lp = [...deSiempre.map((e) => { const x = nuevas.get(e.glosa); return x ? { ...e, ...x, sign_id: e.sign_id, fuente: e.fuente } : e; }), ...[...nuevas.values()].filter((e) => !conocidas.has(e.glosa))];
 const porGlosa = new Map(signs.map((s) => [s.glosa.toLowerCase().replace(/_/g, " "), s.sign_id]));
 const byId = new Map(), extra = [];
 for (const e of lp) {
@@ -56,7 +61,7 @@ const palabras = visibles.map((s) => {
   if (e) {
     const f = path.join(PRIV, e.file), n = existsSync(f) ? readFileSync(f).length / FR : null;
     if (n !== e.n) avisos.push(`${s.glosa}: el índice dice ${e.n} cuadros y el archivo tiene ${n}`);
-    return { glosa: s.glosa, id: s.sign_id, fuente: e.fuente, sha256: n === null ? null : sha(f).slice(0, 12), fps: red(e.fps), cuadros: e.n,
+    return { glosa: s.glosa, id: s.sign_id, fuente: e.fuente, ...(e.i8 ? { i8: true } : {}), sha256: n === null ? null : sha(f).slice(0, 12), fps: red(e.fps), cuadros: e.n,
       dur_video_s: red(e.n / e.fps), dur_mostrada_s: red(mostrados(e.n, e.fps) / 30), resolucion: resolucion(e) };
   }
   const p = plant.get(s.sign_id), limpio = pub[`sign_${s.sign_id}`];
@@ -74,7 +79,7 @@ const letras = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((L) => {
 
 const cuenta = (xs, f) => Object.fromEntries([...xs.reduce((m, x) => m.set(String(f(x)), (m.get(String(f(x))) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]));
 const rep = visibles.map((s) => s.glosa.toLowerCase()).filter((g, i, a) => a.indexOf(g) !== i);
-const activos = Object.fromEntries(["models/avatar_asl_mujer.glb", "models/avatar_asl_hombre.glb", "avatars/clips.json", "avatars/private/letras/clips.json", ...[...new Set(Object.values(letrasI8))].map((f) => `avatars/private/i8/${f}`),
+const activos = Object.fromEntries(["models/avatar_asl_mujer.glb", "models/avatar_asl_hombre.glb", "avatars/clips.json", "avatars/private/letras/clips.json", ...[...new Set([...Object.values(letrasI8), ...Object.values(palabrasI8)])].map((f) => `avatars/private/i8/${f}`),
   "avatars/private/lifeprint/index.json", "avatars/private/lhts/index.json"].map((f) => [f, existsSync(path.join(PUB, f)) ? sha(path.join(PUB, f)) : null]));
 const resumen = {
   letras: letras.length, letras_por_fuente: cuenta(letras, (x) => x.fuente), letras_iguales_a_las_publicas: letras.filter((x) => x.igual_a_publica).map((x) => x.letra),

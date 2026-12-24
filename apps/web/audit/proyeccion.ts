@@ -61,8 +61,9 @@ export function serieRef(ref: Referencia, reloj: (i: number) => number, T: numbe
   return { T, razon: ref.palma / ref.hombros, mano: Object.fromEntries(LADOS.map((h) => [h, Array.from({ length: T }, (_, i) => en(h, i))])) as Serie["mano"] };
 }
 const plano = (p: P3): P2 => [p[0], p[1]];
-export function serieAvatar(C: Cuadro[]): Serie {
-  const S = dist(C[0].brazo.left.hombro, C[0].brazo.right.hombro), L = dist(C[0].mano.right[0], C[0].mano.right[9]);
+/** `palma`: largo de palma, si no se puede tomar del primer cuadro (landmarks, capas.ts) */
+export function serieAvatar(C: Cuadro[], palma?: number): Serie {
+  const S = dist(C[0].brazo.left.hombro, C[0].brazo.right.hombro), L = palma ?? dist(C[0].mano.right[0], C[0].mano.right[9]);
   const en = (c: Cuadro, h: Lado) => { const a = c.brazo.left.hombro, b = c.brazo.right.hombro; return comun(c.mano[h].map(plano), Array(21).fill(true), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], S, L, plano(c.nariz)); };
   return { T: C.length, razon: L / S, mano: { left: C.map((c) => en(c, "left")), right: C.map((c) => en(c, "right")) } };
 }

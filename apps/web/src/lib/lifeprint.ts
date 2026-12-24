@@ -12,23 +12,42 @@ import { type Sign, useSigns } from "@/lib/signs";
 export interface LpEntry {
   glosa: string; file: string; n: number; fps: number; aspect: number; sign_id: string | null; titulo: string; video_id: string;
   fuente?: "lifeprint" | "lhts"; variantes?: string[];
+  /** es la versión nueva que elige `private/i8/activos.json`: su estado de fidelidad es otro */
+  i8?: boolean;
 }
 export const LP_PREFIX = "LP:";
 export const isLp = (id?: string | null) => !!id && id.startsWith(LP_PREFIX);
 
-async function indice(url: string): Promise<LpEntry[]> {
+async function leer<T>(url: string): Promise<T | null> {
   try {
     const r = await fetch(url, { cache: "no-cache" });
-    if (!r.ok || !(r.headers.get("content-type") ?? "").includes("json")) return [];
-    return ((await r.json()) as { senas: LpEntry[] }).senas ?? [];
-  } catch { return []; }
+    return r.ok && (r.headers.get("content-type") ?? "").includes("json") ? ((await r.json()) as T) : null;
+  } catch { return null; }
+}
+const indice = async (url: string): Promise<LpEntry[]> => (await leer<{ senas?: LpEntry[] }>(url))?.senas ?? [];
+
+/**
+ * I8 (T10): `private/i8/activos.json` (solo en esta máquina) elige, palabra por palabra, el índice que trae su clip nuevo:
+ * `{ "palabras": { "deposit": "palabras/indice.json" } }`. Cambia el movimiento, no a qué seña del diccionario corresponde; una
+ * palabra que no estaba se añade. Sin manifiesto, o si falta el índice o la palabra, queda lo de siempre.
+ */
+async function conI8(lp: LpEntry[]): Promise<LpEntry[]> {
+  if (!lp.length) return lp;
+  const m = await leer<{ palabras?: Record<string, unknown> }>("/avatars/private/i8/activos.json");
+  const elegidas = Object.entries(m?.palabras ?? {}).filter((x): x is [string, string] => typeof x[1] === "string" && /^palabras\/[\w-]+\.json$/.test(x[1]));
+  if (!elegidas.length) return lp;
+  const indices = new Map(await Promise.all([...new Set(elegidas.map(([, f]) => f))].map(async (f) => [f, new Map((await indice(`/avatars/private/i8/${f}`)).map((e) => [e.glosa, e]))] as const)));
+  const nuevas = new Map<string, LpEntry>();
+  for (const [g, f] of elegidas) { const e = indices.get(f)?.get(g); if (e && /^i8\/palabras\/[\w-]+\.f16$/.test(e.file)) nuevas.set(g, { ...e, i8: true }); }
+  const ya = new Set(lp.map((e) => e.glosa));
+  return [...lp.map((e) => { const x = nuevas.get(e.glosa); return x ? { ...e, ...x, sign_id: e.sign_id, fuente: e.fuente, variantes: e.variantes } : e; }), ...[...nuevas.values()].filter((e) => !ya.has(e.glosa))];
 }
 
 /** clips de los dos canales de referencia que hay en esta máquina (vacío si no están) */
 export async function loadLifeprint(): Promise<LpEntry[]> {
   const [lp, lh] = await Promise.all([indice("/avatars/private/lifeprint/index.json"), indice("/avatars/private/lhts/index.json")]);
   const ya = new Set(lp.map((e) => e.glosa));
-  return [...lp.map((e) => ({ ...e, fuente: "lifeprint" as const })), ...lh.filter((e) => !ya.has(e.glosa)).map((e) => ({ ...e, fuente: "lhts" as const }))];
+  return conI8([...lp.map((e) => ({ ...e, fuente: "lifeprint" as const })), ...lh.filter((e) => !ya.has(e.glosa)).map((e) => ({ ...e, fuente: "lhts" as const }))]);
 }
 export function useLifeprint() {
   return useQuery({ queryKey: ["lifeprint"], staleTime: Infinity, retry: false, queryFn: loadLifeprint });

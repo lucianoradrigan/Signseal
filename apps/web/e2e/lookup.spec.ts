@@ -1,3 +1,4 @@
+import type { APIRequestContext } from "@playwright/test";
 import { conVista, expect, glbDe, hayActivos, sinVideos, test } from "./avatars";
 
 /** Texto → Seña (I2.2): chips, aviso de gramática, reproductor paso a paso y "Practice this sign". Sin cámara. */
@@ -30,21 +31,61 @@ test("Texto → Seña: frase con seña, deletreo y número", async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
-/** Con los videos de referencia solo son señas las palabras que tienen video (regla de la persona, 19-12). THANK YOU no lo
- * tiene y se deletrea, aunque exista su clip limpio: pregunta abierta P-04 en i8/PENDIENTES.md. */
+const MANIFIESTO = "/avatars/private/i8/activos.json";
+/** el manifiesto de versiones nuevas de esta máquina; null si no está */
+const activos = async (request: APIRequestContext) => { const r = await request.get(MANIFIESTO); return /json/.test(r.headers()["content-type"] ?? "") ? ((await r.json()) as { palabras?: Record<string, string> }) : null; };
+
+/** Con los videos de referencia solo son señas las palabras que tienen video (regla de la persona, 19-12). */
 test("Texto → Seña: con los videos de esta máquina, lo que no tiene video se deletrea", async ({ page, request }) => {
   const idx = await request.get("/avatars/private/lifeprint/index.json");
   test.skip(!/json/.test(idx.headers()["content-type"] ?? ""), "sin videos de referencia en esta máquina");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/look-up?q=mother%20thank%20you");
+  await page.goto("/look-up?q=mother%20ana");
   const chips = page.getByTestId("chips").locator("li");
-  await expect(chips).toHaveCount(3);
+  await expect(chips).toHaveCount(2);
   await expect(chips.nth(0)).toContainText("mother");
-  await expect(chips.nth(1)).toContainText("T-H-A-N-K");
-  await expect(chips.nth(2)).toContainText("Y-O-U");
+  await expect(chips.nth(1)).toContainText("A-N-A");
   await expect(page.getByTestId("sign-player")).toHaveAttribute("data-clip-key", "sign_LP:mother");
   await expect(page.getByTestId("lifeprint-note")).toBeVisible();
   await expect(page.getByTestId("fidelity-unreviewed").or(page.getByTestId("fidelity-low"))).toBeVisible();
+});
+
+/** I8 (P-04): THANK YOU vuelve como seña, con un clip local de `private/i8`; sin el manifiesto se deletrea, como antes. */
+test("Texto → Seña: THANK YOU es una seña en esta máquina", async ({ page, request }) => {
+  test.skip(!(await activos(request))?.palabras?.["thank you"], "sin el clip de THANK YOU en esta máquina");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/look-up?q=thank%20you");
+  const chips = page.getByTestId("chips").locator("li"), player = page.getByTestId("sign-player");
+  await expect(chips).toHaveCount(1);
+  await expect(chips.locator("button")).toHaveAttribute("data-kind", "sign");
+  await expect(player).toHaveAttribute("data-clip-key", "sign_LP:thank you");
+  await expect(page.getByTestId("lifeprint-note")).toContainText("Lifeprint");
+  await expect(page.getByTestId("fidelity-low")).toBeVisible();              // las yemas no llegan al mentón: avisa
+  await page.route(`**${MANIFIESTO}`, (r) => r.fulfill({ status: 404 }));
+  await page.reload();
+  await expect(chips).toHaveCount(2);
+  await expect(chips.nth(0)).toContainText("T-H-A-N-K");
+  await expect(chips.nth(1)).toContainText("Y-O-U");
+});
+
+/** I8 (P-05): el diccionario local tiene "palabras" de una letra (c a z), pero buscar una letra muestra la de Spelling. */
+test("Texto → Seña: una sola letra muestra la letra de Spelling, no el video del diccionario", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const chips = page.getByTestId("chips").locator("li"), player = page.getByTestId("sign-player");
+  for (const q of ["c", "I", "j"]) {
+    await page.goto(`/look-up?q=${q}`);
+    await expect(chips).toHaveCount(1);
+    await expect(chips.locator("button")).toHaveAttribute("data-kind", "spell");
+    await expect(player).toHaveAttribute("data-clip-key", `letter_${q.toUpperCase()}`);
+    await expect(page.getByTestId("player-label")).toContainText(`Letter ${q.toUpperCase()}`);
+    await expect(page.getByTestId("lifeprint-note")).toHaveCount(0);
+  }
+  await expect(page.getByText("J and Z move: the signer traces them in the air")).toBeVisible();
+  // desde el diccionario integrado pasa lo mismo
+  await page.goto("/look-up?q=mother");
+  await page.getByTestId("lookup-input").fill("K");
+  await page.getByTestId("lookup-go").click();
+  await expect(player).toHaveAttribute("data-clip-key", "letter_K");
 });
 
 test("Texto → Seña: J/Z con aviso de movimiento", async ({ page }) => {

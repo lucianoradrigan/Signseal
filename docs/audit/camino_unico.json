@@ -1,0 +1,435 @@
+{
+ "generado": "2026-12-24",
+ "commit": "457a513+cambios",
+ "palabras": [
+  "no",
+  "yes",
+  "drink",
+  "eat",
+  "both",
+  "adult",
+  "steak",
+  "family",
+  "reverse",
+  "when",
+  "journalism",
+  "busy",
+  "yellow",
+  "check off",
+  "vaccine",
+  "washington dc",
+  "address common mistakes",
+  "birthday",
+  "deposit",
+  "wrinkles"
+ ],
+ "criterios": "D-I8-21, punto 4",
+ "pasos": {
+  "filtro": {
+   "yemas": {
+    "hoy": 0.205,
+    "nuevo": 0.205
+   },
+   "yemas_p90": {
+    "hoy": 0.357,
+    "nuevo": 0.357
+   },
+   "contacto": {
+    "hoy": 0.032,
+    "nuevo": 0.033
+   },
+   "contacto_cara": {
+    "hoy": 0.039,
+    "nuevo": 0.04
+   },
+   "desfase_abs": {
+    "hoy": 0.282,
+    "nuevo": 0.107
+   },
+   "temblor": {
+    "hoy": 0.063,
+    "nuevo": 0.034
+   },
+   "posicion": {
+    "hoy": 0.065,
+    "nuevo": 0.068
+   },
+   "amplitud_nueva_entre_vieja": {
+    "mediana": 0.978,
+    "minima": 0.882,
+    "de": "vaccine man"
+   },
+   "pierde": [],
+   "gana": [
+    "when (man) yemas",
+    "wrinkles (woman) amplitud"
+   ],
+   "sin_fallas": {
+    "hoy": 9,
+    "nuevo": 9
+   },
+   "de": 40,
+   "cumple": {
+    "error": false,
+    "amplitud": false,
+    "perdidas": true,
+    "desfase_y_temblor": true
+   },
+   "adoptar": false
+  },
+  "contacto": {
+   "yemas": {
+    "hoy": 0.205,
+    "nuevo": 0.203
+   },
+   "yemas_p90": {
+    "hoy": 0.357,
+    "nuevo": 0.351
+   },
+   "contacto": {
+    "hoy": 0.032,
+    "nuevo": 0.019
+   },
+   "contacto_cara": {
+    "hoy": 0.039,
+    "nuevo": 0.029
+   },
+   "desfase_abs": {
+    "hoy": 0.282,
+    "nuevo": 0.304
+   },
+   "temblor": {
+    "hoy": 0.063,
+    "nuevo": 0.054
+   },
+   "posicion": {
+    "hoy": 0.065,
+    "nuevo": 0.067
+   },
+   "amplitud_nueva_entre_vieja": {
+    "mediana": 1,
+    "minima": 0.44,
+    "de": "family woman"
+   },
+   "pierde": [
+    "drink (woman) contacto_cara",
+    "drink (man) amplitud",
+    "family (woman) yemas"
+   ],
+   "gana": [
+    "eat (woman) yemas_p90",
+    "eat (man) posicion",
+    "both (man) contacto_cara",
+    "adult (man) contacto_cara",
+    "family (woman) contacto_manos",
+    "family (man) contacto_manos",
+    "when (man) yemas",
+    "wrinkles (woman) amplitud",
+    "wrinkles (man) amplitud"
+   ],
+   "sin_fallas": {
+    "hoy": 9,
+    "nuevo": 7
+   },
+   "de": 40,
+   "cumple": {
+    "error": true,
+    "amplitud": false,
+    "perdidas": false,
+    "desfase_y_temblor": false
+   },
+   "adoptar": false
+  },
+  "formas": {
+   "yemas": {
+    "hoy": 0.174,
+    "nuevo": 0.263
+   },
+   "yemas_p90": {
+    "hoy": 0.355,
+    "nuevo": 0.461
+   },
+   "contacto": {
+    "hoy": 0.008,
+    "nuevo": 0.005
+   },
+   "contacto_cara": {
+    "hoy": 0.008,
+    "nuevo": 0.005
+   },
+   "desfase_abs": {
+    "hoy": 0.301,
+    "nuevo": 0.219
+   },
+   "temblor": {
+    "hoy": 0.044,
+    "nuevo": 0.025
+   },
+   "posicion": {
+    "hoy": 0.045,
+    "nuevo": 0.05
+   },
+   "amplitud_nueva_entre_vieja": {
+    "mediana": 0.988,
+    "minima": 0.947,
+    "de": "drink woman"
+   },
+   "pierde": [
+    "no (woman) yemas",
+    "no (woman) yemas_p90",
+    "no (man) yemas",
+    "no (man) yemas_p90",
+    "drink (woman) dedos",
+    "drink (woman) yemas",
+    "drink (woman) yemas_p90",
+    "drink (man) dedos",
+    "drink (man) yemas",
+    "drink (man) yemas_p90"
+   ],
+   "gana": [],
+   "sin_fallas": {
+    "hoy": 4,
+    "nuevo": 0
+   },
+   "de": 8,
+   "cumple": {
+    "error": false,
+    "amplitud": false,
+    "perdidas": false,
+    "desfase_y_temblor": true
+   },
+   "adoptar": false
+  },
+  "suave": {
+   "yemas": {
+    "hoy": 0.205,
+    "nuevo": 0.202
+   },
+   "yemas_p90": {
+    "hoy": 0.357,
+    "nuevo": 0.349
+   },
+   "contacto": {
+    "hoy": 0.032,
+    "nuevo": 0.032
+   },
+   "contacto_cara": {
+    "hoy": 0.039,
+    "nuevo": 0.037
+   },
+   "desfase_abs": {
+    "hoy": 0.282,
+    "nuevo": 0.091
+   },
+   "temblor": {
+    "hoy": 0.063,
+    "nuevo": 0.054
+   },
+   "posicion": {
+    "hoy": 0.065,
+    "nuevo": 0.066
+   },
+   "amplitud_nueva_entre_vieja": {
+    "mediana": 1.002,
+    "minima": 0.944,
+    "de": "adult woman"
+   },
+   "pierde": [
+    "family (woman) yemas"
+   ],
+   "gana": [
+    "eat (woman) yemas_p90",
+    "eat (man) yemas_p90",
+    "when (man) yemas",
+    "birthday (woman) desfase",
+    "birthday (man) desfase",
+    "wrinkles (woman) amplitud"
+   ],
+   "sin_fallas": {
+    "hoy": 9,
+    "nuevo": 11
+   },
+   "de": 40,
+   "cumple": {
+    "error": true,
+    "amplitud": false,
+    "perdidas": true,
+    "desfase_y_temblor": true
+   },
+   "adoptar": false
+  },
+  "profundidad": {
+   "yemas": {
+    "hoy": 0.205,
+    "nuevo": 0.205
+   },
+   "yemas_p90": {
+    "hoy": 0.357,
+    "nuevo": 0.357
+   },
+   "contacto": {
+    "hoy": 0.032,
+    "nuevo": 0.016
+   },
+   "contacto_cara": {
+    "hoy": 0.039,
+    "nuevo": 0.028
+   },
+   "desfase_abs": {
+    "hoy": 0.282,
+    "nuevo": 0.274
+   },
+   "temblor": {
+    "hoy": 0.063,
+    "nuevo": 0.063
+   },
+   "posicion": {
+    "hoy": 0.065,
+    "nuevo": 0.072
+   },
+   "amplitud_nueva_entre_vieja": {
+    "mediana": 1,
+    "minima": 0.902,
+    "de": "adult woman"
+   },
+   "pierde": [
+    "adult (woman) desfase"
+   ],
+   "gana": [
+    "both (man) contacto_cara",
+    "wrinkles (man) contacto_cara"
+   ],
+   "sin_fallas": {
+    "hoy": 9,
+    "nuevo": 9
+   },
+   "de": 40,
+   "cumple": {
+    "error": true,
+    "amplitud": false,
+    "perdidas": true,
+    "desfase_y_temblor": true
+   },
+   "adoptar": false
+  },
+  "suave,profundidad": {
+   "yemas": {
+    "hoy": 0.205,
+    "nuevo": 0.202
+   },
+   "yemas_p90": {
+    "hoy": 0.357,
+    "nuevo": 0.349
+   },
+   "contacto": {
+    "hoy": 0.032,
+    "nuevo": 0.016
+   },
+   "contacto_cara": {
+    "hoy": 0.039,
+    "nuevo": 0.029
+   },
+   "desfase_abs": {
+    "hoy": 0.282,
+    "nuevo": 0.089
+   },
+   "temblor": {
+    "hoy": 0.063,
+    "nuevo": 0.054
+   },
+   "posicion": {
+    "hoy": 0.065,
+    "nuevo": 0.068
+   },
+   "amplitud_nueva_entre_vieja": {
+    "mediana": 1.007,
+    "minima": 0.924,
+    "de": "journalism woman"
+   },
+   "pierde": [],
+   "gana": [
+    "eat (woman) yemas_p90",
+    "eat (man) yemas_p90",
+    "both (man) contacto_cara",
+    "when (man) yemas",
+    "birthday (woman) desfase",
+    "birthday (man) desfase",
+    "wrinkles (man) contacto_cara"
+   ],
+   "sin_fallas": {
+    "hoy": 9,
+    "nuevo": 11
+   },
+   "de": 40,
+   "cumple": {
+    "error": true,
+    "amplitud": false,
+    "perdidas": true,
+    "desfase_y_temblor": true
+   },
+   "adoptar": false
+  }
+ },
+ "todas": {
+  "pasos": "suave,profundidad",
+  "palabras": 1950,
+  "con_fallas": {
+   "hoy": 1558,
+   "nuevo": 1497
+  },
+  "dejan_de_fallar": 68,
+  "empiezan_a_fallar": [
+   "cinderella",
+   "decimals",
+   "focus",
+   "how",
+   "orthodox",
+   "plastic",
+   "which"
+  ],
+  "medidas_por_avatar": {
+   "amplitud": {
+    "se_corrige": 13,
+    "aparece": 47
+   },
+   "yemas_p90": {
+    "se_corrige": 105,
+    "aparece": 38
+   },
+   "contacto_manos": {
+    "se_corrige": 14,
+    "aparece": 18
+   },
+   "yemas": {
+    "se_corrige": 112,
+    "aparece": 22
+   },
+   "contacto_cara": {
+    "se_corrige": 268,
+    "aparece": 3
+   },
+   "dedos": {
+    "se_corrige": 10,
+    "aparece": 14
+   },
+   "desfase": {
+    "se_corrige": 4,
+    "aparece": 0
+   },
+   "posicion": {
+    "se_corrige": 0,
+    "aparece": 8
+   },
+   "en_tronco": {
+    "se_corrige": 1,
+    "aparece": 2
+   }
+  },
+  "amplitud_nueva_entre_vieja": {
+   "mediana": 1.001,
+   "menos_de_095": 370,
+   "menos_de_08": 38,
+   "de": 3660
+  }
+ }
+}

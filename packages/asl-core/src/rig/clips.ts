@@ -8,7 +8,8 @@
  */
 import { BONE_INDEX as BI, BONES, HEAD_NOSE, NB, type Side } from "./skeleton";
 import { clonePose, fk, restPose, type RigPose } from "./fk";
-import { add, type Q, qrot, type V3 } from "./math";
+import { add, type Q, qmul, qrot, type V3 } from "./math";
+import { K as K_ } from "../layout";
 import { FR as FR_ } from "../sequence";
 import { applyHandshape, type Handshape, type HandOrient, orientOf, setHandOrient } from "./handshape";
 import { avatarHandPoints, mirrorPose, slerpPose, solveArm, solveLetter, solveSequence, TEMPLATE_ASPECT } from "./solve";
@@ -155,9 +156,10 @@ export interface WordReport { dominant: Side; mirrored: boolean; contacts: numbe
 const FINGER_RE = /(Thumb|Index|Middle|Ring|Little)/;
 const isFingerOf = (n: string, side: Side) => n.startsWith(side) && FINGER_RE.test(n);
 const ARM = ["Shoulder", "UpperArm", "LowerArm", "Hand"];
+const armBones = (side: Side) => ARM.map((a) => BI[`${side}${a}`]);
 
 /** suavizado sin desfase: exponencial hacia adelante y luego hacia atrás (por hueso, slerp) */
-function zeroPhase(ps: RigPose[], a: number, bones: number[]) {
+export function zeroPhase(ps: RigPose[], a: number, bones: number[]) {
   const sl = (x: Q, y: Q, t: number) => slerpPose({ rot: [x], root: [0, 0, 0], face: {} }, { rot: [y], root: [0, 0, 0], face: {} }, t).rot[0];
   for (const b of bones) {
     for (let i = 1; i < ps.length; i++) ps[i].rot[b] = sl(ps[i - 1].rot[b], ps[i].rot[b], a);
@@ -170,6 +172,58 @@ function zeroPhaseFace(ps: RigPose[], a: number) {
     for (let i = 1; i < ps.length; i++) ps[i].face[k] = (ps[i - 1].face[k] ?? 0) + a * ((ps[i].face[k] ?? 0) - (ps[i - 1].face[k] ?? 0));
     for (let i = ps.length - 2; i >= 0; i--) ps[i].face[k] = (ps[i + 1].face[k] ?? 0) + a * ((ps[i].face[k] ?? 0) - (ps[i + 1].face[k] ?? 0));
   }
+}
+
+/** forma de la biblioteca que más se parece a la medida en cada cuadro, sobre la muñeca de `ps` y los dedos de `raw`, con histéresis (ventana 7) */
+export function pickShapes(ps: RigPose[], raw: RigPose[], dom: Side, shapes: Handshape[]): number[] {
+  const pick: number[] = raw.map((p, t) => {
+    if (shapes.length === 1) return 0;
+    const meas = clonePose(ps[t]);
+    for (const b of BONES) if (isFingerOf(b.name, dom)) meas.rot[BI[b.name]] = p.rot[BI[b.name]];
+    const M = avatarHandPoints(meas, dom);
+    let best = 0, bd = Infinity;
+    const pinch = (H: V3[]) => Math.hypot(H[4][0] - H[8][0], H[4][1] - H[8][1], H[4][2] - H[8][2]) / Math.max(1e-6, Math.hypot(H[9][0] - H[0][0], H[9][1] - H[0][1], H[9][2] - H[0][2]));
+    shapes.forEach((s, k) => { const c = clonePose(ps[t]); applyHandshape(c, dom, s); const P = avatarHandPoints(c, dom); let d = 0.15 * Math.abs(pinch(P) - pinch(M)) / 0.1; for (const i of [4, 8, 12, 16, 20]) d += Math.hypot(P[i][0] - M[i][0] - (P[0][0] - M[0][0]), P[i][1] - M[i][1] - (P[0][1] - M[0][1]), P[i][2] - M[i][2] - (P[0][2] - M[0][2])); if (d < bd) { bd = d; best = k; } });
+    return best;
+  });
+  return pick.map((_, t) => { const c = new Array(shapes.length).fill(0); for (let k = Math.max(0, t - 3); k <= Math.min(raw.length - 1, t + 3); k++) c[pick[k]]++; return c.indexOf(Math.max(...c)); });
+}
+/**
+ * Contactos con la cara (D-I4-11): IK del brazo hacia la punta más cercana a la nariz, con peso suave según su distancia. `from`: manos
+ * de los datos (0 izquierda, 21 derecha) donde se busca esa punta; `dom`: brazo que se mueve. Devuelve cuántos cuadros cambió.
+ */
+export function faceContact(ps: RigPose[], frames: Float32Array, asp: number, dom: Side, from: number[] = [0, 21]): number {
+  let contacts = 0;
+  const F = FR_;
+  const swData = (t: number) => Math.hypot(frames[t * F + (42 + 11) * 4] - frames[t * F + (42 + 12) * 4], (frames[t * F + (42 + 11) * 4 + 1] - frames[t * F + (42 + 12) * 4 + 1]) / asp);
+  const gx = (t: number, k: number) => frames[t * F + k * 4], gy = (t: number, k: number) => frames[t * F + k * 4 + 1];
+  for (let t = 0; t < ps.length; t++) {
+    const sw = swData(t); if (!(sw > 0)) continue;
+    const nx = gx(t, 42), ny = gy(t, 42);
+    let best: { d: number; base: number; k: number } | null = null;
+    for (const base of from) for (const k of [4, 8, 12]) {
+      const x = gx(t, base + k), y = gy(t, base + k); if (!(x === x) || !(y === y)) continue;
+      const d = Math.hypot(x - nx, (y - ny) / asp) / sw;
+      if (!best || d < best.d) best = { d, base, k };
+    }
+    if (!best || best.d > 0.45) continue;
+    const w = Math.min(1, (0.45 - best.d) / 0.15);
+    const P = ps[t], Fk = fk(P);
+    const swA = Math.hypot(...([0, 1, 2].map((j) => Fk.pos[BI.leftUpperArm][j] - Fk.pos[BI.rightUpperArm][j]) as V3));
+    const hq = Fk.wq[BI.head];
+    const nose = add(Fk.pos[BI.head], qrot(hq, HEAD_NOSE));
+    const dx = (gx(t, best.base + best.k) - nx) / sw * swA, dy = -((gy(t, best.base + best.k) - ny) / asp) / sw * swA;
+    const tipT: V3 = [nose[0] + dx, nose[1] + dy, nose[2] + 0.02];
+    const H = avatarHandPoints(P, dom), wr = Fk.pos[BI[`${dom}Hand`]];
+    const tipNow = H[best.k];
+    const wristT: V3 = [tipT[0] + (wr[0] - tipNow[0]), tipT[1] + (wr[1] - tipNow[1]), tipT[2] + (wr[2] - tipNow[2])];
+    const o = orientOf(P, dom), c = clonePose(P);
+    solveArm(c, dom, wristT, [0.5 * sx(dom), -1, 0]);
+    setHandOrient(c, dom, o);
+    for (const nme of ARM) { const i = BI[`${dom}${nme}`]; P.rot[i] = slerpPose({ rot: [P.rot[i]], root: [0, 0, 0], face: {} }, { rot: [c.rot[i]], root: [0, 0, 0], face: {} }, w).rot[0]; }
+    contacts++;
+  }
+  return contacts;
 }
 
 /**
@@ -196,17 +250,7 @@ export function wordClip(frames: Float32Array, lib: HandLib, spec: WordSpec, opt
   if (ST.includes("smooth")) zeroPhase(ps, opts.smooth ?? 0.6, body);   // 0,6: corte suave (0,4 borraba el golpe de THANK YOU)
   // 3) dedos: configuración más cercana por frame (en el marco de la muñeca suavizada) + histéresis (ventana 7)
   const shapes = spec.dom.map((s) => lib.shapes[s]?.shape ?? lib.letters[s]?.shape).filter(Boolean) as Handshape[];
-  const pick: number[] = raw.map((p, t) => {
-    if (shapes.length === 1) return 0;
-    const meas = clonePose(ps[t]);
-    for (const b of BONES) if (isFingerOf(b.name, dom)) meas.rot[BI[b.name]] = p.rot[BI[b.name]];
-    const M = avatarHandPoints(meas, dom);
-    let best = 0, bd = Infinity;
-    const pinch = (H: V3[]) => Math.hypot(H[4][0] - H[8][0], H[4][1] - H[8][1], H[4][2] - H[8][2]) / Math.max(1e-6, Math.hypot(H[9][0] - H[0][0], H[9][1] - H[0][1], H[9][2] - H[0][2]));
-    shapes.forEach((s, k) => { const c = clonePose(ps[t]); applyHandshape(c, dom, s); const P = avatarHandPoints(c, dom); let d = 0.15 * Math.abs(pinch(P) - pinch(M)) / 0.1; for (const i of [4, 8, 12, 16, 20]) d += Math.hypot(P[i][0] - M[i][0] - (P[0][0] - M[0][0]), P[i][1] - M[i][1] - (P[0][1] - M[0][1]), P[i][2] - M[i][2] - (P[0][2] - M[0][2])); if (d < bd) { bd = d; best = k; } });
-    return best;
-  });
-  const sm = pick.map((_, t) => { const c = new Array(shapes.length).fill(0); for (let k = Math.max(0, t - 3); k <= Math.min(n - 1, t + 3); k++) c[pick[k]]++; return c.indexOf(Math.max(...c)); });
+  const sm = pickShapes(ps, raw, dom, shapes);
   const segments: WordReport["segments"] = [];
   sm.forEach((k, t) => { const last = segments[segments.length - 1]; if (last && last.shape === spec.dom[k]) last.to = t; else segments.push({ shape: spec.dom[k], from: t, to: t }); });
   // los dedos ya no son los medidos: el contacto que marcó el solver tampoco vale (YES, en puño, saldría con pinza)
@@ -216,40 +260,8 @@ export function wordClip(frames: Float32Array, lib: HandLib, spec: WordSpec, opt
   // 3b) contactos con la cara (D-I4-11): en el origen la punta de un dedo está a < 0,45 anchos de hombro de la nariz,
   // pero el solver deja la mano lejos (profundidad y escala). IK del brazo para llevar esa punta al punto equivalente
   // de la cara del avatar (algo por delante de ella), con peso suave; se conservan orientación de la mano y dedos.
-  let contacts = 0;
-  if (ST.includes("contact")) {
-    const F = FR_;
-    const swData = (t: number) => Math.hypot(frames[t * F + (42 + 11) * 4] - frames[t * F + (42 + 12) * 4], (frames[t * F + (42 + 11) * 4 + 1] - frames[t * F + (42 + 12) * 4 + 1]) / (opts.aspect ?? TEMPLATE_ASPECT));
-    const gx = (t: number, k: number) => frames[t * F + k * 4], gy = (t: number, k: number) => frames[t * F + k * 4 + 1];
-    const asp = opts.aspect ?? TEMPLATE_ASPECT;
-    for (let t = 0; t < n; t++) {
-      const sw = swData(t); if (!(sw > 0)) continue;
-      const nx = gx(t, 42), ny = gy(t, 42);
-      let best: { d: number; base: number; k: number } | null = null;
-      for (const base of [0, 21]) for (const k of [4, 8, 12]) {
-        const x = gx(t, base + k), y = gy(t, base + k); if (!(x === x) || !(y === y)) continue;
-        const d = Math.hypot(x - nx, (y - ny) / asp) / sw;
-        if (!best || d < best.d) best = { d, base, k };
-      }
-      if (!best || best.d > 0.45) continue;
-      const w = Math.min(1, (0.45 - best.d) / 0.15);
-      const P = ps[t], Fk = fk(P);
-      const swA = Math.hypot(...([0, 1, 2].map((j) => Fk.pos[BI.leftUpperArm][j] - Fk.pos[BI.rightUpperArm][j]) as V3));
-      const hq = Fk.wq[BI.head];
-      const nose = add(Fk.pos[BI.head], qrot(hq, HEAD_NOSE));
-      const dx = (gx(t, best.base + best.k) - nx) / sw * swA, dy = -((gy(t, best.base + best.k) - ny) / asp) / sw * swA;
-      const tipT: V3 = [nose[0] + dx, nose[1] + dy, nose[2] + 0.02];
-      const H = avatarHandPoints(P, dom), wr = Fk.pos[BI[`${dom}Hand`]];
-      const tipNow = H[best.k];
-      const wristT: V3 = [tipT[0] + (wr[0] - tipNow[0]), tipT[1] + (wr[1] - tipNow[1]), tipT[2] + (wr[2] - tipNow[2])];
-      const o = orientOf(P, dom), c = clonePose(P);
-      solveArm(c, dom, wristT, [0.5 * sx(dom), -1, 0]);
-      setHandOrient(c, dom, o);
-      for (const nme of ARM) { const i = BI[`${dom}${nme}`]; P.rot[i] = slerpPose({ rot: [P.rot[i]], root: [0, 0, 0], face: {} }, { rot: [c.rot[i]], root: [0, 0, 0], face: {} }, w).rot[0]; }
-      contacts++;
-    }
-    zeroPhase(ps, 0.7, ARM.map((a) => BI[`${dom}${a}`]));
-  }
+  const contacts = ST.includes("contact") ? faceContact(ps, frames, opts.aspect ?? TEMPLATE_ASPECT, dom) : 0;
+  if (ST.includes("contact")) zeroPhase(ps, 0.7, armBones(dom));
   // 4) cara: de los datos, amplificada (cómic) y suavizada; el parpadeo lo pone el reproductor
   const g = opts.faceGain ?? 1.4;
   for (const p of ps) for (const k in p.face) p.face[k] = Math.min(1, p.face[k] * g);
@@ -270,4 +282,77 @@ export function wordClip(frames: Float32Array, lib: HandLib, spec: WordSpec, opt
   // `aligned` (para la ida y vuelta con M2) queda con la lateralidad del origen.
   if (dom === "left") out = out.map((p) => mirrorPose(p));
   return { poses: out, aligned: ps, report: { dominant: dom, mirrored: dom === "left", segments, penetrations: pen, frames: n, contacts } };
+}
+
+// ------------------------------------------------------------------------------------------------ señas de video (I8, T10)
+
+/** relieve de la cara (Z respecto a la nariz, metros del contrato), ajustado a los dos GLB activos: sirve para saber dónde toca una mano (D-I8-24) */
+export const faceSurface = (x: number, y: number) => -0.03 - 5 * x * x - 3 * (y - 0.02) ** 2 + 0.03 * Math.exp(-(x * x + y * y) / (2 * 0.012 ** 2));
+const overFace = (x: number, y: number) => Math.abs(x) < 0.085 && y > -0.09 && y < 0.13;
+const TIPS = [4, 8, 12, 16, 20], SKIN = 0.01, RAMP = 5;
+
+/**
+ * Contacto con la cara, solo en profundidad (I8, D-I8-24): donde una yema del video está quieta dentro del óvalo de la cara, la mano va
+ * en línea recta hasta que su primer punto queda a 1 cm de la piel. No cambia su lugar en el plano, su orientación ni sus dedos.
+ * `from`: primer landmark de esa mano. Devuelve cuántos cuadros tienen contacto.
+ */
+export function faceDepth(ps: RigPose[], frames: Float32Array, asp: number, side: Side, from: number): number {
+  const n = ps.length, xy = (t: number, k: number): [number, number] => [frames[(t * K_ + k) * 4] * asp, frames[(t * K_ + k) * 4 + 1]];
+  const touches = (t: number): number[] => {
+    if (t < 0 || t >= n) return [];
+    const [t1, b1, l1, r1] = [61, 62, 63, 64].map((j) => xy(t, 67 + j)), cx = (l1[0] + r1[0]) / 2, cy = (t1[1] + b1[1]) / 2, rx = Math.abs(l1[0] - r1[0]) / 2, ry = Math.abs(t1[1] - b1[1]) / 2;
+    const a = xy(t, 53), b = xy(t, 54), sw = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    return TIPS.filter((j) => {
+      const p = xy(t, from + j), v = [t - 1, t + 1].filter((u) => u >= 0 && u < n).map((u) => { const q = xy(u, from + j); return Math.hypot(p[0] - q[0], p[1] - q[1]) / sw; }).filter((x) => x === x);
+      return ((p[0] - cx) / rx) ** 2 + ((p[1] - cy) / ry) ** 2 <= 1 && v.length > 0 && Math.min(...v) < 0.04;
+    });
+  };
+  /** cuánto falta (> 0) o sobra (< 0) para que la mano toque la cara, y si pasa por delante de ella */
+  const gap = (p: RigPose, tips: number[]): number | null => {
+    const F = fk(p), hq = F.wq[BI.head], inv: Q = [-hq[0], -hq[1], -hq[2], hq[3]], nose = add(F.pos[BI.head], qrot(hq, HEAD_NOSE));
+    let g: number | null = null;
+    avatarHandPoints(p, side).forEach((q, j) => {
+      const o = qrot(inv, [q[0] - nose[0], q[1] - nose[1], q[2] - nose[2]]); if (!overFace(o[0], o[1]) && !tips.includes(j)) return;
+      const d = o[2] - faceSurface(Math.max(-0.085, Math.min(0.085, o[0])), Math.max(-0.09, Math.min(0.13, o[1]))) - SKIN; if (g === null || d < g) g = d;
+    });
+    return g;
+  };
+  const hit = ps.map((_, t) => touches(t)), at = hit.flatMap((x, t) => (x.length ? [t] : [])); if (!at.length) return 0;
+  const goal = ps.map((p, t) => (hit[t].length ? -gap(p, hit[t])! : 0));
+  const shift = ps.map((p, t) => {
+    if (hit[t].length) return goal[t];
+    const near = at.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a)), d = Math.abs(near - t); if (d > RAMP) return 0;
+    const g = gap(p, []), z = goal[near] * ease(1 - d / (RAMP + 1)); return g === null ? z : Math.max(z, -g);        // al entrar y salir no atraviesa la cara
+  });
+  const soft = shift.map((x, t) => (hit[t].length ? x : (x + (shift[t - 1] ?? x) + (shift[t + 1] ?? x)) / 3));
+  ps.forEach((p, t) => {
+    if (Math.abs(soft[t]) < 1e-4) return;
+    const F = fk(p), S = F.pos[BI[`${side}UpperArm`]], E = F.pos[BI[`${side}LowerArm`]], W = F.pos[BI[`${side}Hand`]], hw = F.wq[BI[`${side}Hand`]];
+    solveArm(p, side, [W[0], W[1], W[2] + Math.max(-0.2, Math.min(0.2, soft[t]))], [E[0] - S[0], E[1] - S[1], E[2] - S[2]]);
+    const lq = fk(p).wq[BI[`${side}LowerArm`]]; p.rot[BI[`${side}Hand`]] = qmul([-lq[0], -lq[1], -lq[2], lq[3]], hw);
+  });
+  return at.length;
+}
+
+/**
+ * Pasos de limpieza de las señas que salen de un video (I8, H5). `filter`, `contact` y `shapes` son los de `wordClip`, que no cumplieron
+ * (D-I8-24); `soft` y `depth`, su variante. Los decide el banco con D-I8-21; el estudio los cambia para medirlos por separado.
+ */
+export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean }
+export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false };
+
+/** poses de una seña desde sus landmarks; `shapes`: formas asignadas y revisadas de la palabra, si las tiene */
+export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps: VideoSteps = VIDEO_STEPS, shapes: Handshape[] = []): RigPose[] {
+  const ps = solveSequence(frames, aspect, steps.filter || steps.soft ? 0 : undefined), raw = steps.shapes && shapes.length ? ps.map(clonePose) : ps;
+  const finger = (b: { name: string }) => FINGER_RE.test(b.name), bones = (f: (b: { name: string }) => boolean) => BONES.flatMap((b, i) => (f(b) ? [i] : []));
+  if (steps.filter) { zeroPhase(ps, 0.6, bones((b) => !finger(b))); zeroPhase(ps, 0.5, bones(finger)); }
+  if (steps.soft) zeroPhase(ps, 0.8, bones(() => true));
+  if (steps.shapes && shapes.length) {
+    const y = (side: Side) => ps.reduce((a, p) => a + fk(p).pos[BI[`${side}Hand`]][1], 0), dom: Side = y("right") >= y("left") ? "right" : "left", sm = pickShapes(ps, raw, dom, shapes);
+    ps.forEach((p, t) => { applyHandshape(p, dom, shapes[sm[t]]); if (p.touch) delete p.touch[dom]; });
+    zeroPhase(ps, 0.5, bones((b) => isFingerOf(b.name, dom)));
+  }
+  if (steps.contact) for (const [side, from] of [["left", 0], ["right", 21]] as const) if (faceContact(ps, frames, aspect, side, [from])) zeroPhase(ps, 0.7, armBones(side));
+  if (steps.depth) for (const [side, from] of [["left", 0], ["right", 21]] as const) faceDepth(ps, frames, aspect, side, from);
+  return ps;
 }

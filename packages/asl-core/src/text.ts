@@ -37,6 +37,7 @@ export function lexIndex(lex: LexEntry[]): Map<string, LexEntry> {
   const m = new Map<string, LexEntry>();
   const key = (s: string) => tokenize(s.replace(/_/g, " ")).join(" ");
   for (const e of lex) {
+    if (/^[a-z]$/.test(key(e.glosa))) continue;                                              // una "palabra" de una letra es la letra: se deletrea (I8, P-05)
     const ks = [e.glosa, ...(e.variantes_de_glosa ?? []).map((v) => v.replace(/\d+$/, ""))];   // "DOG1" → "dog"
     for (const k of ks) { const kk = key(k); if (kk && !m.has(kk)) m.set(kk, e); }
   }
@@ -62,6 +63,8 @@ export function resolveText(text: string, lex: LexEntry[] | Map<string, LexEntry
     }
     else toks.push({ w: t, num: false });
   }
+  // una sola letra es la letra, aunque alguna seña la tenga como variante ("I" en ME, que sí vale dentro de una frase)
+  if (toks.length === 1 && /^[a-z]$/.test(toks[0].w)) return [spell(toks[0].w, "not_in_lexicon")];
   const out: Chip[] = [];
   for (let i = 0; i < toks.length;) {
     let hit: { e: LexEntry; n: number } | null = null;

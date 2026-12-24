@@ -3,8 +3,8 @@
  * apps/web/audit) mida exactamente lo que se ve y no una copia de esta lógica.
  */
 import {
-  BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipFile, decodeClip, FR, type Frames, fk, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose,
-  slerpPose, solveLetter, solveSequence, TEMPLATE_ASPECT, type TimelineSegment,
+  BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipFile, decodeClip, FR, type Frames, fk, type Handshape, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose,
+  slerpPose, solveLetter, TEMPLATE_ASPECT, type TimelineSegment, videoPoses,
 } from "@signseal/asl-core";
 import { atPlayerSpeed } from "@/lib/clips";
 import { MOTION_LETTERS } from "@/lib/letters";
@@ -19,6 +19,8 @@ export interface PlayerClip {
   aspect?: number;
   /** cuadros por segundo de `frames` (los del video de origen); sin él, 30 */
   fps?: number;
+  /** seña: es la versión nueva que elige `private/i8/activos.json` (T10) */
+  i8?: boolean;
 }
 /** GLB activos de cada vista (I7) */
 export const ASL_MODELS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
@@ -29,7 +31,7 @@ export const TRANS = 8;
 export const REST = 20;
 
 /** `i8`: letras que salen de la versión nueva elegida en el manifiesto (su estado de fidelidad es otro) */
-export interface ClipLib extends ClipFile { i8?: string[] }
+export interface ClipLib extends ClipFile { i8?: string[]; /** formas asignadas y revisadas, por id de clip (paso `shapes` de `videoPoses`) */ shapes?: Record<string, Handshape[]> }
 type Leer = (u: string) => Promise<unknown>;
 /**
  * I8: `private/i8/activos.json` (solo en esta máquina) elige, letra por letra, el archivo con la versión nueva:
@@ -55,8 +57,8 @@ export function loadClipLib(): Promise<ClipLib | null> {
   return clipLibP;
 }
 export const clipKey = (c: PlayerClip) => (c.kind === "letter" ? `letter_${c.label.toUpperCase()}` : `sign_${c.id ?? ""}`);
-/** ¿es una letra en su versión nueva (I8)? */
-export const isI8 = (lib: ClipLib | null, c: { kind: string; label: string }) => c.kind === "letter" && !!lib?.i8?.includes(c.label.toUpperCase());
+/** ¿es una letra o una seña en su versión nueva (I8)? */
+export const isI8 = (lib: ClipLib | null, c: { kind: string; label: string; i8?: boolean }) => (c.kind === "letter" ? !!lib?.i8?.includes(c.label.toUpperCase()) : !!c.i8);
 /** ¿esta seña tiene clip limpio? (si no: solver en vivo de I3, también para los clips de video) */
 export const hasCleanClip = (lib: ClipFile | null, c: PlayerClip) => !!lib?.clips[clipKey(c)];
 
@@ -102,16 +104,16 @@ const SLIDE = -7 * rigMath.DEG, SLIDES = 3;
 const handCenter = (p: RigPose): [number, number, number] => { const f = fk(p).pos, w = f[BONE_INDEX.rightHand], m = f[BONE_INDEX.rightMiddleProximal]; return [0, 1, 2].map((k) => w[k] + (m[k] - w[k]) * 0.95) as [number, number, number]; };
 
 /** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
-export function buildPoses(clips: PlayerClip[], lib: ClipFile | null, trans = TRANS, rest: { in: number; out: number } = { in: 0, out: 0 }): RigPose[] {
+export function buildPoses(clips: PlayerClip[], lib: ClipLib | null, trans = TRANS, rest: { in: number; out: number } = { in: 0, out: 0 }): RigPose[] {
   return sequencePoses(clips, lib, trans, rest).poses;
 }
-function sequencePoses(clips: PlayerClip[], lib: ClipFile | null, trans: number, rest: { in: number; out: number }) {
+function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, rest: { in: number; out: number }) {
   const per = clips.map((c) => {
     const n = nFrames(c.frames);
     const clean = lib?.clips[clipKey(c)];
     if (clean) return resamplePoses(decodeClip(clean), n);
     if (c.kind === "letter" && c.hand) { const p = solveLetter(c.hand.pts, c.hand.aspect, "right"); return Array.from({ length: n }, () => p); }
-    return solveSequence(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT));
+    return videoPoses(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT), undefined, lib?.shapes?.[c.id ?? ""]);
   });
   // I4: entrada y salida desde/hacia el reposo (los clips empiezan y terminan en "idle"). Solo las señas la toman de sus propios
   // cuadros; en un deletreo rápido, eso dejaba al brazo un solo cuadro para subir: las letras usan los de `rest` (I8, T09)
@@ -155,7 +157,7 @@ function sequencePoses(clips: PlayerClip[], lib: ClipFile | null, trans: number,
  * aparte si el primer o el último clip es una letra.
  */
 export interface Sequence { clips: PlayerClip[]; frames: Frames; segments: TimelineSegment[]; poses: RigPose[]; slide: [number, number, number][] }
-export function buildSequence(clips: PlayerClip[], lib: ClipFile | null, trans = TRANS, rest = true): Sequence {
+export function buildSequence(clips: PlayerClip[], lib: ClipLib | null, trans = TRANS, rest = true): Sequence {
   const eff = effectiveClips(clips, lib), n = (c?: PlayerClip) => (rest && c?.kind === "letter" ? REST : 0), r = { in: n(eff[0]), out: n(eff.at(-1)) };
   return { clips: eff, ...buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? trans : 0, r), ...sequencePoses(eff, lib, trans, r) };
 }

@@ -8,7 +8,7 @@
  *
  * Volver a las letras de antes es borrar `private/i8/activos.json`.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type ClipFile, encodeClip, NB } from "@signseal/asl-core";
 import { ajustar, type Forma, pose } from "./ajuste";
@@ -23,6 +23,8 @@ const I8 = path.join(PUBLICO, "avatars/private/i8"), CLIPS = "letras/clips_i8.js
 export const FORMAS = (JSON.parse(readFileSync(path.join(PUBLICO, "../../../tools/avatars/letras_i8.json"), "utf8")) as { letters: Record<string, Forma> }).letters;
 /** los trazos de J y Z, que no están en git */
 export const leerTrazos = () => Object.fromEntries((["J", "Z"] as const).map((L) => [L, JSON.parse(readFileSync(TRAZO(L), "utf8"))])) as Record<ConTrazo, Trazo>;
+/** el manifiesto actual: activar letras no quita las palabras (T10) */
+const activos = () => { const f = path.join(I8, "activos.json"); return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as object) : {}; };
 export function clipsI8(trazos: Record<ConTrazo, Trazo>): ClipFile {
   const clips = Object.fromEntries(Object.entries(FORMAS).map(([L, f]) => [`letter_${L}`, encodeClip([pose(f)])]));
   clips.letter_J = encodeClip(clipTrazo("J", FORMAS.I, trazos.J));
@@ -46,7 +48,7 @@ export default async function ([orden, letras = "", semilla = "1", inicios = "80
   console.log(`${CLIPS} ${sha256(f)}: ${Object.keys(lib.clips).map((k) => k.slice(7)).sort().join(" ")}`);
   if (orden === "activar") {
     const faltan = lista.filter((L) => !lib.clips[`letter_${L}`]); if (faltan.length) throw new Error(`sin versión nueva: ${faltan.join(", ")}`);
-    writeFileSync(path.join(I8, "activos.json"), `${JSON.stringify({ version: 1, letras: Object.fromEntries(lista.map((L) => [L, CLIPS])) }, null, 1)}\n`);
+    writeFileSync(path.join(I8, "activos.json"), `${JSON.stringify({ version: 1, ...activos(), letras: Object.fromEntries(lista.map((L) => [L, CLIPS])) }, null, 1)}\n`);
     console.log(`activas: ${lista.join(" ")}`);
   }
 }

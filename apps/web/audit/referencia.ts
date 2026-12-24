@@ -65,22 +65,25 @@ export function unir(A: Float32Array, B: Float32Array | null, fps: number, aspec
 }
 
 let tramos: Map<string, number> | null = null;
-type Entrada = LpEntry & { clip?: string; archivo?: string; t0?: number };
+/** `i0`: primer cuadro de un clip vuelto a extraer (T10); los demás lo sacan de los índices de su fuente */
+type Entrada = LpEntry & { clip?: string; archivo?: string; t0?: number; i0?: number };
+const I8 = path.join(process.env.SIGNSEAL_WEB ?? process.cwd(), "public/avatars/private/i8/palabras/ref");
 /** las dos detecciones de un clip con video; null si no están en esta máquina */
 function leerDetecciones(e: Entrada) {
   const D = path.join(DATOS, "derived"), clave = path.basename(e.file, ".f16"), lh = e.fuente === "lhts";
-  const crudo = lh ? path.join(D, "learnhowtosign/landmarks", `${e.clip}.npy`) : path.join(D, "lifeprint_signs", `${e.video_id}.npy`);
+  // una palabra nueva (T10) trae también su detección de cuerpo entero, ya recortada
+  const propio = path.join(I8, `${clave}.holistic.npy`), crudo = e.i8 && existsSync(propio) ? propio : lh ? path.join(D, "learnhowtosign/landmarks", `${e.clip}.npy`) : path.join(D, "lifeprint_signs", `${e.video_id}.npy`);
   if (!existsSync(crudo)) return null;
   if (lh) tramos ??= new Map((JSON.parse(readFileSync(path.join(D, "learnhowtosign/tramos.json"), "utf8")) as { clip: string; i0?: number }[]).filter((x) => x.i0 !== undefined).map((x) => [x.clip, x.i0!]));
-  const i0 = lh ? tramos!.get(e.clip!) : Math.round(e.t0! * e.fps);
+  const i0 = e.i8 ? e.i0 : lh ? tramos!.get(e.clip!) : Math.round(e.t0! * e.fps);
   if (i0 === undefined) return null;
-  const A = leerNpy(crudo).d.subarray(i0 * K * 4, (i0 + e.n) * K * 4), fino = path.join(D, "refinado_manos", e.fuente!, `${clave}.npy`);
+  const A = leerNpy(crudo).d.subarray(...(crudo === propio ? [0] : [i0 * K * 4, (i0 + e.n) * K * 4])), fino = e.i8 ? path.join(I8, `${clave}.npy`) : path.join(D, "refinado_manos", e.fuente!, `${clave}.npy`);
   return { A, B: existsSync(fino) ? leerNpy(fino).d : null, i0 };
 }
 /** referencia de una palabra con video; null si sus landmarks no están en esta máquina */
 export function refPalabra(e: Entrada): Referencia | null {
   const d = leerDetecciones(e);
-  return d && { ...unir(d.A, d.B, e.fps, e.aspect, PROPORCION[e.fuente!]), video: { archivo: e.fuente === "lhts" ? VIDEO.lhts(e.clip!) : VIDEO.lifeprint(e.archivo!), t0: d.i0 / e.fps } };
+  return d && { ...unir(d.A, d.B, e.fps, e.aspect, PROPORCION[e.fuente!]), video: { archivo: e.fuente === "lhts" ? VIDEO.lhts(e.clip!) : path.isAbsolute(e.archivo!) ? e.archivo! : VIDEO.lifeprint(e.archivo!), t0: d.i0 / e.fps } };
 }
 /** cada detección por separado, y la unión: para medir el ruido de la referencia (ruido.ts) */
 export function detecciones(e: Entrada) {
