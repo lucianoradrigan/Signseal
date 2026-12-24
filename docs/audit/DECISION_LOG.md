@@ -267,6 +267,23 @@ sin video en git) vale igual para estas letras. Se añade:
 6. **Z.** El trazo se ajusta contra el video en siete instantes y vive en `private/i8/letras/trazo_Z.json`. Se rehace con `generar_i8.ts trazo`. El de la J es el de T07.
 7. **Láminas A–Z.** `alfabeto.ts` crea tres: de frente junto al video, a ± 40° y cuerpo entero. La J y la Z salen en tres instantes. Usan lo que la app muestra, según el manifiesto.
 
+## D-I8-19 — Criterios de deletreo y modo zurdo (T09, 2026-12-23)
+
+Escrito después de leer el código y antes de medir ninguna palabra. Los umbrales de D-I8-13, D-I8-15 y D-I8-17 no cambian. Se mide en Woman y en Man, cuadro a cuadro a
+30 por segundo, con las mismas poses y el mismo controlador que la app.
+
+1. **Alcanza su forma.** Un cuadro es bueno si cumple todos los rasgos S1 de la letra, de frente, y ningún dedo atraviesa a otro. Cada letra de las 20 palabras debe tener al menos
+   **3 cuadros buenos seguidos (0,1 s)** a 1, 2, 3 y 4 letras por segundo. Vale también para la primera y la última.
+2. **En su sitio.** En esos cuadros la muñeca está a 0,25 palmas o menos de donde queda la letra sostenida. Sin esto, una letra podría "cumplir" con el brazo todavía subiendo. En la segunda de una
+   doble cuenta su sitio desplazado.
+3. **Ritmo.** Entre los comienzos de la primera y la última letra, la velocidad real difiere de la elegida en 5 % o menos. J y Z quedan fuera: su trazo tarda más.
+4. **Entrada y salida.** El brazo sube y baja sin saltos: la muñeca no pasa de 0,5 palmas por cuadro (unos 1,5 m/s) al entrar o salir del reposo.
+5. **Letras dobles.** Entre las dos, la mano se desplaza hacia afuera **0,25 palmas o más** (unos 2,5 cm) en la imagen de frente, en 1 cuadro o más de transición, y las dos cumplen los puntos 1 y 2. En el
+   recuadro de la mano, cuya cámara la sigue, el desplazamiento también se tiene que ver: se comprueba en imagen y midiendo dónde queda la mano en el cuadro.
+6. **Zurdo.** Las 26 letras con el espejo puesto cumplen los mismos rasgos S1 (de frente y a ± 40°) y S2 (contra el video reflejado) en la mano izquierda, y el trazo de J y Z sale reflejado. Cada punto de la
+   mano y del brazo queda a 5 mm o menos del reflejo exacto de la versión diestra; la mano derecha queda en reposo. Las 20 palabras cumplen los puntos 1 a 5 también en zurdo.
+7. **Se informa, no decide:** cuánto se atraviesan los dedos durante las transiciones, y las palabras fuera de la lista (el alfabeto seguido, con J y Z).
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
