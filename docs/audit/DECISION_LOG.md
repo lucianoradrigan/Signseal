@@ -673,7 +673,7 @@ al pasar de la medida de la cara a la de los hombros, la mano baja y su recorrid
 3. **Cómo se eligió:** con 23 de las palabras que fallaban y 30 activadas que tocan la cara (hash `T12-alta:<palabra>`). 17 de las 23 quedan sin ninguna falla; en las 30, ninguna medida deja de pasar y el contacto con la cara no cambia. Las 23 entran en los lotes: es optimista.
 4. **Quiénes entran, una sola vez:** (a) las activadas que fallan en `posicion` o `amplitud` y, al final, las que tienen la mano a más de 0,12 anchos de hombro de su lugar en algún avatar, de más a menos. Conservan el clip, la mano ajustada y sus pasos.
    (b) Las que nunca se activaron porque una medida las dejó fuera, con el ajuste entero o al 75 %, `entry` y `high`, y con la regla normal. No entran las rechazadas a la vista ni las 20 de control. El grupo (b) se añadió con cuatro lotes ya preparados del (a) y antes de
-   medir ninguna de sus palabras: no tiene constantes nuevas.
+   medir ninguna de sus palabras: no tiene constantes nuevas. Tras el primero de sus lotes (el 195, con 2 de 20) se limitó a las que hoy fallan en algo: las demás no tienen qué ganar.
 5. **Regla:** la misma, con un cambio para el grupo (a). Como la mano no se vuelve a ajustar, no se pide que la forma mejore un 20 %: si no se quita ninguna falla, tiene que mejorar un 20 % el lugar (`posicion`) o el recorrido (`amplitud`, en logaritmo), en promedio de los dos avatares.
    Lo demás sigue igual.
 6. **Lo que se mira:** en cada palabra, el cuadro en que más cambia la altura y otro en que esa mano está lejos de ahí: video, Woman nuevo, Man hoy y Man nuevo. Se rechaza si la mano tapa la cara, toca la barba o cambia de lugar del cuerpo y en el video no.

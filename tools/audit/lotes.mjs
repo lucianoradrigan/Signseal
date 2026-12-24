@@ -88,8 +88,8 @@ async function deGolpe() {
 const LEJOS = 0.12;
 function deAltura() {
   const ya = yaEn(12), activas = vigentes(), m = json(MED), i = m.columnas_de_valores_en_palabras.indexOf("posicion"), lugar = (p) => Math.max(...AV.map((q) => p[q].valores[i] ?? 0)), falla = (p) => Number(AV.some((q) => p[q].fallas.some((x) => x === "posicion" || x === "amplitud")));
-  const A = m.palabras.filter((p) => activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa)), pide = (p) => ({ glosa: p.glosa, ajuste: 12 });
-  return [...A.filter(falla).sort((a, b) => lugar(b) - lugar(a)).map(pide), ...[...ultimas().values()].filter((p) => !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && !aLaVista(p)).sort(porHash).map((p) => ({ ...pide(p), previo: 4, ...partida(p), partes: [1, 0.75] })),
+  const A = m.palabras.filter((p) => activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa)), pide = (p) => ({ glosa: p.glosa, ajuste: 12 }), rojas = new Set(m.palabras.filter((p) => AV.some((q) => p[q].fallas.length)).map((p) => p.glosa));
+  return [...A.filter(falla).sort((a, b) => lugar(b) - lugar(a)).map(pide), ...[...ultimas().values()].filter((p) => rojas.has(p.glosa) && !activas.has(p.glosa) && !ya.has(p.glosa) && !control.has(p.glosa) && p.sha256 && !aLaVista(p)).sort(porHash).map((p) => ({ ...pide(p), previo: 4, ...partida(p), partes: [1, 0.75] })),
     ...A.filter((p) => !falla(p) && lugar(p) > LEJOS).sort((a, b) => lugar(b) - lugar(a)).map(pide)];
 }
 function otraVuelta(n) {
