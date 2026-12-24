@@ -126,6 +126,11 @@ function solveFinger(pose: RigPose, side: Side, f: (typeof FINGERS)[number], pts
 }
 
 const sx = (side: Side) => (side === "left" ? 1 : -1);
+/**
+ * Dirección del codo al llevar la muñeca de `w` a `t` (los tres desde el hombro): gira con la mano. Dejarlo en `e` no sirve: con la mano cerca del hombro
+ * queda casi en línea con ella, y un milímetro lo cambia de lado (T11, D-I8-31)
+ */
+export const elbowTurn = (w: V3, t: V3, e: V3): V3 => qrot(qfromTo(norm(w), norm(t)), e);
 /** IK de dos huesos: brazo y antebrazo hacia `target` (mundo), con `pole` como dirección preferida del codo. */
 export function solveArm(pose: RigPose, side: Side, target: V3, pole: V3) {
   const { pos, wq } = fk(pose);

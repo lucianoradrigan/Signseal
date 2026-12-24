@@ -8,11 +8,11 @@
  */
 import { BONE_INDEX as BI, BONES, HEAD_NOSE, NB, type Side } from "./skeleton";
 import { clonePose, fk, restPose, type RigPose } from "./fk";
-import { add, norm, type Q, qfromTo, qmul, qrot, sub, type V3 } from "./math";
+import { add, type Q, qmul, qrot, sub, type V3 } from "./math";
 import { K as K_ } from "../layout";
 import { FR as FR_ } from "../sequence";
 import { applyHandshape, type Handshape, type HandOrient, orientOf, setHandOrient } from "./handshape";
-import { avatarHandPoints, mirrorPose, slerpPose, solveArm, solveLetter, solveSequence, TEMPLATE_ASPECT } from "./solve";
+import { avatarHandPoints, elbowTurn, mirrorPose, slerpPose, solveArm, solveLetter, solveSequence, TEMPLATE_ASPECT } from "./solve";
 
 export interface HandLib {
   letters: Record<string, { shape: Handshape; orient: HandOrient }>;
@@ -333,8 +333,7 @@ export function faceDepth(ps: RigPose[], frames: Float32Array, asp: number, side
   ps.forEach((p, t) => {
     if (Math.abs(soft[t]) < 1e-4) return;
     const F = fk(p), S = F.pos[BI[`${side}UpperArm`]], E = F.pos[BI[`${side}LowerArm`]], W = F.pos[BI[`${side}Hand`]], hw = F.wq[BI[`${side}Hand`]], T: V3 = [W[0], W[1], W[2] + Math.max(-0.2, Math.min(0.2, soft[t]))];
-    // el codo gira con la dirección hombro–mano. Dejarlo donde estaba no sirve: con la mano cerca del hombro queda casi en línea con ella y salta de lado (D-I8-31)
-    solveArm(p, side, T, qrot(qfromTo(norm(sub(W, S)), norm(sub(T, S))), sub(E, S)));
+    solveArm(p, side, T, elbowTurn(sub(W, S), sub(T, S), sub(E, S)));
     const lq = fk(p).wq[BI[`${side}LowerArm`]]; p.rot[BI[`${side}Hand`]] = qmul([-lq[0], -lq[1], -lq[2], lq[3]], hw);
   });
   return at.length;
