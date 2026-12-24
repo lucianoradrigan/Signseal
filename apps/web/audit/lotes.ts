@@ -11,7 +11,7 @@ import { type RigPose, restPose } from "@signseal/asl-core";
 import type { LpEntry } from "@/lib/lifeprint";
 import { ASL_MODELS } from "@/lib/playerPoses";
 import { decodeF16 } from "@/lib/signs";
-import { ajustarManos, manoAvatar, PESOS } from "./ajuste_mano";
+import { AJUSTE_2, ajustarManos, manoAvatar, PESOS } from "./ajuste_mano";
 import { type AvatarNode, cargarAvatar } from "./avatar";
 import { type Animacion, buscar, cargarCatalogo, glb, palabra, PUBLICO, QUIENES, type Quien } from "./catalogo";
 import { dist, type Lado } from "./geom";
@@ -39,7 +39,7 @@ const HUNDE = 0.05;                                                             
 const TOPE = 0.15;                                                               // D-I8-33: con un clip completo en lugar de uno cortado, lo más que se mueve algo en un cuadro
 type Medidas = Record<Quien, { v: Record<string, number | null>; f: string[]; m2: boolean | null; medible: number }>;
 export interface Fila { glosa: string; id: string; fuente: string; base: string; motivo?: string; antes?: Medidas; nuevo?: Medidas; atraviesa?: { antes: number; nuevo: number }; saltos?: { antes: Saltos; nuevo: Saltos }; pasos?: (typeof PASOS)[number]; pierde?: string[]; gana?: string[]; porque?: string[]; entrada?: Entrada; clave?: string; cuadros?: number; abiertos?: number }
-interface Pedido { salida: string; /** otros pesos, solo para elegirlos con las palabras de desarrollo */ pesos?: Partial<typeof PESOS>; sinTomas?: boolean; palabras: { glosa: string; /** índice de private/i8/palabras con otro clip de partida, y cuál de sus entradas */ indice?: string; origen?: string; base?: string; /** el video de hoy muestra otra seña: "no empeora" no se aplica (D-I8-28, punto 5) */ otra?: boolean; /** ya activada: se vuelve a medir contra su clip de antes, con las reglas de ahora; los pasos que tiene */ repaso?: string }[] }
+interface Pedido { salida: string; /** otros pesos, solo para elegirlos con las palabras de desarrollo */ pesos?: Partial<typeof PESOS>; sinTomas?: boolean; palabras: { glosa: string; /** índice de private/i8/palabras con otro clip de partida, y cuál de sus entradas */ indice?: string; origen?: string; base?: string; /** el video de hoy muestra otra seña: "no empeora" no se aplica (D-I8-28, punto 5) */ otra?: boolean; /** ya activada: se vuelve a medir contra su clip de antes, con las reglas de ahora; los pasos que tiene */ repaso?: string; /** 2: con los pesos de la segunda vuelta (D-I8-34) */ ajuste?: number }[] }
 
 const W = (q: Quien) => (q === "woman" ? "W" : "M"), num = (x: number | null | undefined): x is number => typeof x === "number" && Number.isFinite(x);
 /** D-I8-28, punto 4, sin la parte que se mira: por qué no se puede activar (vacío si se puede) */
@@ -63,7 +63,7 @@ export function regla(a: Medidas, n: Medidas, at: { antes: number; nuevo: number
 
 const correr = promisify(execFile), FFMPEG = process.env.FFMPEG ?? "ffmpeg", LADOS: Lado[] = ["left", "right"];
 async function medir(pedido: string, parte: number, de: number) {
-  const P = JSON.parse(readFileSync(pedido, "utf8")) as Pedido, dir = P.salida, _ = Object.assign(PESOS, P.pesos), cat = await cargarCatalogo(), mod = await cargarModelos();
+  const P = JSON.parse(readFileSync(pedido, "utf8")) as Pedido, dir = P.salida, PESOS_1 = { ...Object.assign(PESOS, P.pesos) }, cat = await cargarCatalogo(), mod = await cargarModelos();
   const av = Object.fromEntries(await Promise.all(QUIENES.map(async (q) => [q, await cargarAvatar(glb(q))]))) as Record<Quien, AvatarNode>;
   av.woman.sostener(restPose()); const C0 = av.woman.cuadro().mano, MA = { left: manoAvatar(C0.left), right: manoAvatar(C0.right) };
   type A = Animacion & { ref: Referencia | null };
@@ -88,6 +88,7 @@ async function medir(pedido: string, parte: number, de: number) {
     const e: Entrada = otra ? { ...e0, ...otra, sign_id: e0.sign_id, fuente: otra.fuente ?? e0.fuente, i8: true } : e0, ref = e.ajustado_de ? null : refPalabra(e);
     if (!ref) { f.motivo = e.ajustado_de ? "ya está ajustada" : "sus landmarks de referencia no están en esta máquina"; continue; }
     if (ref.girada) { f.motivo = "la persona no está de frente: la forma no se puede medir ni ajustar"; continue; }
+    Object.assign(PESOS, PESOS_1, w.ajuste === 2 ? AJUSTE_2 : {});
     const r = ajustarManos(decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", e.file))).buffer), e.aspect, ref.palma, MA), dato = f16(r.frames), frames = decodeF16(dato.buffer as ArrayBuffer);
     f.cuadros = r.cuadros.left + r.cuadros.right; f.abiertos = +r.abiertos.toFixed(3); f.antes = await mide(hoy);
     // D-I8-33: el clip de hoy está cortado; lo que depende de cuánto dura se compara con el completo sin ajustar
@@ -101,7 +102,7 @@ async function medir(pedido: string, parte: number, de: number) {
       if ((!x.porque.length || w.otra) && QUIENES.every((q) => !m[q].f.length)) break;
     }
     cat.byId.set(s.sign_id, suya as LpEntry);
-    const { x, m, a, at, sa, steps } = mejor!, clave = `${path.basename(e.file, ".f16")}_aj`; writeFileSync(path.join(dir, `${clave}.f16`), dato);
+    const { x, m, a, at, sa, steps } = mejor!, clave = `${path.basename(e.file, ".f16")}_aj${w.ajuste ?? ""}`; writeFileSync(path.join(dir, `${clave}.f16`), dato);
     const limpia: Entrada = { ...e, file: `i8/palabras/${clave}.f16`, touch: r.touch, steps, ajustado_de: { file: e.file, ...(e.i8 ? { i8: true } : {}) } }; delete limpia.i8;
     Object.assign(f, { nuevo: m, atraviesa: at, saltos: sa, pasos: steps, pierde: x.pierde, gana: x.gana, porque: w.otra ? [] : x.porque, entrada: limpia, clave });
     if (P.sinTomas || f.porque!.length || w.repaso === (Object.keys(steps).join("+") || "ninguno")) continue;                                // la que no cumple la regla no se activa: no hace falta mirarla

@@ -23,9 +23,11 @@ export function manoAvatar(H: P3[]): ManoAvatar {
  * pesos del ajuste; elegidos con las 60 palabras de desarrollo (D-I8-28, punto 3). `doblez`: cuánto se cierra cada dedo en total respecto a hoy, porque de
  * frente un puño y una mano abierta que apunta a la cámara se parecen; `choca`: dedos que se meten en otro o en la palma; `quieto`: cuánto más pesa
  * el cuadro vecino si la imagen casi no cambió, para que la mano no tiemble en una pausa; `toca`: yema del
- * pulgar contra la del dedo donde el video las muestra juntas (D-I8-30)
+ * pulgar contra la del dedo donde el video las muestra juntas (D-I8-30). `holgura`: cuánto pueden meterse dos pieles, en palmas
  */
-export const PESOS = { yema: 1.6, z: 0.12, giro: 0.12, angulo: 0.05, distal: 0.12, abre: 0.12, tiempo: 0.25, huber: 0.15, pulgar: 0.12, doblez: 0.2, choca: 3, quieto: 3, toca: 1 };
+export const PESOS = { yema: 1.6, z: 0.12, giro: 0.12, angulo: 0.05, distal: 0.12, abre: 0.12, tiempo: 0.25, huber: 0.15, pulgar: 0.12, doblez: 0.2, choca: 3, quieto: 3, toca: 1, holgura: 0.02 };
+/** segunda vuelta (D-I8-34), solo para las palabras rechazadas porque los dedos se atraviesan: chocar pesa más y las pieles quedan separadas en vez de tocarse */
+export const AJUSTE_2 = { choca: 8, holgura: -0.02 };
 /**
  * grados: [mínimo, máximo] de cada parámetro. Dedos: nudillo, apertura, falange media, distal. Pulgar: flexión, apertura, dos bisagras y giro del eje. El
  * nudillo no pasa de 78°: cerca de 90° el solver no puede leer la apertura del dedo y el redondeo del archivo lo hacía saltar 30° de un cuadro a otro
@@ -75,7 +77,7 @@ type Vecino = Estado & { w: number };
 interface Dato { q: V3[]; ini: Estado; /** dedo que toca la yema del pulgar en este cuadro: 1 índice, 2 medio */ toca?: number }
 
 /** radio de la piel de cada falange de los avatares, en palmas (medido en las dos mallas), y parejas de dedos que pueden chocar */
-const RADIO = [[0.135, 0.107, 0.084], [0.111, 0.084, 0.075], [0.113, 0.092, 0.081], [0.11, 0.083, 0.073], [0.096, 0.073, 0.061]], PAREJAS = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4]], HOLGURA = 0.02, PALMA_HONDA = 0.2, YEMAS_JUNTAS = 0.12;
+const RADIO = [[0.135, 0.107, 0.084], [0.111, 0.084, 0.075], [0.113, 0.092, 0.081], [0.11, 0.083, 0.073], [0.096, 0.073, 0.061]], PAREJAS = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4]], PALMA_HONDA = 0.2, YEMAS_JUNTAS = 0.12;
 /** distancia entre los segmentos a→b y c→d (índices de tres números en P y Q) */
 function entre(P: Float64Array, a: number, Q: Float64Array, c: number): number {
   const ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = Q[c + 3] - Q[c], vy = Q[c + 4] - Q[c + 1], vz = Q[c + 5] - Q[c + 2], wx = P[a] - Q[c], wy = P[a + 1] - Q[c + 1], wz = P[a + 2] - Q[c + 2];
@@ -108,7 +110,7 @@ function residuos(m: ManoAvatar, side: Side, x: Estado, D: Dato, cerca: Vecino[]
     for (const [f, g] of PAREJAS) {
       if (solo < 0 || f === solo || g === solo) {
         const A = f === solo ? UNO : LOC, B = g === solo ? UNO : LOC; let peor = 0;
-        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { if ((!i && !j) || (!f && !i && g === 1 && j <= 1)) continue; const s = RADIO[f][i] + RADIO[g][j] - HOLGURA, d = entre(A, f * 12 + i * 3, B, g * 12 + j * 3); if (s - d > peor) peor = s - d; }
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { if ((!i && !j) || (!f && !i && g === 1 && j <= 1)) continue; const s = RADIO[f][i] + RADIO[g][j] - P.holgura, d = entre(A, f * 12 + i * 3, B, g * 12 + j * 3); if (s - d > peor) peor = s - d; }
         o[n] = P.choca * peor;
       }
       n++;

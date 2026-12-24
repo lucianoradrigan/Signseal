@@ -499,6 +499,17 @@ Escrito antes de medir ninguna palabra con esta lectura. Hay 78 palabras que mue
 
 **Qué no es:** no baja ningún umbral ni marca nada AMARILLA por decreto. El estado lo sigue poniendo `audit:states` con U2. Si una persona no la acepta, `lotes.json` dice qué lotes la usaron (`regla: "D-I8-33"`) y se quitan de `activos.json`.
 
+## D-I8-34 — Segunda vuelta: dedos que se atraviesan (T11, 2026-12-24)
+
+Escrito tras elegir los pesos con palabras de desarrollo y antes de medir las demás. Con todos los lotes de primera vuelta cerrados, la causa medida que más palabras deja fuera es "los dedos se atraviesan": 154 que parten del clip de hoy, y en
+104 de todas es la única. El ajuste dejaba que dos pieles se metieran 0,02 palmas, y el banco, que mide con la malla real, encuentra algo más.
+
+1. **Cambio:** dos pesos del ajuste (`AJUSTE_2`, en `ajuste_mano.ts`): `choca` pasa de 3 a 8 y las pieles quedan a 0,02 palmas una de otra en vez de meterse 0,02. Nada más cambia: ni la regla de activación, ni un umbral, ni la primera vuelta.
+2. **Cómo se eligió:** con 30 de esas palabras (hash `T11-dev3:<palabra>`), entre seis combinaciones. Cumplen la regla 21 de 30 (antes, ninguna) con las mismas yemas (0,066) y el mismo p90 (0,17). Esas 30 entran luego en los lotes: su resultado es optimista.
+3. **Solo se vuelve a ajustar una palabra rechazada por esa causa, y una sola vez.** Las 1 000 ya activadas no se tocan. El clip nuevo termina en `_aj2.f16` y el lote lleva `"ajuste": 2`. La regla y la mirada son las mismas de los demás lotes.
+4. **Se probó y no se adopta:** un término que mantiene la yema de un dedo cerrado a la distancia de la palma que tiene hoy, y un `doblez` de 0,5 o 1, para los puños que se abren. En las láminas de BREAK, JUICE, MILK, PUZZLES y TRACK el puño sigue
+   abierto, y con más `doblez` 25 de las 90 palabras rechazadas a la vista dejan de cumplir la regla. Siguen fuera; haría falta una señal de puño que no salga de esos landmarks.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
