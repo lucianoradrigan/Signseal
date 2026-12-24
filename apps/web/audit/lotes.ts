@@ -11,7 +11,7 @@ import { type RigPose, restPose } from "@signseal/asl-core";
 import type { LpEntry } from "@/lib/lifeprint";
 import { ASL_MODELS } from "@/lib/playerPoses";
 import { decodeF16 } from "@/lib/signs";
-import { AJUSTE_2, ajustarManos, manoAvatar, PESOS } from "./ajuste_mano";
+import { AJUSTE_2, AJUSTE_3, ajustarManos, manoAvatar, PESOS } from "./ajuste_mano";
 import { type AvatarNode, cargarAvatar } from "./avatar";
 import { type Animacion, buscar, cargarCatalogo, glb, palabra, PUBLICO, QUIENES, type Quien } from "./catalogo";
 import { dist, type Lado } from "./geom";
@@ -88,7 +88,7 @@ async function medir(pedido: string, parte: number, de: number) {
     const e: Entrada = otra ? { ...e0, ...otra, sign_id: e0.sign_id, fuente: otra.fuente ?? e0.fuente, i8: true } : e0, ref = e.ajustado_de ? null : refPalabra(e);
     if (!ref) { f.motivo = e.ajustado_de ? "ya está ajustada" : "sus landmarks de referencia no están en esta máquina"; continue; }
     if (ref.girada) { f.motivo = "la persona no está de frente: la forma no se puede medir ni ajustar"; continue; }
-    Object.assign(PESOS, PESOS_1, w.ajuste === 2 ? AJUSTE_2 : {});
+    Object.assign(PESOS, PESOS_1, w.ajuste === 2 ? AJUSTE_2 : w.ajuste === 3 ? AJUSTE_3 : {});
     const r = ajustarManos(decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", e.file))).buffer), e.aspect, ref.palma, MA), dato = f16(r.frames), frames = decodeF16(dato.buffer as ArrayBuffer);
     f.cuadros = r.cuadros.left + r.cuadros.right; f.abiertos = +r.abiertos.toFixed(3); f.antes = await mide(hoy);
     // D-I8-33: el clip de hoy está cortado; lo que depende de cuánto dura se compara con el completo sin ajustar

@@ -23,11 +23,14 @@ export function manoAvatar(H: P3[]): ManoAvatar {
  * pesos del ajuste; elegidos con las 60 palabras de desarrollo (D-I8-28, punto 3). `doblez`: cuánto se cierra cada dedo en total respecto a hoy, porque de
  * frente un puño y una mano abierta que apunta a la cámara se parecen; `choca`: dedos que se meten en otro o en la palma; `quieto`: cuánto más pesa
  * el cuadro vecino si la imagen casi no cambió, para que la mano no tiemble en una pausa; `toca`: yema del
- * pulgar contra la del dedo donde el video las muestra juntas (D-I8-30). `holgura`: cuánto pueden meterse dos pieles, en palmas
+ * pulgar contra la del dedo donde el video las muestra juntas (D-I8-30). `holgura`: cuánto pueden meterse dos pieles, en palmas;
+ * `firme`: cuánto conserva sus ángulos de hoy un dedo que hoy está cerrado (de 0 con 130° de doblez total a todo con 180°)
  */
 export const PESOS = { yema: 1.6, z: 0.12, giro: 0.12, angulo: 0.05, distal: 0.12, abre: 0.12, tiempo: 0.25, huber: 0.15, pulgar: 0.12, doblez: 0.2, choca: 3, quieto: 3, toca: 1, holgura: 0.02, firme: 0 };
 /** segunda vuelta (D-I8-34), solo para las palabras rechazadas porque los dedos se atraviesan: chocar pesa más y las pieles quedan separadas en vez de tocarse */
 export const AJUSTE_2 = { choca: 8, holgura: -0.02 };
+/** tercera vuelta (D-I8-35), solo para las rechazadas a la vista porque un puño o un dedo cerrado se abría: los dedos que hoy están cerrados conservan sus ángulos */
+export const AJUSTE_3 = { firme: 1 };
 /**
  * grados: [mínimo, máximo] de cada parámetro. Dedos: nudillo, apertura, falange media, distal. Pulgar: flexión, apertura, dos bisagras y giro del eje. El
  * nudillo no pasa de 78°: cerca de 90° el solver no puede leer la apertura del dedo y el redondeo del archivo lo hacía saltar 30° de un cuadro a otro

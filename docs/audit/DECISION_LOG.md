@@ -510,6 +510,19 @@ Escrito tras elegir los pesos con palabras de desarrollo y antes de medir las de
 4. **Se probó y no se adopta:** un término que mantiene la yema de un dedo cerrado a la distancia de la palma que tiene hoy, y un `doblez` de 0,5 o 1, para los puños que se abren. En las láminas de BREAK, JUICE, MILK, PUZZLES y TRACK el puño sigue
    abierto, y con más `doblez` 25 de las 90 palabras rechazadas a la vista dejan de cumplir la regla. Siguen fuera; haría falta una señal de puño que no salga de esos landmarks.
 
+## D-I8-35 — Tercera vuelta: puños que se abren (T11, 2026-12-24)
+
+Escrito tras elegir el peso y antes de preparar el lote 89. De las palabras sin activar, la causa más frecuente entre las rechazadas al mirarlas es que un puño, o un dedo cerrado, queda abierto. Pasa porque de frente un puño y una mano
+abierta que apunta a la cámara tienen los mismos puntos en la imagen. El punto 4 de D-I8-34 dejaba estas palabras fuera; esta decisión lo reemplaza.
+
+1. **Cambio:** un peso del ajuste (`AJUSTE_3 = { firme: 1 }`, en `ajuste_mano.ts`). Un dedo que hoy está cerrado conserva sus ángulos de hoy, y el pulgar también si lo están los otros cuatro. La muñeca y los dedos abiertos se siguen ajustando
+   a la imagen. "Cerrado" va de 0, con 130° de doblez total, a 1, con 180°. Con `firme: 0`, que es lo normal, el resultado es idéntico al anterior. Ni la regla ni un umbral cambian.
+2. **Cómo se eligió:** con 90 palabras rechazadas a la vista. Cumplen la regla medida 85 de 90, con las yemas en 0,083 palmas (0,3 da 84 y 0,071; empezar en 90° o en 60° da 85 y 84, y no cierra las yemas juntas de MONEY, SHOP o SOFT).
+   Se miraron 40: el puño queda cerrado en COFFEE SHOP, LACROSSE, DEBIT CARD, TRACK, BREAK, PUZZLES y EARN. **Son las mismas palabras que entran en los lotes**, así que no hay una medida independiente: decide la mirada, lámina por lámina.
+3. **Quiénes entran:** las rechazadas a la vista cuyo motivo es un puño o un dedo cerrado que se abre, una sola vez. No entran las de yemas juntas, mano en el pelo o en el pecho, malla rota, manos que se atraviesan ni títulos de capítulo.
+   Tampoco las rechazadas por la medida: en 30 cuyos dedos se atraviesan, cumplirían 0 (2 si se suma `AJUSTE_2`).
+4. El clip nuevo termina en `_aj3.f16` y el lote lleva `"ajuste": 3`. Se vuelve atrás igual que las demás: quitando la palabra de `private/i8/activos.json`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
