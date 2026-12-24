@@ -39,7 +39,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **DECIDIDO por la persona (2026-12-23):** es la prioridad de T10. Detectar los que terminan con la mano aún en movimiento o antes de completar la seña.
   Si el video original está en la máquina, volver a extraerlos completos en `private/i8/`, sin tocar los actuales. Si no está, marcarlos ROJA con su
   causa. Informar cuántos estaban cortados.
-- **Estado:** decidido, sin implementar (T10).
+- **Estado: hecho en T10.** De los 900, dos terminaban solos y 898 llegaban al tope. Estaban cortados 419: se rehicieron 408 y se activaron 330. Quedan 89 ROJA por esta causa: 78 cuyo clip nuevo empeora otra
+  medida y 11 sin pausa antes de 8 s. Lista en `docs/audit/clips_rehechos.json`. Para volver atrás, borrar `palabras` de `private/i8/activos.json`.
 
 ## P-04 (T01). ¿THANK YOU debe volver al diccionario?
 
@@ -50,7 +51,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Si la respuesta es sí:** basta añadirla como excepción, igual que las preguntas WH, en `apps/web/src/lib/lifeprint.ts`.
 - **DECIDIDO por la persona (2026-12-23):** debe volver como seña. Buscar primero un movimiento ya disponible en la máquina, medirlo y revisarlo en
   imagen. Si ninguno sirve, seguir deletreándola y proponer una fuente, sin descargar nada. Reemplaza, solo para esta palabra, la regla del 19-12.
-- **Estado:** decidido, sin implementar (T10).
+- **Estado: hecho en T10.** Se muestra como seña, con un video de Lifeprint que ya estaba en la máquina. Sale con "Low accuracy" porque las yemas llegan al borde de la barbilla y no a los labios. Falta que lo mire alguien que domine ASL.
+  Para volver atrás, quitar `thank you` de `private/i8/activos.json`: se deletrea.
 
 ## P-05 (T02). ¿Look up debe mostrar la letra cuando se busca una sola letra?
 
@@ -60,7 +62,9 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no cambiarlo. En palabras deletreadas y en Spelling se usa siempre la letra.
 - **Si la respuesta es sí:** que Look up deletree las entradas de una letra y quitarlas de Words. Encaja en T10.
 - **DECIDIDO por la persona (2026-12-23):** Look up con una sola letra muestra la letra de Spelling, no el video del diccionario. Añadir una prueba.
-- **Estado:** decidido, sin implementar (T10).
+- **Estado: hecho en T10**, con prueba unitaria y E2E. Dos cosas que no estaban decididas, y lo que elegí:
+  - "I" dentro de una frase sigue siendo la seña ME, porque ahí es un pronombre. Sola, es la letra.
+  - Words sigue listando las 24 entradas de una letra. Cuatro muestran otra cosa (M, R, T y V). Si sobran, se quitan junto con las de P-21.
 
 ## P-06 (T04). ¿Cuándo se actualiza el sitio de `https://localhost`?
 
@@ -74,7 +78,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 
 - **Situación:** la palabra visible "before" usa el clip de Lifeprint titulado "past", porque el índice enlaza ambos a la misma
   entrada del diccionario (`ASLLEX:G_02_053`). En ASL hay más de una forma de BEFORE. No se comparó con el video.
-- **Elegido:** no cambiarlo; se revisa en T10.
+- **Elegido:** no cambiarlo. T10 lo revisó: el título original del video es "PAST, was, were, ago, before", así que su autor lo da también para BEFORE. En la máquina hay otros dos videos de BEFORE por si se prefieren.
 - **Si la respuesta es no:** quitar ese enlace en una copia del índice dentro de `private/i8/`.
 
 ## P-08 (T05). ¿Qué hacer con los clips donde el video no muestra una seña limpia?
@@ -83,7 +87,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   pantalla partida con dos personas, SANTA SAYS GOODBYE tiene a dos personas conversando y MOTOR MOUTH empieza con la
   presentación de la frase. Solo se miraron 12 palabras, así que habrá más. El banco no los detecta.
 - **T06 vio otra:** en ANSWERS la persona parece conversar, no hacer la seña.
-- **Elegido:** no quitar ninguno. Se revisan en T10.
+- **Elegido:** no quitar ninguno.
+- **T10 miró las 1 949 palabras con video:** 137 no sirven de referencia. Sigue en P-21. SNEAKERS sí sirve: el clip sigue a quien hace la seña ASL.
 - **Si la respuesta es quitarlos:** retirarlos en una copia del índice dentro de `private/i8/`; la palabra se deletrea.
 
 ## P-09 (T06). ¿Los límites de las letras son demasiado estrictos?
@@ -98,10 +103,10 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 
 ## P-10 (T06). ¿Qué hacer mientras casi todo sale con "Low accuracy"?
 
-- **Situación:** 1 559 de 1 950 palabras son ROJA. La interfaz las muestra con el aviso "Low accuracy". Las letras también
+- **Situación:** 1 592 de 1 951 palabras son ROJA (T10; 1 559 de 1 950 en T06). La interfaz las muestra con el aviso "Low accuracy". Las letras también
   lo tenían (22 de 26 en T06); desde T08, ninguna.
 - **Elegido:** avisar y no ocultar nada, que es lo que ya hacía la interfaz (D-I8-09).
-- **Alternativas:** ocultar el avatar en las ROJA y mostrar el deletreo, u ofrecer primero las 391 AMARILLA. Se decide en `fidelity.ts` y
+- **Alternativas:** ocultar el avatar en las ROJA y mostrar el deletreo, u ofrecer primero las 359 AMARILLA. Se decide en `fidelity.ts` y
   `SignPlayer.tsx`.
 - **Para volver al aviso anterior:** dejar vacíos `letters` y `signs` en `apps/web/src/lib/fidelity.json`; la prueba de estados fallará a propósito.
 
@@ -162,6 +167,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   rehacer con el video; el de la J no tiene un comando que lo rehaga.
 - **Elegido:** no tocar la carpeta de respaldo, que es del ejecutor.
 - **Para resguardarlos:** `cp -r apps/web/public/avatars/private/i8 <carpeta de respaldo>/`.
+- **T10** añadió `private/i8/palabras/` (unos 115 MB con sus referencias). Se rehace con `tools/audit/rehacer_cortados.py` y `palabra_nueva.py`, siempre que sigan los videos y los landmarks.
 
 ## P-17 (T08). ¿Se corrige la guía "What to watch" en G, H, P y Q?
 
@@ -186,3 +192,22 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
   - **Entrada y salida:** el brazo tarda 0,67 s en subir y en bajar, también en bucle.
   - **FISH, FATHER y SCHOOL a 4 por segundo:** una letra queda en 3 cuadros completos, el mínimo, porque el pulgar todavía suelta la F o la O.
 - **Para cambiarlo:** `SLIDE` y `REST` en `apps/web/src/lib/playerPoses.ts`; después, `pnpm audit:spelling`.
+
+## P-20 (T10). ¿Se activa la limpieza nueva de los clips de video?
+
+- **Situación:** se probó pasar los videos por los pasos de los clips limpios (H5). Tal como estaban, empeoran. Una variante (filtro más suave y contacto solo en profundidad) mejora casi todo: en las 1 950 palabras, 68 dejan de fallar y 7
+  empiezan a fallar, y los contactos con la cara perdidos bajan de 606 a 341. Pero acorta el recorrido más de lo permitido: JOURNALISM queda en 0,924 y el mínimo era 0,95.
+- **Elegido:** no activarla (D-I8-25). La regla se escribió antes de medir.
+- **Si la respuesta es sí:** poner `soft` y `depth` en `true` en `VIDEO_STEPS` (`packages/asl-core/src/rig/clips.ts`) y repetir `--todo` y `pnpm audit:states`.
+- **Antes de decidir:** T11 puede buscar dónde se pierde el recorrido; parece que es al llevar la pose al GLB.
+
+## P-21 (T10). ¿Qué se muestra en las palabras cuyo video no es la seña?
+
+- **Situación:** 137 palabras de Learn How to Sign no sirven de referencia (`docs/audit/referencias.json`). Hoy el avatar reproduce lo que hay en el video, con "Low accuracy". Las más graves enseñan otra cosa:
+  - **APARTMENT, CRIB, EXCUSE ME, GOOD AFTERNOON y GOOD NIGHT muestran la seña británica (BSL).**
+  - 42 muestran otra seña, casi siempre la anterior del video: CLEAN muestra PLEASE, NEVER muestra MAYBE y HOT DOG muestra MOUNTAIN.
+  - En 57 la persona solo habla. Unas 30 ni siquiera son palabras, sino títulos de capítulo: TIPS, GROUP RATES, CLOSING THOUGHTS.
+- **Elegido:** marcarlas ROJA y no quitar ninguna, porque no estaba decidido y T11 puede arreglar muchas: la seña correcta suele venir unos segundos después en el mismo video, que ya está en la máquina.
+- **Recomendado:** que T11 empiece por volver a extraerlas, y que las que no tengan arreglo se deletreen. Los títulos de capítulo deberían salir de Words.
+- **Si la respuesta es quitarlas ya:** hace falta que `conI8` (`apps/web/src/lib/lifeprint.ts`) acepte una lista de palabras retiradas en `activos.json`; hoy solo reemplaza o añade.
+- **Conviene confirmar:** la revisión es mía y no domino ASL. Las seguras son las que tienen un rótulo en el video; en LAB, OVERSLEEP, PARK y TRAVEL no pude identificar qué seña se ve.

@@ -330,3 +330,61 @@
   - En la vista de escritorio, el recuadro corta la punta del pulgar de la primera L. Ya pasaba; es de T17, igual que el recuadro a 0,25×, que sigue despacio a J y Z y anula parte del trazo.
   - El ojo que revisó es el mío. No domino ASL. Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
 - **Siguiente paso exacto:** T10, según `i8/TAREAS.md`. Al medir palabras, `pnpm audit:spelling` debe seguir dando solo las dos líneas de P-18.
+
+## T10 / Fase 4 — Palabras: clasificación y camino único (2026-12-24, `af2057a` → commit de T10)
+
+- **Resultado:** cumple los seis puntos de "Listo cuando". Las 1 951 palabras visibles están clasificadas: 359 AMARILLA y 1 592 ROJA, todas con causa. El camino único se midió y **se descartó**. THANK YOU vuelve como seña. Una letra sola en
+  Look up muestra la letra. **Hallazgo que no se buscaba:** 137 palabras tienen un video que no muestra esa seña, y cinco enseñan la británica (P-21).
+- **Cambios:**
+  - `tools/audit/rehacer_cortados.py`, `palabra_nueva.py` y `palabras_i8.mjs`: detectan los clips cortados, los rehacen, los miden sin activarlos y activan los que cumplen D-I8-21.
+  - `lifeprint.ts`: `activos.json` también elige palabras, una por una. Sin él, todo queda como antes; hay prueba.
+  - `text.ts`: una sola letra se resuelve como letra. "I" dentro de una frase sigue siendo ME.
+  - `rig/clips.ts`: `videoPoses` admite los pasos de `wordClip`, **apagados** (`VIDEO_STEPS`). Los clips limpios salen idénticos byte a byte.
+  - Banco: causa por etapas (`capas.ts`), candidatos (`candidatos.ts`) y comparación de caminos (`camino.mjs`). `estados.mjs` escribe la causa y lee `referencias.json` y `clips_rehechos.json`.
+  - Decisiones D-I8-21 a D-I8-27; las de criterios, escritas antes de medir, salvo D-I8-26, que lo dice.
+- **Evidencia:**
+
+  | Clips recortados a 3 s | Cantidad |
+  |---|---|
+  | Revisados | 898 |
+  | Cortados | 419 (386 en movimiento, 33 antes de completar) |
+  | Rehechos | 408 |
+  | Activados | 330 |
+  | Siguen ROJA por esta causa | 89: 78 cuyo clip nuevo empeora otra medida y 11 sin pausa antes de 8 s |
+
+  El detector coincidió con el ojo en 23 de 28 (82 %; meta, 80 %), después de una única corrección. Los cinco desacuerdos son clips completos que dio por cortados.
+
+  | Camino único, conjunto fijo de 20 palabras y dos avatares | Hoy | Variante | Límite |
+  |---|---|---|---|
+  | Error de las yemas, mediana / p90 (palmas) | 0,205 / 0,357 | 0,202 / 0,349 | que bajen |
+  | Distancia en los contactos (cm) | 3,2 | 1,6 | que baje |
+  | Desfase (cuadros) / temblor | 0,28 / 0,063 | 0,09 / 0,054 | que no suban |
+  | Medidas que se ganan / se pierden | — | 7 / 0 | más ganadas, y como mucho una perdida |
+  | Menor recorrido frente al de hoy | — | **0,924** | ≥ 0,95 |
+
+  Los tres pasos originales de `wordClip` también fallan por separado. Todo está en `docs/audit/camino_unico.json`. Con los clips nuevos activos, las 20 palabras de control dan los mismos valores: ninguna cambió de clip.
+
+  | Causa que aparece primero en las ROJA | Palabras |
+  |---|---|
+  | Referencia | 215 |
+  | Extracción | 226 |
+  | Solver | 669 |
+  | Malla o retarget | 353 |
+  | Contacto | 128 |
+  | Solo a ojo | 1 |
+
+  - Las ROJA suben de 1 559 a 1 592 porque 43 AMARILLA tenían un video cortado o que no era la seña, y 11 ROJA pasan a AMARILLA. Por las medidas solas, bajan de 1 558 a 1 548 sobre las mismas 1 950 palabras.
+  - En las 330 activadas, el error de las yemas queda igual (0,207 → 0,209). Se ganó la seña completa, no mejor forma.
+  - THANK YOU: yemas 0,132 y 0,133, p90 0,275 y 0,274; solo falla el contacto con la cara (4,0 y 3,2 cm; límite, 2,5). En la lámina las yemas llegan al borde de la barbilla y en el video, a los labios; el resto del recorrido se lee como la seña.
+  - En imagen: dos fotogramas del video de las 1 949 palabras, ocho en las dudosas, y láminas del avatar de THANK YOU, PARAMEDIC, PEACE y DEPOSIT.
+- **Archivos (SHA-256):** `private/i8/activos.json` `220a3348…6e31` · `i8/palabras/indice.json` `39e8fa4d…ad08` · clip de THANK YOU `0c6dc634f872` · `fidelidad_medida.json` `beb90feb…22f9`. Sin cambios: `letras/clips_i8.json` `9750baa2…9519`,
+  `avatar_asl_mujer.glb` `660a4cf7…3587`, `avatar_asl_hombre.glb` `53e16950…4a26a`, los 2 599 privados y los 297 de la release.
+- **Pruebas:** typecheck pasa · `pnpm -r test` 497 pasan, 3 omitidas (las de T01) · API 20 y analizador 5 · `--autoprueba` detecta los cuatro errores en los dos avatares · `--contraste` 0 mm entre el banco y la app ·
+  `pnpm audit:spelling` da solo las dos líneas de P-18 · E2E completa, con avatares activos y públicos: 180 pasan y 3 se omiten (en T09, 176 y 3). Nuevas: `video.test.ts`, y casos en `text.test.ts`, `i8.test.ts`, `fidelity.test.ts` y
+  `lookup.spec.ts`. La prueba de privacidad del banco marcó la nota "YOUTUBE." como enlace: se cambió la nota, no la prueba.
+- **No cubierto y riesgos:**
+  - **La app sigue mostrando las 137 palabras con mal video**, con "Low accuracy" (P-21).
+  - La causa dice dónde empieza la falla, no cuánto pesa cada etapa. *Mano base* y *cara* no se miden.
+  - Los clips que el detector dio por completos no se revisaron uno por uno: en la muestra no dejó pasar ninguno cortado.
+  - El ojo que revisó es el mío. No domino ASL. Sin smoke ni build: `https://localhost` sigue con la versión anterior (P-06).
+- **Siguiente paso exacto:** T11. Primer lote: volver a extraer, del mismo capítulo, las 38 palabras que muestran la seña anterior, empiezan con ella o empiezan hablando (`referencias.json`). Segundo: las cinco en BSL, siguiendo a la otra persona del cuadro.

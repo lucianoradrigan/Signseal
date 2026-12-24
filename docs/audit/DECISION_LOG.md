@@ -395,10 +395,6 @@ Riesgo: una imagen plana no distingue una mano que toca la cara de otra quieta d
 5. **Qué queda en el código:** los pasos están en `videoPoses` (`packages/asl-core/src/rig/clips.ts`), todos apagados en `VIDEO_STEPS`. `wordClip` se partió en funciones y los clips limpios salen idénticos byte a byte. El banco los
    enciende con `SIGNSEAL_CAMINO`, y `tools/audit/camino.mjs` repite la comparación.
 
-## Umbrales
-
-Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
-
 ## D-I8-26 — Qué cuenta como mala referencia (T10, 2026-12-24)
 
 El criterio de "Referencia" de D-I8-21 no decía cómo se reconoce un video que no es la seña. Al mirar dos fotogramas de cada una de las 1 949 palabras con video aparecieron seis casos, y con ellos se escribió esta regla. Es posterior a mirar,
@@ -411,3 +407,16 @@ así que no se usa para afirmar que algo mejoró: solo puede pasar palabras a RO
    En cinco palabras de la comparación entre ASL y BSL, el detector siguió a la persona que hace la seña británica.
 4. **Lifeprint no tiene ninguna:** siempre hay una sola persona haciendo la seña.
 5. **No se corrige en T10.** En muchas, la seña correcta está unos segundos después en el mismo capítulo, así que se pueden volver a extraer sin descargar nada. Es el primer lote propuesto para T11.
+
+## D-I8-27 — Clips rehechos, THANK YOU y letras sueltas (T10, 2026-12-24)
+
+1. **Clips rehechos.** De los 419 cortados se rehicieron 408 y se activaron 330. Los otros 78 no cumplen D-I8-21: casi todos pierden una medida que hoy pasa y dos terminan con el capítulo. Siguen con el clip de siempre, ROJA con su causa,
+   igual que los 11 sin pausa. **Activarlos completa la seña, no mejora su forma:** en las 330 el error de las yemas pasa de 0,207 a 0,209 y las que fallan alguna medida, de 282 a 271.
+2. **THANK YOU sale del video de Lifeprint "THANK-YOU!".** Entre siete videos y el clip limpio de I4, es el que menos falla: solo el contacto con la cara, a 4,0 cm en Woman y 3,2 en Man (límite, 2,5): las yemas llegan al borde de la barbilla y no a los labios. El resto se lee como la seña y M2 la
+   reconoce, así que se muestra con "Low accuracy", como preveía D-I8-21. El clip de I4 falla mucho más (yemas 0,73).
+3. **Una sola letra en Look up muestra la letra de Spelling.** Dentro de una frase, "I" es la seña ME: ahí es un pronombre, no una letra. Las 24 entradas de una letra siguen en Words, con su video.
+4. **BEFORE se queda con el video de PAST:** el título original de Lifeprint es "PAST, was, were, ago, before" (P-07).
+
+## Umbrales
+
+Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
