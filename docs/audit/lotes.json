@@ -572,6 +572,27 @@
  {"glosa":"canoeing","resultado":"sin activar","motivo":"a la vista: los puños se abren","desde":"el de hoy","sha256":"8e0c50a2c72d","pasos":"soft+depth","forma":[[0.225,0.419],[0.075,0.241]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
  {"glosa":"pain throat","resultado":"activada","desde":"el de hoy","sha256":"d0b891eda6ab","pasos":"soft+depth+face","forma":[[0.187,0.377],[0.052,0.114]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)","posicion (M)"]},
  {"glosa":"put away","resultado":"sin activar","motivo":"los dedos se atraviesan 0.09 → 0.33","desde":"el de hoy","sha256":"a2fc6150e0e5","pasos":"soft+depth+face","forma":[[0.223,0.417],[0.07,0.142]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]}
+]},
+{ "lote": 27, "causa": "referencia", "fecha": "2026-12-24", "activadas": 12, "sin_fallas": 10, "palabras": [
+ {"glosa":"summer","resultado":"activada","desde":"otro video","sha256":"0a5bf3b3053a","pasos":"soft+depth+face","forma":[[0.191,0.431],[0.056,0.094]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"sun","resultado":"activada","desde":"otro video","sha256":"4eb0b171a6cb","pasos":"soft+depth+face","forma":[[0.14,0.321],[0.038,0.079]],"gana":["dedos (W)","dedos (M)"]},
+ {"glosa":"warm","resultado":"activada","desde":"otro video","sha256":"48f980f7f86d","pasos":"soft+depth+face","forma":[[0.144,0.301],[0.081,0.234]],"gana":["dedos (W)","dedos (M)"]},
+ {"glosa":"swimming","resultado":"activada","desde":"otro video","sha256":"45f839d56a9f","pasos":"soft+depth+face","forma":[[0.124,0.35],[0.091,0.193]]},
+ {"glosa":"travel","resultado":"sin activar","motivo":"a la vista: a la vista: la mano queda como garra de cuatro dedos y no como dos dedos doblados; el video está borroso en el pico","desde":"otro video","sha256":"2f6cf69b2bb1","pasos":"soft+depth+face","forma":[[0.133,0.235],[0.057,0.134]]},
+ {"glosa":"oversleep","resultado":"activada","desde":"otro video","sha256":"ecdeab4bba86","pasos":"soft+depth+face","forma":[[0.238,0.497],[0.05,0.153]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"ice cream","resultado":"activada","desde":"otro video","sha256":"7aaabbcf828a","pasos":"soft+depth+face","forma":[[0.446,0.65],[0.048,0.157]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"hamburger","resultado":"sin activar","motivo":"a la vista: a la vista: las manos juntas se atraviesan","desde":"otro video","sha256":"f52e9f2dbe27","pasos":"soft+depth+face","forma":[[0.195,0.59],[0.073,0.173]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"hot dog","resultado":"activada","desde":"otro video","sha256":"c02be9e81ebe","pasos":"soft+depth+face","forma":[[0.151,0.459],[0.057,0.128]],"gana":["contacto_cara (W)","yemas_p90 (W)","yemas_p90 (M)"]},
+ {"glosa":"mountain","resultado":"sin activar","motivo":"a la vista: a la vista: en el pico los dedos abiertos del video se cierran sobre el pulgar","desde":"otro video","sha256":"fc6d074cdf64","pasos":"soft+depth","forma":[[0.187,0.402],[0.044,0.094]],"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"lake","resultado":"activada","desde":"otro video","sha256":"ecf912f44272","pasos":"soft+depth+face","forma":[[0.222,0.317],[0.1,0.293]],"gana":["yemas (W)","yemas (M)"]},
+ {"glosa":"hike","resultado":"activada","desde":"otro video","sha256":"bdf5ec4c1d0d","pasos":"soft+depth+face","forma":[[0.228,0.347],[0.106,0.224]],"gana":["yemas (W)","yemas (M)"],"pierde":["amplitud (M)"],"quedan":["amplitud (M)"]},
+ {"glosa":"park","resultado":"activada","desde":"otro video","sha256":"48042f10d14c","pasos":"soft+depth+face","forma":[[0.171,0.387],[0.065,0.202]],"gana":["yemas_p90 (W)","yemas_p90 (M)"]},
+ {"glosa":"boat","resultado":"activada","desde":"otro video","sha256":"72c0860fb17d","pasos":"soft+depth+face","forma":[[null,null],[0.044,0.125]]},
+ {"glosa":"apartment","resultado":"sin activar","motivo":"a la vista: a la vista: la mano izquierda, tapada por el rótulo del video, queda levantada y parece parte de la seña","desde":"otro video","sha256":"0dadffe7a7e1","pasos":"soft+depth+face","forma":[[0.1,0.341],[0.073,0.254]]},
+ {"glosa":"crib","resultado":"sin activar","motivo":"a la vista: a la vista: un dedo atraviesa la palma de la otra mano","desde":"otro video","sha256":"87c076a33e26","pasos":"soft+depth+face","forma":[[0.146,0.297],[0.072,0.21]],"gana":["en_tronco (W)","en_tronco (M)"]},
+ {"glosa":"excuse me","resultado":"sin activar","motivo":"a la vista: a la vista: falta la palma de apoyo; el rótulo del video la tapa","desde":"otro video","sha256":"04b500453b8b","pasos":"soft+depth+face","forma":[[0.179,0.393],[0.056,0.149]],"gana":["contacto_manos (W)","yemas_p90 (W)","contacto_manos (M)","yemas_p90 (M)"]},
+ {"glosa":"good afternoon","resultado":"sin activar","motivo":"a la vista: a la vista: falta el antebrazo de apoyo; el rótulo del video lo tapa","desde":"otro video","sha256":"891a80995aa9","pasos":"soft+depth+face","forma":[[0.207,0.338],[0.067,0.166]],"gana":["yemas (W)","yemas (M)"]},
+ {"glosa":"good night","resultado":"activada","desde":"otro video","sha256":"5c248924e641","pasos":"soft+depth+face","forma":[[0.201,0.352],[0.058,0.162]],"gana":["yemas (W)","contacto_cara (M)","yemas (M)"],"quedan":["contacto_cara (W)"]}
 ]}
 ]
 }

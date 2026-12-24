@@ -32,12 +32,12 @@ def main():
             clip, t = resto.split("@"); a = np.load(LH / "landmarks" / f"{clip}.npy").astype(np.float32); m = json.load(open(LH / "landmarks" / f"{clip}.json")); fps = float(m["fps"] or 30)
             t0, _, t1 = t.partition("-"); i0 = int(round(float(t0) * fps)); c = np.nanmean(a[:, [P + 11, P + 12], :2], 1); s = np.linalg.norm(np.diff(c, axis=0), axis=1)
             corte = np.where(np.nan_to_num(s, nan=9) > 0.06)[0] + 1; corte = corte[corte > i0 + int(0.8 * fps)]    # fin de la toma: salto de los hombros, como en cortes.py
-            i1 = min(int(corte[0]) if len(corte) else len(a), int(round(float(t1) * fps)) if t1 else len(a), i0 + int(6 * fps)); archivo, clave, npy, vid, tit = str(LH / "clips" / f"{clip}.mp4"), f"nueva_{clip}", LH / "landmarks" / f"{clip}.npy", clip[:11], glosa
+            i1 = min(int(corte[0]) if len(corte) else len(a), int(round(float(t1) * fps)) if t1 else len(a), i0 + int(6 * fps)); archivo, clave, npy, vid, tit = str(LH / "clips" / f"{clip}.mp4"), f"nueva_{clip}_{i0}", LH / "landmarks" / f"{clip}.npy", clip[:11], glosa
         r = refinar.tarea({"clave": clave, "video": archivo, "i0": i0, "n": i1 - i0, "fps": fps, "npy": str(npy), "glosa": glosa}, "x")
         if r[1].startswith("error"): print(q, r[1]); continue
         z = np.load(TMP / "x" / f"{clave}.npy"); A = np.load(npy)[i0:i0 + len(z)]                                  # A: la detección original, primera del banco
         np.save(SAL / "ref" / f"{clave}.npy", z); np.save(SAL / "ref" / f"{clave}.holistic.npy", A.astype(np.float16)); np.asarray(reposo(z.astype(np.float32)), np.float16).tofile(SAL / f"{clave}.f16")
-        out.append({"glosa": glosa, "origen": q, "clip": clave[6:], "file": f"i8/palabras/{clave}.f16", "n": len(z), "fps": fps, "aspect": m["w"] / m["h"], "i0": i0, "sign_id": sid, "titulo": tit, "video_id": vid, "fuente": fuente,
+        out.append({"glosa": glosa, "origen": q, "clip": q[5:].split("@")[0] if fuente == "lhts" else clave[6:], "file": f"i8/palabras/{clave}.f16", "n": len(z), "fps": fps, "aspect": m["w"] / m["h"], "i0": i0, "sign_id": sid, "titulo": tit, "video_id": vid, "fuente": fuente,
                     "archivo": archivo, "t0": round(i0 / fps, 3), "t1": round((i0 + len(z)) / fps, 3)})
         print(q, "cuadros", i0, i1, "de", len(a), "fps", round(fps, 2))
     json.dump({"fuente": "Lifeprint y Learn How to Sign (derechos reservados): solo uso local", "senas": out}, open(SAL / sal, "w"), indent=0)
