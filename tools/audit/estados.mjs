@@ -28,7 +28,8 @@ const PAL = { yemas: "forma", yemas_p90: "forma en algunos tramos", dedos: "dedo
 const CAUSAS = { referencia: "Referencia", extraccion: "Extracción", solver: "Solver", malla: "Malla o retarget", contacto: "Contacto", ojo: "Solo a ojo" }, CONTACTO = ["contacto_cara", "contacto_manos", "en_tronco"];
 const cortados = new Map(CORTES.clips.map((c) => [c.glosa, c])), malaRef = new Map(REF.palabras.map((r) => [r.glosa, r]));
 // clips con la mano ajustada (T11): los que salen de un clip vuelto a extraer, o de otro video de la misma seña, ya no están cortados; los demás heredan el defecto del suyo
-const ajustada = new Map(LOTES.lotes.flatMap((l) => l.palabras.filter((p) => p.resultado === "activada").map((p) => [`${p.glosa} ${p.sha256}`, p])));
+// "el de hoy" es el clip que se veía entonces: si ya salía de otro tramo, sigue saliendo de él
+const procede = new Map(), ajustada = new Map(LOTES.lotes.flatMap((l) => l.palabras.filter((p) => p.resultado === "activada").map((p) => { const desde = p.desde === "el de hoy" ? procede.get(p.glosa) ?? p.desde : p.desde; procede.set(p.glosa, desde); return [`${p.glosa} ${p.sha256}`, { ...p, desde }]; })));
 function causas(x, ref, malos) {
   const c = new Set(ref ? ["referencia"] : []), fallas = new Set(AV.flatMap((q) => x[q].fallas)), en = (k) => x.ya_falla?.[k] ?? [];
   if (fallas.size && (x.woman.medible ?? 1) < 0.5) c.add("extraccion");
