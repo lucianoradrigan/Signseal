@@ -12,7 +12,7 @@ import { skinSpans, skinTracks } from "@/lib/clips";
 import type { LpEntry } from "@/lib/lifeprint";
 import { ASL_MODELS } from "@/lib/playerPoses";
 import { decodeF16 } from "@/lib/signs";
-import { AJUSTE_2, AJUSTE_3, AJUSTE_5, ajustarManos, correrManos, manoAvatar, PESOS } from "./ajuste_mano";
+import { AJUSTE_2, AJUSTE_3, AJUSTE_5, AJUSTE_6, ajustarManos, correrManos, manoAvatar, PESOS } from "./ajuste_mano";
 import { type AvatarNode, cargarAvatar } from "./avatar";
 import { type Animacion, buscar, cargarCatalogo, glb, palabra, PUBLICO, QUIENES, type Quien, reloj } from "./catalogo";
 import { dist, type Lado } from "./geom";
@@ -115,25 +115,26 @@ async function medir(pedido: string, parte: number, de: number) {
     const hoy = await palabra(cat, s), otra = w.indice ? (JSON.parse(readFileSync(path.join(PUBLICO, "avatars/private/i8/palabras", w.indice), "utf8")) as { senas: (Entrada & { origen?: string })[] }).senas.find((e) => e.glosa === s.glosa && (!w.origen || e.origen === w.origen)) : null;
     const f: Fila = { glosa: s.glosa, id: hoy.id, fuente: hoy.fuente, base: w.base ?? "el de hoy" }; filas.push(f);
     if (w.indice && !otra) { f.motivo = `no hay ${w.origen ?? "clip"} en ${w.indice}`; continue; }
-    // quinta vuelta (D-I8-37): la mano ya está ajustada; se prueba con el contacto sobre la piel y, si no basta, se ajusta otra vez para que apunte a la cara
-    const ya = w.ajuste === 5 && e0.ajustado_de ? e0 : null; if (ya) { const { touch: _t, steps: _s, skin: _k, ajustado_de: _a, ...x } = original(e0); e0 = x as Entrada; }
-    const previo = ya ? w.previo ?? 1 : w.ajuste ?? 1, conCara = (w.ajuste ?? 1) >= 5;
+    // quinta vuelta (D-I8-37): la mano ya está ajustada; se prueba con el contacto sobre la piel y, si no basta, se ajusta otra vez para que apunte a la cara. Sexta
+    // (D-I8-38): se ajusta otra vez con los dedos que se ven estirados sin doblar, y conserva el contacto si ya lo tenía
+    const ya = (w.ajuste ?? 0) >= 5 && e0.ajustado_de ? e0 : null; if (ya) { const { touch: _t, steps: _s, skin: _k, ajustado_de: _a, ...x } = original(e0); e0 = x as Entrada; }
+    const previo = ya ? w.previo ?? 1 : w.ajuste ?? 1, conCara = w.ajuste === 5 || (w.ajuste === 6 && !!ya?.steps?.skin);
     const e: Entrada = otra ? { ...e0, ...otra, sign_id: e0.sign_id, fuente: otra.fuente ?? e0.fuente, i8: true } : e0, ref = e.ajustado_de ? null : refPalabra(e);
     if (!ref) { f.motivo = e.ajustado_de ? "ya está ajustada" : "sus landmarks de referencia no están en esta máquina"; continue; }
     if (ref.girada) { f.motivo = "la persona no está de frente: la forma no se puede medir ni ajustar"; continue; }
     const cara = conCara ? piel(e) : {}; if (conCara && !Object.keys(cara).length) { f.motivo = "el video no muestra ninguna yema quieta sobre la cara"; continue; }
-    Object.assign(PESOS, PESOS_1, [2, 4, 6].includes(previo) ? AJUSTE_2 : {}, [3, 4, 6].includes(previo) ? AJUSTE_3 : {}, conCara ? AJUSTE_5 : {});
+    Object.assign(PESOS, PESOS_1, [2, 4].includes(previo) ? AJUSTE_2 : {}, [3, 4].includes(previo) ? AJUSTE_3 : {}, conCara ? AJUSTE_5 : {}, w.ajuste === 6 ? AJUSTE_6 : {});
     const lee = (g: string) => decodeF16(new Uint8Array(readFileSync(path.join(PUBLICO, "avatars/private", g))).buffer), crudo = lee(e.file), r = ajustarManos(crudo, e.aspect, ref.palma, MA, undefined, conCara ? skinTracks(cara, crudo.length / (132 * 4)) : undefined);
     f.cuadros = r.cuadros.left + r.cuadros.right; f.abiertos = +r.abiertos.toFixed(3); f.antes = await mide(hoy);
     // D-I8-33: el clip de hoy está cortado; lo que depende de cuánto dura se compara con el completo sin ajustar
     let base = hoy, completo: { m: Medidas; hoy: Saltos } | undefined;
     if (w.base === "rehecho" && otra && !w.otra) { cat.byId.set(s.sign_id, e as LpEntry); base = await palabra(cat, s); completo = { m: await mide(base), hoy: salta(hoy) }; }
-    const nueva = `${path.basename(e.file, ".f16")}_aj${w.ajuste ?? ""}`, pasos: Pasos[] = conCara ? conPiel(ya?.steps ?? PASOS[0]) : PASOS;
-    const planes = [...(ya ? pasos.map((steps) => ({ steps, clave: path.basename(ya.file, ".f16"), touch: ya.touch!, frames: lee(ya.file) as Float32Array | null })) : []), ...pasos.map((steps) => ({ steps, clave: nueva, touch: r.touch, frames: null as Float32Array | null }))];
+    const nueva = `${path.basename(e.file, ".f16")}_aj${w.ajuste ?? ""}`, pasos: Pasos[] = conCara ? conPiel(ya?.steps ?? PASOS[0]) : ya ? [ya.steps!, ...PASOS.filter((p) => JSON.stringify(p) !== JSON.stringify(ya.steps))] : PASOS;
+    const planes = [...(ya && w.ajuste === 5 ? pasos.map((steps) => ({ steps, clave: path.basename(ya.file, ".f16"), touch: ya.touch!, frames: lee(ya.file) as Float32Array | null })) : []), ...pasos.map((steps) => ({ steps, clave: nueva, touch: r.touch, frames: null as Float32Array | null }))];
     const mAntes = mete(base), sAntes = salta(base); let mejor: { x: ReturnType<typeof regla>; m: Medidas; a: A; at: { antes: number; nuevo: number }; sa: { antes: Saltos; nuevo: Saltos }; plan: (typeof planes)[number]; dato: Uint16Array } | null = null;
     for (const plan of planes) {
       const { steps } = plan; let F = plan.frames;
-      if (!F) F = [4, 6].includes(previo) ? await quieta((x) => { cat.byId.set(s.sign_id, { ...e, ...(x ? { touch: r.touch } : {}), steps: { ...steps, skin: false } } as LpEntry); return palabra(cat, s, x && (() => x)); }, r.frames, e.aspect) : r.frames;
+      if (!F) F = previo === 4 ? await quieta((x) => { cat.byId.set(s.sign_id, { ...e, ...(x ? { touch: r.touch } : {}), steps: { ...steps, skin: false } } as LpEntry); return palabra(cat, s, x && (() => x)); }, r.frames, e.aspect) : r.frames;
       const dato = f16(F), frames = decodeF16(dato.buffer as ArrayBuffer);
       cat.byId.set(s.sign_id, { ...e, touch: plan.touch, steps, ...(steps.skin ? { skin: cara } : {}) } as LpEntry); const a = await palabra(cat, s, () => frames), m = await mide(a), at = { antes: mAntes, nuevo: mete(a) }, sa = { antes: sAntes, nuevo: salta(a) }, x = regla(f.antes, m, at, w.otra ? undefined : sa, completo);
       const puntos = (y: { x: typeof x; m: Medidas }) => (w.otra ? 0 : 100 * y.x.porque.length) + QUIENES.reduce((k, q) => k + y.m[q].f.length, 0);

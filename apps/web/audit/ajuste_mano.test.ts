@@ -3,15 +3,15 @@ import { avatarHandPoints, BONE_INDEX as BI, handRest, handWorldQ, restPose, rig
 import { describe, expect, it } from "vitest";
 import { atPlayerSpeed } from "@/lib/clips";
 import { decodeF16 } from "@/lib/signs";
-import { AJUSTE_3, ajustarManos, correrManos, manoAvatar, PESOS } from "./ajuste_mano";
+import { AJUSTE_3, AJUSTE_6, ajustarManos, correrManos, manoAvatar, PESOS } from "./ajuste_mano";
 import { dist, type P3 } from "./geom";
 import { f16, regla } from "./lotes";
 
 const K = 132, T = 6, PALMA = 0.1;
-/** mano derecha en reposo con los dedos doblados `g` grados en cada articulación, en palmas y respecto a la muñeca */
-function mano(g: number): P3[] {
+/** mano derecha en reposo con los dedos doblados `g` grados en cada articulación, en palmas y respecto a la muñeca; `nudillo`: grados que se restan en el nudillo */
+function mano(g: number, nudillo = 0): P3[] {
   const r = handRest("right") as P3[], L = dist(r[0], r[9]), p: P3[] = [[0, 0, 0]];
-  for (let d = 0; d < 5; d++) { const b = 1 + d * 4; p[b] = rigMath.scale(rigMath.sub(r[b], r[0]), 1 / L) as P3; for (let k = 0; k < 3; k++) { const v = rigMath.sub(r[b + k + 1], r[b + k]) as P3, q = d ? rigMath.qaxis([0, 0, 1], ((k + 1) * g * Math.PI) / 180) : [0, 0, 0, 1]; p[b + k + 1] = rigMath.add(p[b + k], rigMath.scale(rigMath.qrot(q as never, v), 1 / L)) as P3; } }
+  for (let d = 0; d < 5; d++) { const b = 1 + d * 4; p[b] = rigMath.scale(rigMath.sub(r[b], r[0]), 1 / L) as P3; for (let k = 0; k < 3; k++) { const v = rigMath.sub(r[b + k + 1], r[b + k]) as P3, q = d ? rigMath.qaxis([0, 0, 1], (((k + 1) * g - nudillo) * Math.PI) / 180) : [0, 0, 0, 1]; p[b + k + 1] = rigMath.add(p[b + k], rigMath.scale(rigMath.qrot(q as never, v), 1 / L)) as P3; } }
   return p;
 }
 function clip(p: P3[], z: (j: number) => number): Float32Array {
@@ -43,6 +43,16 @@ describe("ajuste de la mano a la imagen", () => {
       const suelto = medir(); Object.assign(PESOS, AJUSTE_3); const firme = medir();
       expect(suelto.cambio).toBeGreaterThan(0.1); expect(firme.cambio).toBeLessThan(0.7 * suelto.cambio); expect(firme.abierta).toBeCloseTo(suelto.abierta, 9);
     } finally { Object.assign(PESOS, antes); }
+  });
+  it("sexta vuelta (D-I8-38): un dedo que en la imagen se ve estirado deja de doblarse por la profundidad; uno que se ve corto queda igual", () => {
+    // la palma hacia la cámara y los dedos en zigzag: el doblez solo está en la profundidad. `largo` estira los dedos en la imagen, desde su nudillo
+    const zigzag = mano(55, 100).map(([x, y, z]) => [x, -z, y] as P3), dedos = (largo: number) => zigzag.map(([x, y, z], j) => { const b = zigzag[j && j - ((j - 1) % 4)]; return [b[0] + (x - b[0]) * largo, b[1] + (y - b[1]) * largo, z] as P3; });
+    const doblez = (p: P3[]) => {
+      const pose = restPose(), H = leer(ajustarManos(clip(p, () => 1), 1, PALMA, ambas, 1).frames, 3); solveHand(pose, "right", H, handWorldQ("right", H)); const G = avatarHandPoints(pose, "right") as P3[];
+      const u = (a: number) => rigMath.norm(rigMath.sub(G[a + 1], G[a])), entre = (a: number) => (Math.acos(Math.min(1, rigMath.dot(u(a), u(a + 1)))) * 180) / Math.PI; return [5, 9, 13, 17].map((b) => entre(b) + entre(b + 1));
+    };
+    const antes = { ...PESOS }, estirados = doblez(dedos(1.2)), cortos = doblez(dedos(1));
+    try { Object.assign(PESOS, AJUSTE_6); expect(Math.min(...estirados)).toBeGreaterThan(65); expect(Math.max(...doblez(dedos(1.2)))).toBeLessThan(58); expect(doblez(dedos(1))).toEqual(cortos); } finally { Object.assign(PESOS, antes); }
   });
   it("cuarta vuelta (D-I8-36): correr la mano mueve sus 21 puntos en el plano y nada más", () => {
     const f = clip(mano(10), () => 1); f.set([0.5, 0.5, 0, 1], (2 * K + 100) * 4); const d = Array.from({ length: T }, (_, t) => (t === 2 ? ([0.1, 0.05] as const) : null)), g = correrManos(f, 2, { left: d, right: d });
