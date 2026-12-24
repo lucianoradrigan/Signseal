@@ -980,7 +980,7 @@ De las 40 palabras, 34 están claras y 6 dependen de una duda. En las 34 hay 6 d
 | Contacto quitado a propósito | sin medir | Woman 24 de 24, Man **18 de 24** |
 
 - **Solo cumple la primera condición de cuatro.** Con una bastaba para no adoptarla. `contacto_cara` no cambia y ningún estado cambia por P-30.
-- **Por qué falla:** ASL-LEX tiene otra seña para TOAST y SUNSET, o la misma palabra con otro lugar, y ahí la medida deja de juzgar un contacto que en el video existe. En EAT la yema de Man roza la barba en un solo cuadro. En Man, las yemas que atraviesan la barba siguen a menos de 2,5 cm al alejarlas 6 cm.
+- **Dónde falla:** en TOAST y SUNSET, ASL-LEX pone la seña en otro lugar y la medida deja de juzgar un contacto que en el video se ve. En EAT, que yo vi sin contacto, da 1,6 cm en Woman y 0,1 cm en Man. TRINITY se le escapa a las dos. En Man, 6 de 24 siguen a menos de 2,5 cm con las yemas 6 cm más lejos. De EAT y de esas 6 no busqué la causa.
 - **Lo que queda:** de las 15 palabras claras que la medida de hoy marca, 10 son falsas alarmas: conviene leer ese motivo como "revisar". No se prueba otra variante sobre las mismas 40: ya se conocen las respuestas.
 - `apps/web/audit/contacto.ts` y `tools/audit/p30.mjs` quedan para rehacer la prueba; nada de la app ni del banco los usa.
 

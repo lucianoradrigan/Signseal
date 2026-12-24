@@ -13,7 +13,7 @@ import { medirLetra, medirPalabra, medirSerie, recorrer, serieDe, tramoDe } from
 import { compararLetra, serieAvatar, U2 } from "./proyeccion";
 import type { Rasgo } from "./rasgos";
 import { type RefLetra, refLetras } from "./referencia";
-import { conLugar, masAbajo, medirZonas } from "./zonas";
+import { conLugar, lugarDe, masAbajo, medirZonas } from "./zonas";
 
 export interface Control { control: string; avatar: Quien; ok: boolean; detalle: string }
 const dar = (rs: Rasgo[], id: string) => rs.find((r) => r.id === id)!;
@@ -79,10 +79,13 @@ export async function autoprueba(quienes: readonly Quien[] = QUIENES): Promise<C
     pon("mano espejada en palabras", { ok: nE >= 12 && okE / nE >= 0.9, detalle: `palma falla en ${pct(okE, nE)} que antes pasaban; no: ${noE.join(", ") || "ninguna"}` });
     pon("puño y mano abierta", { ok: nG >= 12 && okG / nG >= 0.9, detalle: `dedos falla con uno de los dos en ${pct(okG, nG)} medibles; no: ${noG.join(", ") || "ninguna"}` });
     pon("mano que salta un cuadro", { ok: nS >= 12 && okS / nS >= 0.9, detalle: `salto falla en ${pct(okS, nS)} que antes pasaban; no: ${noS.join(", ") || "ninguna"}` });
-    if (q === "man") {   // D-I8-53: decide solo en Man y compara con Woman; la primera mitad de la lista se puede quedar sin tramos que medir
-      const dos = { man: av, woman: await cargarAvatar(glb("woman")) }, vistas: { g: string; v: number }[] = [];
-      for (const g of conLugar(cat.signs.map((s) => s.glosa), 40)) { if (vistas.length === 24) break; const v = medirZonas(dos, await palabra(cat, buscar(cat, g)!), undefined, masAbajo(0.85)).medidas.man[0].valor; if (Number.isFinite(v)) vistas.push({ g, v }); }
-      const no = vistas.filter((x) => x.v <= U2.zona); pon("mano en otra zona del cuerpo", { ok: vistas.length === 24 && no.length <= 2, detalle: `zona falla en ${pct(24 - no.length, vistas.length)} con la mano 0,85 más abajo; no: ${no.map((x) => `${x.g} (${x.v})`).join(", ") || "ninguna"}` });
+    if (q === "man") {   // D-I8-53 y D-I8-59: los dos avatares a la vez; una parte de la lista se puede quedar sin tramos que medir
+      const dos = { man: av, woman: await cargarAvatar(glb("woman")) }, G = cat.signs.map((s) => s.glosa), h = (g: string) => createHash("sha256").update(`P31-control:${g}`).digest("hex");
+      for (const [que, id, lista] of [["mano en otra zona del cuerpo", "zona", conLugar(G, 40)], ["mano en otra zona, según el video", "zona_video", G.filter((g) => !lugarDe(g)).sort((a, b) => (h(a) < h(b) ? -1 : 1)).slice(0, 80)]] as const) {
+        const vistas: { g: string; v: Record<Quien, number> }[] = [];
+        for (const g of lista) { if (vistas.length === 24) break; const m = medirZonas(dos, await palabra(cat, buscar(cat, g)!), undefined, masAbajo(0.85)).medidas, v = { woman: dar(m.woman, id).valor, man: dar(m.man, id).valor }; if (Number.isFinite(v.man)) vistas.push({ g, v }); }
+        for (const x of QUIENES) { const no = vistas.filter((y) => y.v[x] <= U2.zona); out.push({ control: que, avatar: x, ok: vistas.length === 24 && no.length <= 2, detalle: `${id} falla en ${pct(24 - no.length, vistas.length)} con la mano 0,85 más abajo; no: ${no.map((y) => `${y.g} (${y.v[x]})`).join(", ") || "ninguna"}` }); }
+      }
     }
     pon("brazo que el video no muestra", { ok: nB >= 6 && okB / nB >= 0.9, detalle: `brazo_de_mas falla en ${pct(okB, nB)} con ese brazo fuera del video; no: ${noB.join(", ") || "ninguna"}` });
   }

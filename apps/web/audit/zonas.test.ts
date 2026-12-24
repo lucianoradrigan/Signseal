@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Cuadro } from "./avatar";
 import type { P3 } from "./geom";
 import type { Serie } from "./proyeccion";
-import { lugarDe, puntosEn, rachas, sale, salidaDe } from "./zonas";
+import { lugarDe, puntosEn, rachas, sale, salidaDe, zonaDelVideo } from "./zonas";
 
 const MENTON = 0.27, cara = { c: [0, 0.55] as [number, number], rx: 0.2, ry: 0.28 };
 /** una mano con todos sus puntos en (x, y), en anchos de hombro, durante `n` cuadros */
@@ -17,6 +17,10 @@ describe("zonas del cuerpo (P-28, D-I8-53)", () => {
   it("mide cuánto se sale por arriba o por abajo, según el mentón de cada cuerpo", () => {
     expect(sale("cuello", 0.1, MENTON)).toBe(0); expect(sale("cuello", 0.1, 0.04)).toBeCloseTo(0.06); expect(sale("cuello", -0.1, 0.04)).toBeCloseTo(0.1);
     expect(sale("cara", -0.1, 0.04)).toBeCloseTo(0.14); expect(sale("cara", 0.5, 0.04)).toBe(0); expect(sale("pecho", -0.8, 0.04)).toBeCloseTo(0.1); expect(sale("pecho", 0.2, 0.04)).toBeCloseTo(0.2);
+  });
+  it("la zona del video es la que más cuadros ocupa; si casi siempre está fuera, ninguna (D-I8-59)", () => {
+    const une = (...x: [number, number, number][]): Serie => { const p = x.map(([a, b, n]) => serie(a, b, n)); return { T: p.reduce((s, q) => s + q.T, 0), razon: 0.33, mano: { left: p.flatMap((q) => q.mano.left), right: p.flatMap((q) => q.mano.right) } }; }, z = (s: Serie) => zonaDelVideo(s, () => cara, 1, { a: 0, b: s.T });
+    expect(z(une([0, 0.5, 6], [0.1, -0.3, 4]))).toBe("cara"); expect(z(une([0, 0.5, 4], [0.1, -0.3, 6]))).toBe("pecho"); expect(z(une([0, 0.5, 4], [0.9, 0.1, 6]))).toBeNull(); expect(zonaDelVideo(serie(0, 0.1, 0), () => cara, 1, { a: 0, b: 0 })).toBeNull();
   });
   it("hacen falta tres cuadros seguidos en la misma zona", () => {
     const r = (z: string) => rachas({ a: 0, b: z.length }, "right", (t) => (z[t] === "." ? null : { z: z[t] === "c" ? "cara" : "pecho", J: [8] })).map((q) => [q.a, q.b, q.z]);
