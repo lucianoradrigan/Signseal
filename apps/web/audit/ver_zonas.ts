@@ -13,7 +13,7 @@ export default async function ([salida, parte = "0", de = "1", conocidas]: strin
   const control = new Set(conLugar(cat.signs.map((s) => s.glosa), 40)), out: unknown[] = [];
   for (const [i, s] of cat.signs.filter((x) => !conocidas || lugarDe(x.glosa)).entries()) {
     if (i % Number(de) !== Number(parte)) continue;
-    const a = await palabra(cat, s), L = lugarDe(s.glosa), z = medirZonas(av, a), v = (r: { valor: number }[]) => r.map((x) => (Number.isFinite(x.valor) ? x.valor : null));
+    const a = await palabra(cat, s), L = lugarDe(s.glosa), z = medirZonas(av, a, L, undefined, true), v = (r: { valor: number }[]) => r.map((x) => (Number.isFinite(x.valor) ? x.valor : null));
     const bajo = control.has(s.glosa) ? medirZonas(av, a, L, masAbajo(0.85)).medidas.man[0].valor : undefined;
     out.push({ glosa: s.glosa, orden: h(s.glosa), L, toques: z.toques, woman: v(z.medidas.woman), man: v(z.medidas.man), tramos: z.tramos.map(({ J: _, ...x }) => x), ...(bajo === undefined ? {} : { bajo: Number.isFinite(bajo) ? bajo : null }) });
   }

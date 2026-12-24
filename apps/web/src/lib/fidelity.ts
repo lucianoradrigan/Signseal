@@ -8,11 +8,19 @@ import flags from "./avatarFlags.json";
 import tabla from "./fidelity.json";
 
 export type Estado = "ROJA" | "AMARILLA" | "VERDE" | "VALIDADA";
+/** palabras cuyo video no muestra su seña (I8, P-21): DELETREADA se deletrea con un aviso; TITULO es un título de capítulo y no sale en Words */
+export type NotShown = "spelled" | "title";
 export type Fidelity = "low" | "unreviewed" | "reviewed";
 /** `letters_i8` y `signs_i8`: las versiones nuevas que elige `private/i8/activos.json`; sin ese manifiesto valen las otras */
 export interface FidelityTable { letters: Record<string, string>; letters_i8?: Record<string, string>; signs: Record<string, string>; signs_i8?: Record<string, string> }
 
 const I3_SIGNS = new Set(flags.signs), I3_LETTERS = new Set(flags.letters);
+
+/** ¿el clip de esta palabra se puede mostrar? `id`: el del clip (LP:…) */
+export function notShown(id: string, i8 = false, t: FidelityTable = tabla): NotShown | null {
+  const e = (i8 ? t.signs_i8 : t.signs)?.[id];
+  return e === "DELETREADA" ? "spelled" : e === "TITULO" ? "title" : null;
+}
 
 /**
  * `clean`: el movimiento sale de un clip horneado y no del solver en vivo, que es lo que midió I3. Sin `id` no es una

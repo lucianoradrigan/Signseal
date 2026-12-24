@@ -32,7 +32,7 @@ function leerUrl(u: string): Response {
 const datos = <T,>(n: string) => JSON.parse(readFileSync(path.join(RELEASE, "datos", n), "utf8")) as T;
 
 export interface Catalogo { lib: ClipLib; alpha: AlphaEntry[]; signs: Sign[]; byId: Map<string, LpEntry> }
-const vocabulario = async () => withLifeprint(datos<{ senas: Sign[] }>("lexico.json").senas, await loadLifeprint());
+const vocabulario = async () => withLifeprint(datos<{ senas: Sign[] }>("lexico.json").senas, await loadLifeprint(), () => null);   // también los clips que la app ya no muestra (P-21)
 /** SIGNSEAL_CAMINO=filtro,contacto,formas,suave,profundidad,cara (o `hoy`): mide con otros pasos que los de la app, sin cambiarla (T10, D-I8-21) */
 function camino(lib: ClipLib) {
   const p = process.env.SIGNSEAL_CAMINO?.split(","); if (!p) return;

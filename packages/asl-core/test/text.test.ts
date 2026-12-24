@@ -44,6 +44,12 @@ describe("resolución de texto (I2.2)", () => {
     // dentro de una frase, la letra también se deletrea; "I" es la variante de ME
     expect(resolveText("I look c", lex).map((x) => (x.kind === "sign" ? x.sign_id : x.letters.join("")))).toEqual(["LP:me", "S:look1", "C"]);
   });
+  it("una palabra sin seña que mostrar se deletrea entera, aunque otra la tenga como variante (I8, P-21)", () => {
+    const lex = [{ sign_id: "S:play", glosa: "play", variantes_de_glosa: ["game"] }, { sign_id: "S:good", glosa: "good" }, { sign_id: "LP:game", glosa: "game", variantes_de_glosa: ["match"], spell: true }, { sign_id: "LP:ga", glosa: "good afternoon", spell: true }];
+    expect(resolveText("game", lex)).toEqual([{ kind: "spell", text: "game", letters: [..."GAME"], reason: "no_sign", moving: [] }]);
+    expect(resolveText("good afternoon match", lex).map((x) => (x.kind === "sign" ? x.sign_id : `${x.letters.join("")} ${x.reason}`))).toEqual(["GOODAFTERNOON no_sign", "MATCH not_in_lexicon"]);
+    expect(resolveText("play good", lex).map((x) => x.kind)).toEqual(["sign", "sign"]);
+  });
   it("texto vacío o solo puntuación → nada", () => { expect(resolveText(" ?!. ", LEX)).toEqual([]); });
   it("léxico real del paquete: 'thank you' y variantes", () => {
     const p = "/mnt/datos/asl-datset/release/modelos-v1.0.1/datos/lexico.json";

@@ -55,13 +55,15 @@ function resolucion(e) {
   const m = json(e.fuente === "lhts" ? path.join(DATOS, "derived/learnhowtosign/landmarks", `${e.clip}.json`) : path.join(DATOS, "derived/lifeprint_signs", `${e.video_id}.json`));
   return m?.w ? `${m.w}x${m.h}` : null;
 }
+/** P-21: la app no muestra el clip de estas; DELETREADA se deletrea y TITULO no sale en Words. Misma regla que `notShown` (lib/fidelity.ts) */
+const estados = json(path.join(ROOT, "apps/web/src/lib/fidelity.json")), fuera = (e) => { const x = (e.i8 ? estados.signs_i8 : estados.signs)[`LP:${e.glosa}`]; return x === "DELETREADA" || x === "TITULO" ? { fuera: x } : {}; };
 const avisos = [];
 const palabras = visibles.map((s) => {
   const e = byId.get(s.sign_id);
   if (e) {
     const f = path.join(PRIV, e.file), n = existsSync(f) ? readFileSync(f).length / FR : null;
     if (n !== e.n) avisos.push(`${s.glosa}: el índice dice ${e.n} cuadros y el archivo tiene ${n}`);
-    return { glosa: s.glosa, id: s.sign_id, fuente: e.fuente, ...(e.i8 ? { i8: true } : {}), sha256: n === null ? null : sha(f).slice(0, 12), fps: red(e.fps), cuadros: e.n,
+    return { glosa: s.glosa, id: s.sign_id, fuente: e.fuente, ...(e.i8 ? { i8: true } : {}), ...fuera(e), sha256: n === null ? null : sha(f).slice(0, 12), fps: red(e.fps), cuadros: e.n,
       dur_video_s: red(e.n / e.fps), dur_mostrada_s: red(mostrados(e.n, e.fps) / 30), resolucion: resolucion(e) };
   }
   const p = plant.get(s.sign_id), limpio = pub[`sign_${s.sign_id}`];
@@ -83,7 +85,7 @@ const activos = Object.fromEntries(["models/avatar_asl_mujer.glb", "models/avata
   "avatars/private/lifeprint/index.json", "avatars/private/lhts/index.json"].map((f) => [f, existsSync(path.join(PUB, f)) ? sha(path.join(PUB, f)) : null]));
 const resumen = {
   letras: letras.length, letras_por_fuente: cuenta(letras, (x) => x.fuente), letras_iguales_a_las_publicas: letras.filter((x) => x.igual_a_publica).map((x) => x.letra),
-  palabras: palabras.length, palabras_por_fuente: cuenta(palabras, (x) => x.fuente), palabras_por_fps: cuenta(palabras, (x) => x.fps),
+  palabras: palabras.filter((p) => p.fuera !== "TITULO").length, deletreadas: palabras.filter((p) => p.fuera === "DELETREADA").length, titulos_fuera: palabras.filter((p) => p.fuera === "TITULO").length, palabras_por_fuente: cuenta(palabras, (x) => x.fuente), palabras_por_fps: cuenta(palabras, (x) => x.fps),
   palabras_por_resolucion: cuenta(palabras, (x) => x.resolucion), glosas_repetidas: rep,
   del_diccionario_de_205: visibles.filter((s) => !s.sign_id.startsWith("LP:")).length, solo_video: extra.length,
   diferencia_de_duracion_mayor_a_1_cuadro: palabras.filter((p) => Math.abs(p.dur_video_s - p.dur_mostrada_s) * 30 > 1).map((p) => p.glosa),

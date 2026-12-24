@@ -2,10 +2,12 @@
  * Texto → Seña (I2.2): resolución de una frase en inglés a "chips" de seña (léxico) o de deletreo (alfabeto).
  * Palabra por palabra, NO gramática de ASL. Función pura (sin DOM).
  */
-export interface LexEntry { sign_id: string; glosa: string; variantes_de_glosa?: string[] }
+/** `spell`: está en la lista pero no hay una seña que mostrar, así que se deletrea entera (I8, P-21) */
+export interface LexEntry { sign_id: string; glosa: string; variantes_de_glosa?: string[]; spell?: boolean }
+type SpellReason = "not_in_lexicon" | "number" | "no_sign";
 export type Chip =
   | { kind: "sign"; text: string; sign_id: string; gloss: string }
-  | { kind: "spell"; text: string; letters: string[]; reason: "not_in_lexicon" | "number"; moving: string[] };
+  | { kind: "spell"; text: string; letters: string[]; reason: SpellReason; moving: string[] };
 
 /** letras del alfabeto con movimiento (se muestran estáticas por ahora) */
 export const MOVING_LETTERS = ["J", "Z"];
@@ -36,7 +38,9 @@ export function tokenize(text: string): string[] {
 export function lexIndex(lex: LexEntry[]): Map<string, LexEntry> {
   const m = new Map<string, LexEntry>();
   const key = (s: string) => tokenize(s.replace(/_/g, " ")).join(" ");
+  for (const e of lex) if (e.spell && !/^[a-z]$/.test(key(e.glosa))) m.set(key(e.glosa), e);     // primero, y solo con su nombre: si otra seña lo tiene como variante, tampoco se muestra esa
   for (const e of lex) {
+    if (e.spell) continue;
     if (/^[a-z]$/.test(key(e.glosa))) continue;                                              // una "palabra" de una letra es la letra: se deletrea (I8, P-05)
     const ks = [e.glosa, ...(e.variantes_de_glosa ?? []).map((v) => v.replace(/\d+$/, ""))];   // "DOG1" → "dog"
     for (const k of ks) { const kk = key(k); if (kk && !m.has(kk)) m.set(kk, e); }
@@ -44,7 +48,7 @@ export function lexIndex(lex: LexEntry[]): Map<string, LexEntry> {
   return m;
 }
 
-const spell = (text: string, reason: "not_in_lexicon" | "number"): Chip => {
+const spell = (text: string, reason: SpellReason): Chip => {
   const letters = text.toUpperCase().replace(/[^A-Z]/g, "").split("");
   return { kind: "spell", text, letters, reason, moving: letters.filter((l) => MOVING_LETTERS.includes(l)) };
 };
@@ -73,7 +77,8 @@ export function resolveText(text: string, lex: LexEntry[] | Map<string, LexEntry
       if (e) { hit = { e, n }; break; }
     }
     if (hit) {
-      out.push({ kind: "sign", text: toks.slice(i, i + hit.n).map((x) => x.w).join(" "), sign_id: hit.e.sign_id, gloss: hit.e.glosa });
+      const text = toks.slice(i, i + hit.n).map((x) => x.w).join(" ");
+      out.push(hit.e.spell ? spell(text, "no_sign") : { kind: "sign", text, sign_id: hit.e.sign_id, gloss: hit.e.glosa });
       i += hit.n;
     } else { out.push(spell(toks[i].w, toks[i].num ? "number" : "not_in_lexicon")); i++; }
   }

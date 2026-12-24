@@ -38,7 +38,8 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
   const alpha = useDatos<AlphaEntry[]>("alfabeto.json").data;
   const { data: cat } = useCatalog();
   const mirrored = useSettings((s) => s.dominantHand) === "left";
-  const idx = useMemo(() => (signs ? lexIndex(signs) : null), [signs]);
+  const idx = useMemo(() => (signs ? lexIndex(signs.map((s) => (lpx?.spelled.has(s.sign_id) ? { ...s, spell: true } : s))) : null), [signs, lpx]);
+  const conSena = useMemo(() => signs?.filter((s) => !lpx!.spelled.has(s.sign_id)), [signs, lpx]);
   const example = !embedded && !q;
   const shownQ = q || (example ? EXAMPLE : "");
   const chips = useMemo(() => (idx && shownQ ? resolveText(shownQ, idx) : []), [idx, shownQ]);
@@ -54,6 +55,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
   const submit = (v: string) => { if (embedded) setLocalQ(v.trim()); else void nav({ to: "/look-up", search: { q: v.trim() || undefined } }); setActive(0); };
   useEffect(() => { if (q && chips.length) onShown?.(q, chips); }, [q, chips.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const hasNumber = chips.some((c) => c.kind === "spell" && c.reason === "number");
+  const noSign = chips.flatMap((c) => (c.kind === "spell" && c.reason === "no_sign" ? [c.text] : []));
   const hasMoving = chips.some((c) => c.kind === "spell" && c.moving.length > 0);
 
   return (
@@ -74,6 +76,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
             {chips.map((c, i) => <ChipView key={i} c={c} active={i === activeChip} onShow={() => setActive(clips.findIndex((x) => x.chip === i))} nc={!!cat?.ncEnabled} />)}
           </ul>
           {hasNumber && <p className="text-sm text-muted">Numbers are fingerspelled as English words for now (number signs are not in SignSeal yet).</p>}
+          {noSign.length > 0 && <Notice tone="amber"><span data-testid="no-sign">No sign available yet for {noSign.map((w) => `“${w}”`).join(", ")}, so the signer fingerspells it.</span></Notice>}
           {hasMoving && <p className="text-sm text-muted">J and Z move: the signer traces them in the air (J with the little finger, Z with the index).</p>}
           {clipsQ.isLoading && <p aria-live="polite">Loading the references…</p>}
           {clipsQ.isError && <Notice role="alert" tone="rose">Couldn't load a reference: {String(clipsQ.error)}</Notice>}
@@ -92,7 +95,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
           )}
         </section>
       )}
-      {!embedded && <Dictionary signs={signs} onPick={(g) => { setText(g); submit(g); }} />}
+      {!embedded && <Dictionary signs={conSena} onPick={(g) => { setText(g); submit(g); }} />}
     </div>
   );
 }
@@ -104,7 +107,7 @@ function ChipView({ c, active, onShow, nc }: { c: Chip; active: boolean; onShow:
       <button onClick={onShow} aria-current={active || undefined} data-kind={c.kind}
         className={cn("min-h-12 rounded-xl px-4 py-2 text-left ring-1", active ? "bg-teal-900 text-paper ring-teal-900" : "bg-white ring-black/10 hover:bg-teal-100")}>
         <span className="block font-semibold">{c.kind === "sign" ? c.gloss : c.letters.join("-")}</span>
-        <span className={cn("block text-xs", active ? "text-teal-100" : "text-muted")}>{c.kind === "sign" ? "sign" : c.reason === "number" ? "number, fingerspelled" : "fingerspelled"}</span>
+        <span className={cn("block text-xs", active ? "text-teal-100" : "text-muted")}>{c.kind === "sign" ? "sign" : c.reason === "number" ? "number, fingerspelled" : c.reason === "no_sign" ? "no sign available, fingerspelled" : "fingerspelled"}</span>
       </button>
     </li>
   );

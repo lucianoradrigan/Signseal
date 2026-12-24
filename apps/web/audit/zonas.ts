@@ -72,10 +72,10 @@ export const masAbajo = (d: number) => (C: Cuadro[]): Cuadro[] => C.map((c) => {
 /** `n` palabras con lugar conocido en la cara, el cuello o el pecho, por hash */
 export const conLugar = (glosas: string[], n: number) => { const h = (g: string) => createHash("sha256").update(`T14-zona:${g}`).digest("hex"); return glosas.filter((g) => { const L = lugarDe(g); return L && L.zona !== "fuera"; }).sort((a, b) => (h(a) < h(b) ? -1 : 1)).slice(0, n); };
 /** `cambiar`: para introducir un error en Man */
-export function medirZonas(av: Record<Quien, AvatarNode>, a: Animacion & { ref: Referencia | null }, L: Lugar = lugarDe(a.glosa), cambiar?: (C: Cuadro[]) => Cuadro[]): Zonas {
+export function medirZonas(av: Record<Quien, AvatarNode>, a: Animacion & { ref: Referencia | null }, L: Lugar = lugarDe(a.glosa), cambiar?: (C: Cuadro[]) => Cuadro[], /** mide también las palabras en que no decide nada (ver_zonas.ts) */ todas = false): Zonas {
   const nada = (v = NaN): Rasgo[] => [medida("zona", "cuánto sale la mano de su zona: cara, cuello o pecho (anchos de hombro)", v, "max", U2.zona), medida("contacto_cuerpo", "contacto con el cuello o el pecho: distancia de la piel (m)", NaN, "max", U2.contacto)];
   const informa = (rs: Rasgo[], q: Quien) => (q === "man" ? rs : rs.map((r) => ({ ...r, ok: null })));
-  if (!a.ref || a.ref.girada) return { medidas: { woman: informa(nada(), "woman"), man: nada() }, tramos: [], toques: [] };
+  if (!a.ref || a.ref.girada || (!todas && (!L || L.zona === "fuera"))) return { medidas: { woman: informa(nada(), "woman"), man: nada() }, tramos: [], toques: [] };
   const S = a.ref.hombros, { serie, cara } = serieDe(a, a.ref), tr = tramoDe(a), menton = (q: Quien) => av[q].ctl.reach.face?.chin ?? NaN;
   // en qué zona está la mano del video: la de ASL-LEX si se conoce; si no, la que tiene más puntos
   const zonaEn = (h: Lado, t: number, todas: boolean) => { const zs = L && !todas ? (L.zona === "fuera" ? [] : [L.zona]) : (["cara", "cuello", "pecho"] as Zona[]); return zs.map((z) => ({ z, J: puntosEn(serie, cara(t), S, h, t, z) })).sort((x, y) => y.J.length - x.J.length).filter((x) => x.J.length)[0] ?? null; };

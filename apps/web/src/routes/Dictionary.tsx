@@ -29,6 +29,7 @@ export default function Dictionary() {
           <li key={s.sign_id}>
             <Link to="/dictionary/$signId" params={{ signId: s.sign_id }} className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-black/5 hover:bg-teal-100">
               <span className="text-lg capitalize">{s.glosa}</span>
+              {plat?.spelled.has(s.sign_id) && <Badge tone="amber">{t("dictionary.spelled")}</Badge>}
               {lim?.some((l) => l.sign_id === s.sign_id && l.ui_warning) && <Badge tone="amber">{t("dictionary.limitation")}</Badge>}
             </Link>
           </li>

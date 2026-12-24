@@ -17,7 +17,7 @@ export default function DictionaryEntry() {
   const { data: cat } = useCatalog();
   const plat = usePlatformSigns();
   const sign = plat?.all.find((s) => s.sign_id === signId);
-  const lpe = plat?.byId.get(signId);
+  const lpe = plat?.byId.get(signId), spelled = !!plat?.spelled.has(signId);
   const lim = useLimitations().data?.find((l) => l.sign_id === signId && l.ui_warning);
   const mirrored = useSettings((s) => s.dominantHand) === "left";
   const detail = useQuery({ queryKey: ["api", "sign", signId], retry: false, enabled: !isLp(signId),
@@ -34,13 +34,17 @@ export default function DictionaryEntry() {
           <section className="space-y-2"><Link to="/look-up" search={{ q: sign.glosa }} className={buttonVariants({ size: "lg" })} data-testid="watch-avatar">Watch on the avatar</Link>
             <p className="text-sm text-muted">Motion extracted from {lpSource(lpe)}, used here as a local reference only.</p></section>
         )}
-        {!lpe && sign.plantilla && cat && (
+        {spelled && (
+          <section className="space-y-2"><Notice tone="amber"><span data-testid="no-sign">{t("dictionary.noSign")}</span></Notice>
+            <Link to="/look-up" search={{ q: sign.glosa }} className={buttonVariants({ size: "lg" })} data-testid="watch-avatar">{t("dictionary.watchSpelled")}</Link></section>
+        )}
+        {!lpe && !spelled && sign.plantilla && cat && (
           <section aria-labelledby="tpl"><h2 id="tpl" className="mb-2 text-xl font-semibold">{t("dictionary.template")}</h2>
             <TemplatePlayer url={`/artifacts/${cat.index.package}/datos/${sign.plantilla}`} mirrored={mirrored} gloss={sign.glosa} /></section>
         )}
         <div className="space-y-4">
           {lim && <Notice tone="amber">{t("practice.limitation", { reason: lim.reason })}</Notice>}
-          {cat?.ncEnabled && !isLp(sign.sign_id) && (
+          {cat?.ncEnabled && !spelled && !isLp(sign.sign_id) && (
             <Link to="/practice/words" search={{ sign: sign.sign_id }} className={buttonVariants({ size: "lg" })}>{t("dictionary.practice")}</Link>
           )}
           {cat?.ncEnabled && ph && (

@@ -9,17 +9,20 @@ import { useMemo, useState } from "react";
 import { SignPlayer, useAslAvatars } from "@/components/SignPlayer";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge, Card, Notice } from "@/components/ui/card";
-import { useCatalog } from "@/lib/catalog";
-import { signClip } from "@/lib/clips";
+import { useCatalog, useDatos } from "@/lib/catalog";
+import { type AlphaEntry, letterClip, signClip } from "@/lib/clips";
 import { isLp, lpOfClip, lpSource, usePlatformSigns, WH } from "@/lib/lifeprint";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
+
+const LETTER_FRAMES = 15;                         // como en Look up: 0,5 s por letra a 1×
 
 export default function Words() {
   const search = useSearch({ strict: false }) as { w?: string };
   const nav = useNavigate();
   const plat = usePlatformSigns();
   const { data: cat } = useCatalog();
+  const alpha = useDatos<AlphaEntry[]>("alfabeto.json").data;
   const mirrored = useSettings((s) => s.dominantHand) === "left";
   const newAvatars = useAslAvatars();
   const [f, setF] = useState("");
@@ -31,9 +34,11 @@ export default function Words() {
   }, [all, f, onlyWh]);
   const sign = all.find((s) => s.sign_id === search.w) ?? all.find((s) => s.glosa === "what") ?? all[0];
   const pick = (id: string) => void nav({ to: "/words", search: { w: id }, replace: true });
+  // P-21: su video no muestra esta seña; en vez de enseñar otra, se deletrea
+  const spelled = !!sign && !!plat?.spelled.has(sign.sign_id);
   const clipQ = useQuery({
-    queryKey: ["word-clip", sign?.sign_id, plat?.byId.size ?? 0], enabled: !!sign && !!cat, staleTime: Infinity,
-    queryFn: async () => [await signClip(sign!, plat!.byId.get(sign!.sign_id), cat!.index.package)],
+    queryKey: ["word-clip", sign?.sign_id, plat?.byId.size ?? 0, spelled], enabled: !!sign && !!cat && (!spelled || !!alpha), staleTime: Infinity,
+    queryFn: async () => spelled ? [...sign!.glosa.toUpperCase().replace(/[^A-Z]/g, "")].map((L) => letterClip(L, alpha!, LETTER_FRAMES)) : [await signClip(sign!, plat!.byId.get(sign!.sign_id), cat!.index.package)],
   });
   return (
     <div className="space-y-6">
@@ -55,7 +60,7 @@ export default function Words() {
                 <button type="button" onClick={() => pick(s.sign_id)} aria-current={s.sign_id === sign?.sign_id || undefined}
                   className={cn("flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left capitalize",
                     s.sign_id === sign?.sign_id ? "bg-teal-900 text-paper" : "hover:bg-teal-100")}>
-                  {s.glosa}{WH.has(s.glosa.toLowerCase()) && <span className={cn("text-xs font-semibold", s.sign_id === sign?.sign_id ? "text-teal-100" : "text-teal-700")}>WH</span>}
+                  {s.glosa}{plat?.spelled.has(s.sign_id) && <span className={cn("text-xs font-semibold normal-case", s.sign_id === sign?.sign_id ? "text-teal-100" : "text-muted")}>spelled</span>}{WH.has(s.glosa.toLowerCase()) && <span className={cn("text-xs font-semibold", s.sign_id === sign?.sign_id ? "text-teal-100" : "text-teal-700")}>WH</span>}
                 </button>
               </li>
             ))}
@@ -63,6 +68,7 @@ export default function Words() {
         </Card>
         <section className="space-y-4" aria-label="Sign">
           {sign && <h2 className="font-display text-4xl font-semibold capitalize text-teal-900" data-testid="word-title">{sign.glosa}</h2>}
+          {spelled && <Notice tone="amber"><span data-testid="no-sign">No sign available for this word yet, so the signer fingerspells it.</span></Notice>}
           {clipQ.isError && <Notice role="alert" tone="rose">Couldn&apos;t load this sign: {String(clipQ.error)}</Notice>}
           {clipQ.data ? <SignPlayer key={sign!.sign_id} clips={clipQ.data} mirrored={mirrored} handZoom /> : !clipQ.isError && <p aria-live="polite">Loading the sign…</p>}
           <div className="flex flex-wrap items-start gap-4">
@@ -73,7 +79,7 @@ export default function Words() {
                 ? "The Woman and Man avatars are original characters made for SignSeal from its own reference drawings; textures generated with MV-Adapter (Apache 2.0) and Stable Diffusion 2.1 (CreativeML Open RAIL++-M)."
                 : "The Woman and Man avatars are built with MPFB 2 from MakeHuman assets (CC0)."}</p>
             </div>
-            {sign && cat?.ncEnabled && !isLp(sign.sign_id) && !isLp(clipQ.data?.[0]?.id)
+            {sign && cat?.ncEnabled && !spelled && !isLp(sign.sign_id) && !isLp(clipQ.data?.[0]?.id)
               ? <Link to="/practice/words" search={{ sign: sign.sign_id }} className={buttonVariants()}><Camera aria-hidden className="h-5 w-5" /> Practice this sign</Link>
               : <p className="text-sm text-muted">Camera practice for words is coming.</p>}
           </div>

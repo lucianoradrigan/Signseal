@@ -69,6 +69,36 @@ test("Texto → Seña: THANK YOU es una seña en esta máquina", async ({ page, 
   await expect(chips.nth(1)).toContainText("Y-O-U");
 });
 
+/** I8 (P-21): el video de estas palabras no muestra su seña (APARTMENT y GOOD AFTERNOON eran la seña británica): se deletrean, con un aviso. */
+test("Words y Look up: sin una seña válida, la palabra se deletrea con un aviso", async ({ page, request }) => {
+  const idx = await request.get("/avatars/private/lhts/index.json");
+  test.skip(!/json/.test(idx.headers()["content-type"] ?? ""), "sin videos de referencia en esta máquina");
+  const pedidos: string[] = [];
+  page.on("request", (r) => { if (r.url().includes(".f16")) pedidos.push(r.url()); });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const player = page.getByTestId("sign-player"), aviso = page.getByTestId("no-sign");
+  for (const [w, letra] of [["apartment", "A"], ["good afternoon", "G"], ["computer", "C"]]) {
+    await page.goto(`/words?w=${encodeURIComponent(`LP:${w}`)}`);
+    await expect(page.getByTestId("word-title")).toHaveText(w);
+    await expect(aviso).toContainText("No sign available");
+    await expect(player).toHaveAttribute("data-clip-key", `letter_${letra}`);
+    await expect(page.getByTestId("lifeprint-note")).toHaveCount(0);
+    await page.goto(`/look-up?q=${encodeURIComponent(w)}`);
+    await expect(page.getByTestId("chips").locator("li")).toHaveCount(1);
+    await expect(page.getByTestId("chips").locator("button")).toHaveAttribute("data-kind", "spell");
+    await expect(aviso).toContainText(w);
+    await expect(player).toHaveAttribute("data-clip-key", `letter_${letra}`);
+  }
+  expect(pedidos, "no se descarga ningún clip de seña").toEqual([]);
+  // un título de capítulo no sale en Words; una palabra con seña no lleva el aviso
+  await page.goto("/words");
+  await page.getByTestId("words-filter").fill("tips");
+  await expect(page.getByTestId("words-list").getByRole("button", { name: "tips", exact: true })).toHaveCount(0);
+  await page.goto("/words?w=LP%3Agood%20morning");
+  await expect(player).toHaveAttribute("data-clip-key", "sign_LP:good morning");
+  await expect(aviso).toHaveCount(0);
+});
+
 /** I8 (P-05): el diccionario local tiene "palabras" de una letra (c a z), pero buscar una letra muestra la de Spelling. */
 test("Texto → Seña: una sola letra muestra la letra de Spelling, no el video del diccionario", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

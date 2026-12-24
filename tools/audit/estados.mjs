@@ -3,13 +3,14 @@
 //   pnpm audit:states                 escribe FIDELIDAD.md (entre las marcas), fidelity.json y avatarFlags.json
 //   pnpm audit:states --comprobar     no escribe; termina con error si alguno no corresponde a las medidas (lo usa fidelity.test.ts)
 // Entradas: docs/audit/{fidelidad_medida,revision_visual,referencias,clips_rehechos,lotes}.json y docs/ida_y_vuelta{,_mano_plantilla}.json.
+// Una palabra cuyo video no muestra su seña no lleva estado: es DELETREADA, o TITULO si es un título de capítulo, que no sale en Words (P-21, D-I8-55).
 // Nunca asigna VERDE ni VALIDADA: solo conserva las que una persona haya puesto en fidelity.json.
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const R = path.resolve(import.meta.dirname, "../.."), lee = (f) => readFileSync(path.join(R, f), "utf8"), json = (f) => JSON.parse(lee(f));
 const M = json("docs/audit/fidelidad_medida.json"), V = json("docs/audit/revision_visual.json"), REF = json("docs/audit/referencias.json"), CORTES = json("docs/audit/clips_rehechos.json"), LOTES = json("docs/audit/lotes.json"), UI = "apps/web/src/lib/fidelity.json", FL = "apps/web/src/lib/avatarFlags.json", MD = "docs/audit/FIDELIDAD.md";
-const antes = json(UI), C = M.columnas_de_valores_en_palabras, AV = ["woman", "man"], DE_PERSONA = ["VERDE", "VALIDADA"], ESTADOS = ["ROJA", "AMARILLA", ...DE_PERSONA];
+const antes = json(UI), C = M.columnas_de_valores_en_palabras, AV = ["woman", "man"], DE_PERSONA = ["VERDE", "VALIDADA"], ESTADOS = ["ROJA", "AMARILLA", ...DE_PERSONA], FUERA = ["DELETREADA", "TITULO"];
 const n = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, " ");
 
 /** ids con el nombre que se lee en la tabla; (W) o (M) si solo pasa en un avatar */
@@ -42,12 +43,13 @@ const conEstadoP = (x) => {
   const nulo = (id) => AV.every((q) => x[q].valores[C.indexOf(id)] === null), nada = Object.keys(PAL).every(nulo);
   const falta = nada ? "nada medible" : [nulo("yemas") && "forma", nulo("amplitud") && "recorrido"].filter(Boolean).join(" y ");
   const ref = [r && r.motivo, corte && (corte.resultado === "sin rehacer" ? "clip cortado, sin pausa en 8 s" : corte.resultado === "activado" ? "clip cortado" : "clip cortado; el rehecho empeora otra medida")].filter(Boolean).join("; ");
-  return { k: x.id, x, v, malos, nada, falta, ref, causas: causas(x, ref, malos), e: estado(x, malos.length > 0 || !!ref, (x.i8 ? antes.signs_i8 : antes.signs)?.[x.id]) };
+  return { k: x.id, x, v, malos, nada, falta, ref, causas: causas(x, ref, malos), e: malaRef.get(x.glosa)?.titulo ? "TITULO" : r ? "DELETREADA" : estado(x, malos.length > 0 || !!ref, (x.i8 ? antes.signs_i8 : antes.signs)?.[x.id]) };
 };
 // como en las letras: lo que se ve, y aparte la versión de antes de las palabras que tienen una nueva (T10)
-const palabras = M.palabras.map(conEstadoP), palNuevas = palabras.filter((y) => y.x.i8), palDeSiempre = [...palabras.filter((y) => !y.x.i8), ...(M.palabras_sin_i8 ?? []).map(conEstadoP)].sort((a, b) => (a.x.glosa !== b.x.glosa ? (a.x.glosa < b.x.glosa ? -1 : 1) : a.k < b.k ? -1 : 1));
+// `clips`: todo lo medido; `palabras`: lo que el avatar muestra
+const clips = M.palabras.map(conEstadoP), palabras = clips.filter((y) => !FUERA.includes(y.e)), deletreadas = clips.filter((y) => y.e === "DELETREADA"), titulos = clips.filter((y) => y.e === "TITULO"), palNuevas = clips.filter((y) => y.x.i8), nuevasVistas = palabras.filter((y) => y.x.i8), palDeSiempre = [...clips.filter((y) => !y.x.i8), ...(M.palabras_sin_i8 ?? []).map(conEstadoP)].sort((a, b) => (a.x.glosa !== b.x.glosa ? (a.x.glosa < b.x.glosa ? -1 : 1) : a.k < b.k ? -1 : 1));
 
-const fila = (nombre, xs) => `| ${nombre} | ${n(xs.length)} | 0 | ${ESTADOS.map((e) => { const c = xs.filter((y) => y.e === e).length; return DE_PERSONA.includes(e) && !c ? "—" : n(c); }).join(" | ")} |`;
+const fila = (nombre, xs, sin = []) => `| ${nombre} | ${n(xs.length + sin.length)} | 0 | ${ESTADOS.map((e) => { const c = xs.filter((y) => y.e === e).length; return DE_PERSONA.includes(e) && !c ? "—" : n(c); }).join(" | ")} | ${sin.length ? n(sin.length) : "—"} |`;
 const cuenta = (f) => palabras.filter(f).length, falla = (y, ...ids) => AV.some((q) => y.x[q].fallas.some((id) => ids.includes(id))), b = M.banco;
 const m2 = (q) => { const s = M.palabras.map((x) => x[q].modelo).filter(Boolean); return `${s.filter((m) => m.ok).length} de ${s.length}`; }, m1 = (q) => { const s = M.letras.map((x) => x[q].modelo).filter(Boolean); return `${s.filter((m) => m.ok).length} de ${s.length}`; };
 const dosVeces = letras.filter((y) => y.e === "ROJA" && y.ojo).map((y) => y.k), soloBanco = letras.filter((y) => y.e === "ROJA" && !y.ojo).map((y) => y.k);
@@ -55,10 +57,10 @@ const QUE = { referencia: "El video no muestra bien la seña: clip cortado, dos 
   malla: "La pose cumple y el avatar no: proporciones, retarget o piel", contacto: "Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo", ojo: "El banco no la detectó; se vio distinta en la lámina" };
 const medLetra = (id) => (M.medidas.letra[id]?.mide ?? id).replace("y índice", "e índice"), limpio = (s) => s.replaceAll("|", "/");
 
-const texto = `| Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA |
-|---|---|---|---|---|---|---|
+const texto = `| Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA | Deletreadas |
+|---|---|---|---|---|---|---|---|
 ${fila("Letras", letras)}
-${fila("Palabras", palabras)}
+${fila("Palabras", palabras, deletreadas)}
 
 Medido el ${b.generado} en el commit \`${b.commit}\`, con umbrales ${b.umbrales}. Woman \`${b.avatares.woman.sha256.slice(0, 12)}\` · Man \`${b.avatares.man.sha256.slice(0, 12)}\` ·
 letras privadas \`${b.letras_privadas_sha256.slice(0, 12)}\`. El hash de cada palabra está en \`fidelidad_medida.json\`.${nuevas.length ? `
@@ -100,10 +102,20 @@ M1 reconoce ${m1("woman")} letras en Woman y ${m1("man")} en Man. No decide el e
 |---|---|---|---|
 ${Object.entries(CAUSAS).map(([k, t]) => [k, t, cuenta((y) => y.causas[0] === k), cuenta((y) => y.causas.includes(k))]).filter(([, , , c]) => c).map(([k, t, a, c]) => `| ${t} | ${n(a)} | ${n(c)} | ${QUE[k]} |`).join("\n")}
 
-${palNuevas.length ? `- ${n(palNuevas.length)} palabras usan la versión nueva de \`private/i8\` (marcadas "nuevo" en la fuente): ${n(palNuevas.filter((y) => y.e === "ROJA").length)} ROJA y ${n(palNuevas.filter((y) => y.e === "AMARILLA").length)} AMARILLA. Sin \`activos.json\` vuelven las de antes${palNuevas.some((y) => !palDeSiempre.some((z) => z.k === y.k)) ? `; ${palNuevas.filter((y) => !palDeSiempre.some((z) => z.k === y.k)).map((y) => y.x.glosa.toUpperCase()).join(", ")} se deletrea` : ""}.
+${nuevasVistas.length ? `- ${n(nuevasVistas.length)} palabras usan la versión nueva de \`private/i8\` (marcadas "nuevo" en la fuente): ${n(nuevasVistas.filter((y) => y.e === "ROJA").length)} ROJA y ${n(nuevasVistas.filter((y) => y.e === "AMARILLA").length)} AMARILLA. Sin \`activos.json\` vuelven las de antes${palNuevas.some((y) => !palDeSiempre.some((z) => z.k === y.k)) ? `; ${palNuevas.filter((y) => !palDeSiempre.some((z) => z.k === y.k)).map((y) => y.x.glosa.toUpperCase()).join(", ")} se deletrea` : ""}.
 ` : ""}- Se miraron a ojo ${V.palabras.length} palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, en T11 y T12 se abrió la lámina de cada palabra antes de activarla (\`lotes.json\`): ${n(new Set(LOTES.lotes.flatMap((l) => l.palabras.filter((p) => p.resultado === "activada").map((p) => p.glosa))).size)} palabras.
 - **AMARILLA no significa correcta:** ninguna medida automática falló. ${n(cuenta((y) => y.falta && !y.nada))} palabras tienen alguna parte sin medir, y en ${palabras.filter((y) => y.nada).map((y) => y.x.glosa.toUpperCase()).join(" y ")} no se pudo medir nada.
 - M2 reconoce ${m2("woman")} palabras de su vocabulario en Woman y ${m2("man")} en Man. No decide el estado.
+
+### Se deletrean (${n(deletreadas.length)})
+
+El video no muestra su seña, así que la app no la muestra: la deletrea y avisa de que no hay seña disponible (P-21, D-I8-55).
+
+${deletreadas.map((y) => `- **${limpio(y.x.glosa)}:** ${limpio(y.ref)}${malaRef.get(y.x.glosa).nota ? `. ${limpio(malaRef.get(y.x.glosa).nota)}` : ""}`).join("\n")}
+
+**Fuera de Words (${n(titulos.length)}),** porque son títulos de capítulo de los videos y no palabras: ${titulos.map((y) => limpio(y.x.glosa)).join(", ")}.
+
+### Palabra por palabra
 
 "Forma" es la mediana del error de las yemas; "forma en algunos tramos", su percentil 90. (W) o (M): solo en Woman o solo en Man.
 
@@ -120,10 +132,11 @@ const avisos = { _fuente: "docs/ida_y_vuelta_mano_plantilla.json (señas) y docs
   signs: señas.palabras.filas.filter((r) => r.empeora).map((r) => r.sign_id).sort(), letters: let3.letras.filas.filter((r) => r.empeora).map((r) => r.letra).sort() };
 
 const iC = process.argv.indexOf("--causas");   // solo escribe la causa de cada palabra, para elegir los lotes (T11)
-if (iC > 0) { writeFileSync(process.argv[iC + 1], JSON.stringify(palabras.map((y) => ({ glosa: y.x.glosa, id: y.k, estado: y.e, causas: y.causas })))); process.exit(0); }
+if (iC > 0) { writeFileSync(process.argv[iC + 1], JSON.stringify(clips.map((y) => ({ glosa: y.x.glosa, id: y.k, estado: y.e, causas: y.causas })))); process.exit(0); }
 const salidas = { [MD]: `${md.slice(0, i)}${A}\n\n${texto}\n\n${md.slice(j)}`, [UI]: `{\n  "_": ${JSON.stringify(antes._)},\n  "letters": ${objeto(deSiempre)},\n  "letters_i8": ${nuevas.length ? objeto(nuevas) : "{}"},\n  "signs": ${objeto(palDeSiempre)},\n  "signs_i8": ${palNuevas.length ? objeto(palNuevas) : "{}"}\n}\n`, [FL]: `${JSON.stringify(avisos, null, 1)}\n` };
 const cambian = Object.keys(salidas).filter((f) => lee(f) !== salidas[f]);
 if (process.argv.includes("--comprobar")) { if (cambian.length) { console.error(`No corresponden a las medidas: ${cambian.join(", ")}. Corre pnpm audit:states`); process.exit(1); } }
 else for (const f of cambian) writeFileSync(path.join(R, f), salidas[f]);
 for (const [t, xs] of [["letras", letras], ["palabras", palabras]]) console.log(`${t}: ${ESTADOS.map((e) => `${e} ${xs.filter((y) => y.e === e).length}`).join(" · ")}`);
+console.log(`deletreadas: ${deletreadas.length} · títulos fuera de Words: ${titulos.length}`);
 for (const y of [...letras, ...palabras]) if (y.causas && y.e === "ROJA" && !y.causas.length) throw new Error(`${y.k} está ROJA sin causa`); else if (DE_PERSONA.includes(y.e) && AV.some((q) => y.x[q].fallas.length)) console.log(`ojo: ${y.k} está ${y.e} por una persona, pero el banco le encuentra fallas`);

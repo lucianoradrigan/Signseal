@@ -7,6 +7,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { type NotShown, notShown } from "@/lib/fidelity";
 import { type Sign, useSigns } from "@/lib/signs";
 
 export interface LpEntry {
@@ -75,22 +76,26 @@ export const WH = new Set(["who", "what", "where", "when", "why", "how", "which"
 /**
  * léxico de la plataforma: con los videos de referencia en esta máquina, solo las palabras que tienen video (sueltas o
  * recortadas de una oración) más las preguntas WH; el resto se deletrea. Sin videos, el diccionario completo.
+ * I8 (P-21): si el video no muestra su seña, la palabra sigue en la lista, sin clip y en `spelled`; un título de capítulo no sale.
+ * `hidden` dice cuáles son; el banco de fidelidad pasa otro, para seguir midiendo todos los clips.
  */
-export function withLifeprint(signs: Sign[], lp: LpEntry[]): { all: Sign[]; byId: Map<string, LpEntry> } {
-  const byId = new Map<string, LpEntry>();
+export function withLifeprint(signs: Sign[], lp: LpEntry[], hidden: (e: LpEntry) => NotShown | null = (e) => notShown(LP_PREFIX + e.glosa, e.i8)): { all: Sign[]; byId: Map<string, LpEntry>; spelled: Set<string> } {
+  const byId = new Map<string, LpEntry>(), spelled = new Set<string>();
   const extra: Sign[] = [];
   const porGlosa = new Map(signs.map((x) => [x.glosa.toLowerCase().replace(/_/g, " "), x.sign_id]));
   for (const e of lp) {
     // sin sign_id pero con la misma glosa que una seña del diccionario: se enlaza a ella (no se duplica)
     const sid = e.sign_id ?? (e.fuente === "lhts" ? porGlosa.get(e.glosa) : undefined);
-    if (sid) { if (!byId.has(sid)) byId.set(sid, e); continue; }
+    const no = hidden(e);
+    if (no === "title") continue;
+    if (sid) { if (no) { if (!byId.has(sid)) spelled.add(sid); } else if (!byId.has(sid)) { byId.set(sid, e); spelled.delete(sid); } continue; }
     const id = LP_PREFIX + e.glosa;
-    if (byId.has(id)) continue;
-    byId.set(id, e);
+    if (byId.has(id) || spelled.has(id)) continue;
+    if (no) spelled.add(id); else byId.set(id, e);
     extra.push({ sign_id: id, glosa: e.glosa, variantes_de_glosa: e.variantes ?? [e.glosa], plantilla_validada: false, plantilla: null, limitacion: null });
   }
-  const dict = lp.length ? signs.filter((x) => byId.has(x.sign_id) || WH.has(x.glosa.toLowerCase())) : signs;
-  return { all: [...dict, ...extra], byId };
+  const dict = lp.length ? signs.filter((x) => byId.has(x.sign_id) || spelled.has(x.sign_id) || WH.has(x.glosa.toLowerCase())) : signs;
+  return { all: [...dict, ...extra], byId, spelled };
 }
 
 /** léxico de la plataforma (ver withLifeprint); undefined mientras carga */

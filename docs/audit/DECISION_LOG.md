@@ -846,7 +846,7 @@ Escrito antes de medir. La persona acepta la mano algo más baja en Man, salvo e
 Tres cosas no salieron como estaba escrito. Los límites (0,08 y 2,5 cm) no cambiaron.
 
 - **El caso (c) no sirve:** en las palabras que ASL-LEX conoce, que Woman toque acierta el lugar en 215 de 662 (32 %), y la meta era 70 %. Por zonas tampoco llega: cara, 58 %. Woman roza el cuerpo en muchas señas que se hacen en el aire. Por eso **las dos medidas deciden solo en las palabras que ASL-LEX conoce**: 882 de 1 951 tienen lugar y
-  349 son de cara, cuello o pecho; en 275 de ellas la mano se pudo medir. En las otras 1 069 palabras no se sabe dónde se hace la seña y solo se informa (P-31).
+  349 son de cara, cuello o pecho; en 275 de ellas la mano se pudo medir. En las otras 1 069 palabras no se sabe dónde se hace la seña y no se mide (P-31).
 - **El error a propósito estaba mal elegido:** con la mano 0,35 más abajo fallaban 14 de 24, porque desde la frente o lo alto del pecho esa bajada no sale de la zona. Con 0,85, la zona más alta (0,7) más 0,15, fallan **23 de 24**. Queda en la autoprueba.
 - **`contacto_cuerpo`, por tramos, daba falsas alarmas:** de 9 palabras, vistas de lado, solo en LOYAL y VAMPIRE la mano queda separada; en las demás Woman roza el pecho de paso unos cuadros. Ahora cuenta lo más cerca que llega cada mano en toda la seña. Marca LOYAL, VAMPIRE y BLOUSE (esta, por 1 mm): 2 de 3 son reales y decide. Lo cambié
   después de ver los datos; solo puede añadir palabras ROJA.
@@ -859,6 +859,59 @@ Tres cosas no salieron como estaba escrito. Los límites (0,08 y 2,5 cm) no camb
 - **A la vista:** 9 palabras en su cuadro más alto (HELLO, GIRAFFE, TALL, SUN, RAINBOW, HEAVEN, KING, PLEASE y TREE), en los dos avatares: ninguna mano se corta.
 - **HELLO ajustada, activada.** Cumple sola el criterio por palabra de D-I8-48: MediaPipe baja 0,152 palmas de media (Woman, de 0,259 a 0,127; Man, de 0,282 a 0,110), a ciegas se prefirió la ajustada y ninguna otra señal empeora. El juicio se guardó antes de abrir los números. Es el lote 231 de `lotes.json`.
 - **Volver atrás:** `node tools/audit/lotes.mjs retirar '{"hello":"motivo"}'`; el encuadre, con `man: 0.12`.
+
+## D-I8-55 — Sin una seña válida, la palabra se deletrea (T14, P-21, 2026-12-24)
+
+- **Cuáles:** las de `referencias.json` cuyo clip no se rehízo con otro tramo del video. La app las deja en Words, las deletrea y avisa: "No sign available for this word yet". No descarga ese clip. En Look up se deletrea la expresión entera: GOOD AFTERNOON no se arma con GOOD y AFTERNOON, y no vale otra seña que tenga ese nombre como variante.
+- **Los títulos de capítulo salen de Words** (`"titulo": true`): 35, entre ellos TIPS, CLOSING THOUGHTS y LETS GET STARTED. Solo marqué nombres de una sección del video. FINISH TOUCH y TRAIN GO SORRY son expresiones que se señan, y se deletrean.
+- **Seis más, que no estaban en la lista:** COMPUTER, YOUTUBE, THIS, AMBULANCE, IX THIS y MACHINE CL. Su clip es la oración entera del video: después de COMPUTER vienen CAN, YOU y FIX. T10 miró dos fotogramas por palabra y no se notaba; salió al leer los títulos de los 374 videos de Lifeprint. Los de Learn How to Sign no dan esa pista: su título es la palabra.
+- **Total: 31 deletreadas y 35 fuera de Words.** Words pasa de 1 951 a 1 916.
+- **Cómo:** `estados.mjs` escribe `DELETREADA` o `TITULO` en `fidelity.json`, por versión del clip, y `withLifeprint` lo aplica. Así vale también si se borra `activos.json`. El banco sigue midiendo los 1 951 clips, pero esas palabras no cuentan ni como ROJA ni como AMARILLA.
+- **Prueba:** `apps/web/src/lib/noSign.test.ts`, con todas las palabras y con el manifiesto y sin él, y la E2E de `lookup.spec.ts`.
+- **Volver atrás:** quitar la palabra de `referencias.json`, o rehacer su clip y activarlo en un lote con `desde: "otro video"`; después, `pnpm audit:states`.
+
+## D-I8-56 — Qué es "por poco" (T14, P-23, 2026-12-24)
+
+Escrito antes de contar cuántas palabras son. La regla de los lotes no se afloja: estas palabras siguen ROJA, con su clip de hoy. Una palabra entra en la lista si se cumple todo:
+
+1. Es ROJA en el estado final de T14.
+2. Algún intento de `lotes.json` ganaba algo: quitaba una falla o mejoraba la forma, el lugar o el recorrido lo que pide la regla (no dice "fallan las mismas"). Y no hacía fallar ninguna medida que antes pasaba (no dice "deja de pasar").
+3. Lo único que incumplía eran condiciones de no empeorar que tienen número, y **cada una pasaba su margen como mucho al doble**:
+
+| Condición | Margen de la regla | "Por poco" |
+|---|---|---|
+| Recorrido de la muñeca: cuánto cambia si se aleja del video | 5 % | hasta 10 % |
+| Dedos que se atraviesan: cuánto aumenta | 0,05 palmas | hasta 0,10 |
+| Temblor: cuánto aumenta | 0,02 | hasta 0,04 |
+| Mano dentro del cuerpo: cuánto aumenta | 0,05 de los cuadros | hasta 0,10 |
+| Salto en un cuadro | 0,08 m la mano y 0,10 m el codo (0,15 m los dos en un clip que estaba cortado) | hasta 0,16 y 0,20 m (0,30 m) |
+
+4. No entra si se rechazó a la vista, si empeoró una señal independiente o si M2 dejó de reconocerla.
+
+La lista se rehace con `tools/audit/revision.mjs`. Los intentos fueron con las medidas de antes de D-I8-52: no se vuelven a medir.
+
+## D-I8-57 — Comprobación independiente de 60 AMARILLA y lista de revisión (T14, P-22, 2026-12-24)
+
+Escrito antes de sortear y de medir. Aquí no hay un "antes" con el que comparar, así que cada señal de D-I8-48 lleva un límite fijo.
+
+**Sorteo.** Las 60 AMARILLA con el menor SHA-256 de `T14-60:<palabra>`, sobre el estado final de T14 (después de P-21, P-26, P-27, P-28 y P-29). Ninguna se cambia por otra.
+
+| Señal | Pasa si | De dónde sale el límite |
+|---|---|---|
+| MediaPipe | Error de las yemas entre la mano dibujada y la del video ≤ **0,22 palmas**, en cada avatar | El límite de `yemas` (0,18) y el ruido de la referencia (0,127), sumados en cuadratura |
+| Detección | MediaPipe ve la mano dibujada en como mucho **2 instantes de 9 menos** que la del video, en cada avatar | En D-I8-48, 2 instantes ya eran un empeoramiento |
+| Contactos | ≤ 2,5 cm, en cada avatar | El de U2 (D-I8-13). Una AMARILLA ya lo cumple: aquí no añade nada |
+| Amplitud | Recorrido avatar / video entre **0,81 y 1,21**, en cada avatar | El doble, en logaritmo, del ruido de la referencia (0,90 a 1,10). U2 admite 0,49 a 1,62 |
+| Temblor | ≤ el del video + **0,02**, en cada avatar | El margen de la regla de los lotes (D-I8-28) |
+| Imagen, a ciegas | El juicio no es 2, "distinta" | 0: igual a simple vista; 1: diferencias pequeñas; 2: otra forma, otro lugar, otro movimiento u otra seña |
+
+- **Una palabra pasa si pasa todas las señales que se pueden medir.** Una que no se puede medir no cuenta en contra, y se informa cuántas son. Si MediaPipe no lee la mano dibujada en ningún instante, falla en detección.
+- **A ciegas:** las láminas llevan solo un número y mezclan las 60 con 15 ROJA de control (hash `T14-60-control:<palabra>`) que fallan en forma, palma o lugar. No sé cuál es cuál. Los juicios se guardan antes de abrir los números. Si los controles no reciben más 2 que las 60, el ojo no distingue y se dice.
+- **Las que fallan vuelven a ROJA**, con la causa "comprobación independiente", atada al hash del clip. El resultado que se informa es el porcentaje que pasa, con su intervalo de Wilson del 95 %. No se extiende a las demás AMARILLA: dice cuántas pueden estar mal, no cuáles.
+
+**Lista de revisión (P-22),** en este orden y sin repetir: (1) las palabras que cambiaron de tramo de video; (2) las 60; (3) las 60 más comunes según ASL-LEX (`SignFrequency`), que ya están ordenadas ahí; (4) las "por poco" (D-I8-56). Quien revisa ve primero el avatar en movimiento, sin la palabra, el estado ni el video.
+
+**Límite conocido:** quien mira es Claude, que no domina ASL. Pasar esto no hace correcta una seña: sigue AMARILLA.
 
 ## Umbrales
 

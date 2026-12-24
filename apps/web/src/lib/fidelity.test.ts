@@ -4,10 +4,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import flags from "./avatarFlags.json";
 import tabla from "./fidelity.json";
-import { fidelityOf, type FidelityTable } from "./fidelity";
+import { fidelityOf, type FidelityTable, notShown } from "./fidelity";
 
 const docs = path.resolve(import.meta.dirname, "../../../../docs/audit");
-const ESTADOS = ["ROJA", "AMARILLA", "VERDE", "VALIDADA"];
+const ESTADOS = ["ROJA", "AMARILLA", "VERDE", "VALIDADA"], FUERA = ["DELETREADA", "TITULO"];
 const T: FidelityTable = { letters: { B: "ROJA", A: "VERDE" }, signs: { "LP:clouds": "ROJA", "LP:cat": "AMARILLA", "LP:hello": "VERDE", "LP:dog": "VALIDADA", "LP:x": "roja" } };
 const sign = (id?: string) => ({ kind: "sign" as const, label: "x", id });
 
@@ -39,6 +39,12 @@ describe("fidelidad de lo que muestra el avatar (H5)", () => {
     const t: FidelityTable = { letters: {}, signs: { "LP:deposit": "ROJA", "LP:cat": "ROJA" }, signs_i8: { "LP:deposit": "AMARILLA" } };
     expect([fidelityOf(sign("LP:deposit"), false, true, t), fidelityOf(sign("LP:deposit"), false, false, t), fidelityOf(sign("LP:cat"), false, true, t)]).toEqual(["unreviewed", "low", "unreviewed"]);
   });
+  it("una palabra deletreada o un título no se muestran; cada versión por separado (P-21)", () => {
+    const t: FidelityTable = { letters: {}, signs: { "LP:wow": "DELETREADA", "LP:tips": "TITULO", "LP:clean": "DELETREADA", "LP:cat": "ROJA" }, signs_i8: { "LP:clean": "AMARILLA" } };
+    expect(["LP:wow", "LP:tips", "LP:clean", "LP:cat", "LP:otra"].map((id) => notShown(id, false, t))).toEqual(["spelled", "title", "spelled", null, null]);
+    expect(notShown("LP:clean", true, t)).toBeNull();
+    expect(fidelityOf(sign("LP:wow"), false, false, t)).toBe("low");                    // si alguien la mostrara, avisaría
+  });
   it("un intento propio (sin id) no es una referencia: sin aviso", () => expect(fidelityOf(sign(undefined), false, false, T)).toBeNull());
 });
 
@@ -49,7 +55,7 @@ describe("fidelity.json", () => {
   const letras = Object.entries(tabla.letters as Record<string, string>), nuevas = Object.entries((tabla as FidelityTable).letters_i8 ?? {}), senas = Object.entries(tabla.signs as Record<string, string>), senasI8 = Object.entries((tabla as FidelityTable).signs_i8 ?? {});
   it("estados válidos y claves que existen", () => {
     for (const [k, e] of [...letras, ...nuevas]) { expect(k).toMatch(/^[A-Z]$/); expect(ESTADOS).toContain(e); }
-    for (const [k, e] of [...senas, ...senasI8]) { expect(ESTADOS).toContain(e); expect(ids.has(k) || k.startsWith("ASLLEX:"), k).toBe(true); }
+    for (const [k, e] of [...senas, ...senasI8]) { expect([...ESTADOS, ...FUERA]).toContain(e); expect(ids.has(k) || k.startsWith("ASLLEX:"), k).toBe(true); }
   });
   it("cada letra y cada palabra visible tiene estado (puerta de la Fase 2)", () => {
     expect(letras.map(([k]) => k).sort().join("")).toBe("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
@@ -64,7 +70,9 @@ describe("fidelity.json", () => {
     const md = readFileSync(path.join(docs, "FIDELIDAD.md"), "utf8");
     for (const [fila, xs] of [["Letras", Object.entries({ ...tabla.letters, ...(tabla as FidelityTable).letters_i8 })], ["Palabras", Object.entries({ ...tabla.signs, ...(tabla as FidelityTable).signs_i8 }).filter(([k]) => ids.has(k))]] as const) {
       const c = md.match(new RegExp(`^\\| ${fila} \\|(.+)\\|$`, "m"))![1].split("|").map((x) => Number(x.replace(/[\s\u202f\u00a0]/g, "").replace("—", "0")));
-      expect(c.slice(2), fila).toEqual(ESTADOS.map((e) => xs.filter(([, v]) => v === e).length));       // total | sin medir | ROJA | AMARILLA | VERDE | VALIDADA
+      const de = (e: string) => xs.filter(([, v]) => v === e).length;
+      expect(c.slice(2), fila).toEqual([...ESTADOS, "DELETREADA"].map(de));       // total | sin medir | ROJA | AMARILLA | VERDE | VALIDADA | deletreadas
+      expect(c[0], `${fila}: la suma da el total`).toBe(c.slice(1).reduce((a, b) => a + b, 0)); expect(c[0]).toBe(xs.length - de("TITULO"));
     }
   });
 });

@@ -59,7 +59,7 @@ export const en = {
     param: { handshape: "handshape", minor_location: "location", movement: "movement", sign_type: "one- or two-handed form" },
     privacyShort: "Processed on this device. Nothing is uploaded.",
   },
-  dictionary: { title: "Dictionary", search: "Search signs", results: "{{n}} signs", noResults: "No signs match.",
+  dictionary: { title: "Dictionary", search: "Search signs", results: "{{n}} signs", noResults: "No signs match.", spelled: "Fingerspelled", noSign: "No sign available for this word yet, so the signer fingerspells it.", watchSpelled: "Watch it fingerspelled",
     limitation: "Known limitation", template: "Reference motion", rights: "Rights", phonology: "Phonology (ASL-LEX, CC BY-NC 4.0)",
     practice: "Practice this sign" },
   settings: { title: "Settings", hand: "Dominant hand", handHelp: "The models expect your dominant hand. Left-handed signers are mirrored internally.",

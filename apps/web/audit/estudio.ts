@@ -66,5 +66,15 @@ async function foto(t: Toma): Promise<string> {
   for (const o of ocultas) o.visible = true;
   return canvas.toDataURL("image/png");
 }
-declare global { interface Window { estudio?: { foto: typeof foto; preparar: (urls: string[]) => Promise<void> } } }
-window.estudio = { foto, preparar: async (urls) => { await Promise.all(urls.map(avatar)); } };
+/** la seña entera, un cuadro de cada `cada`, para la página de revisión (P-22) */
+async function pelicula(url: string, poses: RigPose[], cada: number, W: number, H: number): Promise<string[]> {
+  const { scene, model, ctl } = await avatar(url), v = new THREE.Vector3(), out: string[] = []; let alto = -Infinity;
+  for (const p of poses) { ctl.setSignPose(p); ctl.update(1 / 30); for (const n of ["leftMiddleDistal", "rightMiddleDistal"]) alto = Math.max(alto, model.bones.get(n)!.getWorldPosition(v).y); }
+  const f = computeFraming(model, W / H, 0, alto + 0.03, HAIR_AIR[url.includes("hombre") ? "man" : "woman"]), cam = new THREE.PerspectiveCamera(f.fov, W / H, 0.01, 20); cam.position.copy(f.position); cam.lookAt(f.target);
+  renderer.setSize(W, H, false);
+  for (let i = 0; i < 8; i++) { ctl.setSignPose(poses[0]); ctl.update(1 / 30); }
+  poses.forEach((p, i) => { ctl.setSignPose(p); ctl.update(1 / 30); if (i % cada) return; model.root.updateMatrixWorld(true); renderer.render(scene, cam); out.push(canvas.toDataURL("image/jpeg", 0.88)); });
+  return out;
+}
+declare global { interface Window { estudio?: { foto: typeof foto; pelicula: typeof pelicula; preparar: (urls: string[]) => Promise<void> } } }
+window.estudio = { foto, pelicula, preparar: async (urls) => { await Promise.all(urls.map(avatar)); } };
