@@ -1,0 +1,681 @@
+{
+ "que": "T15, D-I8-66. Lo escribe `node tools/audit/cargador.mjs auditoria_malla.ts resumen`",
+ "woman": {
+  "archivo": "avatar_asl_mujer.glb",
+  "sha256": "660a4cf79e52a27413db373688ebc03d7a96118d9f2104c1ba2afe8ce9423587",
+  "presupuesto": {
+   "MB": 4.971,
+   "triangulos": 52884,
+   "vertices": 41111,
+   "por_malla": {
+    "body": 13290,
+    "hand_left": 5379,
+    "hand_right": 5379,
+    "head_1": 28836
+   },
+   "materiales": 4,
+   "dibujos": 5,
+   "huesos": 57,
+   "expresiones": 52,
+   "texturas_kB": [
+    {
+     "nombre": "textura_cuerpo_e8b",
+     "kB": 1397
+    },
+    {
+     "nombre": "parts_atlas",
+     "kB": 1
+    },
+    {
+     "nombre": "textura_cara_e8b",
+     "kB": 370
+    },
+    {
+     "nombre": "partes_cara",
+     "kB": 2
+    }
+   ],
+   "geometria_kB": 3201
+  },
+  "topologia": [
+   {
+    "malla": "body",
+    "tris": 13290,
+    "bordes_abiertos": 488,
+    "contornos": 21,
+    "no_manifold": 0,
+    "winding": 13,
+    "degenerados": 0,
+    "pesos_mal": 0
+   },
+   {
+    "malla": "hand_left",
+    "tris": 5379,
+    "bordes_abiertos": 33,
+    "contornos": 1,
+    "no_manifold": 10,
+    "winding": 0,
+    "degenerados": 0,
+    "pesos_mal": 0
+   },
+   {
+    "malla": "hand_right",
+    "tris": 5379,
+    "bordes_abiertos": 33,
+    "contornos": 1,
+    "no_manifold": 10,
+    "winding": 0,
+    "degenerados": 0,
+    "pesos_mal": 0
+   },
+   {
+    "malla": "head_1",
+    "tris": 28836,
+    "bordes_abiertos": 1112,
+    "contornos": 52,
+    "no_manifold": 128,
+    "winding": 56,
+    "degenerados": 302,
+    "pesos_mal": 0
+   }
+  ],
+  "bordes_abiertos": {
+   "cuerpo: cuello, hombros y restos de pelo": {
+    "contornos": 15,
+    "aristas": 461,
+    "largo_mm": 5964
+   },
+   "cabeza: borde bajo del cuello y puntas de pelo": {
+    "contornos": 36,
+    "aristas": 624,
+    "largo_mm": 3052
+   },
+   "ojos: cuencas, párpados y globos": {
+    "contornos": 6,
+    "aristas": 426,
+    "largo_mm": 1149
+   },
+   "boca": {
+    "contornos": 9,
+    "aristas": 53,
+    "largo_mm": 264
+   },
+   "cuerpo: huecos chicos bajo el pecho o la axila": {
+    "contornos": 6,
+    "aristas": 27,
+    "largo_mm": 587
+   },
+   "muñeca de la mano": {
+    "contornos": 2,
+    "aristas": 66,
+    "largo_mm": 292
+   }
+  },
+  "letras": {
+   "imagenes": 104,
+   "con_reves": 92,
+   "con_reves_500px": 10,
+   "peores_reves": [
+    {
+     "letra": "B",
+     "vista": "back",
+     "px": 1548
+    },
+    {
+     "letra": "V",
+     "vista": "side",
+     "px": 1249
+    },
+    {
+     "letra": "B",
+     "vista": "side",
+     "px": 1110
+    },
+    {
+     "letra": "H",
+     "vista": "front",
+     "px": 810
+    },
+    {
+     "letra": "N",
+     "vista": "side",
+     "px": 719
+    }
+   ],
+   "estirados": {
+    "A": 25,
+    "B": 5,
+    "C": 2,
+    "D": 9,
+    "E": 13,
+    "F": 2,
+    "G": 13,
+    "H": 9,
+    "I": 18,
+    "J": 0,
+    "K": 27,
+    "L": 25,
+    "M": 30,
+    "N": 25,
+    "O": 2,
+    "P": 16,
+    "Q": 29,
+    "R": 35,
+    "S": 25,
+    "T": 26,
+    "U": 34,
+    "V": 39,
+    "W": 39,
+    "X": 22,
+    "Y": 19,
+    "Z": 24
+   },
+   "muñeca": {
+    "A": 0.69,
+    "B": 0.669,
+    "C": 0.746,
+    "E": 0.656,
+    "I": 0.651,
+    "K": 0.698,
+    "L": 0.624,
+    "M": 0.653,
+    "N": 0.655,
+    "P": 0.737,
+    "Q": 0.687,
+    "R": 0.664,
+    "S": 0.651,
+    "T": 0.65,
+    "U": 0.665,
+    "V": 0.679,
+    "W": 0.647,
+    "Y": 0.656
+   },
+   "atraviesa_max": 0.036,
+   "cierre": {
+    "A": {
+     "2": 0.029,
+     "3": 0.044,
+     "4": 0.098,
+     "5": 0.151
+    },
+    "S": {
+     "2": 0.006,
+     "3": 0.025,
+     "4": 0.065,
+     "5": 0.15
+    }
+   },
+   "ranura_base": {
+    "B": {
+     "23": 0,
+     "34": 0,
+     "45": 0
+    },
+    "U": {
+     "23": 0.009
+    }
+   }
+  },
+  "palabras": {
+   "medidas": 200,
+   "estirados_10": 85,
+   "estirados_25": 19,
+   "muñeca_bajo_075": 106,
+   "muñeca_bajo_060": 45,
+   "giro_sobre_60": 173,
+   "giro_sobre_90": 80,
+   "hundida_min": {
+    "ThumbProximal": 0.616,
+    "ThumbDistal": 0.28,
+    "IndexProximal": 0.916,
+    "IndexIntermediate": 0.61,
+    "IndexDistal": 0.742,
+    "MiddleProximal": 0.678,
+    "MiddleIntermediate": 0.61,
+    "MiddleDistal": 0.742,
+    "RingProximal": 0.763,
+    "RingIntermediate": 0.608,
+    "RingDistal": 0.741,
+    "LittleProximal": 0.867,
+    "LittleIntermediate": 0.587,
+    "LittleDistal": 0.729,
+    "Hand": 0.142,
+    "LowerArm": 0.456
+   }
+  },
+  "asimetria": {
+   "huesos_sobre_2pc": 0,
+   "mayor": 0
+  }
+ },
+ "man": {
+  "archivo": "avatar_asl_hombre.glb",
+  "sha256": "53e16950ee3fe0abe2cbf4f5fa1b9de73be48725c5e92feda7400f37c7a4a26a",
+  "presupuesto": {
+   "MB": 5.04,
+   "triangulos": 58660,
+   "vertices": 45330,
+   "por_malla": {
+    "body": 14420,
+    "hand_left": 5379,
+    "hand_right": 5379,
+    "head_1": 33482
+   },
+   "materiales": 4,
+   "dibujos": 5,
+   "huesos": 56,
+   "expresiones": 52,
+   "texturas_kB": [
+    {
+     "nombre": "textura_cuerpo_e8b",
+     "kB": 887
+    },
+    {
+     "nombre": "parts_atlas",
+     "kB": 1
+    },
+    {
+     "nombre": "textura_cara_e8b",
+     "kB": 529
+    },
+    {
+     "nombre": "partes_cara",
+     "kB": 2
+    }
+   ],
+   "geometria_kB": 3621
+  },
+  "topologia": [
+   {
+    "malla": "body",
+    "tris": 14420,
+    "bordes_abiertos": 44,
+    "contornos": 1,
+    "no_manifold": 0,
+    "winding": 3,
+    "degenerados": 0,
+    "pesos_mal": 0
+   },
+   {
+    "malla": "hand_left",
+    "tris": 5379,
+    "bordes_abiertos": 33,
+    "contornos": 1,
+    "no_manifold": 10,
+    "winding": 0,
+    "degenerados": 0,
+    "pesos_mal": 0
+   },
+   {
+    "malla": "hand_right",
+    "tris": 5379,
+    "bordes_abiertos": 33,
+    "contornos": 1,
+    "no_manifold": 10,
+    "winding": 0,
+    "degenerados": 0,
+    "pesos_mal": 0
+   },
+   {
+    "malla": "head_1",
+    "tris": 33482,
+    "bordes_abiertos": 635,
+    "contornos": 19,
+    "no_manifold": 57,
+    "winding": 58,
+    "degenerados": 4,
+    "pesos_mal": 0
+   }
+  ],
+  "bordes_abiertos": {
+   "cabeza: borde bajo del cuello y puntas de pelo": {
+    "contornos": 1,
+    "aristas": 104,
+    "largo_mm": 1109
+   },
+   "cuerpo: cuello, hombros y restos de pelo": {
+    "contornos": 1,
+    "aristas": 44,
+    "largo_mm": 856
+   },
+   "ojos: cuencas, párpados y globos": {
+    "contornos": 8,
+    "aristas": 465,
+    "largo_mm": 1450
+   },
+   "muñeca de la mano": {
+    "contornos": 2,
+    "aristas": 66,
+    "largo_mm": 339
+   },
+   "boca": {
+    "contornos": 10,
+    "aristas": 66,
+    "largo_mm": 324
+   }
+  },
+  "letras": {
+   "imagenes": 104,
+   "con_reves": 42,
+   "con_reves_500px": 0,
+   "peores_reves": [
+    {
+     "letra": "E",
+     "vista": "front",
+     "px": 228
+    },
+    {
+     "letra": "E",
+     "vista": "palm",
+     "px": 200
+    },
+    {
+     "letra": "D",
+     "vista": "palm",
+     "px": 167
+    },
+    {
+     "letra": "W",
+     "vista": "front",
+     "px": 138
+    },
+    {
+     "letra": "H",
+     "vista": "front",
+     "px": 131
+    }
+   ],
+   "estirados": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0,
+    "E": 0,
+    "F": 0,
+    "G": 0,
+    "H": 0,
+    "I": 0,
+    "J": 0,
+    "K": 0,
+    "L": 0,
+    "M": 0,
+    "N": 0,
+    "O": 0,
+    "P": 0,
+    "Q": 0,
+    "R": 0,
+    "S": 0,
+    "T": 0,
+    "U": 0,
+    "V": 0,
+    "W": 0,
+    "X": 0,
+    "Y": 0,
+    "Z": 0
+   },
+   "muñeca": {
+    "A": 0.748,
+    "E": 0.741,
+    "I": 0.741,
+    "L": 0.661,
+    "M": 0.745,
+    "N": 0.745,
+    "Q": 0.737,
+    "S": 0.739,
+    "T": 0.745,
+    "Y": 0.701
+   },
+   "atraviesa_max": 0.035,
+   "cierre": {
+    "A": {
+     "2": 0.053,
+     "3": 0.035,
+     "4": 0.104,
+     "5": 0.142
+    },
+    "S": {
+     "2": 0.005,
+     "3": 0.02,
+     "4": 0.08,
+     "5": 0.148
+    }
+   },
+   "ranura_base": {
+    "B": {
+     "23": 0.019,
+     "34": 0.009,
+     "45": 0
+    },
+    "U": {
+     "23": 0.028
+    }
+   }
+  },
+  "palabras": {
+   "medidas": 200,
+   "estirados_10": 0,
+   "estirados_25": 0,
+   "muñeca_bajo_075": 78,
+   "muñeca_bajo_060": 26,
+   "giro_sobre_60": 170,
+   "giro_sobre_90": 77,
+   "hundida_min": {
+    "ThumbProximal": 0.702,
+    "ThumbDistal": 0.509,
+    "IndexProximal": 0.9,
+    "IndexIntermediate": 0.628,
+    "IndexDistal": 0.754,
+    "MiddleProximal": 0.687,
+    "MiddleIntermediate": 0.62,
+    "MiddleDistal": 0.745,
+    "RingProximal": 0.767,
+    "RingIntermediate": 0.622,
+    "RingDistal": 0.748,
+    "LittleProximal": 0.831,
+    "LittleIntermediate": 0.613,
+    "LittleDistal": 0.744,
+    "Hand": 0.337,
+    "LowerArm": 0.412
+   }
+  },
+  "asimetria": {
+   "huesos_sobre_2pc": 15,
+   "mayor": 0.053
+  }
+ },
+ "reparto_del_giro": {
+  "woman": {
+   "0": {
+    "mano_bajo_075": 54,
+    "mano_bajo_060": 12,
+    "mano_min": 0.456,
+    "codo_mediana": 0.689,
+    "codo_min": 0.478,
+    "mueve_max": 0.0008877153559210151
+   },
+   "0.5": {
+    "mano_bajo_075": 2,
+    "mano_bajo_060": 0,
+    "mano_min": 0.67,
+    "codo_mediana": 0.698,
+    "codo_min": 0.26,
+    "mueve_max": 0.0008724193377758322
+   },
+   "0.6": {
+    "mano_bajo_075": 2,
+    "mano_bajo_060": 0,
+    "mano_min": 0.669,
+    "codo_mediana": 0.699,
+    "codo_min": 0.238,
+    "mueve_max": 0.0008698480249826664
+   }
+  },
+  "man": {
+   "0": {
+    "mano_bajo_075": 35,
+    "mano_bajo_060": 6,
+    "mano_min": 0.559,
+    "codo_mediana": 0.62,
+    "codo_min": 0.426,
+    "mueve_max": 0.0017084659160378547
+   },
+   "0.5": {
+    "mano_bajo_075": 2,
+    "mano_bajo_060": 0,
+    "mano_min": 0.701,
+    "codo_mediana": 0.644,
+    "codo_min": 0.324,
+    "mueve_max": 0.0017045827846622747
+   },
+   "0.6": {
+    "mano_bajo_075": 2,
+    "mano_bajo_060": 0,
+    "mano_min": 0.724,
+    "codo_mediana": 0.649,
+    "codo_min": 0.316,
+    "mueve_max": 0.0017026980870348128
+   }
+  }
+ },
+ "cara": {
+  "palabras": 196,
+  "expresiones": {
+   "browInnerUp": {
+    "p50": 0.487,
+    "p90": 0.935,
+    "max": 1,
+    "sobre_03": 151
+   },
+   "browDown_L": {
+    "p50": 0.576,
+    "p90": 0.989,
+    "max": 1,
+    "sobre_03": 151
+   },
+   "browDown_R": {
+    "p50": 0.498,
+    "p90": 0.931,
+    "max": 1,
+    "sobre_03": 150
+   },
+   "browOuterUp_L": {
+    "p50": 0.653,
+    "p90": 1,
+    "max": 1,
+    "sobre_03": 158
+   },
+   "browOuterUp_R": {
+    "p50": 0.6,
+    "p90": 0.999,
+    "max": 1,
+    "sobre_03": 156
+   },
+   "jawOpen": {
+    "p50": 0.302,
+    "p90": 0.596,
+    "max": 1,
+    "sobre_03": 100
+   },
+   "mouthClose": {
+    "p50": 0.442,
+    "p90": 0.807,
+    "max": 1,
+    "sobre_03": 126
+   },
+   "mouthFunnel": {
+    "p50": 0.068,
+    "p90": 0.168,
+    "max": 0.424,
+    "sobre_03": 3
+   },
+   "mouthPucker": {
+    "p50": 0.116,
+    "p90": 0.259,
+    "max": 0.442,
+    "sobre_03": 12
+   },
+   "mouthSmile_L": {
+    "p50": 0.365,
+    "p90": 0.698,
+    "max": 1,
+    "sobre_03": 122
+   },
+   "mouthSmile_R": {
+    "p50": 0.401,
+    "p90": 0.756,
+    "max": 1,
+    "sobre_03": 124
+   },
+   "mouthStretch_L": {
+    "p50": 0.175,
+    "p90": 0.364,
+    "max": 0.601,
+    "sobre_03": 35
+   },
+   "mouthStretch_R": {
+    "p50": 0.175,
+    "p90": 0.364,
+    "max": 0.601,
+    "sobre_03": 35
+   },
+   "mouthPress_L": {
+    "p50": 0.442,
+    "p90": 0.807,
+    "max": 1,
+    "sobre_03": 126
+   },
+   "mouthPress_R": {
+    "p50": 0.442,
+    "p90": 0.807,
+    "max": 1,
+    "sobre_03": 126
+   },
+   "cheekPuff": {
+    "p50": 0.151,
+    "p90": 0.28,
+    "max": 0.5,
+    "sobre_03": 13
+   },
+   "eyeBlink_L": {
+    "p50": 0,
+    "p90": 0,
+    "max": 0,
+    "sobre_03": 0
+   },
+   "eyeBlink_R": {
+    "p50": 0,
+    "p90": 0,
+    "max": 0,
+    "sobre_03": 0
+   }
+  }
+ },
+ "autoprueba": {
+  "reves_px": {
+   "sana": 673,
+   "vuelta": 3008,
+   "hueco": 3008
+  },
+  "dada_vuelta_px": [
+   0,
+   2335,
+   0
+  ],
+  "nudillo": {
+   "bien": {
+    "j": 0.678,
+    "e": 25
+   },
+   "roto": {
+    "j": 2.909,
+    "e": 65
+   }
+  },
+  "lienzo_limpio": true,
+  "detecta": {
+   "vuelta": true,
+   "hueco": true,
+   "pesos": true
+  }
+ }
+}

@@ -27,6 +27,8 @@ node tools/audit/comparador.mjs [url]     # ¿el comparador enseña el cuadro co
 node tools/audit/lotes.mjs                # lotes de palabras (T11 y T12): causas, preparar, cerrar, retirar y comprobar; el uso está al inicio del archivo
 node tools/audit/revision.mjs lista       # qué señas debe revisar una persona (P-22): escribe docs/audit/revision_p22.json; la página se arma con pagina_revision.ts
 node tools/audit/fluidez.mjs --desglose   # fps con la tarjeta gráfica, con el build abierto en 4173 (~2 min); se detiene si otro programa la ocupa
+node tools/audit/cargador.mjs auditoria_malla.ts matriz    # malla de los avatares (T15); también extremas, medidas, defectos, giro… (~1,5 min todo); el uso está al inicio del archivo
+node tools/audit/validar_glb.mjs          # validador de Khronos sobre los GLB activos, o los que se le pasen
 node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en tools/audit/out/laminas/ (~20 s)
 ```
 
@@ -46,6 +48,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Letras y palabras nuevas de I8 (fuera de git); ángulos de las letras (en git) | `apps/web/public/avatars/private/i8/{letras,palabras}/`; `tools/avatars/letras_i8.json` |
 | Generadores de lo privado (fuera de git) | `/mnt/datos/asl-datset/derived/*/scripts`, `assets_src/avatar_asl/scripts` |
 | Línea base, decisiones, estados | `docs/audit/` |
+| Defectos de los avatares, causas y presupuesto (T15) | `docs/audit/05_AVATARES.md`; números en `avatares_t15.json` |
 | Banco de fidelidad: señales, errores a propósito, láminas | `apps/web/audit/`, `tools/audit/`; láminas en `tools/audit/out/` (fuera de git). Señales que el ajuste no persigue: `tools/audit/independiente.mjs` (D-I8-48) |
 | Modo supervisión: pantalla `/review` (D-I8-64); guía para la persona en `docs/GUIA_SUPERVISION.md` | `apps/web/src/routes/review/`; E2E en `e2e/review.spec.ts` |
 | Modo supervisión: fichas, ciclo y caducidad (D-I8-63) | `apps/api/signseal_api/review*.py`, `packages/contracts/schemas/signseal-review-1.schema.json`; datos en `apps/api/var/` |

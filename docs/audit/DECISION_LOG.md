@@ -1187,6 +1187,13 @@ Escrito antes de programar las medidas y de dibujar la matriz. Ya se conocían l
    huesos, de `hand_left` y `hand_right`, y de las 52 expresiones.
 10. **Nada se corrige en T15.** Las imágenes quedan en `tools/audit/out/t15/`, fuera de git, porque los GLB tampoco están en git. El informe dice con qué orden se rehacen.
 
+**Resultado de D-I8-66 (2026-12-25).** 17 defectos: 8 altos, 5 medios y 4 bajos, en `05_AVATARES.md`; los números, en `avatares_t15.json`. Los dos GLB siguen con el mismo SHA-256.
+
+- **Cumplen:** `atraviesa` (0,036), `cierre` en S y A (0,151), la ranura de U y B (0,028) y el presupuesto. La simetría cumple en Woman, y en Man no (5 %).
+- **No cumplen:** piel estirada en Woman (25 de 26 letras; en Man, ninguna), muñeca hundida en los dos, y revés a la vista en 92 de 104 imágenes de Woman y 42 de 104 de Man.
+- **No previsto:** la muñeca se hunde por el giro (relación de −0,89 y −0,86), no por el doblez (−0,15).
+- **Cambios después de fijar los criterios, ninguno en un límite:** se añadió el giro de la muñeca y el ensayo de repartirlo. El anillo del codo se ensanchó, porque en Woman solo tenía 2 puntos; eso baja el de Man unas 4 centésimas, así que el codo es orientativo y no cuenta contra 0,60. Las manos vistas por detrás se dibujan a cuerpo entero, porque la cámara quedaba dentro del cuerpo.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

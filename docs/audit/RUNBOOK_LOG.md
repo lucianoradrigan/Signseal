@@ -706,3 +706,21 @@
 - **Resultado:** el sitio local está actualizado y funciona. Por la red no sale nada privado en 314 intentos hechos desde un contenedor. Falta la prueba desde otro equipo (P-36), y la puerta de red quedó cerrada.
 - **Cambio:** `infra/build-site.mjs` no vuelve a copiar ni a comprimir lo que está igual, comprime 6 archivos a la vez y no deja comprimidos a medias si se corta. Los 10 354 comprimidos se descomprimieron y son iguales a sus originales.
 - **Siguiente paso exacto:** T15 y T16, autorizadas por la persona.
+
+## T15 / Fase 5 — Auditoría de la malla de los avatares (2026-12-25, `f8523cd` → commit de T15)
+
+- **Resultado:** cumple "Listo cuando". `docs/audit/05_AVATARES.md` lista 17 defectos (8 altos, 5 medios y 4 bajos) con lámina, causa y prioridad, y el presupuesto. No se corrigió nada: eso es T16.
+- **Lo principal:** la muñeca se adelgaza hasta un hilo por el **giro** del antebrazo, no por doblarse. Woman tiene además aletas entre los dedos y rajas en el dorso, por sus pesos; Man no.
+- **Cambios:** `apps/web/audit/{auditoria_malla,estudio_malla,articulaciones}.ts`, `estudio_malla.html`, `tools/audit/{malla.py,validar_glb.mjs}`, `docs/audit/avatares_t15.json`, D-I8-66, P-44 y P-45. La app, los GLB y los clips no cambiaron.
+- **Evidencia:** 208 imágenes del zoom y 180 de poses extremas, miradas en láminas; 200 palabras medidas. Validador de Khronos: 0 errores y 4 avisos por GLB.
+- **Archivos (SHA-256), sin cambios:** `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a`. Nuevo: `avatares_t15.json` `41e0445f…`. Release y clips privados originales, verificados con sus listas de hashes.
+- **Pruebas:** typecheck · unitarias 736 y 3 omitidas · autoprueba de la medida, las 4 detecciones. T20 anotó 733; ningún archivo de pruebas cambió desde entonces y no averigüé de dónde sale la diferencia. No corrí E2E, API ni analizador: no se tocó su código.
+- **Errores propios, corregidos:**
+  - Las primeras láminas del alfabeto tenían varias letras encimadas, porque el lienzo no se limpiaba entre fotos. Se rehicieron, y la autoprueba ahora lo detecta.
+  - Había supuesto que la muñeca se hundía por doblarse. La medida dice que es por el giro.
+- **No cubierto y riesgos:**
+  - Nadie que domine ASL ha visto los defectos ni sus prioridades (P-45).
+  - El reparto del giro es un ensayo del banco, sin mirar en imagen, y empeora el peor codo.
+  - La causa de las líneas de los lentes en la mejilla de Man es probable, no confirmada. La medida del codo es orientativa.
+  - Las láminas no están en git: se rehacen con las órdenes del informe.
+- **Siguiente paso exacto:** T16, empezando por P-44 (repartir el giro de la muñeca) y los pesos de la mano de Woman.

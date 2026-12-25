@@ -444,3 +444,16 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** seguir la rutina. La página pregunta solo si domina ASL, y no si es sorda, porque es un dato personal (P-38).
 - **Si solo debe quitarlo una persona sorda:** la página tendría que preguntarlo, o el aviso cambiar a "not yet validated by a fluent signer".
 - Look up y la práctica con cámara enseñan el mismo aviso siempre, aunque la seña esté validada. Falta decidir si también deben quitarlo.
+
+## P-44 (T15). ¿Dónde se corrige la muñeca que se adelgaza: en la app o en los GLB?
+
+- **Situación:** el hueso de la mano se lleva casi todo el giro del antebrazo y la muñeca queda como un hilo (SMART, CHICKEN). T16 habla solo de GLB nuevos, pero los pesos no arreglan un giro de 150°.
+- **Elegido:** no tocar nada en T15 y recomendar para T16 el reparto en la app (`controller.ts`): el antebrazo se lleva la mitad del giro. En el ensayo, las muñecas hundidas bajan de 54 a 2 en Woman y de 35 a 2 en Man, y la mano queda en el mismo sitio.
+- **Qué cambia si se acepta:** se nota al momento en los avatares activos, sin GLB nuevos. Por eso conviene ponerlo tras una opción, comparar antes y después, y que lo active la persona. El peor codo empeora y hay que mirarlo.
+- **Si se prefiere solo en los GLB:** harían falta huesos de giro nuevos en el antebrazo, y el presupuesto de D-I8-66 pide los mismos huesos.
+
+## P-45 (T15). ¿Están bien las prioridades de los defectos de los avatares?
+
+- **Situación:** `docs/audit/05_AVATARES.md` lista 17 defectos. La prioridad sale de criterios fijados antes de mirar, pero no los vio nadie que domine ASL.
+- **Elegido:** que T16 empiece por la muñeca, los pesos de la mano de Woman y las puntas de los dedos.
+- **Para opinar:** mirar las láminas `tools/audit/out/t15/defecto_*.jpg` y decir si alguno molesta más o menos. Cambiar una prioridad solo cambia el orden de T16.
