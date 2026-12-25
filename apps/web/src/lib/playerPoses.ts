@@ -17,6 +17,8 @@ export interface PlayerClip {
   hand?: { pts: number[][]; aspect: number };
   /** aspecto de las coordenadas de `frames` (plantillas de asl-signs: 9/16; letras sobre el cuerpo neutro: 1) */
   aspect?: number;
+  /** archivo del clip bajo `/avatars/private/`, si sale de un video: con él se encuentran sus cuadros (T18) */
+  file?: string;
   /** cuadros por segundo de `frames` (los del video de origen); sin él, 30 */
   fps?: number;
   /** seña: es la versión nueva que elige `private/i8/activos.json` (T10) */

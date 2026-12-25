@@ -1,0 +1,28 @@
+{
+ "criterio": "D-I8-62, punto 2",
+ "con_video": 1950,
+ "sin_video": 0,
+ "medidas": 147,
+ "cuadros": 735,
+ "repetidos_a_640": 1,
+ "por_codec": {
+  "h264": {
+   "palabras": 120,
+   "mal": 0
+  },
+  "av1": {
+   "palabras": 26,
+   "mal": 0
+  },
+  "vp9": {
+   "palabras": 1,
+   "mal": 0
+  }
+ },
+ "palabras_mal": 0,
+ "opencv": {
+  "comparadas": 25,
+  "distintas": 0
+ },
+ "largo_distinto": 0
+}

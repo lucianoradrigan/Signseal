@@ -33,12 +33,13 @@ export async function loadGlb(entry: AvatarEntry, renderer: THREE.WebGLRenderer,
   const { MeshoptDecoder } = await import("three/examples/jsm/libs/meshopt_decoder.module.js");
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
+  let ktx2: { dispose: () => void } | null = null;             // abre workers: se cierra al terminar (I8, T18)
   try {
     const { KTX2Loader } = await import("three/examples/jsm/loaders/KTX2Loader.js");
-    const ktx2 = new KTX2Loader().setTranscoderPath("/avatars/basis/").detectSupport(renderer);
-    loader.setKTX2Loader(ktx2);
+    const k = new KTX2Loader().setTranscoderPath("/avatars/basis/").detectSupport(renderer);
+    loader.setKTX2Loader(k); ktx2 = k;
   } catch { /* sin KTX2: texturas PNG/JPEG */ }
-  const gltf = await loader.loadAsync(`/avatars/${entry.file}`, (e) => { if (e.total) onProgress?.(e.loaded / e.total); });
+  const gltf = await loader.loadAsync(`/avatars/${entry.file}`, (e) => { if (e.total) onProgress?.(e.loaded / e.total); }).finally(() => ktx2?.dispose());
   const root = gltf.scene;
   const comic = entry.style === "comic" && !!entry.toon;
   if (comic) {
