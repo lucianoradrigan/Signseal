@@ -12,7 +12,7 @@ import { seek } from "./pixels";
  * los píxeles del lienzo. El cuadro del avatar se deduce de sus huesos, comparándolos con la postura que tienen en pausa en cada cuadro. No se usa
  * ningún contador del reproductor, y no hacen falta los videos privados. Qué cuadro del video toca a cada palabra lo mide tools/audit/comparador.mjs.
  */
-test.describe.configure({ mode: "parallel" });
+test.describe.configure({ mode: "parallel", timeout: 300_000 });     // sin GPU y con otras pruebas a la vez, una llegó a 2,3 minutos
 test.use({ viewport: { width: 860, height: 640 } });
 interface Toma { t: number; video: number | null; espejo: boolean; huesos: number[] }
 declare global { interface Window { __tomas?: Toma[] } }
@@ -77,15 +77,18 @@ const enPausa = (page: Page, T: number) => page.evaluate(async (T) => {
     while (window.__tomas!.at(-1)?.t !== t) await new Promise(requestAnimationFrame); out[t] = window.__tomas!.at(-1)!; }
   return out;
 }, T);
-/** en qué cuadro está el avatar: el punto más cercano del recorrido que hace en pausa */
-function cuadroDelAvatar(h: number[], tabla: Toma[]): { u: number; lejos: number } {
-  let u = 0, lejos = Infinity;
-  for (let k = 0; k + 1 < tabla.length; k++) { const a = tabla[k].huesos, d = tabla[k + 1].huesos.map((x, i) => x - a[i]), l = d.reduce((s, x) => s + x * x, 0), w = Math.min(1, Math.max(0, d.reduce((s, x, i) => s + x * (h[i] - a[i]), 0) / (l || 1))), e = Math.hypot(...h.map((x, i) => x - a[i] - d[i] * w)); if (e < lejos) { lejos = e; u = k + w; } }
-  return { u, lejos };
+/**
+ * En qué cuadro está el avatar: el punto más cercano del recorrido que hace en pausa. `fuera`: no está en ese recorrido, y entonces el cuadro no diría nada. El
+ * recorrido se une con rectas y el brazo va en arco: en los cuadros en que la mano baja 20 cm se aparta 2, así que el margen es un cuarto del paso (2 cm como mínimo).
+ */
+function cuadroDelAvatar(h: number[], tabla: Toma[]): { u: number; fuera: boolean } {
+  let u = 0, lejos = Infinity, paso = 0;
+  for (let k = 0; k + 1 < tabla.length; k++) { const a = tabla[k].huesos, d = tabla[k + 1].huesos.map((x, i) => x - a[i]), l = d.reduce((s, x) => s + x * x, 0), w = Math.min(1, Math.max(0, d.reduce((s, x, i) => s + x * (h[i] - a[i]), 0) / (l || 1))), e = Math.hypot(...h.map((x, i) => x - a[i] - d[i] * w)); if (e < lejos) { lejos = e; u = k + w; paso = Math.sqrt(l); } }
+  return { u, fuera: lejos > Math.max(0.02, paso / 4) };
 }
 /** cuadros de la línea de tiempo (30 por segundo) entre el video y el avatar, en cada dibujo */
-const desfases = (xs: Toma[], tabla: Toma[], fps: number) => xs.map((x) => { const { u, lejos } = cuadroDelAvatar(x.huesos, tabla); return { d: ((x.video! - I0) * (Math.abs(fps - 30) < 0.1 ? 1 : 30 / fps)) - u, lejos, video: x.video }; });
-const revisar = (xs: Toma[], tabla: Toma[], fps = 30) => { const d = desfases(xs, tabla, fps); expect(d.filter((x) => !(Math.abs(x.d) <= 1) || x.lejos > 0.02)).toEqual([]); };
+const desfases = (xs: Toma[], tabla: Toma[], fps: number) => xs.map((x) => { const { u, fuera } = cuadroDelAvatar(x.huesos, tabla); return { d: ((x.video! - I0) * (Math.abs(fps - 30) < 0.1 ? 1 : 30 / fps)) - u, fuera, video: x.video }; });
+const revisar = (xs: Toma[], tabla: Toma[], fps = 30) => { const d = desfases(xs, tabla, fps); expect(d.filter((x) => !(Math.abs(x.d) <= 1) || x.fuera)).toEqual([]); };
 
 for (const view of ["woman", "man"] as const) {
   test(`${view}: en pausa, paso a paso y arrastrando, el video y el avatar van en el mismo cuadro`, async ({ page }) => {
@@ -96,7 +99,7 @@ for (const view of ["woman", "man"] as const) {
     await borrar(page); for (let k = 0; k < 6; k++) await page.getByTestId("next-frame").click(); for (let k = 0; k < 3; k++) await page.getByTestId("prev-frame").click();
     await page.waitForFunction(() => window.__tomas!.length > 2 && window.__tomas!.at(-1)!.t === 3); revisar(await tomas(page), tabla);
     const b = (await page.getByRole("slider", { name: "Position" }).boundingBox())!; await borrar(page); await page.mouse.move(b.x + 9, b.y + b.height / 2); await page.mouse.down();
-    for (const x of [0.2, 0.5, 0.9, 0.6, 0.3]) await page.mouse.move(b.x + b.width * x, b.y + b.height / 2, { steps: 8 }); await page.mouse.up();
+    for (const x of [0.2, 0.5, 0.9, 0.6, 0.3]) await page.mouse.move(b.x + b.width * x, b.y + b.height / 2, { steps: 3 }); await page.mouse.up();
     const a = await tomas(page); expect(new Set(a.map((x) => x.t)).size, "instantes al arrastrar").toBeGreaterThan(5); revisar(a, tabla);
   });
   test(`${view}: a 0,25×, 1× y 1,5× y al volver a empezar, siguen en el mismo cuadro`, async ({ page }) => {

@@ -10,7 +10,7 @@ pnpm typecheck && pnpm -r test    # rápido (~10 s), después de cada cambio
 pnpm test                         # lo anterior sin typecheck, más pytest de la API y del analizador
 pnpm test:e2e                     # Playwright; usa los puertos fijos 5173 y 8787: una sola corrida a la vez
 pnpm --filter @signseal/web e2e lookup.spec.ts    # solo un archivo; con avatares activos y con ?avatar=legacy
-pnpm build                        # apps/web/dist
+pnpm build                        # apps/web/dist, con lo privado: no se comparte. Para publicar, `pnpm build:public` (dist-public: solo lo que está en git)
 pnpm smoke [url]                  # por defecto https://localhost (Docker): prueba lo último desplegado, no tu código
 node infra/build-site.mjs         # copia dist a infra/var/site, que es lo que sirve https://localhost
 pnpm run up                       # Docker. NUNCA `pnpm up`: es `pnpm update` y cambia el lockfile
@@ -19,6 +19,9 @@ pnpm audit:states                 # tras --todo con --json docs/audit/fidelidad_
 pnpm audit:fidelity --letra T     # avatar contra video, con lámina; también --palabra mother, --todo (~70 s) y --autoprueba
 pnpm audit:spelling                # deletreo a 1–4 letras/s y modo zurdo (~20 s): escribe docs/audit/deletreo_medida.json
 node tools/audit/encuadre.mjs             # zoom de manos: yemas y muñeca dentro del cuadro en todas las señas (~1 min); --completo escribe docs/audit/encuadre_zoom.json (~5 min)
+node tools/audit/puertas.mjs              # ¿sale algo privado por la red? Caddy y Vite (~10 s, necesita Docker)
+node tools/audit/memoria.mjs [url] --comparador   # memoria tras 30 señas (~2 min); --fps mide los cuadros por segundo; mejor contra un build que contra `pnpm dev`
+node tools/audit/comparador.mjs [url]     # ¿el comparador enseña el cuadro correcto del video? (~1 min, con `pnpm dev` abierto)
 node tools/audit/lotes.mjs                # lotes de palabras (T11 y T12): causas, preparar, cerrar, retirar y comprobar; el uso está al inicio del archivo
 node tools/audit/revision.mjs lista       # qué señas debe revisar una persona (P-22): escribe docs/audit/revision_p22.json; la página se arma con pagina_revision.ts
 node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en tools/audit/out/laminas/ (~20 s)
@@ -31,6 +34,8 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Landmarks → pose, formas de mano, clips | `packages/asl-core/src/rig/` |
 | Pose → GLB, zoom | `apps/web/src/avatar/`, `apps/web/src/components/SignPlayer.tsx` |
 | Cámara del zoom de manos (vistas, encuadre, gestos) | `apps/web/src/avatar/handCamera.ts`, `apps/web/src/lib/handView.ts`, `apps/web/src/components/HandZoomControls.tsx`; criterios en D-I8-61 |
+| Comparador con el video (Words y Spelling; un solo reloj) | `apps/web/src/components/ReferenceVideo.tsx`, `apps/web/src/lib/{referenceVideo,referenceVideo.worker,mp4}.ts`; criterios en D-I8-62 |
+| Quién puede pedir lo privado y qué video toca a cada clip | `apps/web/localReference.ts` (Vite), `infra/Caddyfile` e `infra/compose.mjs` (Docker) |
 | Qué palabras se ven y de dónde salen | `apps/web/src/lib/{lifeprint,clips}.ts` |
 | Modelos (solo lectura) | `/mnt/datos/asl-datset/release/modelos-v1.0.1` |
 | Avatares activos (fuera de git) | `apps/web/public/models/avatar_asl_{mujer,hombre}.glb` |
@@ -57,7 +62,9 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 - `videoPoses` tiene pasos de limpieza **apagados a propósito** (`VIDEO_STEPS`, D-I8-25); solo los encienden, una por una, las palabras de los lotes (`steps` en
   `private/i8/palabras/ajustadas.json`). `SIGNSEAL_CAMINO=suave,profundidad` los enciende solo en el banco.
 - `apps/web/.artifacts` tiene enlaces de directorio a la release: escribir ahí modifica la release.
-- `pnpm build` copia `avatars/private/` y los GLB privados a `dist`: ese build no se publica ni se comparte.
+- `pnpm build` copia `avatars/private/` y los GLB privados a `dist`: ese build no se publica ni se comparte. Lo privado nuevo va siempre bajo `/avatars/private/`: es lo único que se bloquea en la red.
+- El video del comparador no se reproduce: el bucle de `SignPlayer` pide el cuadro de `s.t` en el mismo dibujo que el avatar. Un `<video>` tendría su propio reloj.
+- Editar algo que importa `vite.config.ts` reinicia el servidor y recarga la página: no hacerlo durante una medición.
 - `extraer.py` de Lifeprint, `letras.test.ts` y `elegir.py --desplegar` sobrescriben los clips activos. No ejecutarlos.
 - La E2E completa reescribe `docs/rendimiento.json` y `docs/rendimiento_i3.json`. Para conservarlos, define
   `SIGNSEAL_PERF_OUT` y `SIGNSEAL_PERF_I3_OUT` con rutas absolutas fuera del repo.

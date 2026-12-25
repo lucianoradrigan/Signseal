@@ -1063,6 +1063,21 @@ Escrito antes de medir la memoria de hoy y de programar el comparador.
 6. **Primero el avatar.** El video empieza cerrado y se abre con un botón, para no condicionar el juicio (rutina, Fase 7). Sin video en la máquina no hay botón.
 7. **Volver atrás:** revertir los commits de T18. No cambia ningún clip, GLB ni manifiesto.
 
+**Resultado de D-I8-62 (2026-12-24).** Se cumplen los puntos 1 a 4 y el 6. Del 5 falta la cifra con GPU.
+
+| Punto | Resultado |
+|---|---|
+| 1. Un solo reloj | **Cumple.** Diferencia de 1 cuadro o menos en todos los dibujos: en pausa coincide exactamente en los 44 cuadros, y también se mantiene paso a paso, al arrastrar, en bucle y a 0,25×, 1× y 1,5×, en Woman y Man, con los GLB activos y los públicos (`e2e/compare.spec.ts`). Retrasando el video 2 cuadros a propósito, la prueba falla y mide −2. |
+| 2. Cuadro correcto | **Cumple.** 147 palabras y 735 cuadros, ninguno mal (`comparador_video.json`): 120 H.264, 26 AV1 y 1 VP9. Las 1 950 palabras con clip de video tienen su video. ffmpeg y OpenCV cuentan igual en 25 de 25. |
+| 3. Material privado | **Cumple.** `tools/audit/puertas.mjs`: 366 de 366 peticiones responden como deben. Con el código anterior detecta 235 fugas. El build para publicar (`pnpm build:public`) no lleva nada que git ignore, y ningún build lleva videos ni sus nombres. |
+| 4. Memoria | **Cumple en la medición final**, sobre el build y con el video abierto en las 30 señas. Avatares activos: JavaScript +3,5 % y procesos +4,7 %. Públicos: +7,8 % y +0,8 %. Nunca más de 2 lienzos 3D vivos. Tras 150 señas, los procesos quedan en +2,7 %. |
+| 5. Fps | **Sin GPU:** 7 a 10 por segundo, casi igual con el video abierto (7,5 a 8,6). **Con GPU: sin medir**; cada vez que la miré la usaba otro programa (P-35). |
+| 6. Primero el avatar | **Cumple.** Empieza cerrado y no pide el video hasta abrirlo. Sin video no hay botón. |
+
+- **Una medición de memoria no cumplió.** Una corrida intermedia dio +13,8 % en los procesos. Era contra el servidor de desarrollo y con la máquina muy cargada. No se repitió en las tres siguientes, y no sé la causa exacta.
+- **El proceso de la GPU sí crece algo** cuando se dibuja sin GPU: unos 0,25 MB por seña, de 160 a 195 MB en 150 señas. Con el código anterior pasaba igual (229 a 267 MB en 75). El límite se aplica a la suma de página y GPU, como estaba escrito.
+- **Un cambio en el método del punto 2, hecho después de ver un fallo.** EQUAL, cuadro 59, parecía el cuadro anterior con imágenes de 96 px: el video está casi quieto (0,56 niveles de 255 entre los dos). Ahora los cuadros dudosos se repiten a 640×360 con el mismo límite, y ese resultado vale. Es el único que se repitió.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

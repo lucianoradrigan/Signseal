@@ -626,3 +626,23 @@
   - El lienzo del cuerpo sigue sin ajustarse si cambia el ancho de la ventana, como antes.
   - No hubo build ni smoke: `https://localhost` sigue con la versión anterior.
 - **Siguiente paso exacto:** T18.
+
+## T18 / Fase 6 — Comparador con el video, material privado y memoria (2026-12-24, `df1eb45` → commit de T18)
+
+- **Resultado:** cumple "Listo cuando", con la decisión P-02 (los clips sí van en el build local). Con T17 cierra la Fase 6, salvo los fps con GPU (P-35).
+- **Cambios:**
+  - **Comparador** (`ReferenceVideo.tsx`, `lib/referenceVideo.ts`, su worker y `lib/mp4.ts`): los cuadros se decodifican con WebCodecs y el bucle del reproductor pide el de `s.t` en el mismo dibujo que el cuerpo y el zoom.
+  - **Material privado** (`apps/web/localReference.ts`, `infra/Caddyfile`, `infra/compose.mjs`): todo cuelga de `/avatars/private/` y solo se sirve a esta máquina. La red entra por otra puerta de Caddy (8443). `pnpm build:public` copia solo lo que está en git.
+  - **Memoria** (`avatar/release.ts`): se liberan el modelo y los lienzos 3D al cambiar de seña o de avatar.
+- **Evidencia:** la tabla de resultado de D-I8-62. Copia del sitio con Caddy en un contenedor propio: por la puerta local, 1 916 palabras y el video abre; por la de red, 205 palabras, sin botón y todo lo privado en 404.
+- **Memoria antes y después** (30 señas): sin forzar la recogida de basura había hasta 8 lienzos 3D vivos, y ahora 2. Recogiéndola, el código anterior ya cumplía (+2,7 % en procesos).
+- **Archivos (SHA-256), sin cambios:** `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a` · `woman_comic.glb` `8ab0bbaf…05e0` · `man_comic.glb` `eaa40216…2538` · `i8/activos.json` `6d86fbea…0c0e` · `letras/clips_i8.json` `9750baa2…9519` · `i8/palabras/ajustadas.json` `2859e5eb…a443`. `private/i8` igual a su respaldo y release verificada con `CHECKSUMS.sha256`.
+- **Pruebas:** typecheck · unitarias 709 y 3 omitidas · API 20 · analizador 5 · `--contraste` 0 mm · `encuadre.mjs` 0 fuera · `audit:spelling` solo las dos líneas de P-18. Nuevas: `compare.spec.ts`, `localReference.test.ts`, `mp4.test.ts` y `referenceVideo.test.ts`.
+- **E2E:** la corrida completa dio 233 pasan, 3 omitidas y 1 falla, de `compare.spec.ts`. Corregida la prueba, ese archivo repetido entero da 20 de 20. No se repitió el resto porque no cambió nada de la app.
+- **Errores propios, corregidos:**
+  - En la prueba de sincronía, un control extra (el avatar a menos de 2 cm de su recorrido en pausa) no contaba con que el brazo va en arco: al bajar la mano 21 cm entre dos cuadros se aparta 2,2. Ahora el margen es un cuarto del paso. El criterio de 1 cuadro no cambió.
+  - El índice de videos dejaba fuera 71 palabras rehechas y la letra C. Ahora una prueba exige que no falte ninguna.
+  - La primera versión de `memoria.mjs` veía una fuga de 6 MB por seña que era de Playwright, no de la app.
+  - Abrir el video tardaba 30 s sin GPU, porque el color se convertía en el proceso de la GPU. Ahora lo hace la CPU.
+- **No cubierto y riesgos:** fps con GPU (P-35); una medición intermedia de memoria con +13,8 % que no se repitió; el proceso de la GPU crece unos 0,25 MB por seña al dibujar sin GPU, igual que antes; `--lan` sin probar desde otro equipo; `https://localhost` sin actualizar (P-37). Las señas no son más correctas por esto: el comparador solo ayuda a juzgarlas.
+- **Siguiente paso exacto:** T19.

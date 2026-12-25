@@ -15,7 +15,7 @@ import { compose } from "../../infra/compose.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "../.."), WEB = path.join(RAIZ, "apps/web"), PRIV = path.join(WEB, "public/avatars/private"), NOMBRE = `signseal-puertas-${process.pid}`, tmp = mkdtempSync(path.join(os.tmpdir(), "signseal-puertas-"));
 process.chdir(WEB); const V = await import(pathToFileURL(createRequire(path.join(WEB, "package.json")).resolve("vite")).href);
-const IP = process.env.SIGNSEAL_PUERTAS_IP ?? os.networkInterfaces().docker0?.find((a) => a.family === "IPv4")?.address; if (!IP) throw new Error("no hay docker0: define SIGNSEAL_PUERTAS_IP con una dirección de esta máquina que no sea 127.x");
+const IP = process.env.SIGNSEAL_PUERTAS_IP ?? Object.entries(os.networkInterfaces()).flatMap(([k, v]) => (/^(docker0$|br-)/.test(k) ? v.filter((a) => a.family === "IPv4").map((a) => a.address) : []))[0]; if (!IP) throw new Error("no hay ninguna red interna de Docker activa: define SIGNSEAL_PUERTAS_IP con una dirección de esta máquina que no sea 127.x");
 const MARCA = "SOLO-LOCAL-T18", abiertos = [], espera = (ms) => new Promise((r) => setTimeout(r, ms)); let fallos = 0, vistos = 0;
 const di = (ok, m) => { vistos++; if (!ok) { fallos++; console.log(`FALLA ${m}`); } };
 /** la ruta va tal cual, sin que nadie la ordene antes */

@@ -17,7 +17,8 @@ público.
 
 ```bash
 pnpm start          # compila si hace falta, levanta API + sitio (Docker/Caddy en https://localhost; si no hay Docker, vite preview + API en http://localhost:4173) y abre el navegador
-pnpm start --lan    # además en la red local (https://<IP de la máquina>): la portada muestra un QR para el teléfono e instrucciones para instalar la CA
+pnpm start --lan    # además en la red local (https://<IP de la máquina>): la portada muestra un QR para el teléfono e instrucciones para instalar la CA.
+                    # Los clips y videos privados no salen a la red: ahí se ve el diccionario original
 pnpm stop           # para todo lo que arrancó pnpm start
 ```
 `/status` muestra versiones, modos disponibles, si NC está activo, si el navegador puede practicar y qué modelos están en caché.
@@ -88,11 +89,14 @@ generan en un directorio temporal y se borran al terminar.
 
 ```bash
 pnpm build && pnpm models:link && pnpm site      # infra/var/site: SPA + artefactos con .br/.gz
-pnpm up                                          # docker compose -f infra/docker-compose.yml up -d --build
-SIGNSEAL_NC_ENABLED=false pnpm up                # solo el modo comercializable (letras)
-SIGNSEAL_CAPTURE_KEY=… pnpm up                   # habilita /capture para una sesión invitada
-pnpm down
+pnpm run up                                      # docker compose (infra/compose.mjs). No `pnpm up`: es `pnpm update`
+SIGNSEAL_NC_ENABLED=false pnpm run up            # solo el modo comercializable (letras)
+SIGNSEAL_CAPTURE_KEY=… pnpm run up               # habilita /capture para una sesión invitada
+pnpm run down
 ```
+
+`pnpm build` incluye el material privado de esta máquina: ese build no se comparte. Para publicar, `pnpm build:public`
+(`apps/web/dist-public`), que solo lleva lo que está en git.
 
 Caddy usa su propia CA local (`tls internal`). Para que el navegador confíe en ella sin avisos, y para que se
 registre el service worker, importa el certificado raíz:

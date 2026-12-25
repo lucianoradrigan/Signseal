@@ -1,6 +1,6 @@
 /**
  * Libera un avatar o un lienzo que ya no se muestra (I8, T18). three no suelta la memoria de la GPU por su cuenta, y las texturas de un GLB son
- * `ImageBitmap`, que esperan a que alguien las cierre. Medido al abrir señas seguidas en Words: quedaban hasta 10 lienzos 3D vivos hasta la
+ * `ImageBitmap`, que esperan a que alguien las cierre. Medido al abrir señas seguidas en Words: quedaban hasta 8 lienzos 3D vivos hasta la
  * siguiente recogida de basura; con esto quedan los 2 que se ven.
  */
 import type * as T from "three";

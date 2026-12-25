@@ -25,7 +25,8 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **DECIDIDO por la persona (2026-12-23):** los clips privados se quedan en el build local. No deben quedar accesibles con `--lan` ni en un build para
   publicar.
 - **Para T18:** su "Listo cuando" dice que ningún clip privado queda en el build. Manda esta decisión: en el build local sí se permiten.
-- **Estado:** decidido, sin implementar (T18).
+- **Hecho en T18 (D-I8-62):** los clips siguen en `pnpm build` y en `https://localhost`. Por la red local, todo lo de `/avatars/private/` responde 404, también en los servidores de Vite. Para publicar hay un build aparte, `pnpm build:public`, que solo lleva lo que está en git.
+- **Estado:** cerrado.
 
 ## P-03 (T01). ¿Qué hacer con los 900 clips de Learn How to Sign recortados a 3 segundos?
 
@@ -378,3 +379,22 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** sigue a la mano. Girar conserva todas las yemas dentro; al acercar o desplazar ya no se garantiza y la pantalla lo avisa. "Follow hand" vuelve al encuadre automático en la misma vista.
 - **Elegido también:** fuera de Front, Words enseña solo las manos, porque el cuerpo las taparía. El sitio de la seña respecto a la cara se mira en Front.
 - **Si se prefiere una cámara fija:** guardar el objetivo en `createHandCamera` (`apps/web/src/avatar/handCamera.ts`) mientras el encuadre no sea automático.
+
+## P-35 (T18). Faltan los fps con GPU
+
+- **Situación:** cada vez que miré la GPU durante T18 la usaba otro programa (primero ollama y después un juego), y la regla es no compartirla. Sin GPU salen de 7 a 10 fps, con el video abierto o cerrado, pero esa cifra no dice cómo se ve en uso normal.
+- **Elegido:** medir sin GPU y dejar la cifra pendiente. "Listo cuando" de T18 no la pide; D-I8-62 sí (30 fps o más, y que el video no los baje más de un 10 %).
+- **Para medirla** (~1 min, con la GPU libre y `pnpm dev` abierto): `node tools/audit/memoria.mjs --fps --comparador --gpu`. Mirar que `dibuja` nombre la tarjeta y no SwiftShader.
+
+## P-36 (T18). ¿Está bien lo que se ve desde la red con `--lan`?
+
+- **Situación:** sin los clips privados, otra persona en la red ve las 205 palabras del diccionario original, las letras públicas y ningún video. En esta máquina se ven 1 916 palabras.
+- **Los avatares nuevos** (`models/avatar_asl_*.glb`) sí se ven con `--lan`. No están en git, pero P-02 solo habla de los clips. En el build para publicar no van: ahí salen los avatares públicos.
+- **Elegido:** no ocultar esos dos GLB en la red.
+- **Si no deben verse:** añadir `/models/avatar_asl` a la regla `@private` de `infra/Caddyfile` y a `isPrivate` en `apps/web/localReference.ts`.
+
+## P-37 (T18). Falta actualizar `https://localhost`
+
+- **Situación:** ese sitio sigue con una versión anterior a la Fase 6, sin el zoom nuevo ni el comparador. Solo escucha en esta máquina.
+- **Elegido:** no tocarlo. Lo probé con una copia aparte: el video abre, y por la puerta de la red no sale nada privado.
+- **Para actualizarlo:** `pnpm build && node infra/build-site.mjs && pnpm run up`. Comprimir los archivos puede tardar más de 10 minutos si la máquina está ocupada.
