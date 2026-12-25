@@ -1149,6 +1149,16 @@ Escrito antes de medir, por decisión de la persona. Sustituye el punto 5 de D-I
 4. **Si no cumple:** se mide cuánto tardan el cuerpo, el zoom y el video por separado y se propone una mejora, sin implementarla.
 5. **Memoria.** La prueba de 30 señas de D-I8-62 (avatares activos, video abierto, build de producción), 5 veces seguidas, cada una en un navegador nuevo y con el equipo sin carga. Se informan las 5. El límite no cambia: 10 % en JavaScript y en procesos, y 2 lienzos 3D. Si una lo supera, se busca la causa.
 
+**Resultado de D-I8-65 (2026-12-25). Cumple todo.** Datos: `fluidez_gpu.json` y `memoria_5.json`.
+
+- **Tarjeta:** el navegador dibujó con la NVIDIA GeForce RTX 5060 Ti (ANGLE sobre OpenGL). Otros programas la usaban al 0,4 % antes y después.
+- **Fluidez:** los 6 casos dan mediana de 60 cuadros por segundo, 95 % en 16,7 ms y ningún cuadro por encima de 50 ms, en unos 900 cuadros por caso. 60 es el tope del navegador en esta prueba, no el de la tarjeta.
+- **Qué consume cada parte** (mediana por cuadro, de 16,7 ms disponibles): el cuerpo, de 0,05 a 0,17 ms de tarjeta; el zoom, de 0,13 a 0,20; el video, 0,04 ms o menos de procesador; todo el bucle en el procesador, de 0,5 a 0,8. En esa pasada aparte, que mide más cosas y estorba, hubo un cuadro de 100 ms en MOTHER con Woman.
+- **La medida se probó:** retrasando a propósito 80 ms uno de cada 10 cuadros, los 6 casos dan "NO CUMPLE" (95 % en 66,7 ms).
+- **Memoria, 5 corridas:** JavaScript +3,6 · +3,6 · +3,5 · +3,6 · +3,6 %; procesos −2,0 · −2,6 · −2,5 · −2,4 · −2,9 %; siempre 2 lienzos 3D y 30 de 30 señas con video. Ninguna supera el límite. El equipo empezó con carga de 1,4 de 12; la de 3 a 6 de las siguientes incluye la que deja la propia prueba.
+- **El +13,8 % de T18 no volvió a salir.** Fue contra el servidor de desarrollo y con la máquina cargada, y esa situación no se repitió aquí: su causa sigue sin conocerse.
+- **No cubierto:** otras tarjetas, teléfonos y pantallas de más de 60 Hz. El navegador de la prueba no abre ventana; usa la misma tarjeta, pero no pasa por el escritorio. La memoria se midió sin tarjeta, como en D-I8-62. JavaScript sube unos 0,3 MB por seña en las 30; no se midió aquí una sesión más larga.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

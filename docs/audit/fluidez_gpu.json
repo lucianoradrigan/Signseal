@@ -1,0 +1,345 @@
+{
+ "fecha": "2026-12-25",
+ "criterio": "D-I8-65: mediana ≥ 30 cuadros por segundo y 95 % de los cuadros en ≤ 50 ms",
+ "ventana": "1280×900",
+ "tarjeta": "NVIDIA GeForce RTX 5060 Ti",
+ "controlador": "595.112.07",
+ "uso_ajeno_antes": 0.4,
+ "navegador_dibuja_con": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+ "casos": [
+  {
+   "avatar": "woman",
+   "caso": "letra J",
+   "cuadros": 903,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 169,
+   "procesador_ms": {
+    "mediana": 0.6,
+    "p95": 0.99
+   },
+   "uso_tarjeta_pct": 9.3,
+   "cumple": true
+  },
+  {
+   "avatar": "woman",
+   "caso": "una mano: MOTHER",
+   "cuadros": 903,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 463,
+   "procesador_ms": {
+    "mediana": 0.67,
+    "p95": 1.05
+   },
+   "uso_tarjeta_pct": 6,
+   "cumple": true
+  },
+  {
+   "avatar": "woman",
+   "caso": "dos manos: HOUSE",
+   "cuadros": 903,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 457,
+   "procesador_ms": {
+    "mediana": 0.65,
+    "p95": 1.14
+   },
+   "uso_tarjeta_pct": 6.3,
+   "cumple": true
+  },
+  {
+   "avatar": "man",
+   "caso": "letra J",
+   "cuadros": 905,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 170,
+   "procesador_ms": {
+    "mediana": 0.48,
+    "p95": 0.69
+   },
+   "uso_tarjeta_pct": 12,
+   "cumple": true
+  },
+  {
+   "avatar": "man",
+   "caso": "una mano: MOTHER",
+   "cuadros": 903,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 463,
+   "procesador_ms": {
+    "mediana": 0.6,
+    "p95": 0.83
+   },
+   "uso_tarjeta_pct": 6,
+   "cumple": true
+  },
+  {
+   "avatar": "man",
+   "caso": "dos manos: HOUSE",
+   "cuadros": 903,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 457,
+   "procesador_ms": {
+    "mediana": 0.57,
+    "p95": 0.78
+   },
+   "uso_tarjeta_pct": 6.3,
+   "cumple": true
+  }
+ ],
+ "desglose": [
+  {
+   "avatar": "woman",
+   "caso": "letra J",
+   "cuadros": 302,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 56,
+   "procesador_ms": {
+    "mediana": 0.6,
+    "p95": 0.85
+   },
+   "uso_tarjeta_pct": 13,
+   "cumple": true,
+   "lienzos": [
+    {
+     "w": 387,
+     "h": 320,
+     "tri": 52884
+    },
+    {
+     "w": 322,
+     "h": 400,
+     "tri": 10544
+    }
+   ],
+   "tarjeta_ms": {
+    "cuerpo": {
+     "mediana": 0.05,
+     "p95": 0.28
+    },
+    "zoom": {
+     "mediana": 0.18,
+     "p95": 0.27
+    }
+   },
+   "video_ms": 0.02
+  },
+  {
+   "avatar": "woman",
+   "caso": "una mano: MOTHER",
+   "cuadros": 296,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 100,
+   "mas_de_50_ms": 1,
+   "cambios_de_video": 152,
+   "procesador_ms": {
+    "mediana": 0.8,
+    "p95": 1.46
+   },
+   "uso_tarjeta_pct": 6,
+   "cumple": true,
+   "lienzos": [
+    {
+     "w": 497,
+     "h": 358,
+     "tri": 52884
+    },
+    {
+     "w": 413,
+     "h": 447,
+     "tri": 52884
+    }
+   ],
+   "tarjeta_ms": {
+    "cuerpo": {
+     "mediana": 0.14,
+     "p95": 0.19
+    },
+    "zoom": {
+     "mediana": 0.13,
+     "p95": 0.2
+    }
+   },
+   "video_ms": 0.04
+  },
+  {
+   "avatar": "woman",
+   "caso": "dos manos: HOUSE",
+   "cuadros": 302,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 153,
+   "procesador_ms": {
+    "mediana": 0.78,
+    "p95": 1.2
+   },
+   "uso_tarjeta_pct": 9,
+   "cumple": true,
+   "lienzos": [
+    {
+     "w": 497,
+     "h": 358,
+     "tri": 52884
+    },
+    {
+     "w": 413,
+     "h": 447,
+     "tri": 52884
+    }
+   ],
+   "tarjeta_ms": {
+    "cuerpo": {
+     "mediana": 0.15,
+     "p95": 0.19
+    },
+    "zoom": {
+     "mediana": 0.13,
+     "p95": 0.2
+    }
+   },
+   "video_ms": 0.02
+  },
+  {
+   "avatar": "man",
+   "caso": "letra J",
+   "cuadros": 302,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 56,
+   "procesador_ms": {
+    "mediana": 0.58,
+    "p95": 0.91
+   },
+   "uso_tarjeta_pct": 11,
+   "cumple": true,
+   "lienzos": [
+    {
+     "w": 387,
+     "h": 320,
+     "tri": 58660
+    },
+    {
+     "w": 322,
+     "h": 400,
+     "tri": 10548
+    }
+   ],
+   "tarjeta_ms": {
+    "cuerpo": {
+     "mediana": 0.05,
+     "p95": 0.11
+    },
+    "zoom": {
+     "mediana": 0.2,
+     "p95": 0.28
+    }
+   },
+   "video_ms": 0.02
+  },
+  {
+   "avatar": "man",
+   "caso": "una mano: MOTHER",
+   "cuadros": 301,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 154,
+   "procesador_ms": {
+    "mediana": 0.81,
+    "p95": 1.21
+   },
+   "uso_tarjeta_pct": 9,
+   "cumple": true,
+   "lienzos": [
+    {
+     "w": 497,
+     "h": 358,
+     "tri": 58660
+    },
+    {
+     "w": 413,
+     "h": 447,
+     "tri": 58660
+    }
+   ],
+   "tarjeta_ms": {
+    "cuerpo": {
+     "mediana": 0.16,
+     "p95": 0.21
+    },
+    "zoom": {
+     "mediana": 0.15,
+     "p95": 0.22
+    }
+   },
+   "video_ms": 0.02
+  },
+  {
+   "avatar": "man",
+   "caso": "dos manos: HOUSE",
+   "cuadros": 301,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 152,
+   "procesador_ms": {
+    "mediana": 0.75,
+    "p95": 1.1
+   },
+   "uso_tarjeta_pct": 7,
+   "cumple": true,
+   "lienzos": [
+    {
+     "w": 497,
+     "h": 358,
+     "tri": 58660
+    },
+    {
+     "w": 413,
+     "h": 447,
+     "tri": 58660
+    }
+   ],
+   "tarjeta_ms": {
+    "cuerpo": {
+     "mediana": 0.17,
+     "p95": 0.21
+    },
+    "zoom": {
+     "mediana": 0.14,
+     "p95": 0.21
+    }
+   },
+   "video_ms": 0.02
+  }
+ ],
+ "uso_ajeno_despues": 0.4,
+ "cumple": true
+}

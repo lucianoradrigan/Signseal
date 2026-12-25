@@ -26,6 +26,7 @@ node tools/audit/memoria.mjs [url] --comparador   # memoria tras 30 señas (~2 m
 node tools/audit/comparador.mjs [url]     # ¿el comparador enseña el cuadro correcto del video? (~1 min, con `pnpm dev` abierto)
 node tools/audit/lotes.mjs                # lotes de palabras (T11 y T12): causas, preparar, cerrar, retirar y comprobar; el uso está al inicio del archivo
 node tools/audit/revision.mjs lista       # qué señas debe revisar una persona (P-22): escribe docs/audit/revision_p22.json; la página se arma con pagina_revision.ts
+node tools/audit/fluidez.mjs --desglose   # fps con la tarjeta gráfica, con el build abierto en 4173 (~2 min); se detiene si otro programa la ocupa
 node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en tools/audit/out/laminas/ (~20 s)
 ```
 

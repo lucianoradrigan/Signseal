@@ -380,14 +380,15 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido también:** fuera de Front, Words enseña solo las manos, porque el cuerpo las taparía. El sitio de la seña respecto a la cara se mira en Front.
 - **Si se prefiere una cámara fija:** guardar el objetivo en `createHandCamera` (`apps/web/src/avatar/handCamera.ts`) mientras el encuadre no sea automático.
 
-## P-35 (T18). Faltan los fps con GPU
+## P-35 (T18). Los fps con GPU — RESUELTA (2026-12-25)
 
-- **Situación:** cada vez que miré la GPU durante T18 la usaba otro programa (primero ollama y después un juego), y la regla es no compartirla. Sin GPU salen de 7 a 10 fps, con el video abierto o cerrado, pero esa cifra no dice cómo se ve en uso normal.
-- **Elegido:** medir sin GPU y dejar la cifra pendiente. "Listo cuando" de T18 no la pide; D-I8-62 sí (30 fps o más, y que el video no los baje más de un 10 %).
-- **Para medirla** (~1 min, con la GPU libre y `pnpm dev` abierto): `node tools/audit/memoria.mjs --fps --comparador --gpu`. Mirar que `dibuja` nombre la tarjeta y no SwiftShader.
+- **Resultado (D-I8-65):** con la RTX 5060 Ti cumple en los 6 casos: mediana de 60 cuadros por segundo y 95 % de los cuadros en 16,7 ms, con cuerpo, zoom y video a la vez.
+- **Para repetirla** (~2 min, con la GPU libre): `pnpm --filter @signseal/web preview` en una terminal y `node tools/audit/fluidez.mjs --desglose` en otra.
 
 ## P-36 (T18). ¿Está bien lo que se ve desde la red con `--lan`?
 
+- **DECIDIDO (2026-12-25): no usar `--lan` hasta probarlo desde otro equipo.** Lo que hay son pruebas hechas en esta misma máquina, por la dirección de la red. Falta comprobar, desde un teléfono u otro equipo, que ningún clip ni video
+  privado se abre, que `/review` no existe y que solo se ven las 205 palabras públicas. Hasta entonces, `pnpm start` sin `--lan`.
 - **Situación:** sin los clips privados, otra persona en la red ve las 205 palabras del diccionario original, las letras públicas y ningún video. En esta máquina se ven 1 916 palabras.
 - **Los avatares nuevos** (`models/avatar_asl_*.glb`) sí se ven con `--lan`. No están en git, pero P-02 solo habla de los clips. En el build para publicar no van: ahí salen los avatares públicos.
 - **Elegido:** no ocultar esos dos GLB en la red.

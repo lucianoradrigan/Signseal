@@ -692,3 +692,11 @@
   - Un cambio en cómo se reproduce un clip caduca la aprobación en `/review`, pero en la app solo al volver a correr `pnpm review approvals`.
   - Un cambio en el código del avatar no caduca nada (P-39).
 - **Siguiente paso exacto:** T21.
+
+## P-35 — Fluidez con la tarjeta gráfica y memoria, 5 veces (2026-12-25, `7ae791e` → commit de esta entrada)
+
+- **Resultado:** cumple (D-I8-65). 60 cuadros por segundo en los 6 casos con la RTX 5060 Ti; las 5 corridas de memoria, dentro del límite. La app no cambió.
+- **Cambios:** `tools/audit/fluidez.mjs`, `docs/audit/{fluidez_gpu,memoria_5}.json`; P-35 resuelta; P-36: no usar `--lan` hasta probarlo desde otro equipo.
+- **No hecho, por decisión de la persona:** `https://localhost` sigue sin actualizar (P-37).
+- **Errores propios, corregidos:** la primera versión de `fluidez.mjs` abría las palabras por un enlace que no las selecciona; ahora las elige en la lista y comprueba qué clip se ve.
+- **Siguiente paso exacto:** el que decida la persona; quedan T15, T16 y T21 en adelante.

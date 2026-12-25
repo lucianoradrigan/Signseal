@@ -1,0 +1,91 @@
+{
+ "fecha": "2026-12-25",
+ "criterio": "D-I8-65: 30 señas con el video abierto, build de producción, avatares activos; cambio ≤ 10 % y 2 lienzos 3D",
+ "corridas": [
+  {
+   "senas": 30,
+   "con_video": 30,
+   "js": {
+    "antes_mb": 84.9,
+    "despues_mb": 88,
+    "cambio_pct": 3.6
+   },
+   "procesos": {
+    "antes_mb": 690.1,
+    "despues_mb": 676,
+    "cambio_pct": -2
+   },
+   "lienzos_max": 2,
+   "avisos_webgl": 0,
+   "cumple": true
+  },
+  {
+   "senas": 30,
+   "con_video": 30,
+   "js": {
+    "antes_mb": 84.9,
+    "despues_mb": 87.9,
+    "cambio_pct": 3.6
+   },
+   "procesos": {
+    "antes_mb": 690.8,
+    "despues_mb": 673,
+    "cambio_pct": -2.6
+   },
+   "lienzos_max": 2,
+   "avisos_webgl": 0,
+   "cumple": true
+  },
+  {
+   "senas": 30,
+   "con_video": 30,
+   "js": {
+    "antes_mb": 84.9,
+    "despues_mb": 87.9,
+    "cambio_pct": 3.5
+   },
+   "procesos": {
+    "antes_mb": 690.5,
+    "despues_mb": 673.2,
+    "cambio_pct": -2.5
+   },
+   "lienzos_max": 2,
+   "avisos_webgl": 0,
+   "cumple": true
+  },
+  {
+   "senas": 30,
+   "con_video": 30,
+   "js": {
+    "antes_mb": 84.9,
+    "despues_mb": 87.9,
+    "cambio_pct": 3.6
+   },
+   "procesos": {
+    "antes_mb": 691.7,
+    "despues_mb": 675,
+    "cambio_pct": -2.4
+   },
+   "lienzos_max": 2,
+   "avisos_webgl": 0,
+   "cumple": true
+  },
+  {
+   "senas": 30,
+   "con_video": 30,
+   "js": {
+    "antes_mb": 84.9,
+    "despues_mb": 88,
+    "cambio_pct": 3.6
+   },
+   "procesos": {
+    "antes_mb": 697.4,
+    "despues_mb": 677,
+    "cambio_pct": -2.9
+   },
+   "lienzos_max": 2,
+   "avisos_webgl": 0,
+   "cumple": true
+  }
+ ]
+}
