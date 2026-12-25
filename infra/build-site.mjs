@@ -3,6 +3,7 @@
 // lado (Caddy estándar no comprime en Brotli al vuelo). Nunca escribe en asl-datset/: solo en infra/var/site.
 import fs from "node:fs";
 import path from "node:path";
+import { promisify } from "node:util";
 import zlib from "node:zlib";
 import { referenceVideos, videoDirs } from "../apps/web/localReference.ts";
 
@@ -20,15 +21,18 @@ fs.rmSync(path.join(SITE, "assets"), { recursive: true, force: true });
 fs.mkdirSync(SITE, { recursive: true });
 let n = 0, saved = 0;
 
-function precompress(file, real) {
-  if (!COMPRESS.test(file)) return;
+const queue = new Map();   // se comprime todo al final, 6 a la vez: de uno en uno pasaba de 10 minutos
+const precompress = (file, real) => { if (COMPRESS.test(file)) queue.set(file, real); };
+const brotli = promisify(zlib.brotliCompress), gzip = promisify(zlib.gzip);
+async function compressOne([file, real]) {
   const st = fs.statSync(real);
-  for (const [ext, fn] of [[".br", (b) => zlib.brotliCompressSync(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: b.length } })],
-                           [".gz", (b) => zlib.gzipSync(b, { level: 9 })]]) {
+  for (const [ext, fn] of [[".br", (b) => brotli(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: b.length } })],
+                           [".gz", (b) => gzip(b, { level: 9 })]]) {
     const out = file + ext;
     if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= st.mtimeMs) continue;
-    const buf = fs.readFileSync(real), z = fn(buf);
-    if (z.length < buf.length * 0.95) { fs.writeFileSync(out, z); saved += buf.length - z.length; } else fs.rmSync(out, { force: true });
+    const buf = fs.readFileSync(real), z = await fn(buf);
+    // con otro nombre hasta que está entero: si se corta a la mitad, no queda uno roto que parezca al día
+    if (z.length < buf.length * 0.95) { fs.writeFileSync(`${out}.tmp`, z); fs.renameSync(`${out}.tmp`, out); saved += buf.length - z.length; } else fs.rmSync(out, { force: true });
   }
 }
 
@@ -37,7 +41,8 @@ for (const e of fs.readdirSync(DIST, { recursive: true, withFileTypes: true })) 
   if (!e.isFile()) continue;
   const src = path.join(e.parentPath, e.name), dst = path.join(SITE, path.relative(DIST, src));
   fs.mkdirSync(path.dirname(dst), { recursive: true });
-  fs.copyFileSync(src, dst);
+  // si ya está igual, byte a byte, no se copia: así valen sus .br y .gz, que tardaban más de 10 minutos en rehacerse
+  if (!(fs.existsSync(dst) && fs.statSync(dst).size === fs.statSync(src).size && fs.readFileSync(dst).equals(fs.readFileSync(src)))) fs.copyFileSync(src, dst);
   precompress(dst, dst); n++;
 }
 // 1b) I3.1: versión del build en el service worker (hash del bundle principal de index.html)
@@ -76,4 +81,6 @@ const walk = (dir, rel = "") => {
   }
 };
 walk(ART);
+const todo = [...queue];
+await Promise.all(Array.from({ length: 6 }, async () => { for (let x; (x = todo.pop()); ) await compressOne(x); }));
 console.log(`site: ${n} archivos; precompresión ahorra ${(saved / 1e6).toFixed(1)} MB → ${SITE}`);

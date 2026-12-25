@@ -389,16 +389,18 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 
 - **DECIDIDO (2026-12-25): no usar `--lan` hasta probarlo desde otro equipo.** Lo que hay son pruebas hechas en esta misma máquina, por la dirección de la red. Falta comprobar, desde un teléfono u otro equipo, que ningún clip ni video
   privado se abre, que `/review` no existe y que solo se ven las 205 palabras públicas. Hasta entonces, `pnpm start` sin `--lan`.
+- **Probado en parte (2026-12-25), con el sitio y los archivos reales:** desde un contenedor, por la dirección de la red, 314 intentos de llegar a clips, videos y `/review`, y ninguna fuga. Con un navegador de tamaño teléfono: 205 palabras, ningún botón de video y
+  `/review` no existe. **Falta lo mismo desde un teléfono u otro equipo.** La puerta quedó cerrada; se abre con `pnpm start --lan` y se cierra con `pnpm run up`.
 - **Situación:** sin los clips privados, otra persona en la red ve las 205 palabras del diccionario original, las letras públicas y ningún video. En esta máquina se ven 1 916 palabras.
 - **Los avatares nuevos** (`models/avatar_asl_*.glb`) sí se ven con `--lan`. No están en git, pero P-02 solo habla de los clips. En el build para publicar no van: ahí salen los avatares públicos.
 - **Elegido:** no ocultar esos dos GLB en la red.
 - **Si no deben verse:** añadir `/models/avatar_asl` a la regla `@private` de `infra/Caddyfile` y a `isPrivate` en `apps/web/localReference.ts`.
 
-## P-37 (T18). Falta actualizar `https://localhost`
+## P-37 (T18). Actualizar `https://localhost` — HECHO (2026-12-25)
 
-- **Situación:** ese sitio sigue con una versión anterior a la Fase 6, sin el zoom nuevo ni el comparador. Solo escucha en esta máquina.
-- **Elegido:** no tocarlo. Lo probé con una copia aparte: el video abre, y por la puerta de la red no sale nada privado.
-- **Para actualizarlo:** `pnpm build && node infra/build-site.mjs && pnpm run up`. Comprimir los archivos puede tardar más de 10 minutos si la máquina está ocupada.
+- **Resultado:** el sitio lleva la versión de `a600967`, con el zoom, el comparador y las 1 916 palabras. `pnpm smoke` pasa y los 10 354 archivos comprimidos son iguales a sus originales.
+- **`/review` está apagado ahí,** porque no tiene clave. Para encenderlo: `SIGNSEAL_REVIEW_KEY='una clave larga' pnpm run up`.
+- **Para actualizarlo otra vez:** `pnpm build && node infra/build-site.mjs && pnpm run up`. Ahora solo comprime lo que cambió, 6 archivos a la vez.
 
 ## P-38 (T19). ¿Hay que aprobar cada seña con Woman y con Man?
 

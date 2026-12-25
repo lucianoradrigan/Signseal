@@ -700,3 +700,9 @@
 - **No hecho, por decisión de la persona:** `https://localhost` sigue sin actualizar (P-37).
 - **Errores propios, corregidos:** la primera versión de `fluidez.mjs` abría las palabras por un enlace que no las selecciona; ahora las elige en la lista y comprueba qué clip se ve.
 - **Siguiente paso exacto:** el que decida la persona; quedan T15, T16 y T21 en adelante.
+
+## P-37 y P-36 — `https://localhost` al día y prueba de `--lan` desde aquí (2026-12-25, `a600967` → commit de esta entrada)
+
+- **Resultado:** el sitio local está actualizado y funciona. Por la red no sale nada privado en 314 intentos hechos desde un contenedor. Falta la prueba desde otro equipo (P-36), y la puerta de red quedó cerrada.
+- **Cambio:** `infra/build-site.mjs` no vuelve a copiar ni a comprimir lo que está igual, comprime 6 archivos a la vez y no deja comprimidos a medias si se corta. Los 10 354 comprimidos se descomprimieron y son iguales a sus originales.
+- **Siguiente paso exacto:** T15 y T16, autorizadas por la persona.
