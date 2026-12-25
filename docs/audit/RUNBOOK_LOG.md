@@ -670,3 +670,25 @@
   - Un cambio en el código del avatar no caduca aprobaciones (P-39).
   - El seudónimo evita errores, no suplantaciones: hay una sola clave.
 - **Siguiente paso exacto:** T20.
+
+## T20 / Fase 7 — Modo supervisión: pantalla y ciclo de corrección (2026-12-24, `8da1db2` → commit de T20)
+
+- **Resultado:** cumple "Listo cuando". La puerta de la Fase 7 queda parcial hasta la prueba piloto con una persona de verdad (P-41). Ningún clip, GLB ni estado de seña cambió.
+- **Cambios:**
+  - **Pantalla `/review`** (`apps/web/src/routes/review/`): entrada con clave, lista con filtros y avance, las tres respuestas, corrección que se guarda sola, ciclo, historial, exportar e importar, y atajos que se pueden apagar.
+  - **Reproductor:** avisa de qué se está viendo (avatar, archivo, cuadro, velocidad, espejo y vista). La página firma con el hash de los bytes que recibió.
+  - **De la revisión a la app:** `pnpm review approvals` escribe `docs/audit/aprobaciones.json`, y `estados.mjs` da VERDE o VALIDADA solo con el mismo clip y los mismos GLB. Una escrita a mano ya no cuenta (P-42).
+  - **Guía** para la persona: `docs/GUIA_SUPERVISION.md`.
+- **Evidencia:** la tabla de resultado de D-I8-64. Imágenes miradas de la app: entrada, letra T con su cambio esperando, MOTHER con una corrección abierta, y la letra R en tamaño de teléfono.
+- **Archivos (SHA-256), sin cambios:** `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a` · `i8/activos.json` `6d86fbea…0c0e` · `letras/clips_i8.json` `9750baa2…9519` · `i8/palabras/ajustadas.json` `2859e5eb…a443`. Release verificada con `CHECKSUMS.sha256` y privados originales con `i8/registro/privados.sha256`.
+- **Pruebas:** typecheck · unitarias 733 y 3 omitidas · API 131 · analizador 5 · `puertas.mjs` 474 de 474 · E2E completa 247 y 3 omitidas (las de siempre). Nuevas: `review.spec.ts` (9), `draft.test.ts`, `queue.test.ts`, `aprobaciones.test.ts` y una de la API.
+- **Build de producción:** `/review` probada con el build público, sin faltas a la política de contenido.
+- **Errores propios, corregidos:**
+  - Las fichas de una seña no se actualizaban cuando sí lo hacía su estado, y la página enseñaba un ciclo atrasado.
+  - "Previous" no volvía a la seña recién juzgada, porque salía de la lista.
+- **No cubierto y riesgos:**
+  - No la usó ninguna persona, ni se probó con un lector de pantalla: axe y el teclado no lo sustituyen.
+  - No se probó en `https://localhost`, que sigue sin actualizar (P-37).
+  - Un cambio en cómo se reproduce un clip caduca la aprobación en `/review`, pero en la app solo al volver a correr `pnpm review approvals`.
+  - Un cambio en el código del avatar no caduca nada (P-39).
+- **Siguiente paso exacto:** T21.

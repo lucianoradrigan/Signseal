@@ -10,8 +10,8 @@ estado, no subirlo (D-I8-12). La revisión a ojo la hizo Claude, que no domina A
 ## Cómo llega a la interfaz
 
 La app lee los estados de `apps/web/src/lib/fidelity.json`. Ese archivo y la parte "Resultado" de este los escribe `pnpm audit:states`.
-Para marcar una VERDE o VALIDADA, una persona la pone en `fidelity.json` y corre ese comando, que la conserva. `fidelity.test.ts` falla si
-algo no coincide.
+Una VERDE o VALIDADA sale solo de lo que una persona aprobó en `/review`: `pnpm review approvals` lo copia a `aprobaciones.json` y vuelve a calcular los estados.
+Vale mientras el clip y los GLB sean los que midió el banco (D-I8-64). `fidelity.test.ts` falla si algo no coincide.
 
 | Estado | Lo que ve la persona |
 |---|---|

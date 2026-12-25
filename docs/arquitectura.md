@@ -97,6 +97,8 @@ Una persona con dominio de ASL dice qué está bien y qué corregir en cada letr
 - **Datos:** tabla `reviews` de `apps/api/var/signseal.db`, fuera de git. Con Docker, en el volumen `api_data`: son dos bases distintas.
 - **Acceso:** `SIGNSEAL_REVIEW_KEY`, en la cabecera `X-Review-Key`, y un seudónimo en `X-Review-Author` para escribir. Sin clave configurada, 404; con una mala, 403. Por la red local, 404 siempre.
 - **Rutas:** `POST /check` · `GET /items` (cada seña con sus hashes de ahora y su estado) · `GET|POST /reviews` · `GET|PUT|DELETE /reviews/{id}` · `POST /reviews/{id}/actions` (`answer`, `resolve`, `reopen`) · `GET /export` · `POST /import`.
+- **Pantalla:** `/review` (`apps/web/src/routes/review/`), fuera del menú. Guarda la clave en la pestaña, y el seudónimo y el último lugar en el navegador. Firma cada ficha con el hash de los bytes que recibió; si no son los que se sirven, no deja aprobar.
+- **De la revisión a la app:** `pnpm review approvals` escribe `docs/audit/aprobaciones.json` (sin textos ni seudónimos) y corre `estados.mjs`, que da VERDE o VALIDADA solo con el mismo clip y los mismos GLB.
 - **Quien corrige** usa `pnpm review:pending` y `pnpm review show|start|ask|ready <id> "texto"`. No puede cerrar una ficha ni aprobar una seña.
 - **Vigencia:** `review_assets.py` calcula los hashes leyendo lo que se sirve. Una aprobación caduca al cambiar el clip, su reproducción o el GLB, sin que nadie ejecute nada.
 

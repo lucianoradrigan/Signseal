@@ -419,3 +419,25 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no unirlas. `pnpm review:pending --docker` lee las otras, y exportar e importar pasa fichas de una a otra.
 - **Recomendado:** revisar siempre en el mismo sitio. Si es `https://localhost`, primero hay que actualizarlo (P-37) y después cargar ahí las cuatro primeras con `pnpm review seed --docker`.
 - **Respaldo:** las fichas no están en git ni en el respaldo del ejecutor. Conviene exportarlas de vez en cuando.
+
+## P-41 (T20). Prueba piloto con la persona revisora: 26 letras y 10 palabras
+
+- **Situación:** `/review` está lista y probada con una persona simulada. Falta que la use una persona de verdad. Hasta entonces la puerta de la Fase 7 queda parcial, como dice la rutina, y ninguna seña pasa de AMARILLA.
+- **Cómo:** seguir `docs/GUIA_SUPERVISION.md`. Las letras, todas; T, U, J y R salen primero con *Show them*, porque ya tienen un cambio esperando.
+- **Palabras propuestas:** MOTHER, FATHER, HELLO, WHAT y FRIEND, que pasan las medidas automáticas, y THANK YOU, EAT, HOUSE, MORE y HELP, que no. Así se ve también si la persona está de acuerdo con las medidas.
+- **Qué mirar:** si entiende la página sin ayuda, cuánto tarda por seña, y si lo que escribe basta para corregir.
+- **Después:** `pnpm review:pending` y `pnpm review approvals`.
+
+## P-42 (T20). Una VERDE escrita a mano en `fidelity.json` ya no cuenta
+
+- **Situación:** antes, la forma de marcar una seña era escribirla en ese archivo. No decía qué clip se había visto, así que seguía VERDE aunque el clip cambiara. Nadie la había usado.
+- **Elegido:** las VERDE y VALIDADA salen solo de lo aprobado en `/review`, con `pnpm review approvals`.
+- **Si se quiere seguir pudiendo a mano:** añadir la seña a `docs/audit/aprobaciones.json` con los hashes completos de su clip.
+- **Al volver a medir con el banco** hay que correr otra vez esa orden. Un cambio en cómo se reproduce un clip, sin que cambie el archivo, solo se nota al correrla.
+
+## P-43 (T20). ¿Quién quita el aviso "not yet validated by a Deaf signer"?
+
+- **Situación:** la rutina dice que una seña es VALIDADA si la aprueba "una persona sorda o con dominio de ASL", y que entonces se quita ese aviso en Words. Una persona oyente que domina ASL también lo quitaría.
+- **Elegido:** seguir la rutina. La página pregunta solo si domina ASL, y no si es sorda, porque es un dato personal (P-38).
+- **Si solo debe quitarlo una persona sorda:** la página tendría que preguntarlo, o el aviso cambiar a "not yet validated by a fluent signer".
+- Look up y la práctica con cámara enseñan el mismo aviso siempre, aunque la seña esté validada. Falta decidir si también deben quitarlo.

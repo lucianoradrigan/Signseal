@@ -1125,6 +1125,20 @@ Escrito antes de programar.
    Accesibilidad: axe (WCAG 2.2 AA) sin faltas en cada pantalla del modo, y un recorrido solo con teclado.
 10. **Volver atrás:** revertir los commits `T20:`. Las fichas guardadas siguen sirviendo.
 
+**Resultado de D-I8-64 (2026-12-24).** Se cumplen los diez puntos con una persona simulada. La prueba piloto con una de verdad es P-41.
+
+| Punto | Resultado |
+|---|---|
+| 1. Quién la ve | Sin clave, solo el formulario; con el modo apagado, "Page not found". La clave no queda en `localStorage` |
+| 3. Orden y avance | 26 letras y 1 885 palabras (1 916 menos las 31 que se deletrean) |
+| 4. Hashes | Lo que calcula el navegador coincide con la API en letras quietas y con movimiento, y en palabras con contactos, pasos de limpieza y clip sin ajustar. Con otro clip o con los avatares públicos, no deja aprobar |
+| 5. Guardado | Con la API caída dice "Not saved", conserva el texto al recargar y crea una sola ficha. Lo último que se escribió llega aunque se salga de la página |
+| 8. A la app | Una aprobación cambia solo el estado de su seña. Con otro clip u otro GLB, vuelve el automático. Hoy: 0 aprobaciones y ningún estado cambió |
+| 9. Puerta | El ciclo completo pasa en 60 s. axe sin faltas en 8 pantallas del modo, una en tamaño de teléfono |
+
+- **Las pruebas se probaron:** al quitar la comparación del clip y la excepción de los atajos al escribir, fallaron las dos pruebas que debían.
+- **Cambios sobre lo previsto:** las señas que se abren siguen en la lista aunque dejen de cumplir el filtro, para que "Previous" vuelva a la recién juzgada. El reproductor no enseña ahí "Low accuracy" ni "Not reviewed yet"; el primero sí sale en la lista.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

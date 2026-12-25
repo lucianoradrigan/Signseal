@@ -92,7 +92,7 @@ pnpm build && pnpm models:link && pnpm site      # infra/var/site: SPA + artefac
 pnpm run up                                      # docker compose (infra/compose.mjs). No `pnpm up`: es `pnpm update`
 SIGNSEAL_NC_ENABLED=false pnpm run up            # solo el modo comercializable (letras)
 SIGNSEAL_CAPTURE_KEY=… pnpm run up               # habilita /capture para una sesión invitada
-SIGNSEAL_REVIEW_KEY=… pnpm run up                # habilita la API del modo supervisión, solo en esta máquina
+SIGNSEAL_REVIEW_KEY=… pnpm run up                # habilita /review (modo supervisión), solo en esta máquina: docs/GUIA_SUPERVISION.md
 pnpm run down
 ```
 

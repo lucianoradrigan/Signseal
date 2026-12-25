@@ -21,6 +21,7 @@ pnpm audit:spelling                # deletreo a 1–4 letras/s y modo zurdo (~20
 node tools/audit/encuadre.mjs             # zoom de manos: yemas y muñeca dentro del cuadro en todas las señas (~1 min); --completo escribe docs/audit/encuadre_zoom.json (~5 min)
 node tools/audit/puertas.mjs              # ¿sale algo privado por la red? Caddy y Vite (~10 s, necesita Docker)
 pnpm review:pending                       # correcciones de la persona; `pnpm review show|start|ask|ready <id> "texto"` para trabajarlas (--docker: las de https://localhost)
+pnpm review approvals                     # copia lo que aprobó la persona a docs/audit/aprobaciones.json y recalcula los estados; no aprueba nada por sí sola
 node tools/audit/memoria.mjs [url] --comparador   # memoria tras 30 señas (~2 min); --fps mide los cuadros por segundo; mejor contra un build que contra `pnpm dev`
 node tools/audit/comparador.mjs [url]     # ¿el comparador enseña el cuadro correcto del video? (~1 min, con `pnpm dev` abierto)
 node tools/audit/lotes.mjs                # lotes de palabras (T11 y T12): causas, preparar, cerrar, retirar y comprobar; el uso está al inicio del archivo
@@ -45,6 +46,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Generadores de lo privado (fuera de git) | `/mnt/datos/asl-datset/derived/*/scripts`, `assets_src/avatar_asl/scripts` |
 | Línea base, decisiones, estados | `docs/audit/` |
 | Banco de fidelidad: señales, errores a propósito, láminas | `apps/web/audit/`, `tools/audit/`; láminas en `tools/audit/out/` (fuera de git). Señales que el ajuste no persigue: `tools/audit/independiente.mjs` (D-I8-48) |
+| Modo supervisión: pantalla `/review` (D-I8-64); guía para la persona en `docs/GUIA_SUPERVISION.md` | `apps/web/src/routes/review/`; E2E en `e2e/review.spec.ts` |
 | Modo supervisión: fichas, ciclo y caducidad (D-I8-63) | `apps/api/signseal_api/review*.py`, `packages/contracts/schemas/signseal-review-1.schema.json`; datos en `apps/api/var/` |
 | Rutina I8 y tareas | `CLAUDE_SIGNSEAL_ROUTINE.md`, `i8/` |
 | Python con MediaPipe | `/home/seven/asl/.venv/bin/python`; el de la API es `apps/api/.venv` |
@@ -72,8 +74,9 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
   `SIGNSEAL_PERF_OUT` y `SIGNSEAL_PERF_I3_OUT` con rutas absolutas fuera del repo.
 - Las pruebas de modelos y casos dorados se omiten sin aviso si falta la release: compara el número de omitidas.
 - `handshapes.fit.test.ts` ajusta las manos contra M1 y reintroduce defectos: no volver a usarlo.
-- Los estados de `FIDELIDAD.md`, `fidelity.json` y `avatarFlags.json` los escribe `pnpm audit:states`: no editarlos a mano. La excepción es una VERDE o
-  VALIDADA, que una persona pone en `apps/web/src/lib/fidelity.json` con el id del clip (`LP:…` si es video).
+- Los estados de `FIDELIDAD.md`, `fidelity.json` y `avatarFlags.json` los escribe `pnpm audit:states`: no editarlos a mano. Una VERDE o VALIDADA
+  solo sale de `docs/audit/aprobaciones.json` (`pnpm review approvals`), y solo si el clip y los GLB son los que midió el banco. Escrita a mano en `fidelity.json` ya no cuenta (D-I8-64).
+- En la E2E, la API lee una copia de `public/` hecha con enlaces (`e2e/review_public.ts`); solo las letras son copias de verdad. No escribir en esos enlaces: apuntan a los clips reales.
 - La Content-Security-Policy está en `apps/web/csp.ts` y copiada en `infra/Caddyfile`. Bloquea `fetch(data:)`, `eval` y `<style>`.
 - Las E2E importan `test` de `e2e/avatars.ts`: elige los avatares y falla si se carga un GLB del otro grupo.
 - `e2e/zoom.spec.ts` puede ir en paralelo (`--project=ui --workers=2`): sin GPU dibujar es lento, y con más procesos se agota la máquina. Con `?debug=1` el reproductor llama a `window.__signsealZoom.onFrame` en cada cuadro del zoom.

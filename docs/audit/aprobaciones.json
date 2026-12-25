@@ -1,0 +1,8 @@
+{
+ "_": "Lo que aprobó la persona en el modo supervisión y sigue vigente. Lo escribe `pnpm review approvals`; no editar a mano.",
+ "avatars": {
+  "woman": "660a4cf79e52a27413db373688ebc03d7a96118d9f2104c1ba2afe8ce9423587",
+  "man": "53e16950ee3fe0abe2cbf4f5fa1b9de73be48725c5e92feda7400f37c7a4a26a"
+ },
+ "approvals": []
+}
