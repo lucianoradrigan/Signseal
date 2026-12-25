@@ -79,6 +79,13 @@ def seed(rv: Reviews) -> tuple[int, int]:
     return new, len(d["reviews"])
 
 
+def approvals(rv: Reviews) -> dict:
+    """las señas aprobadas ahora mismo, para los estados (docs/audit/aprobaciones.json). Va a git: sin textos, seudónimos ni fechas"""
+    o = rv.overview()
+    return {"_": "Lo que aprobó la persona en el modo supervisión y sigue vigente. Lo escribe `pnpm review approvals`; no editar a mano.", "avatars": {q: o["avatars"][q]["sha256"] for q in AVATARS},
+            "approvals": sorted(({k: x[k] for k in ("kind", "id", "level", "clip_sha256", "playback_sha256")} for x in o["items"] if x["level"]), key=lambda x: (x["kind"], x["id"]))}
+
+
 def add_parser(sp) -> None:
     p = sp.add_parser("review", help="modo supervisión: correcciones de la persona revisora").add_subparsers(dest="op", required=True)
     q = p.add_parser("pending", help="correcciones abiertas, lo que espera a la persona y aprobaciones caducadas")
@@ -89,6 +96,7 @@ def add_parser(sp) -> None:
         q.add_argument("id")
         q.add_argument("text")
     p.add_parser("seed", help="carga las cuatro primeras correcciones (T, U, J y R)")
+    p.add_parser("approvals", help="imprime las aprobaciones vigentes, sin textos (`pnpm review approvals` las lleva a la app)")
     p.add_parser("export", help="escribe un respaldo; se importa desde /review").add_argument("out")
 
 
@@ -130,6 +138,8 @@ def _run(a, rv: Reviews, s: Settings) -> int:
         print(show(rv.with_validity(r)))
     elif a.op == "seed":
         print("fichas nuevas: %d de %d" % seed(rv))
+    elif a.op == "approvals":
+        print(json.dumps(approvals(rv), ensure_ascii=False, indent=1))
     elif a.op == "export":
         d = rv.export()
         with open(a.out, "x") as f:           # nunca encima de otro respaldo

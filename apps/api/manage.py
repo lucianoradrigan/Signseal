@@ -5,7 +5,7 @@
   python manage.py list                            lista las contribuciones (sin seudónimos)
   python manage.py mark-ingested <id>              marca una contribución como ingerida (tras t3_ingest.py)
   python manage.py openapi <salida.json>           escribe el esquema OpenAPI (para packages/contracts)
-  python manage.py review pending|show|start|ask|ready|seed|export   modo supervisión (`pnpm review …`)
+  python manage.py review pending|show|start|ask|ready|seed|export|approvals   modo supervisión (`pnpm review …`)
 """
 import argparse
 import json

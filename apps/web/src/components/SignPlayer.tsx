@@ -24,13 +24,15 @@ import { fidelityOf } from "@/lib/fidelity";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/card";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
-import { autoView, handsAlone, handsInUse, type HandView, leadHand, NEAR, type Side } from "@/lib/handView";
+import { autoView, handsAlone, handsInUse, type HandView, type HandViewName, leadHand, NEAR, type Side } from "@/lib/handView";
 import { handKey, HandZoomControls, useHandGestures } from "./HandZoomControls";
 import { findReference, type Reference } from "@/lib/referenceVideo";
 import { type DrawVideo, ReferenceVideo } from "./ReferenceVideo";
 import { ARMADAS, armadaPlan, baseAnchor, type BaseHandPlan, baseHandSpec, type Phonology } from "@/avatar/baseHand";
 
 export type { PlayerClip };
+/** qué se está viendo, para quien revisa (T20): lo adjunta a su ficha. `glb`: de dónde se cargó el avatar, o null mientras no está en pantalla */
+export interface PlayerSeen { avatar: AvatarView; glb: string | null; speed: number; mirror: boolean; view: HandViewName; playing: boolean; /** cuadro de la seña, a 30 por segundo, en el momento de preguntar */ frame: () => number }
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5];
 /** los 21 puntos de cada mano en el rig de asl-core, para las figuras sin GLB */
 const RIG_HAND = Object.fromEntries((["left", "right"] as const).map((s) => [s, BONES.flatMap((b, i) => (b.name.startsWith(s) && b.landmark !== undefined ? [{ i, lm: b.landmark }] : [])).sort((a, b) => a.lm - b.lm).map((x) => x.i)])) as Record<Side, number[]>;
@@ -94,8 +96,9 @@ export function useAslAvatars(): boolean {
  * `transFrames`: cuadros de transición entre clips (deletreo a distinta velocidad); `handZoom`: recuadro al lado del
  * avatar con la cámara cerca de las manos activas (Words); `rest`: en un deletreo, el brazo sube y baja (false: la letra
  * queda en su sitio, para mostrar una sola sin que el brazo vaya y venga).
+ * `onSeen`: avisa cada vez que cambia lo que se ve (modo supervisión). `flags`: false quita los avisos de fidelidad, que ahí condicionarían el juicio.
  */
-export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compact = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; className?: string; slow?: number; compact?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number } }) {
+export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -121,6 +124,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   // estado del avatar 3D, expuesto en data-avatar para pruebas y diagnóstico (D-I3.1-02)
   const [avatar, setAvatar] = useState<"none" | "loading" | "ready" | "error">("none");
   const [avatarErr, setAvatarErr] = useState("");
+  const [glbUrl, setGlbUrl] = useState<{ view: AvatarView; url: string } | null>(null);
   const dbg = useMemo(() => debugFromUrl(), []);
   // I6: ?avatar=asl → visor nuevo (src/avatar, /models/avatar_asl.glb) en lugar de los GLB de I3–I5. Opt-in hasta el
   // Control 2 de I7; sin el parámetro (o con ?avatar=legacy) todo sigue como antes.
@@ -287,7 +291,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
         preset(kind(v)); if (turned) respin(turned); shownKind = v; loading = false;
         if (isGlbView(v) && glb?.id !== v) {
           loading = true;
-          setStatus(aslMode ? "Loading signer…" : "Loading the 3D signer…"); setAvatar("loading"); setAvatarErr("");
+          setStatus(aslMode ? "Loading signer…" : "Loading the 3D signer…"); setAvatar("loading"); setAvatarErr(""); setGlbUrl(null);
           try {
             if (aslScene) {
               const { loadAslModel } = await import("@/avatar/load");
@@ -302,7 +306,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
               presets.rig = { pos: f.position.clone(), target: f.target.clone() }; if (turned) respin(turned);
               glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), idle: (on) => ctl.setIdle(on), id: v,
                 base: (b, m) => ctl.setBaseHand(b && { side: m ? "right" : "left", at: [m ? -b.at[0] : b.at[0], b.at[1], b.at[2]], shift: [m ? -b.shift[0] : b.shift[0], b.shift[1], b.shift[2]], palm: b.palm, shape: b.shape, dom: b.dom }),
-                baseU: (u) => ctl.setBaseProgress(u), scale: ctl.reach.scale.body, hands: zoomCam?.handReader(model.root) }; lastBase = undefined; zoomer?.cut(); loading = false; setStatus(""); setAvatar("ready"); clearAvatarError();
+                baseU: (u) => ctl.setBaseProgress(u), scale: ctl.reach.scale.body, hands: zoomCam?.handReader(model.root) }; lastBase = undefined; zoomer?.cut(); loading = false; setStatus(""); setAvatar("ready"); setGlbUrl({ view: v, url: v === "man" ? ASL_MODELS.man : ASL_MODELS.woman }); clearAvatarError();
               return;
             }
             const m = await import("./player/glbAvatar");
@@ -310,7 +314,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             if (!entry) throw new Error(`${v}.glb is not listed in /avatars/index.json`);
             const g = await m.loadGlb(entry, renderer, (f) => setStatus(`Loading the 3D signer… ${Math.round(f * 100)}%`));
             if (disposed || mine !== asked) { releaseModel(g.root); return; }
-            releaseModel(glbRoot.children[0]); glbRoot.add(g.root); glb = { apply: g.apply, id: v, hands: zoomCam?.handReader(g.root) }; zoomer?.cut(); loading = false; setStatus(""); setAvatar("ready"); clearAvatarError();
+            releaseModel(glbRoot.children[0]); glbRoot.add(g.root); glb = { apply: g.apply, id: v, hands: zoomCam?.handReader(g.root) }; zoomer?.cut(); loading = false; setStatus(""); setAvatar("ready"); setGlbUrl({ view: v, url: `/avatars/${entry.file}` }); clearAvatarError();
           } catch (e) {
             // D-I3.1-03: nunca cambiar en silencio a otra figura; con ?debug=1 se sigue viendo la figura simple
             if (disposed || mine !== asked) return;
@@ -442,6 +446,11 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
   }, [tl, poses, aslOk]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { onClip?.(clipIdx); }, [clipIdx]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shownGlb = avatar === "ready" && glbUrl?.view === effView ? glbUrl.url : null;
+  useEffect(() => {
+    const g = signSegs[clipIdx], frame = () => Math.max(0, Math.min((g?.end ?? 1) - (g?.start ?? 0) - 1, Math.round(st.current.seek ?? st.current.t) - (g?.start ?? 0)));
+    onSeen?.({ avatar: effView, glb: shownGlb, speed, mirror, view: handView.view, playing, frame });
+  }, [effView, shownGlb, speed, mirror, handView.view, playing, clipIdx, tl]); // eslint-disable-line react-hooks/exhaustive-deps
   const goSign = (d: number) => { const i = Math.max(0, Math.min(signSegs.length - 1, clipIdx + d)); seek(signSegs[i].start); setPlaying(false); };
   const goKey = (d: number) => {
     const cur = st.current.t;
@@ -482,8 +491,8 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
             {cur ? (cur.kind === "letter" ? `Letter ${cur.label}` : cur.label) : ""} <span className="text-sm font-normal text-muted">{clipIdx + 1}/{clips.length}</span>
           </p>
           {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
-          {fidelity === "unreviewed" && <Badge tone="amber" data-testid="fidelity-unreviewed">Not reviewed yet</Badge>}
-          {fidelity === "low" && <Badge tone="rose" className="font-semibold" data-testid="fidelity-low">Low accuracy</Badge>}
+          {flags && fidelity === "unreviewed" && <Badge tone="amber" data-testid="fidelity-unreviewed">Not reviewed yet</Badge>}
+          {flags && fidelity === "low" && <Badge tone="rose" className="font-semibold" data-testid="fidelity-low">Low accuracy</Badge>}
           {status && <p className="rounded-lg bg-white/95 px-2 py-1 text-sm text-ink" role="status">{status}</p>}
         </div>
         {avatar === "error" && (
@@ -517,7 +526,7 @@ export function SignPlayer({ clips, mirrored, onClip, className, slow = 0, compa
       {handZoom && compare && reference && <ReferenceVideo reference={reference} draw={drawVideo} />}
       </div>
       {handZoom && <HandZoomControls view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact={compact} />}
-      {lowList.length > 0 && <p className="rounded-xl bg-rose-100 px-4 py-2 text-sm text-rose-700" data-testid="fidelity-low-list"><strong>Low accuracy:</strong> {lowList.join(", ")}. The 3D signer may show {lowList.length > 1 ? "these" : "this one"} wrong.</p>}
+      {flags && lowList.length > 0 && <p className="rounded-xl bg-rose-100 px-4 py-2 text-sm text-rose-700" data-testid="fidelity-low-list"><strong>Low accuracy:</strong> {lowList.join(", ")}. The 3D signer may show {lowList.length > 1 ? "these" : "this one"} wrong.</p>}
       <div className="relative pb-1">
         <input type="range" min={0} max={Math.max(0, T - 1)} step={1} value={Math.round(t)} aria-label="Position"
           aria-valuetext={cur ? `${cur.kind === "letter" ? `Letter ${cur.label}` : cur.label}, sign ${clipIdx + 1} of ${clips.length}` : undefined}

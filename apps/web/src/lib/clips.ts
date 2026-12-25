@@ -38,21 +38,24 @@ export function spellClips(word: string, alpha: AlphaEntry[], rate: number): Pla
   return [...word.toUpperCase().replace(/[^A-Z]/g, "")].map((L, i) => letterClip(L, alpha, hold(i)));
 }
 
-async function template(sign: Sign, pkg: string): Promise<Float32Array> {
+/** `got` recibe los bytes tal como llegaron: el modo supervisión guarda su hash (T20) */
+type Got = (b: ArrayBuffer) => void;
+async function template(sign: Sign, pkg: string, got?: Got): Promise<Float32Array> {
   for (const url of [`/api/v1/signs/${encodeURIComponent(sign.sign_id)}/template`, `/artifacts/${pkg}/datos/${sign.plantilla}`]) {
-    try { const r = await fetch(url); if (r.ok) return decodeF16(await r.arrayBuffer()); } catch { /* siguiente */ }
+    try { const r = await fetch(url); if (r.ok) { const b = await r.arrayBuffer(); got?.(b); return decodeF16(b); } } catch { /* siguiente */ }
   }
   throw new Error(`no template for ${sign.glosa}`);
 }
 
 /** una seña: el clip del video de referencia si lo hay (id propio LP:…), si no la plantilla del diccionario */
-export async function signClip(sign: Sign, lp: LpEntry | undefined, pkg: string): Promise<PlayerClip> {
+export async function signClip(sign: Sign, lp: LpEntry | undefined, pkg: string, got?: Got): Promise<PlayerClip> {
   if (lp) {
     const r = await fetch(`/avatars/private/${lp.file}`);
     if (!r.ok) throw new Error(`no reference clip for ${sign.glosa}`);
-    return { label: sign.glosa, kind: "sign", frames: decodeF16(await r.arrayBuffer()), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps, file: lp.file, ...(lp.i8 ? { i8: true } : {}), ...(lp.touch ? { touch: lp.touch } : {}), ...(lp.steps ? { steps: lp.steps } : {}), ...(lp.skin ? { skin: skinTracks(lp.skin, lp.n) } : {}), ...(lp.hands ? { hands: handTracks(lp.hands, lp.n) } : {}) };
+    const b = await r.arrayBuffer(); got?.(b);
+    return { label: sign.glosa, kind: "sign", frames: decodeF16(b), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps, file: lp.file, ...(lp.i8 ? { i8: true } : {}), ...(lp.touch ? { touch: lp.touch } : {}), ...(lp.steps ? { steps: lp.steps } : {}), ...(lp.skin ? { skin: skinTracks(lp.skin, lp.n) } : {}), ...(lp.hands ? { hands: handTracks(lp.hands, lp.n) } : {}) };
   }
-  return { label: sign.glosa, kind: "sign", frames: await template(sign, pkg), id: sign.sign_id };
+  return { label: sign.glosa, kind: "sign", frames: await template(sign, pkg, got), id: sign.sign_id };
 }
 
 /** Look up: los clips de una frase (una seña por ficha; un deletreo, letra a letra), con la ficha de la que sale cada uno */

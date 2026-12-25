@@ -266,7 +266,10 @@ def test_quien_corrige_no_puede_cerrar_ni_aprobar(c):
     ap = argparse.ArgumentParser()
     review_cli.add_parser(ap.add_subparsers(dest="cmd"))
     ops = ap._subparsers._group_actions[0].choices["review"]._subparsers._group_actions[0].choices
-    assert set(ops) == {"pending", "show", "ask", "start", "ready", "seed", "export"}
+    assert set(ops) == {"pending", "show", "ask", "start", "ready", "seed", "export", "approvals"}
+    # `approvals` solo copia lo aprobado: ni escribe en la base ni cuenta una corrección cerrada a medias
+    was = c.rv.export()["reviews"]
+    assert review_cli.approvals(c.rv)["approvals"] == [] and c.rv.export()["reviews"] == was
 
 
 @pytest.mark.parametrize("a,text,with_ctx", [("answer", " ", True), ("reopen", "", True), ("reopen", "x", False), ("resolve", "", False)])
@@ -515,3 +518,16 @@ def test_los_hashes_son_los_del_banco(client):
         assert len(ids) == {"letter": 26, "sign": 1951}[kind]
         assert [i for i, x in zip(ids, rows) if have[(kind, i)]["clip_sha256"][:12] != x["sha256"]] == []
     assert {q: x["sha256"] for q, x in rv.assets.avatars().items()} == {q: x["sha256"] for q, x in bank["banco"]["avatares"].items()}
+
+
+# ------------------------------------------------------------------ de la revisión a la app (T20)
+def test_las_aprobaciones_que_van_a_git_solo_llevan_las_vigentes_y_ningun_dato_de_la_persona(c, site):
+    assert review_cli.approvals(c.rv)["approvals"] == []
+    approve(c)
+    new(c, "correct", item=MOTHER, avatar="woman")          # solo con un avatar: todavía no
+    a = review_cli.approvals(c.rv)
+    now = state(c)
+    assert a["approvals"] == [{"kind": "letter", "id": "T", "level": "VALIDADA", "clip_sha256": now["clip_sha256"], "playback_sha256": now["playback_sha256"]}]
+    assert set(a) == {"_", "avatars", "approvals"} and set(a["avatars"]) == {"woman", "man"} and "ana" not in json.dumps(a["approvals"])
+    new(c)                                                   # una corrección después: deja de estar aprobada
+    assert review_cli.approvals(c.rv)["approvals"] == []

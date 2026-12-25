@@ -16,6 +16,9 @@ export interface FidelityTable { letters: Record<string, string>; letters_i8?: R
 
 const I3_SIGNS = new Set(flags.signs), I3_LETTERS = new Set(flags.letters);
 
+/** ¿la aprobó en el modo supervisión alguien que domina ASL? Solo entonces se quita "not yet validated by a Deaf signer" (T20) */
+export const isValidated = (id: string | undefined, i8 = false, t: FidelityTable = tabla): boolean => !!id && (i8 ? t.signs_i8 : t.signs)?.[id] === "VALIDADA";
+
 /** ¿el clip de esta palabra se puede mostrar? `id`: el del clip (LP:…) */
 export function notShown(id: string, i8 = false, t: FidelityTable = tabla): NotShown | null {
   const e = (i8 ? t.signs_i8 : t.signs)?.[id];

@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 // Asigna el estado inicial de cada letra y palabra visible (D-I8-12, punto 5) y los avisos que lee la interfaz.
 //   pnpm audit:states                 escribe FIDELIDAD.md (entre las marcas), fidelity.json y avatarFlags.json
+//   pnpm audit:states --mostrar       no escribe: imprime el fidelity.json que saldría
 //   pnpm audit:states --comprobar     no escribe; termina con error si alguno no corresponde a las medidas (lo usa fidelity.test.ts)
 // Entradas: docs/audit/{fidelidad_medida,revision_visual,referencias,clips_rehechos,lotes,comprobacion_60,imagen_ciega}.json y docs/ida_y_vuelta{,_mano_plantilla}.json.
 // Una palabra cuyo video no muestra su seña no lleva estado: es DELETREADA, o TITULO si es un título de capítulo, que no sale en Words (P-21, D-I8-55).
-// Nunca asigna VERDE ni VALIDADA: solo conserva las que una persona haya puesto en fidelity.json.
+// Nunca decide una VERDE ni una VALIDADA: salen de docs/audit/aprobaciones.json, que copia `pnpm review approvals` de lo que aprobó la persona, y solo valen con el mismo
+// clip y los mismos GLB que midió el banco (T20, D-I8-64). Una escrita a mano en fidelity.json no cuenta: no dice qué clip se vio.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { approvedLevel, readApprovals } from "./aprobaciones.mjs";
 
 const R = path.resolve(import.meta.dirname, "../.."), lee = (f) => readFileSync(path.join(R, f), "utf8"), json = (f) => JSON.parse(lee(f));
 const M = json("docs/audit/fidelidad_medida.json"), V = json("docs/audit/revision_visual.json"), REF = json("docs/audit/referencias.json"), CORTES = json("docs/audit/clips_rehechos.json"), LOTES = json("docs/audit/lotes.json"), UI = "apps/web/src/lib/fidelity.json", FL = "apps/web/src/lib/avatarFlags.json", MD = "docs/audit/FIDELIDAD.md";
@@ -18,17 +21,18 @@ export const independientes = (x, C, ciega) => { const v = (q, id) => x[q].valor
   amplitud: ["woman", "man"].some((q) => hay(v(q, "amplitud")) && (v(q, "amplitud") < LIM.amplitud[0] || v(q, "amplitud") > LIM.amplitud[1])),
   temblor: ["woman", "man"].some((q) => hay(v(q, "temblor")) && hay(v(q, "temblor_video")) && v(q, "temblor") > v(q, "temblor_video") + LIM.temblor + 1e-9), imagen: ciega === 2 }).filter(([, f]) => f).map(([k]) => k); };
 const antes = json(UI), C = M.columnas_de_valores_en_palabras, AV = ["woman", "man"], DE_PERSONA = ["VERDE", "VALIDADA"], ESTADOS = ["ROJA", "AMARILLA", ...DE_PERSONA], FUERA = ["DELETREADA", "TITULO"];
+const APR = readApprovals(process.env.SIGNSEAL_APROBACIONES ?? path.join(R, "docs/audit/aprobaciones.json")), deLaPersona = (kind, id, x) => approvedLevel(APR, kind, id, x, M.banco.avatares);
 const n = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, " ");
 
 /** ids con el nombre que se lee en la tabla; (W) o (M) si solo pasa en un avatar */
 const lista = (x, campo, nombre) => { const por = new Map(); for (const q of AV) for (const id of x[q][campo]) { const k = nombre(id); por.set(k, (por.get(k) ?? new Set()).add(q)); }
   return [...por].map(([k, s]) => k + (s.size === 2 ? "" : s.has("woman") ? " (W)" : " (M)")).join(", "); };
-const estado = (x, ojo, previo) => (DE_PERSONA.includes(previo) ? previo : AV.some((q) => x[q].fallas.length) || ojo ? "ROJA" : "AMARILLA");
+const estado = (x, ojo, aprobada) => (aprobada ? aprobada : AV.some((q) => x[q].fallas.length) || ojo ? "ROJA" : "AMARILLA");
 
 // una letra puede tener dos versiones: la de siempre y la nueva de private/i8 (D-I8-16). Cada una lleva su revisión, atada al hash del clip
 const nueva = (x) => x.fuente === "clip i8", conEstado = (x) => {
   const v = V.letras.find((y) => y.letra === x.glosa && (nueva(x) ? y.clip_i8 === x.sha256 : !y.clip_i8)), ojo = !!v && (v.woman === 2 || v.man === 2);
-  return { k: x.glosa, x, v, ojo, e: estado(x, ojo, nueva(x) ? antes.letters_i8?.[x.glosa] : antes.letters[x.glosa]) };
+  return { k: x.glosa, x, v, ojo, e: estado(x, ojo, deLaPersona("letter", x.glosa, x)) };
 };
 const letras = M.letras.map(conEstado), nuevas = letras.filter((y) => nueva(y.x)), deSiempre = [...letras.filter((y) => !nueva(y.x)), ...(M.letras_sin_i8 ?? []).map(conEstado)].sort((a, b) => (a.k < b.k ? -1 : 1));
 const PAL = { yemas: "forma", yemas_p90: "forma en algunos tramos", dedos: "dedos abiertos o cerrados", palma: "palma", posicion: "lugar", contacto_cara: "contacto con la cara", contacto_manos: "contacto entre manos", en_tronco: "mano dentro del cuerpo", amplitud: "tamaño del recorrido", desfase: "desfase", salto: "salto de la mano o del codo", brazo_de_mas: "brazo que el video no muestra", zona: "otra zona del cuerpo", zona_video: "otra zona que en el video (provisional)", contacto_cuerpo: "contacto con el cuello o el pecho" };
@@ -51,7 +55,7 @@ const conEstadoP = (x) => {
   const nulo = (id) => AV.every((q) => x[q].valores[C.indexOf(id)] === null), nada = Object.keys(PAL).every(nulo);
   const falta = nada ? "nada medible" : [nulo("yemas") && "forma", nulo("amplitud") && "recorrido"].filter(Boolean).join(" y ");
   const no60 = noPasa(x), ind = independientes(x, C, juicio.get(`${x.glosa} ${x.sha256}`)), ref = [r && r.motivo, corte && (corte.resultado === "sin rehacer" ? "clip cortado, sin pausa en 8 s" : corte.resultado === "activado" ? "clip cortado" : "clip cortado; el rehecho empeora otra medida")].filter(Boolean).join("; ");
-  return { k: x.id, x, v, malos, nada, falta, ref, no60, ind, causas: causas(x, ref, malos, no60 || ind.length), e: malaRef.get(x.glosa)?.no_sale ? "TITULO" : r ? "DELETREADA" : estado(x, malos.length > 0 || !!ref || !!no60 || ind.length > 0, (x.i8 ? antes.signs_i8 : antes.signs)?.[x.id]) };
+  return { k: x.id, x, v, malos, nada, falta, ref, no60, ind, causas: causas(x, ref, malos, no60 || ind.length), e: malaRef.get(x.glosa)?.no_sale ? "TITULO" : r ? "DELETREADA" : estado(x, malos.length > 0 || !!ref || !!no60 || ind.length > 0, deLaPersona("sign", x.id, x)) };
 };
 // como en las letras: lo que se ve, y aparte la versión de antes de las palabras que tienen una nueva (T10)
 // `clips`: todo lo medido; `palabras`: lo que el avatar muestra
@@ -150,6 +154,8 @@ const iC = process.argv.indexOf("--causas");   // solo escribe la causa de cada 
 if (iC > 0) { writeFileSync(process.argv[iC + 1], JSON.stringify(clips.map((y) => ({ glosa: y.x.glosa, id: y.k, estado: y.e, causas: y.causas })))); process.exit(0); }
 const salidas = { [MD]: `${md.slice(0, i)}${A}\n\n${texto}\n\n${md.slice(j)}`, [UI]: `{\n  "_": ${JSON.stringify(antes._)},\n  "letters": ${objeto(deSiempre)},\n  "letters_i8": ${nuevas.length ? objeto(nuevas) : "{}"},\n  "signs": ${objeto(palDeSiempre)},\n  "signs_i8": ${palNuevas.length ? objeto(palNuevas) : "{}"}\n}\n`, [FL]: `${JSON.stringify(avisos, null, 1)}\n` };
 const cambian = Object.keys(salidas).filter((f) => lee(f) !== salidas[f]);
+if (process.argv.includes("--mostrar")) { process.stdout.write(salidas[UI]); process.exit(0); }
+for (const [t, k] of [["letters", "letra"], ["letters_i8", "letra"], ["signs", "palabra"], ["signs_i8", "palabra"]]) for (const [id, e] of Object.entries(antes[t] ?? {})) if (DE_PERSONA.includes(e) && JSON.parse(salidas[UI])[t][id] !== e) console.log(`ojo: la ${k} ${id} estaba ${e} y deja de estarlo: no hay una aprobación vigente de lo que se midió`);
 if (process.argv.includes("--comprobar")) { if (cambian.length) { console.error(`No corresponden a las medidas: ${cambian.join(", ")}. Corre pnpm audit:states`); process.exit(1); } }
 else for (const f of cambian) writeFileSync(path.join(R, f), salidas[f]);
 for (const [t, xs] of [["letras", letras], ["palabras", palabras]]) console.log(`${t}: ${ESTADOS.map((e) => `${e} ${xs.filter((y) => y.e === e).length}`).join(" · ")}`);

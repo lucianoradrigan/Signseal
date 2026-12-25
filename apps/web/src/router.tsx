@@ -35,10 +35,14 @@ const progress = createRoute({ ...parent, path: "/progress", component: lazyRout
 const testDrive = createRoute({ ...parent, path: "/test-drive", component: lazyRouteComponent(() => import("./routes/TestDrive")) });
 const replay = createRoute({ ...parent, path: "/replay", component: lazyRouteComponent(() => import("./routes/Replay")) });
 
+// I8 (T20): modo supervisión. No sale en el menú; sin la clave de la API no enseña nada
+const review = createRoute({ ...parent, path: "/review", component: lazyRouteComponent(() => import("./routes/review/Review")),
+  validateSearch: (s: Record<string, unknown>): { k?: "letter" | "sign"; id?: string } => ({ k: s.k === "letter" || s.k === "sign" ? s.k : undefined, id: typeof s.id === "string" && s.id.length <= 200 ? s.id : undefined }) });
+
 // I6: banco de pruebas del avatar ASL, solo en desarrollo (no existe en el build de producción)
 const devAvatar = import.meta.env.DEV ? [createRoute({ ...parent, path: "/dev/avatar", component: lazyRouteComponent(() => import("./routes/DevAvatar")) })] : [];
 
 const routeTree = root.addChildren([home, spelling, spellingWords, words, sentences, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture,
-  status, phone, welcome, lookUp, progress, testDrive, replay, ...devAvatar]);
+  status, phone, welcome, lookUp, progress, testDrive, replay, review, ...devAvatar]);
 export const router = createRouter({ routeTree, defaultPreload: "intent", scrollRestoration: true });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }

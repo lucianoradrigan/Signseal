@@ -12,6 +12,7 @@ process.env.SIGNSEAL_E2E_TMP = TMP;
 const Y4M = path.join(TMP, "camera.y4m");
 const API_DATA = path.join(TMP, "api");
 export const CAPTURE_KEY = "e2e-capture-key";
+export const REVIEW_KEY = "e2e-review-key";
 const BASE = process.env.SIGNSEAL_E2E_BASE;
 const off = { screenshot: "off", video: "off", trace: "off" } as const;
 /** pruebas que muestran al avatar: se repiten con los públicos (?avatar=legacy); ver e2e/avatars.ts */
@@ -40,7 +41,7 @@ export default defineConfig<{ avatars: Avatars }>({
     { command: "npx vite --port 5173 --strictPort", url: "http://localhost:5173", reuseExistingServer: true, timeout: 60_000 },
     { command: `../api/.venv/bin/uvicorn asgi:app --app-dir ../api --port 8787`, url: "http://127.0.0.1:8787/api/v1/health",
       reuseExistingServer: false, timeout: 120_000,
-      env: { SIGNSEAL_DATA_DIR: API_DATA, SIGNSEAL_CAPTURE_KEY: CAPTURE_KEY, SIGNSEAL_NC_ENABLED: "true",
+      env: { SIGNSEAL_DATA_DIR: API_DATA, SIGNSEAL_CAPTURE_KEY: CAPTURE_KEY, SIGNSEAL_REVIEW_KEY: REVIEW_KEY, SIGNSEAL_PUBLIC_DIR: path.join(TMP, "public"), SIGNSEAL_NC_ENABLED: "true",
         SIGNSEAL_CACHE_DIR: path.resolve("../api/var/test-cache") } },
   ],
 });
