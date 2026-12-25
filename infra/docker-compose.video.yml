@@ -1,0 +1,9 @@
+# Se suma si los videos de referencia están en esta máquina (infra/compose.mjs): el comparador de https://localhost los lee de donde están, sin copiarlos.
+# Las rutas son las mismas dentro y fuera porque infra/build-site.mjs deja enlaces a ellas. La puerta de la red local no los sirve.
+x-ro: &ro { type: bind, read_only: true }
+services:
+  caddy:
+    volumes:
+      - { <<: *ro, source: "${SIGNSEAL_VIDEO_LHTS}", target: "${SIGNSEAL_VIDEO_LHTS}" }
+      - { <<: *ro, source: "${SIGNSEAL_VIDEO_LIFEPRINT}", target: "${SIGNSEAL_VIDEO_LIFEPRINT}" }
+      - { <<: *ro, source: "${SIGNSEAL_VIDEO_ALPHABET}", target: "${SIGNSEAL_VIDEO_ALPHABET}" }

@@ -9,11 +9,11 @@ services:
   caddy:
     image: caddy:2.11.9
     restart: unless-stopped
-    # SIGNSEAL_BIND=0.0.0.0 solo con pnpm start --lan (red local; el router no expone estos puertos a internet)
-    ports: ["${SIGNSEAL_BIND:-127.0.0.1}:443:443", "${SIGNSEAL_BIND:-127.0.0.1}:80:80"]
+    # solo esta máquina. La red local entra por otra puerta (docker-compose.lan.yml, con pnpm start --lan), que no sirve los clips ni los videos privados
+    ports: ["127.0.0.1:443:443", "127.0.0.1:80:80"]
     environment:
       SIGNSEAL_NC_ENABLED: ${SIGNSEAL_NC_ENABLED:-true}
-      SIGNSEAL_LAN_ADDR: ${SIGNSEAL_LAN_ADDR:-}
+      SIGNSEAL_LAN_HOST: ${SIGNSEAL_LAN_ADDR:-lan.invalid}
       # SNI por defecto (los navegadores no mandan SNI a una IP); compose resuelve el vacío, Caddy no
       SIGNSEAL_SNI: ${SIGNSEAL_LAN_ADDR:-localhost}
     volumes:

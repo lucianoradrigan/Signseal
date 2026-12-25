@@ -4,6 +4,7 @@ import { defineConfig, type Plugin, type PreviewServer, type ViteDevServer } fro
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { CSP, CSP_DEV } from "./csp";
+import { copyPublished, privateMaterial } from "./localReference";
 
 /** COOP/COEP en todas las respuestas (E9): sin ellas no hay crossOriginIsolated ni wasm multihilo. */
 const ISOLATION = {
@@ -45,6 +46,19 @@ function artifacts(): Plugin {
   return { name: "signseal-artifacts", configureServer: mw(CSP_DEV), configurePreviewServer: mw(CSP) };
 }
 
+const PUBLIC = path.resolve(import.meta.dirname, "public");
+/** `pnpm build:public`: un build que se puede publicar. El de siempre es local y lleva los clips privados de esta máquina (P-02) */
+const FOR_PUBLISHING = process.env.SIGNSEAL_PUBLIC === "1";
+/** I8 (T18): los clips y videos privados solo se sirven a esta máquina, aunque Vite se abra a la red (`--host`) */
+function privateOnly(): Plugin {
+  const mw = (server: ViteDevServer | PreviewServer) => { server.middlewares.use(privateMaterial(PUBLIC)); };
+  return { name: "signseal-private", configureServer: mw, configurePreviewServer: mw };
+}
+function publishedFiles(): Plugin {
+  let out = "";
+  return { name: "signseal-published-files", apply: "build", configResolved(c) { out = path.resolve(c.root, c.build.outDir); }, closeBundle() { if (FOR_PUBLISHING) copyPublished(PUBLIC, out); } };
+}
+
 /** El .wasm de ORT que referencia el paquete npm no se usa: la app pasa el binario verificado (wasmBinary). */
 function dropBundledOrtWasm(): Plugin {
   return { name: "signseal-drop-ort-wasm", apply: "build",
@@ -54,13 +68,13 @@ function dropBundledOrtWasm(): Plugin {
 const API = process.env.SIGNSEAL_API_URL ?? "http://127.0.0.1:8787";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), artifacts(), dropBundledOrtWasm()],
+  plugins: [react(), tailwindcss(), privateOnly(), artifacts(), dropBundledOrtWasm(), publishedFiles()],
   server: { port: 5173, strictPort: true, headers: ISOLATION, proxy: { "/api": { target: API, changeOrigin: false } } },
   preview: { port: 4173, strictPort: true, headers: ISOLATION, proxy: { "/api": { target: API, changeOrigin: false } } },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   worker: { format: "es" },
   optimizeDeps: { exclude: ["onnxruntime-web", "@mediapipe/tasks-vision"] },
-  build: { target: "es2022", sourcemap: false, chunkSizeWarningLimit: 600 },
+  build: { target: "es2022", sourcemap: false, chunkSizeWarningLimit: 600, ...(FOR_PUBLISHING ? { copyPublicDir: false, outDir: "dist-public" } : {}) },
   define: {
     __NC_DEFAULT__: JSON.stringify((process.env.SIGNSEAL_NC_ENABLED ?? "true") !== "false"),
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? "0.1.0"),

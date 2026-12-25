@@ -111,7 +111,7 @@ export const refPlantilla = (f: Float32Array, aspect: number): Referencia => ({ 
 /** letras: mano del video del alfabeto. `img` en 2D (altos de imagen, Y arriba); `mundo` en 3D (metros, ejes del avatar) */
 export interface RefLetra { t: number; img: P2[]; mundo: P3[]; palma: number; trazo: P2[][] | null }
 /** cuadros del trazo dentro del tramo de J y Z en letras.json, vistos en el video: antes y después hay pausa o la letra vecina */
-const TRAZO: Record<string, [number, number]> = { J: [4, 24], Z: [27, 50] };
+export const TRAZO: Record<string, [number, number]> = { J: [4, 24], Z: [27, 50] };
 export function refLetras(): Record<string, RefLetra> | null {
   const f = path.join(DATOS, "derived/alfabeto_ourberglife/letras.json");
   if (!existsSync(f)) return null;

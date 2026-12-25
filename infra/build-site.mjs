@@ -4,10 +4,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { referenceVideos, videoDirs } from "../apps/web/localReference.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const SITE = path.join(ROOT, "infra/var/site");
-const DIST = path.join(ROOT, "apps/web/dist");
+// SIGNSEAL_SITE y SIGNSEAL_DIST: para probarlo en otra carpeta sin tocar lo que sirve https://localhost
+const SITE = path.resolve(process.env.SIGNSEAL_SITE ?? path.join(ROOT, "infra/var/site"));
+const DIST = path.resolve(process.env.SIGNSEAL_DIST ?? path.join(ROOT, "apps/web/dist"));
 const ART = path.join(ROOT, "apps/web/.artifacts");
 const RELEASE = fs.realpathSync(path.join(ART, "modelos-v1.0.1", "manifest.json")).replace(/\/manifest\.json$/, "");
 const COMPRESS = /\.(js|mjs|css|html|json|wasm|onnx|task|md|f16|svg|txt|map)$/i;
@@ -47,6 +49,19 @@ for (const e of fs.readdirSync(DIST, { recursive: true, withFileTypes: true })) 
   for (const ext of [".br", ".gz"]) fs.rmSync(swp + ext, { force: true });
   precompress(swp, swp);
   console.log(`service worker: BUILD=${build}`);
+}
+// 1c) I8 (T18): qué cuadros de qué video corresponden a cada clip, y un enlace a cada video. No se copia ninguno, y solo los ve https://localhost
+{
+  const dir = path.join(SITE, "avatars/private/video"), mounted = Object.values(videoDirs());
+  fs.rmSync(dir, { recursive: true, force: true });
+  const { index, files } = fs.existsSync(path.join(SITE, "avatars/private")) ? referenceVideos(path.join(ROOT, "apps/web/public")) : { index: null, files: new Map() };
+  for (const [name, f] of files) if (!mounted.some((d) => f.startsWith(d + path.sep))) files.delete(name);
+  if (files.size) {
+    fs.mkdirSync(dir, { recursive: true }); for (const [name, f] of files) fs.symlinkSync(f, path.join(dir, name));
+    for (const k of ["clips", "letters"]) for (const [c, e] of Object.entries(index[k])) if (!files.has(e.v)) delete index[k][c];
+    fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(index));
+  }
+  console.log(`videos de referencia: ${files.size} enlaces`);
 }
 // 2) artefactos: directorios reales; cada archivo, un enlace a su ruta real (release o runtime copiado)
 const walk = (dir, rel = "") => {

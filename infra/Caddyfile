@@ -8,8 +8,8 @@
 	auto_https disable_redirects
 }
 
-# SIGNSEAL_LAN_ADDR = IP de la máquina en la red local (pnpm start --lan); vacío = solo localhost
-localhost {$SIGNSEAL_LAN_ADDR} {
+# lo que comparten las dos puertas de abajo; {args[0]}: carpeta que el servidor de archivos no debe ver
+(app) {
 	tls internal
 
 	# Aislamiento entre orígenes (SharedArrayBuffer → hilos de ORT wasm) y política de recursos
@@ -62,11 +62,31 @@ localhost {$SIGNSEAL_LAN_ADDR} {
 		# I3.1 (D-I3.1-06): la SPA y los avatares sin hash en el nombre se revalidan siempre (ETag): nadie ve un build viejo
 		@revalidate not path /assets/* /sw.js
 		header @revalidate Cache-Control "no-cache"
+		header /avatars/private/video/* Cache-Control "no-store"
 		try_files {path} /index.html
 		file_server {
+			hide {args[0]}
 			precompressed br gzip
 		}
 	}
+}
+
+# I8 (T18, P-02): los clips y videos de referencia tienen derechos reservados y solo se sirven a esta máquina. Hay dos puertas distintas: Docker
+# publica esta en 127.0.0.1:443 y la de la red, si se pide con --lan, en <IP>:443 → 8443. Lo que separa es por dónde entra la petición, no el
+# nombre que trae: desde la red también se puede pedir `Host: localhost`.
+localhost {
+	import app /nada
+}
+
+# SIGNSEAL_LAN_HOST = IP de la máquina en la red local (pnpm start --lan); sin ella, un nombre que no existe y un puerto que Docker no publica
+{$SIGNSEAL_LAN_HOST:lan.invalid}:8443, localhost:8443 {
+	@private path_regexp private (?i)/avatars/+private(/|$)
+	handle @private {
+		header Cache-Control "no-store"
+		respond 404
+	}
+	# y, por si una ruta disfrazada pasa la regla de arriba, la carpeta no existe para esta puerta
+	import app /srv/avatars/private
 }
 
 http:// {

@@ -1,0 +1,5 @@
+# Se suma con `pnpm start --lan` (infra/compose.mjs): la dirección de la red local llega al puerto 8443 de Caddy, que no sirve nada privado (I8, T18).
+# El router no expone estos puertos a internet.
+services:
+  caddy:
+    ports: ["${SIGNSEAL_LAN_ADDR:?falta la IP de la red local}:443:8443", "${SIGNSEAL_LAN_ADDR}:80:80"]

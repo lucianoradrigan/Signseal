@@ -7,5 +7,5 @@
     "types": ["vite/client", "node"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "audit", "vite.config.ts", "e2e", "playwright.config.ts"]
+  "include": ["src", "audit", "vite.config.ts", "localReference.ts", "e2e", "playwright.config.ts"]
 }

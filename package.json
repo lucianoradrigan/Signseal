@@ -11,9 +11,10 @@
   "scripts": {
     "dev": "pnpm --filter @signseal/web dev",
     "build": "pnpm --filter @signseal/web build",
+    "build:public": "pnpm --filter @signseal/web build:public",
     "site": "node infra/build-site.mjs",
-    "up": "docker compose -f infra/docker-compose.yml up -d --build",
-    "down": "docker compose -f infra/docker-compose.yml down",
+    "up": "node infra/compose.mjs up -d --build",
+    "down": "node infra/compose.mjs down",
     "test": "pnpm -r test && pnpm test:api && pnpm test:analyze",
     "typecheck": "pnpm -r typecheck",
     "models:link": "node tools/link-models.mjs",
