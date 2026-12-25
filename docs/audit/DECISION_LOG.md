@@ -1047,6 +1047,22 @@ Escrito antes de medir la cámara de hoy y de programar la nueva.
 - **Una o dos manos:** 642 señas con una y 1 309 con dos. De las 855 que ASL-LEX conoce, coincide en 715 (84 %). En 108 la app enseña dos manos y ASL-LEX dice una; en 32 pasa al revés, y ahí puede faltar una mano en el zoom (GERMANY, CABINET, TRUCK, JUDGE…). Sigue a la vista en el cuerpo entero. Queda en P-33.
 - **La mano se ve algo más pequeña de frente:** ocupa el 44 % del alto en vez del 56 %, porque ahora entran las dos manos cuando la seña las usa.
 
+## D-I8-62 — Comparador con el video, material privado y memoria: qué deben cumplir (T18, 2026-12-24)
+
+Escrito antes de medir la memoria de hoy y de programar el comparador.
+
+1. **Un solo reloj.** El video no se reproduce por su cuenta: sus cuadros se decodifican al abrirlo y, en cada dibujo, el mismo instante de la línea de tiempo elige el cuadro del video y la pose del cuerpo y del zoom. **Puerta:** en cada cuadro dibujado, el video y el avatar difieren **1 cuadro o menos** (a 30 por segundo), en pausa, paso a paso, al arrastrar la
+   posición, al repetir en bucle y a 0,25×, 1× y 1,5×, en Woman y Man. Se mide en la app con un video sintético que lleva su número de cuadro dibujado: el número se lee de los píxeles del lienzo, y el cuadro del avatar, de la posición de sus huesos comparada con la que tiene en pausa en cada cuadro. No se usa ningún contador del reproductor.
+2. **El cuadro correcto.** El cuadro `k` del comparador es el mismo del que salieron los landmarks del cuadro `k` del clip. **Puerta:** en 120 palabras al azar (hash `T18-video:<palabra>`), más todas las de códec distinto de H.264 o de fps distinto de 29,97 y 30, la imagen del comparador se parece más a ese cuadro, extraído aparte con ffmpeg, que a cualquiera de los 3 de antes y
+   los 3 de después, en 5 instantes por palabra. Dos cuadros iguales entre sí (video quieto) no cuentan en contra.
+3. **Material privado (P-02).** Los clips siguen en el build local. **Puerta:** (a) ningún video en ningún build, tampoco nombres ni rutas de archivos de video en el código; (b) el build para publicar no lleva nada que git ignore; (c) con `--lan`, todo lo que cuelga de `/avatars/private/`, clips y videos, responde 404 en la dirección de la red, también con rutas disfrazadas
+   (`%2e`, `//`, mayúsculas) y con `Host: localhost`; (d) lo mismo en los servidores de Vite si se abren a la red; (e) en `https://localhost` siguen disponibles.
+4. **Memoria.** Se abren y cierran 30 señas distintas en Words, con el comparador abierto en cada una, con basura recogida antes de cada lectura. **Puerta:** la media de las señas 21 a 30 no pasa de la media de las señas 6 a 15 en más de un 10 % ni en memoria de JavaScript ni en la de los procesos de dibujo (página y GPU), y nunca quedan más lienzos 3D vivos que los de la
+   seña abierta (2). Se mide igual antes de cambiar nada, sin comparador, para saber de dónde se parte.
+5. **Fps.** Con GPU, a 1280 × 900: mediana de 30 o más por avatar con los dos lienzos, y abrir el comparador no la baja más de un 10 %. Si la GPU está ocupada por otro proceso, se mide sin ella, se dice y la cifra con GPU queda pendiente.
+6. **Primero el avatar.** El video empieza cerrado y se abre con un botón, para no condicionar el juicio (rutina, Fase 7). Sin video en la máquina no hay botón.
+7. **Volver atrás:** revertir los commits de T18. No cambia ningún clip, GLB ni manifiesto.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
