@@ -364,3 +364,17 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Hecho (D-I8-60):** 598 AMARILLA pasan a ROJA, contando las de P-31. Quedan 1 038 ROJA, 847 AMARILLA y 31 deletreadas. MediaPipe no es fiable sobre el avatar y queda como dato informativo.
 - **Lo más débil:** la imagen a ciegas (83 de esas palabras) apenas distingue los controles malos de los demás; la diferencia puede ser azar. Las 847 AMARILLA siguen sin revisar. En la interfaz dicen "Not reviewed yet".
 - **Falta:** la revisión de una persona que domine ASL (P-22).
+
+## P-33 (T17). ¿Qué manos debe enseñar el zoom cuando ASL-LEX y el avatar no coinciden?
+
+- **Situación:** el zoom encuadra las manos que se apartan más de 10 cm del reposo en el 30 % o más de los cuadros. De 855 palabras que ASL-LEX conoce, en 32 enseña una mano y ASL-LEX dice dos (la lista está en `docs/audit/encuadre_zoom.json`, `una_aqui_dos_alli`). Puede que el video muestre otra variante o que al avatar le falte la segunda mano.
+- **Elegido:** seguir lo que hace el avatar. La otra mano se ve en el cuerpo entero.
+- **Recomendado:** que quien revise P-22 mire esas 32. Si falta una mano, el defecto está en el clip y no en el zoom.
+- **Volver atrás o cambiar:** los dos números están en `IN_USE` (`apps/web/src/lib/handView.ts`).
+
+## P-34 (T17). ¿Sirve así el movimiento manual de la cámara?
+
+- **Situación:** la rutina pide un botón para "volver al seguimiento". Al girar, acercar o desplazar, la cámara podía quedarse quieta en el espacio o seguir a la mano con ese cambio sumado.
+- **Elegido:** sigue a la mano. Girar conserva todas las yemas dentro; al acercar o desplazar ya no se garantiza y la pantalla lo avisa. "Follow hand" vuelve al encuadre automático en la misma vista.
+- **Elegido también:** fuera de Front, Words enseña solo las manos, porque el cuerpo las taparía. El sitio de la seña respecto a la cara se mira en Front.
+- **Si se prefiere una cámara fija:** guardar el objetivo en `createHandCamera` (`apps/web/src/avatar/handCamera.ts`) mientras el encuadre no sea automático.

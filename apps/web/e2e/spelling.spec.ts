@@ -46,8 +46,6 @@ test("zurdo: el recuadro enseña la mano que seña, reflejada, y la doble se cor
     d.filas.forEach((f, r) => f.forEach((v, c) => { if (v && z[r][c]) y++; if (v || z[r][c]) o++; }));
     expect(o, `cuadro ${i}: hay una mano`).toBeGreaterThan(50); expect(y / o, `cuadro ${i}: la izquierda es el reflejo de la derecha`).toBeGreaterThan(0.8);
   });
-  // el borde del meñique, que nunca queda cortado: hacia la izquierda de la pantalla con la derecha, y al revés con la izquierda. Los GLB
-  // públicos no traen la mano aparte: su recuadro incluye el cuerpo, que llega siempre al borde, y ahí esta medida no dice nada
-  if (legacy) return;
+  // el borde del meñique, que nunca queda cortado: hacia la izquierda de la pantalla con la derecha, y al revés con la izquierda
   expect(D[1].x0 - D[2].x0, "diestra: la segunda L se corre").toBeGreaterThan(0.04); expect(Z[2].x1 - Z[1].x1, "zurda: la segunda L se corre").toBeGreaterThan(0.04);
 });

@@ -1037,6 +1037,16 @@ Escrito antes de medir la cámara de hoy y de programar la nueva.
 7. **No debe empeorar:** la segunda letra de una doble se sigue viendo correrse (0,25 palmas o más, D-I8-19) y el trazo de J y Z no se anula: en el recuadro conserva la mitad o más del recorrido que se veía antes.
 8. **Volver atrás:** revertir los commits de T17. No cambia ningún clip, GLB ni manifiesto.
 
+**Resultado de D-I8-61 (2026-12-24).** Medido con `node tools/audit/encuadre.mjs --completo` (`docs/audit/encuadre_zoom.json`): 2 003 señas (26 letras con cada mano y 1 951 clips), dos avatares, cinco vistas, tres formas de recuadro, en pausa y a tres velocidades.
+
+- **Encuadre: cumple.** 0 de 64 347 120 cuadros con una yema o la muñeca fuera; el punto más alejado queda al 92,6 % del borde. La cámara anterior, medida igual y de frente, dejaba algo fuera en 4 663 981 de 12 869 424 (36 %), en 1 963 de las 2 003 señas.
+- **Cómo se midió la reproducción:** los puntos entre dos poses se interpolan en línea recta, en vez de volver a mover el avatar. La E2E lo comprueba en la app real, con menos señas.
+- **Vistas: cumple** en pausa. En el banco la diferencia es 0° porque usa la misma fórmula para los ejes de la mano; la comprobación aparte es la E2E, que la calcula por su cuenta desde los huesos (2° o menos).
+- **Trazo de J y Z:** conserva entre el 85 % y el 93 % del recorrido que se veía en el recuadro (se pedía la mitad o más).
+- **Letras dobles: falló a la primera y se corrigió.** En Man la LL se corría 0,09 palmas, porque la cámara perseguía a una mano que llena el cuadro. Ahora el cuadro reserva desde la primera letra el sitio de la última: 0,295 palmas o más. El límite (0,25) no cambió.
+- **Una o dos manos:** 642 señas con una y 1 309 con dos. De las 855 que ASL-LEX conoce, coincide en 715 (84 %). En 108 la app enseña dos manos y ASL-LEX dice una; en 32 pasa al revés, y ahí puede faltar una mano en el zoom (GERMANY, CABINET, TRUCK, JUDGE…). Sigue a la vista en el cuerpo entero. Queda en P-33.
+- **La mano se ve algo más pequeña de frente:** ocupa el 44 % del alto en vez del 56 %, porque ahora entran las dos manos cuando la seña las usa.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

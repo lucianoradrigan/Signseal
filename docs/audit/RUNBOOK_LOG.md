@@ -599,3 +599,30 @@
 - **Riesgos:** la imagen a ciegas distingue poco (6 de 48 controles frente a 83 de 930; puede ser azar). `contacto_cara` sigue con falsas alarmas. Hay ROJA que podrían estar bien y AMARILLA con defectos: solo lo resuelve la revisión de P-22.
 - **Respaldo de `private/i8`:** `private_i8_20261224-192305/`, 3 142 archivos, verificado por hash.
 - **Siguiente paso exacto:** T17 a T20, autorizadas por la persona. T15 y T16 quedan para después.
+
+## T17 / Fase 6 — Zoom de manos: cámara, vistas y encuadre (2026-12-24, `b6ed20e` → commit de T17)
+
+- **Resultado:** cumple "Listo cuando". Cubre los puntos 1, 2, 3 y 5 de la Fase 6, H7 y H8. El comparador y el rendimiento (puntos 4 y 6) son T18.
+- **Cambios:**
+  - **Cámara propia** (`avatar/handCamera.ts`, `lib/handView.ts`, `HandZoomControls.tsx`): girar, acercar y desplazar con ratón, táctil, teclado y botones; vistas Front, Side, Palm, Back y Top desde la orientación de la mano; "Follow hand" vuelve al encuadre automático.
+  - **Encuadre:** la mano que seña, o las dos si la seña las usa, con todas las yemas y la muñeca dentro. La etiqueta del recuadro pasa debajo, porque tapaba dedos. El recuadro se ajusta si cambia el ancho.
+  - **Reproducción:** paso de un cuadro (botones, `,` y `.`) y velocidades 1,25× y 1,5×. Sigue el paso por keyframes.
+  - **Woman ↔ Man** conserva tiempo, velocidad, pausa, vista del zoom y giro de la cámara del cuerpo. El reloj espera a que cargue el avatar. Si se cambia dos veces seguidas gana la última elección: antes el lienzo podía quedar vacío.
+  - **H8:** con los GLB públicos la mano se recorta de la malla del cuerpo. Ningún GLB cambió.
+- **Evidencia:**
+  - Encuadre (`encuadre.mjs --completo`): 0 de 64 347 120 cuadros con algo fuera. Antes (`--antes`, solo de frente): 4 663 981 de 12 869 424 (36 %).
+  - Letras dobles en el recuadro: 0,295 palmas o más (límite 0,25). J y Z conservan entre el 85 % y el 93 % del trazo.
+  - Imágenes miradas de la app: HOUSE y MORE, la palabra con que abre Words, y un deletreo con los avatares activos y los públicos.
+- **Decisiones:** D-I8-61, escrita antes de medir. Pendientes nuevos: P-33 y P-34.
+- **Archivos (SHA-256), sin cambios:** `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a` · `woman_comic.glb` `8ab0bbaf…05e0` · `man_comic.glb` `eaa40216…2538` · `i8/activos.json` `6d86fbea…0c0e` · `letras/clips_i8.json` `9750baa2…9519` · `i8/palabras/ajustadas.json` `2859e5eb…a443`. También intactos los privados originales y la release.
+- **Pruebas:** typecheck · unitarias 648 y 3 omitidas · API 20 · analizador 5 · E2E 214 y 3 omitidas (las de siempre), con avatares activos y públicos · `--contraste` 0 mm · `audit:spelling` da solo las dos líneas de P-18. Nuevas: `zoom.spec.ts`, `handCamera.test.ts`, `zoom_publico.test.ts`, y `/words`, `/spelling` y `/spelling/words` en la revisión de accesibilidad.
+- **Errores propios, corregidos:**
+  - La primera versión casi anulaba el corrimiento de la LL en Man (0,09 palmas). Lo detectó `audit:spelling`; no se tocó el límite.
+  - La mano recortada de los GLB públicos se estiraba, porque sus pesos son enteros normalizados. Lo detectó la prueba nueva.
+  - La tapa de la muñeca se veía como un abanico en Palm. Solo se notó al mirar la imagen.
+- **No cubierto y riesgos:**
+  - No probado en un teléfono real: el táctil se simula en Chromium. Tampoco se midieron fps ni memoria (T18).
+  - En 32 palabras el zoom enseña una mano y ASL-LEX dice dos (P-33).
+  - El lienzo del cuerpo sigue sin ajustarse si cambia el ancho de la ventana, como antes.
+  - No hubo build ni smoke: `https://localhost` sigue con la versión anterior.
+- **Siguiente paso exacto:** T18.
