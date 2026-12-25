@@ -788,3 +788,10 @@
 - **Pendiente al cerrar la sesión (se apagó el equipo):** confirmar la fluidez con la tarjeta gráfica (`fluidez.mjs` contra el build en 4173) y repetir `pnpm test` completo después de recalcular los estados.
 - **No cubierto:** nadie que domine ASL ha visto los avatares. Siguen los defectos 08, 10, 12 a 16 y restos de 09 y 11; el puño se ve hueco por dentro en algunas poses (CHICKEN).
 - **Siguiente paso exacto:** cerrar lo pendiente de arriba; después, la prueba piloto (P-41). T21 en adelante no está autorizada.
+
+## Cierre de la activación de los avatares de T16 (2026-12-25, `0461308` → este commit)
+
+- **Fluidez con la tarjeta gráfica (D-I8-65): cumple.** Mismos 6 casos (J, MOTHER y HOUSE, con Woman y Man), RTX 5060 Ti, tarjeta libre antes y después: 60 fps de mediana, p95 16,7 ms y ningún cuadro de más de 50 ms, igual que los anteriores. Números en `fluidez_gpu_t16.json`.
+- **`pnpm test` repetido tras recalcular los estados:** unitarias 744 y 3 omitidas (las de siempre) · API 131 · analizador 5.
+- **Tras reiniciar el equipo:** los cuatro GLB conservan su SHA-256 y `https://localhost` responde. No queda nada pendiente de D-I8-69.
+- **Siguiente paso exacto:** la prueba piloto con una persona que domine ASL (P-41). T21 en adelante no está autorizada.

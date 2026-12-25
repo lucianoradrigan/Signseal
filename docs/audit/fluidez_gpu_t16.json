@@ -1,0 +1,109 @@
+{
+ "fecha": "2026-12-25",
+ "criterio": "D-I8-65: mediana ≥ 30 cuadros por segundo y 95 % de los cuadros en ≤ 50 ms",
+ "ventana": "1280×900",
+ "tarjeta": "NVIDIA GeForce RTX 5060 Ti",
+ "controlador": "595.112.07",
+ "uso_ajeno_antes": 0.2,
+ "navegador_dibuja_con": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+ "casos": [
+  {
+   "avatar": "woman",
+   "caso": "letra J",
+   "cuadros": 903,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 170,
+   "procesador_ms": {
+    "mediana": 0.42,
+    "p95": 0.54
+   },
+   "uso_tarjeta_pct": 11.7,
+   "cumple": true
+  },
+  {
+   "avatar": "woman",
+   "caso": "una mano: MOTHER",
+   "cuadros": 903,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 462,
+   "procesador_ms": {
+    "mediana": 0.51,
+    "p95": 0.64
+   },
+   "uso_tarjeta_pct": 6,
+   "cumple": true
+  },
+  {
+   "avatar": "woman",
+   "caso": "dos manos: HOUSE",
+   "cuadros": 902,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 457,
+   "procesador_ms": {
+    "mediana": 0.51,
+    "p95": 0.67
+   },
+   "uso_tarjeta_pct": 6,
+   "cumple": true
+  },
+  {
+   "avatar": "man",
+   "caso": "letra J",
+   "cuadros": 903,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 168,
+   "procesador_ms": {
+    "mediana": 0.43,
+    "p95": 0.56
+   },
+   "uso_tarjeta_pct": 11.7,
+   "cumple": true
+  },
+  {
+   "avatar": "man",
+   "caso": "una mano: MOTHER",
+   "cuadros": 904,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 463,
+   "procesador_ms": {
+    "mediana": 0.5,
+    "p95": 0.67
+   },
+   "uso_tarjeta_pct": 6,
+   "cumple": true
+  },
+  {
+   "avatar": "man",
+   "caso": "dos manos: HOUSE",
+   "cuadros": 901,
+   "mediana_fps": 60,
+   "p95_ms": 16.7,
+   "max_ms": 16.7,
+   "mas_de_50_ms": 0,
+   "cambios_de_video": 457,
+   "procesador_ms": {
+    "mediana": 0.48,
+    "p95": 0.62
+   },
+   "uso_tarjeta_pct": 6,
+   "cumple": true
+  }
+ ],
+ "uso_ajeno_despues": 0,
+ "cumple": true
+}
