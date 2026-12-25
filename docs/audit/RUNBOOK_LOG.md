@@ -754,3 +754,26 @@
   - No se probaron con tarjeta gráfica ni se midieron sus fps. Tienen 1 089 y 1 265 triángulos más que los activos.
   - `https://localhost` no se actualizó: ahí no están los candidatos.
 - **Siguiente paso exacto:** que la persona los mire con `?activos=i8` y decida P-46 y P-47, antes de la prueba piloto (P-41).
+
+## T16 / Fase 5 — Segundo intento: PHARMACIST junta las manos y el candidato no pierde nada (2026-12-25, `3cfe267` → commit de T16)
+
+- **Resultado:** cumple los cuatro puntos de "Listo cuando". Con los candidatos, ninguna letra ni palabra visible empieza a fallar y ninguna medida falla en más señas.
+- **Cómo:** se corrigió la seña, no el GLB ni el límite. En el video las manos se tocan, y en Woman quedaban separadas también con el avatar activo (24,7 mm, límite 25). Se encendió en PHARMACIST el paso `hands` (D-I8-39), que ya usan otras palabras. Criterio escrito y con commit antes de medir: D-I8-68, `25049d6`.
+- **Cambios:**
+  - Clips privados de I8: la entrada de PHARMACIST en `palabras/ajustadas.json` (`steps` y `hands`); la anterior quedó en `ajustadas_antes.json`. El archivo del clip es el mismo. **Cambia lo que se ve hoy en esa palabra.**
+  - `candidato.ts manos <palabra>`: distancia de piel a piel y cuánto se mete una mano en la otra.
+  - `lotes.json` (lote 232), `fidelidad_medida.json`, `avatares_t16.json` y `FIDELIDAD.md`, medidos de nuevo.
+- **Evidencia:**
+  - Banco completo, activos y candidatos: Woman 1 516 → 1 526 palabras sin fallas; Man 1 555 → 1 556; letras 26 → 26. `candidato.ts comparar`: 0 empiezan a fallar.
+  - `lotes.mjs comprobar`: en los activos cambia 1 seña de 1 977, PHARMACIST.
+  - Encuadre del zoom, activos y candidatos: 0 cuadros fuera.
+  - Volver atrás, probado con el manifiesto anterior: salen otra vez 24,7 y 27,5 mm.
+  - Miradas las imágenes de los cuatro avatares, antes y después, en tres momentos y varios ángulos.
+- **Archivos (SHA-256):** GLB activos y candidatos, los mismos del primer intento. Release, 297 de 297 (el primer intento anotó 296; la lista tiene 297). Clips privados originales, 2 599 de 2 599. Khronos: 0 errores y 4 avisos por candidato.
+- **Pruebas:** typecheck · unitarias 743 y 3 omitidas (las de siempre) · API 131 · analizador 5 · E2E completa: 250 pasan, 3 omitidas y 0 fallas (22 min). Cierra lo que el primer intento dejó sin repetir
+- **No cubierto y riesgos:**
+  - Con la versión anterior de PHARMACIST, el candidato volvería a fallar: el arreglo depende de esa entrada.
+  - En la primera parte de la seña, el dedo medio derecho sigue sin llegar a la palma izquierda, y en Man queda más lejos (53 → 80 mm). PHARMACIST sigue ROJA.
+  - Mi juicio a ciegas no fue del todo ciego: sabía que la versión nueva acerca las manos. No decide el resultado.
+  - Lo pendiente del primer intento sigue igual: defectos 08, 10, 12 a 16 y restos de 09 y 11; sin medir con tarjeta gráfica ni en `https://localhost`; nadie que domine ASL ha visto los candidatos.
+- **Siguiente paso exacto:** que la persona mire los candidatos con `?activos=i8` y conteste P-46 y P-48, antes de la prueba piloto (P-41). En la serie sigue T21.
