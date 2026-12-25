@@ -1229,6 +1229,25 @@ Escrito antes de construir el candidato. Ya se conocían las medidas de T15 (`av
 - **Cambiado por las imágenes:** la luz trasera, que hacía brillar la camisa, y el cuello de Man, que acababa en picos.
 - **Zoom con los avatares públicos (H8).** La E2E completa dio una falla en `zoom.spec.ts`: el índice de Man público salía del cuadro (1,019, con límite 1) en la palabra CAT. Con el código anterior a T16 falla igual. La cámara estaba bien (la yema real cae en 0,845): la prueba prolongaba la falange media y no contaba que la última estaba doblada. Ahora sigue la última falange hasta donde acaba la piel, y nunca con un dedo más corto que antes. El límite no cambió, y la prueba sigue fallando si se estropea el encuadre a propósito (hasta 1,33).
 
+## D-I8-68 — PHARMACIST: las manos se juntan, para que el candidato no pierda ningún contacto (T16, segundo intento, 2026-12-25)
+
+Escrito antes de medir el clip nuevo. Ya se sabía lo de P-47 y tres cosas más, vistas hoy:
+
+- **La medida es correcta.** El banco toma uno de cada tres vértices. Medido de piel a piel da lo mismo: Woman pasa de 24,7 a 27,5 mm. No es ruido.
+- **El contacto existe.** En el video, el dedo medio derecho se apoya en la palma izquierda (la parte de MEDICINE). En Woman las manos quedan separadas a la vista, **también en el avatar activo**: pasaba el límite de 25 mm por 0,3 mm, sin tocarse.
+- **Ya hay un paso para esto:** `hands` (D-I8-39), que lleva las dos manos a tocarse en la piel de cada avatar. PHARMACIST no entró en aquella vuelta porque solo entraban las que fallaban.
+
+1. **Qué se prueba:** solo PHARMACIST, con el procedimiento de siempre (`lotes.mjs`, lote 232, `"ajuste": 7`). Se enciende `hands`. El archivo del clip, los dedos y el contacto con la cara no cambian. Los GLB tampoco.
+2. **Se activa si cumple todo:**
+   - con los **candidatos**, la regla completa de los lotes (D-I8-28, 31, 32 y 33);
+   - con los **activos**, que son los que se ven hoy, no pierde ninguna medida ni da ningún otro motivo de rechazo, y las manos de Woman quedan más cerca. La única parte que no se aplica es "la forma mejora un 20 %": con los activos hoy no falla nada, así que no hay falla que ganar, y este paso no toca la forma;
+   - con los activos, el criterio por palabra de D-I8-48, igual que en T13 y T14. El juicio a ciegas se guarda antes de ver los números;
+   - a la vista, en los cuatro avatares y de lado: las manos se tocan donde se tocan en el video, no se atraviesan y la muñeca no se tuerce.
+3. **Un solo intento.** Si no cumple, PHARMACIST se queda como está y T16 sigue PARCIAL.
+4. **Después** se repite entera la comparación de D-I8-67, con el catálogo ya cambiado, y se comprueba que ninguna otra seña cambió.
+5. **Qué demuestra y qué no.** Si T16 cumple, es porque la seña se corrigió para los dos avatares, no porque el GLB cambiara: con el clip de antes, PHARMACIST seguiría fallando en el candidato.
+6. **Volver atrás:** en `activos.json`, apuntar `pharmacist` a `palabras/ajustadas_antes.json`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
