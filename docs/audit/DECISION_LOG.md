@@ -1107,6 +1107,24 @@ Escrito antes de programar.
 - **Las pruebas se probaron:** quité a propósito 16 reglas del código, una por una. Detectaron 15. La que faltaba (un historial con saltos) tiene ahora dos casos.
 - **Lo que un hash no ve (P-39):** si cambia el código que mueve o dibuja al avatar, la seña puede verse distinta con los mismos archivos, y la aprobación no caduca.
 
+## D-I8-64 — Modo supervisión: pantalla `/review` y ciclo de corrección (T20, 2026-12-24)
+
+Escrito antes de programar.
+
+1. **Quién la ve.** La ruta no sale en el menú. Con el modo apagado o por la red muestra "Page not found", como cualquier ruta que no existe. Encendido, pide la clave, un seudónimo y si la persona domina ASL (sí o no). La clave se guarda solo en la pestaña; lo demás, en este navegador. No usa la cámara.
+2. **Sin condicionar.** Al abrir cada seña se ve solo el avatar. El video aparece con un botón, y se cierra al pasar a otra.
+3. **Orden y avance.** Por defecto, "To review": ROJAS, AMARILLAS y el resto. Cuentan como revisadas las aprobadas con los dos avatares, las que están en corrección y las "Not sure". Una que cambió después de aprobarse o que espera a la persona no cuenta.
+   Las palabras que la app deletrea y los títulos no salen: no tienen seña que revisar.
+4. **Qué se adjunta solo.** Seña, avatar, cuadro en pausa (o tramo), velocidad, espejo, vista del zoom y los hashes. **El hash es el de los bytes que recibió el navegador,** no el que dice la API. Si no coinciden, la página avisa y no deja aprobar ni cerrar: lo que se ve no es lo que se sirve.
+5. **Guardado.** Una corrección se guarda sola como mucho 1 s después de dejar de escribir, y al salir. Si la API no responde, el texto no se pierde: queda en este navegador, la pantalla dice "Not saved" y se puede reintentar. Nunca dice "Saved" sin respuesta de la API.
+6. **Ciclo.** La persona responde preguntas, da por arreglada una corrección o la reabre con un texto. Ve qué se cambió y los hashes de antes y después. Dar por arreglada una corrección no aprueba la seña: son dos decisiones. No se aprueba con un avatar que tiene una corrección sin cerrar.
+7. **Teclado.** Todo se puede hacer sin ratón. Los atajos de una letra se pueden apagar (WCAG 2.1.4) y no actúan mientras se escribe.
+8. **De la revisión a la app.** `pnpm review approvals` copia las aprobaciones vigentes a `docs/audit/aprobaciones.json`, sin textos ni seudónimos, y vuelve a calcular los estados. `estados.mjs` da VERDE o VALIDADA **solo** si ahí está la seña con el mismo clip y los mismos GLB que midió el banco; si no, decide lo automático, como mucho AMARILLA.
+   Deja de valer escribir una VERDE a mano en `fidelity.json`: no llevaba hash y no caducaba. La orden no aprueba nada: solo copia lo que la persona aprobó. El aviso "not yet validated by a Deaf signer" de Words se quita solo en una VALIDADA.
+9. **Puerta.** E2E del ciclo completo con la API de prueba y una copia de los clips: escribir una corrección, exportarla, cambiar el clip, volver a mirarla, cerrarla y aprobarla con los dos avatares; después cambiar otra vez el clip y comprobar que la aprobación caduca y la seña vuelve a la cola. Los pasos de quien corrige se dan con `pnpm review`, como en la realidad.
+   Accesibilidad: axe (WCAG 2.2 AA) sin faltas en cada pantalla del modo, y un recorrido solo con teclado.
+10. **Volver atrás:** revertir los commits `T20:`. Las fichas guardadas siguen sirviendo.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
