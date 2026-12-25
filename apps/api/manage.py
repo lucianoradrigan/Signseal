@@ -5,12 +5,14 @@
   python manage.py list                            lista las contribuciones (sin seudónimos)
   python manage.py mark-ingested <id>              marca una contribución como ingerida (tras t3_ingest.py)
   python manage.py openapi <salida.json>           escribe el esquema OpenAPI (para packages/contracts)
+  python manage.py review pending|show|start|ask|ready|seed|export   modo supervisión (`pnpm review …`)
 """
 import argparse
 import json
 import sys
 
 from signseal_api.config import Settings
+from signseal_api import review_cli
 from signseal_api.contributions import now, purge
 from signseal_api.db import DB
 
@@ -22,12 +24,15 @@ def main(argv=None):
     sp.add_parser("list")
     p = sp.add_parser("mark-ingested"); p.add_argument("id")
     p = sp.add_parser("openapi"); p.add_argument("out")
+    review_cli.add_parser(sp)
     a = ap.parse_args(argv)
     s = Settings()
     if a.cmd == "openapi":
         from signseal_api.main import create_app
         open(a.out, "w").write(json.dumps(create_app(s).openapi(), ensure_ascii=False, indent=1))
         return 0
+    if a.cmd == "review":
+        return review_cli.run(a, s)
     db = DB(s.data_dir / "signseal.db")
     if a.cmd == "purge":
         rows = purge(db, s.data_dir, a.days if a.days is not None else s.retention_days, a.dry_run)

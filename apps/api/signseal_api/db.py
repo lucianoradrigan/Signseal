@@ -27,6 +27,19 @@ CREATE TABLE IF NOT EXISTS pseudonyms (
 CREATE TABLE IF NOT EXISTS events (
   at TEXT NOT NULL, contribution_id TEXT, kind TEXT NOT NULL, detail TEXT
 );
+-- I8 (T19): modo supervisión (review.py)
+CREATE TABLE IF NOT EXISTS reviews (
+  id TEXT PRIMARY KEY,
+  item_kind TEXT NOT NULL,
+  item_id TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT,
+  body TEXT                         -- la ficha entera (signseal-review/1), con su historial; NULL si se borró
+);
+CREATE INDEX IF NOT EXISTS reviews_item ON reviews (item_kind, item_id);
+CREATE TABLE IF NOT EXISTS review_replaced (   -- lo que había antes de que un respaldo importado lo cambiara
+  id TEXT NOT NULL, at TEXT NOT NULL, body TEXT NOT NULL
+);
 """
 
 

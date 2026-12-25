@@ -1,0 +1,32 @@
+{
+ "_": "Las cuatro primeras correcciones (2026-12-23, sobre las letras públicas), con el texto de CLAUDE_SIGNSEAL_ROUTINE.md, Fase 3. Las carga `pnpm review seed`. `clip_sha256`: la letra pública de ese día (5b13378^). No se sabe con qué avatar se miraron. Las correcciones nuevas nunca van a git.",
+ "author": "persona",
+ "said_at": "2026-12-23T00:00:00.000000Z",
+ "started_at": "2026-12-23T21:34:25.000000Z",
+ "reviews": [
+  {
+   "letter": "T", "part": "handshape", "clip_sha256": "13d6ec796a56f29de6f6eb57e747b4d74e0f32208a40fb017da38a11d2715e92",
+   "said": "El pulgar pasa por debajo del índice y después sobresale entre el índice y el medio",
+   "understood": "«por debajo del índice y sobresale» → forma de la mano, pulgar e índice → doblar el índice por encima del pulgar, que lo tape de frente, y que la yema asome entre índice y medio.",
+   "done": "El índice tapa el pulgar y la yema asoma entre índice y medio, en Woman y en Man. Antes la yema no quedaba entre los dos. Asoma menos que en el video. Letra pública en T02 y letra de los avatares nuevos en T07; el banco no le encuentra fallas."
+  },
+  {
+   "letter": "U", "part": "handshape", "clip_sha256": "e910f86466b289c88d1b25cb874db9ea13fab6c760d46687a11d6ac59196c7e6",
+   "said": "Los dedos no deben tener separación",
+   "understood": "«no deben tener separación» → forma de la mano, índice y medio → juntarlos a todo lo largo.",
+   "done": "Índice y medio se tocan desde la mitad hasta la punta. Queda una ranura fina junto a los nudillos, más visible en Man: es del modelo 3D y ninguna pose la cierra (P-12). Letra pública en T02 y letra de los avatares nuevos en T07; el banco no le encuentra fallas."
+  },
+  {
+   "letter": "J", "part": "movement", "clip_sha256": "8725ce1686884eda122776bfd3e61513f571a3bd8c2ae4d726c33c1e7bb9eda6",
+   "said": "No se ve el pulgar; el movimiento no era correcto",
+   "understood": "Son dos cosas. «No se ve el pulgar» → forma de la mano → pulgar sobre el puño, también en la I. «El movimiento no era correcto» → movimiento → la punta del meñique traza la J: baja recto, engancha hacia la izquierda de quien seña y sube, mientras la palma gira hacia el cuerpo.",
+   "done": "El pulgar se ve sobre el puño. El meñique baja, engancha y sube, y la mano termina con el dorso al frente, como en el video: el recorrido se aparta un 4 % de su tamaño y dura lo mismo. A mitad del giro la muñeca queda más de canto que en el video. Letra pública en T02 y letra de los avatares nuevos en T07."
+  },
+  {
+   "letter": "R", "part": "handshape", "clip_sha256": "9f72468a9278469e92400369f02302c10527b026f56767e3e3ec89b06c27bb5c",
+   "said": "Los dedos deben estar cruzados",
+   "understood": "«cruzados» → forma de la mano, índice y medio → cruzarlos de modo que se vea de frente.",
+   "done": "Están cruzados y se ve de frente. En la letra pública (T02) el medio va por delante; en la de los avatares nuevos (T07) va por delante el índice, como en el video. Desde la derecha de quien seña los dedos casi se tapan. El banco no le encuentra fallas."
+  }
+ ]
+}

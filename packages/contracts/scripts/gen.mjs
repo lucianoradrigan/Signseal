@@ -1,5 +1,5 @@
 // Genera los contratos TS: OpenAPI de la API (manage.py openapi) → src/generated/api.d.ts;
-// JSON Schema asl-t3-session/2 del paquete → src/generated/session.ts; schemas/signseal-attempt-log-1 → src/generated/attemptLog.ts. Ejecutar tras cambiar la API o el esquema.
+// JSON Schema asl-t3-session/2 del paquete → src/generated/session.ts; schemas/signseal-attempt-log-1 → src/generated/attemptLog.ts; schemas/signseal-review-1 → src/generated/review.ts. Ejecutar tras cambiar la API o el esquema.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -23,4 +23,7 @@ const ts = await compile(schema, "T3Session", { bannerComment: "// Generado por 
 fs.writeFileSync(path.join(OUT, "session.ts"), ts);
 const logSchema = JSON.parse(fs.readFileSync(path.join(HERE, "../schemas/signseal-attempt-log-1.schema.json"), "utf8"));
 fs.writeFileSync(path.join(OUT, "attemptLog.ts"), await compile(logSchema, "AttemptLogExport", { bannerComment: "// Generado por scripts/gen.mjs desde schemas/signseal-attempt-log-1.schema.json (signseal-attempt-log/1). No editar.", additionalProperties: false, strictIndexSignatures: true }));
+// I8 (T19): modo supervisión. `if`/`then` no tiene equivalente en tipos: esas reglas las comprueba la API
+const review = JSON.parse(fs.readFileSync(path.join(HERE, "../schemas/signseal-review-1.schema.json"), "utf8"), (k, v) => { if (v && typeof v === "object") delete v.allOf; return v; });
+fs.writeFileSync(path.join(OUT, "review.ts"), await compile(review, "ReviewExport", { bannerComment: "// Generado por scripts/gen.mjs desde schemas/signseal-review-1.schema.json (signseal-review/1). No editar.", additionalProperties: false, strictIndexSignatures: true, unreachableDefinitions: true }));
 console.log("contratos generados en", path.relative(ROOT, OUT));

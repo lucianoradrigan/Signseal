@@ -10,3 +10,6 @@ export type ContributionOut = paths["/api/v1/contributions"]["post"]["responses"
 export type * from "./generated/attemptLog";
 export { default as attemptLogSchema } from "../schemas/signseal-attempt-log-1.schema.json";
 export const ATTEMPT_LOG_SCHEMA = "signseal-attempt-log/1";
+/** modo supervisión (I8, T19): fichas de revisión; la API valida con el mismo esquema */
+export type * from "./generated/review";
+export const REVIEW_SCHEMA = "signseal-review/1";

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
@@ -13,8 +13,11 @@ from .config import Settings
 from .contributions import Rejected, check_token, delete_files, now, store, validate
 from .db import DB
 from .package import NC_MODES, ModelPackage
+from .review import AUTHOR, ReviewError, Reviews, parse_json
+from .review_assets import Assets
 
 MB = 1_000_000
+REVIEW = "/api/v1/review"
 
 
 class ModeOut(BaseModel):
@@ -75,17 +78,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     s = settings or Settings()
     pkg = ModelPackage(s.models_dir, s.cache_dir or s.data_dir)
     db = DB(s.data_dir / "signseal.db")
+    reviews = Reviews(db, Assets(s.public_dir, lambda: pkg.plantillas, pkg.root / "datos"), s.schemas_dir, __version__)
     schema_v2, schema_v1 = pkg.schema(2), pkg.schema(1)
     app = FastAPI(title="SignSeal API", version=__version__,
                   description=f"Artefactos de {pkg.name}, léxico y contribuciones T3. La práctica no sube nada.")
-    app.state.settings, app.state.pkg, app.state.db = s, pkg, db
+    app.state.settings, app.state.pkg, app.state.db, app.state.reviews = s, pkg, db, reviews
+
+    def review_door(request: Request) -> Response | None:
+        """modo supervisión: sin clave configurada no existe y con una mala no se pasa. Aquí, antes de leer nada, para que ninguna ruta pueda olvidarlo"""
+        p = request.url.path
+        if p != REVIEW and not p.startswith(REVIEW + "/"):
+            return None
+        if s.review_key is None:
+            return JSONResponse({"detail": "Not Found"}, status_code=404)
+        if not hmac.compare_digest(request.headers.get("x-review-key", "").encode(), s.review_key.encode()):
+            return JSONResponse({"detail": "invalid review key"}, status_code=403)
+        return None
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
-        r = await call_next(request)
+        r = review_door(request) or await call_next(request)
         r.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
         r.headers.setdefault("X-Content-Type-Options", "nosniff")
-        if request.url.path.startswith(("/api/v1/contributions", "/api/v1/consent", "/api/v1/capture")):
+        if request.url.path.startswith(("/api/v1/contributions", "/api/v1/consent", "/api/v1/capture", REVIEW)):
             r.headers["Cache-Control"] = "no-store"
         return r
 
@@ -291,6 +306,75 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             c.execute("UPDATE contributions SET status='retirada', withdrawn_at=? WHERE id=?", (now(), cid))
             c.execute("INSERT INTO events VALUES (?,?,?,?)", (now(), cid, "retiro", detalle))
         return WithdrawOut(id=cid, estado="retirada", detalle=detalle)
+
+    # ------------------------------------------------------------------ modo supervisión (I8, T19; D-I8-63)
+    rv = APIRouter(prefix=REVIEW, tags=["review"])
+
+    def review_author(x_review_author: Annotated[str | None, Header()] = None) -> str:
+        if not x_review_author or not AUTHOR.fullmatch(x_review_author):
+            raise ReviewError("a pseudonym is required: 2 to 32 lowercase letters, digits or hyphens")
+        return x_review_author
+
+    async def review_body(request: Request) -> Any:
+        b, cap = bytearray(), (50 if request.url.path == f"{REVIEW}/import" else 1) * MB
+        async for part in request.stream():
+            b += part
+            if len(b) > cap:
+                raise ReviewError(f"more than {cap // MB} MB", 413)
+        return parse_json(bytes(b))
+
+    Author, Body = Annotated[str, Depends(review_author)], Annotated[Any, Depends(review_body)]
+
+    @rv.post("/check", status_code=204)
+    def review_check():
+        return Response(status_code=204)
+
+    @rv.get("/items")
+    def review_items() -> dict[str, Any]:
+        """cada letra y palabra con los hashes de lo que se sirve ahora y su estado de revisión"""
+        return reviews.overview()
+
+    @rv.get("/reviews")
+    def review_list(kind: str | None = None, id: str | None = None, status: str | None = None) -> list[dict[str, Any]]:
+        items, glbs = reviews.assets.items(), reviews.assets.avatars()
+        return [reviews.with_validity(r, items, glbs) for r in reviews.all()
+                if (kind is None or r["item"]["kind"] == kind) and (id is None or r["item"]["id"] == id) and (status is None or r["status"] == status)]
+
+    @rv.post("/reviews", status_code=201)
+    def review_create(body: Body, author: Author) -> dict[str, Any]:
+        return reviews.with_validity(reviews.create(body, author))
+
+    @rv.get("/reviews/{rid}")
+    def review_get(rid: str) -> dict[str, Any]:
+        return reviews.with_validity(reviews.get(rid))
+
+    @rv.put("/reviews/{rid}")
+    def review_edit(rid: str, body: Body, author: Author) -> dict[str, Any]:
+        return reviews.with_validity(reviews.edit(rid, body, author))
+
+    @rv.delete("/reviews/{rid}", status_code=204)
+    def review_delete(rid: str, author: Author):
+        reviews.delete(rid, author)
+        return Response(status_code=204)
+
+    @rv.post("/reviews/{rid}/actions")
+    def review_act(rid: str, body: Body, author: Author) -> dict[str, Any]:
+        """answer, resolve o reopen: los pasos que da la persona"""
+        return reviews.with_validity(reviews.act(rid, body, author))
+
+    @rv.get("/export")
+    def review_export() -> dict[str, Any]:
+        return reviews.export()
+
+    @rv.post("/import")
+    def review_import(body: Body) -> dict[str, int]:
+        return reviews.import_(body)
+
+    app.include_router(rv)
+
+    @app.exception_handler(ReviewError)
+    async def review_error(_r, e: ReviewError):
+        return JSONResponse({"detail": str(e)}, status_code=e.status)
 
     @app.exception_handler(Rejected)
     async def rejected(_r, e: Rejected):
