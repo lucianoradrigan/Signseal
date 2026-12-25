@@ -1,12 +1,12 @@
 /**
- * T16 (D-I8-67): datos para construir los avatares candidatos y comparación con los activos. Solo lee los GLB; escribe en tools/audit/out/t16/ (fuera de git).
+ * T16 (D-I8-67): datos para construir los avatares de T16 y comparación con los anteriores; los de T16 son los activos desde D-I8-69. Solo lee los GLB; escribe en tools/audit/out/t16/ (fuera de git).
  *   node tools/audit/cargador.mjs candidato.ts munecas     giro de la mano respecto al antebrazo en las 200 palabras de T15, para diseñar la muñeca y el puño
- *   node tools/audit/cargador.mjs candidato.ts comparar [cuántas | glosa,glosa]    activo contra candidato con el mismo código: qué letras y palabras empiezan o dejan de fallar en el
+ *   node tools/audit/cargador.mjs candidato.ts comparar [cuántas | glosa,glosa]    avatar anterior contra activo con el mismo código: qué letras y palabras empiezan o dejan de fallar en el
  *       banco (S1 y S2). Todas en ~1 min con diez procesos; `cuántas`, una muestra fija; con glosas, solo esas
  *   node tools/audit/cargador.mjs candidato.ts manos pharmacist    las dos manos de una palabra, con todos los vértices (el banco toma uno de cada tres): distancia de piel a piel en cada contacto
  *       que el video permite, y cuánto se mete una en la otra en toda la seña. Con SIGNSEAL_ACTIVOS=<ruta>, otro manifiesto (~1 min)
- *   node tools/audit/cargador.mjs candidato.ts mirar salida.jpg "woman@i8 S en:rightHand:0.2:45:0:35" "man Y zoom:back" …
- *       una lámina con las tomas que se pidan: avatar (@i8, el candidato), letra, palabra@cuadro o pose extrema, cámara (`en:hueso:alto:giro:sube:altura`,
+ *   node tools/audit/cargador.mjs candidato.ts mirar salida.jpg "woman@antes S en:rightHand:0.2:45:0:35" "man Y zoom:back" …
+ *       una lámina con las tomas que se pidan: avatar (@antes, el anterior a D-I8-69), letra, palabra@cuadro o pose extrema, cámara (`en:hueso:alto:giro:sube:altura`,
  *       `zoom:vista` o `cuerpo`), y si acaso `jaw=0.6`, `sin=body`, `reves`
  */
 import { execFile, execFileSync } from "node:child_process";
@@ -15,7 +15,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
 import * as THREE from "three";
-import { ASL_CANDIDATES, ASL_MODELS } from "@/lib/playerPoses";
+import { ASL_MODELS, ASL_PREVIOUS } from "@/lib/playerPoses";
 import { abrirMalla, extremas, poseLetra } from "./auditoria_malla";
 import { cargarAvatar } from "./avatar";
 import { buscar, cargarCatalogo, letra, palabra, PUBLICO, WEB } from "./catalogo";
@@ -52,7 +52,7 @@ async function parteComparar(parte: number, de: number, cuales: string, salida: 
   const cat = await cargarCatalogo(), refs = refLetras(), S = cat.signs.filter((s) => !lista || lista.has(s.glosa)).sort((a, b) => (h(a.glosa) < h(b.glosa) ? -1 : 1)).slice(0, cuantas || undefined).filter((_, i) => i % de === parte), F: Fila[] = [];
   const V = (m: { s1: { id: string; valor: number; ok: boolean | null }[]; s2: { id: string; valor: number; ok: boolean | null }[] }): Valores => Object.fromEntries([...m.s1, ...m.s2].map((r) => [r.id, { v: Number.isFinite(r.valor) ? r.valor : null, ok: r.ok }]));
   for (const q of ["woman", "man"] as const) {
-    const [a, b] = await Promise.all([ASL_MODELS[q], ASL_CANDIDATES[q]].map((f) => cargarAvatar(path.join(PUBLICO, f))));
+    const [a, b] = await Promise.all([ASL_PREVIOUS[q], ASL_MODELS[q]].map((f) => cargarAvatar(path.join(PUBLICO, f))));
     if (parte === 0) for (const L of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") { const x = letra(cat, L), r = refs?.[L] ?? null; F.push({ tipo: "letra", glosa: L, id: L, q, antes: V(await medirLetra(a, x, L, r, null)), ahora: V(await medirLetra(b, x, L, r, null)) }); }
     for (const s of S) { const x = await palabra(cat, s); F.push({ tipo: "palabra", glosa: s.glosa, id: x.id, q, antes: V(await medirPalabra(a, x, null)), ahora: V(await medirPalabra(b, x, null)) }); }
   }
@@ -84,7 +84,7 @@ async function manos(glosa: string) {
   const a = await palabra(cat, s); if (!a.ref) throw new Error(`${glosa}: su video no está en esta máquina`);
   const { serie, cara } = serieDe(a, a.ref), T = contactosPosibles(serie, cara, a.ref.hombros, tramoDe(a)).manos, mm = (x: number) => (1000 * x).toFixed(1), v = new THREE.Vector3(), c = new THREE.Vector3(), t3 = new THREE.Triangle();
   console.log(`${a.glosa} · clip ${a.sha256} · ${a.poses.length} cuadros · contactos posibles: ${T.map((q) => `${q.a}–${q.b}`).join(", ") || "ninguno"}`);
-  for (const [n, f] of (["woman", "man"] as const).flatMap((q) => [[q, ASL_MODELS[q]], [`${q}@i8`, ASL_CANDIDATES[q]]])) {
+  for (const [n, f] of (["woman", "man"] as const).flatMap((q) => [[q, ASL_MODELS[q]], [`${q}@antes`, ASL_PREVIOUS[q]]])) {
     const av = await cargarAvatar(path.join(PUBLICO, f)), D: number[] = []; let hondo = 0, cuando = -1, cuadros = 0;
     recorrer(av, a, (t) => {
       const H = av.cuadro().mano; if (Math.min(...H.left.flatMap((p) => H.right.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])))) > 0.09) { D[t] = Infinity; return; }   // ni los huesos están cerca
@@ -107,7 +107,7 @@ async function mirar(salida: string, pedidas: string[]) {
   const T = await Promise.all(pedidas.map(async (d, n) => {
     const [av, p, c, ...mas] = d.split(" "), [q, v] = av.split("@"), k = c.split(":"), x = Object.fromEntries(mas.map((m) => m.split("="))), num = (i: number) => +(k[i] ?? 0);
     const camara: Camara = k[0] === "zoom" ? { tipo: "zoom", vista: k[1] as never, lado: "right" } : k[0] === "cuerpo" ? { tipo: "libre", hueso: "chest", sube: 0.18, alto: 1.2, giro: num(1) } : { tipo: "libre", hueso: k[1], alto: num(2), giro: num(3), sube: num(4), altura: num(5) };
-    const t: TomaMalla = { url: (v === "i8" ? ASL_CANDIDATES : ASL_MODELS)[q as "man"], poses: await poses(p), camara, W: PX, H: PX, ...(x.jaw ? { cara: { jawOpen: +x.jaw } } : {}), ...(x.sin ? { sin: x.sin as "body" } : {}), ...("reves" in x ? { reves: true } : {}) };
+    const t: TomaMalla = { url: (v === "antes" ? ASL_PREVIOUS : ASL_MODELS)[q as "man"], poses: await poses(p), camara, W: PX, H: PX, ...(x.jaw ? { cara: { jawOpen: +x.jaw } } : {}), ...(x.sin ? { sin: x.sin as "body" } : {}), ...("reves" in x ? { reves: true } : {}) };
     return { f: path.join(dir, `${path.basename(salida, ".jpg")}_${n}.png`), t };
   }));
   const m = await abrirMalla(Math.min(4, T.length)); try { await m.fotos(T); } finally { await m.cerrar(); }

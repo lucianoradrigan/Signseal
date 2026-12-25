@@ -32,10 +32,10 @@ export interface PlayerClip {
   /** contacto entre las manos de cada cuadro de `frames`, si el clip lo trae (T12) */
   hands?: (HandTouch | null)[];
 }
-/** GLB activos de cada vista (I7) */
-export const ASL_MODELS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
-/** avatares candidatos (I8, T16): se ven solo con `?activos=i8`; activarlos lo decide la persona */
-export const ASL_CANDIDATES = { woman: "/models/avatar_asl_mujer_i8.glb", man: "/models/avatar_asl_hombre_i8.glb" } as const;
+/** GLB activos de cada vista: los de T16, que activó la persona (D-I8-69) */
+export const ASL_MODELS = { woman: "/models/avatar_asl_mujer_i8.glb", man: "/models/avatar_asl_hombre_i8.glb" } as const;
+/** los activos hasta D-I8-69: se ven con `?activos=antes`, para comparar o volver atrás */
+export const ASL_PREVIOUS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
 /** cuadros de transición entre clips, si el reproductor no recibe otros */
 export const TRANS = 8;
 

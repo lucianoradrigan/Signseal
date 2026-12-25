@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import { addAslLights, tuneAslLights } from "@/avatar/scene";
-import { ASL_CANDIDATES, ASL_MODELS } from "./playerPoses";
+import { ASL_MODELS, ASL_PREVIOUS } from "./playerPoses";
 
 const guardado = new Map<string, string>(), pestaña = { getItem: (k: string) => guardado.get(k) ?? null, setItem: (k: string, v: string) => void guardado.set(k, v), removeItem: (k: string) => void guardado.delete(k) };
 /** módulo recién cargado: la comprobación de archivos se recuerda. `hay`: qué GLB responde el servidor */
@@ -13,25 +13,28 @@ async function con(url: string, hay: RegExp = /./) {
 beforeEach(() => guardado.clear());
 afterEach(() => vi.unstubAllGlobals());
 
-describe("qué avatares se cargan (T16)", () => {
-  it("sin parámetro, los activos, y ni se pregunta por los candidatos", async () => {
+describe("qué avatares se cargan (T16, D-I8-69)", () => {
+  it("sin parámetro, los activos, y ni se pregunta por los anteriores", async () => {
     const { chooseModels, aslAvailable, pedidos } = await con("/look-up");
     expect(await aslAvailable()).toBe(true); expect(await chooseModels()).toEqual({ models: ASL_MODELS, preview: null });
-    expect(pedidos.some((u) => u.includes("_i8"))).toBe(false);
+    expect(pedidos.some((u) => !u.includes("_i8"))).toBe(false);
   });
-  it("?activos=i8 enseña los candidatos y se recuerda en la pestaña; otro valor los quita", async () => {
-    expect(await (await con("/look-up?activos=i8")).chooseModels()).toEqual({ models: ASL_CANDIDATES, preview: "shown" });
+  it("?activos=antes enseña los anteriores y se recuerda en la pestaña; otro valor los quita", async () => {
+    expect(await (await con("/look-up?activos=antes")).chooseModels()).toEqual({ models: ASL_PREVIOUS, preview: "shown" });
     expect((await (await con("/look-up?q=mother")).chooseModels()).preview).toBe("shown");
     expect((await (await con("/look-up?activos=no")).chooseModels()).models).toEqual(ASL_MODELS);
     expect((await (await con("/look-up")).chooseModels()).preview).toBeNull();
   });
-  it("si falta un candidato, quedan los activos y se dice", async () => {
-    expect(await (await con("/look-up?activos=i8", /mujer(_i8)?\.glb|hombre\.glb/)).chooseModels()).toEqual({ models: ASL_MODELS, preview: "missing" });
+  it("?activos=i8, el enlace de cuando eran candidatos, enseña los activos sin aviso", async () => {
+    expect(await (await con("/look-up?activos=i8")).chooseModels()).toEqual({ models: ASL_MODELS, preview: null });
   });
-  it("?avatar=legacy gana y olvida los candidatos", async () => {
-    await (await con("/look-up?activos=i8")).chooseModels();
-    const m = await con("/look-up?avatar=legacy&activos=i8"); expect(m.aslParam("avatar")).toBe("legacy"); expect(m.aslParam("activos")).toBeNull();
-    expect((await con("/look-up?avatar=asl&activos=i8")).aslParam("activos")).toBe("i8");
+  it("si falta uno de los anteriores, quedan los activos y se dice", async () => {
+    expect(await (await con("/look-up?activos=antes", /mujer(_i8)?\.glb|hombre_i8\.glb/)).chooseModels()).toEqual({ models: ASL_MODELS, preview: "missing" });
+  });
+  it("?avatar=legacy gana y olvida los anteriores", async () => {
+    await (await con("/look-up?activos=antes")).chooseModels();
+    const m = await con("/look-up?avatar=legacy&activos=antes"); expect(m.aslParam("avatar")).toBe("legacy"); expect(m.aslParam("activos")).toBeNull();
+    expect((await con("/look-up?avatar=asl&activos=antes")).aslParam("activos")).toBe("antes");
   });
 });
 

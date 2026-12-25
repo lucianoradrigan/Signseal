@@ -193,8 +193,8 @@ test("lo que firma la página es lo que sirve la API, en letras y en palabras de
   for (const id of new Set(ids)) { expect(items.some((x) => x.id === id), id).toBe(true); await page.goto(`/review?k=sign&id=${encodeURIComponent(id)}`); if (await item(page).getAttribute("data-item") !== `sign ${id}`) continue; await shown(page, `sign ${id}`); await expect(item(page), id).toHaveAttribute("data-current", "1"); }
 });
 
-// los candidatos (I8, T16) tampoco: la app sirve los activos, y una aprobación es de lo que se sirve
-for (const [cual, pide, hace_falta] of [["públicos", "avatar=legacy", "mujer"], ["candidatos", "activos=i8", "mujer_i8"]] as const) test(`con los avatares ${cual} se puede mirar, pero no aprobar`, async ({ page, request }) => {
+// los anteriores (D-I8-69) tampoco: la app sirve los activos, y una aprobación es de lo que se sirve
+for (const [cual, pide, hace_falta] of [["públicos", "avatar=legacy", "mujer_i8"], ["anteriores", "activos=antes", "mujer"]] as const) test(`con los avatares ${cual} se puede mirar, pero no aprobar`, async ({ page, request }) => {
   test.info().annotations.push({ type: "glb-ajeno", description: `pide los ${cual} a propósito` });
   test.skip(!(await request.head(`/models/avatar_asl_${hace_falta}.glb`)).headers()["content-type"]?.includes("gltf"), "faltan esos GLB, o sin los privados los públicos son los que se sirven");
   await open(page, `/review?k=letter&id=G&${pide}`); await shown(page, "letter G");

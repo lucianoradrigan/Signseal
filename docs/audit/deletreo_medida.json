@@ -1,5 +1,5 @@
 {
- "commit": "362098f+cambios",
+ "commit": "a47e9f6+cambios",
  "criterios": "D-I8-19",
  "limites": {
   "buenos": 3,
@@ -9,8 +9,8 @@
   "reflejo": 5
  },
  "archivos": {
-  "woman": "660a4cf79e52a27413db373688ebc03d7a96118d9f2104c1ba2afe8ce9423587",
-  "man": "53e16950ee3fe0abe2cbf4f5fa1b9de73be48725c5e92feda7400f37c7a4a26a",
+  "woman": "a546ead9322609afa860ad68682d510a3927b0136148620e17d3739fc5464458",
+  "man": "7e718d22a88211d5eda92420949026e0c21f820c5b63769fe473488c5a4ab801",
   "letras_i8": "9750baa2a87d742594cd0a2edfbc099c91c01c81b153342eb6ad9308052e9519",
   "letras": "31e3dc99fe032a673ddb398c53dcf3eb3c800e560daf5b379fd0eca7568757d0"
  },
@@ -39,9 +39,9 @@
    },
    "salto_max": 0.451,
    "entre_letras_max": 0.15,
-   "cruce_entre_letras_max": 0.188,
+   "cruce_entre_letras_max": 0.189,
    "doble_min": 0.372,
-   "doble_en_recuadro_min": 0.331,
+   "doble_en_recuadro_min": 0.333,
    "alfabeto_alcanzan": {
     "1/s": 26,
     "2/s": 26,
@@ -131,9 +131,9 @@
    },
    "salto_max": 0.464,
    "entre_letras_max": 0.153,
-   "cruce_entre_letras_max": 0.188,
+   "cruce_entre_letras_max": 0.191,
    "doble_min": 0.374,
-   "doble_en_recuadro_min": 0.332,
+   "doble_en_recuadro_min": 0.333,
    "alfabeto_alcanzan": {
     "1/s": 26,
     "2/s": 26,
@@ -228,9 +228,9 @@
    },
    "salto_max": 0.405,
    "entre_letras_max": 0.232,
-   "cruce_entre_letras_max": 0.188,
+   "cruce_entre_letras_max": 0.19,
    "doble_min": 0.334,
-   "doble_en_recuadro_min": 0.295,
+   "doble_en_recuadro_min": 0.297,
    "alfabeto_alcanzan": {
     "1/s": 26,
     "2/s": 26,
@@ -320,9 +320,9 @@
    },
    "salto_max": 0.433,
    "entre_letras_max": 0.225,
-   "cruce_entre_letras_max": 0.185,
+   "cruce_entre_letras_max": 0.188,
    "doble_min": 0.349,
-   "doble_en_recuadro_min": 0.31,
+   "doble_en_recuadro_min": 0.312,
    "alfabeto_alcanzan": {
     "1/s": 26,
     "2/s": 26,
@@ -390,7 +390,7 @@
    "espejo": {
     "letras_con_falla": [],
     "reflejo_mm_max": 7.307,
-    "forma_mm_max": 0.181
+    "forma_mm_max": 0.171
    }
   }
  ],

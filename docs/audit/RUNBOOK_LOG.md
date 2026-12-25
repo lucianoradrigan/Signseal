@@ -777,3 +777,14 @@
   - Mi juicio a ciegas no fue del todo ciego: sabía que la versión nueva acerca las manos. No decide el resultado.
   - Lo pendiente del primer intento sigue igual: defectos 08, 10, 12 a 16 y restos de 09 y 11; sin medir con tarjeta gráfica ni en `https://localhost`; nadie que domine ASL ha visto los candidatos.
 - **Siguiente paso exacto:** que la persona mire los candidatos con `?activos=i8` y conteste P-46 y P-48, antes de la prueba piloto (P-41). En la serie sigue T21.
+
+## Se activan los avatares de T16 (2026-12-25, `a47e9f6` → este commit)
+
+- **Decidió la persona** (P-46, D-I8-69), al ver en la F de Woman la aleta entre los dedos. Cambian los nombres a los que apuntan la app, la API, el banco y las pruebas; ningún GLB se tocó. Los anteriores se ven con `?activos=antes`.
+- **Banco, solo lo visible:** letras y palabras sin fallas, Woman 1 542 → 1 552 y Man 1 581 → 1 582; ninguna empieza a fallar ni suma una falla. Estados: 1 033 ROJA (antes 1 038), 852 AMARILLA; 26 letras AMARILLA.
+- **Otros:** encuadre, 0 cuadros fuera; deletreo, las mismas 2 líneas fuera (modo zurdo) que antes; Khronos, 0 errores y 4 avisos por GLB. Mirada la F, V, W, Y y S: sin aletas.
+- **Pruebas:** typecheck · API 131 · E2E completa 250 pasan y 3 omitidas (241 con tres procesos y las 9 de rendimiento aparte).
+- **`https://localhost` actualizado** (sirve `a546ead9…` y `7e718d22…`) y `pnpm smoke` pasa.
+- **Pendiente al cerrar la sesión (se apagó el equipo):** confirmar la fluidez con la tarjeta gráfica (`fluidez.mjs` contra el build en 4173) y repetir `pnpm test` completo después de recalcular los estados.
+- **No cubierto:** nadie que domine ASL ha visto los avatares. Siguen los defectos 08, 10, 12 a 16 y restos de 09 y 11; el puño se ve hueco por dentro en algunas poses (CHICKEN).
+- **Siguiente paso exacto:** cerrar lo pendiente de arriba; después, la prueba piloto (P-41). T21 en adelante no está autorizada.

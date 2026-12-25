@@ -30,8 +30,8 @@ def put(p, x):
 def site(tmp_path):
     """tres letras y dos palabras; `mother` usa la versión nueva"""
     r = tmp_path / "public"
-    put(r / "models/avatar_asl_mujer.glb", b"mujer 1")
-    put(r / "models/avatar_asl_hombre.glb", b"hombre 1")
+    put(r / "models/avatar_asl_mujer_i8.glb", b"mujer 1")
+    put(r / "models/avatar_asl_hombre_i8.glb", b"hombre 1")
     put(r / "avatars/clips.json", {"clips": {f"letter_{x}": {"n": 1, "rot": [0.5, i]} for i, x in enumerate("ABT")}})
     put(r / "avatars/private/letras/clips.json", {"clips": {"letter_A": {"n": 1, "rot": [0.25]}}})
     put(r / "avatars/private/i8/letras/clips_i8.json", {"clips": {"letter_T": {"n": 1, "rot": [1e-7]}}})
@@ -341,8 +341,8 @@ CHANGES = {
     "el archivo de una palabra": (MOTHER, lambda r: put(r / "avatars/private/i8/palabras/mother_aj.f16", b"otro")),
     "los pasos de limpieza con el mismo archivo": (MOTHER, lambda r: put(r / "avatars/private/i8/palabras/ajustadas.json", {"senas": [{"glosa": "mother", "file": "i8/palabras/mother_aj.f16", "fps": 30.0, "aspect": 1.5, "steps": {"soft": True, "depth": True}}]})),
     "que la palabra ya no esté": (MOTHER, lambda r: shutil.rmtree(r / "avatars/private")),
-    "los dos GLB": (T, lambda r: [put(r / f"models/avatar_asl_{q}.glb", b"nuevo") for q in ("mujer", "hombre")]),
-    "que falte un GLB": (T, lambda r: (r / "models/avatar_asl_hombre.glb").unlink()),
+    "los dos GLB": (T, lambda r: [put(r / f"models/avatar_asl_{q}_i8.glb", b"nuevo") for q in ("mujer", "hombre")]),
+    "que falte un GLB": (T, lambda r: (r / "models/avatar_asl_hombre_i8.glb").unlink()),
 }
 
 
@@ -367,7 +367,7 @@ def test_una_aprobacion_caduca_si_cambia(c, site, what):
 def test_si_cambia_un_avatar_caduca_solo_el_suyo(c, site):
     approve(c)
     approve(c, MOTHER)
-    put(site / "models/avatar_asl_mujer.glb", b"mujer 2")
+    put(site / "models/avatar_asl_mujer_i8.glb", b"mujer 2")
     for i in (T, MOTHER):
         assert (state(c, i)["state"], state(c, i)["avatars"]) == ("expired", {"woman": "expired", "man": "approved"})
     new(c, "correct")

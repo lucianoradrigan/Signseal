@@ -462,6 +462,7 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 
 ## P-46 (T16). ¿Se activan los avatares candidatos?
 
+- **RESUELTO (2026-12-25): la persona las activó** (D-I8-69), al ver en la F la aleta entre los dedos. Los anteriores se ven con `?activos=antes`. Lo que sigue es lo que se preguntó.
 - **Situación:** hay una versión corregida de Woman y de Man. Mejora la muñeca, las manos de Woman, las puntas de los dedos, la manga, la barba y el cuello. Ninguna seña empieza a fallar.
 - **Elegido:** no activarlos. Se ven solo con `?activos=i8`, con el aviso "Preview signer (not final)".
 - **Para verlos:** `pnpm dev` y abrir `http://localhost:5173/look-up?activos=i8`. La pestaña lo recuerda; `?activos=no` vuelve a los actuales. Conviene mirar S, V, SMART, CHICKEN y PHARMACIST, y la boca de Man al hablar.

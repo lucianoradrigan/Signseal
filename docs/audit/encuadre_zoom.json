@@ -9,28 +9,28 @@
    "cuadros": 12869424,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9253,
+   "peor": 0.9254,
    "donde": "LP:shark man back 0.65 0× cuadro 54"
   },
   "front": {
    "cuadros": 12869424,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9248,
-   "donde": "LP:skirt man front 0.65 0.25× cuadro 38"
+   "peor": 0.9252,
+   "donde": "LP:skirt man front 0.65 0× cuadro 38"
   },
   "palm": {
    "cuadros": 12869424,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9259,
+   "peor": 0.9261,
    "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
   },
   "side": {
    "cuadros": 12869424,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9251,
+   "peor": 0.9252,
    "donde": "LP:sky man side 1.2 0× cuadro 28"
   },
   "top": {
@@ -46,21 +46,21 @@
    "cuadros": 41659770,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9258,
-   "donde": "LP:skirt man palm 1.2 0.25× cuadro 37.5"
+   "peor": 0.926,
+   "donde": "LP:skirt man palm 1.2 0.25× cuadro 37.625"
   },
   "1.5×": {
    "cuadros": 6967290,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9259,
+   "peor": 0.9261,
    "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
   },
   "1×": {
    "cuadros": 10460010,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9259,
+   "peor": 0.926,
    "donde": "LP:skirt man palm 1.2 1× cuadro 38"
   },
   "en pausa": {
@@ -76,21 +76,21 @@
    "cuadros": 21449040,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9256,
+   "peor": 0.9258,
    "donde": "LP:skirt man palm 0.65 1.5× cuadro 39"
   },
   "0.93": {
    "cuadros": 21449040,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9257,
+   "peor": 0.9259,
    "donde": "LP:skirt man palm 0.93 1.5× cuadro 38.25"
   },
   "1.2": {
    "cuadros": 21449040,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9259,
+   "peor": 0.9261,
    "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
   }
  },
@@ -99,43 +99,43 @@
    "cuadros": 548370,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.8473,
-   "donde": "letter_U man back 0.65 0.25× cuadro 0.125"
+   "peor": 0.8502,
+   "donde": "letter_U man back 1.2 0.25× cuadro 0.125"
   },
   "letra woman": {
    "cuadros": 548370,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.844,
-   "donde": "letter_J zurda woman side 0.93 1.5× cuadro 12"
+   "peor": 0.8467,
+   "donde": "letter_J woman side 0.93 1.5× cuadro 12"
   },
   "palabra man": {
    "cuadros": 31625190,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.9259,
+   "peor": 0.9261,
    "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
   },
   "palabra woman": {
    "cuadros": 31625190,
    "fuera": 0,
    "senas_con_alguno": 0,
-   "peor": 0.925,
+   "peor": 0.9251,
    "donde": "LP:skirt woman palm 1.2 1.5× cuadro 38.25"
   }
  },
  "eje_grados": 0,
  "trazo": {
-  "J woman": 0.5086,
-  "J woman zurda": 0.509,
-  "Z woman": 0.7353,
-  "Z woman zurda": 0.7371,
-  "J man": 0.6234,
-  "J man zurda": 0.5867,
-  "Z man": 0.7581,
-  "Z man zurda": 0.7656
+  "J woman": 0.5088,
+  "J woman zurda": 0.5092,
+  "Z woman": 0.7361,
+  "Z woman zurda": 0.7379,
+  "J man": 0.6237,
+  "J man zurda": 0.5869,
+  "Z man": 0.7601,
+  "Z man zurda": 0.7672
  },
- "alto_que_ocupa": 0.4374,
+ "alto_que_ocupa": 0.4376,
  "manos": {
   "una": 642,
   "dos": 1309,

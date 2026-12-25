@@ -1262,6 +1262,16 @@ Escrito antes de medir el clip nuevo. Ya se sabía lo de P-47 y tres cosas más,
 - **D-I8-67, repetida entera:** ninguna letra ni palabra visible empieza a fallar ni suma otra falla con los candidatos, y ninguna medida falla en más señas. En los activos solo cambió PHARMACIST.
 - **Se repite con** `node tools/audit/cargador.mjs candidato.ts manos pharmacist`.
 
+## D-I8-69 — Se activan los avatares de T16 (2026-12-25)
+
+**Decidió la persona** (P-46), tras ver en la F de Woman la aleta entre los dedos (defecto 01 de T15). Escrito antes de volver a medir.
+
+1. **Cómo.** Cambian los nombres a los que apunta la app (`ASL_MODELS`, `review_assets.py`, el banco, `smoke.mjs` y las E2E). Ningún GLB se mueve ni se sobrescribe.
+2. **Se queda activado si,** con los límites de siempre: el banco completo no da ninguna letra ni palabra que empiece a fallar respecto de la medida anterior; ninguna medida falla en más señas; deletreo y encuadre no empeoran; Khronos da 0 errores; pruebas y E2E completas pasan. Si algo no cumple, se deshace.
+3. **Los anteriores** se ven con `?activos=antes`. El banco los mide con `SIGNSEAL_AVATARES=antes` y los dibuja con `@antes`. Donde un texto anterior a esta decisión diga `?activos=i8`, `SIGNSEAL_AVATARES=i8` o `@i8`, hoy son los activos.
+4. **No es una aprobación de señas.** VERDE y VALIDADA siguen saliendo solo de `/review`. No había ninguna aprobación que caducara.
+5. **Volver atrás:** revertir el commit y repetir `fidelidad.mjs --todo` y `pnpm audit:states`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

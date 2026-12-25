@@ -40,9 +40,9 @@ ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA | Deletreadas |
 |---|---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — | — |
-| Palabras | 1 916 | 0 | 1 038 | 847 | — | — | 31 |
+| Palabras | 1 916 | 0 | 1 033 | 852 | — | — | 31 |
 
-Medido el 2026-12-25 en el commit `25049d6+cambios`, con umbrales congelados (D-I8-13). Woman `660a4cf79e52` · Man `53e16950ee3f` ·
+Medido el 2026-12-25 en el commit `a47e9f6+cambios`, con umbrales congelados (D-I8-13). Woman `a546ead93226` · Man `7e718d22a882` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -53,7 +53,7 @@ Ninguna letra de las que se ven queda ROJA. Falta que las revise una persona que
 
 | Letra | Estado | Qué falla en el banco | A ojo | Justo dentro del límite |
 |---|---|---|---|---|
-| A | AMARILLA | — | Puño con el pulgar recto pegado al costado del índice. En el video el pulgar sobresale más por arriba. | meñique llega a la palma o al pulgar, error p90 de las yemas (palmas), anular llega a la palma o al pulgar (M) |
+| A | AMARILLA | — | Puño con el pulgar recto pegado al costado del índice. En el video el pulgar sobresale más por arriba. | meñique llega a la palma o al pulgar, error p90 de las yemas (palmas) |
 | B | AMARILLA | — | Cuatro dedos juntos y el pulgar cruza la palma. Los dedos se cierran hacia la punta y queda una ranura fina en la base. | — |
 | C | AMARILLA | — | De lado se ve un hueco fino entre los dedos; de frente, no. | índice y medio sin separación visible, medio y anular sin separación visible |
 | D | AMARILLA | — | Índice recto y pulgar contra el medio. En el video el anular y el meñique cierran más. | error mediano de las yemas (palmas), error p90 de las yemas (palmas) |
@@ -66,8 +66,8 @@ Ninguna letra de las que se ven queda ROJA. Falta que las revise una persona que
 | K | AMARILLA | — | Pulgar en la base del medio, entre los dos dedos. El medio va más hacia el frente que en el video y de frente se ve acortado. | anular llega a la palma o al pulgar, meñique llega a la palma o al pulgar, error p90 de las yemas (palmas) |
 | L | AMARILLA | — | Índice recto, ya sin arquearse, y pulgar en ángulo recto. En el video el pulgar sube un poco más. | meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) |
 | M | AMARILLA | — | Tres dedos por encima del pulgar. De frente se parece a la N: cambia sobre todo el anular, que aquí queda arriba. | meñique llega a la palma o al pulgar |
-| N | AMARILLA | — | Dos dedos por encima del pulgar y el anular cerrado más abajo. De frente se parece a la M; en el video la diferencia es más clara. | anular llega a la palma o al pulgar, meñique llega a la palma o al pulgar, error p90 de las yemas (palmas), índice llega a la palma o al pulgar (M) |
-| O | AMARILLA | — | El círculo cierra: las yemas llegan al pulgar. Desde su izquierda los dedos se ven algo escalonados. | — |
+| N | AMARILLA | — | Dos dedos por encima del pulgar y el anular cerrado más abajo. De frente se parece a la M; en el video la diferencia es más clara. | meñique llega a la palma o al pulgar, error p90 de las yemas (palmas) |
+| O | AMARILLA | — | El círculo cierra: las yemas llegan al pulgar. Desde su izquierda los dedos se ven algo escalonados. | índice y medio sin separación visible (W) |
 | P | AMARILLA | — | Medio recto hacia abajo y pulgar en su costado. El índice baja más que en el video, donde queda casi horizontal. | error mediano de las yemas (palmas), error p90 de las yemas (palmas) |
 | Q | AMARILLA | — | Índice y pulgar rectos hacia abajo. La mano queda más en diagonal que en el video y, de frente, el índice tapa parte del pulgar. | medio llega a la palma o al pulgar, anular llega a la palma o al pulgar, meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) |
 | R | AMARILLA | — | Índice por delante del medio, como en el video; el cruce se ve de frente y desde su izquierda. Desde su derecha los dedos casi se tapan. | meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) |
@@ -77,8 +77,8 @@ Ninguna letra de las que se ven queda ROJA. Falta que las revise una persona que
 | V | AMARILLA | — | Índice y medio rectos y separados, con anular y meñique cerrados bajo el pulgar. En Woman hay una membrana entre los dos dedos. | meñique llega a la palma o al pulgar, error mediano de las yemas (palmas), error p90 de las yemas (palmas) |
 | W | AMARILLA | — | Tres dedos rectos y abiertos. El pulgar llega a la yema del meñique, pero no la cubre como en el video. En Woman hay membranas entre los dedos. | — |
 | X | AMARILLA | — | Índice en gancho marcado, los demás cerrados. En el video se ve más el dorso del puño. | meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) (M) |
-| Y | AMARILLA | — | Meñique y pulgar abiertos, los otros tres cerrados. En Woman hay una membrana entre el meñique y el anular. | índice llega a la palma o al pulgar (M) |
-| Z | AMARILLA | — | Índice recto y trazo completo: raya, diagonal y raya, con el tamaño del video. El final apunta más al frente, igual que en el video. | anular llega a la palma o al pulgar, meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) |
+| Y | AMARILLA | — | Meñique y pulgar abiertos, los otros tres cerrados. En Woman hay una membrana entre el meñique y el anular. | índice llega a la palma o al pulgar |
+| Z | AMARILLA | — | Índice recto y trazo completo: raya, diagonal y raya, con el tamaño del video. El final apunta más al frente, igual que en el video. | meñique llega a la palma o al pulgar, error mediano de las yemas (palmas) |
 
 M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 
@@ -87,8 +87,8 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Motivo de las ROJA (una palabra puede tener varios) | Palabras |
 |---|---|
 | Forma de la mano o dedos | 163 |
-| Contacto con la cara perdido | 95 |
-| Contacto entre manos perdido | 23 |
+| Contacto con la cara perdido | 84 |
+| Contacto entre manos perdido | 22 |
 | Lugar de la mano | 10 |
 | Mano dentro del cuerpo | 11 |
 | Tamaño del recorrido | 22 |
@@ -113,10 +113,10 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Extracción | 20 | 20 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
 | Solver | 181 | 214 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 119 | 156 | La pose cumple y el avatar no: proporciones, retarget o piel |
-| Contacto | 81 | 128 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
-| Comprobación independiente | 613 | 789 | Pasaba el banco y falló en alguna señal que el ajuste no persigue (D-I8-57 y D-I8-60) |
+| Contacto | 72 | 116 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
+| Comprobación independiente | 617 | 789 | Pasaba el banco y falló en alguna señal que el ajuste no persigue (D-I8-57 y D-I8-60) |
 
-- 1 495 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 786 ROJA y 709 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
+- 1 495 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 781 ROJA y 714 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, en T11 y T12 se abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 445 palabras.
 - **De 60 AMARILLA al azar, 2 pasan la comprobación independiente: 3,3 %** (IC 95 %: 0,9 a 11,4 %). Las que no, son ROJA (`comprobacion_60.json`, D-I8-57). Buena parte de esa cifra es error de MediaPipe al leer una mano dibujada, así que ya no decide estados. A todas las AMARILLA se les aplican las otras señales: contactos, recorrido, temblor y la imagen a ciegas (D-I8-60).
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 103 palabras tienen alguna parte sin medir.
@@ -463,7 +463,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | christmas eve | lhts | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano, temblor |  |  |
 | christmas stockings | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | chubby | lhts, nuevo | AMARILLA |  | — |  | recorrido |
-| church | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
+| church | lhts, nuevo | AMARILLA |  | — |  |  |
 | cinderella | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | cinnamon | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | cite | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -499,7 +499,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | come here please | lhts, nuevo | AMARILLA |  | — |  |  |
 | comfort | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | comfortable | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| communion | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara (W); señal independiente: tamaño del recorrido |  |  |
+| communion | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | community | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | complain | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido, temblor |  |  |
 | computer programmer | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -547,7 +547,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | crochet | lhts | AMARILLA |  | — |  |  |
 | crocodile | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
 | cross | lhts | AMARILLA |  | — |  |  |
-| cross country | lhts | ROJA | Referencia, Solver, Contacto, Comprobación independiente (clip cortado; el rehecho empeora otra medida) | salto de la mano o del codo, contacto entre manos (M); señal independiente: tamaño del recorrido |  |  |
+| cross country | lhts | ROJA | Referencia, Solver, Comprobación independiente (clip cortado; el rehecho empeora otra medida) | salto de la mano o del codo; señal independiente: tamaño del recorrido |  |  |
 | cross country skiing | lhts, nuevo | ROJA | Solver, Comprobación independiente | salto de la mano o del codo; señal independiente: tamaño del recorrido |  |  |
 | crucify | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | cruise | lhts | ROJA | Solver, Comprobación independiente | salto de la mano o del codo; señal independiente: tamaño del recorrido, temblor |  |  |
@@ -650,7 +650,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | earth | lhts, nuevo | AMARILLA |  | — |  |  |
 | earthquake | lhts, nuevo | AMARILLA |  | — |  |  |
 | easter | lhts, nuevo | AMARILLA |  | — |  |  |
-| eat | lifeprint | ROJA | Solver, Malla o retarget, Contacto, Comprobación independiente | contacto con la cara (W), forma, forma en algunos tramos, otra zona del cuerpo (W), lugar (M); señal independiente: tamaño del recorrido |  |  |
+| eat | lifeprint | ROJA | Solver, Malla o retarget, Comprobación independiente | forma, forma en algunos tramos, otra zona del cuerpo (W), lugar (M); señal independiente: tamaño del recorrido |  |  |
 | eat breakfast | lhts, nuevo | AMARILLA |  | — |  |  |
 | eat dinner | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | eat food | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -672,7 +672,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | elevator | lhts, nuevo | AMARILLA |  | — |  |  |
 | eleven | lhts | AMARILLA |  | — |  |  |
 | elf | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
-| email | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara; señal independiente: tamaño del recorrido |  |  |
+| email | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara (M); señal independiente: tamaño del recorrido |  |  |
 | embarrassed | lhts | ROJA | Solver | forma en algunos tramos |  |  |
 | emergency | lhts, nuevo | AMARILLA |  | — |  |  |
 | emotional | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -705,7 +705,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | every week | lhts, nuevo | AMARILLA |  | — |  |  |
 | every year | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | example | lifeprint, nuevo | ROJA | Extracción, Solver | salto de la mano o del codo |  |  |
-| exchange | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara (W); señal independiente: tamaño del recorrido |  |  |
+| exchange | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | excited | lhts, nuevo | AMARILLA |  | — |  |  |
 | excuse me | lhts, nuevo | AMARILLA |  | — |  |  |
 | exercise | lhts | ROJA | Malla o retarget, Comprobación independiente | forma (W); señal independiente: temblor |  |  |
@@ -892,7 +892,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | grandson | lhts, nuevo | AMARILLA |  | — |  |  |
 | grapes | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | grass | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| grateful | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
+| grateful | lhts, nuevo | AMARILLA |  | — |  |  |
 | grave | lhts, nuevo | AMARILLA |  | — |  |  |
 | gravy | lhts, nuevo | AMARILLA |  | — |  |  |
 | gray | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -965,7 +965,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | high | lhts | AMARILLA |  | — |  |  |
 | high heels | lhts, nuevo | ROJA | Solver, Comprobación independiente | forma en algunos tramos; señal independiente: tamaño del recorrido |  |  |
 | high school | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara; señal independiente: tamaño del recorrido |  |  |
-| highlighter | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
+| highlighter | lhts, nuevo | AMARILLA |  | — |  |  |
 | highway | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | hike | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | hiking | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -973,7 +973,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | hippopotamus | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | hispanic | lhts, nuevo | AMARILLA |  | — |  |  |
 | hit | lhts, nuevo | AMARILLA |  | — |  |  |
-| hobby | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara (W); señal independiente: tamaño del recorrido |  |  |
+| hobby | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | hockey | lhts | ROJA | Solver | forma, forma en algunos tramos, salto de la mano o del codo |  |  |
 | holiday | lhts | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | holy | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1323,7 +1323,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | okay | lhts | ROJA | Solver, Malla o retarget, Contacto, Comprobación independiente | contacto con la cara, forma, forma en algunos tramos; señal independiente: tamaño del recorrido, temblor |  |  |
 | oklahoma | lhts, nuevo | AMARILLA |  | — |  | recorrido |
 | old | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| olympics | lhts | ROJA | Referencia, Solver, Contacto, Comprobación independiente (clip cortado, sin pausa en 8 s) | contacto con la cara (W), contacto entre manos, forma en algunos tramos; señal independiente: tamaño del recorrido |  |  |
+| olympics | lhts | ROJA | Referencia, Solver, Contacto, Comprobación independiente (clip cortado, sin pausa en 8 s) | contacto con la cara (W), forma en algunos tramos, contacto entre manos (M); señal independiente: tamaño del recorrido |  |  |
 | on | lifeprint | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma |  |  |
 | one | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | one day | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1547,7 +1547,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | roll | lhts, nuevo | AMARILLA |  | — |  |  |
 | roller coaster | lhts, nuevo | AMARILLA |  | — |  |  |
 | roller skating | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
-| romantic | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
+| romantic | lhts, nuevo | AMARILLA |  | — |  |  |
 | room | lifeprint, nuevo | ROJA | Malla o retarget | forma en algunos tramos |  |  |
 | roommate | lhts, nuevo | AMARILLA |  | — |  |  |
 | rooster | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1578,7 +1578,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | sandwich | lhts, nuevo | AMARILLA |  | — |  |  |
 | sanitize | lhts, nuevo | AMARILLA |  | — |  |  |
 | santa | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| santa claus | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara (W); señal independiente: tamaño del recorrido |  |  |
+| santa claus | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | satisfy | lhts, nuevo | AMARILLA |  | — |  |  |
 | saturday | lhts | ROJA | Malla o retarget | forma |  |  |
 | sausage | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1796,7 +1796,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | swimming | lhts, nuevo | AMARILLA |  | — |  |  |
 | swimsuit | lhts, nuevo | ROJA | Solver | forma en algunos tramos |  |  |
 | table | lhts | AMARILLA |  | — |  |  |
-| taco | lhts, nuevo | ROJA | Extracción, Malla o retarget, Contacto, Comprobación independiente | contacto con la cara (W), otra zona que en el video (provisional); señal independiente: tamaño del recorrido |  |  |
+| taco | lhts, nuevo | ROJA | Extracción, Malla o retarget, Comprobación independiente | otra zona que en el video (provisional); señal independiente: tamaño del recorrido |  |  |
 | taco bell | lhts, nuevo | ROJA | Malla o retarget | otra zona que en el video (provisional) (M) |  |  |
 | take away | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | take care | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -1832,7 +1832,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | texting | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | thai food | lhts, nuevo | ROJA | Solver | salto de la mano o del codo (W) |  |  |
 | thank you | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| thankful | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
+| thankful | lhts, nuevo | AMARILLA |  | — |  |  |
 | thanksgiving | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe no ve la mano, tamaño del recorrido, distinta a ciegas |  |  |
 | that | lifeprint | AMARILLA |  | — |  |  |
 | theater | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -1926,7 +1926,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | under | lifeprint | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | understand | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | underwear | lifeprint | ROJA | Malla o retarget, Comprobación independiente | otra zona que en el video (provisional); señal independiente: tamaño del recorrido |  |  |
-| unified | lhts, nuevo | ROJA | Contacto | contacto entre manos |  |  |
+| unified | lhts, nuevo | ROJA | Contacto | contacto entre manos (W) |  |  |
 | uniform | lhts | ROJA | Referencia, Solver (clip cortado, sin pausa en 8 s) | dedos abiertos o cerrados, forma, forma en algunos tramos |  |  |
 | united states | lhts, nuevo | AMARILLA |  | — |  |  |
 | university | lhts, nuevo | AMARILLA |  | — |  |  |

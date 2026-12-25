@@ -8,7 +8,7 @@
  *   node tools/audit/cargador.mjs auditoria_malla.ts giro          ensayo: repartir el giro de la muñeca con el antebrazo
  *   node tools/audit/cargador.mjs auditoria_malla.ts defectos [nº] una lámina por defecto de 05_AVATARES.md
  *   node tools/audit/cargador.mjs auditoria_malla.ts autoprueba    errores a propósito
- *   SIGNSEAL_AVATARES=i8 delante de cualquiera: lo mismo con los avatares candidatos de T16, en tools/audit/out/t16/
+ *   SIGNSEAL_AVATARES=antes delante de cualquiera: lo mismo con los avatares anteriores a D-I8-69, en tools/audit/out/t15/ (sin él, los activos, en t16/)
  *   node tools/audit/cargador.mjs auditoria_malla.ts resumen       al final: los números de todo lo anterior, a docs/audit/avatares_t15.json
  */
 import { execFileSync } from "node:child_process";
@@ -22,14 +22,14 @@ import type { HandViewName } from "@/lib/handView";
 import { ASL_MODELS } from "@/lib/playerPoses";
 import { articulaciones } from "./articulaciones";
 import { type AvatarNode, cargarAvatar, leerGlb, sha256 } from "./avatar";
-import { CANDIDATOS, cargarCatalogo, type Catalogo, glb, letra, palabra, QUIENES, WEB } from "./catalogo";
+import { ANTERIORES, cargarCatalogo, type Catalogo, glb, letra, palabra, QUIENES, WEB } from "./catalogo";
 import type { Camara, FotoMalla, TomaMalla } from "./estudio_malla";
 import { topologia } from "./geometria";
 import { tramoDe } from "./medir";
 import { ATRAVIESA, atraviesa, Mano, U1 } from "./rasgos";
 import type { Lado } from "./geom";
 
-const RAIZ = path.join(WEB, "../.."), OUT = path.join(RAIZ, "tools/audit/out", CANDIDATOS ? "t16" : "t15"), PY = process.env.ASL_PY ?? "/home/seven/asl/.venv/bin/python";
+const RAIZ = path.join(WEB, "../.."), OUT = path.join(RAIZ, "tools/audit/out", ANTERIORES ? "t15" : "t16"), PY = process.env.ASL_PY ?? "/home/seven/asl/.venv/bin/python";
 const ABC = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"], VISTAS: HandViewName[] = ["front", "side", "palm", "back"], NOMBRE = { woman: "Woman", man: "Man" } as Record<string, string>;
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
@@ -244,11 +244,11 @@ async function resumen() {
     return {
       archivo: m.archivo, sha256: m.sha256, presupuesto: m.presupuesto, topologia: m.topologia, bordes_abiertos: bordes,
       letras: { imagenes: r.length, con_reves: r.filter((x) => px(x)).length, con_reves_500px: r.filter((x) => px(x) >= 500).length, peores_reves: r.map((x) => ({ letra: x.id, vista: x.vista, px: px(x) })).sort((a, b) => b.px - a.px).slice(0, 5), estirados: Object.fromEntries(L.map(([k, v]) => [k, v.estirados])), muñeca: Object.fromEntries(L.filter(([, v]) => v.hundidas.Hand).map(([k, v]) => [k, v.hundidas.Hand])), atraviesa_max: Math.max(...L.map(([, v]) => v.atraviesa)), cierre: Object.fromEntries(L.filter(([, v]) => v.cierre).map(([k, v]) => [k, v.cierre])), ranura_base: Object.fromEntries(L.filter(([, v]) => v.ranura_base).map(([k, v]) => [k, v.ranura_base])) },
-      palabras: { medidas: P.size, estirados_10: n((f) => f.estirados >= 10), estirados_25: n((f) => f.estirados >= 25), muñeca_bajo_075: n((f) => f.j.Hand < 0.75), muñeca_bajo_060: n((f) => f.j.Hand < 0.6), giro_sobre_60: n((f) => Math.abs(f.giro) > 60), giro_sobre_90: n((f) => Math.abs(f.giro) > 90), ...(CANDIDATOS ? { articulaciones_bajo_060: Object.fromEntries(Object.keys(F[0].j).map((a) => [a, n((f) => (f.j[a] ?? 9) < 0.6)]).filter(([, x]) => x)) } : {}), hundida_min: Object.fromEntries(Object.keys(F[0].j).map((a) => [a, Math.min(...[...P.values()].flat().map((f) => f.j[a] ?? 9))])) },
+      palabras: { medidas: P.size, estirados_10: n((f) => f.estirados >= 10), estirados_25: n((f) => f.estirados >= 25), muñeca_bajo_075: n((f) => f.j.Hand < 0.75), muñeca_bajo_060: n((f) => f.j.Hand < 0.6), giro_sobre_60: n((f) => Math.abs(f.giro) > 60), giro_sobre_90: n((f) => Math.abs(f.giro) > 90), ...(!ANTERIORES ? { articulaciones_bajo_060: Object.fromEntries(Object.keys(F[0].j).map((a) => [a, n((f) => (f.j[a] ?? 9) < 0.6)]).filter(([, x]) => x)) } : {}), hundida_min: Object.fromEntries(Object.keys(F[0].j).map((a) => [a, Math.min(...[...P.values()].flat().map((f) => f.j[a] ?? 9))])) },
       asimetria: { huesos_sobre_2pc: m.asimetria.length, mayor: Math.max(0, ...m.asimetria.map((x) => x.dif)) },
     };
   };
-  const sale = `docs/audit/avatares_${CANDIDATOS ? "t16" : "t15"}.json`; writeFileSync(path.join(RAIZ, sale), `${JSON.stringify({ que: CANDIDATOS ? "T16, D-I8-67: los candidatos. Lo escribe `SIGNSEAL_AVATARES=i8 node tools/audit/cargador.mjs auditoria_malla.ts resumen`" : "T15, D-I8-66. Lo escribe `node tools/audit/cargador.mjs auditoria_malla.ts resumen`", woman: uno("woman"), man: uno("man"), ...(CANDIDATOS ? { contra_el_activo: lee("comparar.json") } : { reparto_del_giro: lee("giro.json") }), cara: lee("cara.json"), autoprueba: lee("autoprueba.json") }, null, 1)}\n`); console.log(sale);
+  const sale = `docs/audit/avatares_${ANTERIORES ? "t15" : "t16"}.json`; writeFileSync(path.join(RAIZ, sale), `${JSON.stringify({ que: ANTERIORES ? "T15, D-I8-66: los avatares anteriores a D-I8-69. Lo escribe `SIGNSEAL_AVATARES=antes node tools/audit/cargador.mjs auditoria_malla.ts resumen`" : "T16, D-I8-67: los activos desde D-I8-69. Lo escribe `node tools/audit/cargador.mjs auditoria_malla.ts resumen`", woman: uno("woman"), man: uno("man"), ...(!ANTERIORES ? { contra_el_activo: lee("comparar.json") } : { reparto_del_giro: lee("giro.json") }), cara: lee("cara.json"), autoprueba: lee("autoprueba.json") }, null, 1)}\n`); console.log(sale);
 }
 
 async function autoprueba() {

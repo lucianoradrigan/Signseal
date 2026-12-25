@@ -112,14 +112,14 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   // I7 (pedido del usuario): por defecto solo los avatares nuevos Woman / Man; ?avatar=legacy vuelve a los anteriores
   const aslWanted = useMemo(() => aslParam("avatar") !== "legacy", []);
   const [aslOk, setAslOk] = useState<boolean | null>(aslWanted ? null : false);
-  // I8 (T16): `?activos=i8` enseña los avatares candidatos; sin él, los activos
+  // I8 (D-I8-69): `?activos=antes` enseña los avatares anteriores; sin él, los activos
   const [asl, setAsl] = useState<{ models: AslModels; preview: null | "shown" | "missing" }>({ models: ASL_MODELS, preview: null });
   useEffect(() => { if (aslWanted) void aslAvailable().then(async (ok) => { if (ok) setAsl(await chooseModels()); setAslOk(ok); }); }, [aslWanted]);
   const aslMode = aslOk === true;
   // I7: mano base en las señas sobre la otra mano: experimental (&manobase=1); por defecto el clip tal cual, como el likeness
   const baseMode = aslMode && aslParam("manobase") === "1";
   // I7: &model=/models/avatar_asl_mujer.glb elige otro GLB del avatar ASL (solo archivos avatar_asl*.glb de /models)
-  // &model=/models/avatar_asl_hombre.glb (o _mujer) elige la vista inicial
+  // &model=/models/avatar_asl_hombre_i8.glb (o _mujer_i8) elige la vista inicial
   useEffect(() => { const m = aslParam("model"); if (m === ASL_MODELS.man) setView("man"); else if (m === ASL_MODELS.woman) setView("woman"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // I3.1 Fase 4 (D-I3.1-07): ?hand=1.2 → tamaño de la mano del avatar (0,8–1,5; por defecto 1 = anatómico)
   useMemo(() => { const h = Number(new URLSearchParams(location.search).get("hand")); RIG_CFG.handScale = h >= 0.8 && h <= 1.5 ? h : 1; }, []);
@@ -476,7 +476,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
           {flags && fidelity === "unreviewed" && <Badge tone="amber" data-testid="fidelity-unreviewed">Not reviewed yet</Badge>}
           {flags && fidelity === "low" && <Badge tone="rose" className="font-semibold" data-testid="fidelity-low">Low accuracy</Badge>}
-          {asl.preview && <Badge tone="amber" data-testid="avatar-preview">{asl.preview === "shown" ? "Preview signer (not final)" : "Preview signer not found"}</Badge>}
+          {asl.preview && <Badge tone="amber" data-testid="avatar-preview">{asl.preview === "shown" ? "Previous signer" : "Previous signer not found"}</Badge>}
           {status && <p className="rounded-lg bg-white/95 px-2 py-1 text-sm text-ink" role="status">{status}</p>}
         </div>
         {avatar === "error" && (

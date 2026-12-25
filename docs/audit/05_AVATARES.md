@@ -1,6 +1,10 @@
 # 05. Avatares: malla y deformación (T15, Fase 5, puntos 1 y 2)
 
-Fecha: 2026-12-25. Criterios fijados antes de medir en D-I8-66. Esta parte describe los avatares **activos**, que no cambiaron. Lo corregido en los candidatos está en "[Candidatos de T16](#candidatos-de-t16)", al final.
+Fecha: 2026-12-25. Criterios fijados antes de medir en D-I8-66.
+
+> **Desde D-I8-69 (2026-12-25) los activos son los de T16.** Aquí, "activo" es el anterior (`?activos=antes`) y "candidato", el de hoy.
+
+Esta parte describe los avatares **anteriores**. Lo corregido en los candidatos está en "[Candidatos de T16](#candidatos-de-t16)", al final.
 
 | Avatar | Archivo activo (`apps/web/public/models/`) | SHA-256 |
 |---|---|---|
@@ -126,7 +130,7 @@ node tools/audit/cargador.mjs auditoria_malla.ts resumen          # escribe docs
 
 ## Candidatos de T16
 
-Fecha: 2026-12-25. Criterios en D-I8-67, fijados antes de construir. **Los activos siguen siendo los de siempre:** estos se ven solo con `?activos=i8`.
+Fecha: 2026-12-25. Criterios en D-I8-67, fijados antes de construir. **Son los activos desde D-I8-69,** por decisión de la persona; los anteriores se ven con `?activos=antes`.
 
 | Avatar | Archivo candidato (`apps/web/public/models/`, fuera de git) | SHA-256 |
 |---|---|---|
@@ -186,12 +190,12 @@ Los escribe `tools/avatars/avatar_i8.py` a partir de los activos, sin Blender. L
 
 ```bash
 /home/seven/asl/.venv/bin/python tools/avatars/avatar_i8.py                # construye los dos; --sin paso los apaga por separado
-node tools/audit/cargador.mjs candidato.ts comparar                        # activo contra candidato en todo el catálogo (~2 min)
-node tools/audit/cargador.mjs candidato.ts mirar salida.jpg "man@i8 S en:rightHand:0.2:45"   # imágenes sueltas de activo o candidato
-SIGNSEAL_AVATARES=i8 node tools/audit/fidelidad.mjs --todo                 # con esa variable, el banco mide los candidatos y escribe en tools/audit/out/t16/
+node tools/audit/cargador.mjs candidato.ts comparar                        # anterior contra activo en todo el catálogo (~2 min)
+node tools/audit/cargador.mjs candidato.ts mirar salida.jpg "man@antes S en:rightHand:0.2:45"   # imágenes sueltas; `@antes`, el anterior
+SIGNSEAL_AVATARES=antes node tools/audit/fidelidad.mjs --todo              # con esa variable, el banco mide los anteriores y escribe en tools/audit/out/t15/
 ```
 
-`SIGNSEAL_AVATARES=i8` vale también para `auditoria_malla.ts`, `deletreo.mjs` y `encuadre.mjs`. Los números están en `docs/audit/avatares_t16.json`.
+`SIGNSEAL_AVATARES=antes` vale también para `auditoria_malla.ts`, `deletreo.mjs` y `encuadre.mjs`. Los números están en `docs/audit/avatares_t16.json`.
 
 ### Límites
 

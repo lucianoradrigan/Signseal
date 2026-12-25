@@ -8,7 +8,7 @@ import { type APIRequestContext, expect, type Page, test as base } from "@playwr
  * enterarse.
  */
 export type Avatars = "activos" | "legacy";
-const ACTIVO = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" };
+const ACTIVO = { woman: "/models/avatar_asl_mujer_i8.glb", man: "/models/avatar_asl_hombre_i8.glb" };
 const PUBLICO = { woman: "/avatars/woman_comic.glb", man: "/avatars/man_comic.glb" };
 
 export async function hayActivos(request: APIRequestContext): Promise<boolean> {
