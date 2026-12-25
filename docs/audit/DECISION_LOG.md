@@ -1078,6 +1078,22 @@ Escrito antes de medir la memoria de hoy y de programar el comparador.
 - **El proceso de la GPU sí crece algo** cuando se dibuja sin GPU: unos 0,25 MB por seña, de 160 a 195 MB en 150 señas. Con el código anterior pasaba igual (229 a 267 MB en 75). El límite se aplica a la suma de página y GPU, como estaba escrito.
 - **Un cambio en el método del punto 2, hecho después de ver un fallo.** EQUAL, cuadro 59, parecía el cuadro anterior con imágenes de 96 px: el video está casi quieto (0,56 niveles de 255 entre los dos). Ahora los cuadros dudosos se repiten a 640×360 con el mismo límite, y ese resultado vale. Es el único que se repitió.
 
+## D-I8-63 — Modo supervisión: datos, permisos y caducidad (T19, 2026-12-24)
+
+Escrito antes de programar.
+
+1. **Dónde.** Tablas nuevas en la base local de la API (`apps/api/var/signseal.db`, fuera de git). El formato es `signseal-review/1`, en `packages/contracts/schemas/`, y es la única definición: la API valida con ese archivo y de él salen los tipos de TypeScript.
+2. **Acceso.** Sin `SIGNSEAL_REVIEW_KEY`, toda la ruta `/api/v1/review` responde 404, como si no existiera. Con el modo encendido y la clave ausente o mala, 403, siempre con el mismo mensaje. Con `--lan` no se sirve ni con la clave (rutina, §9: revisar desde la red pide aprobación).
+3. **Quién hace qué.** Por la API, con la clave, habla la persona: escribe, responde, reabre y cierra. Claude usa `pnpm review`, que lee la base sin clave, y solo puede preguntar, empezar y dejar lista. **Nada fuera de la API pasa una ficha a `resolved` ni crea una aprobación.** Un seudónimo separa lo de cada quien (editar y borrar solo lo propio);
+   evita errores, no suplantaciones, porque la clave es una.
+4. **Ciclo.** `open → question / in progress → ready for re-review → resolved`, o `reopened`. Cualquier otro paso responde 409. Cada cambio queda en el historial con fecha y autor. Importar un historial con un paso imposible se rechaza entero.
+5. **Texto.** Se guarda como dato. Hasta 4 000 caracteres, sin caracteres de control, que en la terminal podrían esconder o cambiar lo que se lee.
+6. **Qué hash.** El del clip es el del banco, entero: el archivo `.f16`, o el JSON de la letra. Se añade el de cómo se reproduce (fps, contactos y pasos de limpieza), porque dos entradas con el mismo `.f16` pueden verse distintas. Los hashes vigentes los calcula la API leyendo los archivos que se sirven. **Puerta:** coinciden con los de `fidelidad_medida.json` en las 26 letras y las 1 951 palabras.
+7. **Aprobar.** Una aprobación cuenta si coinciden clip, reproducción y GLB, si es el último juicio de esa seña con ese avatar y si no hay correcciones sin cerrar. La seña queda aprobada cuando lo está con Woman y con Man, porque el aviso que se quitaría es uno solo. Es VALIDADA si quien aprobó con cada avatar declara dominio de ASL y VERDE si no. Se guarda solo ese sí o no, sin preguntar si la persona es sorda.
+8. **Caducar.** Se calcula al leer, así que no depende de que alguien ejecute algo. Si un hash cambia, la seña sale de aprobada, vuelve a la cola con su historial y su estado máximo es AMARILLA. Si se vuelve a los archivos de antes, la aprobación vuelve a valer.
+9. **Respaldo.** Exportar e importar en una base vacía devuelve lo mismo. Importar dos veces no cambia nada. Si una ficha difiere, gana la modificada después. Borrar quita el texto y deja solo que existió; no vuelve sola, pero importar un respaldo la recupera.
+10. **Volver atrás:** quitar la clave apaga el modo. Los commits `T19:` se pueden revertir; las tablas sobrantes no molestan a la versión anterior.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
