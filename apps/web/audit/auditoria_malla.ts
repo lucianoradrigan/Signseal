@@ -8,6 +8,7 @@
  *   node tools/audit/cargador.mjs auditoria_malla.ts giro          ensayo: repartir el giro de la muñeca con el antebrazo
  *   node tools/audit/cargador.mjs auditoria_malla.ts defectos [nº] una lámina por defecto de 05_AVATARES.md
  *   node tools/audit/cargador.mjs auditoria_malla.ts autoprueba    errores a propósito
+ *   SIGNSEAL_AVATARES=i8 delante de cualquiera: lo mismo con los avatares candidatos de T16, en tools/audit/out/t16/
  *   node tools/audit/cargador.mjs auditoria_malla.ts resumen       al final: los números de todo lo anterior, a docs/audit/avatares_t15.json
  */
 import { execFileSync } from "node:child_process";
@@ -21,14 +22,14 @@ import type { HandViewName } from "@/lib/handView";
 import { ASL_MODELS } from "@/lib/playerPoses";
 import { articulaciones } from "./articulaciones";
 import { type AvatarNode, cargarAvatar, leerGlb, sha256 } from "./avatar";
-import { cargarCatalogo, type Catalogo, glb, letra, palabra, QUIENES, WEB } from "./catalogo";
+import { CANDIDATOS, cargarCatalogo, type Catalogo, glb, letra, palabra, QUIENES, WEB } from "./catalogo";
 import type { Camara, FotoMalla, TomaMalla } from "./estudio_malla";
 import { topologia } from "./geometria";
 import { tramoDe } from "./medir";
 import { ATRAVIESA, atraviesa, Mano, U1 } from "./rasgos";
 import type { Lado } from "./geom";
 
-const RAIZ = path.join(WEB, "../.."), OUT = path.join(RAIZ, "tools/audit/out/t15"), PY = process.env.ASL_PY ?? "/home/seven/asl/.venv/bin/python";
+const RAIZ = path.join(WEB, "../.."), OUT = path.join(RAIZ, "tools/audit/out", CANDIDATOS ? "t16" : "t15"), PY = process.env.ASL_PY ?? "/home/seven/asl/.venv/bin/python";
 const ABC = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"], VISTAS: HandViewName[] = ["front", "side", "palm", "back"], NOMBRE = { woman: "Woman", man: "Man" } as Record<string, string>;
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
@@ -247,7 +248,7 @@ async function resumen() {
       asimetria: { huesos_sobre_2pc: m.asimetria.length, mayor: Math.max(0, ...m.asimetria.map((x) => x.dif)) },
     };
   };
-  writeFileSync(path.join(RAIZ, "docs/audit/avatares_t15.json"), `${JSON.stringify({ que: "T15, D-I8-66. Lo escribe `node tools/audit/cargador.mjs auditoria_malla.ts resumen`", woman: uno("woman"), man: uno("man"), reparto_del_giro: lee("giro.json"), cara: lee("cara.json"), autoprueba: lee("autoprueba.json") }, null, 1)}\n`); console.log("docs/audit/avatares_t15.json");
+  const sale = `docs/audit/avatares_${CANDIDATOS ? "t16" : "t15"}.json`; writeFileSync(path.join(RAIZ, sale), `${JSON.stringify({ que: CANDIDATOS ? "T16, D-I8-67: los candidatos. Lo escribe `SIGNSEAL_AVATARES=i8 node tools/audit/cargador.mjs auditoria_malla.ts resumen`" : "T15, D-I8-66. Lo escribe `node tools/audit/cargador.mjs auditoria_malla.ts resumen`", woman: uno("woman"), man: uno("man"), reparto_del_giro: lee("giro.json"), cara: lee("cara.json"), autoprueba: lee("autoprueba.json") }, null, 1)}\n`); console.log(sale);
 }
 
 async function autoprueba() {

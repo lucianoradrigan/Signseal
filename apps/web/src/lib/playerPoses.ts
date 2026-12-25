@@ -34,6 +34,8 @@ export interface PlayerClip {
 }
 /** GLB activos de cada vista (I7) */
 export const ASL_MODELS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
+/** avatares candidatos (I8, T16): se ven solo con `?activos=i8`; activarlos lo decide la persona */
+export const ASL_CANDIDATES = { woman: "/models/avatar_asl_mujer_i8.glb", man: "/models/avatar_asl_hombre_i8.glb" } as const;
 /** cuadros de transición entre clips, si el reproductor no recibe otros */
 export const TRANS = 8;
 

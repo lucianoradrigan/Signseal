@@ -254,7 +254,8 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       const key = new THREE.DirectionalLight(0xfff3e8, 2.3); key.position.set(0.7, 2.1, 1.6); scene.add(key);
       const fill = new THREE.DirectionalLight(0xeef0ff, 0.9); fill.position.set(-1.2, 1.4, 1.0); scene.add(fill);
       const rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(0, 2.0, -1.6); scene.add(rim);
-      if (aslScene) { scene.clear(); aslScene.setupRenderer(renderer); if (handR) aslScene.setupRenderer(handR); aslScene.addAslLights(scene); }
+      let lights: InstanceType<typeof THREE.Group> | null = null;
+      if (aslScene) { scene.clear(); aslScene.setupRenderer(renderer); if (handR) aslScene.setupRenderer(handR); lights = aslScene.addAslLights(scene); }
       // luces propias del recuadro de la mano (siguen a su cámara; apagadas para la vista principal) y contorno fino en
       // cada dedo (casco invertido, sirve con mallas con esqueleto): los dedos se separan y M / N / E se leen mejor
       let handLights: InstanceType<typeof THREE.Group> | null = null;
@@ -300,7 +301,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
               if (disposed || mine !== asked) { releaseModel(model.root); return; }
               const ctl = createAvatarController(model);
               if (dbg) (window as unknown as { __aslCtl?: unknown }).__aslCtl = ctl;   // diagnóstico (?debug=1)
-              releaseModel(glbRoot.children[0]); glbRoot.add(model.root);
+              releaseModel(glbRoot.children[0]); glbRoot.add(model.root); if (lights) aslScene.tuneAslLights(lights, model.root);
               const f = aslScene.computeFraming(model, w / h, 0, aslScene.highestHand(model, ctl, poses), aslScene.HAIR_AIR[v === "man" ? "man" : "woman"]);
               camera.fov = f.fov; camera.updateProjectionMatrix(); camera.position.copy(f.position); controls.target.copy(f.target);
               presets.rig = { pos: f.position.clone(), target: f.target.clone() }; if (turned) respin(turned);

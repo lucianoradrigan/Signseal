@@ -22,9 +22,20 @@ export function addAslLights(scene: THREE.Object3D) {
   const fill = new THREE.DirectionalLight(0xeef2ff, keyI * 0.4); fill.position.set(-1.6, 1.0, 2.2);
   const rim = new THREE.DirectionalLight(0xffc89a, 1.6); rim.position.set(0.4, 2.2, -2.6);
   const amb = new THREE.HemisphereLight(0xffffff, 0xd9d2c8, 0.45);
-  g.add(key, fill, rim, amb);
+  const back = new THREE.DirectionalLight(0xe6edff, 0); back.position.set(-1.4, 0.9, -2.2);
+  g.add(key, fill, rim, amb, back);
   scene.add(g);
   return g;
+}
+/**
+ * Luces según el modelo que se carga (I8, T16). Los GLB con `signseal_luces: 1` en los extras de su escena piden las suaves: contraluz menos naranja y un
+ * relleno por detrás, porque de lado y de espaldas los dedos quedaban casi negros. Los que no traen la marca se ven como siempre. Ninguna proyecta sombra.
+ */
+export function tuneAslLights(g: THREE.Group, root: THREE.Object3D) {
+  const [key, fill, rim, amb, back] = g.children as THREE.Light[], soft = root.userData.signseal_luces === 1;
+  const I = soft ? [2.4, 0.96, 1.2, 0.45, 1] : [2.4, 2.4 * 0.4, 1.6, 0.45, 0];
+  [key, fill, rim, amb, back].forEach((l, i) => { l.intensity = I[i]; });
+  rim.color.set(soft ? 0xffe6cf : 0xffc89a);
 }
 
 /** aire sobre el pelo, en fracción del alto del cuadro. Man lleva menos: con 12 % ocupaba el 25,1 % del lienzo y D-I8-08 pide más de 25 % (P-29, T14) */

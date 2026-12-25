@@ -4,6 +4,7 @@
 //
 //   pnpm audit:spelling                       mide todo y escribe docs/audit/deletreo_medida.json
 //   pnpm audit:spelling --palabras CAT,WWW    solo esas palabras; no escribe nada
+//   SIGNSEAL_AVATARES=i8 pnpm audit:spelling  los avatares candidatos (T16): escribe en tools/audit/out/t16
 import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,6 +12,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 const RAIZ = path.resolve(import.meta.dirname, "../.."), correr = promisify(execFile), args = process.argv.slice(2);
+const CAND = process.env.SIGNSEAL_AVATARES === "i8", I8 = CAND ? "_i8" : "";
 const lista = args.includes("--palabras") ? args[args.indexOf("--palabras") + 1].toUpperCase() : "";
 const LIM = { buenos: 3, salto: 0.5, ritmo: 0.05, doble: 0.25, reflejo: 5 }, ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const tmp = mkdtempSync(path.join(tmpdir(), "signseal-deletreo-")), max = (x) => Math.max(...x), min = (x) => Math.min(...x);
@@ -53,5 +55,5 @@ console.log(fallas.length ? `\n${fallas.length} fuera de D-I8-19:\n${fallas.map(
 if (!lista) {
   const git = (await correr("git", ["rev-parse", "--short", "HEAD"], { cwd: RAIZ })).stdout.trim(), sucio = !!(await correr("git", ["status", "--porcelain", "apps/web/src", "apps/web/audit", "packages"], { cwd: RAIZ })).stdout.trim();
   const { createHash } = await import("node:crypto"), sha = (f) => createHash("sha256").update(readFileSync(path.join(RAIZ, "apps/web/public", f))).digest("hex");
-  writeFileSync(path.join(RAIZ, "docs/audit/deletreo_medida.json"), `${JSON.stringify({ commit: git + (sucio ? "+cambios" : ""), criterios: "D-I8-19", limites: LIM, archivos: { woman: sha("models/avatar_asl_mujer.glb"), man: sha("models/avatar_asl_hombre.glb"), letras_i8: sha("avatars/private/i8/letras/clips_i8.json"), letras: sha("avatars/private/letras/clips.json") }, resumen, fallas }, null, 1)}\n`);
+  writeFileSync(path.join(RAIZ, CAND ? "tools/audit/out/t16/deletreo.json" : "docs/audit/deletreo_medida.json"), `${JSON.stringify({ commit: git + (sucio ? "+cambios" : ""), criterios: "D-I8-19", limites: LIM, archivos: { woman: sha(`models/avatar_asl_mujer${I8}.glb`), man: sha(`models/avatar_asl_hombre${I8}.glb`), letras_i8: sha("avatars/private/i8/letras/clips_i8.json"), letras: sha("avatars/private/letras/clips.json") }, resumen, fallas }, null, 1)}\n`);
 }

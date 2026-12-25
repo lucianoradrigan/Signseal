@@ -9,7 +9,7 @@ import type { RigPose } from "@signseal/asl-core";
 import { createAvatarController } from "@/avatar/controller";
 import { createHandCamera, handReader } from "@/avatar/handCamera";
 import { loadAslModel } from "@/avatar/load";
-import { addAslLights, setupRenderer } from "@/avatar/scene";
+import { addAslLights, setupRenderer, tuneAslLights } from "@/avatar/scene";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
 import { autoView, type HandViewName, NEAR, type Side } from "@/lib/handView";
 
@@ -49,7 +49,7 @@ const avatar = (q: string, romper?: "vuelta" | "hueco") => {
   if (!listos.has(k)) listos.set(k, (async () => {
     const model = await loadAslModel(renderer, q), scene = new THREE.Scene(), ctl = createAvatarController(model, { log: () => {}, random: () => 0.5 });
     if (romper) rompe(model.root, romper);
-    ctl.setIdle(false); addAslLights(scene); scene.add(model.root);
+    ctl.setIdle(false); tuneAslLights(addAslLights(scene), model.root); scene.add(model.root);
     // luces propias del recuadro de la mano, como en SignPlayer
     const cam = createHandCamera(), luces = new THREE.Group();
     for (const [c, i, x, y, z] of [[0xfff1e6, 0.9, -0.35, 0.45, 0.6], [0xe8eeff, 0.25, 0.5, -0.1, 0.4], [0xffffff, 0.7, 0.1, 0.5, -0.8]] as const) { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); l.target.position.set(0, 0, -1); luces.add(l, l.target); }
