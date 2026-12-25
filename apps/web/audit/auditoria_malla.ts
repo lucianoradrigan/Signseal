@@ -248,7 +248,7 @@ async function resumen() {
       asimetria: { huesos_sobre_2pc: m.asimetria.length, mayor: Math.max(0, ...m.asimetria.map((x) => x.dif)) },
     };
   };
-  const sale = `docs/audit/avatares_${CANDIDATOS ? "t16" : "t15"}.json`; writeFileSync(path.join(RAIZ, sale), `${JSON.stringify({ que: CANDIDATOS ? "T16, D-I8-67: los candidatos. Lo escribe `SIGNSEAL_AVATARES=i8 node tools/audit/cargador.mjs auditoria_malla.ts resumen`" : "T15, D-I8-66. Lo escribe `node tools/audit/cargador.mjs auditoria_malla.ts resumen`", woman: uno("woman"), man: uno("man"), ...(CANDIDATOS ? {} : { reparto_del_giro: lee("giro.json") }), cara: lee("cara.json"), autoprueba: lee("autoprueba.json") }, null, 1)}\n`); console.log(sale);
+  const sale = `docs/audit/avatares_${CANDIDATOS ? "t16" : "t15"}.json`; writeFileSync(path.join(RAIZ, sale), `${JSON.stringify({ que: CANDIDATOS ? "T16, D-I8-67: los candidatos. Lo escribe `SIGNSEAL_AVATARES=i8 node tools/audit/cargador.mjs auditoria_malla.ts resumen`" : "T15, D-I8-66. Lo escribe `node tools/audit/cargador.mjs auditoria_malla.ts resumen`", woman: uno("woman"), man: uno("man"), ...(CANDIDATOS ? { contra_el_activo: lee("comparar.json") } : { reparto_del_giro: lee("giro.json") }), cara: lee("cara.json"), autoprueba: lee("autoprueba.json") }, null, 1)}\n`); console.log(sale);
 }
 
 async function autoprueba() {

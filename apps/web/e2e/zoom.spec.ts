@@ -21,18 +21,27 @@ const posicion = (page: Page) => page.getByRole("slider", { name: "Position" });
 async function espiar(page: Page) {
   await page.addInitScript(() => {
     const D = ["Thumb", "Index", "Middle", "Ring", "Little"], out: Cuadro[] = []; window.__cuadros = out;
-    type M = { elements: number[] }; type O = { name: string; isBone?: boolean; matrixWorld: M; traverse: (f: (o: O) => void) => void };
+    type M = { elements: number[]; clone: () => M; invert: () => M; multiply: (m: M) => M }; type At = { count: number; getComponent: (i: number, k: number) => number };
+    type O = { name: string; isBone?: boolean; isSkinnedMesh?: boolean; matrixWorld: M; bindMatrix: M; skeleton: { bones: O[]; boneInverses: M[] }; geometry: { getAttribute: (n: string) => At }; traverse: (f: (o: O) => void) => void };
     const resta = (a: number[], b: number[]) => a.map((x, k) => x - b[k]), n = (a: number[]) => { const l = Math.hypot(...a); return a.map((x) => x / l); }, cruz = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     const por = (m: number[], p: number[]) => [0, 1, 2, 3].map((r) => m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r] * p[3]);
-    let raiz: O | null = null, B = new Map<string, O>(), hijos = 0;
+    let raiz: O | null = null, B = new Map<string, O>(), hijos = 0, yema = new Map<string, number[]>();
+    // la yema, en los ejes de la última falange: sigue su dirección en la pose de enlace, hasta donde acaba la piel o 0,9 veces la falange anterior, lo que llegue más lejos.
+    // Prolongar la falange anterior no vale: con la última articulación doblada (la C), ese punto queda fuera del dedo
+    const yemas = (root: O) => { const out = new Map<string, number[]>(); root.traverse((m) => { if (!m.isSkinnedMesh || /_(outline|zoom)$/.test(m.name)) return;
+      const { bones, boneInverses: I } = m.skeleton, pos = m.geometry.getAttribute("position"), si = m.geometry.getAttribute("skinIndex"), sw = m.geometry.getAttribute("skinWeight");
+      for (const s of ["left", "right"]) for (const d of D) {
+        const ib = bones.findIndex((b) => b.name === `${s}${d}Distal`), ia = bones.findIndex((b) => b.name === `${s}${d}${d === "Thumb" ? "Proximal" : "Intermediate"}`); if (ib < 0 || ia < 0) continue;
+        const a = I[ib].clone().multiply(I[ia].clone().invert()).elements.slice(12, 15), l = Math.hypot(...a), dir = a.map((x) => -x / l), T = I[ib].clone().multiply(m.bindMatrix).elements; let far = l * 0.9;
+        for (let i = 0; i < pos.count; i++) for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === ib && sw.getComponent(i, k) > 0.5) { const v = por(T, [0, 1, 2].map((c) => pos.getComponent(i, c)).concat(1)); far = Math.max(far, v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2]); }
+        const v = dir.map((x) => x * far), y = out.get(`${s}${d}`); if (!y || Math.hypot(...y) < far) out.set(`${s}${d}`, v);
+      } }); return out; };
     (window as unknown as { __signsealZoom: unknown }).__signsealZoom = { onFrame(f: { t: number; camera: { matrixWorldInverse: M; projectionMatrix: M; matrixWorld: M; zoom: number }; root: O & { children: unknown[] }; sides: string[]; alone: boolean }) {
       if (!f.root.children.length) return;               // todavía se ve la figura simple de ?debug=1
-      if (raiz !== f.root || hijos !== (f.root.children[0] as { id: number }).id) { raiz = f.root; hijos = (f.root.children[0] as { id: number }).id; B = new Map(); f.root.traverse((o) => { if (o.isBone) B.set(o.name, o); }); }
+      if (raiz !== f.root || hijos !== (f.root.children[0] as { id: number }).id) { raiz = f.root; hijos = (f.root.children[0] as { id: number }).id; B = new Map(); f.root.traverse((o) => { if (o.isBone) B.set(o.name, o); }); yema = yemas(f.root); }
       const P = (x: string) => B.get(x)!.matrixWorld.elements.slice(12, 15), C = f.camera.matrixWorld.elements; let peor = 0, y0 = 9, y1 = -9;
       for (const s of f.sides) {
-        // la yema: la última falange, 0,9 veces tan larga como la anterior
-        const yemas = D.map((d) => { const a = P(`${s}${d}Distal`), b = P(`${s}${d}${d === "Thumb" ? "Proximal" : "Intermediate"}`); return a.map((x, k) => x + (x - b[k]) * 0.9); });
-        for (const p of [P(`${s}Hand`), ...yemas]) { const v = por(f.camera.projectionMatrix.elements, por(f.camera.matrixWorldInverse.elements, [...p, 1])), x = v[0] / v[3], y = v[1] / v[3]; peor = Math.max(peor, Math.abs(x), Math.abs(y)); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        for (const p of [P(`${s}Hand`), ...D.map((d) => por(B.get(`${s}${d}Distal`)!.matrixWorld.elements, [...yema.get(`${s}${d}`)!, 1]).slice(0, 3))]) { const v = por(f.camera.projectionMatrix.elements, por(f.camera.matrixWorldInverse.elements, [...p, 1])), x = v[0] / v[3], y = v[1] / v[3]; peor = Math.max(peor, Math.abs(x), Math.abs(y)); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       }
       const g = f.sides[0], w = P(`${g}Hand`), dedos = n(resta(P(`${g}MiddleProximal`), w)), lado = resta(P(`${g}IndexProximal`), P(`${g}LittleProximal`)), palma = n(cruz(lado, dedos)).map((x) => (g === "right" ? x : -x)), e = lado[0] * dedos[0] + lado[1] * dedos[1] + lado[2] * dedos[2];
       out.push({ t: f.t, peor, alto: (y1 - y0) / 2, dir: n([C[8], C[9], C[10]]), pos: [C[12], C[13], C[14]], zoom: f.camera.zoom, sides: f.sides, alone: f.alone, ejes: { dedos, palma, pulgar: n(resta(lado, dedos.map((x) => x * e))) } });

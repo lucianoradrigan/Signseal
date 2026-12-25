@@ -724,3 +724,33 @@
   - La causa de las líneas de los lentes en la mejilla de Man es probable, no confirmada. La medida del codo es orientativa.
   - Las láminas no están en git: se rehacen con las órdenes del informe.
 - **Siguiente paso exacto:** T16, empezando por P-44 (repartir el giro de la muñeca) y los pesos de la mano de Woman.
+
+## T16 / Fase 5 — Avatares candidatos con la malla corregida (2026-12-25, `b822ddf` → commit de T16)
+
+- **Resultado:** parcial. Los candidatos existen, pasan el validador, se ven con `?activos=i8` y los activos no cambiaron. Una medida empeora: en Woman, PHARMACIST pasa a fallar `contacto_manos` (24,7 → 28,1 mm, con límite 25).
+- **Cambios:**
+  - **`tools/avatars/avatar_i8.py`** construye los candidatos a partir de los activos, sin Blender: mano de Woman, puntas y uñas, unión con la manga, puño, cuello, barba y marca de luces.
+  - **App:** `?activos=i8` (`apps/web/src/lib/aslModels.ts`) con aviso en pantalla; luces suaves solo para los GLB que las piden (`tuneAslLights`).
+  - **Banco:** `SIGNSEAL_AVATARES=i8` mide los candidatos aparte; `candidato.ts comparar` y `mirar`.
+  - **Prueba del zoom:** `zoom.spec.ts` calculaba mal la yema con la última articulación doblada. Se corrigió la sonda; el límite no cambió.
+- **Evidencia:** tabla completa en `05_AVATARES.md`, "Candidatos de T16". Lo principal, activo → candidato:
+  - Muñecas bajo 0,75 en 200 palabras: Woman 106 → 0, Man 78 → 0. Palabras con piel estirada en Woman: 85 → 0.
+  - Revés a la vista en 104 imágenes: Woman 92 → 27, Man 42 → 22.
+  - Palabras sin fallas: Woman 1 516 → 1 525, Man 1 555 → 1 556. Las 26 letras siguen sin fallas en los dos.
+  - Miradas las 208 imágenes del alfabeto, las 16 láminas antes y después, y parte de las poses extremas.
+- **Archivos (SHA-256):**
+  - Activos, sin cambios: `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a`.
+  - Candidatos: `avatar_asl_mujer_i8.glb` `a546ead9322609afa860ad68682d510a3927b0136148620e17d3739fc5464458` · `avatar_asl_hombre_i8.glb` `7e718d22a88211d5eda92420949026e0c21f820c5b63769fe473488c5a4ab801`.
+  - Release: 296 de 296 archivos iguales. Clips privados originales: 2 599 iguales.
+- **Pruebas:** typecheck · unitarias 743 y 3 omitidas (las de siempre; T15 anotó 736, 6 son nuevas y no averigüé la otra) · API 131 · analizador 5 · build privado y público (el público no lleva GLB privados) · E2E completa: 248 pasan, 3 omitidas y 1 falla. La falla es la de la prueba del zoom; tras corregirla, `zoom.spec.ts` pasa 26 de 26 y ese caso, 5 de 5. No repetí la E2E completa después de eso; sí las pruebas que toqué.
+- **Descartado:** repartir el giro con el antebrazo (P-44). Empeoraba el codo más de lo permitido y la manga saltaba.
+- **Errores propios, corregidos:**
+  - La primera luz trasera hacía brillar la camisa de Man bajo el brazo.
+  - Un ajuste de la barba movía el punto con que el controlador mide el mentón, y YEAR empezaba a fallar.
+  - El paso de mano a antebrazo era tan corto que estiraba la piel de Man dentro del puño en 33 palabras.
+- **No cubierto y riesgos:**
+  - Nadie que domine ASL ha visto los candidatos.
+  - Siguen pendientes los defectos 08, 10, 12, 13, 14, 15 y 16, y restos de 09 y 11.
+  - No se probaron con tarjeta gráfica ni se midieron sus fps. Tienen 1 089 y 1 265 triángulos más que los activos.
+  - `https://localhost` no se actualizó: ahí no están los candidatos.
+- **Siguiente paso exacto:** que la persona los mire con `?activos=i8` y decida P-46 y P-47, antes de la prueba piloto (P-41).

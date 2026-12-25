@@ -451,9 +451,31 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Elegido:** no tocar nada en T15 y recomendar para T16 el reparto en la app (`controller.ts`): el antebrazo se lleva la mitad del giro. En el ensayo, las muñecas hundidas bajan de 54 a 2 en Woman y de 35 a 2 en Man, y la mano queda en el mismo sitio.
 - **Qué cambia si se acepta:** se nota al momento en los avatares activos, sin GLB nuevos. Por eso conviene ponerlo tras una opción, comparar antes y después, y que lo active la persona. El peor codo empeora y hay que mirarlo.
 - **Si se prefiere solo en los GLB:** harían falta huesos de giro nuevos en el antebrazo, y el presupuesto de D-I8-66 pide los mismos huesos.
+- **Resuelto en T16 dentro de los GLB candidatos, sin huesos nuevos y sin tocar la app.** Repartir el giro empeoraba el codo más de lo permitido. La muñeca queda ahora dentro de un puño nuevo. Se decide junto con P-46.
 
 ## P-45 (T15). ¿Están bien las prioridades de los defectos de los avatares?
 
 - **Situación:** `docs/audit/05_AVATARES.md` lista 17 defectos. La prioridad sale de criterios fijados antes de mirar, pero no los vio nadie que domine ASL.
 - **Elegido:** que T16 empiece por la muñeca, los pesos de la mano de Woman y las puntas de los dedos.
 - **Para opinar:** mirar las láminas `tools/audit/out/t15/defecto_*.jpg` y decir si alguno molesta más o menos. Cambiar una prioridad solo cambia el orden de T16.
+- **T16 corrigió en los candidatos los ocho defectos altos** (en el cuello de Woman quedan restos pequeños). Quedan sin tocar 08, 10, 12, 13, 14, 15 y 16.
+
+## P-46 (T16). ¿Se activan los avatares candidatos?
+
+- **Situación:** hay una versión corregida de Woman y de Man. Mejora la muñeca, las manos de Woman, las puntas de los dedos, la manga, la barba y el cuello. Un punto no cumple: P-47.
+- **Elegido:** no activarlos. Se ven solo con `?activos=i8`, con el aviso "Preview signer (not final)".
+- **Para verlos:** `pnpm dev` y abrir `http://localhost:5173/look-up?activos=i8`. La pestaña lo recuerda; `?activos=no` vuelve a los actuales. Conviene mirar S, V, SMART, CHICKEN y PHARMACIST, y la boca de Man al hablar.
+- **Para activarlos** hay que apuntar a los archivos `_i8` en `ASL_MODELS` (`apps/web/src/lib/playerPoses.ts`) y `GLB` (`apps/api/signseal_api/review_assets.py`), y en las listas de `smoke.mjs`, `e2e/avatars.ts` e `inventario.mjs`. Después, medir con `node tools/audit/fidelidad.mjs --todo --json docs/audit/fidelidad_medida.json` y `pnpm audit:states`.
+- **Qué cambia:** las aprobaciones de `/review` son por GLB, así que las hechas con los actuales caducan. Conviene decidirlo **antes** de la prueba piloto (P-41).
+- **Para volver atrás:** deshacer ese cambio. Los GLB actuales no se tocan.
+
+## P-47 (T16). ¿Se acepta que PHARMACIST falle en Woman con el avatar candidato?
+
+- **Situación:** el banco pide que las manos se acerquen a 25 mm. Hoy están a 24,7; con el candidato, a 28,1. En imagen se ve igual. Hoy pasa por un defecto: parte de la palma sigue al antebrazo.
+- **Elegido:** no mover el límite ni deshacer la corrección. T16 queda PARCIAL por esto.
+- **Opciones:** aceptarlo (10 palabras dejan de fallar en Woman y 1 empieza), o reajustar el clip de PHARMACIST con el procedimiento de T12 después de activar el candidato. Recomiendo la segunda.
+
+## P-48 (T16). ¿Gusta el aspecto de los candidatos?
+
+- **Puño:** es liso y de un solo color; antes no había puño. **Barba de Man:** sobresale un poco de perfil, porque conserva el volumen de la vieja, a la que se ajustaron las señas del mentón. **Luz:** de espaldas se ve más clara y menos naranja.
+- **Para cambiarlo:** cada parte es un paso de `tools/avatars/avatar_i8.py` y se apaga con `--sin cuello`, `--sin luces`, etc. Tras cualquier cambio hay que repetir `candidato.ts comparar` (~2 min).

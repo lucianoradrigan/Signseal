@@ -1221,6 +1221,14 @@ Escrito antes de construir el candidato. Ya se conocían las medidas de T15 (`av
 7. **El paso que no cumple se quita del candidato** y queda anotado; los límites no se mueven.
 8. **El activo no cambia:** mismos SHA-256, y sin `?activos=i8` la app pide los de siempre. Una prueba lo comprueba.
 
+**Resultado (2026-12-25).** Los candidatos cumplen todos los puntos menos uno: en Woman, PHARMACIST empieza a fallar (`contacto_manos` pasa de 24,7 a 28,1 mm, con límite 25). Tabla completa en `05_AVATARES.md`, "Candidatos de T16"; números en `avatares_t16.json`.
+
+- **El reparto del giro (puntos 3 y 5) se descartó.** Ninguno cumplió la regla del codo (el peor bajaba de 0,46 a 0,38 en Woman y de 0,41 a 0,34 en Man) ni la del salto de la manga (hasta 59–99°, con límite 30). En su lugar, la muñeca se adelgaza dentro de un puño nuevo. El controlador no cambió, y en 200 palabras ninguna muñeca visible baja de 0,75.
+- **PHARMACIST no se arregla quitando un paso.** La causan por separado la mano nueva y la unión nueva, que son las que corrigen los defectos 01, 02, 05 y 06. El activo pasaba porque la palma seguía en parte al antebrazo. El punto 7 pedía quitar el paso que no cumple. No lo hice, porque volverían 106 muñecas hundidas y 85 palabras con la piel estirada; decide la persona (P-47).
+- **Cambiado por las medidas, sin mover ningún límite:** el volumen y el punto más bajo de la barba (YEAR e INTERNET), los pesos entre meñique y anular (la base del meñique bajaba 0,035), el largo del paso dentro del puño (Man tenía piel estirada en 33 palabras).
+- **Cambiado por las imágenes:** la luz trasera, que hacía brillar la camisa, y el cuello de Man, que acababa en picos.
+- **Zoom con los avatares públicos (H8).** La E2E completa dio una falla en `zoom.spec.ts`: el índice de Man público salía del cuadro (1,019, con límite 1) en la palabra CAT. Con el código anterior a T16 falla igual. La cámara estaba bien (la yema real cae en 0,845): la prueba prolongaba la falange media y no contaba que la última estaba doblada. Ahora sigue la última falange hasta donde acaba la piel, y nunca con un dedo más corto que antes. El límite no cambió, y la prueba sigue fallando si se estropea el encuadre a propósito (hasta 1,33).
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

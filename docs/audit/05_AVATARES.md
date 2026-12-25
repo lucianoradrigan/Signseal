@@ -1,6 +1,6 @@
 # 05. Avatares: malla y deformación (T15, Fase 5, puntos 1 y 2)
 
-Fecha: 2026-12-25. Criterios fijados antes de medir en D-I8-66. **No se corrigió nada:** las correcciones son de T16.
+Fecha: 2026-12-25. Criterios fijados antes de medir en D-I8-66. Esta parte describe los avatares **activos**, que no cambiaron. Lo corregido en los candidatos está en "[Candidatos de T16](#candidatos-de-t16)", al final.
 
 | Avatar | Archivo activo (`apps/web/public/models/`) | SHA-256 |
 |---|---|---|
@@ -123,3 +123,79 @@ node tools/audit/cargador.mjs auditoria_malla.ts resumen          # escribe docs
 - **El ensayo del giro** usa un cuadro por palabra y no se miró en imagen.
 - **Los avatares públicos** (`?avatar=legacy`) no se auditaron: la tarea pedía los activos.
 - Las imágenes se dibujaron sin tarjeta gráfica (SwiftShader). La forma es la misma; el suavizado de bordes puede variar.
+
+## Candidatos de T16
+
+Fecha: 2026-12-25. Criterios en D-I8-67, fijados antes de construir. **Los activos siguen siendo los de siempre:** estos se ven solo con `?activos=i8`.
+
+| Avatar | Archivo candidato (`apps/web/public/models/`, fuera de git) | SHA-256 |
+|---|---|---|
+| Woman | `avatar_asl_mujer_i8.glb` | `a546ead9322609afa860ad68682d510a3927b0136148620e17d3739fc5464458` |
+| Man | `avatar_asl_hombre_i8.glb` | `7e718d22a88211d5eda92420949026e0c21f820c5b63769fe473488c5a4ab801` |
+
+Los escribe `tools/avatars/avatar_i8.py` a partir de los activos, sin Blender. Las mismas entradas dan los mismos bytes.
+
+### Qué pasó con cada defecto
+
+| N.º | Estado | Cómo |
+|---|---|---|
+| 01, 02 | **Corregido** | La mano de Woman pasa a ser la de Man a su escala. Era la misma malla, con los pesos mal hechos |
+| 03 | **Corregido** | Puntas redondas y uñas nuevas. Los dedos miden lo mismo |
+| 04 | **Corregido** | La manga termina en un puño liso y cerrado, con el interior oscuro |
+| 05, 06 | **Corregido** | La mano entra 4,3 cm en la manga. La parte que se adelgaza al girar queda dentro del puño, donde no se ve |
+| 07 | **Corregido** | La barba vieja del cuerpo se quitó. La nueva va unida a la cara y se mueve con la boca |
+| 09 | **Mejor, con restos** | Woman: quedan bordes pequeños junto al escote |
+| 17 | **Mejor** | Luz suave desde atrás. De espaldas, los píxeles casi negros bajan del 64 al 47 % en Woman y del 54 al 34 % en Man |
+| 11 | **En parte** | Woman: 100 triángulos de pelo suelto menos. Quedan mechones en los hombros y la banda oscura en la nuca de Man |
+| 08, 10, 12, 13, 14, 15, 16 | **Pendiente** | Párpados, axila y costados, codo, cara a 45°, mano izquierda de Man, nudillos y ranura de la U |
+
+### Medidas, activo → candidato
+
+| Medida | Woman | Man | ¿Cumple? |
+|---|---|---|---|
+| Letras sin fallas, de 26 | 26 → 26 | 26 → 26 | Sí |
+| Palabras sin fallas, de 1 951 | 1 516 → 1 525 | 1 555 → 1 556 | |
+| Palabras que **empiezan** a fallar | **1: PHARMACIST** | 0 | **No en Woman** |
+| Medidas que fallan en más señas | ninguna | ninguna | Sí |
+| M1 y M2 | aciertan igual | aciertan igual | Sí |
+| Piel estirada: peor letra · palabras con 10 o más | 39 → 0 · 85 → 0 | 0 → 0 · 0 → 0 | Sí |
+| Revés a la vista: imágenes de 104 · peor | 92 → 27 · 1 548 → 149 px | 42 → 22 · 228 → 100 px | Sí |
+| Muñeca bajo 0,75 · bajo 0,60, en 200 palabras | 106 → 0 · 45 → 0 | 78 → 0 · 26 → 0 | Sí |
+| Otras articulaciones: la que más baja | base del índice, 0,916 → 0,900 | punta del meñique, 0,744 → 0,738 | Sí |
+| Codo, peor valor | 0,456 → 0,456 | 0,412 → 0,412 | Sí |
+| Dedos que se atraviesan (límite 0,05) | 0,036 → 0,045 | 0,035 → 0,044 | Sí, con menos margen |
+| Dedos que no cierran, S y A (0,17) | 0,151 → 0,135 | 0,148 → 0,136 | Sí |
+| Ranura de la U (0,04) | 0,009 → 0,020 | 0,028 → 0,029 | Sí |
+| Encuadre del zoom | 0 cuadros fuera | 0 cuadros fuera | Sí |
+| Deletreo y modo zurdo | las mismas 2 líneas que hoy (P-18) | | Sí |
+| Khronos | 0 errores, 4 avisos | 0 errores, 4 avisos | Sí |
+| Peso · triángulos | 5,01 MB · 53 973 | 5,08 MB · 59 925 | Sí |
+| Por mano, como mucho (6 500) | 5 597 | 5 629 | Sí |
+
+"Palabras sin fallas" sale del banco oficial, con todas sus medidas. Las letras y palabras viejas, que ya nadie ve, también se midieron: ahí empieza a fallar AWFUL (Woman), otras 5 palabras suman una segunda falla, y `atraviesa` falla en 3 letras más en Woman y en 1 más en Man.
+
+**PHARMACIST.** El banco pide que las manos se acerquen a 25 mm o menos. En el activo están a 24,7 mm; en el candidato, a 28,1. El activo pasaba por el defecto: parte de la palma seguía al antebrazo y quedaba 3 mm más cerca. En imagen la seña se ve igual. No moví el límite (P-47).
+
+### Lo que se probó y se descartó
+
+- **Repartir el giro con el antebrazo**, que era lo recomendado en T15. Ningún reparto cumplió la regla del codo: el peor pasaba de 0,46 a 0,38 en Woman y de 0,41 a 0,34 en Man. Además, la manga saltaba hasta 59–99° de un cuadro a otro. Llevar la muñeca dentro del puño lo resuelve sin tocar el movimiento.
+- **Una luz direccional desde atrás.** Hacía brillar el costado de la ropa. Se cambió por una luz ambiente, que no da brillo.
+- **Quitar el resto de camisa de la nuca de Man.** Dejaba huecos a la vista.
+
+### Cómo repetirlo
+
+```bash
+/home/seven/asl/.venv/bin/python tools/avatars/avatar_i8.py                # construye los dos; --sin paso los apaga por separado
+node tools/audit/cargador.mjs candidato.ts comparar                        # activo contra candidato en todo el catálogo (~2 min)
+node tools/audit/cargador.mjs candidato.ts mirar salida.jpg "man@i8 S en:rightHand:0.2:45"   # imágenes sueltas de activo o candidato
+SIGNSEAL_AVATARES=i8 node tools/audit/fidelidad.mjs --todo                 # con esa variable, el banco mide los candidatos y escribe en tools/audit/out/t16/
+```
+
+`SIGNSEAL_AVATARES=i8` vale también para `auditoria_malla.ts`, `deletreo.mjs` y `encuadre.mjs`. Los números están en `docs/audit/avatares_t16.json`.
+
+### Límites
+
+- **Nadie que domine ASL ha visto los candidatos.** Miré las 208 imágenes del alfabeto y las 16 láminas de defectos.
+- La barba de Man conserva el volumen de la vieja, porque las señas que tocan el mentón se ajustaron a ella. De perfil sobresale un poco.
+- El puño es de un solo color, sin el tejido de la manga.
+- Las imágenes se dibujaron sin tarjeta gráfica (SwiftShader).

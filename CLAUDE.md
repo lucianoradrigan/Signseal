@@ -28,6 +28,7 @@ node tools/audit/lotes.mjs                # lotes de palabras (T11 y T12): causa
 node tools/audit/revision.mjs lista       # qué señas debe revisar una persona (P-22): escribe docs/audit/revision_p22.json; la página se arma con pagina_revision.ts
 node tools/audit/fluidez.mjs --desglose   # fps con la tarjeta gráfica, con el build abierto en 4173 (~2 min); se detiene si otro programa la ocupa
 node tools/audit/cargador.mjs auditoria_malla.ts matriz    # malla de los avatares (T15); también extremas, medidas, defectos, giro… (~1,5 min todo); el uso está al inicio del archivo
+node tools/audit/cargador.mjs candidato.ts comparar   # avatar activo contra candidato en todo el catálogo (~2 min); con `mirar salida.jpg "man@i8 S en:rightHand:0.2:45"`, imágenes sueltas
 node tools/audit/validar_glb.mjs          # validador de Khronos sobre los GLB activos, o los que se le pasen
 node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en tools/audit/out/laminas/ (~20 s)
 ```
@@ -49,6 +50,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Generadores de lo privado (fuera de git) | `/mnt/datos/asl-datset/derived/*/scripts`, `assets_src/avatar_asl/scripts` |
 | Línea base, decisiones, estados | `docs/audit/` |
 | Defectos de los avatares, causas y presupuesto (T15) | `docs/audit/05_AVATARES.md`; números en `avatares_t15.json` |
+| Avatares candidatos (T16, fuera de git): se ven con `?activos=i8`; los escribe `tools/avatars/avatar_i8.py` desde los activos. Criterios en D-I8-67 | `apps/web/public/models/avatar_asl_*_i8.glb`; elección en `apps/web/src/lib/aslModels.ts` |
 | Banco de fidelidad: señales, errores a propósito, láminas | `apps/web/audit/`, `tools/audit/`; láminas en `tools/audit/out/` (fuera de git). Señales que el ajuste no persigue: `tools/audit/independiente.mjs` (D-I8-48) |
 | Modo supervisión: pantalla `/review` (D-I8-64); guía para la persona en `docs/GUIA_SUPERVISION.md` | `apps/web/src/routes/review/`; E2E en `e2e/review.spec.ts` |
 | Modo supervisión: fichas, ciclo y caducidad (D-I8-63) | `apps/api/signseal_api/review*.py`, `packages/contracts/schemas/signseal-review-1.schema.json`; datos en `apps/api/var/` |
@@ -69,6 +71,8 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
   Su clave es el nombre del clip, no la palabra visible: BEFORE usa `past`.
 - `videoPoses` tiene pasos de limpieza **apagados a propósito** (`VIDEO_STEPS`, D-I8-25); solo los encienden, una por una, las palabras de los lotes (`steps` en
   `private/i8/palabras/ajustadas.json`). `SIGNSEAL_CAMINO=suave,profundidad` los enciende solo en el banco.
+- `SIGNSEAL_AVATARES=i8` hace que el banco (`fidelidad.mjs`, `deletreo.mjs`, `encuadre.mjs`, `auditoria_malla.ts`) mida los avatares candidatos y escriba en `tools/audit/out/t16/`, no en `docs/audit/`.
+- El controlador mide la nariz, el mentón y la piel de la cara en el GLB, y con eso coloca las manos: 2 mm en la barba cambian señas. Tras tocar una malla, `candidato.ts comparar`.
 - `apps/web/.artifacts` tiene enlaces de directorio a la release: escribir ahí modifica la release.
 - `pnpm build` copia `avatars/private/` y los GLB privados a `dist`: ese build no se publica ni se comparte. Lo privado nuevo va siempre bajo `/avatars/private/`: es lo único que se bloquea en la red.
 - El video del comparador no se reproduce: el bucle de `SignPlayer` pide el cuadro de `s.t` en el mismo dibujo que el avatar. Un `<video>` tendría su propio reloj.
