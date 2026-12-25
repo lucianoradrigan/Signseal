@@ -1221,7 +1221,7 @@ Escrito antes de construir el candidato. Ya se conocían las medidas de T15 (`av
 7. **El paso que no cumple se quita del candidato** y queda anotado; los límites no se mueven.
 8. **El activo no cambia:** mismos SHA-256, y sin `?activos=i8` la app pide los de siempre. Una prueba lo comprueba.
 
-**Resultado (2026-12-25).** Los candidatos cumplen todos los puntos menos uno: en Woman, PHARMACIST empieza a fallar (`contacto_manos` pasa de 24,7 a 28,1 mm, con límite 25). Tabla completa en `05_AVATARES.md`, "Candidatos de T16"; números en `avatares_t16.json`.
+**Resultado (2026-12-25).** En el primer intento, los candidatos cumplían todos los puntos menos uno (resuelto después en D-I8-68): en Woman, PHARMACIST empezaba a fallar (`contacto_manos` pasa de 24,7 a 28,1 mm, con límite 25). Tabla completa en `05_AVATARES.md`, "Candidatos de T16"; números en `avatares_t16.json`.
 
 - **El reparto del giro (puntos 3 y 5) se descartó.** Ninguno cumplió la regla del codo (el peor bajaba de 0,46 a 0,38 en Woman y de 0,41 a 0,34 en Man) ni la del salto de la manga (hasta 59–99°, con límite 30). En su lugar, la muñeca se adelgaza dentro de un puño nuevo. El controlador no cambió, y en 200 palabras ninguna muñeca visible baja de 0,75.
 - **PHARMACIST no se arregla quitando un paso.** La causan por separado la mano nueva y la unión nueva, que son las que corrigen los defectos 01, 02, 05 y 06. El activo pasaba porque la palma seguía en parte al antebrazo. El punto 7 pedía quitar el paso que no cumple. No lo hice, porque volverían 106 muñecas hundidas y 85 palabras con la piel estirada; decide la persona (P-47).
@@ -1247,6 +1247,20 @@ Escrito antes de medir el clip nuevo. Ya se sabía lo de P-47 y tres cosas más,
 4. **Después** se repite entera la comparación de D-I8-67, con el catálogo ya cambiado, y se comprueba que ninguna otra seña cambió.
 5. **Qué demuestra y qué no.** Si T16 cumple, es porque la seña se corrigió para los dos avatares, no porque el GLB cambiara: con el clip de antes, PHARMACIST seguiría fallando en el candidato.
 6. **Volver atrás:** en `activos.json`, apuntar `pharmacist` a `palabras/ajustadas_antes.json`.
+
+**Resultado (2026-12-25): cumple y está activada** (lote 232). El archivo del clip es el mismo, byte a byte (`8aea06110705`).
+
+| | Woman activo | Woman candidato | Man activo | Man candidato |
+|---|---|---|---|---|
+| Distancia entre las manos, antes → ahora (piel con piel) | 24,7 → 0 mm | 27,5 → 0 mm | 0,1 → 0 mm | 0 → 0 mm |
+| Lo que más se mete una en la otra | 0 → 3,6 mm | 0 → 4,2 mm | 1,4 → 5,7 mm | 3,6 → 6,2 mm |
+
+- **Regla de los lotes:** con los candidatos cumple entera; con los activos solo dio el motivo previsto en el punto 2.
+- **D-I8-48, con los activos:** MediaPipe baja 0,029 palmas de media (Woman sube 0,011; Man baja 0,068), la detección y los contactos mejoran, y recorrido y temblor quedan igual. A ciegas preferí la nueva, pero ese juicio vale poco: sabía que la nueva acerca las manos. No decide, porque MediaPipe basta para cumplir.
+- **A la vista,** tres ángulos y dos momentos: en Woman las manos dejan de estar separadas. Las yemas se apoyan en el borde de la palma y se hunden unos milímetros en 2 a 4 cuadros; no se cruzan.
+- **Lo que no arregla:** en la primera parte, la yema del medio derecho sigue lejos de la palma izquierda, que es el contacto propio de MEDICINE. Woman queda igual (69 → 70 mm) y **Man se aleja** (53 → 80 mm). En la repetición, Woman se acerca (45 → 18 mm) y Man casi no cambia (17 → 20 mm). El paso junta los puntos más cercanos en la imagen, no ese dedo. PHARMACIST sigue ROJA por el tamaño de su recorrido.
+- **D-I8-67, repetida entera:** ninguna letra ni palabra visible empieza a fallar ni suma otra falla con los candidatos, y ninguna medida falla en más señas. En los activos solo cambió PHARMACIST.
+- **Se repite con** `node tools/audit/cargador.mjs candidato.ts manos pharmacist`.
 
 ## Umbrales
 

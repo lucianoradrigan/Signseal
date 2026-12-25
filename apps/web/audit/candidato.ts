@@ -3,6 +3,8 @@
  *   node tools/audit/cargador.mjs candidato.ts munecas     giro de la mano respecto al antebrazo en las 200 palabras de T15, para diseñar la muñeca y el puño
  *   node tools/audit/cargador.mjs candidato.ts comparar [cuántas | glosa,glosa]    activo contra candidato con el mismo código: qué letras y palabras empiezan o dejan de fallar en el
  *       banco (S1 y S2). Todas en ~1 min con diez procesos; `cuántas`, una muestra fija; con glosas, solo esas
+ *   node tools/audit/cargador.mjs candidato.ts manos pharmacist    las dos manos de una palabra, con todos los vértices (el banco toma uno de cada tres): distancia de piel a piel en cada contacto
+ *       que el video permite, y cuánto se mete una en la otra en toda la seña. Con SIGNSEAL_ACTIVOS=<ruta>, otro manifiesto (~1 min)
  *   node tools/audit/cargador.mjs candidato.ts mirar salida.jpg "woman@i8 S en:rightHand:0.2:45:0:35" "man Y zoom:back" …
  *       una lámina con las tomas que se pidan: avatar (@i8, el candidato), letra, palabra@cuadro o pose extrema, cámara (`en:hueso:alto:giro:sube:altura`,
  *       `zoom:vista` o `cuerpo`), y si acaso `jaw=0.6`, `sin=body`, `reves`
@@ -16,10 +18,11 @@ import * as THREE from "three";
 import { ASL_CANDIDATES, ASL_MODELS } from "@/lib/playerPoses";
 import { abrirMalla, extremas, poseLetra } from "./auditoria_malla";
 import { cargarAvatar } from "./avatar";
-import { cargarCatalogo, letra, palabra, PUBLICO, WEB } from "./catalogo";
+import { buscar, cargarCatalogo, letra, palabra, PUBLICO, WEB } from "./catalogo";
 import type { Camara, TomaMalla } from "./estudio_malla";
-import type { Lado } from "./geom";
-import { medirLetra, medirPalabra, tramoDe } from "./medir";
+import type { Lado, Malla, P3 } from "./geom";
+import { medirLetra, medirPalabra, recorrer, serieDe, tramoDe } from "./medir";
+import { contactosPosibles } from "./proyeccion";
 import { refLetras } from "./referencia";
 
 const OUT = path.join(WEB, "../../tools/audit/out/t16"), LADOS: Lado[] = ["left", "right"], h = (s: string) => createHash("sha256").update(`T15:${s}`).digest("hex");
@@ -69,6 +72,35 @@ async function comparar(cuales = "0") {
   writeFileSync(path.join(OUT, "comparar.json"), JSON.stringify(out, null, 1)); console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
 }
 
+/** número de vueltas de una malla alrededor de un punto: más de 0,5, el punto está dentro (la muñeca abierta apenas cuenta, lejos del contacto) */
+function vueltas(p: P3, M: Malla): number {
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), o = new THREE.Vector3(...p), n = new THREE.Vector3(); let s = 0;
+  for (const [i, j, k] of M.tris) { a.set(...M.pos[i]).sub(o); b.set(...M.pos[j]).sub(o); c.set(...M.pos[k]).sub(o); const x = a.length(), y = b.length(), z = c.length(); s += 2 * Math.atan2(a.dot(n.crossVectors(b, c)), x * y * z + a.dot(b) * z + b.dot(c) * x + c.dot(a) * y); }
+  return s / (4 * Math.PI);
+}
+/** D-I8-68: ¿se tocan de verdad las dos manos, o se atraviesan? */
+async function manos(glosa: string) {
+  const cat = await cargarCatalogo(), s = buscar(cat, glosa); if (!s) throw new Error(`¿${glosa}?`);
+  const a = await palabra(cat, s); if (!a.ref) throw new Error(`${glosa}: su video no está en esta máquina`);
+  const { serie, cara } = serieDe(a, a.ref), T = contactosPosibles(serie, cara, a.ref.hombros, tramoDe(a)).manos, mm = (x: number) => (1000 * x).toFixed(1), v = new THREE.Vector3(), c = new THREE.Vector3(), t3 = new THREE.Triangle();
+  console.log(`${a.glosa} · clip ${a.sha256} · ${a.poses.length} cuadros · contactos posibles: ${T.map((q) => `${q.a}–${q.b}`).join(", ") || "ninguno"}`);
+  for (const [n, f] of (["woman", "man"] as const).flatMap((q) => [[q, ASL_MODELS[q]], [`${q}@i8`, ASL_CANDIDATES[q]]])) {
+    const av = await cargarAvatar(path.join(PUBLICO, f)), D: number[] = []; let hondo = 0, cuando = -1, cuadros = 0;
+    recorrer(av, a, (t) => {
+      const H = av.cuadro().mano; if (Math.min(...H.left.flatMap((p) => H.right.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])))) > 0.09) { D[t] = Infinity; return; }   // ni los huesos están cerca
+      const L = av.malla("left"), R = av.malla("right"), caja = (M: Malla) => new THREE.Box3().setFromPoints(M.pos.map((p) => new THREE.Vector3(...p))), bl = caja(L).expandByScalar(0.045), br = caja(R).expandByScalar(0.045); D[t] = Infinity; if (!bl.intersectsBox(br)) return;
+      const zona = bl.intersect(br), cerca = (M: Malla) => M.pos.map((p) => zona.containsPoint(v.set(...p)));   // solo importa donde las dos se acercan
+      let m = 0; for (const [A, B] of [[L, R], [R, L]] as const) {
+        const ca = cerca(A), cb = cerca(B), P = A.pos.filter((_, i) => ca[i]), d = P.map(() => Infinity), G = B.tris.filter((x) => x.some((i) => cb[i])).map((x) => x.map((i) => new THREE.Vector3(...B.pos[i])));
+        P.forEach((p, i) => { v.set(...p); for (const g of G) { const r = Math.min(d[i], 0.045) + 0.012; if (Math.abs(g[0].x - v.x) > r || Math.abs(g[0].y - v.y) > r || Math.abs(g[0].z - v.z) > r) continue; t3.set(g[0], g[1], g[2]); t3.closestPointToPoint(v, c); d[i] = Math.min(d[i], c.distanceTo(v)); } D[t] = Math.min(D[t], d[i]); });
+        P.forEach((p, i) => { if (d[i] < 0.02 && d[i] > m && vueltas(p, B) > 0.5) m = d[i]; });
+      }
+      if (m > 0.0005) cuadros++; if (m > hondo) { hondo = m; cuando = t; }
+    });
+    console.log(`${n.padEnd(9)} ${T.map((q) => `${q.a}–${q.b}: a ${mm(Math.min(...D.slice(Math.max(0, q.a - 3), q.b + 3)))} mm`).join(", ")} · una se mete en la otra ${mm(hondo)} mm como mucho${cuando < 0 ? "" : ` (cuadro ${cuando}; ${cuadros} cuadros)`}`);
+  }
+}
+
 async function mirar(salida: string, pedidas: string[]) {
   const cat = await cargarCatalogo(), E = new Map(extremas(cat).map((e) => [e.id, e.poses])), PX = 420, dir = path.join(OUT, "mirar");
   const poses = async (p: string) => { if (/^[A-Z]$/.test(p)) return poseLetra(cat, p); if (E.has(p)) return E.get(p)!; const [g, i] = p.split("@"), s = cat.signs.find((x) => x.glosa === g.replaceAll("_", " ")); if (!s) throw new Error(`¿${p}?`); return (await palabra(cat, s)).poses.slice(Math.max(0, +i - 8), +i + 1); };
@@ -92,6 +124,7 @@ export default async function ([que, ...r]: string[]) {
   if (que === "munecas") await munecas();
   else if (que === "comparar") await comparar(r[0]);
   else if (que === "parte") await parteComparar(+r[0], +r[1], r[2], r[3]);
+  else if (que === "manos") await manos(r.join(" "));
   else if (que === "mirar") await mirar(path.resolve(WEB, "../..", r[0]), r.slice(1));
-  else throw new Error("munecas | comparar | mirar");
+  else throw new Error("munecas | comparar | manos | mirar");
 }

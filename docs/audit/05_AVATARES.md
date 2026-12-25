@@ -154,8 +154,8 @@ Los escribe `tools/avatars/avatar_i8.py` a partir de los activos, sin Blender. L
 | Medida | Woman | Man | ¿Cumple? |
 |---|---|---|---|
 | Letras sin fallas, de 26 | 26 → 26 | 26 → 26 | Sí |
-| Palabras sin fallas, de 1 951 | 1 516 → 1 525 | 1 555 → 1 556 | |
-| Palabras que **empiezan** a fallar | **1: PHARMACIST** | 0 | **No en Woman** |
+| Palabras sin fallas, de 1 951 | 1 516 → 1 526 | 1 555 → 1 556 | |
+| Palabras que **empiezan** a fallar | 0 (PHARMACIST se corrigió aparte) | 0 | Sí |
 | Medidas que fallan en más señas | ninguna | ninguna | Sí |
 | M1 y M2 | aciertan igual | aciertan igual | Sí |
 | Piel estirada: peor letra · palabras con 10 o más | 39 → 0 · 85 → 0 | 0 → 0 · 0 → 0 | Sí |
@@ -174,7 +174,7 @@ Los escribe `tools/avatars/avatar_i8.py` a partir de los activos, sin Blender. L
 
 "Palabras sin fallas" sale del banco oficial, con todas sus medidas. Las letras y palabras viejas, que ya nadie ve, también se midieron: ahí empieza a fallar AWFUL (Woman), otras 5 palabras suman una segunda falla, y `atraviesa` falla en 3 letras más en Woman y en 1 más en Man.
 
-**PHARMACIST.** El banco pide que las manos se acerquen a 25 mm o menos. En el activo están a 24,7 mm; en el candidato, a 28,1. El activo pasaba por el defecto: parte de la palma seguía al antebrazo y quedaba 3 mm más cerca. En imagen la seña se ve igual. No moví el límite (P-47).
+**PHARMACIST.** En el primer intento empezaba a fallar en Woman: las manos quedaban a 28,1 mm, con límite 25. En el avatar activo estaban a 24,7, tampoco se tocaban, y en el video sí se tocan. Se corrigió la seña, no el límite ni el GLB: ahora se tocan en los dos avatares, activos y candidatos (D-I8-68). **Con la versión anterior de la seña, el candidato volvería a fallar ahí.**
 
 ### Lo que se probó y se descartó
 

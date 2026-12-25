@@ -28,7 +28,7 @@ node tools/audit/lotes.mjs                # lotes de palabras (T11 y T12): causa
 node tools/audit/revision.mjs lista       # qué señas debe revisar una persona (P-22): escribe docs/audit/revision_p22.json; la página se arma con pagina_revision.ts
 node tools/audit/fluidez.mjs --desglose   # fps con la tarjeta gráfica, con el build abierto en 4173 (~2 min); se detiene si otro programa la ocupa
 node tools/audit/cargador.mjs auditoria_malla.ts matriz    # malla de los avatares (T15); también extremas, medidas, defectos, giro… (~1,5 min todo); el uso está al inicio del archivo
-node tools/audit/cargador.mjs candidato.ts comparar   # avatar activo contra candidato en todo el catálogo (~2 min); con `mirar salida.jpg "man@i8 S en:rightHand:0.2:45"`, imágenes sueltas
+node tools/audit/cargador.mjs candidato.ts comparar   # avatar activo contra candidato en todo el catálogo (~2 min); con `mirar salida.jpg "man@i8 S en:rightHand:0.2:45"`, imágenes sueltas; con `manos pharmacist`, si las dos manos se tocan o se atraviesan (~1 min)
 node tools/audit/validar_glb.mjs          # validador de Khronos sobre los GLB activos, o los que se le pasen
 node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en tools/audit/out/laminas/ (~20 s)
 ```

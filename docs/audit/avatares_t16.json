@@ -479,7 +479,7 @@
    "medidas": 1951,
    "sin_fallas": [
     1551,
-    1561
+    1562
    ],
    "por_medida": {
     "dedos": [
@@ -496,7 +496,7 @@
     ],
     "contacto_manos": [
      30,
-     30
+     29
     ],
     "yemas": [
      131,
@@ -523,15 +523,7 @@
      12
     ]
    },
-   "empiezan_a_fallar": [
-    {
-     "glosa": "pharmacist",
-     "contacto_manos": [
-      0.025,
-      0.028
-     ]
-    }
-   ]
+   "empiezan_a_fallar": []
   },
   {
    "avatar": "man",

@@ -4853,6 +4853,9 @@
 ]},
 { "lote": 231, "causa": "HELLO ajustada, sola (P-29, T14)", "fecha": "2026-12-24", "ajuste": 8, "activadas": 1, "sin_fallas": 1, "palabras": [
  {"glosa":"hello","resultado":"activada","desde":"el de hoy","sha256":"7ab284268ffe","pasos":"soft+depth","independiente":{"mediapipe":1,"deteccion":0,"contactos":0,"amplitud":0,"temblor":0,"imagen":1},"forma":{"hoy":[0.13,0.185],"nuevo":[0.05,0.07]}}
+]},
+{ "lote": 232, "causa": "PHARMACIST sola: las manos se tocan; medida con los avatares candidatos (P-47, D-I8-68)", "fecha": "2026-12-25", "ajuste": 7, "activadas": 1, "sin_fallas": 1, "palabras": [
+ {"glosa":"pharmacist","resultado":"activada","desde":"el de hoy","sha256":"8aea06110705","pasos":"soft+depth+face+skin+hands","independiente":{"mediapipe":1,"deteccion":1,"contactos":1,"amplitud":0,"temblor":0,"imagen":1},"forma":{"hoy":[0.137,0.339],"nuevo":[0.137,0.339]},"gana":["contacto_manos (W)"]}
 ]}
 ]
 }

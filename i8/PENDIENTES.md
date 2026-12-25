@@ -462,18 +462,19 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 
 ## P-46 (T16). ¿Se activan los avatares candidatos?
 
-- **Situación:** hay una versión corregida de Woman y de Man. Mejora la muñeca, las manos de Woman, las puntas de los dedos, la manga, la barba y el cuello. Un punto no cumple: P-47.
+- **Situación:** hay una versión corregida de Woman y de Man. Mejora la muñeca, las manos de Woman, las puntas de los dedos, la manga, la barba y el cuello. Ninguna seña empieza a fallar.
 - **Elegido:** no activarlos. Se ven solo con `?activos=i8`, con el aviso "Preview signer (not final)".
 - **Para verlos:** `pnpm dev` y abrir `http://localhost:5173/look-up?activos=i8`. La pestaña lo recuerda; `?activos=no` vuelve a los actuales. Conviene mirar S, V, SMART, CHICKEN y PHARMACIST, y la boca de Man al hablar.
 - **Para activarlos** hay que apuntar a los archivos `_i8` en `ASL_MODELS` (`apps/web/src/lib/playerPoses.ts`) y `GLB` (`apps/api/signseal_api/review_assets.py`), y en las listas de `smoke.mjs`, `e2e/avatars.ts` e `inventario.mjs`. Después, medir con `node tools/audit/fidelidad.mjs --todo --json docs/audit/fidelidad_medida.json` y `pnpm audit:states`.
 - **Qué cambia:** las aprobaciones de `/review` son por GLB, así que las hechas con los actuales caducan. Conviene decidirlo **antes** de la prueba piloto (P-41).
 - **Para volver atrás:** deshacer ese cambio. Los GLB actuales no se tocan.
 
-## P-47 (T16). ¿Se acepta que PHARMACIST falle en Woman con el avatar candidato?
+## P-47 (T16). PHARMACIST fallaba en Woman con el avatar candidato
 
-- **Situación:** el banco pide que las manos se acerquen a 25 mm. Hoy están a 24,7; con el candidato, a 28,1. En imagen se ve igual. Hoy pasa por un defecto: parte de la palma sigue al antebrazo.
-- **Elegido:** no mover el límite ni deshacer la corrección. T16 queda PARCIAL por esto.
-- **Opciones:** aceptarlo (10 palabras dejan de fallar en Woman y 1 empieza), o reajustar el clip de PHARMACIST con el procedimiento de T12 después de activar el candidato. Recomiendo la segunda.
+- **Resuelto en el segundo intento de T16, sin mover el límite (D-I8-68).** En el video las manos se tocan; en Woman quedaban separadas también con el avatar activo. Se encendió en esa palabra el paso que ya junta las manos en otras. Ahora se tocan en los dos avatares, activos y candidatos.
+- **Esto cambia lo que se ve hoy en PHARMACIST,** no solo el candidato.
+- **Para opinar:** falta un detalle de la seña. El dedo medio derecho no llega a la palma izquierda en la primera parte, y en Man queda más lejos que antes (de 53 a 80 mm). La palabra sigue ROJA y con aviso.
+- **Para volver atrás:** en `apps/web/public/avatars/private/i8/activos.json`, apuntar `pharmacist` a `palabras/ajustadas_antes.json`. Está probado: vuelven los valores de antes, y con ellos la falla del candidato.
 
 ## P-48 (T16). ¿Gusta el aspecto de los candidatos?
 
