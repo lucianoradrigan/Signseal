@@ -1159,6 +1159,34 @@ Escrito antes de medir, por decisión de la persona. Sustituye el punto 5 de D-I
 - **El +13,8 % de T18 no volvió a salir.** Fue contra el servidor de desarrollo y con la máquina cargada, y esa situación no se repitió aquí: su causa sigue sin conocerse.
 - **No cubierto:** otras tarjetas, teléfonos y pantallas de más de 60 Hz. El navegador de la prueba no abre ventana; usa la misma tarjeta, pero no pasa por el escritorio. La memoria se midió sin tarjeta, como en D-I8-62. JavaScript sube unos 0,3 MB por seña en las 30; no se midió aquí una sesión más larga.
 
+## D-I8-66 — Auditoría de los avatares: qué se mide y cómo se da la prioridad (T15, 2026-12-25)
+
+Escrito antes de programar las medidas y de dibujar la matriz. Ya se conocían la topología de T05 (`geometria.json`), las membranas de Woman (T07 y T08), la ranura de la U y la B (P-12), la asimetría del esqueleto (P-18) y el resultado del validador de Khronos (0 errores y 4 avisos por GLB).
+
+1. **Qué.** Los dos GLB activos, solo lectura: `avatar_asl_mujer.glb` `660a4cf7…3587` y `avatar_asl_hombre.glb` `53e16950…4a26a`. Al terminar se comprueba que su SHA-256 no cambió.
+2. **Matriz.** 26 letras × Woman y Man × 4 vistas (frente, lado, palma, dorso), con la cámara, las luces, el contorno y la mano suelta del zoom de la app. J y Z, a la mitad del trazo. Se miran todas las imágenes.
+3. **Poses extremas.** Puño (S), pinza (F), dedos cruzados (R), mano abierta (5), muñeca a 80° de flexión, 70° de extensión, 35° y −20° de lado, giro del antebrazo a ±80°, brazo levantado por encima de la cabeza, codo muy doblado, brazo cruzado delante del pecho, mano en el mentón, la mejilla y la frente; y en la cara, ojos cerrados y boca abierta. Se ven de frente,
+   a ±45°, de lado y desde atrás, porque la cámara del cuerpo gira entera.
+4. **Medidas:**
+
+   | Medida | Cómo | Cuenta como defecto |
+   |---|---|---|
+   | Revés a la vista | Se pinta cada triángulo según qué cara enseña. Si se ve el revés, hay un hueco o un triángulo dado vuelta | Mancha de 25 píxeles juntos o más, en una imagen de 640 × 640 |
+   | Piel estirada | La de T05: arista de más de 8 mm y más de 3 veces su largo en reposo | 1 triángulo o más, si se ve |
+   | Articulación hundida | Distancia del dorso de la articulación a su centro, entre la del reposo: nudillo, media y última de cada dedo, muñeca y codo | Menos de 0,75. Menos de 0,60 es grave |
+   | Dedos que se atraviesan | `atraviesa`, el límite de siempre (D-I8-13) | Más del límite |
+   | Dedos que no cierran | `cierre` en S y A, el límite de siempre | Más de 0,17 palmas |
+   | Ranura en la base | `ranura` desde el nudillo, en U y B | Más de 0,04 palmas |
+   | Simetría | Largo de cada hueso, izquierda contra derecha | Más del 2 % |
+
+5. **Bordes abiertos.** Cada contorno se clasifica por dónde está y por si alguna imagen enseña el revés por ahí. Uno que nunca se ve (piel bajo la ropa, cuello, pestañas) no es un defecto.
+6. **Cuánto pasa de verdad.** Las poses extremas no dicen si importa. En 200 palabras al azar (hash `T15:<palabra>`), 6 cuadros de cada una, se mide piel estirada y articulación hundida en los dos avatares.
+7. **La medida se prueba.** Con un triángulo grande dado vuelta, un parche quitado y los pesos de un nudillo cambiados a propósito, cada medida debe notar el suyo.
+8. **Prioridad:** **alta**, si se ve de frente o en el zoom, a tamaño normal, en una letra o en una palabra corriente, y estorba para leer la mano o parece un error. **Media**, si se ve al girar la cámara o en pocas señas, sin cambiar la forma. **Baja**, si solo se ve muy de cerca o en poses que la app no usa, o si es técnico y no se ve.
+9. **Presupuesto, fijado antes de T16.** El de la especificación sigue siendo el techo: 15 MB, 60 000 triángulos, texturas de 2 048 píxeles, 8 materiales y 12 dibujos por cuadro. Para los `*_i8.glb` se pide además: **6 MB o menos** cada uno, **no más de 60 000 triángulos en Man ni de 56 000 en Woman**, **6 500 o menos por mano**, 4 huesos por vértice, y los mismos nombres de
+   huesos, de `hand_left` y `hand_right`, y de las 52 expresiones.
+10. **Nada se corrige en T15.** Las imágenes quedan en `tools/audit/out/t15/`, fuera de git, porque los GLB tampoco están en git. El informe dice con qué orden se rehacen.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
