@@ -54,8 +54,8 @@ export function plainPath(url: string): string | null {
   try { for (let i = 0; i < 4; i++) { const q = decodeURIComponent(p); if (q === p) break; p = q; } } catch { return null; }
   return path.posix.normalize(`/${p.replace(/\\/g, "/")}`);
 }
-/** ¿llega a algo privado? También por `/@fs/…` y por las láminas del banco, que llevan fotogramas de los videos */
-export const isPrivate = (p: string) => /\/(avatars\/private|tools\/audit\/out)(\/|$)/i.test(p);
+/** ¿llega a algo privado? También por `/@fs/…`, por las láminas del banco, que llevan fotogramas de los videos, y por el modo supervisión (T19), que se usa solo desde aquí */
+export const isPrivate = (p: string) => /\/(avatars\/private|tools\/audit\/out|api\/v1\/review)(\/|$)/i.test(p);
 /** ¿la petición sale de esta máquina y va dirigida a ella? El nombre se mira también, porque una página ajena puede apuntar el suyo a 127.0.0.1 */
 export function isLocal(req: Pick<IncomingMessage, "headers"> & { socket: { remoteAddress?: string } }): boolean {
   const a = req.socket.remoteAddress ?? "", host = (req.headers.host ?? "").replace(/:\d+$/, "").toLowerCase();

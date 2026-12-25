@@ -37,11 +37,16 @@ services:
       # captura T3: sin clave la API responde 403 (deshabilitada); definirla solo para una sesión invitada
       SIGNSEAL_CAPTURE_KEY: ${SIGNSEAL_CAPTURE_KEY:-}
       SIGNSEAL_LAN_URL: ${SIGNSEAL_LAN_URL:-}
+      # modo supervisión (I8, T19): sin clave está apagado y su API responde 404
+      SIGNSEAL_REVIEW_KEY: ${SIGNSEAL_REVIEW_KEY:-}
+      SIGNSEAL_PUBLIC_DIR: /site
     volumes:
       - type: bind
         source: *release
         target: /models
         read_only: true
+      # lo que sirve Caddy: de aquí sale si una aprobación sigue valiendo
+      - ./var/site:/site:ro
       - api_data:/data
 
 volumes:

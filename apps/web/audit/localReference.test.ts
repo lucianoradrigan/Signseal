@@ -19,7 +19,10 @@ describe("a quién se sirve lo privado", () => {
   ] as [string, string, Record<string, string>][])("no a %s", (_, a, h) => expect(isLocal(pide(a, h))).toBe(false));
 
   it.each(["/avatars/private/lhts/index.json", "/avatars/private", "//avatars//private/x", "/avatars/%70rivate/x", "/avatars/%2570rivate/x", "/AVATARS/Private/x", "/avatars/x/../private/x", "/avatars\\private\\x", "/@fs/home/a/apps/web/public/avatars/private/x?import", "/@fs/home/a/tools/audit/out/laminas/x.jpg", "/avatars/%2e/private/x"])("%s es privado", (u) => expect(isPrivate(plainPath(u)!)).toBe(true));
-  it.each(["/", "/avatars/clips.json", "/avatars/privateer.json", "/words?w=/avatars/private/"])("%s no", (u) => expect(isPrivate(plainPath(u)!)).toBe(false));
+  it.each(["/api/v1/review", "/api/v1/review/items", "//api/v1/review/items", "/api/v1/%72eview/items", "/api/v1/%2572eview/export", "/api/v1/x/../review/items", "/API/v1/Review/items?x=1"])("el modo supervisión también es privado (T19): %s", (u) => {
+    expect(isPrivate(plainPath(u)!)).toBe(true); expect(pedir(u, "192.168.1.20")).toMatchObject({ statusCode: 404, sigue: false, cuerpo: "" }); expect(pedir(u).sigue).toBe(true);
+  });
+  it.each(["/", "/api/v1/health", "/api/v1/reviewer", "/review", "/avatars/clips.json", "/avatars/privateer.json", "/words?w=/avatars/private/"])("%s no", (u) => expect(isPrivate(plainPath(u)!)).toBe(false));
   it("una ruta que no se puede leer no pasa", () => expect(plainPath("/avatars/%E0%A4%A")).toBeNull());
 
   const pedir = (url: string, de = "127.0.0.1", method = "GET") => { const r = { statusCode: 200, h: {} as Record<string, string>, sigue: false, cuerpo: "" }; privateMaterial("/no/existe")(

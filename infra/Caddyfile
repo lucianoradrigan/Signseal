@@ -85,6 +85,11 @@ localhost {
 		header Cache-Control "no-store"
 		respond 404
 	}
+	# el modo supervisión se usa solo desde esta máquina, aunque se sepa la clave (I8, T19; D-I8-63)
+	handle /api/v1/review* {
+		header Cache-Control "no-store"
+		respond 404
+	}
 	# y, por si una ruta disfrazada pasa la regla de arriba, la carpeta no existe para esta puerta
 	import app /srv/avatars/private
 }
