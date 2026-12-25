@@ -22,7 +22,7 @@ export function addAslLights(scene: THREE.Object3D) {
   const fill = new THREE.DirectionalLight(0xeef2ff, keyI * 0.4); fill.position.set(-1.6, 1.0, 2.2);
   const rim = new THREE.DirectionalLight(0xffc89a, 1.6); rim.position.set(0.4, 2.2, -2.6);
   const amb = new THREE.HemisphereLight(0xffffff, 0xd9d2c8, 0.45);
-  const back = new THREE.DirectionalLight(0xe6edff, 0); back.position.set(-1.4, 0.9, -2.2);
+  const back = new THREE.HemisphereLight(0xfff1e4, 0x000000, 0); back.position.set(0, 0.3, -1);   // sin brillo: una direccional desde atrás hacía destellar el costado de la ropa
   g.add(key, fill, rim, amb, back);
   scene.add(g);
   return g;

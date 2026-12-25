@@ -1,22 +1,26 @@
 /**
  * T16 (D-I8-67): datos para construir los avatares candidatos y comparación con los activos. Solo lee los GLB; escribe en tools/audit/out/t16/ (fuera de git).
  *   node tools/audit/cargador.mjs candidato.ts munecas     giro de la mano respecto al antebrazo en las 200 palabras de T15, para diseñar la muñeca y el puño
+ *   node tools/audit/cargador.mjs candidato.ts comparar [cuántas | glosa,glosa]    activo contra candidato con el mismo código: qué letras y palabras empiezan o dejan de fallar en el
+ *       banco (S1 y S2). Todas en ~1 min con diez procesos; `cuántas`, una muestra fija; con glosas, solo esas
  *   node tools/audit/cargador.mjs candidato.ts mirar salida.jpg "woman@i8 S en:rightHand:0.2:45:0:35" "man Y zoom:back" …
  *       una lámina con las tomas que se pidan: avatar (@i8, el candidato), letra, palabra@cuadro o pose extrema, cámara (`en:hueso:alto:giro:sube:altura`,
  *       `zoom:vista` o `cuerpo`), y si acaso `jaw=0.6`, `sin=body`, `reves`
  */
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { promisify } from "node:util";
 import * as THREE from "three";
 import { ASL_CANDIDATES, ASL_MODELS } from "@/lib/playerPoses";
 import { abrirMalla, extremas, poseLetra } from "./auditoria_malla";
 import { cargarAvatar } from "./avatar";
-import { cargarCatalogo, palabra, PUBLICO, WEB } from "./catalogo";
+import { cargarCatalogo, letra, palabra, PUBLICO, WEB } from "./catalogo";
 import type { Camara, TomaMalla } from "./estudio_malla";
 import type { Lado } from "./geom";
-import { tramoDe } from "./medir";
+import { medirLetra, medirPalabra, tramoDe } from "./medir";
+import { refLetras } from "./referencia";
 
 const OUT = path.join(WEB, "../../tools/audit/out/t16"), LADOS: Lado[] = ["left", "right"], h = (s: string) => createHash("sha256").update(`T15:${s}`).digest("hex");
 
@@ -36,6 +40,33 @@ async function munecas() {
     }
   }
   mkdirSync(OUT, { recursive: true }); writeFileSync(path.join(OUT, "munecas.json"), JSON.stringify(filas)); console.log(`${S.length} palabras, ${filas.length} muestras`);
+}
+
+type Valores = Record<string, { v: number | null; ok: boolean | null }>;
+type Fila = { tipo: string; glosa: string; id: string; q: string; antes: Valores; ahora: Valores };
+async function parteComparar(parte: number, de: number, cuales: string, salida: string) {
+  const lista = Number.isNaN(+cuales) ? new Set(cuales.replaceAll("_", " ").split(",")) : null, cuantas = lista ? 0 : +cuales;
+  const cat = await cargarCatalogo(), refs = refLetras(), S = cat.signs.filter((s) => !lista || lista.has(s.glosa)).sort((a, b) => (h(a.glosa) < h(b.glosa) ? -1 : 1)).slice(0, cuantas || undefined).filter((_, i) => i % de === parte), F: Fila[] = [];
+  const V = (m: { s1: { id: string; valor: number; ok: boolean | null }[]; s2: { id: string; valor: number; ok: boolean | null }[] }): Valores => Object.fromEntries([...m.s1, ...m.s2].map((r) => [r.id, { v: Number.isFinite(r.valor) ? r.valor : null, ok: r.ok }]));
+  for (const q of ["woman", "man"] as const) {
+    const [a, b] = await Promise.all([ASL_MODELS[q], ASL_CANDIDATES[q]].map((f) => cargarAvatar(path.join(PUBLICO, f))));
+    if (parte === 0) for (const L of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") { const x = letra(cat, L), r = refs?.[L] ?? null; F.push({ tipo: "letra", glosa: L, id: L, q, antes: V(await medirLetra(a, x, L, r, null)), ahora: V(await medirLetra(b, x, L, r, null)) }); }
+    for (const s of S) { const x = await palabra(cat, s); F.push({ tipo: "palabra", glosa: s.glosa, id: x.id, q, antes: V(await medirPalabra(a, x, null)), ahora: V(await medirPalabra(b, x, null)) }); }
+  }
+  writeFileSync(salida, JSON.stringify(F));
+}
+async function comparar(cuales = "0") {
+  const N = 10, dir = path.join(OUT, "comparar"), t0 = Date.now(); mkdirSync(dir, { recursive: true });
+  await Promise.all(Array.from({ length: N }, (_, i) => promisify(execFile)("node", [path.join(WEB, "../../tools/audit/cargador.mjs"), "candidato.ts", "parte", String(i), String(N), cuales, path.join(dir, `${i}.json`)], { maxBuffer: 1 << 26 })));
+  const F = Array.from({ length: N }, (_, i) => JSON.parse(readFileSync(path.join(dir, `${i}.json`), "utf8")) as Fila[]).flat(), falla = (v: Valores) => Object.entries(v).filter(([, x]) => x.ok === false).map(([k]) => k), out: unknown[] = [];
+  for (const q of ["woman", "man"]) for (const t of ["letra", "palabra"]) {
+    const G = F.filter((f) => f.q === q && f.tipo === t), ids = [...new Set(G.flatMap((f) => Object.keys(f.antes)))], limpias = (k: "antes" | "ahora") => G.filter((f) => !falla(f[k]).length).length;
+    const nuevas = G.filter((f) => !falla(f.antes).length && falla(f.ahora).length), medidas = Object.fromEntries(ids.map((id) => [id, [G.filter((f) => f.antes[id]?.ok === false).length, G.filter((f) => f.ahora[id]?.ok === false).length]]).filter(([, x]) => (x as number[])[0] || (x as number[])[1]));
+    console.log(`${q} · ${G.length} ${t}s: sin fallas ${limpias("antes")} → ${limpias("ahora")}; empiezan a fallar ${nuevas.length}; por medida ${Object.entries(medidas).map(([k, x]) => `${k} ${(x as number[]).join("→")}`).join(", ")}`);
+    for (const f of nuevas) for (const k of falla(f.ahora)) console.log(`   ${f.glosa}: ${k} ${f.antes[k]?.v} → ${f.ahora[k].v}`);
+    out.push({ avatar: q, tipo: t, medidas: G.length, sin_fallas: [limpias("antes"), limpias("ahora")], por_medida: medidas, empiezan_a_fallar: nuevas.map((f) => ({ glosa: f.glosa, ...Object.fromEntries(falla(f.ahora).map((k) => [k, [f.antes[k]?.v, f.ahora[k].v]])) })) });
+  }
+  writeFileSync(path.join(OUT, "comparar.json"), JSON.stringify(out, null, 1)); console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
 }
 
 async function mirar(salida: string, pedidas: string[]) {
@@ -59,6 +90,8 @@ L.save(o,quality=88)`;
 
 export default async function ([que, ...r]: string[]) {
   if (que === "munecas") await munecas();
+  else if (que === "comparar") await comparar(r[0]);
+  else if (que === "parte") await parteComparar(+r[0], +r[1], r[2], r[3]);
   else if (que === "mirar") await mirar(path.resolve(WEB, "../..", r[0]), r.slice(1));
-  else throw new Error("munecas | mirar");
+  else throw new Error("munecas | comparar | mirar");
 }

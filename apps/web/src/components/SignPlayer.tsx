@@ -14,6 +14,7 @@ import {
   BONE_INDEX, BONES, decodeClip, RIG_CFG, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
+import { aslAvailable, aslParam, type AslModels, chooseModels } from "@/lib/aslModels";
 import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION } from "@/lib/letters";
 import { reducedMotion } from "@/lib/device";
@@ -61,29 +62,6 @@ function withIdle(p: RigPose, t: number): RigPose {
   return q;
 }
 
-/**
- * `slow`: al cambiar a un valor > 0 reproduce desde el inicio a 0,25× (botón "slow motion" de la devolución, I2.3).
- * `compact`: sin barra de cámara ni ayuda de teclado (junto a la cámara del usuario).
- */
-// I7: parámetros del visor ASL (avatar, model, manobase): la URL manda y se recuerdan en la pestaña;
-// ?avatar=legacy vuelve a los avatares de I3–I5 (y olvida model/manobase) hasta que la URL diga otra cosa.
-const ASL_KEYS = ["avatar", "model", "manobase"] as const;
-let aslProbe: Promise<boolean> | null = null;
-/** I7: los avatares nuevos son los de siempre si sus GLB están en esta máquina; si no, los de I3–I5 */
-function aslAvailable(): Promise<boolean> {
-  aslProbe ??= Promise.all(Object.values(ASL_MODELS).map((u) => fetch(u, { method: "HEAD" }).then((r) => r.ok && !(r.headers.get("content-type") ?? "").includes("text/html")).catch(() => false)))
-    .then((a) => a.every(Boolean));
-  return aslProbe;
-}
-function aslParam(k: (typeof ASL_KEYS)[number]): string | null {
-  const u = new URLSearchParams(location.search);
-  try {
-    const av = u.get("avatar");
-    if (av !== null) for (const key of ASL_KEYS) { const v = key === "avatar" ? av : av === "asl" ? u.get(key) : null; if (v === null) sessionStorage.removeItem(`signseal.asl.${key}`); else sessionStorage.setItem(`signseal.asl.${key}`, v); }
-    return sessionStorage.getItem(`signseal.asl.${k}`);
-  } catch { return u.get(k); }
-}
-
 /** true si se muestran los avatares nuevos (sus GLB están en esta máquina y no se pidió ?avatar=legacy) */
 export function useAslAvatars(): boolean {
   const wanted = useMemo(() => aslParam("avatar") !== "legacy", []);
@@ -92,6 +70,8 @@ export function useAslAvatars(): boolean {
   return wanted && ok;
 }
 /**
+ * `slow`: al cambiar a un valor > 0 reproduce desde el inicio a 0,25× (botón "slow motion" de la devolución, I2.3).
+ * `compact`: sin barra de cámara ni ayuda de teclado (junto a la cámara del usuario).
  * `handOnly` (deletreo): el recuadro muestra solo la mano, sin brazo ni cuerpo.
  * `transFrames`: cuadros de transición entre clips (deletreo a distinta velocidad); `handZoom`: recuadro al lado del
  * avatar con la cámara cerca de las manos activas (Words); `rest`: en un deletreo, el brazo sube y baja (false: la letra
@@ -132,7 +112,9 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   // I7 (pedido del usuario): por defecto solo los avatares nuevos Woman / Man; ?avatar=legacy vuelve a los anteriores
   const aslWanted = useMemo(() => aslParam("avatar") !== "legacy", []);
   const [aslOk, setAslOk] = useState<boolean | null>(aslWanted ? null : false);
-  useEffect(() => { if (aslWanted) void aslAvailable().then(setAslOk); }, [aslWanted]);
+  // I8 (T16): `?activos=i8` enseña los avatares candidatos; sin él, los activos
+  const [asl, setAsl] = useState<{ models: AslModels; preview: null | "shown" | "missing" }>({ models: ASL_MODELS, preview: null });
+  useEffect(() => { if (aslWanted) void aslAvailable().then(async (ok) => { if (ok) setAsl(await chooseModels()); setAslOk(ok); }); }, [aslWanted]);
   const aslMode = aslOk === true;
   // I7: mano base en las señas sobre la otra mano: experimental (&manobase=1); por defecto el clip tal cual, como el likeness
   const baseMode = aslMode && aslParam("manobase") === "1";
@@ -297,7 +279,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
             if (aslScene) {
               const { loadAslModel } = await import("@/avatar/load");
               const { createAvatarController } = await import("@/avatar/controller");
-              const model = await loadAslModel(renderer, v === "man" ? ASL_MODELS.man : ASL_MODELS.woman, (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
+              const model = await loadAslModel(renderer, asl.models[v === "man" ? "man" : "woman"], (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
               if (disposed || mine !== asked) { releaseModel(model.root); return; }
               const ctl = createAvatarController(model);
               if (dbg) (window as unknown as { __aslCtl?: unknown }).__aslCtl = ctl;   // diagnóstico (?debug=1)
@@ -307,7 +289,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
               presets.rig = { pos: f.position.clone(), target: f.target.clone() }; if (turned) respin(turned);
               glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), idle: (on) => ctl.setIdle(on), id: v,
                 base: (b, m) => ctl.setBaseHand(b && { side: m ? "right" : "left", at: [m ? -b.at[0] : b.at[0], b.at[1], b.at[2]], shift: [m ? -b.shift[0] : b.shift[0], b.shift[1], b.shift[2]], palm: b.palm, shape: b.shape, dom: b.dom }),
-                baseU: (u) => ctl.setBaseProgress(u), scale: ctl.reach.scale.body, hands: zoomCam?.handReader(model.root) }; lastBase = undefined; zoomer?.cut(); loading = false; setStatus(""); setAvatar("ready"); setGlbUrl({ view: v, url: v === "man" ? ASL_MODELS.man : ASL_MODELS.woman }); clearAvatarError();
+                baseU: (u) => ctl.setBaseProgress(u), scale: ctl.reach.scale.body, hands: zoomCam?.handReader(model.root) }; lastBase = undefined; zoomer?.cut(); loading = false; setStatus(""); setAvatar("ready"); setGlbUrl({ view: v, url: asl.models[v === "man" ? "man" : "woman"] }); clearAvatarError();
               return;
             }
             const m = await import("./player/glbAvatar");
@@ -494,6 +476,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
           {flags && fidelity === "unreviewed" && <Badge tone="amber" data-testid="fidelity-unreviewed">Not reviewed yet</Badge>}
           {flags && fidelity === "low" && <Badge tone="rose" className="font-semibold" data-testid="fidelity-low">Low accuracy</Badge>}
+          {asl.preview && <Badge tone="amber" data-testid="avatar-preview">{asl.preview === "shown" ? "Preview signer (not final)" : "Preview signer not found"}</Badge>}
           {status && <p className="rounded-lg bg-white/95 px-2 py-1 text-sm text-ink" role="status">{status}</p>}
         </div>
         {avatar === "error" && (
