@@ -1194,6 +1194,33 @@ Escrito antes de programar las medidas y de dibujar la matriz. Ya se conocían l
 - **No previsto:** la muñeca se hunde por el giro (relación de −0,89 y −0,86), no por el doblez (−0,15).
 - **Cambios después de fijar los criterios, ninguno en un límite:** se añadió el giro de la muñeca y el ensayo de repartirlo. El anillo del codo se ensanchó, porque en Woman solo tenía 2 puntos; eso baja el de Man unas 4 centésimas, así que el codo es orientativo y no cuenta contra 0,60. Las manos vistas por detrás se dibujan a cuerpo entero, porque la cámara quedaba dentro del cuerpo.
 
+## D-I8-67 — Avatares candidatos: qué se corrige, cómo y cuándo se acepta (T16, 2026-12-25)
+
+Escrito antes de construir el candidato. Ya se conocían las medidas de T15 (`avatares_t15.json`), incluido el ensayo de repartir el giro.
+
+1. **Cómo.** Un paso más de la construcción, `tools/avatars/avatar_i8.py`, lee el GLB activo y escribe `avatar_asl_*_i8.glb`. No se vuelve a correr la cadena desde Blender: rehacer la cabeza y las texturas cambiaría partes que están bien. El script va a git, porque no lleva datos de los avatares; los GLB no.
+2. **Qué,** por el orden de T15: pesos de la mano de Woman (01 y 02), puntas y uñas (03), boca de la manga (04), unión de la mano y la manga (05), giro de la muñeca (06), mentón de Man (07), cuello de Woman (09); y si no empeoran nada, restos de pelo (11), huecos bajo el brazo (10), luces (17), tamaño de la mano de Man (14) y ranura de la U (16). Cada paso se puede apagar por separado.
+3. **El giro viaja con el GLB.** El candidato lleva una marca (`extras`) y el controlador reparte el giro solo si la encuentra. Los activos no la llevan, así que no cambian. No se añaden huesos (D-I8-66). Las luces, igual.
+4. **Se acepta si no empeora ninguna medida**, comparado con el activo y con el mismo código:
+
+   | Medida | Regla |
+   |---|---|
+   | Banco completo (`audit:fidelity --todo`), por avatar | Ninguna letra ni palabra sin fallas pasa a tener una, y ninguna medida falla en más señas que hoy |
+   | Piel estirada, en 26 letras y 200 palabras | Igual o menos en cada letra; en Woman, menos de 10 en todas |
+   | Revés a la vista, 104 imágenes por avatar | Menos imágenes y menos de 500 píxeles en todas |
+   | Muñeca bajo 0,75 y bajo 0,60, en 200 palabras | Menos palabras |
+   | Las demás articulaciones: peor valor y cuántas bajo 0,60 | No bajan más de 0,02, y no hay más bajo 0,60. **Vale también para el codo**, aunque su cifra sea orientativa |
+   | Salto de un cuadro al siguiente en el giro de la manga | No más de 30° sobre el que ya hace la mano |
+   | `atraviesa`, `cierre` y `ranura` | Dentro de sus límites de siempre |
+   | Encuadre y deletreo | 0 cuadros con algo fuera; las mismas líneas que hoy |
+   | Khronos | 0 errores y no más avisos |
+   | Presupuesto y nombres | Los de D-I8-66, punto 9 |
+
+5. **Reparto del giro.** Se prueban 0,5, 0,4 y 0,3 del giro, y uno que reparte lo que haya entre el codo y la muñeca. Se elige el que deje menos muñecas hundidas **entre los que cumplen la regla del codo**. Cerca de ±180° el reparto tiene que apagarse, porque ahí el signo del giro salta.
+6. **Las imágenes mandan.** Se miran la matriz completa y las 16 láminas, antes y después con la misma cámara. Si un paso cumple los números y se ve peor, se apaga.
+7. **El paso que no cumple se quita del candidato** y queda anotado; los límites no se mueven.
+8. **El activo no cambia:** mismos SHA-256, y sin `?activos=i8` la app pide los de siempre. Una prueba lo comprueba.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
