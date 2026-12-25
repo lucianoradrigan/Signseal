@@ -1094,6 +1094,19 @@ Escrito antes de programar.
 9. **Respaldo.** Exportar e importar en una base vacía devuelve lo mismo. Importar dos veces no cambia nada. Si una ficha difiere, gana la modificada después. Borrar quita el texto y deja solo que existió; no vuelve sola, pero importar un respaldo la recupera.
 10. **Volver atrás:** quitar la clave apaga el modo. Los commits `T19:` se pueden revertir; las tablas sobrantes no molestan a la versión anterior.
 
+**Resultado de D-I8-63 (2026-12-24).** Se cumplen los diez puntos.
+
+| Punto | Resultado |
+|---|---|
+| 2. Acceso | Con la clave ausente, vacía o mala, 14 peticiones distintas dan 403 con el mismo mensaje, también con un cuerpo roto. Sin clave configurada, la respuesta es igual a la de una ruta que no existe. Por la red, `puertas.mjs`: 474 de 474; con el código anterior fallan 58 |
+| 3 y 4. Papeles y ciclo | Los 36 cruces de estado y acción responden lo que dice el punto 4. La terminal no tiene órdenes para cerrar, aprobar ni importar |
+| 6. Hash | Coincide con el banco en las 26 letras, las 1 951 palabras y los dos GLB. Se comparan los 12 caracteres que guarda el banco |
+| 7 y 8. Aprobar y caducar | Siete cambios distintos caducan una aprobación, y al deshacerlos vuelve a valer. Cambiar un GLB caduca solo ese avatar; cambiar una seña no toca las demás |
+| 9. Respaldo | Ida y vuelta idéntica; repetir no cambia nada; once historiales imposibles se rechazan enteros |
+
+- **Las pruebas se probaron:** quité a propósito 16 reglas del código, una por una. Detectaron 15. La que faltaba (un historial con saltos) tiene ahora dos casos.
+- **Lo que un hash no ve (P-39):** si cambia el código que mueve o dibuja al avatar, la seña puede verse distinta con los mismos archivos, y la aprobación no caduca.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

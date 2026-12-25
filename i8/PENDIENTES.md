@@ -398,3 +398,24 @@ Cada punto dice qué se eligió mientras tanto, cómo revertirlo y qué cambia s
 - **Situación:** ese sitio sigue con una versión anterior a la Fase 6, sin el zoom nuevo ni el comparador. Solo escucha en esta máquina.
 - **Elegido:** no tocarlo. Lo probé con una copia aparte: el video abre, y por la puerta de la red no sale nada privado.
 - **Para actualizarlo:** `pnpm build && node infra/build-site.mjs && pnpm run up`. Comprimir los archivos puede tardar más de 10 minutos si la máquina está ocupada.
+
+## P-38 (T19). ¿Hay que aprobar cada seña con Woman y con Man?
+
+- **Situación:** el aviso "Not reviewed yet" es uno por seña, pero Woman y Man no se ven iguales: hay palabras que fallan solo en uno.
+- **Elegido:** la seña queda aprobada cuando lo está con los dos. Es más trabajo para quien revisa: 26 letras son 52 aprobaciones.
+- **Elegido también:** al aprobar se pregunta solo si la persona domina ASL, sí o no. Con sí, la seña es VALIDADA; con no, VERDE. No se pregunta si es sorda, porque es un dato personal.
+- **Si basta con un avatar:** en `state` de `apps/api/signseal_api/review.py`, cambiar `len(ok) == len(AVATARS)` por `ok`, y el `all(…)` de esa línea por `any(…)`. Las aprobaciones guardadas siguen sirviendo.
+
+## P-39 (T19). ¿Una aprobación debe caducar también si cambia el código que mueve al avatar?
+
+- **Situación:** la rutina pide que caduque si cambia el clip o el GLB, y así funciona. Pero un cambio en el solver o en el retarget puede mover la mano con los mismos archivos, y la aprobación seguiría valiendo.
+- **Elegido:** seguir la rutina. La ficha puede guardar la versión de la app, y `pnpm review ready` avisa cuando ningún archivo cambió.
+- **Recomendado:** antes de tocar `packages/asl-core/src/rig/` o `apps/web/src/avatar/` con señas ya aprobadas, comparar las poses de esas señas antes y después, y pedir que se miren otra vez las que cambien.
+- **Si debe caducar sola:** añadir al hash de reproducción el de esas dos carpetas. Cualquier retoque del código, aunque no se note, caducaría todas las aprobaciones.
+
+## P-40 (T19). ¿En cuál de los dos sitios va a revisar la persona?
+
+- **Situación:** las fichas del servidor de desarrollo están en `apps/api/var/signseal.db` y las de `https://localhost`, en un volumen de Docker. No se mezclan solas. Las cuatro primeras (T, U, J y R) están cargadas en la primera.
+- **Elegido:** no unirlas. `pnpm review:pending --docker` lee las otras, y exportar e importar pasa fichas de una a otra.
+- **Recomendado:** revisar siempre en el mismo sitio. Si es `https://localhost`, primero hay que actualizarlo (P-37) y después cargar ahí las cuatro primeras con `pnpm review seed --docker`.
+- **Respaldo:** las fichas no están en git ni en el respaldo del ejecutor. Conviene exportarlas de vez en cuando.

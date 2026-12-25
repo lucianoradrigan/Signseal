@@ -89,6 +89,17 @@ usuario lo acepta, con aviso de tamaño en conexiones medidas (D2).
   - purga a los 30 días.
 - **Ingesta:** `scripts/t3_ingest.py --dry-run` (repo de scripts) valida lo guardado.
 
+## Modo supervisión (`/api/v1/review`, I8 T19)
+
+Una persona con dominio de ASL dice qué está bien y qué corregir en cada letra o palabra. Criterios en D-I8-63.
+
+- **Formato:** `signseal-review/1`, en `packages/contracts/schemas/`. La API valida con ese archivo y `pnpm contracts:gen` saca de él los tipos.
+- **Datos:** tabla `reviews` de `apps/api/var/signseal.db`, fuera de git. Con Docker, en el volumen `api_data`: son dos bases distintas.
+- **Acceso:** `SIGNSEAL_REVIEW_KEY`, en la cabecera `X-Review-Key`, y un seudónimo en `X-Review-Author` para escribir. Sin clave configurada, 404; con una mala, 403. Por la red local, 404 siempre.
+- **Rutas:** `POST /check` · `GET /items` (cada seña con sus hashes de ahora y su estado) · `GET|POST /reviews` · `GET|PUT|DELETE /reviews/{id}` · `POST /reviews/{id}/actions` (`answer`, `resolve`, `reopen`) · `GET /export` · `POST /import`.
+- **Quien corrige** usa `pnpm review:pending` y `pnpm review show|start|ask|ready <id> "texto"`. No puede cerrar una ficha ni aprobar una seña.
+- **Vigencia:** `review_assets.py` calcula los hashes leyendo lo que se sirve. Una aprobación caduca al cambiar el clip, su reproducción o el GLB, sin que nadie ejecute nada.
+
 ## Pruebas y mediciones
 
 - **Unitarias:** asl-core (94), vision (10), web (5) y pytest de la API (20).

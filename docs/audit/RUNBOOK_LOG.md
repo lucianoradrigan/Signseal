@@ -646,3 +646,27 @@
   - Abrir el video tardaba 30 s sin GPU, porque el color se convertía en el proceso de la GPU. Ahora lo hace la CPU.
 - **No cubierto y riesgos:** fps con GPU (P-35); una medición intermedia de memoria con +13,8 % que no se repitió; el proceso de la GPU crece unos 0,25 MB por seña al dibujar sin GPU, igual que antes; `--lan` sin probar desde otro equipo; `https://localhost` sin actualizar (P-37). Las señas no son más correctas por esto: el comparador solo ayuda a juzgarlas.
 - **Siguiente paso exacto:** T19.
+
+## T19 / Fase 7 — Modo supervisión: datos y API (2026-12-24, `d02d7e4` → commit de T19)
+
+- **Resultado:** cumple "Listo cuando". Falta la pantalla `/review` (T20), así que la puerta de la Fase 7 sigue abierta. Ningún clip, GLB ni estado de seña cambió.
+- **Cambios:**
+  - **Formato** `signseal-review/1` (`packages/contracts/schemas/`): una sola definición para la API, los tipos y el respaldo.
+  - **API** `/api/v1/review` (`review.py`, `review_assets.py`): fichas, ciclo, historial, estado por seña, exportar e importar. Apagada sin `SIGNSEAL_REVIEW_KEY`.
+  - **Caducidad:** la API calcula los hashes de lo que se sirve y los compara al leer.
+  - **Terminal:** `pnpm review:pending` y `pnpm review show|start|ask|ready|seed|export`.
+  - **Red:** Caddy y Vite responden 404 en esa ruta a quien no sea esta máquina. Docker monta en la API, solo lectura, lo que sirve Caddy.
+  - **Primeras fichas:** T, U, J y R, en *ready for re-review*, cargadas en `apps/api/var/signseal.db`.
+- **Evidencia:** la tabla de resultado de D-I8-63. Además, con Vite, la API y los archivos reales, los hashes que calcula un cliente con lo que recibe son los mismos que da la API, y aprobar ACTOR con los dos avatares la deja VALIDADA (en una base de prueba, ya borrada).
+- **Docker:** la imagen de la API se construye y responde, probada en un contenedor propio que ya no existe. `https://localhost` no se tocó.
+- **Archivos (SHA-256), sin cambios:** `avatar_asl_mujer.glb` `660a4cf7…3587` · `avatar_asl_hombre.glb` `53e16950…4a26a` · `i8/activos.json` `6d86fbea…0c0e` · `letras/clips_i8.json` `9750baa2…9519` · `i8/palabras/ajustadas.json` `2859e5eb…a443`. Release verificada con `CHECKSUMS.sha256` y privados originales con `i8/registro/privados.sha256`.
+- **Pruebas:** typecheck · unitarias 719 y 3 omitidas (las de siempre) · API 130 (110 nuevas, en `test_review.py`) · analizador 5 · `puertas.mjs` 474 de 474 · E2E de rutas, aislamiento, comparador, captura y privacidad: 44 de 44, con los avatares activos.
+- **Errores propios, corregidos:**
+  - La imagen de Docker no se construía, porque el esquema estaba copiado junto al paquete antes de instalarlo. Solo se notó al construirla.
+  - Ninguna prueba detectaba un historial importado con saltos. Se vio al quitar esa regla a propósito.
+- **No cubierto y riesgos:**
+  - No corrí el resto de la E2E ni `pnpm build`: no cambió ninguna pantalla. La próxima E2E completa es la de T20.
+  - VERDE y VALIDADA todavía no llegan a la app: la API las calcula, pero el aviso sigue saliendo de `fidelity.json`. Y `estados.mjs` conserva una VERDE puesta a mano aunque cambie el clip. Las dos cosas son de T20.
+  - Un cambio en el código del avatar no caduca aprobaciones (P-39).
+  - El seudónimo evita errores, no suplantaciones: hay una sola clave.
+- **Siguiente paso exacto:** T20.
