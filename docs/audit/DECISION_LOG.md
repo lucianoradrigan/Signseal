@@ -1139,6 +1139,16 @@ Escrito antes de programar.
 - **Las pruebas se probaron:** al quitar la comparación del clip y la excepción de los atajos al escribir, fallaron las dos pruebas que debían.
 - **Cambios sobre lo previsto:** las señas que se abren siguen en la lista aunque dejen de cumplir el filtro, para que "Previous" vuelva a la recién juzgada. El reproductor no enseña ahí "Low accuracy" ni "Not reviewed yet"; el primero sí sale en la lista.
 
+## D-I8-65 — Fluidez con la tarjeta gráfica y memoria repetida: criterio (P-35, 2026-12-25)
+
+Escrito antes de medir, por decisión de la persona. Sustituye el punto 5 de D-I8-62.
+
+1. **Fluidez.** Con cuerpo, zoom y video a la vez, en cada caso: **mediana de 30 cuadros por segundo o más, y el 95 % de los cuadros en 50 ms o menos.** Tienen que cumplir los 6 casos: Woman y Man, con una letra (J, que se mueve), una palabra de una mano (MOTHER) y una de dos (HOUSE).
+2. **Cómo.** Build de producción, ventana de 1280 × 900, velocidad 1×, en bucle, 3 tomas de 5 s por caso; cuentan todos los cuadros de las 3 juntas. Un cuadro solo cuenta como dibujado si los dos lienzos 3D dibujaron en él; el intervalo es el que hay entre dos cuadros así. El video debe estar abierto y cambiando.
+3. **Tarjeta real.** El navegador debe nombrar la tarjeta; con SwiftShader o llvmpipe la medición no vale. Antes y después se mira qué más la usa: si otro programa la ocupa (10 % o más), se detiene la medición y se avisa, sin parar nada ajeno.
+4. **Si no cumple:** se mide cuánto tardan el cuerpo, el zoom y el video por separado y se propone una mejora, sin implementarla.
+5. **Memoria.** La prueba de 30 señas de D-I8-62 (avatares activos, video abierto, build de producción), 5 veces seguidas, cada una en un navegador nuevo y con el equipo sin carga. Se informan las 5. El límite no cambia: 10 % en JavaScript y en procesos, y 2 lienzos 3D. Si una lo supera, se busca la causa.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
