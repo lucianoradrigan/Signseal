@@ -1,5 +1,5 @@
 import { Check, Crop, Hand, Hourglass, type LucideIcon, Pause, RotateCcw, Search, SquareDashed, Timer } from "lucide-react";
-import { type ReactNode, type Ref, type RefObject, useEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, type RefObject, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { FramingIssue, Telemetry } from "@signseal/vision";
 import type { HandSeen, StageKind, StageState } from "@/lib/stage";
@@ -64,12 +64,15 @@ function PracticeStage({ video, state, item, itemKey, itemTestId, count, pulse, 
   /** la barra va en el recuadro, junto a la mano; si está tan arriba que el letrero la taparía, o no hay recuadro, va en el letrero */
   const barInBox = !!box && box.rect.y >= 48;
   const portrait = usePortrait(video);
-  const adjusting = !!box?.adjusting, whole = useRef<HTMLDivElement>(null), opener = useRef<HTMLButtonElement>(null), was = useRef(false);
+  const adjusting = !!box?.adjusting, asking = !!box?.ask && canAdjust && !adjusting, whole = useRef<HTMLDivElement>(null), opener = useRef<HTMLButtonElement>(null), was = useRef(false);
   useEffect(() => {
     if (adjusting) whole.current?.scrollIntoView({ block: "nearest" });              // la cámara y sus botones, a la vista a la vez
     else if (was.current) opener.current?.focus({ preventScroll: true });
     was.current = adjusting;
   }, [adjusting]);
+  // la pregunta desaparece con el botón que tenía el foco: pasa al que queda
+  const askId = useId(), fits = useRef(false);
+  useEffect(() => { if (!asking && fits.current) { fits.current = false; opener.current?.focus({ preventScroll: true }); } }, [asking]);
   return (
     <div className="space-y-3">
       <div ref={whole} className="scroll-mb-4 scroll-mt-20 space-y-3">
@@ -92,6 +95,14 @@ function PracticeStage({ video, state, item, itemKey, itemTestId, count, pulse, 
           {box && canAdjust && !adjusting && (
             <Button ref={opener} variant="ghost" className="px-3.5" onClick={box.open} data-testid="adjust-box"><Crop aria-hidden className="h-5 w-5" /> <span className="@max-md:sr-only">{t("practice.box.open")}</span></Button>
           )}
+        </div>
+      )}
+      {/* fuera de la barra: así ella mide lo mismo antes y después de contestar */}
+      {asking && (
+        <div role="group" aria-labelledby={askId} className={BAR} data-testid="box-ask">
+          <p id={askId} className="grow basis-48 px-1 font-semibold @max-md:basis-full">{t("practice.box.ask")}</p>
+          <Button variant="outline" className="px-3.5" onClick={box!.open} data-testid="box-ask-adjust"><Crop aria-hidden className="h-5 w-5" /> {t("practice.box.open")}</Button>
+          <Button variant="outline" className="px-3.5" onClick={() => { fits.current = true; box!.confirm(); }} data-testid="box-fits"><Check aria-hidden className="h-5 w-5" /> {t("practice.box.fits")}</Button>
         </div>
       )}
       {debug && tele && <DebugPanel t={tele} />}

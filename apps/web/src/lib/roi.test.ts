@@ -1,6 +1,6 @@
 /** Recuadro (M02): lo que se ve y lo que usa el motor es lo mismo, con cualquier cámara, escenario y espejo. */
 import { describe, expect, it } from "vitest";
-import { clampRoi, inRoi, type PresetId, presetRoi, resizeRoi, type Roi, roiKey, type Size, toCamera, toScreen, visibleRoi } from "@/lib/roi";
+import { cameraOf, clampRoi, inRoi, type PresetId, presetRoi, resizeRoi, type Roi, roiKey, type Size, toCamera, toScreen, visibleRoi } from "@/lib/roi";
 
 const CAMARAS: [string, Size][] = [["16:9", { w: 1280, h: 720 }], ["4:3", { w: 640, h: 480 }], ["vertical", { w: 720, h: 1280 }]];
 const ESCENARIOS: [string, Size][] = [["16:9", { w: 800, h: 450 }], ["3:4", { w: 390, h: 520 }], ["ancho", { w: 1000, h: 400 }]];
@@ -130,4 +130,5 @@ it("cada cámara, orientación y mano tiene su clave", () => {
   expect(roiKey({ deviceId: "abc" }, v, "left")).toBe("abc|portrait|left");
   expect(roiKey({ deviceId: "", facingMode: "user" }, v, "right")).toBe("user|portrait|right");
   expect(roiKey({}, h, "right")).toBe("camera|landscape|right");
+  expect(cameraOf(roiKey({ deviceId: "a|b" }, v, "left"))).toBe("a|b"); expect(cameraOf(roiKey({}, h, "right"))).toBe("camera");
 });

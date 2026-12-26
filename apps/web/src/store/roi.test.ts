@@ -33,3 +33,11 @@ it("si el navegador no deja leer ni guardar, dura lo que la página", async () =
   expect(() => s.getState().save("k", caja)).not.toThrow();
   expect(s.getState().boxes.k).toEqual(caja);
 });
+it("la pregunta de si la mano cabe se contesta una vez por cámara, y sigue contestada al recargar (P-ML-04)", async () => {
+  const a = await abrir(); a.getState().confirm("abc"); a.getState().confirm("abc");
+  expect((await abrir()).getState().asked).toEqual(["abc"]);
+  localStorage.setItem(KEY, JSON.stringify({ state: { boxes: { bien: caja } }, version: 0 }));                  // guardado antes de que existiera la pregunta
+  expect((await abrir()).getState()).toMatchObject({ asked: [], boxes: { bien: caja } });
+  localStorage.setItem(KEY, JSON.stringify({ state: { asked: ["abc", 3, null] }, version: 0 })); const b = await abrir(); expect(b.getState().asked).toEqual(["abc"]);
+  b.getState().clear(); expect((await abrir()).getState().asked).toEqual([]);
+});

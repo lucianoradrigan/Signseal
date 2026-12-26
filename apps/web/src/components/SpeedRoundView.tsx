@@ -36,6 +36,7 @@ export function SpeedRoundView({ seconds, onDone }: { seconds: number; onDone?: 
   const done = timeUp && !attempting;
   useEffect(() => { if (done) onDone?.(times); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   const box = useHandBox(true, video, rt, engine, {
+    waiting: !round,
     // el reloj de la ronda no se detiene: al ajustar el recuadro se empieza otra
     pause: () => { if (!done) { setRound(0); setTimeUp(false); setTimes([]); send({ type: "STOP" }); } return false; },
     resume: () => {},
@@ -79,7 +80,7 @@ export function SpeedRoundView({ seconds, onDone }: { seconds: number; onDone?: 
           item={done ? null : LETTERS24[target]} box={box} seen={seen} tele={rt.tele} bar={
             <SessionBar progress={times.length > 0 && t("practice.bar.signed", { count: times.filter((x) => x.s !== null).length })}
               last={last && (last.s === null ? t("practice.bar.lastMissed", { item: last.letter }) : t("practice.bar.last", { item: last.letter, s: last.s.toFixed(2) }))}>
-              {state.matches("waiting") && <Button size="lg" disabled={rt.state.status !== "ready" || adjusting} onClick={startRound} data-testid="start">{t("practice.speedGo")}</Button>}
+              {state.matches("waiting") && <Button size="lg" disabled={rt.state.status !== "ready" || adjusting} onClick={startRound} data-testid="start">{t("practice.start")}</Button>}
             </SessionBar>} />
       }>
       {attempting && <p className="text-muted">{t("practice.hold")}</p>}

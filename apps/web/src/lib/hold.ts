@@ -42,21 +42,34 @@ export class LetterHold {
 }
 
 const RELEASE_FRAMES = 5;
-/** lo mismo que se corre el avatar entre dos letras iguales (D-I8-19), en largos de palma */
-const SHIFT = 0.25;
-/** Soltar una letra que se repite: 5 cuadros seguidos sin mano, sin esa letra o con la muñeca desplazada. */
+/**
+ * Cuánto hay que correr la mano para repetir una letra sin bajarla, en largos de palma (P-ML-02). Es el único número que hay que tocar para
+ * calibrarlo con manos reales. El avatar se corre 0,25 entre dos letras iguales (D-I8-19).
+ */
+export const SHIFT = 0.33;
+/** cuadros seguidos así de lejos, y cuadros (0,5 s) de los que sale la posición de reposo */
+const SHIFT_FRAMES = 3, REST_FRAMES = 15;
+/**
+ * Soltar una letra que se repite: 5 cuadros seguidos sin mano o sin esa letra (una mano abierta no es ninguna), o la muñeca corrida de golpe. Se
+ * compara con dónde estuvo en el último medio segundo, no con un punto fijo: así, ni un temblor ni una deriva lenta la sueltan.
+ */
 export class LetterRelease {
-  private n = 0;
-  /** `from`: la mano isótropa con que se aceptó la vez anterior; null si no se conoce, y entonces moverse no basta */
-  constructor(private from: number[][] | null) {}
-  get done(): boolean { return this.n >= RELEASE_FRAMES; }
+  private away = 0; private shifted = 0; private free = false;
+  private rest: { x: number; y: number; palm: number }[] = [];
+  /** `from`: la mano isótropa con que se aceptó la vez anterior; null si no se conoce */
+  constructor(from: number[][] | null) { if (from) this.settle(from); }
+  get done(): boolean { return this.free; }
   /** Devuelve true cuando ya se soltó. Hasta entonces, ninguna ventana cuenta. */
   push(hand: number[][] | null, shown: boolean): boolean {
-    if (this.n < RELEASE_FRAMES) this.n = !hand || !shown || this.moved(hand) ? this.n + 1 : 0;
-    return this.done;
+    if (this.free) return true;
+    this.away = !hand || !shown ? this.away + 1 : 0;
+    // los cuadros corridos no entran en el reposo: lo acercarían a la mano y el tercero ya no contaría
+    if (hand) { if (this.moved(hand)) this.shifted++; else { this.shifted = 0; this.settle(hand); } }
+    return this.free = this.away >= RELEASE_FRAMES || this.shifted >= SHIFT_FRAMES;
   }
+  private settle(h: number[][]) { this.rest.push({ x: h[0][0], y: h[0][1], palm: handSize(h) }); if (this.rest.length > REST_FRAMES) this.rest.shift(); }
   private moved(h: number[][]): boolean {
-    const f = this.from;
-    return !!f && Math.hypot(h[0][0] - f[0][0], h[0][1] - f[0][1]) >= SHIFT * handSize(f);
+    const n = this.rest.length, mean = (k: "x" | "y" | "palm") => this.rest.reduce((s, r) => s + r[k], 0) / n;
+    return n > 0 && Math.hypot(h[0][0] - mean("x"), h[0][1] - mean("y")) > SHIFT * mean("palm");
   }
 }

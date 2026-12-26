@@ -1427,6 +1427,15 @@ M11 pide validar e informar. Se corrigieron solo los defectos que el trabajo dej
 4. **El Wake Lock se pide otra vez al volver a la pestaña.** El navegador lo suelta al ocultarla. Ya pasaba antes, pero en una sesión manos libres nadie toca el teclado y la pantalla se apagaría.
 5. **No se corrigió** lo que ya pasaba en la prueba guiada y el documento deja como estaba (P-ML-56), ni el registro de una palabra pausada, que solo guarda los puntos de la mano posteriores a la última pausa.
 
+## D-ML-13 — Cuatro decisiones de la persona tras la serie (2026-12-26)
+
+La persona resolvió P-ML-01, 02, 04 y 07. Reemplazan lo que decían D-ML-03 y siguientes sobre esos puntos.
+
+1. **Límite de 7 s.** Se alarga solo si hubo una ventana correcta antes del límite, y como máximo 1 s (`EXTRA_MS`). El segundo es del intento, no del sostén: si se pierde, se puede empezar otro hasta los 8 s. La latencia guardada es la de la primera ventana.
+2. **Repetir una letra.** La muñeca, a más de 0,33 largos de palma (`SHIFT`) de su posición media en los últimos 0,5 s, durante 3 cuadros seguidos con mano. Los cuadros corridos no entran en esa media: si entraran, la acercarían a la mano y haría falta un salto de 0,38 para llegar al tercero. Los 5 cuadros sin mano o sin esa letra siguen valiendo; una mano abierta no es ninguna letra. El número es provisional: falta calibrarlo con manos reales, y el avatar se corre 0,25 (D-I8-19).
+3. **Recuadro.** La pregunta se guarda por cámara (`deviceId`), no por orientación ni mano, en `signseal.roi.v1`. Una cámara que ya tenía recuadro guardado no pregunta. Va en una fila aparte, debajo de la barra: dentro de ella, la barra cambiaba de alto al empezar.
+4. **Botones.** "Start practice" y "Resume" en las cuatro prácticas y en la prueba guiada.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

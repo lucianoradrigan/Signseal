@@ -83,6 +83,11 @@ describe("el sostén", () => {
     const p = empezada(); p.ver("F", 8); p.ver(null, 2); p.ver("F", 7); expect(p.estado()).toBe("success");
     const q = empezada(); q.ver("F", 8); q.ver(null, 3); expect(q.estado()).toBe("attempting.looking");
   });
+  it("la que sale justo antes de los 7 s se puede terminar; la que sale después, no (P-ML-01)", () => {
+    const p = empezada(); p.ver(null, 201); p.ver("F", 5); expect(p.estado()).toBe("attempting.holding"); p.ver("F", 12); expect(p.estado()).toBe("success");
+    const { seconds } = p.c().results[0]; expect(seconds).toBeGreaterThan(6.7); expect(seconds).toBeLessThan(7);      // el de la primera ventana, no el del final
+    const q = empezada(); q.ver(null, 207); q.ver("F", 17); expect(q.estado()).toBe("miss"); expect(q.c().results[0]).toMatchObject({ ok: false, seconds: null });
+  });
   it("sin sostén (Letter speed), la primera ventana correcta es el acierto, con su tiempo", () => {
     const p = empezada(undefined, 0); const k = 5; p.ver("F", k); expect(p.estado()).toBe("success"); expect(p.c().results[0].seconds! * 30).toBeCloseTo(Math.round(p.c().results[0].seconds! * 30), 9);
   });
@@ -101,6 +106,10 @@ describe("soltar la letra que se repite", () => {
   it("también vale soltarla durante la pausa o moverla", () => {
     const p = cortada(); p.ver(null, 6); p.a.send({ type: "RESUME" }); p.hasta("attempting.looking", "F"); p.ver("F", 5); expect(p.estado()).toBe("attempting.holding");
     const q = cortada(); q.a.send({ type: "RESUME" }); q.hasta("attempting.looking", "F"); q.ver("F", 25, { x: 0.34 }); expect(q.estado()).toBe("success");
+  });
+  it("abrir la mano la suelta; una deriva lenta o un temblor, no (P-ML-02)", () => {
+    const p = cortada(); p.a.send({ type: "RESUME" }); p.hasta("attempting.looking", "F"); p.ver("5", 6); p.ver("F", 17); expect(p.estado()).toBe("success");
+    const q = cortada(); q.a.send({ type: "RESUME" }); q.hasta("attempting.looking", "F"); for (let i = 0; i < 90; i++) q.ver("F", 1, { x: 0.3 + 0.001 * i + 0.01 * Math.sin(i * 2.1) }); expect(q.f.note).toBe(RELEASE); expect(q.estado()).toBe("attempting.looking");
   });
   it("si la letra no llegó a mostrarse antes de la pausa, no hay nada que soltar", () => {
     const p = empezada(); p.ver(null, 10); p.a.send({ type: "PAUSE", by: "box" }); p.a.send({ type: "RESUME" }); p.hasta("attempting.looking", "F"); p.ver("F", 5); expect(p.estado()).toBe("attempting.holding");

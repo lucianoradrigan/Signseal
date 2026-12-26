@@ -44,7 +44,7 @@ export function SpellSession({ words = SPELL_WORDS, onDone }: { words?: string[]
   const [tempo, setTempo] = useState<Tempo | null>(null), [custom, setCustom] = useState("");
   const s = useSession({ ready: rt.state.status === "ready" && !!engine && !rt.muted, blocked, items: () => ({ items: list, options: { beats: !!tempo } }), options: OPTIONS });
   const { phase, send, actor, act, pause } = s, ctx = s.state.context;
-  const box = useHandBox(true, video, rt, engine, { pause: () => pause("box"), resume: () => send({ type: "RESUME" }) }), adjusting = !!box?.adjusting;
+  const box = useHandBox(true, video, rt, engine, { waiting: phase === "idle" || phase === "armed", pause: () => pause("box"), resume: () => send({ type: "RESUME" }) }), adjusting = !!box?.adjusting;
   blocked.current = adjusting;
 
   const clicks = useMemo(() => new Clicks(), []), sound = useSyncExternalStore(clicks.subscribe, () => clicks.state);

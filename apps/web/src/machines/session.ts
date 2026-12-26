@@ -5,7 +5,7 @@
  * Quien la use le manda solo cambios (`HOLD`, `LOST`, `RESULT`), no cada cuadro, y siempre con el `attemptId` que tenía el
  * cuadro al capturarse: los de otro intento se ignoran. Con metrónomo (`beats`), el reloj de la cuenta es el suyo. `practice.ts` sigue sirviendo a la prueba guiada.
  */
-import { and, assign, setup, stateIn } from "xstate";
+import { and, assign, setup } from "xstate";
 
 export type PauseReason = "button" | "hand" | "hidden" | "camera" | "box";
 export interface SessionResult {
@@ -18,7 +18,7 @@ export interface SessionResult {
   known: boolean;
 }
 export interface SessionOptions {
-  /** límite para la primera ventana correcta; null, sin límite */
+  /** límite de cada intento; null, sin límite. Si la primera ventana correcta llegó antes, hay `EXTRA_MS` más para sostenerla */
   limitMs: number | null;
   successMs: number; missMs: number;
   /** los fallados vuelven una vez al final */
@@ -39,8 +39,6 @@ export interface SessionCtx {
   /** 3, 2, 1 */
   count: number;
   seconds: number | null;
-  /** el límite llegó con un sostén en marcha: si se pierde, no hay otra oportunidad */
-  late: boolean;
   /** el elemento actual ya se mostró: en un intento que cortó una pausa, o antes de empezar */
   known: boolean;
   /** el elemento es el mismo del intento anterior: hay que soltarlo antes de que cuente (`LetterRelease`) */
@@ -64,6 +62,8 @@ export const phaseOf = (v: string | object) => (typeof v === "string" ? v : Obje
 export const currentItem = (c: SessionCtx): string | undefined => c.queue[c.index];
 
 const COUNT = 3, COUNT_MS = 1000;
+/** lo que se alarga el límite, como máximo, para terminar una letra que ya salió (P-ML-01) */
+export const EXTRA_MS = 1000;
 /** sin cuadros, un sostén no termina ni se pierde: pasado este tiempo se da por perdido */
 const STALL_MS = 2000;
 /** `setTimeout` no admite infinito: unos 24 días */
@@ -81,6 +81,7 @@ export const sessionMachine = setup({
   delays: {
     second: ({ context }) => (context.options.beats ? NEVER : COUNT_MS),
     limit: ({ context }) => context.options.limitMs ?? NEVER,
+    extended: ({ context }) => (context.options.limitMs === null ? NEVER : context.options.limitMs + EXTRA_MS),
     success: ({ context }) => context.options.successMs,
     miss: ({ context }) => context.options.missMs,
   },
@@ -89,7 +90,8 @@ export const sessionMachine = setup({
     ready: ({ context }) => context.ready,
     current: ({ context, event }) => "attemptId" in event && event.attemptId === context.attemptId,
     ok: ({ event }) => event.type === "RESULT" && event.ok,
-    late: ({ context }) => context.late,
+    /** todavía no hubo ninguna ventana correcta en este intento */
+    unseen: ({ context }) => context.seconds === null,
     last: ({ context }) => context.index + 1 >= context.queue.length,
     counting: ({ context }) => context.count > 1,
     beats: ({ context }) => context.options.beats,
@@ -100,7 +102,7 @@ export const sessionMachine = setup({
     ready: assign({ ready: true }),
     notReady: assign({ ready: false }),
     load: assign(({ context, event }) => (event.type === "START" ? { options: { ...context.options, ...event.options }, queue: event.items, asked: event.items.length, index: 0, known: !!event.known, results: [] } : {})),
-    begin: assign(({ context: c }) => ({ attemptId: c.attemptId + 1, seconds: null, late: false, mustRelease: currentItem(c) === c.previous, previous: currentItem(c) ?? null })),
+    begin: assign(({ context: c }) => ({ attemptId: c.attemptId + 1, seconds: null, mustRelease: currentItem(c) === c.previous, previous: currentItem(c) ?? null })),
     /** manda la primera ventana correcta del intento, aunque ese sostén se pierda */
     time: assign({ seconds: ({ context, event }) => context.seconds ?? ("seconds" in event ? event.seconds : undefined) ?? null }),
     record: assign(({ context: c }, { ok }: { ok: boolean }) => {
@@ -118,7 +120,7 @@ export const sessionMachine = setup({
 }).createMachine({
   id: "session",
   context: ({ input }) => ({
-    options: { ...SESSION_DEFAULTS, ...input }, ready: false, queue: [], asked: 0, index: 0, attemptId: 0, count: COUNT, seconds: null, late: false,
+    options: { ...SESSION_DEFAULTS, ...input }, ready: false, queue: [], asked: 0, index: 0, attemptId: 0, count: COUNT, seconds: null,
     known: false, mustRelease: false, previous: null, pausedBy: null, results: [],
   }),
   initial: "idle",
@@ -141,14 +143,14 @@ export const sessionMachine = setup({
     },
     attempting: {
       entry: "begin",
-      // el límite es para la primera ventana correcta: un sostén en marcha puede terminar
-      after: { limit: [{ guard: stateIn({ attempting: "holding" }), actions: assign({ late: true }) }, { target: "miss" }] },
+      // si la primera ventana correcta ya ocurrió, el intento sigue un poco más; el tiempo que se guarda es el de esa ventana
+      after: { limit: { guard: "unseen", target: "miss" }, extended: { target: "miss" } },
       initial: "looking",
       states: {
         looking: { on: { HOLD: { guard: "current", target: "holding", actions: "time" } } },
         holding: {
-          after: { [STALL_MS]: [{ guard: "late", target: "#session.miss" }, { target: "looking" }] },
-          on: { LOST: [{ guard: and(["current", "late"]), target: "#session.miss" }, { guard: "current", target: "looking" }] },
+          after: { [STALL_MS]: "looking" },
+          on: { LOST: { guard: "current", target: "looking" } },
         },
       },
       on: {

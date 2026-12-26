@@ -78,6 +78,8 @@ export function inRoi(hand: number[][], r: Roi): boolean {
   return x >= r.x - gx && x <= r.x + r.w + gx && y >= r.y - gy && y <= r.y + r.h + gy;
 }
 
+/** la cámara de esa clave, sin importar cómo esté girada ni qué mano se use */
+export const cameraOf = (key: string) => key.split("|").slice(0, -2).join("|");
 /** Cada cámara, orientación y mano guardan su recuadro. `frame` es el tamaño real del video, que en un celular gira. */
 export function roiKey(s: Pick<MediaTrackSettings, "deviceId" | "facingMode">, frame: Size, hand: Hand): string {
   return [s.deviceId || s.facingMode || "camera", frame.h > frame.w ? "portrait" : "landscape", hand].join("|");

@@ -1,7 +1,7 @@
 /** Máquina de sesión (M02): cada transición de §5.3 con reloj simulado, sin doble disparo, sin intentos viejos y sin relojes en pausa. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Actor, createActor } from "xstate";
-import { currentItem, type PauseReason, type SessionEv, sessionMachine, type SessionOptions } from "@/machines/session";
+import { currentItem, EXTRA_MS, type PauseReason, type SessionEv, sessionMachine, type SessionOptions } from "@/machines/session";
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
@@ -81,21 +81,27 @@ describe("tiempos", () => {
     const a = intentar(abrir()); pasa(5000); acertar(a, 5); pasa(699); expect(estado(a)).toBe("success"); pasa(1); expect(estado(a)).toBe("attempting.looking");
     pasa(6999); expect(estado(a)).toBe("attempting.looking"); pasa(1); expect(estado(a)).toBe("miss");
   });
-  it("un sostén que empezó antes del límite puede terminar", () => {
-    const a = intentar(abrir()); pasa(6900); hold(a, 6.9); pasa(300); expect(estado(a)).toBe("attempting.holding");
-    result(a); expect(estado(a)).toBe("success"); expect(ctx(a).results[0]).toMatchObject({ ok: true, seconds: 6.9 });
+  it("si la primera ventana correcta llegó antes del límite, se puede terminar de sostener, y se guarda el tiempo de esa ventana (P-ML-01)", () => {
+    const a = intentar(abrir()); pasa(6900); hold(a, 6.9); pasa(500); expect(estado(a)).toBe("attempting.holding");
+    result(a, true, 1, 7.4); expect(estado(a)).toBe("success"); expect(ctx(a).results[0]).toMatchObject({ ok: true, seconds: 6.9 });
+  });
+  it("sin ninguna ventana correcta antes del límite, no se alarga nada", () => {
+    const a = intentar(abrir()); pasa(6999); expect(estado(a)).toBe("attempting.looking"); pasa(1); expect(estado(a)).toBe("miss");
+    hold(a, 7.01); result(a, true, 1, 7.4); expect(estado(a)).toBe("miss"); expect(ctx(a).results).toMatchObject([{ ok: false, seconds: null }]);
+  });
+  it("se alarga 1 s como máximo, aunque el sostén siga en marcha o se haya perdido y vuelto a empezar", () => {
+    expect(EXTRA_MS).toBe(1000);
+    const a = intentar(abrir()); pasa(6900); hold(a, 6.9); pasa(1099); expect(estado(a)).toBe("attempting.holding"); pasa(1); expect(estado(a)).toBe("miss"); expect(ctx(a).results[0]).toMatchObject({ ok: false, seconds: null });
+    const b = intentar(abrir()); pasa(6900); hold(b, 6.9); pasa(300); lost(b); expect(estado(b)).toBe("attempting.looking"); hold(b, 7.3); pasa(400); result(b, true, 1, 7.7); expect(ctx(b).results[0]).toMatchObject({ ok: true, seconds: 6.9 });
+    const c = intentar(abrir()); pasa(6900); hold(c, 6.9); lost(c); pasa(1099); expect(estado(c)).toBe("attempting.looking"); pasa(1); expect(estado(c)).toBe("miss");
   });
   it("haber pasado el límite en una letra no afecta a la siguiente", () => {
-    const a = intentar(abrir()); pasa(6900); hold(a); pasa(300); result(a); pasa(700);
-    hold(a); lost(a); expect(estado(a)).toBe("attempting.looking"); expect(ctx(a).attemptId).toBe(2);
-  });
-  it("si se pierde después del límite, es un fallo; antes, vuelve a buscar sin ganar tiempo", () => {
-    const a = intentar(abrir()); pasa(6900); hold(a); pasa(300); lost(a); expect(estado(a)).toBe("miss");
-    const b = intentar(abrir()); pasa(6000); hold(b); pasa(300); lost(b); expect(estado(b)).toBe("attempting.looking"); pasa(700); expect(estado(b)).toBe("miss");
+    const a = intentar(abrir()); pasa(6900); hold(a); pasa(300); result(a); pasa(700); expect(ctx(a)).toMatchObject({ attemptId: 2, seconds: null });
+    pasa(6999); expect(estado(a)).toBe("attempting.looking"); pasa(1); expect(estado(a)).toBe("miss");
   });
   it("un sostén sin cuadros no se completa solo ni se queda colgado", () => {
     const a = intentar(abrir()); hold(a); pasa(1999); expect(estado(a)).toBe("attempting.holding"); pasa(1); expect(estado(a)).toBe("attempting.looking");
-    pasa(4000); hold(a); pasa(1999); expect(estado(a)).toBe("attempting.holding"); pasa(1); expect(estado(a)).toBe("miss");
+    pasa(4000); hold(a); pasa(1999); expect(estado(a)).toBe("attempting.holding"); pasa(1); expect(estado(a)).toBe("miss");                // 8 s: también acabó la prórroga
   });
   it("los tiempos se pueden cambiar, y sin límite no falla", () => {
     const a = intentar(abrir({ limitMs: null, successMs: 2000 })); pasa(3_600_000); expect(estado(a)).toBe("attempting.looking");
@@ -117,7 +123,7 @@ describe("un acierto cuenta una vez", () => {
   it("el tiempo es el de la primera ventana correcta del intento, aunque ese sostén se pierda", () => {
     const a = intentar(abrir()); hold(a, 1); lost(a); hold(a, 4); result(a, true, 1, 4.4); expect(ctx(a).results[0].seconds).toBe(1);
     pasa(700); result(a, true, 2, 2.2); expect(ctx(a).results[1].seconds).toBe(2.2);                      // sin sostén, el del resultado
-    pasa(700); hold(a, 3); pasa(500); lost(a); pasa(6500); expect(ctx(a).results[2]).toMatchObject({ ok: false, seconds: null });
+    pasa(700); hold(a, 3); pasa(500); lost(a); pasa(7500); expect(ctx(a).results[2]).toMatchObject({ ok: false, seconds: null });
   });
 });
 

@@ -60,7 +60,7 @@ export function LetterSession({ mode, first }: { mode: keyof typeof MODES; first
   const [list, setList] = useState(() => sessionLetters(length, first));
   const s = useSession({ ready: rt.state.status === "ready" && !!engine && !rt.muted, blocked, items: (again) => ({ items: again ? sessionLetters(length, first) : list, known: !!first }), options });
   const { phase, send, actor, act, pause } = s, ctx = s.state.context, { results } = ctx;
-  const box = useHandBox(true, video, rt, engine, { pause: () => pause("box"), resume: () => send({ type: "RESUME" }) }), adjusting = !!box?.adjusting;
+  const box = useHandBox(true, video, rt, engine, { waiting: phase === "idle" || phase === "armed", pause: () => pause("box"), resume: () => send({ type: "RESUME" }) }), adjusting = !!box?.adjusting;
   blocked.current = adjusting;
 
   const feed = useMemo(() => new LetterFeed(actor, () => act("hand"), hold), [actor, act, hold]);

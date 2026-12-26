@@ -43,6 +43,7 @@ export function LetterPracticeView({ initial, pick = randomLetter, onResult, han
   const target = state.context.target;
   const [signed, setSigned] = useState(0), [last, setLast] = useState<{ letter: string; s: number } | null>(null);      // de esta visita; no se guardan
   const box = useHandBox(handBox, video, rt, engine, {
+    waiting: state.matches("waiting") && !state.context.attempts,
     pause: () => { const running = state.matches("attempting"); if (running) send({ type: "STOP" }); return running; },
     resume: () => send({ type: "START" }),
   });

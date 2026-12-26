@@ -48,7 +48,7 @@ export const en = {
     stage: { nohand: "Show your hand in the box", outside: "Your hand is outside the box", framed: "You're well framed", ready: "Show an open hand to start", again: "Show an open hand to go again", count: "Get ready…", release: "Same letter again: release and repeat", lower: "Lower your hands, then sign", signing: "Watching you sign…", looking: "Looking for {{item}}…",
       holding: "Hold it…", success: "Got it!", miss: "Not this time. Next one coming up", missStay: "Not this time",
       missWord: "{{n}} of {{total}} letters. Next word coming up", missWordStay: "{{n}} of {{total}} letters", paused: "Paused. Show an open hand to continue" },
-    box: { open: "Adjust box", title: "Adjust the box", name: "Hand box",
+    box: { open: "Adjust box", ask: "Does your hand fit here?", fits: "Looks good", title: "Adjust the box", name: "Hand box",
       help: "Practice is paused. Drag the box to where you sign, or tap that spot. Drag a corner to resize it. On a keyboard, arrows move it and Shift + arrows resize it.",
       hand: { in: "Your hand is in the box.", outside: "Your hand is outside the box.", none: "Show your hand to check that it fits." },
       presets: "Start from", laptop: "Laptop", webcam: "Webcam", mobile: "Mobile", smaller: "Smaller box", bigger: "Bigger box", reset: "Reset", done: "Done",
@@ -73,7 +73,7 @@ export const en = {
     slow: "Watch the reference in slow motion", seeOther: "See {{other}}",
     watch: "Watch out: {{hint}}",
     hint: { IY: "I and Y look alike to the camera. Turn your hand so the thumb is visible.", MN: "M and N look alike to the camera. Show your palm to the camera.", DCO: "D can look like C or O from the side. Show your palm to the camera, not your profile." },
-    speedBest: "Best time", speedTime: "Time", speedGo: "Go!", speedNew: "New best!",
+    speedBest: "Best time", speedTime: "Time", speedNew: "New best!",
     /** Practice words: una palabra letra por letra, con o sin metrónomo */
     spelling: { first: "First word", word: "Word", firstHelp: "A session is {{n}} words. The rest are a surprise.", own: "Or type your own word", ownHelp: "2–10 letters, no J or Z (they need movement).", use: "Use",
       rhythm: "Rhythm", free: "No metronome", slow: "Slow", medium: "Medium", fast: "Fast", perMinute: "{{n}} letters a minute",

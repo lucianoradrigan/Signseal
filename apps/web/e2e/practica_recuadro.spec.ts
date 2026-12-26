@@ -169,6 +169,27 @@ test("el recuadro se conserva al recargar, y cada cámara, orientación y mano g
   await abrir(page); igual(await recuadro(page), inicial);
 });
 
+const pregunta = (page: Page) => page.getByTestId("box-ask");
+test("la primera vez con cada cámara pregunta si la mano cabe; contestada, no vuelve (P-ML-04)", async ({ page }) => {
+  await preparar(page, HD);
+  const camara = async (c: Camara) => { await page.evaluate((c) => sessionStorage.setItem("camara", JSON.stringify(c)), c); await abrir(page); };
+  await abrir(page);
+  await expect(pregunta(page)).toContainText("Does your hand fit here?");
+  await expect(pregunta(page).getByRole("button")).toHaveText([/Adjust box/, /Looks good/]);
+  expect((await new AxeBuilder({ page }).include("[data-testid=box-ask]").analyze()).violations.map((v) => v.id)).toEqual([]);
+  await page.reload(); await expect(pregunta(page)).toBeVisible({ timeout: 90_000 });                            // sin contestar, sigue ahí
+  await page.getByTestId("box-fits").click(); await expect(pregunta(page)).toHaveCount(0); await expect(page.getByTestId("adjust-box")).toBeFocused();
+  for (const ruta of ["/practice/letters", "/practice/speed", "/practice/spell"]) { await abrir(page, ruta); await expect(pregunta(page)).toHaveCount(0); }
+  await camara({ ...VERTICAL, id: HD.id }); await expect(pregunta(page)).toHaveCount(0);                         // la misma cámara, girada
+  // otra cámara: pregunta, y "Adjust box" también es una respuesta
+  await camara({ ...HD, id: "cam-b" }); await expect(pregunta(page)).toBeVisible(); await page.getByTestId("box-ask-adjust").click();
+  await expect(page.getByTestId("box-panel")).toBeVisible(); await page.getByTestId("box-done").click(); await expect(pregunta(page)).toHaveCount(0);
+  await abrir(page); await expect(pregunta(page)).toHaveCount(0);
+  // empezar sin contestar vale como un sí: durante la práctica no estorba
+  await camara({ ...HD, id: "cam-c" }); await expect(pregunta(page)).toBeVisible(); await page.getByTestId("start").click(); await expect(pregunta(page)).toHaveCount(0);
+  await abrir(page); await expect(pregunta(page)).toHaveCount(0);
+});
+
 test("ajustar con mouse: esquinas, tocar otro sitio, preajustes, tamaño y Reset", async ({ page }) => {
   await preparar(page, HD);
   await abrir(page);

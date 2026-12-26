@@ -42,7 +42,7 @@ function Sample({ state, bg, frame, hold, withBox }: { state: StageState; bg: st
     setHold(root.current, hold);
     return () => { clearInterval(id); o.disconnect(); v.srcObject = null; };
   }, [bg, frame, hold]);
-  const box: HandBox | null = stage && withBox ? { rect: toScreen(presetRoi("laptop", frame, dominantHand), frame, stage, mirrorView), stage, preset: "laptop", choose: NOTHING, reset: NOTHING, adjusting: false,
+  const box: HandBox | null = stage && withBox ? { rect: toScreen(presetRoi("laptop", frame, dominantHand), frame, stage, mirrorView), stage, preset: "laptop", choose: NOTHING, reset: NOTHING, adjusting: false, ask: false, confirm: NOTHING,
     open: NOTHING, close: NOTHING, move: NOTHING, resize: NOTHING } : null;
   return <CameraStage video={video} state={state} item={"item" in state ? state.item : "F"} count={state.kind === "count" ? 3 : null} box={box} stageRef={root} />;
 }

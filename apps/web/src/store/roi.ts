@@ -5,7 +5,12 @@ import type { PresetId, Roi } from "@/lib/roi";
 
 /** `preset` es a lo que vuelve Reset en esa cámara */
 export interface SavedBox { preset: PresetId; roi: Roi }
-interface RoiStore { boxes: Record<string, SavedBox>; save: (key: string, box: SavedBox) => void; clear: () => void }
+interface RoiStore {
+  boxes: Record<string, SavedBox>; save: (key: string, box: SavedBox) => void;
+  /** cámaras (`cameraOf`) con las que ya se preguntó si la mano cabe */
+  asked: string[]; confirm: (camera: string) => void;
+  clear: () => void;
+}
 
 /** sin permiso para guardar, o con el espacio lleno, el recuadro dura lo que la página */
 const storage: StateStorage = {
@@ -21,8 +26,13 @@ const valid = (b: unknown): b is SavedBox => {
 export const useRoi = create<RoiStore>()(persist((set) => ({
   boxes: {},
   save: (key, box) => set((s) => ({ boxes: { ...s.boxes, [key]: box } })),
-  clear: () => set({ boxes: {} }),
+  asked: [],
+  confirm: (camera) => set((s) => (s.asked.includes(camera) ? s : { asked: [...s.asked, camera] })),
+  clear: () => set({ boxes: {}, asked: [] }),
 }), {
-  name: "signseal.roi.v1", storage: createJSONStorage(() => storage), partialize: (s) => ({ boxes: s.boxes }),
-  merge: (saved, now) => ({ ...now, boxes: Object.fromEntries(Object.entries((saved as Partial<RoiStore> | undefined)?.boxes ?? {}).filter(([, b]) => valid(b))) }),
+  name: "signseal.roi.v1", storage: createJSONStorage(() => storage), partialize: (s) => ({ boxes: s.boxes, asked: s.asked }),
+  merge: (saved, now) => {
+    const { boxes = {}, asked } = (saved ?? {}) as Partial<RoiStore>;
+    return { ...now, boxes: Object.fromEntries(Object.entries(boxes).filter(([, b]) => valid(b))), asked: Array.isArray(asked) ? asked.filter((c) => typeof c === "string") : [] };
+  },
 }));

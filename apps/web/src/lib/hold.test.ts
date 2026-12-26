@@ -1,7 +1,7 @@
 /** Sostener y soltar (M02): 0,4 s después de la primera ventana correcta, con 2 cuadros perdidos; y una letra repetida se suelta antes. */
 import { letterPracticeDecision } from "@signseal/asl-core";
 import { describe, expect, it } from "vitest";
-import { HOLD_FRAMES, LetterHold, LetterRelease, showsLetter } from "@/lib/hold";
+import { HOLD_FRAMES, LetterHold, LetterRelease, SHIFT, showsLetter } from "@/lib/hold";
 
 const F = 5;
 /** mano quieta con la muñeca en `x`; un largo de palma mide 0,1 */
@@ -54,18 +54,31 @@ it("qué letra se ve: solo el orden, y sin mano ninguna", () => {
 describe("soltar una letra repetida", () => {
   const correrSuelta = (r: LetterRelease, xs: [number[][] | null, boolean][]) => xs.map(([h, s]) => r.push(h, s)).indexOf(true) + 1;
   it("con la misma pose no se suelta nunca", () => { expect(correrSuelta(new LetterRelease(mano()), veces(300, [mano(), true]))).toBe(0); });
-  it("se suelta al quinto cuadro sin mano, con otra letra o con la muñeca corrida", () => {
+  it("se suelta al quinto cuadro sin mano o sin esa letra", () => {
     expect(correrSuelta(new LetterRelease(mano()), veces(9, [null, false]))).toBe(5);
     expect(correrSuelta(new LetterRelease(mano()), veces(9, [mano(), false]))).toBe(5);
-    expect(correrSuelta(new LetterRelease(mano(0.3)), veces(9, [mano(0.33), true]))).toBe(5);       // 0,3 palmas
-    expect(correrSuelta(new LetterRelease(mano(0.3)), veces(9, [mano(0.32), true]))).toBe(0);       // 0,2: vaivén normal
   });
+  /** cuadros con la letra a la vista y la mano corrida `d(i)` largos de palma desde donde se aceptó */
+  const corrida = (n: number, d: (i: number) => number, palma = 1) => correrSuelta(new LetterRelease(escala(mano(), palma)), Array.from({ length: n }, (_, i) => [escala(mano(0.3 + 0.1 * d(i)), palma), true]));
+  const escala = (h: number[][], k: number) => h.map((p) => p.map((v) => v * k));
+  it("correrla de golpe más de 0,33 palmas la suelta al tercer cuadro, para cualquier lado y tamaño de mano (P-ML-02)", () => {
+    expect(SHIFT).toBe(0.33);
+    for (const palma of [0.4, 1, 3]) for (const s of [1, -1]) { expect(corrida(9, () => s * (SHIFT + 0.01), palma)).toBe(3); expect(corrida(90, () => s * (SHIFT - 0.01), palma)).toBe(0); }
+    expect(corrida(60, (i) => (i < 40 ? 0 : 0.4))).toBe(43);                                        // también después de un rato quieta
+    expect(corrida(60, (i) => (i % 10 < 2 ? 0.6 : 0))).toBe(0);                                     // 2 cuadros sueltos: un salto de la detección
+  });
+  it("un temblor o una deriva lenta no la sueltan", () => {
+    expect(corrida(600, (i) => 0.15 * Math.sin(i * 2.1) + 0.1 * Math.sin(i * 0.7))).toBe(0);         // hasta 0,25 palmas a cada lado
+    expect(corrida(600, (i) => i * 0.01)).toBe(0);                                                  // 0,3 palmas por segundo: termina a 6 palmas
+    expect(corrida(600, (i) => i * 0.01 + 0.1 * Math.sin(i * 2.1))).toBe(0);
+  });
+  it("mover la mano como quien repite la letra, en un quinto de segundo, sí", () => { expect(corrida(60, (i) => 0.6 * Math.min(1, Math.max(0, i - 20) / 6))).toBeGreaterThan(20); });
   it("tienen que ser seguidos, y una vez suelta sigue suelta", () => {
     expect(correrSuelta(new LetterRelease(mano()), veces(40, 0).map((_, i) => [i % 5 === 4 ? mano() : null, i % 5 === 4]))).toBe(0);
     const r = new LetterRelease(mano()); for (let i = 0; i < 5; i++) r.push(null, false);
     expect(r.push(mano(), true)).toBe(true);
   });
-  it("sin saber dónde estaba la mano, moverla no basta", () => {
+  it("sin saber dónde estaba la mano, verla en cualquier sitio no basta", () => {
     expect(correrSuelta(new LetterRelease(null), veces(30, [mano(0.9), true]))).toBe(0);
     expect(correrSuelta(new LetterRelease(null), veces(9, [null, false]))).toBe(5);
   });

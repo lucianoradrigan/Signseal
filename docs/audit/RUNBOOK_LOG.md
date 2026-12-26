@@ -988,3 +988,15 @@
 - **Pruebas:** typecheck, contraste y build pasan · unitarias 1 335 y las mismas 3 omitidas · API 131 · analizador 5. Archivos privados y modelos: mismas huellas.
 - **No cubierto:** cámara, celular, personas y tarjeta gráfica reales. `?roi=crop` no se hizo.
 - **Siguiente paso exacto:** la persona prueba la lista de `ml/INFORME.md` y decide si pasa a `main`.
+
+## Práctica manos libres — Cuatro decisiones de la persona (2026-12-26, sobre `c050e74`)
+
+- **Resultado:** P-ML-01, 02, 04 y 07 resueltas y con pruebas. Criterios en D-ML-13.
+- **Cambios:** `machines/session.ts` (límite más 1 s, solo si la letra ya salió), `lib/hold.ts` (`SHIFT`, contra la media de 0,5 s), `store/roi.ts`, `lib/useHandBox.ts` y `CameraStage` (pregunta por cámara), y "Start practice" en la ronda de 30 s de la prueba guiada.
+- **Evidencia:**
+  - Unitarias → asl-core 293 y las mismas 3 omitidas, vision 46, web 1 003. Typecheck y contraste (52) pasan.
+  - `npx playwright test --project=ui --workers=4 practica letters testdrive a11y speed` → 165 de 167. Las dos que fallaron:
+    - Accesibilidad de Practice words: la página quedaba desplazada y el encabezado fijo tapaba un botón. La prueba mide ahora desde arriba. Pasa.
+    - Sesión de señas a 1440×900: falló en tres corridas con la máquina ocupada por otro proyecto; la última vez, con la página casi detenida. Sola, 4 de 4.
+- **No cubierto:** manos y cámara reales. `SHIFT` y la posición inicial del recuadro siguen sin calibrar.
+- **Siguiente paso exacto:** la persona hace la lista con cámara de `ml/INFORME.md`.

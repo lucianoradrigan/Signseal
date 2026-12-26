@@ -96,7 +96,7 @@ export default function TestDrive() {
         {step.key === "letters" && <LettersStep onRecord={(v) => record("letters", v)} />}
         {step.key === "speed" && (
           <section className="space-y-3">
-            <Notice>Sign as many letters as you can in 30 seconds. Press Go! to start.</Notice>
+            <Notice>Sign as many letters as you can in 30 seconds. Press Start practice to begin.</Notice>
             <SpeedRoundView seconds={30} onDone={(t) => record("speed", { letters: t.length, signed: t.filter((x) => x.s !== null).length })} />
           </section>
         )}
