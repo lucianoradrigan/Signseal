@@ -6,7 +6,12 @@ export class CameraError extends Error { constructor(public kind: CameraErrorKin
 
 export const PRESETS = { hd: { width: 960, height: 540 }, sd: { width: 640, height: 480 } } as const;
 
-export async function openCamera(video: HTMLVideoElement, preset: keyof typeof PRESETS = "hd"): Promise<CameraHandle> {
+/**
+ * Abre la cámara hasta que `signal` se cancele: salir en cualquier momento, también mientras se pide el permiso o arranca
+ * el video, la apaga. Si algo falla después de recibirla, se apaga antes de devolver el error.
+ */
+export async function openCamera(video: HTMLVideoElement, preset: keyof typeof PRESETS, signal: AbortSignal): Promise<CameraHandle> {
+  signal.throwIfAborted();
   if (!navigator.mediaDevices?.getUserMedia) throw new CameraError("insecure", "getUserMedia no disponible (¿contexto no seguro?)");
   let stream: MediaStream;
   try {
@@ -19,11 +24,20 @@ export async function openCamera(video: HTMLVideoElement, preset: keyof typeof P
       : n === "NotReadableError" ? "busy" : "unknown", String(e));
   }
   const track = stream.getVideoTracks()[0];
-  video.srcObject = stream;
-  video.muted = true; video.playsInline = true;
-  await video.play();
+  const stop = () => {
+    signal.removeEventListener("abort", stop);
+    for (const t of stream.getTracks()) t.stop();
+    if (video.srcObject === stream) video.srcObject = null;      // un reintento puede haber puesto ya la suya
+  };
+  signal.addEventListener("abort", stop);
+  try {
+    signal.throwIfAborted();
+    video.srcObject = stream;
+    video.muted = true; video.playsInline = true;
+    await video.play();
+    signal.throwIfAborted();
+  } catch (e) { stop(); throw e; }
   const s = track.getSettings();
-  const stop = () => { for (const t of stream.getTracks()) t.stop(); video.srcObject = null; };
   return { stream, track, video, width: s.width ?? video.videoWidth, height: s.height ?? video.videoHeight, fps: s.frameRate ?? 30, stop };
 }
 
@@ -34,10 +48,11 @@ export function processSize(w: number, h: number, maxSide = 960): [number, numbe
   return [Math.round((w * maxSide) / s), Math.round((h * maxSide) / s)];
 }
 
-/** Wake Lock mientras la cámara está activa (si el navegador lo permite). */
-export async function keepAwake(): Promise<() => void> {
+/** Wake Lock hasta que `signal` se cancele (si el navegador lo permite); si llega después de salir, se suelta al recibirlo. */
+export async function keepAwake(signal: AbortSignal): Promise<void> {
   try {
     const lock = await (navigator as any).wakeLock?.request("screen");
-    return () => { void lock?.release?.(); };
-  } catch { return () => {}; }
+    const release = () => { void lock?.release?.(); };
+    if (signal.aborted) release(); else signal.addEventListener("abort", release, { once: true });
+  } catch { /* sin Wake Lock la práctica sigue igual */ }
 }

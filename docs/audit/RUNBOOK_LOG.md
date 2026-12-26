@@ -795,3 +795,19 @@
 - **`pnpm test` repetido tras recalcular los estados:** unitarias 744 y 3 omitidas (las de siempre) · API 131 · analizador 5.
 - **Tras reiniciar el equipo:** los cuatro GLB conservan su SHA-256 y `https://localhost` responde. No queda nada pendiente de D-I8-69.
 - **Siguiente paso exacto:** la prueba piloto con una persona que domine ASL (P-41). T21 en adelante no está autorizada.
+
+## M01 / Práctica manos libres — Línea base y fugas de cámara (2026-12-26, `c7fc9ba` → commit de M01)
+
+- **Resultado:** cumple "Listo cuando". Detalle, tablas y lista de usos en `ml/estado/M01.md`.
+- **Cambios:**
+  - `openCamera` y `keepAwake` reciben una señal de cancelación; `useRuntime`, `CameraCheck` y `Capture` la usan (H12). `/capture` tenía la misma fuga y no estaba en la lista.
+  - La ronda de 30 s de `SpeedView` cancela su reloj al salir (H13).
+  - Herramientas `ml/capturas.mjs` y `ml/rendimiento.mjs`; decisiones D-ML-01 y D-ML-02.
+- **Evidencia:**
+  - `e2e practica_camara.spec.ts`: 10 de 14 fallaban antes, con cámaras, bloqueos o el reloj vivos después de salir; ahora pasan las 14.
+  - `camera.test.ts`: 7 de 8 fallaban antes; ahora pasan.
+  - `perf.people.spec.ts`, tres veces: letras 6,51 fps y 154,69 ms de mediana (`ml/rendimiento.json`), con un juego abierto en la máquina.
+  - 72 capturas en `ml/registro/capturas/antes/`, fuera de git.
+- **Pruebas:** antes, unitarias 745 y 3 omitidas, API 131, analizador 5 y E2E 106. Después, unitarias 753 y las mismas 3 omitidas, API 131, analizador 5 y E2E 138. Typecheck, contraste y build pasan.
+- **No cubierto:** cámara real; rendimiento con la máquina libre; no se corrió la E2E completa, solo los archivos de la tarea y los que abren la cámara.
+- **Siguiente paso exacto:** M02, piezas puras con pruebas.

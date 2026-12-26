@@ -1272,6 +1272,16 @@ Escrito antes de medir el clip nuevo. Ya se sabía lo de P-47 y tres cosas más,
 4. **No es una aprobación de señas.** VERDE y VALIDADA siguen saliendo solo de `/review`. No había ninguna aprobación que caducara.
 5. **Volver atrás:** revertir el commit y repetir `fidelidad.mjs --todo` y `pnpm audit:states`.
 
+## D-ML-01 — Práctica manos libres: decisiones por defecto (2026-12-26)
+
+Rige la tabla de §4 de `CLAUDE_SIGNSEAL_MANOS_LIBRES.md`: seña de inicio, tiempos, ritmos, tamaño de las sesiones, fuente, foca y colores. Son de la persona o, donde no opinó, elegidas para no detener el trabajo. Una tarea que cambie una la anota aquí como `D-ML-xx`.
+
+## D-ML-02 — La fluidez de M10 se compara midiendo los dos lados el mismo día (2026-12-26)
+
+1. **Por qué.** `ml/rendimiento.json` se midió con un juego abierto en la máquina, que usaba unos 2 de 12 núcleos. El límite de M10 es 5 %: una diferencia de carga lo supera sola.
+2. **Qué hace M10.** Mide otra vez el commit base `c7fc9ba` y el suyo, tres veces cada uno y alternando, con la misma carga. El 5 % se aplica entre esas dos medianas. `ml/rendimiento.json` queda como referencia.
+3. **Volver atrás:** si M10 encuentra la máquina libre, puede repetir la base y reemplazar el archivo, con una nota.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

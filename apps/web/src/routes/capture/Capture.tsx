@@ -130,27 +130,29 @@ function Runner({ step, setStep, key_, consent, pseudonym, dominant, level, nive
   const stopRef = useRef(false);
 
   useEffect(() => {
-    let alive = true, release = () => {};
+    const ac = new AbortController();
     (async () => {
       try {
         setStep("loading");
-        cam.current = await openCamera(video.current!, "hd");
-        release = await keepAwake();
+        const c = await openCamera(video.current!, "hd", ac.signal);
+        cam.current = c;
+        await keepAwake(ac.signal);
         const need = new Set(plan.map((p) => p.extractor));
         for (const t of need) {
-          const rt = await createVisionRuntime(t);
-          if (!alive) { rt.close(); return; }
-          const r = new ItemRecorder(rt, cam.current, dominant, consent.cara);
+          if (ac.signal.aborted) return;
+          const rt = await createVisionRuntime(t, undefined, ac.signal);
+          if (ac.signal.aborted) { rt.close(); return; }
+          const r = new ItemRecorder(rt, c, dominant, consent.cara);
           r.onFraming = setFraming;
           recs.current[t] = r;
           const e = rt.manifest.extractor;
           models.current = { tasks_vision: e.tasks_vision, holistic_task_sha256: e.holistic_task.sha256, hand_task_sha256: e.hand_task.sha256,
             package: rt.manifest.package, app_version: "0.1.0", delegate: "CPU" };
         }
-        if (alive) setStep("run");
-      } catch (e) { if (alive) { setErr(String(e)); setStep("error"); } }
+        if (!ac.signal.aborted) setStep("run");
+      } catch (e) { if (!ac.signal.aborted) { setErr(String(e)); setStep("error"); } }
     })();
-    return () => { alive = false; release(); for (const r of Object.values(recs.current)) r?.close(); recs.current = {}; cam.current?.stop(); };
+    return () => { ac.abort(); for (const r of Object.values(recs.current)) r?.close(); recs.current = {}; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const active = plan[idx]?.extractor;

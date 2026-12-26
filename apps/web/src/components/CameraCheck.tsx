@@ -18,15 +18,17 @@ export function CameraCheck({ task, onState }: { task: "holistic" | "hand"; onSt
   const [err, setErr] = useState<string | null>(null);
   const [gen, setGen] = useState(0);
   useEffect(() => {
-    let alive = true, release = () => {}, cleanup = () => {};
+    const ac = new AbortController();
+    let cleanup = () => {};
     (async () => {
       try {
         setErr(null);
-        const rt = await createVisionRuntime(task, (done, total) => alive && setLoad({ done, total }));
-        if (!alive) { rt.close(); return; }
-        const cam = await openCamera(video.current!, "hd");
-        if (!alive) { cam.stop(); rt.close(); return; }
-        release = await keepAwake();
+        const rt = await createVisionRuntime(task, (done, total) => { if (!ac.signal.aborted) setLoad({ done, total }); }, ac.signal);
+        if (ac.signal.aborted) { rt.close(); return; }
+        cleanup = () => rt.close();
+        const cam = await openCamera(video.current!, "hd", ac.signal);
+        await keepAwake(ac.signal);
+        if (ac.signal.aborted) return;
         setLoad(null);
         const pump = new FramePump(cam, rt.vision, rt.meter, new Ladder(task === "hand" ? "letters" : "words"));
         pump.maxInFlight = task === "holistic" ? 2 : 1;
@@ -43,10 +45,10 @@ export function CameraCheck({ task, onState }: { task: "holistic" | "hand"; onSt
           setSt(s); onState?.(s);
         });
         pump.start();
-        cleanup = () => { pump.stop(); cam.stop(); rt.close(); };
-      } catch (e) { if (alive) setErr((e as Error).message ?? String(e)); }
+        cleanup = () => { pump.stop(); rt.close(); };
+      } catch (e) { if (!ac.signal.aborted) setErr((e as Error).message ?? String(e)); }
     })();
-    return () => { alive = false; cleanup(); release(); };
+    return () => { ac.abort(); cleanup(); };
   }, [task, gen]); // eslint-disable-line react-hooks/exhaustive-deps
   const item = (label: string, ok: boolean | undefined) => <Badge tone={ok ? "moss" : "amber"}>{label}: {ok ? "visible" : "not visible"}</Badge>;
   return (

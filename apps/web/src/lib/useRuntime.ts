@@ -21,7 +21,6 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
   useEffect(() => {
     if (!enabled) return;
     const ac = new AbortController();
-    let release = () => {};
     let off = () => {};
     let alive = true;
     (async () => {
@@ -33,10 +32,9 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
         off = r.meter.on(setTele) as () => void;
         if (debugFromUrl() || useSettings.getState().debug) (window as unknown as { __signsealMeter?: unknown }).__signsealMeter = r.meter;  // solo depuración/rendimiento
         setState({ status: "camera" });
-        const c = await openCamera(video.current!, "hd");
-        if (!alive) { c.stop(); return; }
-        cam.current = c;
-        release = await keepAwake();
+        cam.current = await openCamera(video.current!, "hd", ac.signal);
+        await keepAwake(ac.signal);
+        if (!alive) return;
         setState({ status: "ready" });
       } catch (e) {
         ac.abort();                                   // corta las demás descargas: su progreso no debe tapar el error
@@ -48,10 +46,9 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
     })();
     return () => {
       alive = false;
-      ac.abort();
+      ac.abort();                                     // también apaga la cámara y suelta el Wake Lock, aunque estén a medio pedir
       off();
-      release();
-      cam.current?.stop(); cam.current = null;
+      cam.current = null;
       rt.current?.close(); rt.current = null;
       setState({ status: "idle" });
     };

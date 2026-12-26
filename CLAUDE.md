@@ -30,6 +30,8 @@ node tools/audit/fluidez.mjs --desglose   # fps con la tarjeta gráfica, con el 
 node tools/audit/cargador.mjs auditoria_malla.ts matriz    # malla de los avatares (T15); también extremas, medidas, defectos, giro… (~1,5 min todo); el uso está al inicio del archivo
 node tools/audit/cargador.mjs candidato.ts comparar   # avatar anterior contra activo en todo el catálogo (~2 min); con `mirar salida.jpg "man@antes S en:rightHand:0.2:45"`, imágenes sueltas; con `manos pharmacist`, si las dos manos se tocan o se atraviesan (~1 min)
 node tools/audit/validar_glb.mjs          # validador de Khronos sobre los GLB activos, o los que se le pasen
+node ml/capturas.mjs despues              # pantallas de práctica en cuatro tamaños, con cámara sintética y `pnpm dev` abierto (~1,5 min); en ml/registro/capturas/ (fuera de git)
+node ml/rendimiento.mjs a.json b.json c.json   # mediana de varias corridas de perf.people.spec.ts; línea base en ml/rendimiento.json
 node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en tools/audit/out/laminas/ (~20 s)
 ```
 

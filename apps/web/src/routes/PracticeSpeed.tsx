@@ -23,6 +23,7 @@ export default function PracticeSpeed() { return <SpeedView avatar />; }
 export function SpeedView({ seconds, onDone, avatar = false }: { seconds?: number; onDone?: (times: { letter: string; s: number | null }[]) => void; avatar?: boolean }) {
   const { t } = useTranslation();
   const [timeUp, setTimeUp] = useState(false);
+  const [round, setRound] = useState(0);              // rondas empezadas: cada una tiene su propio reloj
   const video = useRef<HTMLVideoElement>(null);
   const rt = useRuntime("letters", video, true);
   const { engine, frame } = useLettersEngine(rt);
@@ -34,9 +35,13 @@ export function SpeedView({ seconds, onDone, avatar = false }: { seconds?: numbe
   const done = seconds ? timeUp && !state.matches("attempting") : times.length >= ROUND;
   useEffect(() => { if (done) onDone?.(times); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   const startRound = () => {
-    setTimes([]); setTimeUp(false); send({ type: "START" });
-    if (seconds) setTimeout(() => setTimeUp(true), seconds * 1000);
+    setTimes([]); setTimeUp(false); setRound((n) => n + 1); send({ type: "START" });
   };
+  useEffect(() => {
+    if (!seconds || !round) return;
+    const id = setTimeout(() => setTimeUp(true), seconds * 1000);
+    return () => clearTimeout(id);
+  }, [seconds, round]);
 
   useEffect(() => {
     if (!engine) return;
