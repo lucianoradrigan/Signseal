@@ -28,14 +28,16 @@ interface Props {
   children?: ReactNode;
   /** el avatar con la letra o la seña. Sin él, lo de abajo ocupa su lugar */
   reference?: ReactNode;
+  /** lo que se ve en lugar de la referencia mientras no toca mostrarla. El avatar sigue cargado detrás, para que aparezca al instante */
+  cover?: ReactNode;
   /** al subir, despliega la referencia (botón de cámara lenta) */
   reveal?: number;
 }
-export function PracticeLayout({ title, gate, stage, children, reference, reveal = 0 }: Props) {
+export function PracticeLayout({ title, gate, stage, children, reference, cover, reveal = 0 }: Props) {
   const m = useSyncExternalStore(watch, mode), embedded = useEmbedded();
   const [open, setOpen] = useState(false), id = useId();
   useEffect(() => { if (reveal > 0) setOpen(true); }, [reveal]);
-  const shown = m !== "fold" || open;
+  const fold = m === "fold", shown = !fold || (open && !cover);
   return (
     <div className={cn("space-y-4", !embedded && "lg:-mt-4")}>
       <PracticeTabs />
@@ -46,13 +48,16 @@ export function PracticeLayout({ title, gate, stage, children, reference, reveal
         <div className="min-w-0 space-y-3">
           {reference ? (
             <>
-              {m === "fold" && (
+              {fold && (cover || (
                 <Button variant="outline" className="w-full" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-testid="show-me-how">
                   Show me how <ChevronDown aria-hidden className={cn("h-5 w-5", open && "rotate-180")} />
                 </Button>
-              )}
+              ))}
               {/* plegada no existe: el avatar no gasta batería ni le quita cuadros a la cámara. `key`: el lienzo toma su tamaño al crearse */}
-              <div id={id} key={m} hidden={!shown}>{shown && reference}</div>
+              <div id={id} key={m} hidden={!shown} className="relative">
+                {shown && <div className={cn(cover && "invisible")}>{reference}</div>}
+                {!fold && cover && <div className="absolute inset-0">{cover}</div>}
+              </div>
             </>
           ) : <div className="space-y-4">{children}</div>}
         </div>
@@ -61,11 +66,14 @@ export function PracticeLayout({ title, gate, stage, children, reference, reveal
   );
 }
 
-/** Debajo de la cámara: avance y último tiempo a la izquierda; los botones, a la derecha. El de ajustar el recuadro lo añade `CameraStage`. */
-export function SessionBar({ progress, last, children }: { progress?: ReactNode; last?: ReactNode; children?: ReactNode }) {
+/**
+ * Debajo de la cámara: avance y último tiempo a la izquierda; los botones, a la derecha. El de ajustar el recuadro lo añade `CameraStage`. Si no hay
+ * ancho, el texto pasa a dos líneas y los botones no se mueven; `above`: en un celular va encima, porque hay más de un botón.
+ */
+export function SessionBar({ progress, last, above, children }: { progress?: ReactNode; last?: ReactNode; above?: boolean; children?: ReactNode }) {
   return (
     <>
-      <div className="mr-auto flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1 tabular-nums">
+      <div className={cn("flex min-w-0 grow flex-wrap items-center gap-x-5 gap-y-1 tabular-nums", progress || last ? "basis-28" : "basis-0", above && "max-sm:basis-full")}>
         {progress && <div data-testid="session-progress">{progress}</div>}
         {last && <p data-testid="session-last" className="text-muted">{last}</p>}
       </div>

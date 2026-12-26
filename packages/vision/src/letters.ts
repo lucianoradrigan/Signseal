@@ -8,11 +8,15 @@ import { CausalWrists, handIso, HeldLetterTracker, LETTER_TH_V4, letterPracticeD
 import type { CameraHandle } from "./camera";
 import type { FramingIssue } from "./framing";
 import { Ladder } from "./ladder";
+import type { VisionOut } from "./protocol";
 import { TimeResampler } from "./resample";
 import { FramePump, type Runtime } from "./runtime";
 
-/** `present`: hay una mano que cuenta. `outside`: la hay, pero fuera del recuadro; entonces `present` es false y no hay `hand` ni `probs` */
-export interface LetterFrame { framing: FramingIssue; present: boolean; outside: boolean; probs: Float32Array | null; hand: number[][] | null;
+/**
+ * `present`: hay una mano que cuenta. `outside`: la hay, pero fuera del recuadro; entonces `present` es false y no hay `hand` ni `probs`.
+ * `t`: hora del cuadro, en ms del reloj de la cámara. `attemptId`: el intento en marcha cuando se capturó; si ya empezó otro, no hay `decision`.
+ */
+export interface LetterFrame { t: number; attemptId: number; framing: FramingIssue; present: boolean; outside: boolean; probs: Float32Array | null; hand: number[][] | null;
   decision: LetterDecision | null; frameIndex: number; held?: HeldLetter[] }
 /** motivo de `sin_evidencia` cuando la mano se ve, pero fuera del recuadro */
 export const MOTIVO_FUERA = "fuera_del_recuadro";
@@ -27,6 +31,8 @@ export class LettersEngine {
   private wrists = new CausalWrists(); private target = -1; private n = 0;
   private held: HeldLetterTracker | null = null;
   private box: HandBoxTest | null = null; private epoch = 0;
+  /** el intento en marcha y el anterior. `since`: cuándo empezó (performance.now()) */
+  private run = { id: 0, since: -Infinity }; private before = this.run;
   /** recuento de la mano que MediaPipe ve (para la alerta de mano dominante) */
   handSeen = { declared: 0, other: 0 };
   readonly th: LetterTh;
@@ -41,40 +47,50 @@ export class LettersEngine {
   constructor(private rt: Runtime, private cam: CameraHandle, private opts: LettersOptions, onLadder?: (s: number) => void) {
     this.th = opts.th ?? (rt.manifest.modos.letras as any).umbrales_filtro ?? LETTER_TH_V4;
     this.pump = new FramePump(cam, rt.vision, rt.meter, new Ladder("letters"), onLadder);
-    rt.vision.onLandmarks((o) => {
-      rt.meter.frame(); rt.meter.sample("visionMs", o.ms);
-      const sent = this.pump.sentAt.get(o.seq);
-      // D-I2-05: medido con los vídeos de paridad (tools/parity/handedness.py): sobre la imagen SIN espejo que manda la
-      // app, la etiqueta de HandLandmarker JS coincide con el lado anatómico (96 %); no se invierte (corrige D-I1-12)
-      if (o.handLabel) {
-        const actual = o.handLabel === "Left" ? "left" : "right";
-        if (actual === this.opts.dominant) this.handSeen.declared++; else this.handSeen.other++;
-      }
-      for (const g of this.res.push(o.ts, o.hand!)) { const epoch = this.epoch; this.chain = this.chain.then(() => this.step(g, o.w, o.h, epoch, sent)); }
+    rt.vision.onLandmarks((o) => { this.receive(o); });
+  }
+  /**
+   * Un cuadro ya procesado por MediaPipe; `sent`, cuándo se capturó. Su intento se anota aquí, antes de esperar al modelo: el capturado antes de
+   * que empezara el actual es del anterior, y no entra en la ventana nueva (H11).
+   */
+  receive(o: VisionOut, sent = this.pump.sentAt.get(o.seq)) {
+    this.rt.meter.frame(); this.rt.meter.sample("visionMs", o.ms);
+    // D-I2-05: medido con los vídeos de paridad (tools/parity/handedness.py): sobre la imagen SIN espejo que manda la
+    // app, la etiqueta de HandLandmarker JS coincide con el lado anatómico (96 %); no se invierte (corrige D-I1-12)
+    if (o.handLabel) {
+      const actual = o.handLabel === "Left" ? "left" : "right";
+      if (actual === this.opts.dominant) this.handSeen.declared++; else this.handSeen.other++;
+    }
+    const run = sent !== undefined && sent < this.run.since ? this.before : this.run, epoch = this.epoch, grid = this.res.push(o.ts, o.hand!);
+    grid.forEach((g, i) => {
+      const t = this.res.t - ((grid.length - 1 - i) * 1000) / 30;
+      this.chain = this.chain.then(() => this.step(g, o.w, o.h, { t, run, epoch, sent }));
     });
   }
   start() { this.pump.start(); }
   stop() { this.pump.stop(); }
   on(f: (fr: LetterFrame) => void) { this.listeners.add(f); return () => { this.listeners.delete(f); }; }
 
-  /** Nuevo intento de una letra (índice en las 24 clases de M1); -1 = solo encuadre. */
-  attempt(target: number) { this.target = target; this.win = []; this.wrists = new CausalWrists(); this.n = 0; this.held = null;
+  /** Nuevo intento de una letra (índice en las 24 clases de M1); -1 = solo encuadre. `id` sale en cada uno de sus cuadros. */
+  attempt(target: number, id = 0) {
+    this.before = this.run; this.run = { id, since: performance.now() };
+    this.target = target; this.win = []; this.wrists = new CausalWrists(); this.n = 0; this.held = null;
     if (target >= 0) this.resetLog();   // con -1 (fin del intento) se conservan para el registro
   }
   /** Recuadro de la mano; null, el cuadro entero. El registro del intento guarda la mano aunque esté fuera. */
   setBox(test: HandBoxTest | null) { this.box = test; }
   /** Después de una pausa: lo que venía en camino se descarta, y la rejilla de 30 fps y el intento empiezan de cero. */
-  restart() { this.epoch++; this.res.reset(); this.attempt(this.target); }
+  restart() { this.epoch++; this.res.reset(); this.attempt(this.target, this.run.id); }
   private resetLog() { this.attemptRaw = []; this.lastWindow = null; this.windowByResult = {}; }
   /** Deletreo sostenido: targets = índices; maxFrames null = principiante, 17 = rápido (sostén 13 + transición 4). */
   spell(targets: number[], maxFrames: number | null) { this.attempt(-1); this.resetLog(); this.held = new HeldLetterTracker(targets, this.th, maxFrames); }
   get heldResults() { return this.held?.out ?? []; }
   get heldIndex() { return this.held ? this.held.k : 0; }
 
-  private async step(g: Float32Array, w: number, h: number, epoch: number, sentAt?: number) {
+  private async step(g: Float32Array, w: number, h: number, { t, run, epoch, sent }: { t: number; run: { id: number }; epoch: number; sent?: number }) {
     if (epoch !== this.epoch) return;
     this.dims = [w, h];
-    if ((this.target >= 0 || this.held) && this.attemptRaw.length < 1800) this.attemptRaw.push(g);
+    if (run === this.run && (this.target >= 0 || this.held) && this.attemptRaw.length < 1800) this.attemptRaw.push(g);
     const seen = g[0] === g[0] ? Array.from({ length: 21 }, (_, j) => [g[j * 3], g[j * 3 + 1], g[j * 3 + 2]]) : null;
     const outside = !!seen && !!this.box && !this.box(seen), raw = outside ? null : seen;
     let probs: Float32Array | null = null, H: number[][] | null = null;
@@ -88,14 +104,15 @@ export class LettersEngine {
       this.rt.meter.sample("modelMs", r.ms);
       probs = r.outputs.probs.data;
     }
+    const mine = run === this.run;                                       // se mira ahora: el intento pudo cambiar mientras respondía el modelo
     const loc = H ? localOf(H) : null;
-    const wrist = H ? this.wrists.push(H) : null;
+    const wrist = H && mine ? this.wrists.push(H) : null;
     let decision: LetterDecision | null = null;
     let heldClosed: HeldLetter[] | undefined;
-    if (this.held && !this.held.done) {
+    if (mine && this.held && !this.held.done) {
       const P = probs ? Array.from(probs) : new Array(24).fill(1 / 24);
       heldClosed = this.held.push(loc ?? Array.from({ length: 21 }, () => [NaN, NaN, NaN]), wrist ?? [NaN, NaN], P);
-    } else if (this.target >= 0) {
+    } else if (mine && this.target >= 0) {
       this.n++;
       this.win.push({ loc, wrist, probs: probs ? Array.from(probs) : null, outside });
       if (this.win.length > this.th.n_frames) this.win.shift();
@@ -110,8 +127,8 @@ export class LettersEngine {
         }
       }
     }
-    if (sentAt !== undefined) this.rt.meter.sample("decisionMs", performance.now() - sentAt);
-    const fr: LetterFrame = { framing: raw ? "ok" : "hand", present: !!raw, outside, probs, hand: H, decision, frameIndex: this.n, held: heldClosed };
+    if (sent !== undefined) this.rt.meter.sample("decisionMs", performance.now() - sent);
+    const fr: LetterFrame = { t, attemptId: run.id, framing: raw ? "ok" : "hand", present: !!raw, outside, probs, hand: H, decision, frameIndex: this.n, held: heldClosed };
     for (const l of this.listeners) l(fr);
   }
   /** segundos desde el inicio del intento según speed_drill_time (fin de la ventana / 30) */

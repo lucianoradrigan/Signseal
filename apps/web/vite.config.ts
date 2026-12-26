@@ -65,10 +65,17 @@ function dropBundledOrtWasm(): Plugin {
     generateBundle(_o, bundle) { for (const k of Object.keys(bundle)) if (/ort-wasm-simd-threaded.*\.wasm$/.test(k)) delete bundle[k]; } };
 }
 
+/** Lo que solo existe en desarrollo no puede llegar al build: las manos sintéticas dejarían aprobar letras sin cámara */
+const DEV_ONLY = ["__signsealHands"];
+function noDevTools(): Plugin {
+  return { name: "signseal-no-dev-tools", apply: "build",
+    generateBundle(_o, bundle) { for (const f of Object.values(bundle)) for (const x of DEV_ONLY) if (f.type === "chunk" && f.code.includes(x)) this.error(`${x} es solo para desarrollo y quedó en ${f.fileName}`); } };
+}
+
 const API = process.env.SIGNSEAL_API_URL ?? "http://127.0.0.1:8787";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), privateOnly(), artifacts(), dropBundledOrtWasm(), publishedFiles()],
+  plugins: [react(), tailwindcss(), privateOnly(), artifacts(), dropBundledOrtWasm(), noDevTools(), publishedFiles()],
   server: { port: 5173, strictPort: true, headers: ISOLATION, proxy: { "/api": { target: API, changeOrigin: false } } },
   preview: { port: 4173, strictPort: true, headers: ISOLATION, proxy: { "/api": { target: API, changeOrigin: false } } },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },

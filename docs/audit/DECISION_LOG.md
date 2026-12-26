@@ -1339,6 +1339,25 @@ Los puntos 1, 2, 3, 4 y 5 los nota la persona: están en `ml/PENDIENTES.md`.
 8. **La letra y la palabra también miden según el ancho de la cámara** (`--text-target-cam`, `--text-word-cam`). En una vertical, el tamaño de §6.1 llegaría al recuadro.
 9. **"0 signed" y el último tiempo** son de la visita: no se guardan. Los guarda M07.
 
+## D-ML-07 — Practice letters manos libres: lo que el documento dejaba abierto (M06, 2026-12-26)
+
+Los puntos 1 a 7 los nota la persona: están en `ml/PENDIENTES.md`.
+
+1. **La letra no se ve hasta que empieza su tiempo.** Durante la cuenta, en su lugar va el número, y donde irá el avatar, "How it works". Si se viera antes, el tiempo mediría otra cosa. Se ve antes solo si ya se conocía: la eligió la persona (`?letter=F`) o la cortó una pausa. Esos intentos llevan `known`, para que M07 no compare sus tiempos con los demás.
+2. **Con `?letter=F`, todas las sesiones de esa pantalla empiezan por F,** también "Practice again". Las otras nueve son al azar.
+3. **La devolución se lee en el fallo (1,5 s), en la pausa y en el resumen.** El resumen dice por qué falló cada letra, con un enlace a verla.
+4. **"End session" aparece solo en la pausa:** lleva al resumen con lo hecho hasta ahí.
+5. **Marcador en la cámara al terminar** (`7/10`): a dos metros no se lee la tarjeta.
+6. **Cámara cortada o sin imagen:** antes la pantalla se quedaba buscando la mano. Ahora la sesión se pausa y se avisa. Vale para todas las pantallas con cámara.
+7. **En una cámara angosta, el letrero muestra una sola de sus dos frases** ("Show an open hand to continue", sin "Paused."). En dos líneas pisaba el recuadro. Un lector de pantalla lee las dos.
+8. **Una mano abierta nunca cuenta como letra.** M1 siempre elige una, y a la mano abierta la llama Y con 0,815. Sin esto, pausar con la mano daba por buena la Y.
+9. **Un cuadro cuenta para el intento en marcha cuando se capturó,** no cuando respondió el modelo (H11). `LettersEngine` anota el intento antes de esperar a M1; los atrasados no entran en la ventana, ni en el registro, ni en el deletreo.
+10. **Parecerse a la letra anterior no explica un fallo** mientras la mano no la haya soltado, salvo que no haya otra cosa. Si no, casi todo fallo diría "This looked more like" la letra de antes.
+11. **Solo se pide soltar una letra repetida si llegó a mostrarse.** Tras una pausa sin mano no hay nada que soltar.
+12. **Un sostén que se pierde y no se recupera se registra como `casi`,** con el motivo `no se sostuvo`. No cambia el formato del registro.
+13. **Manos sintéticas:** `window.__signsealHands`, detrás de `import.meta.env.DEV`. `vite.config.ts` detiene el build si el nombre llega a él.
+14. **Avisos para las pruebas:** `data-seen` en la cámara dice dónde ve la mano el motor (`in`, `outside`, `none`). Antes de empezar ya no se lee "You're well framed".
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -12,6 +12,12 @@ export const randomLetter = (exclude?: number) => {
   if (i === exclude) i = (i + 1 + Math.floor(Math.random() * 23)) % 24;
   return i;
 };
+/** Letras de una sesión: distintas y al azar; `first`, si se da, va la primera. */
+export function sessionLetters(n: number, first?: string): string[] {
+  const rest = LETTERS24.filter((l) => l !== first);
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  return (first ? [first, ...rest] : rest).slice(0, n);
+}
 /** watch_pairs del manifiesto → pista según la letra pedida y la parecida */
 export function watchHint(target: string, other?: string): "IY" | "MN" | "DCO" | null {
   const p = new Set([target, other].filter(Boolean) as string[]);

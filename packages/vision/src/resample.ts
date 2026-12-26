@@ -27,5 +27,7 @@ export class TimeResampler {
     this.prev = { ts, f };
     return out;
   }
+  /** hora del último punto emitido, en el mismo reloj que `ts` */
+  get t(): number { return (this.t0 ?? NaN) + ((this.k - 1) * 1000) / this.fps; }
   reset() { this.t0 = null; this.prev = null; this.k = 0; }
 }

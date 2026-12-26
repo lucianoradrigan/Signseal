@@ -32,7 +32,9 @@ export function useLettersEngine(r: ReturnType<typeof useRuntime>) {
     const track = handTracker(), off = e.on((f) => setSeen(track(f)));
     e.start();
     setLive(e);
-    return () => { off(); e.close(); engine.current = null; setLive(null); setSeen(null); };
+    let gone = false, unplug = () => {};
+    if (import.meta.env.DEV) void import("@/dev/syntheticHands").then((m) => { if (!gone) unplug = m.connect(e, r.camera.current!.video); });
+    return () => { gone = true; unplug(); off(); e.close(); engine.current = null; setLive(null); setSeen(null); };
   }, [r.state.status, hand, r.runtime, r.camera]);
   return { engine: live, seen, ladder };
 }

@@ -28,7 +28,7 @@ export const en = {
     target: "Sign this letter", targetWord: "Sign this word", hold: "Hold the letter steady",
     loading: "Loading on-device models…", downloading: "Downloading {{done}} of {{total}}", verifying: "Verifying files…",
     cameraDenied: "Camera access was blocked. Allow the camera in your browser settings to practice.",
-    cameraMissing: "No camera was found.", noFace: "Keep your face in view",
+    cameraMissing: "No camera was found.", cameraLost: "The camera stopped. Check that it's connected, then try again.", cameraMuted: "The camera isn't sending images. Another app may be using it.", noFace: "Keep your face in view",
     framing: { ok: "You're well framed", hand: "Show your hand to the camera", face: "Keep your face in view", torso: "Step back so your shoulders show", far: "Move a little closer" },
     result: {
       correcto: "Looks right!", casi: "Close. Check the details below and try again.", se_parecio_a_otra: "This looked more like {{other}}.",
@@ -45,7 +45,7 @@ export const en = {
       "calidad baja": "The camera view was unclear. Check the light and your framing, then try again." },
     live: { "muestra la mano": "Show your hand to the camera", fuera_del_recuadro: "Your hand is outside the box, so it doesn't count. Move it into the box, or use Adjust box.", "mantén la letra quieta": "Hold the letter still", "Keep your face in view": "Keep your face in view" },
     /** dentro de la cámara (§5.4): pocas palabras, para leerlas a 2 m */
-    stage: { nohand: "Show your hand in the box", outside: "Your hand is outside the box", framed: "You're well framed", ready: "Show an open hand to start", looking: "Looking for {{item}}…",
+    stage: { nohand: "Show your hand in the box", outside: "Your hand is outside the box", framed: "You're well framed", ready: "Show an open hand to start", again: "Show an open hand to go again", count: "Get ready…", release: "Same letter again: release and repeat", looking: "Looking for {{item}}…",
       holding: "Hold it…", success: "Got it!", miss: "Not this time. Next one coming up", missStay: "Not this time", paused: "Paused. Show an open hand to continue" },
     box: { open: "Adjust box", title: "Adjust the box", name: "Hand box",
       help: "Practice is paused. Drag the box to where you sign, or tap that spot. Drag a corner to resize it. On a keyboard, arrows move it and Shift + arrows resize it.",
@@ -55,6 +55,15 @@ export const en = {
     /** debajo de la cámara */
     bar: { of: "{{n}} of {{total}}", signed: "{{count}} signed",
       last: "{{item}}: {{s}} s", lastMissed: "{{item}}: missed", missed: "Missed", pause: "Pause", resume: "Resume" },
+    /** sesión manos libres */
+    session: { again: "Practice again", end: "End session", second: "Second try: {{n}} of {{total}}",
+      how: "How it works", howStart: "Show an open hand with your fingers spread for one second, press Space, or use the Start practice button.",
+      howLetter: "Sign each letter and hold it until the bar fills. The next one comes on its own.", howPause: "To pause, show an open hand a little longer, or press Space.",
+      howMissed: "A session is {{n}} letters. The ones you miss come back once at the end.", signer: "The signer shows each letter here.",
+      hidden: "Paused because you left this tab.",
+      score: "{{n}} of {{total}} letters signed", signed: "Signed", secondTry: "2nd try", missed: "To practice again", see: "See {{item}}",
+      why: { casi: "Close", se_parecio_a_otra: "Looked more like {{other}}", necesita_ajuste: "The handshape needs a small change", "no se sostuvo": "It was right, but not held long enough",
+        "muestra la mano": "We couldn't see your hand", fuera_del_recuadro: "Your hand was outside the box", "mantén la letra quieta": "Your hand kept moving" } },
     slow: "Watch the reference in slow motion", seeOther: "See {{other}}",
     watch: "Watch out: {{hint}}",
     hint: { IY: "I and Y look alike to the camera. Turn your hand so the thumb is visible.", MN: "M and N look alike to the camera. Show your palm to the camera.", DCO: "D can look like C or O from the side. Show your palm to the camera, not your profile." },

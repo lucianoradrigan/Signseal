@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { conVista, expect, test } from "./avatars";
+import { grabar, pasos } from "./manos";
 
 /**
  * Recuadro ajustable y estados de la cámara (M04). La cámara es un lienzo dibujado con el tamaño que pida cada prueba, y la mano, 21
@@ -98,7 +99,9 @@ for (const [nombre, camara] of [["16:9", HD], ["4:3", SD], ["vertical", VERTICAL
       if (c[0] < 0 || c[0] > 1 || c[1] < 0 || c[1] > 1) continue;
       await page.evaluate((m) => { (window as unknown as Ventana).__marca = m; }, c);
       await ponerMano(page, c);
-      await expect(letrero(page), `${p.map(Math.round)} px`).toHaveText(dentro ? "You're well framed" : "Your hand is outside the box", { timeout: 10_000 });
+      await expect(escenario(page), `${p.map(Math.round)} px`).toHaveAttribute("data-seen", dentro ? "in" : "outside", { timeout: 10_000 });
+      // M06: antes de empezar ya no dice "You're well framed", sino cómo se empieza; eso se lee también sin ninguna mano, y por eso se mira `data-seen`
+      await expect(letrero(page)).toHaveText(dentro ? "Show an open hand to start" : "Your hand is outside the box");
       if (p[0] < 12 || p[1] < 12 || p[0] > r.W - 12 || p[1] > r.H - 12) continue;                                                             // la marca quedaría cortada
       await sinCapas(true);
       let m: Punto | null = null;
@@ -119,16 +122,16 @@ test("la letra correcta cuenta dentro del recuadro; fuera no, y dice por qué", 
   await expect(letrero(page)).toHaveText("Your hand is outside the box");
   await page.getByTestId("start").click();
   await expect(page.getByText("so it doesn't count", { exact: false })).toBeVisible();
+  await page.waitForTimeout(1500); await expect(page.getByTestId("session-progress")).toHaveText("1 of 10");
+  await grabar(page); await ponerMano(page, dentro);                           // M06: el acierto dura 0,7 s y la siguiente llega sola
+  await expect(page.getByTestId("session-progress")).toHaveText("2 of 10");
+  expect((await pasos(page)).find((p) => p.estado === "success")).toMatchObject({ letrero: "Got it!", letra: "F" });
+  await ponerMano(page, [0.85, 0.5]);
   const fb = page.getByTestId("feedback");
   await expect(fb).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId("pause").click();                                     // en pausa, el motivo se queda
   await expect(fb).toHaveAttribute("data-result", "sin_evidencia");
   await expect(fb).toContainText("Your hand was outside the box");
-  await expect(letrero(page)).toHaveText("Not this time");
-  await ponerMano(page, dentro);
-  await page.getByRole("button", { name: "Try again" }).click();
-  await expect(fb).toHaveAttribute("data-result", "correcto");
-  await expect(letrero(page)).toHaveText("Got it!");
-  await expect(escenario(page)).toHaveAttribute("data-state", "success");
 });
 
 test("el recuadro se conserva al recargar, y cada cámara, orientación y mano guarda el suyo", async ({ page }) => {
@@ -217,7 +220,7 @@ test("mientras se ajusta, la práctica está en pausa; al terminar, el intento e
   await preparar(page, HD);
   await abrir(page);
   await page.getByTestId("start").click();
-  await expect(page.getByTestId("start")).toHaveCount(0);
+  await expect(letrero(page)).toHaveText("Show your hand in the box", { timeout: 10_000 });      // pasó la cuenta: la letra está en marcha
   await page.getByTestId("adjust-box").click();
   await expect(page.getByTestId("start")).toBeDisabled();
   const r = await recuadro(page), dentro = aCamara([r.x + r.w / 2, r.y + r.h / 2], r.W, r.H, HD, true);
@@ -225,8 +228,10 @@ test("mientras se ajusta, la práctica está en pausa; al terminar, el intento e
   await expect(page.getByTestId("box-hand")).toHaveText("Your hand is in the box.");
   await page.waitForTimeout(7500);                                             // más que el límite de 7 s: ni se acaba el tiempo ni cuenta la letra
   await expect(page.getByTestId("feedback")).toHaveCount(0);
+  await expect(page.getByTestId("session-last")).toHaveCount(0);
   await page.getByTestId("box-done").click();
-  await expect(page.getByTestId("feedback")).toHaveAttribute("data-result", "correcto");
+  await expect(escenario(page)).toHaveAttribute("data-state", "count");        // sigue sola, con la misma letra
+  await expect(page.getByTestId("session-last")).toHaveText(/^F: \d\.\d s$/);
 });
 
 test("en Practice words, ajustar en mitad de una palabra la empieza de nuevo", async ({ page }) => {
@@ -269,22 +274,33 @@ test("cada estado se distingue por su texto, su ícono y su borde, no solo por e
     return { estado: (x as HTMLElement).dataset.state!, texto: x.querySelector("[data-testid=stage-state]")!.textContent!, icono: x.querySelector("[data-testid=stage-state] svg")!.innerHTML,
       borde: `${borde.getAttribute("stroke-dasharray")} ${borde.getAttribute("stroke-width")} ${!!barra} ${!!capa.querySelector("svg.lucide-check")}`, color: getComputedStyle(borde).stroke, barra: barra && new DOMMatrix(getComputedStyle(barra).transform).a };
   }));
-  await page.goto("/dev/stage?hold=0.6"); await expect(page.getByTestId("state-frame")).toHaveCount(10);
-  await expect.poll(async () => (await leer()).length).toBe(10);
+  await page.goto("/dev/stage?hold=0.6"); await expect(page.getByTestId("state-frame")).toHaveCount(13);
+  await expect.poll(async () => (await leer()).length).toBe(13);
   const v = await leer();
   expect(v.map((e) => [e.estado, e.texto])).toEqual([["nohand", "Show your hand in the box"], ["nohand", "Your hand is outside the box"], ["framed", "You're well framed"], ["ready", "Show an open hand to start"],
-    ["looking", "Looking for F…"], ["holding", "Hold it…"], ["success", "Got it!"], ["miss", "Not this time. Next one coming up"], ["miss", "Not this time"], ["paused", "Paused. Show an open hand to continue"]]);
+    ["ready", "Show an open hand to go again"], ["count", "Get ready…"], ["looking", "Looking for F…"], ["looking", "Same letter again: release and repeat"], ["holding", "Hold it…"], ["success", "Got it!"], ["miss", "Not this time. Next one coming up"], ["miss", "Not this time"], ["paused", "Paused. Show an open hand to continue"]]);
   const uno = [...new Map(v.map((e) => [e.estado, e])).values()];
   // sin el color siguen siendo distintos: por el borde o, si es el mismo, por el ícono
   expect(new Set(uno.map((e) => `${e.borde} ${e.icono}`)).size).toBe(uno.length);
   expect(uno.filter((e) => e.color === uno.find((x) => x.estado === "success")!.color).map((e) => e.estado)).toEqual(["success"]);
-  expect(v.filter((e) => e.barra !== null).map((e) => [e.estado, +e.barra!.toFixed(2)])).toEqual([["ready", 0.6], ["holding", 0.6]]);
-  await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await expect(page.getByTestId("state-frame")).toHaveCount(10);
+  expect(v.filter((e) => e.barra !== null).map((e) => [e.estado, +e.barra!.toFixed(2)])).toEqual([["ready", 0.6], ["ready", 0.6], ["holding", 0.6]]);
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await expect(page.getByTestId("state-frame")).toHaveCount(13);
   expect((await leer()).find((e) => e.estado === "holding")!.barra).toBeCloseTo(0.5, 5);
   // con el recuadro pegado arriba, el letrero taparía la barra: pasa al letrero, y nunca hay dos
-  await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/dev/stage?frame=540x960"); await expect(page.getByTestId("state-frame")).toHaveCount(10);
-  await expect(page.locator("[data-testid=stage-state] [data-testid=hold-bar]")).toHaveCount(2);
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/dev/stage?frame=540x960"); await expect(page.getByTestId("state-frame")).toHaveCount(13);
+  await expect(page.locator("[data-testid=stage-state] [data-testid=hold-bar]")).toHaveCount(3);
   await expect(page.locator("[data-testid=state-frame] [data-testid=hold-bar]")).toHaveCount(0);
+});
+
+test("en un celular, ningún letrero pisa el recuadro ni la letra, y se sigue leyendo entero con un lector de pantalla", async ({ page }) => {
+  await conVista(page, "skeleton"); await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dev/stage"); await expect(page.getByTestId("state-frame")).toHaveCount(13); await page.evaluate(() => document.fonts.ready);
+  const v = await page.getByTestId("camera-stage").evaluateAll((xs) => xs.map((x) => {
+    const c = (t: string) => x.querySelector(`[data-testid=${t}]`)?.getBoundingClientRect(), p = c("stage-state")!, pisa = (b?: DOMRect) => !!b && Math.min(p.right, b.right) - Math.max(p.left, b.left) > 1 && Math.min(p.bottom, b.bottom) - Math.max(p.top, b.top) > 1;
+    return { se_ve: x.querySelector<HTMLElement>("[data-testid=stage-state]")!.innerText.trim(), mal: pisa(c("state-frame")) || pisa(c("target-letter")) || pisa(c("countdown")) };
+  }));
+  expect(v.filter((e) => e.mal)).toEqual([]);
+  await expect(page.getByTestId("stage-state").last()).toHaveText("Paused. Show an open hand to continue");
 });
 
 test("prueba guiada: al practicar con la otra mano no hay recuadro", async ({ page }) => {

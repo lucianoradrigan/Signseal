@@ -85,6 +85,12 @@ describe("sostén", () => {
     expect(correr(h, 30, 500, () => false, START_MS, 13_400)).toEqual([]);
     expect(correr(h, 30, 2000, () => true, START_MS, 13_933)).toHaveLength(1);
   });
+  it("`restart` olvida lo sostenido, pero no rearma: la mano que ya disparó sigue teniendo que cerrarse", () => {
+    const h = new OpenHandHold();
+    expect(correr(h, 30, 700, () => true)).toEqual([]); h.restart(); expect(h.progress).toBe(0);
+    expect(correr(h, 30, 767, () => true, START_MS, 733)).toEqual([]); expect(h.push(1533, true)).toBe(true);
+    h.restart(); expect(correr(h, 30, 3000, () => true, START_MS, 1567)).toEqual([]);
+  });
   it("un hueco sin cuadros no cuenta como mano abierta, ni como mano retirada", () => {
     const h = new OpenHandHold();
     expect(h.push(0, true)).toBe(false); expect(h.push(5000, true)).toBe(false); expect(h.progress).toBe(0);

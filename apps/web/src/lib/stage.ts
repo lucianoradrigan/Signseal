@@ -1,5 +1,6 @@
 /** Lo que dice la cámara en una práctica (§5.4 del documento de práctica manos libres). Lo dibuja `CameraStage`. */
 import { reducedMotion } from "./device";
+import type { SessionPhase } from "./useSession";
 
 /** dónde está la mano: en el recuadro, a la vista pero fuera de él, o no se ve */
 export type HandSeen = "in" | "outside" | "none";
@@ -7,9 +8,12 @@ export type StageState =
   | { kind: "nohand"; outside?: boolean }
   /** la mano está en su sitio y todavía no pasa nada */
   | { kind: "framed" }
-  /** espera la mano abierta; la barra es `setHold` */
-  | { kind: "ready" }
-  | { kind: "looking"; item: string }
+  /** espera la mano abierta; la barra es `setHold`. `again`: ya terminó una sesión */
+  | { kind: "ready"; again?: boolean }
+  /** 3-2-1 */
+  | { kind: "count" }
+  /** `release`: es la misma letra de antes y todavía no se soltó */
+  | { kind: "looking"; item: string; release?: boolean }
   /** la barra es `setHold` */
   | { kind: "holding" }
   | { kind: "success" }
@@ -31,4 +35,18 @@ export function letterStage(phase: "idle" | "attempt" | "success" | "miss", seen
   if (!seen) return null;                                                    // la cámara todavía no dio ningún cuadro
   if (seen !== "in") return { kind: "nohand", outside: seen === "outside" };
   return phase === "attempt" ? { kind: "looking", item } : { kind: "framed" };
+}
+
+/** Lo mismo en una sesión manos libres. `last`: no viene otra detrás. */
+export function sessionStage({ phase, holding, item, release, last }: { phase: SessionPhase; holding: boolean; item: string; release: boolean; last: boolean }, seen: HandSeen | null): StageState | null {
+  if (!seen) return null;
+  switch (phase) {
+    case "idle": return letterStage("idle", seen, item);
+    // fuera del recuadro la mano abierta tampoco cuenta, y hay que saberlo para poder empezar
+    case "armed": case "summary": return seen === "outside" ? { kind: "nohand", outside: true } : { kind: "ready", again: phase === "summary" };
+    case "countdown": return { kind: "count" };
+    case "paused": return { kind: "paused" };
+    case "success": case "miss": return letterStage(phase, seen, item, !last);
+    case "attempting": return holding ? { kind: "holding" } : seen === "in" ? { kind: "looking", item, release } : letterStage("attempt", seen, item);
+  }
 }

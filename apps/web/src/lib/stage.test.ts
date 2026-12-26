@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createActor } from "xstate";
 import { practiceMachine } from "@/machines/practice";
-import { letterStage, setHold } from "./stage";
+import { letterStage, sessionStage, setHold } from "./stage";
 import { handTracker } from "./useLetters";
 
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -38,6 +38,22 @@ describe("estado que se muestra", () => {
   it("solo promete la siguiente si llega sola", () => {
     expect(letterStage("miss", "in", "F")).toEqual({ kind: "miss", next: false });
     expect(letterStage("miss", "in", "F", true)).toEqual({ kind: "miss", next: true });
+  });
+});
+
+describe("estado de una sesión manos libres", () => {
+  const S = { phase: "attempting", holding: false, item: "F", release: false, last: false } as const, FASES = ["idle", "armed", "countdown", "attempting", "success", "miss", "paused", "summary"] as const;
+  it("cada fase, con la mano en el recuadro", () => {
+    expect(FASES.map((phase) => sessionStage({ ...S, phase }, "in"))).toEqual([{ kind: "framed" }, { kind: "ready", again: false }, { kind: "count" }, { kind: "looking", item: "F", release: false }, { kind: "success" },
+      { kind: "miss", next: true }, { kind: "paused" }, { kind: "ready", again: true }]);
+    expect(FASES.map((phase) => sessionStage({ ...S, phase }, null))).toEqual(FASES.map(() => null));
+  });
+  it("en espera, sin mano sigue diciendo cómo empezar; con la mano fuera, que no cuenta", () => {
+    for (const phase of ["armed", "summary"] as const) { expect(sessionStage({ ...S, phase }, "none")?.kind).toBe("ready"); expect(sessionStage({ ...S, phase }, "outside")).toEqual({ kind: "nohand", outside: true }); }
+  });
+  it("durante la letra manda el sostén y, después, la mano; en la última no promete otra", () => {
+    expect(sessionStage({ ...S, holding: true }, "none")?.kind).toBe("holding"); expect(sessionStage(S, "none")).toEqual({ kind: "nohand", outside: false });
+    expect(sessionStage({ ...S, release: true }, "in")).toMatchObject({ kind: "looking", release: true }); expect(sessionStage({ ...S, phase: "miss", last: true }, "in")).toEqual({ kind: "miss", next: false });
   });
 });
 

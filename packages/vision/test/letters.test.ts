@@ -23,7 +23,7 @@ function motor(lento = false) {
   const e = new LettersEngine(rt, {} as CameraHandle, { dominant: "right" });
   e.on((f) => vistos.push(f));
   const reposo = async () => { for (let i = 0; i < 200; i++) await Promise.resolve(); };
-  return { e, vistos, reposo, soltar: async () => { while (espera.length) { espera.shift()!(); await reposo(); } }, inferencias: () => inferencias,
+  return { e, vistos, reposo, saltar: (n: number) => { seq += n; }, /** hora de captura del próximo cuadro */ capturado: (t: number) => { e.pump.sentAt.set(seq, t); }, soltar: async () => { while (espera.length) { espera.shift()!(); await reposo(); } }, inferencias: () => inferencias,
     /** un cuadro cada 1/30 s */
     dar: async (...hs: Float32Array[]) => { for (const hand of hs) { recibir({ type: "landmarks", seq, ts: (seq * 1000) / 30, w: W, h: H, ms: 1, hand, handLabel: "Right" }); seq++; } await reposo(); } };
 }
@@ -112,4 +112,48 @@ describe("restart, al terminar de ajustar", () => {
     await m.dar(mano(0.2)); await m.soltar();
     expect(m.vistos).toHaveLength(1);
   });
+});
+
+describe("a qué intento pertenece cada cuadro (H11)", () => {
+  it("el que esperaba al modelo cuando cambió la letra es del intento anterior: ni decide ni entra en la ventana nueva", async () => {
+    const m = motor(true); m.e.attempt(B, 1);
+    await m.dar(...veces(4, mano(0.2)));                                       // uno espera la respuesta, y tres, su turno
+    m.e.attempt(B, 2);
+    await m.soltar(); await m.reposo();
+    expect(m.vistos.map((f) => [f.attemptId, f.decision, f.present])).toEqual(veces(4, nada()).map(() => [1, null, true]));
+    expect(m.e.elapsed).toBe(0); expect(m.e.attemptRaw).toHaveLength(0);
+    await m.dar(...veces(5, mano(0.2))); await m.soltar(); await m.reposo();
+    expect(m.vistos.slice(4).map((f) => [f.attemptId, f.frameIndex, f.decision?.resultado])).toEqual([[2, 1, undefined], [2, 2, undefined], [2, 3, undefined], [2, 4, undefined], [2, 5, "correcto"]]);
+  });
+  it("el que ya estaba capturado y llega después, también", async () => {
+    const m = motor(); m.e.attempt(B, 1);
+    const antes = performance.now() - 1;
+    m.e.attempt(B, 2);
+    await m.dar(mano(0.2)); expect(m.vistos.at(-1)).toMatchObject({ attemptId: 2, frameIndex: 1 });      // sin hora de captura, cuenta la de llegada
+    m.capturado(antes); await m.dar(mano(0.2)); expect(m.vistos.at(-1)).toMatchObject({ attemptId: 1, frameIndex: 1, decision: null });
+    m.capturado(performance.now() + 1); await m.dar(mano(0.2)); expect(m.vistos.at(-1)).toMatchObject({ attemptId: 2, frameIndex: 2 });
+  });
+  it("en el deletreo, un cuadro de la palabra anterior no cierra una letra de la nueva", async () => {
+    const m = motor(true); m.e.spell([B], null);
+    await m.dar(...veces(4, mano(0.2)));
+    m.e.spell([B, B], null);
+    await m.soltar(); await m.reposo(); await m.dar(mano(0.2)); await m.soltar(); await m.reposo();
+    expect(m.e.heldResults).toEqual([]);
+  });
+  it("`restart` conserva el número del intento y descarta lo capturado antes", async () => {
+    const m = motor(); m.e.attempt(B, 7);
+    const antes = performance.now() - 1;
+    m.e.restart(); m.capturado(antes); await m.dar(mano(0.2));
+    expect(m.e.elapsed).toBe(0);
+    m.capturado(performance.now() + 1); await m.dar(mano(0.2));
+    expect(m.vistos.at(-1)).toMatchObject({ attemptId: 7, frameIndex: 1 });
+  });
+});
+
+it("cada cuadro trae su hora en la rejilla de 30 fps, también los de un hueco", async () => {
+  const m = motor();
+  await m.dar(...veces(3, mano(0.2))); m.saltar(9); await m.dar(mano(0.2));    // 0,33 s sin cuadros
+  expect(m.vistos).toHaveLength(13);
+  m.vistos.forEach((f, i) => expect(f.t).toBeCloseTo((i * 1000) / 30, 6));
+  expect(m.vistos.slice(3, 12).every((f) => !f.present)).toBe(true);
 });

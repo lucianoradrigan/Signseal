@@ -35,6 +35,9 @@ export class OpenHandHold {
   /** parte del sostén ya cumplida, de 0 a 1 */
   progress = 0;
 
+  /** Olvida lo sostenido, para que un gesto no empiece en una pantalla y termine en otra. Si ya había disparado, sigue pidiendo cerrar la mano. */
+  restart() { this.seen = []; this.progress = 0; }
+
   /** `t` en ms, creciente (si retrocede, empieza de nuevo). Sin mano, `open` es false. Devuelve true en el cuadro en que dispara. */
   push(t: number, open: boolean, holdMs = START_MS): boolean {
     if (t < this.last || t - this.last > GAP_MS) { this.seen = []; this.closedSince = null; }

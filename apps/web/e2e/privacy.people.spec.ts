@@ -27,8 +27,7 @@ const descargar = async (page: Page, id: string, listo: string) => {
 test("letras, velocidad y deletreo: nada sale del navegador", async ({ page, baseURL }) => {
   const red = await abrir(page, baseURL!);
   await page.goto("/practice/letters?letter=B");
-  await page.getByTestId("start").click({ timeout: 120_000 });
-  await expect(page.getByTestId("feedback")).toBeVisible();
+  await page.getByTestId("start").click({ timeout: 120_000 });          // M06: las letras siguen solas, sin otra pantalla de resultado
   await expect.poll(() => conLandmarks(page), { message: "el intento guardó landmarks" }).toBeGreaterThan(0);
   for (const r of ["/practice/speed", "/practice/spell"]) {
     await page.goto(r);

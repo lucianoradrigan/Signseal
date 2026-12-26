@@ -3,6 +3,7 @@
 //   node ml/capturas.mjs <carpeta> [url]        antes (M01, no repetir) o despues; url: un servidor ya abierto (por defecto http://localhost:5173)
 //   node ml/capturas.mjs <carpeta> --estados    los estados de la cámara (/dev/stage) sobre fondo blanco, negro y con detalle, en los cuatro tamaños (~20 s)
 //   node ml/capturas.mjs <carpeta> --practica   solo las cuatro pantallas de práctica; con --vertical, con una cámara vertical dibujada (como la de un celular)
+//   node ml/capturas.mjs <carpeta> --sesion     una sesión de Practice letters: antes de empezar, cuenta, buscando, acierto, fallo, pausa y resumen (~1 min; solo contra `pnpm dev`)
 //   node ml/capturas.mjs <carpeta> --rutas      todas las rutas de e2e/a11y.spec.ts y la 404, página completa. Avisa de textos cortados y de páginas que se desbordan
 // La cámara es la sintética de Chromium: nunca hay personas. Salen en ml/registro/capturas/<carpeta>, fuera de git (muestran avatares privados).
 import { mkdirSync, readFileSync } from "node:fs";
@@ -10,7 +11,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 const RAIZ = path.resolve(import.meta.dirname, ".."), { chromium } = createRequire(path.join(RAIZ, "apps/web/package.json"))("@playwright/test");
-const args = process.argv.slice(2), RUTAS = args.includes("--rutas"), ESTADOS = args.includes("--estados"), SOLO = args.includes("--practica"), VERTICAL = args.includes("--vertical"), [carpeta, BASE = "http://localhost:5173"] = args.filter((a) => !a.startsWith("--"));
+const args = process.argv.slice(2), RUTAS = args.includes("--rutas"), ESTADOS = args.includes("--estados"), SOLO = args.includes("--practica"), VERTICAL = args.includes("--vertical"), SESION = args.includes("--sesion"), [carpeta, BASE = "http://localhost:5173"] = args.filter((a) => !a.startsWith("--"));
 if (!/^[a-z0-9_-]+$/.test(carpeta ?? "")) throw new Error("uso: node ml/capturas.mjs <carpeta> [url]");
 const SALIDA = path.join(RAIZ, "ml/registro/capturas", carpeta);
 const TAMANOS = [[1440, 900], [1366, 768], [820, 1180], [390, 844]];
@@ -47,6 +48,29 @@ const camaraVertical = () => {
   };
 };
 
+/** pone en el recuadro la mano real de esa letra (alfabeto.json), o ninguna; entra por `__signsealHands`, que solo existe en desarrollo */
+const mano = async (L) => {
+  const H = L && (await (await fetch("/artifacts/modelos-v1.0.1/datos/alfabeto.json")).json()).find((x) => x.letra === L);
+  if (!H) { window.__signsealHands(null); return; }
+  const v = document.querySelector("video"), W = v.videoWidth, A = v.videoHeight, a = W / A, e = v.getBoundingClientRect(), r = document.querySelector("[data-testid=state-frame]").getBoundingClientRect(), s = Math.max(e.width / W, e.height / A);
+  const M = H.mano.map(([x, y, z]) => [(x * H.ancho) / H.alto, y, (z * H.ancho) / H.alto]), c = [0, 1].map((k) => [0, 5, 9, 13, 17].reduce((t, i) => t + M[i][k], 0) / 5), ys = M.map((m) => m[1]), k = 0.3 / (Math.max(...ys) - Math.min(...ys));
+  const x0 = 0.5 - (r.left + r.width / 2 - e.left - e.width / 2) / s / W, y0 = 0.5 + (r.top + r.height / 2 - e.top - e.height / 2) / s / A;
+  window.__signsealHands(M.flatMap(([x, y, z]) => [x0 + ((x - c[0]) * k) / a, y0 + (y - c[1]) * k, (z * k) / a]));
+};
+async function sesion(page, foto) {
+  const en = (s, timeout = 30_000) => page.locator(`[data-testid=camera-stage][data-state=${s}]`).waitFor({ timeout }), id = (t) => page.getByTestId(t);
+  await page.waitForFunction(() => window.__signsealHands); await page.evaluate(mano, null); await en("ready"); await page.waitForTimeout(400); await foto("1-antes");
+  await id("start").click(); await en("count"); await page.waitForTimeout(300); await foto("2-cuenta");
+  await en("nohand"); await page.waitForTimeout(300); await foto("3-buscando");
+  // la mano sigue a la letra desde la página: una captura tarda, y desde aquí se llegaría con la mano de la anterior. B, S y T de esa lista no las
+  // reconoce M1: si toca una, sale la siguiente
+  await page.evaluate(`window.__mano = ${mano}; { let L; window.__sigue = setInterval(() => { const x = document.querySelector("[data-testid=target-letter]")?.textContent; if (x && x !== L) window.__mano(L = x); }, 50); }`);
+  await en("success"); await foto("4-acierto");
+  await page.locator("[data-testid=camera-stage]:not([data-state=success])").waitFor(); await page.evaluate(() => { clearInterval(window.__sigue); return window.__mano("A"); }); await en("miss"); await foto("5-fallo");
+  await id("pause").click(); await page.evaluate(mano, null); await en("paused"); await page.waitForTimeout(400); await foto("6-pausa");
+  await id("end").click(); await id("session-summary").waitFor(); await page.waitForTimeout(400); await foto("7-resumen");
+}
+
 mkdirSync(SALIDA, { recursive: true });
 const nav = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
 const fallas = [];
@@ -55,6 +79,15 @@ try {
     const ctx = await nav.newContext({ viewport: { width, height }, permissions: ["camera"], ignoreHTTPSErrors: true });
     await ctx.addInitScript(() => { if (!localStorage.getItem("signseal.settings.v1")) localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: "woman", onboarded: true }, version: 0 })); });
     if (VERTICAL) await ctx.addInitScript(camaraVertical);
+    if (SESION) {
+      const page = await ctx.newPage();
+      try {
+        await page.goto(`${BASE}/practice/letters`); await page.locator("[data-testid=sign-player][data-avatar=ready], [data-testid=show-me-how], [data-testid=how-it-works]").first().waitFor();
+        await sesion(page, async (n) => { await page.screenshot({ path: path.join(SALIDA, `${n}-${width}x${height}.png`) }); for (const c of await page.evaluate(cortes)) fallas.push(`${n} ${width}x${height}: ${c}`); });
+        console.log(`sesión ${width}x${height}`);
+      } catch (e) { fallas.push(`sesión ${width}x${height}: ${String(e).split("\n")[0]}`); await page.screenshot({ path: path.join(SALIDA, `falla-${width}x${height}.png`) }).catch(() => {}); }
+      await ctx.close(); return;
+    }
     for (const [nombre, ruta] of PANTALLAS.filter(([n]) => !SOLO || PRACTICA.has(n))) {
       const page = await ctx.newPage(), foto = (x, fullPage = false) => page.screenshot({ path: path.join(SALIDA, `${nombre}-${width}x${height}${x}.png`), fullPage });
       try {
@@ -77,7 +110,7 @@ try {
     }
     await ctx.close();
   };
-  // dos tamaños a la vez: sin GPU, cada pantalla usa varios núcleos. Las rutas, casi todas sin avatar, van de a cuatro
+  // dos tamaños a la vez: sin GPU, cada pantalla usa varios núcleos, y con cuatro avatares el motor deja de ver la mano. Las rutas, casi todas sin avatar, van de a cuatro
   await Promise.all(TAMANOS.slice(0, RUTAS ? 4 : 2).map(async () => { while (cola.length) await tamano(cola.shift()); }));
 } finally { await nav.close(); }
 if (fallas.length) { console.error(`Fallas:\n${fallas.join("\n")}`); process.exitCode = 1; }

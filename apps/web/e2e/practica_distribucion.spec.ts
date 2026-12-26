@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { conVista, expect, test } from "./avatars";
+import { abrirConManos, poner } from "./manos";
 
 /**
  * Distribución de las pantallas de práctica (M05, §6.4): se miden las posiciones en los cuatro tamaños de M01. Nada se tapa ni se desborda, y en una
@@ -45,7 +46,7 @@ const defectos = (page: Page) => page.evaluate(() => {
   for (const [n, e] of grupos[1]) if (e) { const c = caja(e); if (c.x < v.x - 1 || c.y < v.y - 1 || c.r > v.r + 1 || c.b > v.b + 1) mal.push(`${n} se sale de la cámara`); }
   // cada control se puede tocar en su centro y su texto cabe
   for (const e of document.querySelectorAll<HTMLElement>("[data-testid=practice-layout] :is(button, select, a, input)")) {
-    if (!e.checkVisibility()) continue;
+    if (!e.checkVisibility({ visibilityProperty: true })) continue;      // M06: el avatar espera, invisible, detrás de "How it works"
     e.scrollIntoView({ block: "center" });
     const c = caja(e), top = document.elementFromPoint((c.x + c.r) / 2, (c.y + c.b) / 2), quien = `${e.tagName.toLowerCase()} "${(e.getAttribute("aria-label") ?? e.textContent ?? "").slice(0, 30)}"`;
     // un botón deshabilitado no recibe el toque: lo recibe lo que tiene detrás
@@ -103,8 +104,25 @@ test("con el resultado de un intento, los botones siguen junto a la cámara", as
   await abrir(page, "/practice/letters?letter=F");
   await page.getByTestId("start").click();
   await expect(page.getByTestId("feedback")).toBeVisible({ timeout: 30_000 });
-  await aLaVista(page, "[data-testid=next]", "siguiente"); await aLaVista(page, "[data-testid=feedback]", "devolución");
+  await page.getByTestId("pause").click();                                   // M06: ya no hay "Next"; en pausa, el motivo se queda
+  await aLaVista(page, "[data-testid=start], [data-testid=end]", "seguir y terminar"); await aLaVista(page, "[data-testid=feedback]", "devolución");
   for (const [w, h] of [[1366, 768], [390, 844]]) { await page.setViewportSize({ width: w, height: h }); await asentado(page, `${w}×${h}`); }
+});
+
+for (const [width, height] of TAMANOS) test(`sesión de letras en ${width}×${height}: ni antes de empezar, ni en la cuenta, ni en el resumen se tapa o se desborda nada`, async ({ page }) => {
+  await conVista(page, "woman"); await page.setViewportSize({ width, height });
+  await abrirConManos(page, "/practice/letters"); await page.evaluate(() => document.fonts.ready);
+  await expect(page.getByTestId("how-it-works")).toBeVisible(); await asentado(page, "antes de empezar");
+  if (width >= 1024) await aLaVista(page, "[data-testid=how-it-works]", "cómo funciona");
+  await page.getByTestId("start").click(); await expect(page.getByTestId("countdown")).toBeVisible(); expect(await defectos(page)).toEqual([]);
+  await expect(page.getByTestId("target-letter")).toBeVisible({ timeout: 15_000 });
+  await poner(page, await page.getByTestId("target-letter").textContent()); await expect(page.getByTestId("session-progress")).toHaveText("2 of 10");
+  const barra = async () => Math.round((await page.getByTestId("session-bar").boundingBox())!.height), alto = await barra();
+  await poner(page, null); await expect(page.getByTestId("feedback")).toBeVisible({ timeout: 20_000 });       // una bien y una mal
+  await expect(page.getByTestId("session-last")).toContainText("missed"); expect(await barra(), "la barra no crece cuando se falla: la página no salta").toBe(alto);
+  await asentado(page, "fallo"); await page.getByTestId("pause").click(); await asentado(page, "en pausa");
+  await page.getByTestId("end").click(); await expect(page.getByTestId("session-score")).toHaveText("1 of 2 letters signed"); await asentado(page, "resumen"); expect(await barra(), "la barra del resumen, en una fila").toBe(alto);
+  await page.evaluate(() => scrollTo(0, 0)); await aLaVista(page, "video", "cámara"); await aLaVista(page, "[data-testid=start]", "otra sesión"); if (width >= 768) await aLaVista(page, "[data-testid=session-score]", "resultado");
 });
 
 test("una palabra propia de 10 letras cabe sin pisar el recuadro ni salirse de la barra", async ({ page }) => {
@@ -152,9 +170,9 @@ test("los controles plegados existen y solo se pliegan en la práctica", async (
 test("pausa: en letras sigue la misma letra y no cuenta como fallo; en velocidad se conserva la ronda", async ({ page }) => {
   await conVista(page, "woman");
   await abrir(page, "/practice/letters?letter=F");
-  await page.getByTestId("start").click(); await page.getByTestId("pause").click();
+  await page.getByTestId("start").click(); await expect(page.getByTestId("stage-state")).toHaveText("Show your hand in the box", { timeout: 15_000 }); await page.getByTestId("pause").click();
   await expect(page.getByTestId("start")).toHaveText("Resume"); await page.waitForTimeout(7500);              // más que el límite de 7 s
-  await expect(page.getByTestId("feedback")).toHaveCount(0); await expect(page.getByTestId("target-letter")).toHaveText("F");
+  await expect(page.getByTestId("feedback")).toHaveCount(0); await expect(page.getByTestId("target-letter")).toHaveText("F"); await expect(page.getByTestId("session-progress")).toHaveText("1 of 10");
   await page.getByTestId("start").click(); await expect(page.getByTestId("feedback")).toBeVisible({ timeout: 30_000 });
   await abrir(page, "/practice/speed");
   await expect(page.getByTestId("session-progress")).toHaveText("0 of 5");

@@ -9,7 +9,7 @@ export interface Decision { resultado: Resultado; motivo?: string; parecida?: nu
 const RANK: Record<Resultado, number> = { sin_evidencia: 0, necesita_ajuste: 1, se_parecio_a_otra: 2, casi: 3, correcto: 4 };
 
 /** Entre dos resultados iguales gana el primero, salvo que solo se supiera que no había mano: verla fuera del recuadro explica el fallo. */
-const better = (a: Decision, b: Decision | null) => !b || RANK[a.resultado] > RANK[b.resultado] || (a.motivo === "fuera_del_recuadro" && b.motivo === "muestra la mano");
+export const better = (a: Decision, b: Decision | null) => !b || RANK[a.resultado] > RANK[b.resultado] || (a.motivo === "fuera_del_recuadro" && b.motivo === "muestra la mano");
 
 export interface PracticeCtx { target: number; best: Decision | null; live: Decision | null; result: Decision | null; seconds: number | null; attempts: number }
 export type PracticeEv =

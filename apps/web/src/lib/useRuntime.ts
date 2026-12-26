@@ -7,7 +7,7 @@ export type RuntimeState =
   | { status: "loading"; done: number; total: number }
   | { status: "camera" }
   | { status: "ready" }
-  | { status: "error"; kind: "camera-denied" | "camera-missing" | "camera-busy" | "integrity" | "load"; message: string };
+  | { status: "error"; kind: "camera-denied" | "camera-missing" | "camera-busy" | "camera-lost" | "integrity" | "load"; message: string };
 
 /** Descarga/arranca el runtime de un modo y abre la cámara; libera cámara y workers al salir de la ruta. */
 export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement | null>, enabled: boolean) {
@@ -15,6 +15,8 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
   const [tele, setTele] = useState<Telemetry | null>(null);
   const rt = useRef<Runtime | null>(null);
   const cam = useRef<CameraHandle | null>(null);
+  /** la cámara sigue abierta, pero dejó de mandar imagen (otra app la tomó, se cerró la tapa) */
+  const [muted, setMuted] = useState(false);
   const [gen, setGen] = useState(0);
   const retry = useCallback(() => setGen((g) => g + 1), []);
 
@@ -35,6 +37,9 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
         cam.current = await openCamera(video.current!, "hd", ac.signal);
         await keepAwake(ac.signal);
         if (!alive) return;
+        const on = { signal: ac.signal }, { track } = cam.current;
+        track.addEventListener("ended", () => { ac.abort(); setState({ status: "error", kind: "camera-lost", message: "MediaStreamTrack ended" }); }, on);
+        track.addEventListener("mute", () => setMuted(true), on); track.addEventListener("unmute", () => setMuted(false), on);
         setState({ status: "ready" });
       } catch (e) {
         ac.abort();                                   // corta las demás descargas: su progreso no debe tapar el error
@@ -50,9 +55,9 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
       off();
       cam.current = null;
       rt.current?.close(); rt.current = null;
-      setState({ status: "idle" });
+      setState({ status: "idle" }); setMuted(false);
     };
   }, [mode, enabled, gen, video]);
 
-  return { state, tele, runtime: rt, camera: cam, retry };
+  return { state, tele, runtime: rt, camera: cam, muted, retry };
 }

@@ -9,7 +9,8 @@ import { setHold, type StageState } from "@/lib/stage";
 import type { HandBox } from "@/lib/useHandBox";
 import { useSettings } from "@/store/settings";
 
-const STATES: StageState[] = [{ kind: "nohand" }, { kind: "nohand", outside: true }, { kind: "framed" }, { kind: "ready" }, { kind: "looking", item: "F" }, { kind: "holding" }, { kind: "success" },
+const STATES: StageState[] = [{ kind: "nohand" }, { kind: "nohand", outside: true }, { kind: "framed" }, { kind: "ready" }, { kind: "ready", again: true }, { kind: "count" },
+  { kind: "looking", item: "F" }, { kind: "looking", item: "F", release: true }, { kind: "holding" }, { kind: "success" },
   { kind: "miss", next: true }, { kind: "miss" }, { kind: "paused" }];
 const NOTHING = () => {};
 
@@ -42,7 +43,7 @@ function Sample({ state, bg, frame, hold, withBox }: { state: StageState; bg: st
   }, [bg, frame, hold]);
   const box: HandBox | null = stage && withBox ? { rect: toScreen(presetRoi("laptop", frame, dominantHand), frame, stage, mirrorView), stage, preset: "laptop", choose: NOTHING, reset: NOTHING, adjusting: false,
     open: NOTHING, close: NOTHING, move: NOTHING, resize: NOTHING } : null;
-  return <CameraStage video={video} state={state} item="F" box={box} stageRef={root} />;
+  return <CameraStage video={video} state={state} item="F" count={state.kind === "count" ? 3 : null} box={box} stageRef={root} />;
 }
 
 export default function DevStage() {

@@ -19,6 +19,7 @@ export function RuntimeGate({ state, retry }: { state: RuntimeState; retry: () =
   }
   if (state.status === "error") {
     const msg = state.kind === "camera-denied" ? t("practice.cameraDenied") : state.kind === "camera-missing" ? t("practice.cameraMissing")
+      : state.kind === "camera-lost" ? t("practice.cameraLost")
       : state.kind === "camera-busy" ? "The camera is in use by another app or tab. Close it there and try again."
         : state.kind === "integrity" ? "A downloaded model file didn't match its checksum, so it was not used. Clear the downloaded models in Settings and try again."
           : !navigator.onLine ? "You seem to be offline and the models aren't downloaded yet. Connect once to download them."

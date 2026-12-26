@@ -14,8 +14,8 @@ export interface SessionResult {
   seconds: number | null;
   /** segunda vuelta de uno que se falló */
   again: boolean;
-  /** una pausa cortó el intento anterior: ya se conocía la letra y su tiempo no se compara con los demás */
-  resumed: boolean;
+  /** ya se conocía la letra antes de este intento (la eligió la persona, o una pausa cortó el anterior): su tiempo no se compara con los demás */
+  known: boolean;
 }
 export interface SessionOptions {
   /** límite para la primera ventana correcta; null, sin límite */
@@ -39,8 +39,8 @@ export interface SessionCtx {
   seconds: number | null;
   /** el límite llegó con un sostén en marcha: si se pierde, no hay otra oportunidad */
   late: boolean;
-  /** el elemento actual ya se mostró en un intento que cortó una pausa */
-  resumed: boolean;
+  /** el elemento actual ya se mostró: en un intento que cortó una pausa, o antes de empezar */
+  known: boolean;
   /** el elemento es el mismo del intento anterior: hay que soltarlo antes de que cuente (`LetterRelease`) */
   mustRelease: boolean; previous: string | null;
   pausedBy: PauseReason | null;
@@ -48,7 +48,8 @@ export interface SessionCtx {
 }
 export type SessionEv =
   | { type: "READY" } | { type: "NOT_READY" }
-  | { type: "START"; items: string[] } | { type: "PAUSE"; by: PauseReason } | { type: "RESUME" } | { type: "STOP" }
+  /** `known`: el primero ya se ve antes de empezar */
+  | { type: "START"; items: string[]; known?: boolean } | { type: "PAUSE"; by: PauseReason } | { type: "RESUME" } | { type: "STOP" }
   /** empezó un sostén: `seconds` es el final de esa ventana correcta */
   | { type: "HOLD"; attemptId: number; seconds: number } | { type: "LOST"; attemptId: number }
   /** sostén completo, seña cerrada o, sin sostén, la primera ventana correcta */
@@ -89,27 +90,27 @@ export const sessionMachine = setup({
   actions: {
     ready: assign({ ready: true }),
     notReady: assign({ ready: false }),
-    load: assign(({ event }) => (event.type === "START" ? { queue: event.items, asked: event.items.length, index: 0, resumed: false, results: [] } : {})),
+    load: assign(({ event }) => (event.type === "START" ? { queue: event.items, asked: event.items.length, index: 0, known: !!event.known, results: [] } : {})),
     begin: assign(({ context: c }) => ({ attemptId: c.attemptId + 1, seconds: null, late: false, mustRelease: currentItem(c) === c.previous, previous: currentItem(c) ?? null })),
     /** manda la primera ventana correcta del intento, aunque ese sostén se pierda */
     time: assign({ seconds: ({ context, event }) => context.seconds ?? ("seconds" in event ? event.seconds : undefined) ?? null }),
     record: assign(({ context: c }, { ok }: { ok: boolean }) => {
       const item = currentItem(c)!, again = c.index >= c.asked;
       return {
-        results: [...c.results, { attemptId: c.attemptId, item, ok, seconds: ok ? c.seconds : null, again, resumed: c.resumed }],
+        results: [...c.results, { attemptId: c.attemptId, item, ok, seconds: ok ? c.seconds : null, again, known: c.known }],
         queue: ok || again || !c.options.retryMissed ? c.queue : [...c.queue, item],
       };
     }),
     /** al salir de `success` o `miss`, por el camino que sea: el elemento ya quedó resuelto y no se repite */
-    advance: assign({ index: ({ context }) => context.index + 1, resumed: false }),
+    advance: assign({ index: ({ context }) => context.index + 1, known: false }),
     pausedBy: assign({ pausedBy: ({ event }) => (event.type === "PAUSE" ? event.by : event.type === "NOT_READY" ? "camera" : null) }),
-    cut: assign({ resumed: true }),
+    cut: assign({ known: true }),
   },
 }).createMachine({
   id: "session",
   context: ({ input }) => ({
     options: { ...SESSION_DEFAULTS, ...input }, ready: false, queue: [], asked: 0, index: 0, attemptId: 0, count: COUNT, seconds: null, late: false,
-    resumed: false, mustRelease: false, previous: null, pausedBy: null, results: [],
+    known: false, mustRelease: false, previous: null, pausedBy: null, results: [],
   }),
   initial: "idle",
   on: { READY: { actions: "ready" }, NOT_READY: { actions: "notReady" } },

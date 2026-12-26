@@ -877,3 +877,22 @@
 - **Pruebas:** typecheck, contraste y build pasan · unitarias 1 216 y las mismas 3 omitidas · API 131 · analizador 5 · E2E 88 sobre el código final; `zoom`, `compare`, `lookup`, `spelling` y `review`, 45; con video de prueba, 11; con avatares públicos, 29. Archivos privados y modelos: mismas huellas.
 - **No cubierto:** cámara y celular reales; con la mano izquierda la letra sigue tapando parte del recuadro (P-ML-08); rendimiento de letras, sin conclusión (M10).
 - **Siguiente paso exacto:** M06, Practice letters manos libres.
+
+## M06 / Práctica manos libres — Practice letters manos libres (2026-12-26, `68df179` → commit de M06)
+
+- **Resultado:** cumple "Listo cuando". Detalle y tabla por punto en `ml/estado/M06.md`.
+- **Cambios:**
+  - `routes/PracticeLetters.tsx`: sesión de 10 letras que avanza sola, con pausa, segunda vuelta de las falladas y resumen. `useSession.ts` (botón, Espacio, pestaña oculta), `letterFeed.ts` (de los cuadros del motor a la sesión) y `SessionSummary.tsx`.
+  - `components/LetterPracticeView.tsx`: la vista letra a letra de antes, para la prueba guiada.
+  - `LettersEngine`: cada cuadro lleva su hora y el intento en que se capturó (H11).
+  - `useRuntime`: aviso si la cámara se desconecta o deja de mandar imagen, en todas las pantallas.
+  - `src/dev/syntheticHands.ts`: manos sintéticas solo en desarrollo, y freno en `vite.config.ts`. `ml/capturas.mjs --sesion`. Decisiones en D-ML-07.
+- **Evidencia:**
+  - `practica_letras.spec.ts`: 10 pasan, entre ellas 10 letras sin tocar nada, inicio con la mano abierta y pausa al ocultar la pestaña.
+  - H11: 5 pruebas de `vision` fallan con el motor anterior; ahora pasan.
+  - 20 errores introducidos a propósito: 18 detectados y, tras añadir dos pruebas, también los otros 2.
+  - Build sin rastro de `__signsealHands`; con una fuga a propósito, se detiene.
+  - 28 capturas de los 7 estados en 4 tamaños: 0 textos cortados. Las capturas y la E2E descubrieron 4 defectos de esta tarea, corregidos.
+- **Pruebas:** typecheck, contraste y build pasan · unitarias 1 247 y las mismas 3 omitidas · API 131 · analizador 5 · E2E 138 sobre el código final; con avatares públicos, 29; con video de prueba, 17. Archivos privados y modelos: mismas huellas.
+- **No cubierto:** cámara y manos reales; la pestaña oculta se simuló; M1 no reconoce la B, la S ni la T de `alfabeto.json`; el rendimiento de letras necesita una línea base nueva (M10).
+- **Siguiente paso exacto:** M07, Letter speed.

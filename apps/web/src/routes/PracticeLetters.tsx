@@ -1,119 +1,144 @@
-import { useMachine } from "@xstate/react";
+/**
+ * Practice letters manos libres: 10 letras seguidas, que empiezan con un botón, la barra espaciadora o la mano abierta, y avanzan solas. La vista
+ * letra a letra de la prueba guiada es `components/LetterPracticeView.tsx`.
+ */
 import { Link, useSearch } from "@tanstack/react-router";
-import { Pause } from "lucide-react";
+import { Hand, Pause } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LETTERS24 } from "@signseal/asl-core";
 import { CameraStage } from "@/components/CameraStage";
 import { Feedback } from "@/components/Feedback";
 import { HandAlert } from "@/components/HandAlert";
+import { LetterAvatar } from "@/components/LetterAvatar";
 import { PracticeLayout, SessionBar } from "@/components/PracticeLayout";
 import { ReportProblem } from "@/components/ReportProblem";
-import { logLetter } from "@/lib/logBuilders";
 import { RuntimeGate } from "@/components/RuntimeGate";
+import { SessionSummary, tally } from "@/components/SessionSummary";
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/card";
-import { HandViewer } from "@/components/HandViewer";
-import { LetterAvatar } from "@/components/LetterAvatar";
-import { useDatos } from "@/lib/catalog";
-import { useSettings } from "@/store/settings";
-import { letterIndex, randomLetter, watchHint, watchPairFor } from "@/lib/letters";
-import { letterStage } from "@/lib/stage";
+import { Card, Notice } from "@/components/ui/card";
+import { LetterFeed, RELEASE, SHORT } from "@/lib/letterFeed";
+import { letterIndex, sessionLetters, watchHint, watchPairFor } from "@/lib/letters";
+import { logLetter } from "@/lib/logBuilders";
+import { sessionStage, setHold } from "@/lib/stage";
 import { useHandBox } from "@/lib/useHandBox";
 import { useLettersEngine } from "@/lib/useLetters";
 import { useRuntime } from "@/lib/useRuntime";
-import { practiceMachine } from "@/machines/practice";
+import { cn } from "@/lib/utils";
+import { isRunning, useSession } from "@/lib/useSession";
+import type { Decision } from "@/machines/practice";
+import { currentItem, type SessionResult } from "@/machines/session";
+
+const LENGTH = 10;
 
 export default function PracticeLetters() {
-  const search = useSearch({ strict: false }) as { letter?: string };
-  const initial = useMemo(() => { const i = search.letter ? letterIndex(search.letter) : -1; return i >= 0 ? i : randomLetter(); }, [search.letter]);
-  return <LetterPracticeView key={initial} initial={initial} avatar />;
+  const { letter } = useSearch({ strict: false }) as { letter?: string };
+  const first = letter && letterIndex(letter) >= 0 ? letter.toUpperCase() : undefined;
+  return <LettersSession key={first ?? ""} first={first} />;
 }
 
-export interface LetterPracticeProps {
-  initial: number;
-  /** siguiente objetivo (por defecto, al azar) */
-  pick?: (current: number) => number;
-  /** se llama con cada resultado final (test drive) */
-  onResult?: (r: { resultado: string; parecida?: number | null }, target: number, handAlert: boolean) => void;
-  /** el avatar muestra la letra objetivo (Spelling) */
-  avatar?: boolean;
-  /** recuadro de la mano; sin él cuenta en cualquier parte de la cámara */
-  handBox?: boolean;
-}
-export function LetterPracticeView({ initial, pick = randomLetter, onResult, avatar = false, handBox = true }: LetterPracticeProps) {
+/** `first`: la letra que eligió la persona; abre cada sesión y se ve desde antes de empezar */
+function LettersSession({ first }: { first?: string }) {
   const { t } = useTranslation();
-  const video = useRef<HTMLVideoElement>(null);
+  const video = useRef<HTMLVideoElement>(null), stage = useRef<HTMLDivElement>(null), blocked = useRef(false);
   const rt = useRuntime("letters", video, true);
   const { engine, seen } = useLettersEngine(rt);
-  const [state, send] = useMachine(practiceMachine, { input: { target: initial, timeoutMs: 7000 } });
-  const [handAlert, setHandAlert] = useState(false);
-  const target = state.context.target;
-  const [signed, setSigned] = useState(0), [last, setLast] = useState<{ letter: string; s: number } | null>(null);      // de esta visita; no se guardan
-  const box = useHandBox(handBox, video, rt, engine, {
-    pause: () => { const running = state.matches("attempting"); if (running) send({ type: "STOP" }); return running; },
-    resume: () => send({ type: "START" }),
-  });
+  const [list, setList] = useState(() => sessionLetters(LENGTH, first));
+  const s = useSession({ ready: rt.state.status === "ready" && !!engine && !rt.muted, blocked, items: (again) => ({ items: again ? sessionLetters(LENGTH, first) : list, known: !!first }) });
+  const { phase, send, actor, act, pause } = s, ctx = s.state.context, { results } = ctx;
+  const box = useHandBox(true, video, rt, engine, { pause: () => pause("box"), resume: () => send({ type: "RESUME" }) }), adjusting = !!box?.adjusting;
+  blocked.current = adjusting;
 
+  const feed = useMemo(() => new LetterFeed(actor, () => act("hand")), [actor, act]);
+  const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
     if (!engine) return;
-    if (state.matches("attempting")) engine.attempt(target); else engine.attempt(-1);
-    return engine.on((f) => { if (f.decision) send({ type: "DECISION", d: f.decision, seconds: engine.elapsed }); });
-  }, [engine, state.value, target, send]);
-  const [logId, setLogId] = useState<string | null>(null);
+    let bar = 0;
+    const off = engine.on((f) => { if (blocked.current) return; feed.push(f); if (feed.bar !== bar) setHold(stage.current, bar = feed.bar); setNote(feed.note); });
+    return () => { off(); setHold(stage.current, 0); };
+  }, [engine, feed]);
+
+  const trying = phase === "attempting", item = currentItem(ctx) ?? list[0], target = letterIndex(item);
+  useEffect(() => { engine?.attempt(trying ? target : -1, trying ? ctx.attemptId : 0); }, [engine, trying, target, ctx.attemptId]);
+
+  /** de cada intento, qué pasó y su registro (si está activado) */
+  const [notes, setNotes] = useState<Record<number, { d: Decision; logId?: string | null }>>({});
+  const [handAlert, setHandAlert] = useState(false);
   useEffect(() => {
-    if (!engine || !(state.matches("success") || state.matches("feedback"))) { setLogId(null); return; }
-    const h = engine.handSeen;
-    const alert = h.other >= 30 && h.other > 4 * h.declared;
+    const r = results.at(-1);
+    if (!r) { setNotes({}); return; }
+    const d = feed.verdict(r), add = (x: { d: Decision; logId?: string | null }) => setNotes((n) => ({ ...n, [r.attemptId]: x }));
+    add({ d });
+    if (!engine || !rt.runtime.current) return;
+    const h = engine.handSeen, alert = h.other >= 30 && h.other > 4 * h.declared;
     setHandAlert(alert);
-    const r = state.context.result;
-    if (r && rt.runtime.current) void logLetter(engine, rt.runtime.current, "letters", target, r, engine.elapsed, alert).then(setLogId);
-    if (r) onResult?.(r, target, alert);
-    if (state.matches("success")) { setSigned((n) => n + 1); if (state.context.seconds !== null) setLast({ letter: LETTERS24[target], s: state.context.seconds }); }
-  }, [engine, state.value]); // eslint-disable-line react-hooks/exhaustive-deps
+    void logLetter(engine, rt.runtime.current, "letters", letterIndex(r.item), d, r.seconds, alert).then((logId) => add({ d, logId }));
+  }, [results.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const res = state.context.result;
-  const otherLetter = res?.parecida != null ? LETTERS24[res.parecida] : undefined;
-  const hint = res && (res.resultado === "casi" || res.resultado === "se_parecio_a_otra") ? watchHint(LETTERS24[target], otherLetter) : null;
-  const live = state.matches("attempting") ? state.context.live : null;
-  const alpha = useDatos<{ letra: string; mano: number[][] }[]>("alfabeto.json").data;
-  const ref = alpha?.find((a) => a.letra === LETTERS24[target]);
-  const left = useSettings((s) => s.dominantHand) === "left";
-  const pre = watchPairFor(LETTERS24[target]);
+  const other = (d?: Decision) => (d?.parecida != null ? LETTERS24[d.parecida] : undefined);
+  const last = results.at(-1), lastD = last && notes[last.attemptId]?.d, lastOther = other(lastD);
+  const hint = last && (lastD?.resultado === "casi" || lastD?.resultado === "se_parecio_a_otra") ? watchHint(last.item, lastOther) : null;
+  const reports = results.flatMap((r) => { const id = notes[r.attemptId]?.logId; return id ? [{ id, label: r.again ? `${r.item} (${t("practice.session.secondTry")})` : r.item }] : []; });
+  const report = <ReportProblem key={reports.at(-1)?.id ?? "none"} attemptId={reports.at(-1)?.id ?? null} choices={reports} />;
 
-  const waiting = state.matches("waiting"), attempting = state.matches("attempting"), done = !!res && (state.matches("success") || state.matches("feedback"));
+  const summary = phase === "summary", running = isRunning(phase), before = phase === "idle" || phase === "armed";
+  /** la letra se ve cuando empieza su tiempo; antes, solo si ya se conocía */
+  const shown = !summary && (before ? !!first : trying || phase === "success" || phase === "miss" || ctx.known);
+  const score = summary ? tally(results) : null, pair = shown && phase !== "miss" ? watchPairFor(item) : null;
+  const again = ctx.index >= ctx.asked;
   return (
-    <PracticeLayout title={<h1 className="text-title">{avatar ? "Practice letters" : t("practice.letters")}</h1>} gate={<RuntimeGate state={rt.state} retry={rt.retry} />}
+    <PracticeLayout title={<h1 className="text-title">Practice letters</h1>} gate={<RuntimeGate state={rt.state} retry={rt.retry} />}
       stage={
-        <CameraStage video={video} state={letterStage(attempting ? "attempt" : state.matches("success") ? "success" : state.matches("feedback") ? "miss" : "idle", seen, LETTERS24[target])}
-          item={LETTERS24[target]} box={box} seen={seen} tele={rt.tele} bar={
-            <SessionBar progress={t("practice.bar.signed", { count: signed })} last={last && t("practice.bar.last", { item: last.letter, s: last.s.toFixed(1) })}>
-              {waiting && <Button size="lg" disabled={rt.state.status !== "ready" || box?.adjusting} onClick={() => send({ type: "START" })} data-testid="start">{t(state.context.attempts ? "practice.bar.resume" : "practice.start")}</Button>}
-              {attempting && <Button variant="outline" onClick={() => send({ type: "STOP" })} data-testid="pause"><Pause aria-hidden className="h-5 w-5" /> {t("practice.bar.pause")}</Button>}
-              {done && <>
-                <Button disabled={box?.adjusting} onClick={() => send({ type: "NEXT", target: pick(target) })} data-testid="next">{t("practice.next")}</Button>
-                <Button variant="outline" disabled={box?.adjusting} onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>
-              </>}
+        <CameraStage video={video} stageRef={stage} box={box} seen={seen} tele={rt.tele}
+          state={sessionStage({ phase, holding: s.state.matches({ attempting: "holding" }), item, release: note === RELEASE, last: ctx.index + 1 >= ctx.queue.length }, seen)}
+          count={phase === "countdown" ? ctx.count : null} item={score ? `${score.signed.length}/${score.total}` : shown ? item : null} bar={
+            <SessionBar above={phase === "paused"} progress={before || summary ? null : again ? t("practice.session.second", { n: ctx.index - ctx.asked + 1, total: ctx.queue.length - ctx.asked }) : t("practice.bar.of", { n: ctx.index + 1, total: ctx.asked })}
+              last={last && !summary && (last.ok ? t("practice.bar.last", { item: last.item, s: last.seconds?.toFixed(1) }) : t("practice.bar.lastMissed", { item: last.item }))}>
+              {phase === "paused" && <Button variant="ghost" className="ml-auto" disabled={adjusting} onClick={() => { send({ type: "STOP" }); setList(sessionLetters(LENGTH, first)); }} data-testid="end">{t("practice.session.end")}</Button>}
+              {/* uno solo, que cambia de nombre: así el foco del teclado no se pierde */}
+              <Button size="lg" variant={running ? "outline" : "primary"} disabled={phase === "idle" || adjusting || !(running || ctx.ready)} onClick={() => act("button")} data-testid={running ? "pause" : "start"}>
+                {running && <Pause aria-hidden className="h-5 w-5" />} {t(running ? "practice.bar.pause" : phase === "paused" ? "practice.bar.resume" : summary ? "practice.session.again" : "practice.start")}
+              </Button>
             </SessionBar>} />
       }
-      reference={avatar
-        ? <div data-testid="avatar-help"><LetterAvatar text={LETTERS24[target]} rate={1} zoom seekClip={{ i: 0, n: target }} /></div>
-        : ref && <div className="w-40" data-testid="reference"><HandViewer points={ref.mano} mode="3d" mirrored={left} label={`${t("practice.reference")}: ${LETTERS24[target]}`} /></div>}>
-      <h2 className="sr-only">{t("practice.target")}: {LETTERS24[target]}</h2>
-      {attempting && <Notice>{live?.motivo ? t(`practice.live.${live.motivo}`, { defaultValue: t("practice.hold") }) : t("practice.hold")}</Notice>}
-      {done && (
-        <>
-          <Feedback d={res} otherLabel={otherLetter} hint={hint ? t(`practice.hint.${hint}`) : null}
-            otherLink={otherLetter && <Link to="/learn/letters/$letter" params={{ letter: otherLetter }} className="inline-flex min-h-12 items-center underline underline-offset-2">{t("practice.seeOther", { other: otherLetter })}</Link>} />
-          <ReportProblem key={logId ?? "none"} attemptId={logId} />
-        </>
+      reference={!summary && <div data-testid="avatar-help"><LetterAvatar text={item} rate={1} zoom seekClip={{ i: 0, n: target }} /></div>}
+      cover={!shown && <HowItWorks />}>
+      {shown && <h2 className="sr-only">{t("practice.target")}: {item}</h2>}
+      {score && (
+        <SessionSummary results={results} why={(r: SessionResult) => { const d = notes[r.attemptId]?.d ?? feed.verdict(r); return { ...d, other: other(d) }; }}>{report}</SessionSummary>
       )}
-      {pre && !res && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pre}`) })}</Notice>}
+      {rt.muted && <Notice tone="coral">{t("practice.cameraMuted")}</Notice>}
+      {trying && note !== RELEASE && <Notice>{t(`practice.live.${note}`, { defaultValue: t("practice.hold") })}</Notice>}
+      {phase === "paused" && ctx.pausedBy === "hidden" && <Notice>{t("practice.session.hidden")}</Notice>}
+      {last && !last.ok && lastD && (phase === "miss" || phase === "paused") && (
+        <div className={cn("space-y-1", phase === "paused" && "-mt-2")}>
+          {phase === "paused" && <p className="font-semibold leading-tight">{t("practice.bar.lastMissed", { item: last.item })}</p>}
+          <Feedback d={lastD} otherLabel={lastOther} hint={hint ? t(`practice.hint.${hint}`) : null}
+            otherLink={lastOther && <Link to="/learn/letters/$letter" params={{ letter: lastOther }} className="inline-flex min-h-12 items-center underline underline-offset-2">{t("practice.seeOther", { other: lastOther })}</Link>}>
+            {lastD.motivo === SHORT && <p>{t(`practice.session.why.${SHORT}`)}</p>}
+          </Feedback>
+        </div>
+      )}
+      {phase === "paused" && report}
+      {pair && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pair}`) })}</Notice>}
       <HandAlert show={handAlert} />
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-        <Link to="/learn/letters/$letter" params={{ letter: LETTERS24[target] }} className="text-ink underline underline-offset-2">{t("learn.title")}: {LETTERS24[target]}</Link>
+        {shown && <Link to="/learn/letters/$letter" params={{ letter: item }} className="text-ink underline underline-offset-2">{t("learn.title")}: {item}</Link>}
         <span>{t("practice.privacyShort")}</span>
       </p>
     </PracticeLayout>
+  );
+}
+
+function HowItWorks() {
+  const { t } = useTranslation();
+  return (
+    <Card className="h-full space-y-4 bg-surface" data-testid="how-it-works">
+      <h2 className="flex items-center gap-2 text-heading"><Hand aria-hidden className="h-6 w-6 text-active-line" /> {t("practice.session.how")}</h2>
+      <ul className="list-disc space-y-2 pl-5">
+        {["howStart", "howLetter", "howPause", "howMissed"].map((k) => <li key={k}>{t(`practice.session.${k}`, { n: LENGTH })}</li>)}
+      </ul>
+      <p className="text-muted">{t("practice.session.signer")}</p>
+    </Card>
   );
 }

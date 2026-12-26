@@ -8,6 +8,7 @@ test("práctica de letras de punta a punta (sin mano → sin_evidencia) y libera
   await page.getByTestId("start").click();
   const fb = page.getByTestId("feedback");
   await expect(fb).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId("pause").click();                               // M06: la siguiente llega sola; en pausa, el motivo se queda
   await expect(fb).toHaveAttribute("data-result", "sin_evidencia");
   await expect(fb).toContainText("Your hand is out of the frame");      // motivo concreto (tabla de I2.3)
   // salir de la ruta libera la cámara

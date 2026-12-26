@@ -1,4 +1,4 @@
-import { Check, Crop, Hand, type LucideIcon, Pause, RotateCcw, Search, SquareDashed, Timer } from "lucide-react";
+import { Check, Crop, Hand, Hourglass, type LucideIcon, Pause, RotateCcw, Search, SquareDashed, Timer } from "lucide-react";
 import { type ReactNode, type Ref, type RefObject, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { FramingIssue, Telemetry } from "@signseal/vision";
@@ -15,6 +15,8 @@ interface PracticeProps {
   state: StageState | null;
   /** lo que hay que hacer, en grande: una letra o una palabra */
   item?: string | null;
+  /** cuenta previa, en el lugar donde aparecerá la letra */
+  count?: number | null;
   /** lo que va en la barra de debajo (`SessionBar`); a su derecha se añade "Adjust box" */
   bar?: ReactNode;
   /** el recuadro ajustable de la mano; sin él, el borde del estado rodea la cámara entera */
@@ -49,7 +51,7 @@ function FramingStage({ video, framing = null, needs = "hand", children, tele, o
 }
 
 /** §5.4: el recuadro de la mano con el estado, qué está pasando y la letra que hay que hacer, todo dentro de la imagen. */
-function PracticeStage({ video, state, item, box, seen, tele, stageRef, bar, canAdjust = true }: Pick<PlainProps, "video" | "tele"> & PracticeProps) {
+function PracticeStage({ video, state, item, count, box, seen, tele, stageRef, bar, canAdjust = true }: Pick<PlainProps, "video" | "tele"> & PracticeProps) {
   const { t } = useTranslation();
   const debug = useSettings((s) => s.debug) || debugFromUrl();
   /** la barra va en el recuadro, junto a la mano; si está tan arriba que el letrero la taparía, o no hay recuadro, va en el letrero */
@@ -64,13 +66,13 @@ function PracticeStage({ video, state, item, box, seen, tele, stageRef, bar, can
   return (
     <div className="space-y-3">
       <div ref={whole} className="scroll-mb-4 scroll-mt-20 space-y-3">
-        <div ref={stageRef} data-testid="camera-stage" data-state={adjusting ? "adjusting" : state?.kind} style={fit(portrait ? 3 / 4 : 16 / 9)} className="@container relative overflow-hidden rounded-2xl bg-brand-950">
+        <div ref={stageRef} data-testid="camera-stage" data-state={adjusting ? "adjusting" : state?.kind} data-seen={seen ?? undefined} style={fit(portrait ? 3 / 4 : 16 / 9)} className="@container relative overflow-hidden rounded-2xl bg-brand-950">
           <Preview video={video} portrait={portrait} />
           {(state || adjusting) && <StateFrame kind={adjusting ? "ready" : state!.kind} box={box} bar={!adjusting && barInBox} />}
           {adjusting ? <BoxEditor box={box!} /> : (
             <>
               <div aria-live="polite" className="absolute left-2 top-2 max-w-[calc(100%-1rem)] @md:left-3 @md:top-3 @md:max-w-[calc(100%-1.5rem)]">{state && <StatePill state={state} box={!!box} bar={!barInBox} />}</div>
-              {item && <StageItem text={item} beside={!!box} />}
+              {count ? <StageItem text={String(count)} testId="countdown" className="text-active-video" /> : item && <StageItem text={item} beside={!!box} />}
             </>
           )}
         </div>
@@ -95,11 +97,11 @@ export const BAR = "@container flex min-h-16 flex-wrap items-center gap-2 rounde
 /** Alto máximo de la cámara, para que la barra quede a la vista; una vertical, menos, por las pestañas del celular. Se limita con el ancho: así la imagen no se recorta más. */
 export const fit = (ratio: number) => ({ maxWidth: `calc(max(${ratio < 1 ? 52 : 58}dvh, 15rem) * ${ratio})`, marginInline: "auto" });
 /** Letra o palabra que hay que hacer, abajo a la izquierda de la cámara. También mide según la cámara: en una vertical, la letra llegaría al recuadro. */
-export function StageItem({ text, testId = "target-letter", beside = false }: { text: string; testId?: string; /** hay un recuadro al lado: una palabra larga se achica para no llegar a él */ beside?: boolean }) {
+export function StageItem({ text, testId = "target-letter", beside = false, className }: { text: string; testId?: string; className?: string; /** hay un recuadro al lado: una palabra larga se achica para no llegar a él */ beside?: boolean }) {
   const word = text.length > 1;
   return (
     <div className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-2xl bg-scrim px-1 text-white @md:bottom-3 @md:left-3">
-      <p data-testid={testId} key={text} aria-live="polite" style={word && beside ? { fontSize: `min(var(--text-word-cam), ${(54 / text.length).toFixed(1)}cqw)` } : undefined} className={cn("animate-next", word ? "break-words px-3 py-1.5 text-word-cam" : "w-[1.1em] text-center text-target-cam")}>{text}</p>
+      <p data-testid={testId} key={text} aria-live="polite" style={word && beside ? { fontSize: `min(var(--text-word-cam), ${(54 / text.length).toFixed(1)}cqw)` } : undefined} className={cn("animate-next", word ? "break-words px-3 py-1.5 text-word-cam" : "w-[1.1em] text-center text-target-cam", className)}>{text}</p>
     </div>
   );
 }
@@ -126,6 +128,7 @@ const LOOK: Record<StageKind, { icon: LucideIcon; color: string; dash?: string; 
   nohand: { icon: SquareDashed, color: "text-idle-video", dash: "16 12" },
   framed: { icon: Hand, color: "text-idle-video" },
   ready: { icon: Hand, color: "text-active-video" },
+  count: { icon: Hourglass, color: "text-active-video" },
   looking: { icon: Search, color: "text-detect-video" },
   holding: { icon: Timer, color: "text-detect-video" },
   success: { icon: Check, color: "text-success-video", thick: true },
@@ -166,10 +169,14 @@ function StateFrame({ kind, box, bar }: { kind: StageKind; box?: HandBox | null;
 function StatePill({ state: s, box, bar }: { state: StageState; box: boolean; bar: boolean }) {
   const { t } = useTranslation();
   const { icon: Icon, color } = LOOK[s.kind];
-  const text = s.kind === "nohand" ? (s.outside ? "outside" : box ? "nohand" : null) : s.kind === "miss" && !s.next ? "missStay" : s.kind;
+  const text = s.kind === "nohand" ? (s.outside ? "outside" : box ? "nohand" : null) : s.kind === "miss" && !s.next ? "missStay" : s.kind === "ready" && s.again ? "again"
+    : s.kind === "looking" && s.release ? "release" : s.kind;
+  const label = text ? t(`practice.stage.${text}`, { item: "item" in s ? s.item : "" }) : t("practice.framing.hand");
+  // en una cámara angosta se ve una sola de las dos frases: en dos líneas, el letrero pisa el recuadro. Un lector de pantalla las lee las dos
+  const parts = label.split(/(?<=[.:]) /), extra = s.kind === "miss" ? 1 : 0;
   return (
     <div data-testid="stage-state" className={cn("rounded-2xl bg-scrim px-3 py-1 text-state @md:px-4 @md:py-2", color)}>
-      <p className="flex items-center gap-[.4em]"><Icon aria-hidden className="h-[1.1em] w-[1.1em] shrink-0" strokeWidth={2.5} />{text ? t(`practice.stage.${text}`, { item: "item" in s ? s.item : "" }) : t("practice.framing.hand")}</p>
+      <p className="flex items-center gap-[.4em]"><Icon aria-hidden className="h-[1.1em] w-[1.1em] shrink-0" strokeWidth={2.5} />{parts.length < 2 ? label : <span>{parts.map((x, i) => <span key={i} className={i === extra ? "@max-md:sr-only" : "@max-md:inline-block @max-md:first-letter:uppercase"}>{i > 0 && " "}{x}</span>)}</span>}</p>
       {bar && HAS_BAR(s.kind) && <Bar className="mb-1 mt-2 h-3" />}
     </div>
   );

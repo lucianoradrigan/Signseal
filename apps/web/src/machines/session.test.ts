@@ -126,21 +126,21 @@ describe("pausa", () => {
     const a = intentar(abrir()); pasa(6000); hold(a); a.send({ type: "PAUSE", by });
     expect(estado(a)).toBe("paused"); expect(ctx(a).pausedBy).toBe(by); expect(relojes()).toBe(0);
     pasa(600_000); result(a); expect(estado(a)).toBe("paused"); expect(ctx(a).results).toEqual([]);
-    a.send({ type: "RESUME" }); expect(ctx(a)).toMatchObject({ pausedBy: null, count: 3, resumed: true }); expect(currentItem(ctx(a))).toBe("F");
+    a.send({ type: "RESUME" }); expect(ctx(a)).toMatchObject({ pausedBy: null, count: 3, known: true }); expect(currentItem(ctx(a))).toBe("F");
     pasa(3000); expect(ctx(a)).toMatchObject({ attemptId: 2, seconds: null, mustRelease: true });
     result(a, true, 1); expect(estado(a)).toBe("attempting.looking");                                     // del intento cortado
     pasa(6999); expect(estado(a)).toBe("attempting.looking");                                             // y con sus 7 s enteros
-    acertar(a, 0.9); expect(ctx(a).results).toEqual([{ attemptId: 2, item: "F", ok: true, seconds: 0.9, again: false, resumed: true }]);
+    acertar(a, 0.9); expect(ctx(a).results).toEqual([{ attemptId: 2, item: "F", ok: true, seconds: 0.9, again: false, known: true }]);
   });
   it("en la cuenta: empieza de nuevo en 3, y la letra sigue sin haberse visto", () => {
     const a = empezar(abrir()); pasa(2500); a.send({ type: "PAUSE", by: "hidden" }); expect(relojes()).toBe(0);
-    a.send({ type: "RESUME" }); expect(ctx(a)).toMatchObject({ count: 3, resumed: false }); pasa(2999); expect(estado(a)).toBe("countdown"); pasa(1);
+    a.send({ type: "RESUME" }); expect(ctx(a)).toMatchObject({ count: 3, known: false }); pasa(2999); expect(estado(a)).toBe("countdown"); pasa(1);
     expect(ctx(a)).toMatchObject({ attemptId: 1, mustRelease: false });
   });
   it.each(["success", "miss"])("durante %s: la letra ya resuelta no se repite ni se anota otra vez", (s) => {
     const a = LLEGAR[s](), { results } = ctx(a); expect(results).toHaveLength(1);
     a.send({ type: "PAUSE", by: "button" }); expect(relojes()).toBe(0); a.send({ type: "RESUME" }); pasa(3000);
-    expect(currentItem(ctx(a))).toBe("A"); expect(ctx(a).results).toEqual(results); expect(ctx(a).resumed).toBe(false);
+    expect(currentItem(ctx(a))).toBe("A"); expect(ctx(a).results).toEqual(results); expect(ctx(a).known).toBe(false);
   });
   it("con la última letra ya resuelta no hay nada que pausar: va al resumen", () => {
     for (const e of [{ type: "PAUSE", by: "hidden" }, { type: "NOT_READY" }] as SessionEv[]) { const a = intentar(abrir(), ["F"]); acertar(a); a.send(e); expect(estado(a)).toBe("summary"); expect(relojes()).toBe(0); expect(ctx(a).results).toHaveLength(1); }
@@ -169,6 +169,12 @@ describe("la sesión", () => {
     expect(currentItem(ctx(a))).toBe("F"); acertar(a); pasa(700); expect(currentItem(ctx(a))).toBe("B"); pasa(8500);
     expect(estado(a)).toBe("summary");
     expect(ctx(a).results.map((r) => `${r.item}${r.ok ? "+" : "-"}${r.again ? "2" : ""}`)).toEqual(["F-", "A+", "B-", "F+2", "B-2"]);
+  });
+  it("si la primera ya se veía antes de empezar, se anota en ella y en ninguna otra", () => {
+    const a = abrir(); a.send({ type: "READY" }); a.send({ type: "START", items: ["F", "A"], known: true });
+    expect(ctx(a).known).toBe(true); pasa(3000); acertar(a); pasa(700); acertar(a); pasa(700);
+    expect(ctx(a).results.map((r) => r.known)).toEqual([true, false]);
+    a.send({ type: "START", items: ["F"] }); expect(ctx(a).known).toBe(false);
   });
   it("sin segunda vuelta, termina en la última", () => {
     const a = intentar(abrir({ retryMissed: false }), ["F"]); pasa(7000); pasa(1500); expect(estado(a)).toBe("summary"); expect(ctx(a).results).toHaveLength(1);

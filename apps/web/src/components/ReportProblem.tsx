@@ -5,8 +5,10 @@ import { Button } from "./ui/button";
 
 const KINDS = [["app_wrong", "The app was wrong"], ["i_did_wrong", "I did it wrong"], ["other", "Other"]] as const;
 
-/** "Report a problem" (I2.6): anota el intento guardado. Solo aparece si el registro está activado (hay id). */
-export function ReportProblem({ attemptId }: { attemptId: string | null }) {
+export interface Reportable { id: string; label: string }
+/** "Report a problem" (I2.6): anota el intento guardado. Solo aparece si el registro está activado (hay id). Con `choices`, la persona elige cuál; se ofrece `attemptId`. */
+export function ReportProblem({ attemptId, choices = [] }: { attemptId: string | null; choices?: Reportable[] }) {
+  const [chosen, setChosen] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<(typeof KINDS)[number][0] | null>(null);
   const [comment, setComment] = useState("");
@@ -16,7 +18,13 @@ export function ReportProblem({ attemptId }: { attemptId: string | null }) {
   if (!open) return <Button variant="ghost" onClick={() => setOpen(true)} data-testid="report-problem"><Flag aria-hidden className="h-4 w-4" /> Report a problem</Button>;
   return (
     <form className="space-y-2 rounded-xl bg-white/70 p-3 ring-1 ring-line" data-testid="report-form"
-      onSubmit={async (e) => { e.preventDefault(); if (!kind) return; await reportProblem(attemptId, kind, comment); setSent(true); }}>
+      onSubmit={async (e) => { e.preventDefault(); if (!kind) return; await reportProblem(chosen ?? attemptId, kind, comment); setSent(true); }}>
+      {choices.length > 1 && (
+        <label className="block text-sm font-semibold">Which letter?
+          <select value={chosen ?? attemptId} onChange={(e) => setChosen(e.target.value)} className="mt-1 block min-h-12 rounded-lg border border-field bg-card px-3 text-base font-normal" data-testid="report-which">
+            {choices.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select></label>
+      )}
       <fieldset className="flex flex-wrap gap-2"><legend className="mb-1 text-sm font-semibold">What happened?</legend>
         {KINDS.map(([k, l]) => (
           <label key={k} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-field px-3">
