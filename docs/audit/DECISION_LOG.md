@@ -1348,7 +1348,7 @@ Los puntos 1 a 7 los nota la persona: están en `ml/PENDIENTES.md`.
 3. **La devolución se lee en el fallo (1,5 s), en la pausa y en el resumen.** El resumen dice por qué falló cada letra, con un enlace a verla.
 4. **"End session" aparece solo en la pausa:** lleva al resumen con lo hecho hasta ahí.
 5. **Marcador en la cámara al terminar** (`7/10`): a dos metros no se lee la tarjeta.
-6. **Cámara cortada o sin imagen:** antes la pantalla se quedaba buscando la mano. Ahora la sesión se pausa y se avisa. Vale para todas las pantallas con cámara.
+6. **Cámara cortada o sin imagen:** antes la pantalla se quedaba buscando la mano. Ahora la sesión se pausa y se avisa. **Corregido en M11:** decía que vale para todas las pantallas con cámara, y no es así. El corte se avisa en todo lo que usa `useRuntime` (las cuatro prácticas, la prueba guiada y Labs); quedarse sin imagen, solo en las cuatro prácticas. La prueba de cámara y `/capture` no avisan (P-ML-56).
 7. **En una cámara angosta, el letrero muestra una sola de sus dos frases** ("Show an open hand to continue", sin "Paused."). En dos líneas pisaba el recuadro. Un lector de pantalla lee las dos.
 8. **Una mano abierta nunca cuenta como letra.** M1 siempre elige una, y a la mano abierta la llama Y con 0,815. Sin esto, pausar con la mano daba por buena la Y.
 9. **Un cuadro cuenta para el intento en marcha cuando se capturó,** no cuando respondió el modelo (H11). `LettersEngine` anota el intento antes de esperar a M1; los atrasados no entran en la ventana, ni en el registro, ni en el deletreo.
@@ -1416,6 +1416,16 @@ Lo que nota la persona está en `ml/PENDIENTES.md`, P-ML-47 a P-ML-54.
 6. **La prueba de movimiento mira tres cosas:** las reglas y transiciones del CSS, las animaciones en marcha en tres recorridos (sesión de letras, metrónomo, y avatar con cambio de página) y las que siguen vivas 200 ms después con "reducir movimiento".
 7. **axe espera a que terminen los fundidos** (`quieta`, en `e2e/avatars.ts`). A media entrada el texto es medio transparente y todavía no tiene su contraste. No cambia ninguna regla ni margen.
 8. **Rendimiento:** se comparó como fija D-ML-02. Los números quedan en `ml/rendimiento_m10.json`; `ml/rendimiento.json` no cambia.
+
+## D-ML-12 — Validación: qué se corrigió y qué no (M11, 2026-12-26)
+
+M11 pide validar e informar. Se corrigieron solo los defectos que el trabajo dejó o que contradicen el documento, cada uno con una prueba que fallaba antes. Lo que se nota está en `ml/PENDIENTES.md`, P-ML-55 y P-ML-56.
+
+1. **El tiempo de una letra empieza cuando aparece, también a pocos cuadros por segundo.** `LettersEngine` asignaba el intento por cuadro de la cámara; ahora, por punto de la rejilla de 30 fps. Un cuadro que llega tras un hueco trae varios puntos, y los anteriores a la letra contaban en su tiempo y en su ventana. Con cámara de 30 fps no cambia nada. Los tiempos guardados antes de M11 en equipos lentos pueden ser algo mayores de lo que fueron.
+2. **Soltar la letra vale también entre dos palabras,** sin metrónomo.
+3. **La barra espaciadora manda aunque el foco esté en un enlace.** Un enlace no hace nada con ella, y al llegar por una pestaña el foco queda ahí.
+4. **El Wake Lock se pide otra vez al volver a la pestaña.** El navegador lo suelta al ocultarla. Ya pasaba antes, pero en una sesión manos libres nadie toca el teclado y la pantalla se apagaría.
+5. **No se corrigió** lo que ya pasaba en la prueba guiada y el documento deja como estaba (P-ML-56), ni el registro de una palabra pausada, que solo guarda los puntos de la mano posteriores a la última pausa.
 
 ## Umbrales
 

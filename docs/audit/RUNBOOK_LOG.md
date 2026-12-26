@@ -972,3 +972,19 @@
 - **Pruebas:** typecheck, contraste y build pasan · unitarias 1 332 y las mismas 3 omitidas · API 131 · analizador 5. Archivos privados y modelos: mismas huellas.
 - **No cubierto:** cámara, celular y personas reales; nada se midió con tarjeta gráfica. El p95 de la decisión en palabras sube de 74 a 113 ms (5 decisiones por corrida), sin causa conocida.
 - **Siguiente paso exacto:** M11.
+
+## M11 / Práctica manos libres — Validación e informe (2026-12-26, `c55a11e` → commit de M11)
+
+- **Resultado:** cumple "Listo cuando". Informe para la persona en `ml/INFORME.md`; detalle en `ml/estado/M11.md`.
+- **Cambios:**
+  - Seis defectos corregidos, tras la revisión de un subagente con contexto limpio: tiempo de una letra a pocos cuadros por segundo, letra repetida entre dos palabras, cámara encendida en la prueba guiada con cámara vertical, ronda de 30 s vacía, barra espaciadora con el foco en un enlace y Wake Lock al volver a la pestaña. En D-ML-12.
+  - `perf_avatar.people.spec.ts`: esperaba un botón que M09 quitó.
+  - `ml/PENDIENTES.md`: instrucciones al día, y P-ML-55 y P-ML-56 nuevas.
+- **Evidencia:**
+  - `pnpm test:e2e` sobre `c55a11e` → 377 pasan, 1 falla (`perf_avatar.people`), 1 no corrió, 3 omitidas.
+  - Pruebas nuevas con el código sin corregir → 3 unitarias y 3 E2E fallan; corregido, pasan.
+  - `npx playwright test --workers=3` con todo menos `perf*` → 372 pasan, 3 omitidas. `perf.people` y `perf_avatar.people`, solas → 9 de 9.
+  - `perf.people.spec.ts`, tres corridas de `c7fc9ba` y tres finales, alternadas → letras 7,58 → 24,51 fps y 136,2 → 31,4 ms; palabras 8,59 → 8,17 y 74,9 → 76,2; turnos 16,66 → 16,92 y 32,2 → 26,5. En `ml/rendimiento_m11.json`.
+- **Pruebas:** typecheck, contraste y build pasan · unitarias 1 335 y las mismas 3 omitidas · API 131 · analizador 5. Archivos privados y modelos: mismas huellas.
+- **No cubierto:** cámara, celular, personas y tarjeta gráfica reales. `?roi=crop` no se hizo.
+- **Siguiente paso exacto:** la persona prueba la lista de `ml/INFORME.md` y decide si pasa a `main`.

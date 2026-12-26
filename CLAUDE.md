@@ -70,6 +70,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Tiempos, mejora y Letter speed (criterios en D-ML-08): `LetterSession` sirve a las dos prácticas de letras (`MODES`); base IndexedDB `signseal-timings` | `apps/web/src/lib/{timings,improvement}.ts`, `apps/web/src/components/{LetterSession,LetterTimes,SessionSummary}.tsx`; la ronda de 30 s de la prueba guiada, en `SpeedRoundView.tsx`; E2E en `e2e/practica_tiempos.spec.ts` |
 | Practice words y metrónomo (criterios en D-ML-09): `WordRun` decide cada letra, `SpellFeed` une cuadros, reloj y sesión; `beats.ts` es el único reloj y `clicks.ts`, su sonido | `apps/web/src/lib/{speller,beats,clicks}.ts`, `apps/web/src/components/{SpellSession,SpellLetters,SpellSummary}.tsx`; E2E en `e2e/practica_palabras.spec.ts`, con el reloj de la página simulado (`page.clock`) |
 | Word practice manos libres (criterios en D-ML-10): `WordFeed` une el motor y la sesión; la vista seña a seña de la prueba guiada es `WordPracticeView` | `apps/web/src/lib/{wordFeed,useWords}.ts`, `apps/web/src/components/{WordSession,WordSummary,WordFeedback,WordGate}.tsx`, `packages/vision/src/words.ts`; E2E en `e2e/practica_senas.spec.ts` |
+| Informe de la práctica manos libres, para la persona; decisiones que puede cambiar | `ml/INFORME.md`, `ml/PENDIENTES.md`; lo corregido al validar, en D-ML-12 |
 | Movimiento (criterios en D-ML-11): `fade()` y las clases `animate-*`; el avatar quieto no se redibuja en las prácticas (`CALM`, `LATE`) | `apps/web/src/lib/motion.ts`, `apps/web/src/styles/app.css`, `apps/web/src/components/SignPlayer.tsx`; E2E en `e2e/practica_movimiento.spec.ts` |
 | Distribución de las prácticas (criterios en D-ML-06): columnas, barra de sesión y "Show me how"; controles plegados con `practice` en `SignPlayer` | `apps/web/src/components/{PracticeLayout,CameraStage,SignPlayer}.tsx`; E2E en `e2e/practica_distribucion.spec.ts`, que mide posiciones |
 | Sistema visual: colores, letra, radios, movimiento y foca (D-ML-04) | `apps/web/src/styles/app.css`, `apps/web/src/components/{ui/,Seal.tsx}`; tablas en `docs/tokens_y_contraste.md` |
@@ -108,6 +109,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 - Las E2E importan `test` de `e2e/avatars.ts`: elige los avatares y falla si se carga un GLB del otro grupo.
   Antes de usar axe, `await quieta(page)`: a media entrada, un texto medio transparente cuenta como falta de contraste.
 - `e2e/zoom.spec.ts` puede ir en paralelo (`--project=ui --workers=2`): sin GPU dibujar es lento, y con más procesos se agota la máquina. Con `?debug=1` el reproductor llama a `window.__signsealZoom.onFrame` en cada cuadro del zoom.
+- La E2E completa va con `npx playwright test --workers=3` y todos los archivos menos `perf*` (~22 min; con un proceso, ~46). Las `perf*`, después y solas.
 - Vite no deja abrir dos servidores de la web a la vez: cierra el tuyo antes de una E2E.
 - Playwright arranca los servidores antes de `globalSetup`. El service worker no se registra sin confiar en la CA local.
 - Una E2E suelta puede quedar en blanco por `ERR_NETWORK_CHANGED` si otro proyecto crea o borra contenedores: repítela sola.

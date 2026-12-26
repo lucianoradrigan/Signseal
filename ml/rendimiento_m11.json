@@ -1,0 +1,320 @@
+{
+ "que": "Código final (M11) contra la base c7fc9ba, como pide D-ML-02: tres corridas de cada una, alternadas, el mismo día. Medianas de perf.people.spec.ts",
+ "nota": "El primer par se descartó: en la corrida de la base, Word practice no apareció en 30 s, en una copia recién creada. No se confirmó la causa. Palabras: 5 decisiones por corrida",
+ "base": {
+  "que": "perf.people.spec.ts; mediana de las corridas. La latencia es decision_ms (de la captura del cuadro a la decisión)",
+  "corridas": [
+   {
+    "fecha": "2026-12-26T15:19:30.068Z",
+    "carga_media": [
+     8.28,
+     10.35,
+     14.65
+    ]
+   },
+   {
+    "fecha": "2026-12-26T15:22:09.272Z",
+    "carga_media": [
+     6.6,
+     9.03,
+     13.47
+    ]
+   },
+   {
+    "fecha": "2026-12-26T15:24:57.224Z",
+    "carga_media": [
+     8.47,
+     8.81,
+     12.63
+    ]
+   }
+  ],
+  "chromium": "160.0.8195.19",
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+  "modo": "headless, cámara falsa y4m 30 fps (PopSign book, 1280×960 relleno), MediaPipe CPU, ORT wasm",
+  "letters": {
+   "fps_p50": {
+    "mediana": 7.58,
+    "corridas": [
+     7.58,
+     7.45,
+     7.7
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 43.61,
+    "corridas": [
+     43.61,
+     43.38,
+     43.68
+    ]
+   },
+   "modelo_ms_p50": {
+    "mediana": 0.41,
+    "corridas": [
+     0.43,
+     0.41,
+     0.41
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 136.18,
+    "corridas": [
+     134.5,
+     136.18,
+     158.09
+    ]
+   },
+   "decision_ms_p95": {
+    "mediana": 789.14,
+    "corridas": [
+     860.27,
+     739.47,
+     789.14
+    ]
+   }
+  },
+  "words": {
+   "fps_p50": {
+    "mediana": 8.59,
+    "corridas": [
+     8.3,
+     8.65,
+     8.59
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 117.79,
+    "corridas": [
+     116.55,
+     117.79,
+     119.41
+    ]
+   },
+   "modelo_ms_p50": {
+    "mediana": 9.97,
+    "corridas": [
+     9.97,
+     10.39,
+     9.39
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 74.86,
+    "corridas": [
+     71.45,
+     78.92,
+     74.86
+    ]
+   },
+   "decision_ms_p95": {
+    "mediana": 85.56,
+    "corridas": [
+     78.97,
+     119.39,
+     85.56
+    ]
+   }
+  },
+  "turns": {
+   "fps_p50": {
+    "mediana": 16.66,
+    "corridas": [
+     17.64,
+     16.66,
+     16.66
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 68.57,
+    "corridas": [
+     68.53,
+     68.63,
+     68.57
+    ]
+   },
+   "modelo_ms_p50": {
+    "mediana": 17.99,
+    "corridas": [
+     19.89,
+     17.66,
+     17.99
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 32.15,
+    "corridas": [
+     32.25,
+     25.79,
+     32.15
+    ]
+   },
+   "decision_ms_p95": {
+    "mediana": 36.78,
+    "corridas": [
+     36.78,
+     37.17,
+     34.42
+    ]
+   }
+  }
+ },
+ "m11": {
+  "que": "perf.people.spec.ts; mediana de las corridas. La latencia es decision_ms (de la captura del cuadro a la decisión)",
+  "corridas": [
+   {
+    "fecha": "2026-12-26T15:20:56.834Z",
+    "carga_media": [
+     7.47,
+     9.53,
+     13.96
+    ]
+   },
+   {
+    "fecha": "2026-12-26T15:23:38.159Z",
+    "carga_media": [
+     7.75,
+     8.79,
+     12.97
+    ]
+   },
+   {
+    "fecha": "2026-12-26T15:26:20.929Z",
+    "carga_media": [
+     6.42,
+     8.09,
+     12.04
+    ]
+   }
+  ],
+  "chromium": "160.0.8195.19",
+  "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+  "modo": "headless, cámara falsa y4m 30 fps (PopSign book, 1280×960 relleno), MediaPipe CPU, ORT wasm",
+  "letters": {
+   "fps_p50": {
+    "mediana": 24.51,
+    "corridas": [
+     21.2,
+     24.51,
+     25.78
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 24.42,
+    "corridas": [
+     25.41,
+     24.42,
+     24.13
+    ]
+   },
+   "modelo_ms_p50": {
+    "mediana": 0.38,
+    "corridas": [
+     0.41,
+     0.37,
+     0.38
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 31.42,
+    "corridas": [
+     33.11,
+     31.42,
+     30.61
+    ]
+   },
+   "decision_ms_p95": {
+    "mediana": 128.7,
+    "corridas": [
+     190.32,
+     128.7,
+     118.4
+    ]
+   }
+  },
+  "words": {
+   "fps_p50": {
+    "mediana": 8.17,
+    "corridas": [
+     8.16,
+     8.17,
+     8.32
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 116.33,
+    "corridas": [
+     116.33,
+     116.96,
+     116.08
+    ]
+   },
+   "modelo_ms_p50": {
+    "mediana": 9.58,
+    "corridas": [
+     9.58,
+     8.68,
+     10.92
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 76.24,
+    "corridas": [
+     64.49,
+     76.24,
+     77.71
+    ]
+   },
+   "decision_ms_p95": {
+    "mediana": 86.56,
+    "corridas": [
+     86.56,
+     82.56,
+     101.42
+    ]
+   }
+  },
+  "turns": {
+   "fps_p50": {
+    "mediana": 16.92,
+    "corridas": [
+     16.92,
+     17.14,
+     16.55
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 68.28,
+    "corridas": [
+     68.28,
+     68.03,
+     68.78
+    ]
+   },
+   "modelo_ms_p50": {
+    "mediana": 16.88,
+    "corridas": [
+     15.73,
+     16.88,
+     18.81
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 26.52,
+    "corridas": [
+     25.07,
+     26.52,
+     27.4
+    ]
+   },
+   "decision_ms_p95": {
+    "mediana": 35.39,
+    "corridas": [
+     35.39,
+     35.36,
+     36.62
+    ]
+   }
+  }
+ }
+}
