@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { clearCache } from "@signseal/vision";
 import { LogSettings } from "@/components/LogSettings";
@@ -43,15 +44,18 @@ export default function Settings() {
       <Card className="space-y-3">
         <h2 className="text-heading">{t("settings.download")}</h2>
         <p className="text-sm text-muted">{t("settings.downloadHelp")}</p>
-        <table className="w-full text-left text-sm tabular-nums sm:[&_td]:pr-3 sm:[&_th]:pr-3" data-testid="download-sizes">
-          <thead><tr><th className="py-1"> </th><th>Brotli</th><th>gzip</th><th> </th></tr></thead>
+        <table className="w-full text-left text-sm tabular-nums" data-testid="download-sizes">
+          <thead><tr><th className="py-1"> </th><th>Brotli</th><th className="max-sm:hidden">gzip</th><th> </th></tr></thead>
           <tbody>
             {cat && (["letters", "words", "turns"] as const).filter((m) => m === "letters" || cat.ncEnabled).map((m) => (
-              <tr key={m} className="border-t border-line">
-                <th className="py-2 font-medium">{t(`settings.${m}`)} {m !== "letters" && <NcBadge />}</th>
-                <td>{MB(cat.modes[m].size.br)} MB</td><td>{MB(cat.modes[m].size.gzip)} MB</td>
-                <td><Badge tone={cat.modes[m].cached ? "moss" : "teal"}>{cat.modes[m].cached ? t("settings.cached") : t("settings.notCached")}</Badge></td>
+              <Fragment key={m}>
+              <tr className="border-t border-line">
+                <th className="py-2 pr-3 font-medium"><span className="mr-2">{t(`settings.${m}`)}</span>{m !== "letters" && <span className="max-sm:hidden"><NcBadge /></span>}</th>
+                <td className="whitespace-nowrap pr-3">{MB(cat.modes[m].size.br)} MB</td><td className="whitespace-nowrap max-sm:hidden">{MB(cat.modes[m].size.gzip)} MB</td>
+                <td className="whitespace-nowrap"><Badge tone={cat.modes[m].cached ? "moss" : "teal"}>{cat.modes[m].cached ? t("settings.cached") : t("settings.notCached")}</Badge></td>
               </tr>
+              {m !== "letters" && <tr className="sm:hidden"><td colSpan={4} className="pb-2"><NcBadge /></td></tr>}
+              </Fragment>
             ))}
           </tbody>
         </table>

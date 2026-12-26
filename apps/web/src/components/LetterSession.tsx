@@ -163,7 +163,7 @@ export function LetterSession({ mode, first }: { mode: keyof typeof MODES; first
       {pair && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pair}`) })}</Notice>}
       <HandAlert show={handAlert} />
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-        {shown && <Link to="/learn/letters/$letter" params={{ letter: item }} className="text-ink underline underline-offset-2">{t("learn.title")}: {item}</Link>}
+        {shown && <Link to="/learn/letters/$letter" params={{ letter: item }} className="text-ink underline underline-offset-2">{t("practice.session.see", { item: `the letter ${item}` })}</Link>}
         <span>{t("practice.privacyShort")}</span>
       </p>
     </PracticeLayout>

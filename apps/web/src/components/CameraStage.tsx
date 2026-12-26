@@ -172,7 +172,7 @@ function StateFrame({ kind, box, bar }: { kind: StageKind; box?: HandBox | null;
         {KINDS.map((k) => {
           const { color, dash, thick } = LOOK[k], w = thick ? 8 : 5, out = w + 5;
           return (
-            <div key={k} className={cn("absolute transition-opacity duration-(--dur-base) ease-out", color, k === kind ? "opacity-100" : "opacity-0")} style={{ inset: out / 2 }}>
+            <div key={k} className={cn("absolute transition-opacity duration-(--dur-base) ease-out", color, k === kind ? "opacity-100" : "opacity-0", k === kind && k === "success" && "success-pulse", !r && "[--pulse:.985]")} style={{ inset: out / 2 }}>
               <svg className="absolute inset-0 h-full w-full overflow-visible" fill="none">
                 <rect width="100%" height="100%" rx="12" className="stroke-brand-950" strokeWidth={out} />
                 <rect width="100%" height="100%" rx="12" stroke="currentColor" strokeWidth={w} strokeDasharray={dash} strokeLinecap={k === "paused" ? "round" : undefined} />

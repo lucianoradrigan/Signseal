@@ -33,7 +33,7 @@ export default function Replay() {
       <h1 className="text-title">Replay an attempt log</h1>
       <p className="text-muted">Open a <code>.signseal-log.zip</code> exported from Settings. The file stays in this browser.</p>
       <label className="block"><span className="sr-only">Log file</span>
-        <input type="file" accept=".zip,application/zip" onChange={(e) => e.target.files?.[0] && void open(e.target.files[0])} data-testid="replay-file" /></label>
+        <input type="file" className="block w-full text-base text-muted file:mr-3 file:min-h-12 file:cursor-pointer file:rounded-xl file:border-2 file:border-solid file:border-brand-900 file:bg-paper file:px-4 file:font-medium file:text-brand-900 hover:file:bg-brand-100" accept=".zip,application/zip" onChange={(e) => e.target.files?.[0] && void open(e.target.files[0])} data-testid="replay-file" /></label>
       {err && <Notice role="alert" tone="rose">{err}</Notice>}
       {doc && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

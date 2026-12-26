@@ -136,7 +136,7 @@ try {
         if (SENAS) { const b = page.getByTestId("words-download"), e = page.getByTestId("start"); await b.or(e).first().waitFor(); if (await b.count()) await b.getByRole("button").click(); await page.locator("[data-testid=start]:enabled").waitFor({ timeout: 120_000 }); }
         else await page.locator("[data-testid=sign-player][data-avatar=ready], [data-testid=show-me-how], [data-testid=how-it-works]").first().waitFor();
         await (SENAS ? senas : DELETREO ? deletreo : sesion)(page, async (n, fullPage = false) => { await page.screenshot({ path: path.join(SALIDA, `${n}-${width}x${height}.png`), fullPage }); for (const c of await page.evaluate(cortes)) fallas.push(`${n} ${width}x${height}: ${c}`); });
-        if (VELOCIDAD) { await page.goto(`${BASE}/progress`); await page.getByTestId("times-speed").click(); await page.getByTestId("times-table").waitFor(); await page.screenshot({ path: path.join(SALIDA, `8-progress-${width}x${height}.png`), fullPage: true }); for (const c of await page.evaluate(cortes)) fallas.push(`progress ${width}x${height}: ${c}`); }
+        if (VELOCIDAD) { await page.goto(`${BASE}/progress`); await page.getByTestId("times-speed").click(); await page.getByTestId("times-table").waitFor(); await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: path.join(SALIDA, `8-progress-${width}x${height}.png`), fullPage: true }); for (const c of await page.evaluate(cortes)) fallas.push(`progress ${width}x${height}: ${c}`); }
         console.log(`sesión ${width}x${height}`);
       } catch (e) { fallas.push(`sesión ${width}x${height}: ${String(e).split("\n")[0]}`); await page.screenshot({ path: path.join(SALIDA, `falla-${width}x${height}.png`) }).catch(() => {}); }
       await ctx.close(); return;
@@ -153,7 +153,7 @@ try {
           await page.waitForFunction(() => { const v = document.querySelector("video[aria-label='Camera preview']"); return v && v.videoWidth > 0 && !v.paused; }, null, { timeout: 120_000 });
         }
         await page.waitForLoadState("networkidle").catch(() => {});
-        if (await page.getByTestId("sign-player").count()) await page.locator("[data-testid=sign-player][data-avatar=ready]").first().waitFor({ timeout: 60_000 });
+        if (await page.getByTestId("sign-player").count()) await page.locator("[data-testid=sign-player][data-avatar=ready]").first().waitFor({ state: "attached", timeout: 60_000 });
         await page.waitForTimeout(1000);            // el motor da el primer estado de encuadre
         if (RUTAS || ESTADOS) await foto("", true); else { await foto(""); await foto("-completa", true); }
         if (RUTAS || ESTADOS || SOLO) for (const c of await page.evaluate(cortes)) fallas.push(`${nombre} ${width}x${height}: ${c}`);

@@ -1,10 +1,11 @@
 import { LogOffer } from "./LogSettings";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCatalog } from "@/lib/catalog";
 import { PACKAGE } from "@/lib/config";
+import { fade } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /** secciones: Spelling (alfabeto, palabras deletreadas y práctica con cámara), Words (diccionario), Sentences (pendiente) */
@@ -21,7 +22,8 @@ export function Layout() {
   const [open, setOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { data: cat } = useCatalog();
-  useEffect(() => setOpen(false), [path]);
+  const main = useRef<HTMLElement>(null), from = useRef(path);
+  useEffect(() => { setOpen(false); if (from.current !== path) { from.current = path; fade(main.current); } }, [path]);
   const links = (
     <>
       {NAV.map((n) => {
@@ -51,9 +53,9 @@ export function Layout() {
             {open ? <X aria-hidden /> : <Menu aria-hidden />}
           </button>
         </div>
-        <nav id="mobile-nav" aria-label="Main" className={cn("flex-col gap-1 px-4 pb-3 md:hidden", open ? "flex" : "hidden")}>{links}</nav>
+        <nav id="mobile-nav" aria-label="Main" className={cn("flex-col gap-1 px-4 pb-3 md:hidden", open ? "animate-panel flex" : "hidden")}>{links}</nav>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-6 lg:py-10"><LogOffer /><Outlet /></main>
+      <main ref={main} id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-6 lg:py-10"><LogOffer /><Outlet /></main>
       <footer className="border-t border-line bg-white/60">
         <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-sm text-muted">
           <p>{t("footer.privacy")}</p>

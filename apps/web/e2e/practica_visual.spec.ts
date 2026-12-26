@@ -80,3 +80,26 @@ test("los contadores usan cifras del mismo ancho (H18)", async ({ page }) => {
   const anchos = await cuenta.evaluate((e) => ["1111", "8888"].map((t) => { const s = document.createElement("span"); s.textContent = t; e.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w; }));
   expect(Math.abs(anchos[0] - anchos[1])).toBeLessThan(0.05);
 });
+
+test("en un celular ninguna página se sale de la pantalla, ni antes ni después de cargar el avatar", async ({ page }) => {
+  await conVista(page, "woman"); await page.setViewportSize({ width: 390, height: 844 });
+  const ancho = () => page.evaluate(() => document.documentElement.scrollWidth);
+  for (const r of ["/", "/welcome", "/spelling", "/spelling/words", "/words", "/look-up", "/progress", "/settings", "/no-existe"]) {
+    await page.goto(r); await expect(page.locator("h1").first()).toBeVisible(); expect(await ancho(), r).toBe(390);
+    if (/spelling|words|look-up/.test(r)) { await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 90_000 }); expect(await ancho(), `${r}, con el avatar`).toBe(390); }
+  }
+});
+
+test("buscar algo que no está lo dice, en Words y en Look up", async ({ page }) => {
+  await conVista(page, "woman");
+  await page.goto("/words"); await page.getByTestId("words-filter").fill("zzzz"); await expect(page.getByTestId("words-empty")).toContainText("No words match “zzzz”");
+  await page.goto("/look-up"); await page.getByPlaceholder("Filter…").fill("zzzz"); await expect(page.getByTestId("dictionary-empty")).toContainText("No signs match “zzzz”");
+});
+
+for (const [width, height] of [[820, 1180], [390, 844]]) test(`con una seña elegida, "How it works" termina antes del avatar en ${width}×${height}`, async ({ page }) => {
+  await conVista(page, "woman"); await page.setViewportSize({ width, height }); await page.goto("/practice/words?sign=ASLLEX:A_01_027");
+  const how = page.getByTestId("how-it-works"), debajo = page.getByTestId(width < 768 ? "show-me-how" : "reference");
+  await expect(how).toBeVisible({ timeout: 60_000 }); await expect(debajo).toBeVisible();
+  const caja = async (l: typeof how) => (await l.boundingBox())!;
+  await expect.poll(async () => { const a = await caja(how); return a.y + a.height - (await caja(debajo)).y; }).toBeLessThanOrEqual(0);
+});

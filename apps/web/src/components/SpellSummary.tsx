@@ -17,7 +17,7 @@ export function SpellSummary({ words }: { words: SpellView["words"] }) {
     return { letter, d: { ...d, other: d.parecida != null ? LETTERS24[d.parecida] : undefined }, note: mine.length > 1 ? t("practice.spelling.missedOf", { n: mine.filter((x) => !x.ok).length, total: mine.length }) : undefined };
   });
   return (
-    <Card className="space-y-5" data-testid="session-summary">
+    <Card className="animate-panel space-y-5" data-testid="session-summary">
       <div className="flex items-center gap-4">
         <Seal pose={all.some((x) => x.ok) ? "celebrate" : "wait"} className="h-20 w-20" />
         <div>

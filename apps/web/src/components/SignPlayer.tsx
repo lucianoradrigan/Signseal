@@ -18,6 +18,7 @@ import { aslAvailable, aslParam, type AslModels, chooseModels } from "@/lib/aslM
 import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION } from "@/lib/letters";
 import { reducedMotion } from "@/lib/device";
+import { fade } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { type AvatarView, debugFromUrl, useSettings } from "@/store/settings";
 import { clearAvatarError, recordAvatarError } from "@/lib/avatarStatus";
@@ -34,6 +35,8 @@ import { ARMADAS, armadaPlan, baseAnchor, type BaseHandPlan, baseHandSpec, type 
 export type { PlayerClip };
 /** qué se está viendo, para quien revisa (T20): lo adjunta a su ficha. `glb`: de dónde se cargó el avatar, o null mientras no está en pantalla */
 export interface PlayerSeen { avatar: AvatarView; glb: string | null; speed: number; mirror: boolean; view: HandViewName; playing: boolean; /** cuadro de la seña, a 30 por segundo, en el momento de preguntar */ frame: () => number }
+/** en la práctica: segundos quieto antes de dejar de dibujar (el reposo del avatar tarda 0,4 s en apagarse), y cuántos cuadros seguidos de más de 25 ms hacen que los dos lienzos se turnen */
+const CALM = 0.8, LATE = { ms: 25, frames: 12 };
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5];
 /** los 21 puntos de cada mano en el rig de asl-core, para las figuras sin GLB */
 const RIG_HAND = Object.fromEntries((["left", "right"] as const).map((s) => [s, BONES.flatMap((b, i) => (b.name.startsWith(s) && b.landmark !== undefined ? [{ i, lm: b.landmark }] : [])).sort((a, b) => a.lm - b.lm).map((x) => x.i)])) as Record<Side, number[]>;
@@ -200,6 +203,10 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
 
   useEffect(() => {
     let disposed = false, cleanup = () => {};
+    // el alto del lienzo, desde antes de que exista: al cargar, y en la práctica con cada letra, que lo rehace, la página no salta
+    const size = (el: HTMLElement) => { const w = el.clientWidth; return { w, h: practice ? Math.round(Math.max(220, Math.min(innerHeight * 0.36, w * 1.3, 340))) : Math.max(compact ? 260 : 320, Math.round(w * (compact ? 0.8 : 0.72))) }; };
+    const reserve = (h: number) => { for (const x of [host.current, handHost.current]) if (x) x.style.minHeight = `${h}px`; };
+    if (host.current) reserve(size(host.current).h);
     if (aslOk === null) return;   // esperar a saber si están los avatares nuevos
     (async () => {
       const THREE = await import("three");
@@ -214,14 +221,15 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       // sus lienzos y el deletreo iba al doble de la velocidad elegida (I8, T09)
       if (disposed || !host.current) return;
       const el = host.current;
-      const w = el.clientWidth, h = practice ? Math.round(Math.max(220, Math.min(innerHeight * 0.36, w * 1.3, 340))) : Math.max(compact ? 260 : 320, Math.round(w * (compact ? 0.8 : 0.72)));
-      // en la práctica la letra cambia sola, y con cada una el lienzo se hace de nuevo: sin este alto, la página saltaba
-      if (practice) for (const x of [el, handHost.current]) if (x) x.style.minHeight = `${h}px`;
+      const { w, h } = size(el); reserve(h);
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, h);
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
       renderer.domElement.setAttribute("aria-hidden", "true");
       el.appendChild(renderer.domElement);
+      // junto a la cámara (`practice`), el avatar le deja la máquina al motor (D-ML-11). Quieto no se redibuja: `calm`, segundos desde el último
+      // cambio. Y si presentar los dos lienzos a la vez toma demasiado (`late`, cuadros seguidos), se turnan: la página se bloquea la mitad cada vez
+      let calm = 0, late = 0, turn = false, before: unknown[] = [];
       // zoom de manos: segundo lienzo con la misma escena y su propia cámara (avatar/handCamera.ts)
       let handR: InstanceType<typeof THREE.WebGLRenderer> | null = null, handSize: ResizeObserver | null = null, handAspect = 1;
       const zoomer = zoomCam?.createHandCamera() ?? null, handCam = zoomer?.camera ?? null;
@@ -229,7 +237,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         const hh = handHost.current, hr = handR = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         hr.setPixelRatio(Math.min(2.5, devicePixelRatio * 1.25));
         // el lienzo sigue el ancho del recuadro: al girar un teléfono, uno fijo quedaba cortado y con él los dedos
-        const fit = () => { const hw = hh.clientWidth || 240; handAspect = hw / h; hr.setSize(hw, h); };
+        const fit = () => { const hw = hh.clientWidth || 240; handAspect = hw / h; hr.setSize(hw, h); calm = 0; };
         fit(); handSize = new ResizeObserver(fit); handSize.observe(hh);
         hr.toneMapping = THREE.ACESFilmicToneMapping; hr.toneMappingExposure = 1.05;
         hr.domElement.setAttribute("aria-hidden", "true");
@@ -327,11 +335,12 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       };
 
       let raf = 0, last = performance.now(), lastUi = 0, idleT = 0;
+      for (const c of [renderer, handR]) c?.domElement.addEventListener("webglcontextrestored", () => { calm = 0; });
       const t0 = performance.now();
       const loop = (now: number) => {
         // el primer `now` de rAF puede ser ANTERIOR al performance.now() guardado: dt negativo → t < 0 → poses[-1]
         // indefinida → excepción → el bucle moría y el lienzo quedaba en blanco (D-I3.1-01, diagnóstico I3.1)
-        const s = st.current, dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
+        const s = st.current, wait = now - last, dt = Math.max(0, Math.min(0.1, wait / 1000)); last = now;
         raf = requestAnimationFrame(loop);
         try {
         if (s.playing) idleT += dt;     // respiración y parpadeo solo al reproducir: en pausa la imagen queda quieta (estudio)
@@ -346,6 +355,14 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           if (s.t >= T - 1) { if (s.step || !s.loop) { s.t = T - 1; s.playing = false; setPlaying(false); } else s.t = 0; }
         }
         if (!(s.t >= 0)) s.t = 0; if (s.t > T - 1) s.t = Math.max(0, T - 1);
+        let body = true, close = true;
+        if (practice) {
+          const seen = [s.t, s.view, s.mirror, s.hand, s.focus, glb, drawVideo.current];
+          calm = controls.update() || seen.some((x, i) => x !== before[i]) ? 0 : calm + dt; before = seen;
+          if (calm > CALM) return;
+          if (late < LATE.frames) late = wait > LATE.ms ? late + 1 : 0;
+          else if (handR) { turn = !turn; body = turn; close = !turn; }
+        }
         const i0 = Math.min(Math.max(0, T - 1), Math.floor(s.t)), i1 = Math.min(T - 1, i0 + 1), wgt = Math.max(0, s.t - i0);
         const v = s.view, isImg = v === "skeleton" || v === "classic", useGlb = isGlbView(v) && glb?.id === v;
         imgRoot.visible = isImg; rigRoot.visible = !isImg && !useGlb && (dbg || !isGlbView(v)); glbRoot.visible = useGlb;
@@ -390,9 +407,9 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
             }
           }
         }
-        controls.update(); renderer.render(scene, camera);
+        controls.update(); if (body) renderer.render(scene, camera);
         drawVideo.current?.(s.t, s.mirror);             // el mismo instante, en el mismo dibujo
-        if (handR && zoomer && handCam && posed) {
+        if (handR && zoomer && handCam && posed && close) {
           const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end), clip = seg?.clip ?? eff.length - 1, swap = (x: Side): Side => (s.mirror ? (x === "left" ? "right" : "left") : x);
           const sides = (handsRef.current[clip] ?? ["right"]).map(swap), root = useGlb ? glbRoot.children[0] : null; let world: number[][] | null = null;
           if (root) glbRoot.updateMatrixWorld(true);
@@ -458,6 +475,12 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
     else if (e.key === "." || e.key === ",") { e.preventDefault(); goFrame(e.key === "." ? 1 : -1); }
     else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); repeatSign(); }
   };
+  // el lienzo cambia de golpe y se funde: la cámara no se interpola, porque a mitad de camino las yemas se saldrían del cuadro (§6.5)
+  const drawn = (h: HTMLDivElement | null) => fade(h?.querySelector("canvas"));
+  const angle = useRef(handView.view);
+  useEffect(() => { if (angle.current !== handView.view) { angle.current = handView.view; drawn(handHost.current); } }, [handView.view]);
+  useEffect(() => { if (avatar === "ready") { drawn(host.current); drawn(handHost.current); } }, [avatar]);
+  const waiting = avatar === "loading" || (avatar === "none" && isGlbView(effView) && !dbg);
   const cur = clips[clipIdx];
   // I8 (H5): "sin revisar" y "baja fidelidad" son avisos distintos. Las de baja fidelidad se nombran también debajo: al
   // deletrear rápido el aviso de cada letra dura un instante, y sobre el lienzo un texto largo taparía la cara
@@ -542,6 +565,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       <div className="relative">
         <div ref={host} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#f7f6fb_60%,#eee8fb_100%)] ring-1 ring-line" role="img"
           aria-label={cur ? `${viewLabel} signing ${cur.kind === "letter" ? `the letter ${cur.label}` : cur.label}, ${clipIdx + 1} of ${clips.length}, ${playing ? "playing" : "paused"}` : "Reference figure"} />
+        {waiting && <LoadingShape />}
         {/* angosto: sobre el lienzo, para que al terminar de cargar no se mueva nada */}
         {compact ? loading : header}
         {avatar === "error" && (
@@ -571,14 +595,14 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         <div className="flex flex-wrap items-center gap-2">
           {handZoom && <HandZoomControls part="views" view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact />}
           <Button variant="ghost" className="px-3 text-label" aria-expanded={more} aria-controls={moreId} onClick={() => setMore((m) => !m)} data-testid="more-controls">
-            More controls <ChevronDown aria-hidden className={cn("h-4 w-4", more && "rotate-180")} />
+            More controls <ChevronDown aria-hidden className={cn("h-4 w-4 transition-[transform] duration-(--dur-base) ease-out", more && "[transform:rotate(180deg)]")} />
           </Button>
         </div>
       ) : handZoom && <HandZoomControls view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact={compact} />}
       {practice && <div className="flex items-center gap-2 rounded-2xl bg-surface p-2" role="toolbar" aria-label="Playback">{play}{speeds}</div>}
       {flags && lowList.length > 0 && <p className="rounded-xl bg-retry-bg px-4 py-2 text-sm text-retry-ink" data-testid="fidelity-low-list"><strong>Low accuracy:</strong> {lowList.join(", ")}. The 3D signer may show {lowList.length > 1 ? "these" : "this one"} wrong.</p>}
       {practice ? (
-        <div id={moreId} hidden={!more} className="space-y-3" data-testid="player-more">
+        <div id={moreId} hidden={!more} className="animate-panel space-y-3" data-testid="player-more">
           <div className="flex flex-wrap items-center gap-2">
             {signer}
             {handZoom && <HandZoomControls part="rest" view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact />}
@@ -587,7 +611,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         </div>
       ) : timeline}
       {step && hint && (
-        <aside className="hl space-y-1 rounded-xl px-4 py-3" aria-label="What to watch" data-testid="watch-panel">
+        <aside className="hl animate-panel space-y-1 rounded-xl px-4 py-3" aria-label="What to watch" data-testid="watch-panel">
           <p className="font-semibold">What to watch{cur ? ` — ${cur.kind === "letter" ? `letter ${cur.label}` : cur.label}` : ""}</p>
           <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
             <li><strong>Active hand:</strong> {hint.hand === "both" ? "both hands" : `the ${hint.hand} hand on screen`}</li>
@@ -607,8 +631,16 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         {([["left", ArrowLeft, "Rotate left"], ["right", ArrowRight, "Rotate right"], ["up", ArrowUp, "Look from above"], ["down", ArrowDown, "Look from below"], ["reset", RotateCcw, "Whole body"]] as const).map(([d, I, l]) => (
           <Button key={d} variant="ghost" size="icon" className={ib} onClick={() => st.current.orbit?.(d)} aria-label={l}><I aria-hidden /></Button>
         ))}
-        <span className="ml-auto text-sm text-muted">Space: play/pause · ←/→: keyframe · , / . : one frame · Shift+←/→: sign · R: repeat sign · drag to rotate</span>
+        <span className="ml-auto text-sm text-muted pointer-coarse:hidden">Space: play/pause · ←/→: keyframe · , / . : one frame · Shift+←/→: sign · R: repeat sign · drag to rotate</span>
       </div>}
     </section>
   );
 }
+
+/** mientras carga el avatar: su silueta en gris, con un brillo que la cruza */
+const LoadingShape = () => (
+  <div aria-hidden data-testid="loading-shape" className="loading-shape pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+    <svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMax meet" className="absolute inset-0 h-full w-full fill-line"><circle cx="50" cy="27" r="11" /><path d="M26 80V60c0-12 9-19 24-19s24 7 24 19v20z" /></svg>
+    <div className="loading-shine absolute inset-0" />
+  </div>
+);

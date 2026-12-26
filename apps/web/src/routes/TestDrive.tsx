@@ -28,8 +28,8 @@ const STEPS: { key: Step; title: string; optional?: boolean; minutes: number }[]
   { key: "consent", title: "Before you start", minutes: 1 },
   { key: "camera", title: "Camera and framing", minutes: 1 },
   { key: "letters", title: "8 letters", minutes: 3 },
-  { key: "speed", title: "Speed drill (30 s)", minutes: 1 },
-  { key: "spell", title: "Held spelling: 2 words", minutes: 2 },
+  { key: "speed", title: "Letter speed (30 s)", minutes: 1 },
+  { key: "spell", title: "Practice words: 2 words", minutes: 2 },
   { key: "text", title: "Text → Sign", minutes: 2 },
   { key: "words", title: "5 words (laptop)", minutes: 3 },
   { key: "otherhand", title: "Other hand (optional)", optional: true, minutes: 1 },
@@ -79,7 +79,7 @@ export default function TestDrive() {
           <ol className="flex flex-wrap gap-1" aria-label="Steps">
             {STEPS.map((s, k) => (
               <li key={s.key} aria-current={k === i ? "step" : undefined} title={s.title}
-                className={cn("h-2 w-8 rounded-full", k < i ? "bg-teal-700" : k === i ? "bg-amber-600" : unavailable(s.key) ? "bg-black/5" : "bg-black/15")} />
+                className={cn("h-2 min-w-0 max-w-8 flex-1 rounded-full", k < i ? "bg-teal-700" : k === i ? "bg-amber-600" : unavailable(s.key) ? "bg-black/5" : "bg-black/15")} />
             ))}
           </ol>
           <h1 id="td-h" tabIndex={-1} className="text-title" data-testid="td-step" data-step={step.key}>

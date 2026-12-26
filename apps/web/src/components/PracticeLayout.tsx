@@ -50,13 +50,13 @@ export function PracticeLayout({ title, gate, stage, children, reference, cover,
             <>
               {fold && (cover || (
                 <Button variant="outline" className="w-full" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-testid="show-me-how">
-                  Show me how <ChevronDown aria-hidden className={cn("h-5 w-5", open && "rotate-180")} />
+                  Show me how <ChevronDown aria-hidden className={cn("h-5 w-5 transition-[transform] duration-(--dur-base) ease-out", open && "[transform:rotate(180deg)]")} />
                 </Button>
               ))}
               {/* plegada no existe: el avatar no gasta batería ni le quita cuadros a la cámara. `key`: el lienzo toma su tamaño al crearse */}
-              <div id={id} key={m} hidden={!shown} className="relative">
+              <div id={id} key={m} hidden={!shown} className={cn("relative", fold && "animate-panel")}>
                 {shown && <div className={cn(cover && "invisible")}>{reference}</div>}
-                {!fold && cover && <div className="absolute inset-0">{cover}</div>}
+                {!fold && cover && <div className="absolute inset-0 *:h-full">{cover}</div>}
               </div>
             </>
           ) : <div className="space-y-4">{children}</div>}

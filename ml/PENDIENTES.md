@@ -50,5 +50,13 @@ Decisiones tomadas para no detener el trabajo. Si no dices nada, quedan así.
 | P-ML-44 | Word practice no guarda tiempos ni aparece en "Letter times" | El documento solo pide tiempos para letras. Cuánto dura una seña depende de la seña | `components/WordSession.tsx`: guardar en `onResult` |
 | P-ML-45 | Solo salen señas que el avatar puede mostrar | Sin referencia no se puede practicar una seña que no se conoce | `components/WordSession.tsx`: en `pool`, quitar `?.plantilla` |
 | P-ML-46 | Con una cámara vertical, además de pedir una laptop, la cámara se apaga | Antes quedaba encendida sin servir para nada | `components/WordSession.tsx`: en `useRuntime`, quitar `&& !portrait` |
+| P-ML-47 | En las prácticas, el avatar deja de dibujarse cuando lleva 0,8 s quieto. No se nota: es la misma imagen | Deja libre el procesador para la cámara y el modelo | `components/SignPlayer.tsx`: `CALM` |
+| P-ML-48 | En un equipo lento, durante la práctica, el avatar y el zoom de manos se mueven con menos cuadros por segundo | Se turnan para no frenar la cámara | `components/SignPlayer.tsx`: `LATE` |
+| P-ML-49 | En el inicio, My progress, Test drive y Labs van juntos en una sola tarjeta, debajo de las tres principales. Los botones de Words dicen "Dictionary" y "Practice" | Tenían el mismo peso que lo principal, y My progress era un enlace suelto | `routes/Home.tsx` |
+| P-ML-50 | La prueba guiada dice "Practice words" y "Letter speed" donde decía "Held spelling" y "Speed drill" | Son los nombres de las pestañas; había dos nombres para lo mismo | `i18n/en.ts` y `routes/TestDrive.tsx` |
+| P-ML-51 | En un celular, las pestañas de práctica van en dos filas y "Letter times" en tres columnas | Se salían o quedaban muy apretadas | `routes/PracticeTabs.tsx` y `components/LetterTimes.tsx` |
+| P-ML-52 | El diccionario de Look up y, en un celular, la lista de Words tienen su propio desplazamiento | La página se hacía larguísima y el avatar quedaba lejos | `routes/LookUp.tsx` (`max-h-96`) y `routes/Words.tsx` (`max-h-80`) |
+| P-ML-53 | Si una búsqueda no encuentra nada, lo dice. La página no encontrada ofrece ir a Spelling y a Words | Antes quedaba un hueco en blanco | `routes/{Words,LookUp,NotFound}.tsx` |
+| P-ML-54 | Word practice muestra las pestañas de Spelling sin ninguna marcada. No lo cambié | Ya era así; decidir a qué sección pertenece es cosa de la persona | `routes/PracticeTabs.tsx` |
 
 Las rutas son relativas a `apps/web/src/`.

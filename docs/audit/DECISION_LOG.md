@@ -1404,6 +1404,19 @@ Lo que nota la persona está en `ml/PENDIENTES.md`, P-ML-37 a P-ML-46.
 8. **La prueba guiada** conserva la vista seña a seña (`WordPracticeView`), con `machines/practice.ts`.
 9. **Las pruebas usan M2 de verdad,** con un cuerpo sintético hecho de las plantillas de cada seña, y no resultados inventados. Las palabras de las pruebas se eligieron porque M2 las reconoce siempre así; no miden la calidad del modelo. **Corregido en el segundo intento:** no era cierto para "night" ni "policeman". Cada plantilla la grabó una persona distinta, y al empezar la seña el cuerpo cambiaba de tamaño y de sitio. El preprocesado normaliza con los hombros de los últimos 2 s, así que el resultado dependía de cuánto reposo hubiera antes. Ahora la persona sintética conserva sus hombros (`cuadros`, en `e2e/cuerpo.ts`). `window.__signsealBody` solo existe en desarrollo, y el build se detiene si el nombre llega a él.
 
+## D-ML-11 — Movimiento y repaso visual: lo que el documento dejaba abierto (M10, 2026-12-26)
+
+Lo que nota la persona está en `ml/PENDIENTES.md`, P-ML-47 a P-ML-54.
+
+1. **El avatar quieto no se redibuja en las prácticas.** Si en 0,8 s no cambian ni la seña, ni la vista, ni el tamaño, el dibujo se detiene hasta el próximo cambio. Sin tarjeta gráfica, cada dibujo bloquea unos 40 ms el hilo principal, y la decisión del modelo esperaba detrás.
+2. **Los dos lienzos se turnan si el equipo va lento:** tras 12 cuadros seguidos de más de 25 ms, cuerpo y manos se dibujan en cuadros alternos. Solo en las prácticas; en Spelling, Words y Look up nada cambia.
+3. **El alto del visor se reserva antes de crear los lienzos,** para que la página no salte cuando aparece el avatar.
+4. **La pulsación del acierto** va en la capa de color del estado, no en el recuadro que se arrastra. Si el borde rodea toda la cámara, va hacia adentro (0,985), porque hacia afuera se cortaría.
+5. **El fundido de las vistas es del lienzo, no de la cámara,** como pide §6.5.
+6. **La prueba de movimiento mira tres cosas:** las reglas y transiciones del CSS, las animaciones en marcha en tres recorridos (sesión de letras, metrónomo, y avatar con cambio de página) y las que siguen vivas 200 ms después con "reducir movimiento".
+7. **axe espera a que terminen los fundidos** (`quieta`, en `e2e/avatars.ts`). A media entrada el texto es medio transparente y todavía no tiene su contraste. No cambia ninguna regla ni margen.
+8. **Rendimiento:** se comparó como fija D-ML-02. Los números quedan en `ml/rendimiento_m10.json`; `ml/rendimiento.json` no cambia.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

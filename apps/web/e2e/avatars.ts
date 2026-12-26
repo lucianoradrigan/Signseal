@@ -49,3 +49,5 @@ export async function sinVideos(page: Page) {
 export async function conVista(page: Page, view: string, extra: Record<string, unknown> = {}) {
   await page.addInitScript((s) => { if (!localStorage.getItem("signseal.settings.v1")) localStorage.setItem("signseal.settings.v1", s); }, JSON.stringify({ state: { avatarView: view, onboarded: true, ...extra }, version: 0 }));
 }
+/** Espera a que terminen los fundidos (M10). A media entrada, un texto medio transparente todavía no tiene su contraste, y axe lo contaría como falla. */
+export const quieta = (page: Page) => page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => Number(a.effect?.getComputedTiming().endTime) < 2000).map((a) => a.finished)).then(() => {}));

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./avatars";
+import { expect, quieta, test } from "./avatars";
 import { abrirSenas, hacer, idDe, SENAS } from "./cuerpo";
 import { grabar, pasos, sinAvatar, toques } from "./manos";
 
@@ -12,7 +12,7 @@ test.describe.configure({ mode: "parallel" });          // con --workers=3 van v
 const camara = (page: Page) => page.getByTestId("camera-stage"), letrero = (page: Page) => page.getByTestId("stage-state"), avance = (page: Page) => page.getByTestId("session-progress"), palabra = (page: Page) => page.getByTestId("target-word");
 const en = (page: Page, estado: string, timeout = 15_000) => expect(camara(page)).toHaveAttribute("data-state", estado, { timeout });
 const buscando = (page: Page) => expect(letrero(page)).toHaveText(/^Looking for/, { timeout: 15_000 });
-const violaciones = async (page: Page) => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`);
+const violaciones = async (page: Page) => (await quieta(page), await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`);
 /** espera su turno, hace la seña que se pide (u otra) y devuelve cuál se pedía */
 async function turno(page: Page, donde: string, otra?: (w: string) => string | null) {
   await expect(avance(page)).toHaveText(donde, { timeout: 30_000 }); await buscando(page);

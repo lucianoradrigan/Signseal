@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./avatars";
+import { expect, quieta, test } from "./avatars";
 import { abrirConManos, grabar, pasos, poner, sinAvatar, toques } from "./manos";
 import { vigilar } from "./net";
 
@@ -104,7 +104,7 @@ test("los tiempos se conservan al recargar, no salen por la red y se borran desd
   await expect(fila).toContainText("Building your baseline"); await expect(fila).toContainText(`${(filas[0].latency_ms! / 1000).toFixed(2)} s`); await expect(fila).toContainText("100% 1/1");
   await expect(id(page, "times-table").locator("tbody tr")).toHaveCount(3);
   await page.reload(); await id(page, "times-speed").click(); await expect(id(page, "times-table").locator("tbody tr")).toHaveCount(3);
-  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
+  await quieta(page); expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
   // ninguna petición los lleva: ni envíos, ni otros sitios, ni en una dirección
   expect(urls.some((u) => u.endsWith("m1_letras_v4.onnx")), "la vigilancia estaba puesta").toBe(true); expect(red.fugas).toEqual([]);
   expect(urls.filter((u) => /latency|timing/i.test(new URL(u).search) || filas.some((f) => f.latency_ms && new URL(u).search.includes(String(f.latency_ms))))).toEqual([]);

@@ -955,3 +955,20 @@
   - Cambios: solo `e2e/cuerpo.ts` y una prueba nueva en `practica_senas.spec.ts`, que falla con el cuerpo anterior. La prueba que falló y el código de la app no cambian.
   - Comprobación del ejecutor, completa: unitarias pasan; E2E 143 de 143. `words.people`: 2 de 2.
 - **Siguiente paso exacto:** M10, movimiento y repaso visual.
+
+## M10 / Práctica manos libres — Movimiento y repaso visual (2026-12-26, `39cfb3c` → commit de M10)
+
+- **Resultado:** cumple "Listo cuando". Detalle y tablas en `ml/estado/M10.md`.
+- **Cambios:**
+  - `lib/motion.ts` y `styles/app.css`: fundidos, paneles, acierto y carga, solo con `transform` y `opacity`.
+  - `SignPlayer`: en las prácticas, el avatar quieto no se redibuja; en un equipo lento, sus dos lienzos se turnan. El alto se reserva antes de cargar.
+  - Repaso de inicio, bienvenida, Spelling, Words, Look up, Progress, Settings, 404 y Test drive. Búsquedas vacías con mensaje. Decisiones en D-ML-11.
+  - Defectos corregidos al mirar las capturas: "How it works" debajo del avatar en Word practice, tiempos partidos en 390 px y un texto atrasado en Words.
+- **Evidencia:**
+  - `perf.people.spec.ts`, tres corridas de `c7fc9ba` y tres de M10, alternadas → letras 8,45 → 25,80 fps y 114,4 → 30,1 ms; palabras 8,61 → 8,50 y 71,4 → 73,0; turnos 17,30 → 17,08 y 24,1 → 23,4. En `ml/rendimiento_m10.json`.
+  - `npx playwright test --project=ui practica_movimiento` → 8 de 8; con 3 errores a propósito, los 3 detectados.
+  - `node ml/capturas.mjs despues`, `--rutas`, `--sesion` y `--velocidad` → 0 textos cortados.
+  - E2E: avatares activos 209 de 209, y 41 de 41 en zoom, avatares y revisión · con video de prueba 18 de 18 · avatares públicos 50 de 50.
+- **Pruebas:** typecheck, contraste y build pasan · unitarias 1 332 y las mismas 3 omitidas · API 131 · analizador 5. Archivos privados y modelos: mismas huellas.
+- **No cubierto:** cámara, celular y personas reales; nada se midió con tarjeta gráfica. El p95 de la decisión en palabras sube de 74 a 113 ms (5 decisiones por corrida), sin causa conocida.
+- **Siguiente paso exacto:** M11.

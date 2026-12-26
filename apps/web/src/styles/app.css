@@ -90,7 +90,7 @@
   :focus-visible { outline: 3px solid var(--color-brand-700); outline-offset: 2px; }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
 }
 
@@ -103,6 +103,18 @@
 /* metrónomo: en el pulso exacto está en su tamaño mayor. Con "reducir movimiento" no crece; cambia de color (`Pulse`, en CameraStage) */
 @keyframes beat { from { transform: scale(1.15); } to { transform: none; } }
 .beat { animation: beat var(--dur-fast) var(--ease-out); }
+
+/* paneles y resumen */
+@keyframes panel-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.animate-panel { animation: panel-in var(--dur-slow) var(--ease-out); }
+/* acierto: una sola pulsación del recuadro, mucho antes de que pasen los 0,7 s. `--pulse`: si el borde rodea la cámara, hacia adentro, para no salirse */
+@keyframes success-pulse { 40% { transform: scale(var(--pulse, 1.03)); } }
+.success-pulse { animation: success-pulse calc(var(--dur-slow) + var(--dur-fast)) var(--ease-out); }
+/* carga: silueta gris y un brillo que la cruza. Espera un momento, para no parpadear cuando la carga es corta */
+@keyframes wait-in { from { opacity: 0; } }
+@keyframes shine { to { transform: translateX(100%); } }
+.loading-shape { animation: wait-in var(--dur-base) var(--ease-out) var(--dur-base) backwards; }
+.loading-shine { transform: translateX(-100%); background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .75) 50%, transparent 70%); animation: shine 1.4s var(--ease-out) infinite; }
 
 /* I3: resaltado educativo ("qué mirar"): fondo amarillo con borde, texto oscuro */
 .hl { background: var(--color-hl-100); color: var(--color-hl-ink); border-left: 4px solid var(--color-hl-500); }

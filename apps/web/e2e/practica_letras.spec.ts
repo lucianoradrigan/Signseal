@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { conVista, expect, test } from "./avatars";
+import { conVista, expect, quieta, test } from "./avatars";
 import { abrirConManos, grabar, pasos, poner, sinAvatar, toques } from "./manos";
 
 /**
@@ -16,7 +16,7 @@ async function hacer(page: Page, donde: string | RegExp) {
   await expect(avance(page)).toHaveText(donde, { timeout: 20_000 }); await expect(letra(page)).toBeVisible();
   const L = (await letra(page).textContent())!; await poner(page, L); return L;
 }
-const violaciones = async (page: Page) => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`);
+const violaciones = async (page: Page) => (await quieta(page), await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`);
 
 test("10 letras seguidas sin tocar nada después del botón, y la primera es la de la dirección", async ({ page }) => {
   await sinAvatar(page); await abrirConManos(page, "/practice/letters?letter=F");

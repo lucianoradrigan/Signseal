@@ -12,7 +12,7 @@ import { Card } from "./ui/card";
 export function WordSummary({ results, name, why, children }: { results: SessionResult[]; name: (id: string) => string; why: (r: SessionResult) => Decision & { other?: string }; children?: ReactNode }) {
   const { t } = useTranslation(), { total, signed, missed } = tally(results);
   return (
-    <Card className="space-y-5" data-testid="session-summary">
+    <Card className="animate-panel space-y-5" data-testid="session-summary">
       <div className="flex items-center gap-4">
         <Seal pose={signed.length ? "celebrate" : "wait"} className="h-20 w-20" />
         <h2 role="status" className="text-title tabular-nums" data-testid="session-score">{t("practice.word.score", { n: signed.length, total })}</h2>

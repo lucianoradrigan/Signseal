@@ -101,7 +101,7 @@ export function LetterPracticeView({ initial, pick = randomLetter, onResult, han
       {pre && !res && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pre}`) })}</Notice>}
       <HandAlert show={handAlert} />
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-        <Link to="/learn/letters/$letter" params={{ letter: LETTERS24[target] }} className="text-ink underline underline-offset-2">{t("learn.title")}: {LETTERS24[target]}</Link>
+        <Link to="/learn/letters/$letter" params={{ letter: LETTERS24[target] }} className="text-ink underline underline-offset-2">{t("practice.session.see", { item: `the letter ${LETTERS24[target]}` })}</Link>
         <span>{t("practice.privacyShort")}</span>
       </p>
     </PracticeLayout>

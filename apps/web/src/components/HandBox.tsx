@@ -81,7 +81,7 @@ export function BoxPanel({ box, seen }: { box: HandBox; seen: HandSeen | null })
   const { t } = useTranslation();
   const scale = (k: number) => { const r = box.rect, w = r.w * k, h = r.h * k; box.move({ x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }); };
   return (
-    <section aria-labelledby="box-panel-h" data-testid="box-panel" className="space-y-3 rounded-2xl border border-line bg-card p-4">
+    <section aria-labelledby="box-panel-h" data-testid="box-panel" className="animate-panel space-y-3 rounded-2xl border border-line bg-card p-4">
       <h2 id="box-panel-h" className="text-heading">{t("practice.box.title")}</h2>
       <p id="hand-box-help">{t("practice.box.help")}</p>
       <p role="status" data-testid="box-hand" className="font-semibold">{t(`practice.box.hand.${seen ?? "none"}`)}</p>

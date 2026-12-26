@@ -68,7 +68,17 @@ Atkinson Hyperlegible Next 5.3.1, una sola familia, servida desde el mismo orige
 | `--dur-fast` / `--dur-base` / `--dur-slow` | 120 / 200 / 320 ms |
 | `--ease-out` | `cubic-bezier(.2,.8,.2,1)` |
 
-Solo se animan `transform` y `opacity`. Los colores cambian de golpe.
+Solo se animan `transform` y `opacity`. Los colores cambian de golpe. `e2e/practica_movimiento.spec.ts` lo comprueba en las reglas y en las animaciones en marcha.
+
+| Movimiento | Cómo | Dónde |
+|---|---|---|
+| Cambio de página y de vista del avatar | Fundido, `--dur-base` | `fade()`, en `lib/motion.ts` |
+| Paneles que se abren y resumen de la sesión | `animate-panel`, `--dur-slow` | `styles/app.css` |
+| Letra nueva y cambio de pestaña en "Letter times" | `animate-next`, `--dur-base` | `styles/app.css` |
+| Acierto | `success-pulse`, una vez, 440 ms. Escala 1,03; si el borde rodea toda la cámara, 0,985, para no salirse | `components/CameraStage.tsx` |
+| Carga del avatar | `loading-shape` y `loading-shine`; aparece a los 200 ms, para no parpadear en cargas cortas | `components/SignPlayer.tsx` |
+
+Con "reducir movimiento", el CSS acorta todo a un instante, también la espera inicial, y `fade()` no hace nada. Una animación nueva hecha desde JavaScript tiene que pasar por `lib/motion.ts`.
 
 ## Verificación AA (`pnpm contrast`, `tools/contrast-check/check.mjs`)
 

@@ -23,7 +23,7 @@ export const en = {
     view2d: "2D", view3d: "3D", viewer: "Handshape viewer", rotate: "Drag to rotate", mirrored: "Shown for a left-handed signer",
     tips: "Tips" },
   practice: {
-    letters: "Letter practice", speed: "Speed drill", spell: "Held spelling", words: "Word practice",
+    letters: "Letter practice", speed: "Letter speed", spell: "Practice words", words: "Word practice",
     choose: "Choose a practice", start: "Start practice", next: "Next", retry: "Try again", skip: "Skip",
     target: "Sign this letter", targetWord: "Sign this word", hold: "Hold the letter steady",
     loading: "Loading on-device models…", downloading: "Downloading {{done}} of {{total}}", verifying: "Verifying files…",
@@ -117,6 +117,6 @@ export const en = {
     rawHelp: "Raw reading (no dictionary)", adjustedHelp: "Dictionary suggestion: confirm only if it is what you spelled" },
   capture: { title: "Data contribution (research)", },
   debug: { title: "Debug", fps: "Camera fps", vision: "Landmarks (ms)", model: "Model (ms)", decision: "Decision latency (ms)", isolated: "crossOriginIsolated", threads: "ORT threads", backend: "Backend" },
-  common: { loading: "Loading…", error: "Something went wrong.", close: "Close", notFound: "Page not found", goHome: "Go home", seconds: "s" },
+  common: { loading: "Loading…", error: "Something went wrong.", close: "Close", notFound: "Page not found", notFoundHelp: "The link may be old or mistyped.", goHome: "Go home", seconds: "s" },
 };
 export type Dict = typeof en;

@@ -40,7 +40,7 @@ export function SessionSummary({ results, digits, vs, why, children }: { results
     all.some(({ c }) => c && !c.known && c.faster_ms === null) && t("practice.time.sumBaseline"),
     known.length > 0 && t("practice.time.sumKnown", { items: known.map(({ r }) => r.item).join(", ") })].filter(Boolean);
   return (
-    <Card className="space-y-5" data-testid="session-summary">
+    <Card className="animate-panel space-y-5" data-testid="session-summary">
       <div className="flex items-center gap-4">
         <Seal pose={signed.length ? "celebrate" : "wait"} className="h-20 w-20" />
         <h2 role="status" className="text-title tabular-nums" data-testid="session-score">{t("practice.session.score", { n: signed.length, total })}</h2>
@@ -52,11 +52,11 @@ export function SessionSummary({ results, digits, vs, why, children }: { results
             {all.map(({ r, c }) => {
               const d = c && c.faster_ms !== null ? change(c.faster_ms, digits) : null;
               return (
-              <li key={r.item} className="flex min-h-12 items-center gap-2 rounded-xl border border-line px-3 py-1">
+              <li key={r.item} className="flex min-h-12 flex-wrap items-center gap-x-2 rounded-xl border border-line px-3 py-1">
                 <Check aria-hidden className="h-5 w-5 text-success-line" />
                 <span className="w-[1.1em] text-center text-2xl font-semibold">{r.item}</span>
-                <span className="tabular-nums">{r.seconds?.toFixed(digits)} s</span>
-                {d && <span className="text-label tabular-nums text-muted">{t(`practice.time.${d.key}`, { s: d.s })}{d.key === "same" && ` ${t("practice.time.than.same")}`}</span>}
+                <span className="whitespace-nowrap tabular-nums">{r.seconds?.toFixed(digits)} s</span>
+                {d && <span className="whitespace-nowrap text-label tabular-nums text-muted">{t(`practice.time.${d.key}`, { s: d.s })}{d.key === "same" && ` ${t("practice.time.than.same")}`}</span>}
                 {c?.isBest && <Badge tone="moss">{t("practice.speedNew")}</Badge>}
                 {r.again && <span className="text-label text-muted">{t("practice.session.secondTry")}</span>}
               </li>

@@ -65,8 +65,8 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
       <form role="search" className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); submit(text); }}>
         <label htmlFor="lookup-text" className="sr-only">English text</label>
         <input id="lookup-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={200} placeholder="e.g. Thank you, mother. My name is Ana"
-          className="min-h-12 flex-1 rounded-xl border border-field bg-white px-4 text-lg" data-testid="lookup-input" autoComplete="off" />
-        <Button type="submit" data-testid="lookup-go"><Search aria-hidden className="h-5 w-5" /> Show signs</Button>
+          className="min-h-12 min-w-0 flex-1 basis-60 rounded-xl border border-field bg-white px-4 text-lg" data-testid="lookup-input" autoComplete="off" />
+        <Button type="submit" className="max-sm:w-full" data-testid="lookup-go"><Search aria-hidden className="h-5 w-5" /> Show signs</Button>
       </form>
       {chips.length > 0 && (
         <section className="space-y-3" aria-label="Result">
@@ -135,7 +135,9 @@ function Dictionary({ signs, onPick }: { signs?: Sign[]; onPick: (gloss: string)
       <h2 className="text-heading">Dictionary <span className="text-base font-normal text-muted">({signs?.length ?? "…"} signs)</span></h2>
       <label className="block max-w-sm"><span className="sr-only">Filter signs</span>
         <input value={f} onChange={(e) => setF(e.target.value)} placeholder="Filter…" className="min-h-12 w-full rounded-xl border border-field bg-white px-3" /></label>
-      <ul className="flex flex-wrap gap-2" aria-label="Signs">
+      {signs && list.length === 0 && <p data-testid="dictionary-empty">No signs match “{f.trim()}”. Type it in the box at the top to see it fingerspelled.</p>}
+      {/* con sus 1 885 señas a la vista, la página medía 20 pantallas y el pie no se alcanzaba */}
+      <ul className="-m-1 flex max-h-96 flex-wrap gap-2 overflow-y-auto p-1" aria-label="Signs">
         {list.map((s) => (
           <li key={s.sign_id}><button className="min-h-12 rounded-lg bg-teal-100 px-3 hover:bg-brand-200" onClick={() => onPick(s.glosa)}>{s.glosa}</button></li>
         ))}
