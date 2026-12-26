@@ -6,7 +6,7 @@ const TONE = { teal: "bg-active-bg text-active-ink", amber: "bg-hl-100 text-hl-i
 export type Tone = keyof typeof TONE;
 
 export const Card = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("rounded-2xl border border-line bg-card p-5", className)} {...p} />
+  <div className={cn("rounded-2xl border border-line bg-card p-5 shadow-card", className)} {...p} />
 );
 /** radio de 1rem: en una línea es una píldora completa; si el texto ocupa varias, un óvalo lo rozaría */
 export const Badge = ({ className, tone = "teal", ...p }: HTMLAttributes<HTMLSpanElement> & { tone?: Tone }) => (

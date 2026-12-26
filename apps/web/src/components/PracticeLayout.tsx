@@ -59,7 +59,7 @@ export function PracticeLayout({ tabs = true, title, gate, stage, children, refe
       <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-testid="practice-layout" data-mode={m}>
         <div className="min-w-0 space-y-4">{stage}{reference && children}</div>
         <div className="min-w-0 space-y-3">
-          {reference && hiddenGuide ? cover || <Card className="bg-surface text-muted" data-testid="guide-hidden">The guide is hidden. Sign from memory, or use Show guide to see it.</Card> : reference ? (
+          {reference && hiddenGuide ? cover || <Card className="text-muted" data-testid="guide-hidden">The guide is hidden. Sign from memory, or use Show guide to see it.</Card> : reference ? (
             <>
               {fold && (cover || (
                 <Button variant="outline" className="w-full" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-testid="show-me-how">

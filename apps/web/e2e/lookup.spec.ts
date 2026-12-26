@@ -23,7 +23,7 @@ test("Texto → Seña: frase con seña, deletreo y número", async ({ page }) =>
   await expect(page.getByTestId("sign-player").locator("canvas")).toBeVisible();
   await expect(page.getByTestId("player-label")).toContainText("thank you");
   // paso a paso: siguiente seña → letra A, con su botón de práctica
-  await page.getByTestId("step-mode").check();
+  await page.getByTestId("all-controls").click(); await page.getByTestId("step-mode").check();
   await page.getByTestId("speed-0.25").click();
   await expect(page.getByTestId("speed-0.25")).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("next-sign").click();
@@ -135,7 +135,7 @@ test("Texto → Seña: J/Z con aviso de movimiento", async ({ page }) => {
   await expect(player).toContainText("Moving letter: the little finger traces a J");
   await expect(page.getByText(/shown as static/)).toHaveCount(0);
   // "What to watch" tampoco puede decir que la letra se queda quieta
-  await page.getByTestId("step-mode").check();
+  await page.getByTestId("all-controls").click(); await page.getByTestId("step-mode").check();
   const watch = page.getByTestId("watch-panel");
   await expect(watch).toContainText("The little finger traces a J");
   await expect(watch).not.toContainText("Holds still");
@@ -166,7 +166,7 @@ test("reproductor I3/I3.1: Woman/Man, qué mirar, bucle y repetir; vistas extra 
   // I3.1 (D-I3.1-01): en la interfaz solo Woman y Man
   // las vistas privadas de I5 ("likeness") solo aparecen si su GLB está en esta máquina (fuera de git)
   await expect(page.getByTestId("view-select").locator("option").filter({ hasNotText: "likeness" })).toHaveCount(2);
-  await page.getByTestId("step-mode").check();
+  await page.getByTestId("all-controls").click(); await page.getByTestId("step-mode").check();
   await expect(page.getByTestId("watch-panel")).toContainText("Active hand");
   await expect(page.getByTestId("loop")).toHaveAttribute("aria-pressed", "false");          // sin bucle con movimiento reducido
   await page.getByTestId("loop").click();

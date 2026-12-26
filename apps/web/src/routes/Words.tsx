@@ -16,6 +16,12 @@ import { isLp, lpOfClip, lpSource, usePlatformSigns, WH } from "@/lib/lifeprint"
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 
+/** deja la palabra elegida a la vista dentro de la lista, sin mover la página */
+const show = (b: HTMLButtonElement | null) => {
+  const ul = b?.closest("ul"); if (!b || !ul) return;
+  const a = b.getBoundingClientRect(), u = ul.getBoundingClientRect();
+  if (a.top < u.top || a.bottom > u.bottom) ul.scrollTop += a.top - u.top - (u.height - a.height) / 2;
+};
 const LETTER_FRAMES = 15;                         // como en Look up: 0,5 s por letra a 1×
 
 export default function Words() {
@@ -59,7 +65,7 @@ export default function Words() {
           <ul className="-mr-1 flex-1 space-y-1 overflow-y-auto pr-1" aria-label="Words" data-testid="words-list">
             {list.map((s) => (
               <li key={s.sign_id}>
-                <button type="button" onClick={() => pick(s.sign_id)} aria-current={s.sign_id === sign?.sign_id || undefined}
+                <button type="button" ref={s.sign_id === sign?.sign_id ? show : undefined} onClick={() => pick(s.sign_id)} aria-current={s.sign_id === sign?.sign_id || undefined}
                   className={cn("flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left capitalize",
                     s.sign_id === sign?.sign_id ? "bg-teal-900 text-paper" : "hover:bg-teal-100")}>
                   {s.glosa}{plat?.spelled.has(s.sign_id) && <span className={cn("text-sm font-semibold normal-case", s.sign_id === sign?.sign_id ? "text-teal-100" : "text-muted")}>spelled</span>}{WH.has(s.glosa.toLowerCase()) && <span className={cn("text-sm font-semibold", s.sign_id === sign?.sign_id ? "text-teal-100" : "text-teal-700")}>WH</span>}

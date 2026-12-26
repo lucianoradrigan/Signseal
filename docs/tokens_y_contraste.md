@@ -7,7 +7,8 @@ I1 e I2 (`teal-*`, `amber-*`, `rose-*`, `moss-*`) y `ok-*` siguen como **alias**
 
 | Token | Valor | Uso |
 |---|---|---|
-| `paper` / `card` | #ffffff | Fondo de página y tarjetas |
+| `page` | #f4f2fa | Fondo de página (D-ML-17) |
+| `paper` / `card` | #ffffff | Encabezado, campos, grupos y tarjetas |
 | `surface` | #f7f6fb | Superficies |
 | `line` | #e4e0ef | Borde de lo que está fijo: tarjetas, cámara, visor, grupos |
 | `field` | #77708c | Borde de campos y opciones; interruptor apagado |
@@ -64,7 +65,7 @@ Atkinson Hyperlegible Next 5.3.1, una sola familia, servida desde el mismo orige
 | Botones y campos | `rounded-xl`, 0,75rem |
 | Dentro de un grupo | `rounded-lg`, 0,5rem |
 | Etiquetas de estado y pestañas | Redondeado completo. `Badge` usa 1rem: igual en una línea, y sin óvalos cuando el texto ocupa varias |
-| Sombra | `shadow-float`, solo en lo que flota sobre otra cosa |
+| Sombra | `shadow-float`, en lo que flota sobre otra cosa; `shadow-card`, muy leve, en las tarjetas (D-ML-17) |
 | `--dur-fast` / `--dur-base` / `--dur-slow` | 120 / 200 / 320 ms |
 | `--ease-out` | `cubic-bezier(.2,.8,.2,1)` |
 
@@ -88,6 +89,12 @@ Con "reducir movimiento", el CSS acorta todo a un instante, también la espera i
 | ink | surface | #1b1530 / #f7f6fb | 16.32:1 | 4.5:1 | sí | texto sobre superficie |
 | muted | paper | #5a5470 / #ffffff | 7.15:1 | 4.5:1 | sí | texto secundario sobre blanco |
 | muted | surface | #5a5470 / #f7f6fb | 6.65:1 | 4.5:1 | sí | texto secundario sobre superficie |
+| ink | page | #1b1530 / #f4f2fa | 15.82:1 | 4.5:1 | sí | texto principal sobre el fondo de página |
+| muted | page | #5a5470 / #f4f2fa | 6.45:1 | 4.5:1 | sí | texto secundario sobre el fondo de página |
+| brand-900 | page | #3d1d86 / #f4f2fa | 11.01:1 | 4.5:1 | sí | botón fantasma / enlaces sobre el fondo de página |
+| brand-700 | page | #5b2dc4 / #f4f2fa | 7.23:1 | 3:1 | sí | foco visible sobre el fondo de página |
+| field | page | #77708c / #f4f2fa | 4.22:1 | 3:1 | sí | borde de campos sobre el fondo de página |
+| brand-100 | brand-900 | #eee8fb / #3d1d86 | 10.23:1 | 4.5:1 | sí | texto secundario en la portada morada |
 | muted | brand-100 | #5a5470 / #eee8fb | 5.98:1 | 4.5:1 | sí | texto secundario sobre estado seleccionado |
 | paper | brand-900 | #ffffff / #3d1d86 | 12.22:1 | 4.5:1 | sí | botón principal (texto blanco sobre morado) |
 | paper | brand-700 | #ffffff / #5b2dc4 | 8.02:1 | 4.5:1 | sí | texto blanco sobre morado medio (pasos, chips activos) |

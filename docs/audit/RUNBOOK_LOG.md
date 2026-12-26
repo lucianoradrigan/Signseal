@@ -1027,3 +1027,11 @@
 - **Evidencia:** `practica_pyo` 7 de 7. Prácticas de letras y deletreo, distribución, letras, prueba guiada y a11y → 140 de 141: la sesión de señas a 820×1180 falló con la página casi detenida, y sola pasa 4 de 4. Es la misma falla por carga ya anotada a 1440×900; no está demostrado que sea solo carga. Web 1 003. `pnpm smoke` y `puertas.mjs` pasan.
 - **No cubierto:** la mano real de la persona.
 - **Siguiente paso exacto:** la persona prueba P y O con la mano girada.
+
+## Presentación de la web (2026-12-26, sobre `4d2f3e1`)
+
+- **Resultado:** portada, fondo y tarjetas, reproductor con controles simples, Spelling → Words reordenada y aviso de versión nueva. Criterios en D-ML-17.
+- **Evidencia:** unitarias 293 + 52 + 1 004, contraste 58 de 58. E2E, primera vuelta: 378 pasan, 12 fallan, 3 omitidas. Se corrigieron el ancho, el alto del visor y los botones de seña anterior y siguiente; tres pruebas de Look up abren ahora "More controls".
+  Segunda vuelta completa: 387 pasan, 3 fallan (`practica_recuadro` 1, `practica_tiempos` 2), 3 omitidas. En las tres la página no llegó a cargar; en esos minutos otro proyecto cambiaba contenedores de Docker, causa probable. Los dos archivos enteros, repetidos: 26 de 26.
+- **No cubierto:** la accesibilidad de `/review` superó su tiempo límite en la primera vuelta y pasó después; no se sabe si fue solo carga. No se corrieron las pruebas `people` ni `perf`.
+- **Siguiente paso exacto:** la persona mira el resultado en `https://localhost`.

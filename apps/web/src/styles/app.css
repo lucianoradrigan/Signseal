@@ -19,7 +19,8 @@
   --color-line: #e4e0ef;             /* bordes suaves */
   --color-ink: #1b1530;              /* texto */
   --color-muted: #5a5470;            /* texto secundario (AA sobre blanco y surface) */
-  --color-paper: #ffffff;            /* fondo de página */
+  --color-page: #f4f2fa;             /* fondo de página: las tarjetas blancas se despegan de él (D-ML-17) */
+  --color-paper: #ffffff;            /* encabezado, campos y grupos */
   --color-card: #ffffff;
   --color-brand-950: #24124f;        /* morado profundo: texto de marca */
   --color-brand-900: #3d1d86;        /* acción principal (texto blanco) */
@@ -71,9 +72,10 @@
   --text-word-cam: min(var(--text-word), 10cqw);         --text-word-cam--line-height: 1.05;    --text-word-cam--font-weight: 750;
   --text-label: 0.875rem;                                --text-label--line-height: 1.4;    --text-label--font-weight: 550;
   /* radios: 2xl (1rem) tarjetas, cámara y visor; xl (0,75rem) botones y campos; lg (0,5rem) dentro de un grupo; full solo etiquetas de estado y pestañas */
-  /* la única sombra: lo que flota. Lo fijo lleva borde `line` */
+  /* float: lo que flota. card: tarjetas, además de su borde `line` */
   --shadow-*: initial;
   --shadow-float: 0 4px 16px rgb(36 18 79 / .14);
+  --shadow-card: 0 1px 2px rgb(36 18 79 / .05), 0 6px 20px rgb(36 18 79 / .05);   /* tarjetas: apenas se levantan de la página */
   --shadow-lg: var(--shadow-float);  /* alias: lo usa src/avatar/AslAvatar.tsx */
   --ease-out: cubic-bezier(.2, .8, .2, 1);
 }
@@ -85,7 +87,7 @@
 }
 
 @layer base {
-  html { color: var(--color-ink); background: var(--color-paper); -webkit-text-size-adjust: 100%; }
+  html { color: var(--color-ink); background: var(--color-page); -webkit-text-size-adjust: 100%; }
   body { @apply font-sans text-body antialiased min-h-dvh; }
   :focus-visible { outline: 3px solid var(--color-brand-700); outline-offset: 2px; }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }

@@ -114,6 +114,8 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   useHandGestures(handHost, chooseHand, handMove, handZoom);
   const handHelp = useId(), moreId = useId();
   const [more, setMore] = useState(false);
+  // fuera de la práctica, a la vista queda lo de siempre; lo demás, en "More controls", que se recuerda. Quien revisa (`flags` en false) lo ve todo
+  const all = useSettings((x) => x.controls) || !flags, setAll = useSettings((x) => x.setControls);
   const [t, setT] = useState(0);
   const [glbIds, setGlbIds] = useState<string[] | null>(null);
   const [lib, setLib] = useState<ClipLib | null>(null);
@@ -561,7 +563,15 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
             style={{ left: `${(s.start / Math.max(1, T - 1)) * 100}%`, width: `${((Math.min(s.end, T - 1) - s.start) / Math.max(1, T - 1)) * 100}%` }} />)}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-2" role="toolbar" aria-label={practice ? "More playback controls" : "Playback"}>
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-card p-2" role="toolbar" aria-label={practice ? "More playback controls" : "Playback"}>
+        {!practice && !all ? <>
+          {clips.length > 1 && <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(-1)} aria-label="Previous sign"><ChevronsLeft aria-hidden /></Button>}
+          {play}
+          {clips.length > 1 && <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(1)} aria-label="Next sign" data-testid="next-sign"><ChevronsRight aria-hidden /></Button>}
+          <Button variant="ghost" size="icon" className={ib} onClick={repeatSign} aria-label="Repeat this sign" data-testid="repeat-sign"><Repeat1 aria-hidden /></Button>
+          {speeds}
+          <Button variant="ghost" className={tog(loop)} onClick={() => setLoop((l) => !l)} aria-pressed={loop} data-testid="loop"><Repeat aria-hidden className="h-5 w-5" /><span className={clips.length > 1 ? "sr-only" : undefined}>Loop</span></Button>
+        </> : <>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(-1)} aria-label="Previous sign"><ChevronsLeft aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(-1)} aria-label="Previous keyframe"><ChevronLeft aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goFrame(-1)} aria-label="Previous frame" data-testid="prev-frame"><StepBack aria-hidden /></Button>
@@ -577,6 +587,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         <label className={cn("flex cursor-pointer items-center rounded-xl text-sm font-medium text-brand-900", tog(mirror))}>
           <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={mirror} onChange={(e) => setMirror(e.target.checked)} data-testid="mirror" /><FlipHorizontal2 aria-hidden className="h-5 w-5" />Mirror</label>
         {reference && <Button variant="ghost" className={tog(compare)} onClick={() => setCompare((c) => !c)} aria-pressed={compare} data-testid="compare"><Film aria-hidden className="h-5 w-5" />Reference video</Button>}
+        </>}
       </div>
     </>
   );
@@ -622,8 +633,15 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
             More controls <ChevronDown aria-hidden className={cn("h-4 w-4 transition-[transform] duration-(--dur-base) ease-out", more && "[transform:rotate(180deg)]")} />
           </Button>
         </div>
-      ) : handZoom && <HandZoomControls view={handView} onChange={chooseHand} move={handMove} onMove={setHandMove} compact={compact} />}
-      {practice && <div className="flex items-center gap-2 rounded-2xl bg-surface p-2" role="toolbar" aria-label="Playback">{play}{speeds}</div>}
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          {handZoom && (all ? <HandZoomControls view={handView} onChange={chooseHand} move={handMove} onMove={setHandMove} compact={compact} /> : <HandZoomControls part="views" view={handView} onChange={chooseHand} move={handMove} onMove={setHandMove} compact />)}
+          {flags && <Button variant="ghost" className="ml-auto px-3 text-label" aria-expanded={all} onClick={() => setAll(!all)} data-testid="all-controls">
+            {all ? "Fewer controls" : "More controls"} <ChevronDown aria-hidden className={cn("h-4 w-4 transition-[transform] duration-(--dur-base) ease-out", all && "[transform:rotate(180deg)]")} />
+          </Button>}
+        </div>
+      )}
+      {practice && <div className="flex items-center gap-2 rounded-2xl border border-line bg-card p-2" role="toolbar" aria-label="Playback">{play}{speeds}</div>}
       {flags && lowList.length > 0 && <p className="rounded-xl bg-retry-bg px-4 py-2 text-sm text-retry-ink" data-testid="fidelity-low-list"><strong>Low accuracy:</strong> {lowList.join(", ")}. The 3D signer may show {lowList.length > 1 ? "these" : "this one"} wrong.</p>}
       {practice ? (
         <div id={moreId} hidden={!more} className="animate-panel space-y-3" data-testid="player-more">
@@ -646,7 +664,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           <p className="text-sm">A guide computed from the reference, not a linguistic description.</p>
         </aside>
       )}
-      {!compact && <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Camera">
+      {!compact && all && <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Camera">
         <span className="mr-1 text-sm text-muted">Camera</span>
         {!(effView === "skeleton" || effView === "classic") && <>
           <Button variant="ghost" size="md" onClick={() => st.current.orbit?.("hands")} data-testid="cam-hands"><Hand aria-hidden className="h-5 w-5" />Hands</Button>

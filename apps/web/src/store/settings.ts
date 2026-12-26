@@ -19,6 +19,8 @@ interface Settings {
   avatarView: AvatarView;
   /** en las prácticas: el avatar a la vista, y su vista de la mano cambia en cada repetición */
   guide: boolean; angles: boolean;
+  /** fuera de la práctica: todos los controles del reproductor a la vista */
+  controls: boolean; setControls: (v: boolean) => void;
   setGuide: (v: boolean) => void; setAngles: (v: boolean) => void;
   setAvatarView: (v: AvatarView) => void;
   setOnboarded: (v: boolean) => void;
@@ -32,13 +34,14 @@ interface Settings {
   reset: () => void;
 }
 const initial = { dominantHand: "right" as Hand, mirrorView: true, debug: false, speedBest: {}, handAlertDismissed: false,
-  onboarded: false, logAttempts: false, logLandmarks: false, avatarView: "woman" as AvatarView, guide: true, angles: true };
+  onboarded: false, logAttempts: false, logLandmarks: false, avatarView: "woman" as AvatarView, guide: true, angles: true, controls: false };
 
 export const useSettings = create<Settings>()(persist((set, get) => ({
   ...initial,
   setHand: (dominantHand) => set({ dominantHand, handAlertDismissed: false }),
   setMirror: (mirrorView) => set({ mirrorView }),
   setOnboarded: (onboarded) => set({ onboarded }),
+  setControls: (controls) => set({ controls }),
   setGuide: (guide) => set({ guide }),
   setAngles: (angles) => set({ angles }),
   setAvatarView: (avatarView) => set({ avatarView }),

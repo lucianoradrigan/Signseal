@@ -115,7 +115,7 @@ function PracticeStage({ video, state, item, itemKey, itemTestId, count, pulse, 
 }
 
 /** la barra de debajo de la cámara */
-export const BAR = "@container flex min-h-16 flex-wrap items-center gap-2 rounded-2xl bg-surface p-2";
+export const BAR = "@container flex min-h-16 flex-wrap items-center gap-2 rounded-2xl border border-line bg-card p-2";
 /** Alto máximo de la cámara, para que la barra quede a la vista; una vertical, menos, por las pestañas del celular. Se limita con el ancho: así la imagen no se recorta más. */
 export const fit = (ratio: number) => ({ maxWidth: `calc(max(${ratio < 1 ? 52 : 58}dvh, 15rem) * ${ratio})`, marginInline: "auto" });
 /** sin recuadro, el borde del estado rodea la cámara: el letrero y la palabra quedan por dentro de él */

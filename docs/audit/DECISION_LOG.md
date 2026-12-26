@@ -1470,6 +1470,17 @@ La persona avisó que la P y la O fallan por la posición. Se fotografió la man
 3. **La indicación** de cómo girarla sale antes y durante el intento, y también en la ficha de la letra. Durante el intento reemplaza al aviso general, salvo si la mano está fuera del recuadro.
 4. **Límite de la prueba:** MediaPipe lee peor una mano dibujada que una real (`mediapipe_avatar.json`). Coincide con las fotos de ASL-HG, todas de costado, pero falta probarlo con la persona.
 
+## D-ML-17 — Presentación: fondo, inicio, controles simples y aviso de versión (2026-12-26)
+
+La persona dijo que la interfaz "no se ve muy bien" y no había visto cambios. Se fotografiaron las 12 pantallas principales a 1536×864 y 4 a 390×844, antes y después.
+
+1. **Fondo y ancho.** La página pasa de blanco a `page` (#f4f2fa) y las tarjetas llevan una sombra leve (`shadow-card`), además de su borde. Reemplaza "una sola sombra" de D-ML-04. Se probó ensanchar el contenido a 84 rem y se descartó: en 1366×768 la cámara crecía y la devolución quedaba bajo el borde.
+2. **Inicio.** Portada morada con las dos acciones principales. El aviso de alcance sigue, con el mismo texto, debajo de las tres secciones.
+3. **Reproductor fuera de la práctica.** A la vista: vistas de la mano, posición, reproducir, repetir, velocidad y bucle; con más de una seña, también anterior y siguiente. Lo demás (cuadro a cuadro, espejo, cámara, comparador) va en "More controls", que se recuerda (`controls`). Quien revisa en `/review` lo ve todo.
+4. **Spelling → Words.** Las palabras pasan a la columna derecha: antes empujaban al avatar fuera de la pantalla. **Words** abre la lista en la palabra elegida.
+5. **Aviso de versión nueva** (`NewVersion`). Una pestaña abierta no se actualiza sola. Al volver a ella, y como mucho una vez por minuto, se pide `/` al mismo servidor y se compara el archivo principal. Nunca recarga sola.
+6. **No cambian** los modelos, los umbrales, los avatares ni las señas. En las E2E, `conVista` abre todos los controles; lo de fábrica lo prueba `presentacion.spec.ts`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

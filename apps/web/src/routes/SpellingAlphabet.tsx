@@ -18,11 +18,13 @@ export default function SpellingAlphabet() {
   return (
     <div className="space-y-6">
       <PracticeTabs />
-      <div className="space-y-1">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
         <h1 className="text-title">The alphabet</h1>
         <p className="max-w-2xl text-muted">Watch the signer fingerspell A to Z. Start slow, then raise the speed. Tap a letter to stop on it.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3"><span className="text-sm font-medium">Speed</span><RateSelect rate={rate} onChange={setRate} /></div>
       </div>
-      <div className="flex flex-wrap items-center gap-3"><span className="text-sm font-medium">Speed</span><RateSelect rate={rate} onChange={setRate} /></div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <LetterAvatar text={ABC} rate={rate} compact={false} seekClip={pick} />
         <aside className="space-y-4">
