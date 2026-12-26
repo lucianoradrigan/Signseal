@@ -22,6 +22,8 @@ interface PracticeProps {
   count?: number | null;
   /** pulso del metrónomo y su cuenta previa, encima de la letra o de la palabra */
   pulse?: { beat: number; count: number | null } | null;
+  /** cronómetro encima de la letra: corre desde que aparece; `stop`, el tiempo final */
+  clock?: { id: number; stop: number | null } | null;
   /** cambia varias veces por segundo: un lector de pantalla no lo va leyendo */
   quiet?: boolean;
   /** lo que va en la barra de debajo (`SessionBar`); a su derecha se añade "Adjust box" */
@@ -58,7 +60,7 @@ function FramingStage({ video, framing = null, needs = "hand", children, tele, o
 }
 
 /** §5.4: el recuadro de la mano con el estado, qué está pasando y la letra que hay que hacer, todo dentro de la imagen. */
-function PracticeStage({ video, state, item, itemKey, itemTestId, count, pulse, quiet, box, seen, tele, stageRef, bar, canAdjust = true }: Pick<PlainProps, "video" | "tele"> & PracticeProps) {
+function PracticeStage({ video, state, item, itemKey, itemTestId, count, pulse, clock, quiet, box, seen, tele, stageRef, bar, canAdjust = true }: Pick<PlainProps, "video" | "tele"> & PracticeProps) {
   const { t } = useTranslation();
   const debug = useSettings((s) => s.debug) || debugFromUrl();
   /** la barra va en el recuadro, junto a la mano; si está tan arriba que el letrero la taparía, o no hay recuadro, va en el letrero */
@@ -84,7 +86,7 @@ function PracticeStage({ video, state, item, itemKey, itemTestId, count, pulse, 
           {adjusting ? <BoxEditor box={box!} /> : (
             <>
               <div aria-live={quiet ? "off" : "polite"} className={cn("absolute", box ? "left-2 top-2 max-w-[calc(100%-1rem)] @md:left-3 @md:top-3 @md:max-w-[calc(100%-1.5rem)]" : FRAMED.top)}>{state && <StatePill state={state} box={!!box} bar={!barInBox} />}</div>
-              {count ? <StageItem text={String(count)} testId="countdown" className="text-active-video" framed={!box} right={right} /> : item && <StageItem text={item} id={itemKey} testId={itemTestId} quiet={quiet} beside={!!box} framed={!box} right={right} above={pulse && <Pulse {...pulse} />} />}
+              {count ? <StageItem text={String(count)} testId="countdown" className="text-active-video" framed={!box} right={right} /> : item && <StageItem text={item} id={itemKey} testId={itemTestId} quiet={quiet} beside={!!box} framed={!box} right={right} above={pulse ? <Pulse {...pulse} /> : clock && <Clock key={clock.id} stop={clock.stop} />} />}
             </>
           )}
         </div>
@@ -138,6 +140,18 @@ function Pulse({ beat, count }: { beat: number; count: number | null }) {
     <span aria-hidden key={beat} data-testid="beat" data-beat={beat} style={{ width: BEAT }} className={cn("beat flex aspect-square items-center justify-center rounded-full border-4 border-active-video text-[clamp(1.5rem,7cqw,3.25rem)]/none font-bold tabular-nums",
       beat % 2 === 0 ? "bg-active-video text-active-ink" : "bg-scrim text-active-video")}>{count}</span>
   );
+}
+
+/** Segundos que lleva la letra. Escribe en el DOM sin renderizar React, y un lector de pantalla no lo va leyendo. */
+function Clock({ stop }: { stop: number | null }) {
+  const el = useRef<HTMLSpanElement>(null), t0 = useRef(performance.now());
+  useEffect(() => {
+    const show = (s: number, d: number) => { if (el.current) el.current.textContent = `${s.toFixed(d)} s`; };
+    if (stop !== null) { show(stop, 2); return; }
+    const tick = () => show((performance.now() - t0.current) / 1000, 1), id = setInterval(tick, 100);
+    tick(); return () => clearInterval(id);
+  }, [stop]);
+  return <span aria-hidden ref={el} data-testid="clock" className={cn("rounded-2xl bg-scrim px-3 py-1 text-state tabular-nums", stop === null ? "text-active-video" : "text-success-video")} />;
 }
 
 /** ¿La cámara entrega una imagen vertical? Se sabe al llegar el primer cuadro y cambia si el celular gira. */

@@ -1010,3 +1010,13 @@
   - Chrome 159 con un perfil nuevo: con el certificado abre SignSeal; sin él, `ERR_CERT_AUTHORITY_INVALID`.
 - **Trampa:** en Playwright, `page.route` con una práctica ya abierta se queda colgado. Hay que llamarlo antes de abrirla.
 - **No cubierto:** cámara real, y el perfil de Chrome de la persona, que estaba abierto.
+
+## Práctica manos libres — Mirar de cerca, cronómetro, guía y ángulos (2026-12-26, sobre `87ca77b`)
+
+- **Resultado:** el detector mira solo alrededor del recuadro; Letter speed espera a que todo esté dibujado y lleva cronómetro; "Hide guide" y "Change angles". Criterios en D-ML-15.
+- **Evidencia:**
+  - Ronda real de Letter speed (MediaPipe y M1 de verdad, tarjeta gráfica, video hecho con fotos de ASL-HG, letras H, P, W, E y F), una corrida cada una: mano a distancia media, 5 de 5 antes y después; lejos, 3 de 5 antes y 5 de 5 después, también en `https://localhost`.
+  - E2E de prácticas, letras, a11y, velocidad, rutas y zoom → 226 de 226, en tres tandas. La primera pasada tuvo 42 fallos de 213: el botón nuevo aplastaba las vistas de la mano, y el detector simulado de `practica_recuadro` no respetaba el recorte. La prueba ahora lo respeta.
+  - Unitarias → vision 52, web 1 003. `pnpm smoke` y `puertas.mjs` (474 de 474) pasan.
+- **No cubierto:** la causa del fallo de la persona es probable, no comprobada: no se vio su cámara. El 3-2-1 que no se veía solo se reprodujo sin tarjeta gráfica.
+- **Siguiente paso exacto:** la persona repite Letter speed con O, P y W en `https://localhost`.

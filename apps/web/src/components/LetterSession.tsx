@@ -35,6 +35,8 @@ import type { Decision } from "@/machines/practice";
 import { currentItem, type SessionOptions, type SessionResult } from "@/machines/session";
 import { useSettings } from "@/store/settings";
 
+/** lo más que se espera al avatar para dejar empezar */
+const SIGNER_MS = 8000;
 interface Mode {
   title: string; length: number;
   /** cuadros que hay que sostener la letra; sin él, 0,4 s */
@@ -57,8 +59,12 @@ export function LetterSession({ mode, first }: { mode: keyof typeof MODES; first
   const video = useRef<HTMLVideoElement>(null), stage = useRef<HTMLDivElement>(null), blocked = useRef(false);
   const rt = useRuntime("letters", video, true);
   const { engine, seen } = useLettersEngine(rt);
-  const [list, setList] = useState(() => sessionLetters(length, first));
-  const s = useSession({ ready: rt.state.status === "ready" && !!engine && !rt.muted, blocked, items: (again) => ({ items: again ? sessionLetters(length, first) : list, known: !!first }), options });
+  const [list, setList] = useState(() => sessionLetters(length, first)), ready = useRef(false);
+  if (!engine) ready.current = false;
+  // hasta que la cámara da cuadros y el avatar cargó, la página se traba: la cuenta no se vería y la primera letra se perdería (D-ML-15)
+  const [busy, setBusy] = useState(false), [late, setLate] = useState(false), warm = seen !== null;
+  useEffect(() => { if (!warm) return; const id = setTimeout(() => setLate(true), SIGNER_MS); return () => { clearTimeout(id); setLate(false); }; }, [warm]);
+  const s = useSession({ ready: rt.state.status === "ready" && !!engine && !rt.muted && (ready.current ||= warm && (!busy || late)), blocked, items: (again) => ({ items: again ? sessionLetters(length, first) : list, known: !!first }), options });
   const { phase, send, actor, act, pause } = s, ctx = s.state.context, { results } = ctx;
   const box = useHandBox(true, video, rt, engine, { waiting: phase === "idle" || phase === "armed", pause: () => pause("box"), resume: () => send({ type: "RESUME" }) }), adjusting = !!box?.adjusting;
   blocked.current = adjusting;
@@ -124,7 +130,8 @@ export function LetterSession({ mode, first }: { mode: keyof typeof MODES; first
       stage={
         <CameraStage video={video} stageRef={stage} box={box} seen={seen} tele={rt.tele}
           state={sessionStage({ phase, holding: s.state.matches({ attempting: "holding" }), item, release: note === RELEASE, last: ctx.index + 1 >= ctx.queue.length }, seen)}
-          count={phase === "countdown" ? ctx.count : null} item={score ? `${score.signed.length}/${score.total}` : shown ? item : null} bar={
+          count={phase === "countdown" ? ctx.count : null} item={score ? `${score.signed.length}/${score.total}` : shown ? item : null}
+          clock={mode === "speed" && (trying || phase === "success") ? { id: ctx.attemptId, stop: phase === "success" ? ctx.seconds : null } : null} bar={
             <SessionBar above={phase === "paused"} progress={before || summary ? null : again ? t("practice.session.second", { n: ctx.index - ctx.asked + 1, total: ctx.queue.length - ctx.asked }) : t("practice.bar.of", { n: ctx.index + 1, total: ctx.asked })}
               last={last && !summary && (last.ok ? t("practice.bar.last", { item: last.item, s: last.seconds?.toFixed(digits) }) : t("practice.bar.lastMissed", { item: last.item }))}
               note={!summary && lastVs && <Versus vs={lastVs} digits={digits} />}>
@@ -135,7 +142,7 @@ export function LetterSession({ mode, first }: { mode: keyof typeof MODES; first
               </Button>
             </SessionBar>} />
       }
-      reference={!summary && <div ref={help} data-testid="avatar-help"><LetterAvatar text={item} rate={1} zoom seekClip={{ i: 0, n: target }} /></div>}
+      reference={!summary && <div ref={help} data-testid="avatar-help"><LetterAvatar text={item} rate={1} zoom seekClip={{ i: 0, n: target }} onBusy={setBusy} /></div>}
       cover={!shown && <HowItWorks steps={["howStart", howLetter, "howPause", howMissed].map((k) => t(`practice.session.${k}`, { n: length }))} signer={t("practice.session.signer")} />}>
       {shown && <h2 className="sr-only">{t("practice.target")}: {item}</h2>}
       {score && (

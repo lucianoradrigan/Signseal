@@ -17,7 +17,7 @@ const arrow = (dx: number, dy: number, move: boolean) => (v: HandView) => (move 
 export function HandZoomControls({ view, onChange, move, onMove, compact, part }: { view: HandView; onChange: Change; move: boolean; onMove: (m: boolean) => void; compact: boolean; part?: "views" | "rest" }) {
   const ib = "h-11 w-11", verb = move ? "Move" : "Rotate";
   if (part === "views") return (
-    <div role="group" aria-label="Hand view" className={cn(GROUP, "min-w-0 flex-1 flex-nowrap")} data-testid="hand-camera" data-view={view.view} data-following={isAuto(view) ? "1" : "0"}>
+    <div role="group" aria-label="Hand view" className={cn(GROUP, "min-w-0 flex-1 basis-60 flex-nowrap")} data-testid="hand-camera" data-view={view.view} data-following={isAuto(view) ? "1" : "0"}>
       {HAND_VIEWS.map((k) => <button key={k} type="button" aria-pressed={view.view === k} onClick={() => onChange(() => autoView(k))} data-testid={`hand-view-${k}`} className={cn(segment(view.view === k), "min-w-0 flex-1 px-0")}>{LABEL[k]}</button>)}
     </div>
   );

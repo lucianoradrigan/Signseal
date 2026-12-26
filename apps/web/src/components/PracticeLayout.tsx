@@ -2,12 +2,14 @@
  * Distribución de una práctica con cámara (§6.4 del documento de práctica manos libres). Desde 1024 px, la cámara y su barra a la izquierda y la
  * referencia a la derecha; entre 768 y 1023, todo en una columna; en menos, igual, con la referencia plegada en "Show me how".
  */
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState, useSyncExternalStore } from "react";
 import { useEmbedded } from "@/lib/embed";
 import { cn } from "@/lib/utils";
+import { useSettings } from "@/store/settings";
 import { PracticeTabs } from "@/routes/PracticeTabs";
 import { Button } from "./ui/button";
+import { Card } from "./ui/card";
 
 const SIDE = "(min-width: 64rem)", STACK = "(min-width: 48rem)";
 type Mode = "side" | "stack" | "fold";
@@ -38,17 +40,26 @@ interface Props {
 export function PracticeLayout({ tabs = true, title, gate, stage, children, reference, cover, reveal = 0 }: Props) {
   const m = useSyncExternalStore(watch, mode), embedded = useEmbedded();
   const [open, setOpen] = useState(false), id = useId();
-  useEffect(() => { if (reveal > 0) setOpen(true); }, [reveal]);
-  const fold = m === "fold", shown = !fold || (open && !cover);
+  const guide = useSettings((s) => s.guide), setGuide = useSettings((s) => s.setGuide);
+  useEffect(() => { if (reveal > 0) { setOpen(true); setGuide(true); } }, [reveal, setGuide]);
+  // en un celular ya hay un botón que la pliega: "Show me how"
+  const fold = m === "fold", hiddenGuide = !fold && !guide, shown = fold ? open && !cover : guide;
   return (
     <div className={cn("space-y-4", !embedded && "lg:-mt-4")}>
       {tabs && <PracticeTabs />}
-      {title}
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        {title}
+        {reference && !fold && (
+          <Button variant="ghost" className="-my-2" onClick={() => setGuide(!guide)} data-testid="guide-toggle">
+            {guide ? <EyeOff aria-hidden className="h-5 w-5" /> : <Eye aria-hidden className="h-5 w-5" />} {guide ? "Hide guide" : "Show guide"}
+          </Button>
+        )}
+      </div>
       {gate}
       <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-testid="practice-layout" data-mode={m}>
         <div className="min-w-0 space-y-4">{stage}{reference && children}</div>
         <div className="min-w-0 space-y-3">
-          {reference ? (
+          {reference && hiddenGuide ? cover || <Card className="bg-surface text-muted" data-testid="guide-hidden">The guide is hidden. Sign from memory, or use Show guide to see it.</Card> : reference ? (
             <>
               {fold && (cover || (
                 <Button variant="outline" className="w-full" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-testid="show-me-how">

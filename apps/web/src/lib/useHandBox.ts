@@ -51,7 +51,7 @@ export function useHandBox(on: boolean, video: RefObject<HTMLVideoElement | null
   const roi = useMemo(() => size && area && clampRoi(saved?.roi ?? presetRoi(preset, size.frame, hand), size.frame, area), [size, area, saved, preset, hand]);
   const camera = key && cameraOf(key), asked = useRoi((s) => !!camera && (s.asked.includes(camera) || Object.keys(s.boxes).some((k) => cameraOf(k) === camera))), confirm = useRoi((s) => s.confirm);
   useEffect(() => { if (camera && !waiting) confirm(camera); }, [camera, waiting, confirm]);
-  useEffect(() => { engine?.setBox(roi ? (h) => inRoi(h, roi) : null); }, [engine, roi]);
+  useEffect(() => { engine?.setBox(roi ? (h) => inRoi(h, roi) : null, roi); }, [engine, roi]);
 
   if (!size || !area || !roi || !key || !camera) return null;
   const { frame, stage } = size;

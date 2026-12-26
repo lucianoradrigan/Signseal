@@ -1442,6 +1442,18 @@ La persona resolvió P-ML-01, 02, 04 y 07. Reemplazan lo que decían D-ML-03 y s
 2. **P-ML-54.** Word practice pierde las pestañas de Spelling, también en su aviso de "solo laptop".
 3. **Certificado.** La persona pidió que Chrome no marque la página como insegura. Se registró la raíz de la CA local de Caddy en su almacén (`~/.pki/nssdb`), con confianza solo para sitios web, usando `tools/confiar_ca.py`. Respaldo del almacén: `~/.pki/nssdb.respaldo-20261226`. La clave de esa CA está en el volumen `signseal_caddy_data`: quien la copie podría hacerse pasar por cualquier sitio ante este Chrome.
 
+## D-ML-15 — Mirar de cerca, cronómetro, guía y ángulos (2026-12-26)
+
+La persona probó con su cámara: Practice letters funcionó, Letter speed no reconoció ninguna letra, y O, P y W fallan. Pidió que se note cuándo empieza, un contador que corra, poder ocultar la guía, y que el ángulo de la mano cambie en cada repetición.
+
+1. **Causa probable de los fallos:** el tamaño de la mano. El detector achica la imagen, y con el cuadro entero una mano a un metro casi no se ve. Se le manda un cuadrado de 1,6 veces el recuadro (`lookAt`) y los puntos vuelven al cuadro entero antes de llegar al recuadro, a M1 y al registro. **No cambia M1 ni ningún umbral.**
+   Medido con 40 fotos por letra de ASL-HG (CC BY 4.0; sin P5 ni P10, sus personas de prueba), pegadas en un cuadro de 960×540. Aciertos (primera y p ≥ 0,7), entero → 1,6: foto de 320 px, 94 → 99 %; de 200, 72 → 98 %; de 130, 5 → 95 %. Se probaron 1,3, 1,6 y 2,0: 1,3 rinde parecido, pero deja menos margen fuera del recuadro. Casi todas son personas con que se entrenó M1: sirve para comparar tamaños, no para saber cuánto acierta con otra gente.
+2. **Sin mano en el recuadro** se alternan 3 cuadros de cerca y 3 enteros. Así se sigue avisando que la mano está fuera, sin parpadeo.
+3. **No se puede empezar hasta que la cámara da cuadros y el avatar se dibujó,** con un tope de 8 s. Antes, al entrar directo, la página se trababa durante la cuenta: el 3-2-1 no se veía y la primera letra se perdía.
+4. **El cronómetro** va encima de la letra y solo en Letter speed. Al acertar muestra el tiempo que se guarda.
+5. **"Hide guide"** vale para las cuatro prácticas y se recuerda. En un celular no sale: ahí ya está "Show me how". Oculta, el avatar no se carga.
+6. **"Change angles"** cambia la vista de la mano en cada repetición, y como mínimo cada 2,5 s; una letra quieta no se repite, así que cambia con ese reloj. Elegir o mover la vista a mano lo apaga. Con "reducir movimiento" no existe. Solo en las prácticas: en Spelling y Words la vista sigue siendo la elegida.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -31,14 +31,18 @@ async function preparar(page: Page, camara: Camara, ajustes: Record<string, unkn
       return s;
     };
     // MediaPipe carga de verdad, pero no recibe los cuadros: la respuesta es la mano sintética. Así la prueba no depende de lo rápida que vaya la máquina
+    // D-ML-15: el motor recorta alrededor del recuadro. Como el detector de verdad, el simulado solo ve lo que hay en la parte que recibe
+    const partes = new WeakMap<ImageBitmap, number[]>(), crear = window.createImageBitmap.bind(window) as (...a: unknown[]) => Promise<ImageBitmap>;
+    window.createImageBitmap = (async (...a: unknown[]) => { const b = await crear(...a), v = a[0]; if (v instanceof HTMLVideoElement && typeof a[1] === "number") partes.set(b, [a[1] / v.videoWidth, (a[2] as number) / v.videoHeight, (a[3] as number) / v.videoWidth, (a[4] as number) / v.videoHeight]); return b; }) as typeof createImageBitmap;
     window.Worker = class extends Worker {
       private vision: boolean;
       constructor(u: string | URL, o?: WorkerOptions) { super(u, o); this.vision = o?.name === "vision"; }
       postMessage(m: { type: string; bitmap?: ImageBitmap; seq?: number; ts?: number; w?: number; h?: number }, t?: Transferable[] | StructuredSerializeOptions) {
         if (!this.vision || m.type !== "frame") return super.postMessage(m, t as Transferable[]);
-        m.bitmap!.close();
-        const hand = V.__mano ? Float32Array.from(V.__mano) : new Float32Array(63).fill(NaN);
-        setTimeout(() => this.dispatchEvent(new MessageEvent("message", { data: { type: "landmarks", seq: m.seq, ts: m.ts, w: m.w, h: m.h, ms: 1, hand, handLabel: V.__mano ? "Right" : null } })), 5);
+        const [x, y, w, h] = partes.get(m.bitmap!) ?? [0, 0, 1, 1]; m.bitmap!.close();
+        let hand = V.__mano ? Float32Array.from(V.__mano, (v, i) => (i % 3 === 0 ? (v - x) / w : i % 3 === 1 ? (v - y) / h : v / w)) : new Float32Array(63).fill(NaN);
+        if (hand[27] < 0 || hand[27] > 1 || hand[28] < 0 || hand[28] > 1) hand = new Float32Array(63).fill(NaN);
+        setTimeout(() => this.dispatchEvent(new MessageEvent("message", { data: { type: "landmarks", seq: m.seq, ts: m.ts, w: m.w, h: m.h, ms: 1, hand, handLabel: hand[0] === hand[0] ? "Right" : null } })), 5);
       }
     };
   }, camara);

@@ -8,7 +8,7 @@
  * zurdos. Barra de reproducción grande; en paso a paso, el panel "What to watch". three.js y el solver se cargan aquí,
  * en diferido: solo Look up y la referencia de práctica lo usan.
  */
-import { ChevronDown, Film, StepBack, StepForward, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
+import { ChevronDown, Film, StepBack, StepForward, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Rotate3d, Smile } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   BONE_INDEX, BONES, decodeClip, RIG_CFG, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
@@ -17,7 +17,7 @@ import {
 import { aslAvailable, aslParam, type AslModels, chooseModels } from "@/lib/aslModels";
 import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION } from "@/lib/letters";
-import { reducedMotion } from "@/lib/device";
+import { onScreen, reducedMotion } from "@/lib/device";
 import { fade } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { type AvatarView, debugFromUrl, useSettings } from "@/store/settings";
@@ -26,7 +26,7 @@ import { fidelityOf } from "@/lib/fidelity";
 import { Button, CHOSEN, GROUP, segment } from "./ui/button";
 import { Badge } from "./ui/card";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
-import { autoView, handsAlone, handsInUse, type HandView, type HandViewName, leadHand, NEAR, type Side } from "@/lib/handView";
+import { autoView, HAND_VIEWS, handsAlone, handsInUse, type HandView, type HandViewName, leadHand, NEAR, type Side } from "@/lib/handView";
 import { handKey, HandZoomControls, useHandGestures } from "./HandZoomControls";
 import { findReference, type Reference } from "@/lib/referenceVideo";
 import { type DrawVideo, ReferenceVideo } from "./ReferenceVideo";
@@ -37,6 +37,8 @@ export type { PlayerClip };
 export interface PlayerSeen { avatar: AvatarView; glb: string | null; speed: number; mirror: boolean; view: HandViewName; playing: boolean; /** cuadro de la seña, a 30 por segundo, en el momento de preguntar */ frame: () => number }
 /** en la práctica: segundos quieto antes de dejar de dibujar (el reposo del avatar tarda 0,4 s en apagarse), y cuántos cuadros seguidos de más de 25 ms hacen que los dos lienzos se turnen */
 const CALM = 0.8, LATE = { ms: 25, frames: 12 };
+/** lo mínimo que dura cada ángulo de la mano cuando cambian solos */
+const ANGLE_MS = 2500;
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5];
 /** los 21 puntos de cada mano en el rig de asl-core, para las figuras sin GLB */
 const RIG_HAND = Object.fromEntries((["left", "right"] as const).map((s) => [s, BONES.flatMap((b, i) => (b.name.startsWith(s) && b.landmark !== undefined ? [{ i, lm: b.landmark }] : [])).sort((a, b) => a.lm - b.lm).map((x) => x.i)])) as Record<Side, number[]>;
@@ -83,7 +85,7 @@ export function useAslAvatars(): boolean {
  * ajusta al alto de la ventana.
  * `onSeen`: avisa cada vez que cambia lo que se ve (modo supervisión). `flags`: false quita los avisos de fidelidad, que ahí condicionarían el juicio.
  */
-export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean }) {
+export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, onBusy }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -98,8 +100,12 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   // cámara del zoom de manos: fuera del bucle de dibujo, así que cambiar de Woman a Man la conserva (I8, T17)
   const [handView, setHandView] = useState<HandView>(() => autoView());
   const [handMove, setHandMove] = useState(false);
-  const onHand = useCallback((f: (v: HandView) => HandView) => setHandView(f), []);
-  useHandGestures(handHost, onHand, handMove, handZoom);
+  
+  // en las prácticas, cada repetición se ve desde otro ángulo; una letra quieta no se repite, así que cambia con el reloj. Elegir una vista lo apaga
+  const angles = useSettings((s) => s.angles), setAngles = useSettings((s) => s.setAngles), turning = practice && handZoom && angles && !still;
+  const nextAngle = useCallback(() => onScreen(handHost.current) && setHandView((v) => autoView(HAND_VIEWS[(HAND_VIEWS.indexOf(v.view) + 1) % HAND_VIEWS.length])), []);
+  const chooseHand = useCallback((f: (v: HandView) => HandView) => { if (practice) setAngles(false); setHandView(f); }, [practice, setAngles]);
+  useHandGestures(handHost, chooseHand, handMove, handZoom);
   const handHelp = useId(), moreId = useId();
   const [more, setMore] = useState(false);
   const [t, setT] = useState(0);
@@ -109,7 +115,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   const [status, setStatus] = useState<string>("");
   // estado del avatar 3D, expuesto en data-avatar para pruebas y diagnóstico (D-I3.1-02)
   const [avatar, setAvatar] = useState<"none" | "loading" | "ready" | "error">("none");
-  const [avatarErr, setAvatarErr] = useState("");
+  const [avatarErr, setAvatarErr] = useState(""), [broken, setBroken] = useState(false), [painted, setPainted] = useState(false);
   const [glbUrl, setGlbUrl] = useState<{ view: AvatarView; url: string } | null>(null);
   const dbg = useMemo(() => debugFromUrl(), []);
   // I6: ?avatar=asl → visor nuevo (src/avatar, /models/avatar_asl.glb) en lugar de los GLB de I3–I5. Opt-in hasta el
@@ -189,8 +195,11 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   }, [tl, lib, handZoom, handOnly, fono, aslMode]); // eslint-disable-line react-hooks/exhaustive-deps
   const handsRef = useRef(handsOf); handsRef.current = handsOf;
   // estado compartido con el bucle de render (sin re-render por frame)
-  const st = useRef({ t: 0, playing, speed, step, loop, view: effView, mirror, seek: null as number | null, hand: handView, focus: "body" as "body" | "hands" | "face", orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
+  const st = useRef({ t: 0, playing, speed, step, loop, view: effView, mirror, seek: null as number | null, hand: handView, focus: "body" as "body" | "hands" | "face", lap: null as null | (() => void), orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
   Object.assign(st.current, { playing, speed, step, loop, mirror, hand: handView });
+  // en una repetición muy corta la vista dura al menos ANGLE_MS, para que dé tiempo a mirarla
+  const turned = useRef(0);
+  st.current.lap = turning ? () => { const now = performance.now(); if (now - turned.current >= ANGLE_MS) { turned.current = now; nextAngle(); } } : null;
   const seek = (f: number) => { st.current.seek = Math.max(0, Math.min(T - 1, f)); };
   useEffect(() => { st.current.t = 0; setT(0); setClipIdx(0); }, [tl]);
   useEffect(() => { if (slow > 0) { setSpeed(0.25); st.current.seek = 0; setPlaying(true); } }, [slow]);
@@ -334,7 +343,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));
       };
 
-      let raf = 0, last = performance.now(), lastUi = 0, idleT = 0;
+      let raf = 0, last = performance.now(), lastUi = 0, idleT = 0, drawnOnce = false;
       for (const c of [renderer, handR]) c?.domElement.addEventListener("webglcontextrestored", () => { calm = 0; });
       const t0 = performance.now();
       const loop = (now: number) => {
@@ -352,16 +361,19 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
             const seg = signSegs.find((g) => prev >= g.start && prev < g.end - 1);
             if (seg && s.t >= seg.end - 1) { s.t = seg.end - 1; s.playing = false; setPlaying(false); }
           }
-          if (s.t >= T - 1) { if (s.step || !s.loop) { s.t = T - 1; s.playing = false; setPlaying(false); } else s.t = 0; }
+          if (s.t >= T - 1) { if (s.step || !s.loop) { s.t = T - 1; s.playing = false; setPlaying(false); } else { s.t = 0; s.lap?.(); } }
         }
         if (!(s.t >= 0)) s.t = 0; if (s.t > T - 1) s.t = Math.max(0, T - 1);
         let body = true, close = true;
         if (practice) {
           const seen = [s.t, s.view, s.mirror, s.hand, s.focus, glb, drawVideo.current];
-          calm = controls.update() || seen.some((x, i) => x !== before[i]) ? 0 : calm + dt; before = seen;
+          const moved = controls.update() || seen.some((x, i) => i !== 3 && x !== before[i]), angle = seen[3] !== before[3];
+          // si solo cambió la vista de la mano, bastan un par de cuadros de su recuadro
+          if (!moved && angle && calm > CALM) { calm = CALM - 0.15; body = false; } else calm = moved || angle ? 0 : calm + dt;
+          before = seen;
           if (calm > CALM) return;
           if (late < LATE.frames) late = wait > LATE.ms ? late + 1 : 0;
-          else if (handR) { turn = !turn; body = turn; close = !turn; }
+          else if (handR && moved) { turn = !turn; body = turn; close = !turn; }
         }
         const i0 = Math.min(Math.max(0, T - 1), Math.floor(s.t)), i1 = Math.min(T - 1, i0 + 1), wgt = Math.max(0, s.t - i0);
         const v = s.view, isImg = v === "skeleton" || v === "classic", useGlb = isGlbView(v) && glb?.id === v;
@@ -434,6 +446,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
             if (dbg) { const w = window as unknown as { __signsealZoom?: { onFrame?: (f: unknown) => void } }; (w.__signsealZoom ??= {}).onFrame?.({ t: s.t, camera: handCam, root: glbRoot, sides, alone: zoom.length > 0 }); }
           }
         }
+        if (useGlb && !drawnOnce) { drawnOnce = true; setPainted(true); }
         if (now - lastUi > 100) { lastUi = now; setT(s.t); const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg) setClipIdx(seg.clip); }
         } catch (e) {
           // un frame malo no debe parar la animación: se informa una vez y el bucle sigue
@@ -446,7 +459,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         cancelAnimationFrame(raf); controls.dispose(); rig.dispose(); classic.dispose(); releaseModel(glbRoot.children[0]); glb = null;
         releaseRenderer(renderer); handSize?.disconnect(); if (handR) releaseRenderer(handR); st.current.orbit = null; st.current.setView = null;
       };
-    })();
+    })().catch((e) => { if (!disposed) setBroken(true); throw e; });       // sin WebGL no hay avatar, y nadie tiene que esperarlo
     return () => { disposed = true; cleanup(); };
   }, [tl, poses, aslOk]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -482,6 +495,10 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   useEffect(() => { if (avatar === "ready") { drawn(host.current); drawn(handHost.current); } }, [avatar]);
   const waiting = avatar === "loading" || (avatar === "none" && isGlbView(effView) && !dbg);
   const cur = clips[clipIdx];
+  const busy = (waiting || (avatar === "ready" && !painted)) && !broken;      // el primer dibujo compila los materiales y también traba la página
+  useEffect(() => { onBusy?.(busy); return () => onBusy?.(false); }, [busy, onBusy]);
+  const posing = turning && !playing && avatar === "ready" && clips.length === 1 && cur?.kind === "letter";
+  useEffect(() => { if (!posing) return; const id = setInterval(nextAngle, ANGLE_MS); return () => clearInterval(id); }, [posing, nextAngle]);
   // I8 (H5): "sin revisar" y "baja fidelidad" son avisos distintos. Las de baja fidelidad se nombran también debajo: al
   // deletrear rápido el aviso de cada letra dura un instante, y sobre el lienzo un texto largo taparía la cara
   const fidelity = cur && lib !== null ? fidelityOf(cur, hasCleanClip(lib, cur), isI8(lib, cur)) : null;
@@ -583,7 +600,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       {handZoom && (
         <div className="relative">
           <div ref={handHost} className="w-full cursor-grab touch-none overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f3f1f8_70%,#e9e3f7_100%)] ring-1 ring-line active:cursor-grabbing" role="group" tabIndex={0}
-            aria-label="Close-up of the hands" aria-describedby={handHelp} data-testid="hand-zoom" onKeyDown={(e) => { handKey(e, onHand, handMove); }} />
+            aria-label="Close-up of the hands" aria-describedby={handHelp} data-testid="hand-zoom" onKeyDown={(e) => { handKey(e, chooseHand, handMove); }} />
           {/* debajo y no encima: una etiqueta sobre el recuadro taparía los dedos */}
           <p className="mt-1 text-sm font-semibold text-brand-950"><Hand aria-hidden className="mr-1 inline h-4 w-4" />{handOnly ? "Hand close-up" : "Hands close-up"}</p>
           <p id={handHelp} className="sr-only">Arrow keys rotate the camera, Shift and arrow keys move it, plus and minus zoom, 1 to 5 choose the view: front, side, palm, back, top. 0 follows the hand again.</p>
@@ -593,19 +610,20 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       </div>
       {practice ? (
         <div className="flex flex-wrap items-center gap-2">
-          {handZoom && <HandZoomControls part="views" view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact />}
+          {handZoom && <HandZoomControls part="views" view={handView} onChange={chooseHand} move={handMove} onMove={setHandMove} compact />}
+          {handZoom && !still && <Button variant="ghost" size="icon" className={cn("h-11 w-11", angles && CHOSEN)} aria-pressed={angles} aria-label="Change angles" title="Change angles on each repeat" onClick={() => setAngles(!angles)} data-testid="auto-angles"><Rotate3d aria-hidden /></Button>}
           <Button variant="ghost" className="px-3 text-label" aria-expanded={more} aria-controls={moreId} onClick={() => setMore((m) => !m)} data-testid="more-controls">
             More controls <ChevronDown aria-hidden className={cn("h-4 w-4 transition-[transform] duration-(--dur-base) ease-out", more && "[transform:rotate(180deg)]")} />
           </Button>
         </div>
-      ) : handZoom && <HandZoomControls view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact={compact} />}
+      ) : handZoom && <HandZoomControls view={handView} onChange={chooseHand} move={handMove} onMove={setHandMove} compact={compact} />}
       {practice && <div className="flex items-center gap-2 rounded-2xl bg-surface p-2" role="toolbar" aria-label="Playback">{play}{speeds}</div>}
       {flags && lowList.length > 0 && <p className="rounded-xl bg-retry-bg px-4 py-2 text-sm text-retry-ink" data-testid="fidelity-low-list"><strong>Low accuracy:</strong> {lowList.join(", ")}. The 3D signer may show {lowList.length > 1 ? "these" : "this one"} wrong.</p>}
       {practice ? (
         <div id={moreId} hidden={!more} className="animate-panel space-y-3" data-testid="player-more">
           <div className="flex flex-wrap items-center gap-2">
             {signer}
-            {handZoom && <HandZoomControls part="rest" view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact />}
+            {handZoom && <HandZoomControls part="rest" view={handView} onChange={chooseHand} move={handMove} onMove={setHandMove} compact />}
           </div>
           {timeline}
         </div>

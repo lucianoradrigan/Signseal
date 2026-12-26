@@ -60,5 +60,7 @@ Decisiones tomadas para no detener el trabajo. Si no dices nada, quedan así. La
 | P-ML-54 | **RESUELTA por la persona (2026-12-26).** Word practice ya no muestra las pestañas de Spelling. Se llega y se sale por "Words", en el menú | Ninguna quedaba marcada: es de la sección Words | `components/WordSession.tsx` y `WordPracticeView.tsx`: quitar `tabs={false}` |
 | P-ML-55 | Sin metrónomo, si una palabra empieza con la letra en que terminó la anterior (CAT, TEACHER), también hay que soltarla | Si no, la mano quieta aprobaba la primera letra sin hacerla. Es la regla de las letras dobles | `lib/speller.ts`: en el constructor de `WordRun`, quitar `before` |
 | P-ML-56 | La prueba guiada conserva tres límites que las prácticas ya no tienen: con la pestaña oculta el tiempo sigue corriendo, "Try again" acepta la letra sin bajar la mano, y no avisa si la cámara deja de mandar imagen | El documento la deja en modo manual, con su máquina de antes (§5.3). No guarda tiempos | Pasarla a la máquina de sesión. Es una tarea aparte |
+| P-ML-57 | En las prácticas, el ángulo de la mano del avatar cambia solo en cada repetición, o cada 2,5 s en una letra quieta | Lo pediste. Se apaga con "Change angles" o al elegir una vista | `components/SignPlayer.tsx`: `ANGLE_MS`; `store/settings.ts`: `angles` |
+| P-ML-58 | "Hide guide" oculta el avatar en las cuatro prácticas y se recuerda entre visitas | Lo pediste | `components/PracticeLayout.tsx` y `store/settings.ts`: `guide` |
 
 Las rutas son relativas a `apps/web/src/`.

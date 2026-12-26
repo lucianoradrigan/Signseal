@@ -9,7 +9,7 @@ import type { FramingIssue } from "./framing";
 import { Ladder } from "./ladder";
 import type { VisionOut } from "./protocol";
 import { TimeResampler } from "./resample";
-import { FramePump, type Runtime } from "./runtime";
+import { FramePump, type Region, type Runtime } from "./runtime";
 
 /**
  * `present`: hay una mano que cuenta. `outside`: la hay, pero fuera del recuadro; entonces `present` es false y no hay `hand` ni `probs`.
@@ -22,6 +22,19 @@ export interface LetterFrame { t: number; at: number; attemptId: number; framing
 export const MOTIVO_FUERA = "fuera_del_recuadro";
 /** ¿cuenta esta mano? Recibe los 21 puntos como los da MediaPipe: en [0, 1] sobre el cuadro de la cámara, sin espejo */
 export type HandBoxTest = (hand: number[][]) => boolean;
+/**
+ * Qué parte del cuadro mirar para un recuadro (D-ML-15). El detector achica lo que recibe a 192 px: con el cuadro entero, una mano a un metro casi no
+ * se ve. Un cuadrado 1,6 veces el recuadro, corrido para no salirse; null si ya sería casi todo el cuadro.
+ */
+export const LOOK = 1.6;
+export function lookAt(box: Region, w: number, h: number): Region | null {
+  const side = LOOK * Math.max(box.w * w, box.h * h), sw = Math.min(side, w), sh = Math.min(side, h);
+  if (sw * sh > 0.85 * w * h) return null;
+  const at = (c: number, len: number, max: number) => Math.min(max - len, Math.max(0, c - len / 2));
+  return { x: at((box.x + box.w / 2) * w, sw, w) / w, y: at((box.y + box.h / 2) * h, sh, h) / h, w: sw / w, h: sh / h };
+}
+/** Sin mano en el recuadro se alternan 3 cuadros recortados y 3 enteros, para poder decir "tu mano está fuera". Tres: tras cada cambio, el primero suele perderse */
+const LOOK_RUN = 3;
 /** Los últimos `n_frames` cuadros de una letra y lo que decide M1 sobre ellos. Una por letra: al cambiar de letra se empieza otra. */
 export class LetterWindow {
   private win: { loc: number[][] | null; wrist: number[] | null; probs: number[] | null; outside: boolean }[] = [];
@@ -47,6 +60,8 @@ export class LettersEngine {
   private win: LetterWindow; private wrists = new CausalWrists(); private target = -1; private n = 0;
   private following = false;
   private box: HandBoxTest | null = null; private epoch = 0;
+  /** cuadros seguidos sin mano en el recuadro, y la que se vio fuera en el último cuadro entero */
+  private area: Region | null = null; private misses = 0; private stray: Float32Array | null = null;
   /** el intento en marcha y el anterior. `since`: cuándo empezó (performance.now()) */
   private run = { id: 0, since: -Infinity }; private before = this.run;
   /** recuento de la mano que MediaPipe ve (para la alerta de mano dominante) */
@@ -64,7 +79,21 @@ export class LettersEngine {
     this.th = opts.th ?? (rt.manifest.modos.letras as any).umbrales_filtro ?? LETTER_TH_V4;
     this.win = new LetterWindow(this.th);
     this.pump = new FramePump(cam, rt.vision, rt.meter, new Ladder("letters"), onLadder);
-    rt.vision.onLandmarks((o) => { this.receive(o); });
+    this.pump.region = () => { const v = cam.video; return this.area && this.whole === false ? lookAt(this.area, v.videoWidth, v.videoHeight) : null; };
+    rt.vision.onLandmarks((o) => { this.receive(this.place(o)); });
+  }
+  /** ¿toca mirar el cuadro entero? */
+  private get whole() { return this.misses > 0 && Math.floor((this.misses - 1) / LOOK_RUN) % 2 === 1; }
+  /** De la parte que se miró al cuadro entero: el recuadro, M1 y el registro reciben la mano como si nunca se hubiera recortado. */
+  private place(o: VisionOut): VisionOut {
+    const s = this.pump.sentRegion.get(o.seq), hand = o.hand!;
+    if (s) { for (let j = 0; j < 63; j += 3) { hand[j] = s.r.x + hand[j] * s.r.w; hand[j + 1] = s.r.y + hand[j + 1] * s.r.h; hand[j + 2] *= s.r.w; } }
+    if (!this.area || !this.box) return o;
+    const seen = hand[0] === hand[0], inside = seen && this.box(Array.from({ length: 21 }, (_, j) => [hand[j * 3], hand[j * 3 + 1], hand[j * 3 + 2]]));
+    if (seen) this.stray = inside ? null : hand;
+    else if (!s && this.misses % LOOK_RUN !== 1) this.stray = null;       // el primer cuadro entero tras los recortados no prueba que se fue
+    this.misses = inside ? 0 : this.misses + 1;
+    return { ...o, w: s?.w ?? o.w, h: s?.h ?? o.h, hand: seen || !this.stray ? hand : this.stray.slice() };
   }
   /**
    * Un cuadro ya procesado por MediaPipe; `sent`, cuándo se capturó. El intento de cada punto de la rejilla se anota aquí, antes de esperar al modelo:
@@ -98,8 +127,8 @@ export class LettersEngine {
   }
   /** Nuevo intento en que decide quien escucha (una palabra: `apps/web/src/lib/speller.ts`): el motor da la mano y las probabilidades, y guarda el registro. */
   follow(id: number) { this.attempt(-1, id); this.resetLog(); this.following = true; }
-  /** Recuadro de la mano; null, el cuadro entero. El registro del intento guarda la mano aunque esté fuera. */
-  setBox(test: HandBoxTest | null) { this.box = test; }
+  /** Recuadro de la mano; null, el cuadro entero. El registro del intento guarda la mano aunque esté fuera. `area`: ese recuadro, para mirar de cerca. */
+  setBox(test: HandBoxTest | null, area: Region | null = null) { this.box = test; this.area = area; this.misses = 0; this.stray = null; }
   /** Después de una pausa: lo que venía en camino se descarta, y la rejilla de 30 fps y el intento empiezan de cero. */
   restart() { this.epoch++; this.res.reset(); if (this.following) this.follow(this.run.id); else this.attempt(this.target, this.run.id); }
   private resetLog() { this.attemptRaw = []; this.lastWindow = null; this.windowByResult = {}; }

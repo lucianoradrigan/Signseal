@@ -45,7 +45,7 @@ En ventanas de 1366×768 o más se ven a la vez cámara, letra y avatar. En el c
 Las 11 tareas quedaron hechas. Esto es lo que no está completo:
 
 - **Prueba guiada:** con la pestaña oculta el tiempo sigue corriendo, "Try again" acepta la letra sin bajar la mano, y no avisa si la cámara deja de mandar imagen (P-ML-56).
-- **Recortar la imagen al recuadro (`?roi=crop`)** no se hizo: era opcional. No había nada que medir.
+- **Recortar la imagen al recuadro:** la serie no lo hizo. Se añadió después de la primera prueba con cámara, y va siempre (D-ML-15).
 - **Registro de uso** (apagado por defecto): si pausas una palabra, guarda solo los puntos de la mano posteriores a la última pausa.
 - **Lector de pantalla:** no se probó con uno real; la letra nueva podría no leerse siempre.
 

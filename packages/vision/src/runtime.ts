@@ -108,6 +108,8 @@ async function warmUp(infer: InferenceClient, ids: ModelId[]) {
   }
 }
 
+/** parte de un cuadro, en [0, 1] y sin espejo */
+export interface Region { x: number; y: number; w: number; h: number }
 /** Bomba de frames: requestVideoFrameCallback → ImageBitmap reducida → VisionWorker (como mucho 1 en vuelo). */
 export class FramePump {
   private handle = 0; private seq = 0; private running = false; private lastT = performance.now(); private preparing = false;
@@ -115,6 +117,10 @@ export class FramePump {
   maxInFlight = 1;
   /** seq → instante (performance.now) en que se capturó el frame: latencia de decisión */
   readonly sentAt = new Map<number, number>();
+  /** parte del cuadro que se manda, en [0, 1]; null, entero. Se consulta en cada cuadro */
+  region: (() => Region | null) | null = null;
+  /** seq → qué parte se mandó y el tamaño del cuadro entero a esa escala */
+  readonly sentRegion = new Map<number, { r: Region; w: number; h: number }>();
   constructor(private cam: CameraHandle, private vision: VisionClient, private meter: Meter, readonly ladder: Ladder,
     private onLadder?: (step: number) => void) {}
   start() {
@@ -129,13 +135,17 @@ export class FramePump {
       const skip = this.preparing || this.vision.busy >= this.maxInFlight || (this.ladder.skipOdd && this.seq % 2 === 1);
       if (skip) this.meter.drop();
       else if (v.videoWidth > 0) {
-        const [w, h] = processSize(v.videoWidth, v.videoHeight, this.ladder.maxSide);
+        const r = this.region?.() ?? null, W = v.videoWidth, H = v.videoHeight;
+        const cut = r && { x: Math.round(r.x * W), y: Math.round(r.y * H), w: Math.max(1, Math.round(r.w * W)), h: Math.max(1, Math.round(r.h * H)) };
+        const [w, h] = processSize(cut?.w ?? W, cut?.h ?? H, this.ladder.maxSide), size = { resizeWidth: w, resizeHeight: h, resizeQuality: "medium" } as const;
         this.preparing = true;
         try {
-          const bmp = await createImageBitmap(v, { resizeWidth: w, resizeHeight: h, resizeQuality: "medium" });
+          const bmp = await (cut ? createImageBitmap(v, cut.x, cut.y, cut.w, cut.h, size) : createImageBitmap(v, size));
           const ts = meta ? meta.mediaTime * 1000 : now;
           this.sentAt.set(this.seq, now);
           if (this.sentAt.size > 120) this.sentAt.delete(this.sentAt.keys().next().value!);
+          if (cut) this.sentRegion.set(this.seq, { r: { x: cut.x / W, y: cut.y / H, w: cut.w / W, h: cut.h / H }, w: (w * W) / cut.w, h: (h * H) / cut.h });
+          if (this.sentRegion.size > 120) this.sentRegion.delete(this.sentRegion.keys().next().value!);
           this.vision.send(bmp, ts, w, h, this.seq);
         } catch { /* vídeo aún sin frame */ } finally { this.preparing = false; }
       }
