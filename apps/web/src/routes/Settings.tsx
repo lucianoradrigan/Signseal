@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card, Switch } from "@/components/ui/card";
 import { useCatalog } from "@/lib/catalog";
 import { cn, MB } from "@/lib/utils";
+import { useRoi } from "@/store/roi";
 import { useSettings } from "@/store/settings";
 
 export default function Settings() {
@@ -63,7 +64,7 @@ export default function Settings() {
       <Card className="space-y-2">
         <h2 className="text-heading">{t("settings.data")}</h2>
         <p className="text-sm text-muted">{t("settings.dataHelp")}</p>
-        <Button variant="danger" onClick={s.reset}>{t("settings.reset")}</Button>
+        <Button variant="danger" onClick={() => { s.reset(); useRoi.getState().clear(); }}>{t("settings.reset")}</Button>
       </Card>
     </div>
   );

@@ -1309,6 +1309,22 @@ Los valores de §6 se copiaron tal cual. Esto es lo que se eligió. Los puntos 1
 6. **El manifiesto es `manifest.json`,** no `.webmanifest`: todos los servidores conocen su tipo. Abre como página normal (`display: browser`).
 7. **El verde de "You're well framed" sigue:** H2 es de M04, que cambia el recuadro completo.
 
+## D-ML-05 — Recuadro y estados de la cámara: lo que el documento dejaba abierto (M04, 2026-12-26)
+
+Los puntos 1, 3, 4, 6 y 9 los nota la persona: están en `ml/PENDIENTES.md`.
+
+1. **Mano a la vista, pero fuera:** el letrero dice "Your hand is outside the box". Con el texto de §5.4 para "sin mano" no se sabría por qué no cuenta (punto 3 de §9).
+2. **El motivo final** de un intento sin evidencia es `fuera_del_recuadro` si la mano se vio fuera, aunque al empezar no se viera. Antes quedaba siempre el primero.
+3. **"You're well framed" es neutro en toda la app,** también en Word practice, la prueba de cámara, Labs y `/capture`. En esas pantallas es el único cambio.
+4. **La prueba guiada usa el recuadro,** porque enseña la práctica real. En "Other hand" no: el recuadro está del lado de la mano dominante y ahí se pide la otra.
+5. **El recuadro nunca sale de lo que se ve.** Con cámara 4:3 o vertical, la pantalla recorta la imagen; el recuadro guardado se lleva dentro, y el motor usa ese mismo.
+6. **Al terminar de ajustar:** en letras y Letter speed, la misma letra empieza de nuevo; en Practice words, la palabra (hasta M08); la ronda de 30 s se cancela, porque su reloj no se detiene.
+7. **Perder la mano tarda 8 cuadros (0,27 s) en verse** en el letrero, para que no parpadee. La decisión del motor no espera.
+8. **La barra va en el recuadro.** Si está tan arriba que el letrero la taparía, o no hay recuadro, va en el letrero. Nunca en los dos.
+9. **Zonas fijas de §6.4, también con la mano izquierda:** la letra queda sobre parte del recuadro. Es lo que dice el documento.
+10. **Ajustar sin arrastrar** (WCAG 2.5.7): tocar otro sitio lleva el recuadro allí, y hay botones para agrandar y achicar. No estaban pedidos.
+11. **`?roi=crop` no se hizo.** Es opcional en §5.1.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

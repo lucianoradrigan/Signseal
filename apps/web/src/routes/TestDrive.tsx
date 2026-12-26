@@ -236,7 +236,7 @@ function OtherHandStep({ onRecord }: { onRecord: (v: unknown) => void }) {
   return (
     <section className="space-y-3">
       <Notice>Sign 3 letters with your <strong>{hand === "right" ? "left" : "right"}</strong> hand (the one you don't usually use). Don't change your settings: we want to check whether SignSeal notices the other hand.</Notice>
-      <LetterPracticeView initial={LETTERS24.indexOf(OTHER_HAND[0])} pick={() => { const n = Math.min(idx + 1, 2); setIdx(n); return LETTERS24.indexOf(OTHER_HAND[n]); }}
+      <LetterPracticeView handBox={false} initial={LETTERS24.indexOf(OTHER_HAND[0])} pick={() => { const n = Math.min(idx + 1, 2); setIdx(n); return LETTERS24.indexOf(OTHER_HAND[n]); }}
         onResult={(r, t, alert) => setRes((x) => { const y = [...x, { target: LETTERS24[t], result: r.resultado, handAlert: alert }]; onRecord(y); return y; })} />
     </section>
   );

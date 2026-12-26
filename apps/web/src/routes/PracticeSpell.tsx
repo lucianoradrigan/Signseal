@@ -8,6 +8,8 @@ import { Button, CHOSEN } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { letterIndex, SPELL_WORDS } from "@/lib/letters";
 import { logHeld } from "@/lib/logBuilders";
+import { letterStage } from "@/lib/stage";
+import { useHandBox } from "@/lib/useHandBox";
 import { useLettersEngine } from "@/lib/useLetters";
 import { useRuntime } from "@/lib/useRuntime";
 import { cn } from "@/lib/utils";
@@ -26,12 +28,14 @@ export function SpellView({ words = SPELL_WORDS, onDone, avatar = false }: { wor
   const [custom, setCustom] = useState("");
   const video = useRef<HTMLVideoElement>(null);
   const rt = useRuntime("letters", video, true);
-  const { engine, frame } = useLettersEngine(rt);
+  const { engine, seen } = useLettersEngine(rt);
   const [word, setWord] = useState(words[0]);
   const [rhythm, setRhythm] = useState<Rhythm>("beginner");
   const [running, setRunning] = useState(false);
   const [results, setResults] = useState<HeldLetter[]>([]);
   const [beat, setBeat] = useState(0);
+  // al terminar de ajustar, la palabra empieza de nuevo
+  const box = useHandBox(true, video, rt, engine, { pause: () => { setRunning(false); return running; }, resume: () => setRunning(true) });
 
   useEffect(() => {
     if (!engine || !running) return;
@@ -59,7 +63,7 @@ export function SpellView({ words = SPELL_WORDS, onDone, avatar = false }: { wor
       <h1 className="text-title">{t("practice.spell")}</h1>
       <RuntimeGate state={rt.state} retry={rt.retry} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <CameraStage video={video} framing={frame?.framing ?? null} needs="hand" tele={rt.tele} />
+        <CameraStage video={video} state={letterStage(running && cur < word.length ? "attempt" : "idle", seen, word[cur])} item={running ? word[cur] : null} box={box} seen={seen} tele={rt.tele} />
         <section className="space-y-4">
           <div className="flex flex-wrap gap-4">
             <label className="flex flex-col gap-1 text-sm font-medium">{t("practice.spellWord")}
@@ -119,7 +123,7 @@ export function SpellView({ words = SPELL_WORDS, onDone, avatar = false }: { wor
           )}
           {!running && results.length >= word.length && results.length > 0 && <p role="status" className="text-heading">{t("practice.spellFinished")}</p>}
           {!running ? (
-            <Button size="lg" disabled={rt.state.status !== "ready"} onClick={() => setRunning(true)} data-testid="start">{t("practice.start")}</Button>
+            <Button size="lg" disabled={rt.state.status !== "ready" || box?.adjusting} onClick={() => setRunning(true)} data-testid="start">{t("practice.start")}</Button>
           ) : (
             <Button variant="outline" onClick={() => setRunning(false)}>{t("practice.stop")}</Button>
           )}

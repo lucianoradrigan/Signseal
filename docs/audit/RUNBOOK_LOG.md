@@ -843,3 +843,20 @@
 - **Pruebas:** typecheck pasa · unitarias 1 179 y las mismas 3 omitidas · API 131 · analizador 5 · builds local y publicable · E2E 61 sobre el código final; otras 104 antes del último ajuste, sin repetir.
 - **No cubierto:** cámara real, la pestaña del navegador a la vista y el rendimiento (M10).
 - **Siguiente paso exacto:** M04, recuadro ajustable y estados visibles.
+
+## M04 / Práctica manos libres — Recuadro ajustable y estados visibles (2026-12-26, `ecd8258` → commit de M04)
+
+- **Resultado:** cumple "Listo cuando". Detalle y tabla por punto en `ml/estado/M04.md`.
+- **Cambios:**
+  - `LettersEngine.setBox`: una mano fuera del recuadro cuenta como si no hubiera mano, con el motivo `fuera_del_recuadro`. `restart()` empieza el intento de nuevo.
+  - `useHandBox.ts`, `HandBox.tsx` y `stage.ts`: ajuste con ratón, dedo o teclado, preajustes, Reset, y estados de §5.4 en `CameraStage`. La letra va dentro de la cámara.
+  - Lo usan Practice letters, Letter speed, Practice words y la prueba guiada, salvo "Other hand". "Reset local data" borra también los recuadros.
+  - `/dev/stage` (solo en desarrollo) y `ml/capturas.mjs --estados`. Decisiones en D-ML-05.
+- **Evidencia:**
+  - `practica_recuadro.spec.ts`: 15 pasan. Puntos sintéticos a 5 px de cada límite, buscados en una captura y comparados con el recuadro dibujado, en 16:9, 4:3 y vertical, con y sin espejo.
+  - 12 errores introducidos a propósito: los 12 detectados.
+  - 12 capturas de los estados (blanco, negro y detalle, en cuatro tamaños), miradas todas; 0 cortes.
+  - `pnpm contrast`: 52 combinaciones pasan, 9 nuevas. `docs/contraste.json` estaba atrasado: regenerado.
+- **Pruebas:** typecheck y build pasan · unitarias 1 216 y las mismas 3 omitidas · API 131 · analizador 5 · E2E 117 (91 y 26, en dos tandas). `/dev/stage` no aparece en el build. Archivos privados y modelos: mismas huellas.
+- **No cubierto:** cámara real; preajustes sin ajustar con capturas reales; `ready`, `holding` y `paused` no salen todavía en ninguna pantalla (M06); `?roi=crop`, opcional, no se hizo.
+- **Siguiente paso exacto:** M05, distribución de las pantallas de práctica.

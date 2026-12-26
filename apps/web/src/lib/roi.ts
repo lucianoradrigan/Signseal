@@ -29,20 +29,26 @@ export function toCamera(r: Rect, frame: Size, stage: Size, mirror: boolean): Ro
 const MIN = 0.25;
 const minSize = (frame: Size): Size => { const m = MIN * Math.min(frame.w, frame.h); return { w: m / frame.w, h: m / frame.h }; };
 
-/** Dentro del cuadro y con el tamaño mínimo. Si solo se movió, conserva el tamaño: al llegar al borde, se detiene. */
-export function clampRoi(r: Roi, frame: Size): Roi {
-  const min = minSize(frame), w = clamp(r.w, min.w, 1), h = clamp(r.h, min.h, 1);
-  return { x: clamp(r.x, 0, 1 - w), y: clamp(r.y, 0, 1 - h), w, h };
+const WHOLE: Roi = { x: 0, y: 0, w: 1, h: 1 };
+/** Lo que se ve del cuadro: `object-cover` recorta una cámara 4:3 o vertical. El recuadro no sale de aquí, para que siempre se vea lo que cuenta. */
+export function visibleRoi(frame: Size, stage: Size, mirror: boolean): Roi {
+  return toCamera({ x: 0, y: 0, w: stage.w, h: stage.h }, frame, stage, mirror);
+}
+/** Dentro de `area` (el cuadro, o lo que se ve de él) y con el tamaño mínimo. Si solo se movió, conserva el tamaño: al llegar al borde, se detiene. */
+export function clampRoi(r: Roi, frame: Size, area: Roi = WHOLE): Roi {
+  const min = minSize(frame), w = clamp(r.w, Math.min(min.w, area.w), area.w), h = clamp(r.h, Math.min(min.h, area.h), area.h);
+  return { x: clamp(r.x, area.x, area.x + area.w - w), y: clamp(r.y, area.y, area.y + area.h - h), w, h };
 }
 /** Cambio de tamaño de `from` (válido) a `to`: el borde que no se movió se queda quieto, aunque el otro llegue a un límite. */
-export function resizeRoi(from: Roi, to: Roi, frame: Size): Roi {
+export function resizeRoi(from: Roi, to: Roi, frame: Size, area: Roi = WHOLE): Roi {
   const min = minSize(frame);
-  const axis = (a0: number, len0: number, a: number, len: number, m: number): [number, number] => {
+  const axis = (a0: number, len0: number, a: number, len: number, m: number, lo: number, hi: number): [number, number] => {
     const b0 = a0 + len0, b = a + len;
-    if (Math.abs(a - a0) > Math.abs(b - b0)) { const p = clamp(a, 0, b0 - m); return [p, b0 - p]; }
-    return [a0, clamp(b, a0 + m, 1) - a0];
+    if (Math.abs(a - a0) > Math.abs(b - b0)) { const p = clamp(a, lo, b0 - m); return [p, b0 - p]; }
+    return [a0, clamp(b, a0 + m, hi) - a0];
   };
-  const [x, w] = axis(from.x, from.w, to.x, to.w, min.w), [y, h] = axis(from.y, from.h, to.y, to.h, min.h);
+  const [x, w] = axis(from.x, from.w, to.x, to.w, Math.min(min.w, area.w), area.x, area.x + area.w);
+  const [y, h] = axis(from.y, from.h, to.y, to.h, Math.min(min.h, area.h), area.y, area.y + area.h);
   return { x, y, w, h };
 }
 

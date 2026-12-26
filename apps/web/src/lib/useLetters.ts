@@ -1,24 +1,38 @@
 import { useEffect, useRef, useState } from "react";
 import { LettersEngine, type LetterFrame } from "@signseal/vision";
+import type { HandSeen } from "./stage";
 import type { useRuntime } from "./useRuntime";
 import { useSettings } from "@/store/settings";
 
-/** Crea el motor de letras cuando el runtime y la cámara están listos. */
+const RANK: Record<HandSeen, number> = { none: 0, outside: 1, in: 2 };
+/** cuadros seguidos (0,27 s) para dar la mano por perdida: MediaPipe a veces la suelta un cuadro y el letrero parpadearía */
+const AWAY = 8;
+/** Dónde se ve la mano. Aparecer o entrar en el recuadro se nota al instante; salir o perderse, tras `AWAY` cuadros. */
+export function handTracker() {
+  let seen: HandSeen | null = null, away = 0;
+  return (f: Pick<LetterFrame, "present" | "outside">): HandSeen => {
+    const now: HandSeen = f.present ? "in" : f.outside ? "outside" : "none";
+    away = seen && RANK[now] < RANK[seen] ? away + 1 : 0;
+    if (away === 0 || away >= AWAY) { seen = now; away = 0; }
+    return seen!;
+  };
+}
+
+/** Crea el motor de letras cuando el runtime y la cámara están listos. `seen` cambia con la mano, no con cada cuadro. */
 export function useLettersEngine(r: ReturnType<typeof useRuntime>) {
   const hand = useSettings((s) => s.dominantHand);
   const engine = useRef<LettersEngine | null>(null);
-  const [frame, setFrame] = useState<LetterFrame | null>(null);
+  const [seen, setSeen] = useState<HandSeen | null>(null);
   const [ladder, setLadder] = useState(0);
   const [live, setLive] = useState<LettersEngine | null>(null);
   useEffect(() => {
     if (r.state.status !== "ready" || !r.runtime.current || !r.camera.current) return;
     const e = new LettersEngine(r.runtime.current, r.camera.current, { dominant: hand }, setLadder);
     engine.current = e;
-    let last = 0;
-    const off = e.on((f) => { const now = performance.now(); if (f.decision || f.held?.length || now - last > 100) { last = now; setFrame(f); } });
+    const track = handTracker(), off = e.on((f) => setSeen(track(f)));
     e.start();
     setLive(e);
-    return () => { off(); e.close(); engine.current = null; setLive(null); };
+    return () => { off(); e.close(); engine.current = null; setLive(null); setSeen(null); };
   }, [r.state.status, hand, r.runtime, r.camera]);
-  return { engine: live, frame, ladder };
+  return { engine: live, seen, ladder };
 }

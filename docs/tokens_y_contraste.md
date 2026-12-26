@@ -26,9 +26,13 @@ I1 e I2 (`teal-*`, `amber-*`, `rose-*`, `moss-*`) y `ok-*` siguen como **alias**
 | `detect`: detectando | #7a4d00 | #fff4c2 | #a86a00 | #ffc93d |
 | `success`: acierto | #0b6b3a | #dcf5e6 | #12834a | #5ee08f |
 | `retry`: reintento, baja fidelidad | #9a3a22 | #fdeae4 | #c65a3f | #ffab95 |
+| `idle`: sin mano o en espera | — | — | — | #ffffff |
+| `paused`: en pausa | — | — | — | #cdc8db |
 
 - **Sobre la cámara**, siempre encima de `scrim`, `rgb(20 10 46 / .78)`. Con la imagen blanca detrás queda en #48405c. `pnpm contrast` calcula ese
   peor caso desde el token: si alguien baja la opacidad, falla.
+- **Recuadro de la mano:** línea del color `-video` sobre una orilla `brand-950`, para que se lea con cualquier imagen detrás. Cada estado cambia
+  también de ícono, texto y tipo de borde (`LOOK`, en `components/CameraStage.tsx`). El verde es solo del acierto. Se ven todos en `/dev/stage`.
 - **Elegido dentro de un grupo:** `CHOSEN` (`components/ui/button.tsx`), fondo `active-bg` y borde `active-line`. No va lleno.
 - **Foco:** contorno `brand-700`, de 3 px. **Clase `.hl`:** fondo `hl-100`, borde izquierdo `hl-500` y texto `hl-ink`.
 - **Avatares públicos:** la camiseta de Woman es #5b2dc4 y la de Man #3d1d86.
@@ -44,6 +48,7 @@ Atkinson Hyperlegible Next 5.3.1, una sola familia, servida desde el mismo orige
 | `text-title` | 1,75 a 2,5rem / 1,15 | 700 | Título de página |
 | `text-heading` | 1,25rem / 1,3 | 650 | Sección |
 | `text-body` | 1rem / 1,55 | 400 | Texto |
+| `text-state` | 1,125 a 2rem / 1,2 | 650 | Estado dentro de la cámara; crece con ella (`cqw`) |
 | `text-label` | 0,875rem / 1,4 | 550 | Botones pequeños y etiquetas |
 
 - `tabular-nums` en tiempos, contadores, ritmos y porcentajes.
@@ -96,21 +101,30 @@ Solo se animan `transform` y `opacity`. Los colores cambian de golpe.
 | active-line | paper | #5b2dc4 / #ffffff | 8.02:1 | 3:1 | sí | marca o activo: borde sobre blanco |
 | active-line | active-bg | #5b2dc4 / #eee8fb | 6.71:1 | 3:1 | sí | marca o activo: borde sobre su fondo |
 | active-video | scrim-blanco | #c9b6ff / #48405c | 5.37:1 | 5:1 | sí | marca o activo: sobre la cámara, con imagen blanca detrás |
+| active-video | brand-950 | #c9b6ff / #24124f | 9.12:1 | 3:1 | sí | marca o activo: borde del recuadro, claro sobre su orilla oscura |
 | detect-ink | detect-bg | #7a4d00 / #fff4c2 | 6.57:1 | 4.5:1 | sí | detectando: texto |
 | detect-ink | paper | #7a4d00 / #ffffff | 7.27:1 | 4.5:1 | sí | detectando: texto sobre blanco |
 | detect-line | paper | #a86a00 / #ffffff | 4.44:1 | 3:1 | sí | detectando: borde sobre blanco |
 | detect-line | detect-bg | #a86a00 / #fff4c2 | 4.01:1 | 3:1 | sí | detectando: borde sobre su fondo |
 | detect-video | scrim-blanco | #ffc93d / #48405c | 6.32:1 | 5:1 | sí | detectando: sobre la cámara, con imagen blanca detrás |
+| detect-video | brand-950 | #ffc93d / #24124f | 10.73:1 | 3:1 | sí | detectando: borde del recuadro, claro sobre su orilla oscura |
 | success-ink | success-bg | #0b6b3a / #dcf5e6 | 5.74:1 | 4.5:1 | sí | acierto: texto |
 | success-ink | paper | #0b6b3a / #ffffff | 6.61:1 | 4.5:1 | sí | acierto: texto sobre blanco |
 | success-line | paper | #12834a / #ffffff | 4.80:1 | 3:1 | sí | acierto: borde sobre blanco |
 | success-line | success-bg | #12834a / #dcf5e6 | 4.17:1 | 3:1 | sí | acierto: borde sobre su fondo |
 | success-video | scrim-blanco | #5ee08f / #48405c | 5.79:1 | 5:1 | sí | acierto: sobre la cámara, con imagen blanca detrás |
+| success-video | brand-950 | #5ee08f / #24124f | 9.84:1 | 3:1 | sí | acierto: borde del recuadro, claro sobre su orilla oscura |
 | retry-ink | retry-bg | #9a3a22 / #fdeae4 | 6.02:1 | 4.5:1 | sí | reintento: texto |
 | retry-ink | paper | #9a3a22 / #ffffff | 6.99:1 | 4.5:1 | sí | reintento: texto sobre blanco |
 | retry-line | paper | #c65a3f / #ffffff | 4.25:1 | 3:1 | sí | reintento: borde sobre blanco |
 | retry-line | retry-bg | #c65a3f / #fdeae4 | 3.66:1 | 3:1 | sí | reintento: borde sobre su fondo |
 | retry-video | scrim-blanco | #ffab95 / #48405c | 5.32:1 | 5:1 | sí | reintento: sobre la cámara, con imagen blanca detrás |
+| retry-video | brand-950 | #ffab95 / #24124f | 9.03:1 | 3:1 | sí | reintento: borde del recuadro, claro sobre su orilla oscura |
+| idle-video | scrim-blanco | #ffffff / #48405c | 9.71:1 | 5:1 | sí | sin mano o en espera: sobre la cámara, con imagen blanca detrás |
+| idle-video | brand-950 | #ffffff / #24124f | 16.48:1 | 3:1 | sí | sin mano o en espera: borde del recuadro, claro sobre su orilla oscura |
+| paused-video | scrim-blanco | #cdc8db / #48405c | 5.95:1 | 5:1 | sí | en pausa: sobre la cámara, con imagen blanca detrás |
+| paused-video | brand-950 | #cdc8db / #24124f | 10.11:1 | 3:1 | sí | en pausa: borde del recuadro, claro sobre su orilla oscura |
+| brand-950 | paper | #24124f / #ffffff | 16.48:1 | 3:1 | sí | orilla oscura del recuadro, con imagen blanca detrás |
 
 Prohibido (texto amarillo sobre blanco): hl-500 1.68:1, hl-300 1.3:1
 

@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/card";
 import { randomLetter } from "@/lib/letters";
 import { logLetter } from "@/lib/logBuilders";
+import { letterStage } from "@/lib/stage";
+import { useHandBox } from "@/lib/useHandBox";
 import { useLettersEngine } from "@/lib/useLetters";
 import { useRuntime } from "@/lib/useRuntime";
 import { practiceMachine } from "@/machines/practice";
@@ -26,7 +28,7 @@ export function SpeedView({ seconds, onDone, avatar = false }: { seconds?: numbe
   const [round, setRound] = useState(0);              // rondas empezadas: cada una tiene su propio reloj
   const video = useRef<HTMLVideoElement>(null);
   const rt = useRuntime("letters", video, true);
-  const { engine, frame } = useLettersEngine(rt);
+  const { engine, seen } = useLettersEngine(rt);
   const [state, send] = useMachine(practiceMachine, { input: { target: randomLetter(), timeoutMs: 15000 } });
   const [times, setTimes] = useState<{ letter: string; s: number | null; best: boolean }[]>([]);
   const record = useSettings((s) => s.recordSpeed);
@@ -34,6 +36,15 @@ export function SpeedView({ seconds, onDone, avatar = false }: { seconds?: numbe
   const target = state.context.target;
   const done = seconds ? timeUp && !state.matches("attempting") : times.length >= ROUND;
   useEffect(() => { if (done) onDone?.(times); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+  const box = useHandBox(true, video, rt, engine, {
+    pause: () => {
+      const running = state.matches("attempting");
+      if (seconds && !done) { setRound(0); setTimes([]); send({ type: "STOP" }); return false; }     // el reloj de la ronda no se detiene: se empieza otra
+      if (running) send({ type: "STOP" });
+      return running;
+    },
+    resume: () => send({ type: "START" }),
+  }), adjusting = !!box?.adjusting;
   const startRound = () => {
     setTimes([]); setTimeUp(false); setRound((n) => n + 1); send({ type: "START" });
   };
@@ -60,10 +71,10 @@ export function SpeedView({ seconds, onDone, avatar = false }: { seconds?: numbe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.value]);
   useEffect(() => {
-    if (done || !(state.matches("success") || state.matches("feedback"))) return;
+    if (done || adjusting || !(state.matches("success") || state.matches("feedback"))) return;
     const id = setTimeout(() => send({ type: "NEXT", target: randomLetter(target) }), 900);
     return () => clearTimeout(id);
-  }, [state.value, done, target, send]);
+  }, [state.value, done, adjusting, target, send]);
 
   return (
     <div className="space-y-6">
@@ -71,12 +82,12 @@ export function SpeedView({ seconds, onDone, avatar = false }: { seconds?: numbe
       <h1 className="text-title">{t("practice.speed")}</h1>
       <RuntimeGate state={rt.state} retry={rt.retry} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <CameraStage video={video} framing={frame?.framing ?? null} needs="hand" tele={rt.tele} />
+        <CameraStage video={video} state={letterStage(done ? "idle" : state.matches("attempting") ? "attempt" : state.matches("success") ? "success" : state.matches("feedback") ? "miss" : "idle", seen, LETTERS24[target], true)}
+          item={done ? null : LETTERS24[target]} box={box} seen={seen} tele={rt.tele} />
         <section className="space-y-4">
-          {!done && <p data-testid="target-letter" key={target} aria-live="polite" className="animate-next w-[1.1em] shrink-0 text-center text-target text-brand-900">{LETTERS24[target]}</p>}
           {avatar && !done && <div data-testid="avatar-help" className="max-w-sm"><LetterAvatar text={LETTERS24[target]} rate={1} /></div>}
           {state.matches("waiting") && (
-            <Button size="lg" disabled={rt.state.status !== "ready"} onClick={startRound} data-testid="start">{t("practice.speedGo")}</Button>
+            <Button size="lg" disabled={rt.state.status !== "ready" || adjusting} onClick={startRound} data-testid="start">{t("practice.speedGo")}</Button>
           )}
           {state.matches("attempting") && !done && <p className="text-muted">{t("practice.hold")}</p>}
           {bests[LETTERS24[target]] !== undefined && !done && (

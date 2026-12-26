@@ -163,9 +163,9 @@
     {
       "fg": "ok-700",
       "bg": "ok-100",
-      "fg_hex": "#2f6a1d",
-      "bg_hex": "#e3f1d8",
-      "ratio": 5.57,
+      "fg_hex": "#0b6b3a",
+      "bg_hex": "#dcf5e6",
+      "ratio": 5.74,
       "min": 4.5,
       "pass": true,
       "use": "resultado correcto (con ícono y texto)"
@@ -209,6 +209,316 @@
       "min": 4.5,
       "pass": true,
       "use": "texto principal dentro de una pista"
+    },
+    {
+      "fg": "field",
+      "bg": "paper",
+      "fg_hex": "#77708c",
+      "bg_hex": "#ffffff",
+      "ratio": 4.69,
+      "min": 3,
+      "pass": true,
+      "use": "borde de campos y opciones; interruptor apagado"
+    },
+    {
+      "fg": "muted",
+      "bg": "active-bg",
+      "fg_hex": "#5a5470",
+      "bg_hex": "#eee8fb",
+      "ratio": 5.98,
+      "min": 4.5,
+      "pass": true,
+      "use": "texto secundario dentro de la opción elegida"
+    },
+    {
+      "fg": "active-ink",
+      "bg": "active-bg",
+      "fg_hex": "#24124f",
+      "bg_hex": "#eee8fb",
+      "ratio": 13.79,
+      "min": 4.5,
+      "pass": true,
+      "use": "marca o activo: texto"
+    },
+    {
+      "fg": "active-ink",
+      "bg": "paper",
+      "fg_hex": "#24124f",
+      "bg_hex": "#ffffff",
+      "ratio": 16.48,
+      "min": 4.5,
+      "pass": true,
+      "use": "marca o activo: texto sobre blanco"
+    },
+    {
+      "fg": "active-line",
+      "bg": "paper",
+      "fg_hex": "#5b2dc4",
+      "bg_hex": "#ffffff",
+      "ratio": 8.02,
+      "min": 3,
+      "pass": true,
+      "use": "marca o activo: borde sobre blanco"
+    },
+    {
+      "fg": "active-line",
+      "bg": "active-bg",
+      "fg_hex": "#5b2dc4",
+      "bg_hex": "#eee8fb",
+      "ratio": 6.71,
+      "min": 3,
+      "pass": true,
+      "use": "marca o activo: borde sobre su fondo"
+    },
+    {
+      "fg": "active-video",
+      "bg": "scrim-blanco",
+      "fg_hex": "#c9b6ff",
+      "bg_hex": "#48405c",
+      "ratio": 5.37,
+      "min": 5,
+      "pass": true,
+      "use": "marca o activo: sobre la cámara, con imagen blanca detrás"
+    },
+    {
+      "fg": "active-video",
+      "bg": "brand-950",
+      "fg_hex": "#c9b6ff",
+      "bg_hex": "#24124f",
+      "ratio": 9.12,
+      "min": 3,
+      "pass": true,
+      "use": "marca o activo: borde del recuadro, claro sobre su orilla oscura"
+    },
+    {
+      "fg": "detect-ink",
+      "bg": "detect-bg",
+      "fg_hex": "#7a4d00",
+      "bg_hex": "#fff4c2",
+      "ratio": 6.57,
+      "min": 4.5,
+      "pass": true,
+      "use": "detectando: texto"
+    },
+    {
+      "fg": "detect-ink",
+      "bg": "paper",
+      "fg_hex": "#7a4d00",
+      "bg_hex": "#ffffff",
+      "ratio": 7.27,
+      "min": 4.5,
+      "pass": true,
+      "use": "detectando: texto sobre blanco"
+    },
+    {
+      "fg": "detect-line",
+      "bg": "paper",
+      "fg_hex": "#a86a00",
+      "bg_hex": "#ffffff",
+      "ratio": 4.44,
+      "min": 3,
+      "pass": true,
+      "use": "detectando: borde sobre blanco"
+    },
+    {
+      "fg": "detect-line",
+      "bg": "detect-bg",
+      "fg_hex": "#a86a00",
+      "bg_hex": "#fff4c2",
+      "ratio": 4.01,
+      "min": 3,
+      "pass": true,
+      "use": "detectando: borde sobre su fondo"
+    },
+    {
+      "fg": "detect-video",
+      "bg": "scrim-blanco",
+      "fg_hex": "#ffc93d",
+      "bg_hex": "#48405c",
+      "ratio": 6.32,
+      "min": 5,
+      "pass": true,
+      "use": "detectando: sobre la cámara, con imagen blanca detrás"
+    },
+    {
+      "fg": "detect-video",
+      "bg": "brand-950",
+      "fg_hex": "#ffc93d",
+      "bg_hex": "#24124f",
+      "ratio": 10.73,
+      "min": 3,
+      "pass": true,
+      "use": "detectando: borde del recuadro, claro sobre su orilla oscura"
+    },
+    {
+      "fg": "success-ink",
+      "bg": "success-bg",
+      "fg_hex": "#0b6b3a",
+      "bg_hex": "#dcf5e6",
+      "ratio": 5.74,
+      "min": 4.5,
+      "pass": true,
+      "use": "acierto: texto"
+    },
+    {
+      "fg": "success-ink",
+      "bg": "paper",
+      "fg_hex": "#0b6b3a",
+      "bg_hex": "#ffffff",
+      "ratio": 6.61,
+      "min": 4.5,
+      "pass": true,
+      "use": "acierto: texto sobre blanco"
+    },
+    {
+      "fg": "success-line",
+      "bg": "paper",
+      "fg_hex": "#12834a",
+      "bg_hex": "#ffffff",
+      "ratio": 4.8,
+      "min": 3,
+      "pass": true,
+      "use": "acierto: borde sobre blanco"
+    },
+    {
+      "fg": "success-line",
+      "bg": "success-bg",
+      "fg_hex": "#12834a",
+      "bg_hex": "#dcf5e6",
+      "ratio": 4.17,
+      "min": 3,
+      "pass": true,
+      "use": "acierto: borde sobre su fondo"
+    },
+    {
+      "fg": "success-video",
+      "bg": "scrim-blanco",
+      "fg_hex": "#5ee08f",
+      "bg_hex": "#48405c",
+      "ratio": 5.79,
+      "min": 5,
+      "pass": true,
+      "use": "acierto: sobre la cámara, con imagen blanca detrás"
+    },
+    {
+      "fg": "success-video",
+      "bg": "brand-950",
+      "fg_hex": "#5ee08f",
+      "bg_hex": "#24124f",
+      "ratio": 9.84,
+      "min": 3,
+      "pass": true,
+      "use": "acierto: borde del recuadro, claro sobre su orilla oscura"
+    },
+    {
+      "fg": "retry-ink",
+      "bg": "retry-bg",
+      "fg_hex": "#9a3a22",
+      "bg_hex": "#fdeae4",
+      "ratio": 6.02,
+      "min": 4.5,
+      "pass": true,
+      "use": "reintento: texto"
+    },
+    {
+      "fg": "retry-ink",
+      "bg": "paper",
+      "fg_hex": "#9a3a22",
+      "bg_hex": "#ffffff",
+      "ratio": 6.99,
+      "min": 4.5,
+      "pass": true,
+      "use": "reintento: texto sobre blanco"
+    },
+    {
+      "fg": "retry-line",
+      "bg": "paper",
+      "fg_hex": "#c65a3f",
+      "bg_hex": "#ffffff",
+      "ratio": 4.25,
+      "min": 3,
+      "pass": true,
+      "use": "reintento: borde sobre blanco"
+    },
+    {
+      "fg": "retry-line",
+      "bg": "retry-bg",
+      "fg_hex": "#c65a3f",
+      "bg_hex": "#fdeae4",
+      "ratio": 3.66,
+      "min": 3,
+      "pass": true,
+      "use": "reintento: borde sobre su fondo"
+    },
+    {
+      "fg": "retry-video",
+      "bg": "scrim-blanco",
+      "fg_hex": "#ffab95",
+      "bg_hex": "#48405c",
+      "ratio": 5.32,
+      "min": 5,
+      "pass": true,
+      "use": "reintento: sobre la cámara, con imagen blanca detrás"
+    },
+    {
+      "fg": "retry-video",
+      "bg": "brand-950",
+      "fg_hex": "#ffab95",
+      "bg_hex": "#24124f",
+      "ratio": 9.03,
+      "min": 3,
+      "pass": true,
+      "use": "reintento: borde del recuadro, claro sobre su orilla oscura"
+    },
+    {
+      "fg": "idle-video",
+      "bg": "scrim-blanco",
+      "fg_hex": "#ffffff",
+      "bg_hex": "#48405c",
+      "ratio": 9.71,
+      "min": 5,
+      "pass": true,
+      "use": "sin mano o en espera: sobre la cámara, con imagen blanca detrás"
+    },
+    {
+      "fg": "idle-video",
+      "bg": "brand-950",
+      "fg_hex": "#ffffff",
+      "bg_hex": "#24124f",
+      "ratio": 16.48,
+      "min": 3,
+      "pass": true,
+      "use": "sin mano o en espera: borde del recuadro, claro sobre su orilla oscura"
+    },
+    {
+      "fg": "paused-video",
+      "bg": "scrim-blanco",
+      "fg_hex": "#cdc8db",
+      "bg_hex": "#48405c",
+      "ratio": 5.95,
+      "min": 5,
+      "pass": true,
+      "use": "en pausa: sobre la cámara, con imagen blanca detrás"
+    },
+    {
+      "fg": "paused-video",
+      "bg": "brand-950",
+      "fg_hex": "#cdc8db",
+      "bg_hex": "#24124f",
+      "ratio": 10.11,
+      "min": 3,
+      "pass": true,
+      "use": "en pausa: borde del recuadro, claro sobre su orilla oscura"
+    },
+    {
+      "fg": "brand-950",
+      "bg": "paper",
+      "fg_hex": "#24124f",
+      "bg_hex": "#ffffff",
+      "ratio": 16.48,
+      "min": 3,
+      "pass": true,
+      "use": "orilla oscura del recuadro, con imagen blanca detrás"
     }
   ],
   "forbidden": [

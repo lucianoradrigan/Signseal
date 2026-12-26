@@ -11,5 +11,10 @@ Decisiones tomadas para no detener el trabajo. Si no dices nada, quedan así.
 | P-ML-05 | "Low accuracy" se ve en coral, no en rojo | El documento deja el rojo solo para errores y borrar datos | `components/SignPlayer.tsx`: `tone="coral"` → `tone="rose"` en `fidelity-low` |
 | P-ML-06 | La pestaña, la vista y la velocidad elegidas ya no van llenas de violeta: fondo claro y borde | Así lo lleno es solo la acción principal | `components/ui/button.tsx`: `CHOSEN` |
 | P-ML-07 | El botón "Start camera" dice "Start practice" | La cámara ya está encendida cuando aparece (H15) | `i18n/en.ts`: `practice.start` |
+| P-ML-08 | Con la mano izquierda, la letra tapa parte del recuadro y de tu mano | El documento fija la letra abajo a la izquierda para todos. Mírala en el punto 14 de §9 | `components/CameraStage.tsx`: en la caja de `target-letter`, `left-3` → `right-3`; en el botón `adjust-box`, `right-3` → `left-3`, solo si `dominantHand` es `left` |
+| P-ML-09 | Si tu mano se ve fuera del recuadro, dice "Your hand is outside the box" | El texto del documento era el mismo que cuando no se ve ninguna mano | `components/CameraStage.tsx`: en `StatePill`, quitar `s.outside ? "outside" :` |
+| P-ML-10 | La prueba guiada también usa el recuadro, salvo en "Other hand" | Así prueba lo mismo que se practica | `routes/PracticeLetters.tsx`, `PracticeSpeed.tsx` y `PracticeSpell.tsx`: el primer valor de `useHandBox` en `false` cuando no hay `avatar` |
+| P-ML-11 | En Practice words, ajustar el recuadro empieza la palabra de nuevo | Provisional: M08 cambia esa pantalla | `routes/PracticeSpell.tsx`: `useHandBox` |
+| P-ML-12 | "You're well framed" ya no es verde en ninguna pantalla | El verde queda solo para el acierto (H2) | `components/CameraStage.tsx`: en `FramingStage`, `bg-neutral-100 text-ink` → `bg-success-bg text-success-ink` |
 
 Las rutas son relativas a `apps/web/src/`.

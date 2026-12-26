@@ -56,7 +56,13 @@ const PAIRS = [
     [`${k}-line`, "paper", 3, `${use}: borde sobre blanco`],
     [`${k}-line`, `${k}-bg`, 3, `${use}: borde sobre su fondo`],
     [`${k}-video`, "scrim-blanco", 5, `${use}: sobre la cámara, con imagen blanca detrás`],
+    [`${k}-video`, "brand-950", 3, `${use}: borde del recuadro, claro sobre su orilla oscura`],
   ]),
+  ...[["idle", "sin mano o en espera"], ["paused", "en pausa"]].flatMap(([k, use]) => [
+    [`${k}-video`, "scrim-blanco", 5, `${use}: sobre la cámara, con imagen blanca detrás`],
+    [`${k}-video`, "brand-950", 3, `${use}: borde del recuadro, claro sobre su orilla oscura`],
+  ]),
+  ["brand-950", "paper", 3, "orilla oscura del recuadro, con imagen blanca detrás"],
 ];
 const rows = PAIRS.map(([fg, bg, min, use]) => {
   const r = ratio(resolve(fg), resolve(bg));

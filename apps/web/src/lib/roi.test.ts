@@ -1,6 +1,6 @@
 /** Recuadro (M02): lo que se ve y lo que usa el motor es lo mismo, con cualquier cámara, escenario y espejo. */
 import { describe, expect, it } from "vitest";
-import { clampRoi, inRoi, type PresetId, presetRoi, resizeRoi, type Roi, roiKey, type Size, toCamera, toScreen } from "@/lib/roi";
+import { clampRoi, inRoi, type PresetId, presetRoi, resizeRoi, type Roi, roiKey, type Size, toCamera, toScreen, visibleRoi } from "@/lib/roi";
 
 const CAMARAS: [string, Size][] = [["16:9", { w: 1280, h: 720 }], ["4:3", { w: 640, h: 480 }], ["vertical", { w: 720, h: 1280 }]];
 const ESCENARIOS: [string, Size][] = [["16:9", { w: 800, h: 450 }], ["3:4", { w: 390, h: 520 }], ["ancho", { w: 1000, h: 400 }]];
@@ -67,6 +67,29 @@ describe("límites", () => {
       cerca(clampRoi(d, frame), d);                                                                             // ya cumplía los límites
       if (q === 0) { expect(d.w).toBeCloseTo(c.w, 9); expect(d.h).toBeCloseTo(c.h, 9); }
       c = d;
+    }
+  });
+});
+
+describe("lo que se ve de la cámara (M04)", () => {
+  it("con la misma forma se ve entera; una vertical en un escenario ancho pierde arriba y abajo", () => {
+    cerca(visibleRoi({ w: 960, h: 540 }, { w: 800, h: 450 }, true), { x: 0, y: 0, w: 1, h: 1 });
+    cerca(visibleRoi({ w: 720, h: 1280 }, { w: 800, h: 450 }, false), { x: 0, y: (1 - 81 / 256) / 2, w: 1, h: 81 / 256 });
+  });
+  it.each(CASOS)("todo preajuste, y cualquier arrastre, queda dentro de la pantalla: $caso", ({ frame, stage, mirror }) => {
+    const area = visibleRoi(frame, stage, mirror), r = azar(23);
+    const dentro = (c: Roi) => {
+      const p = toScreen(c, frame, stage, mirror);
+      expect(p.x).toBeGreaterThanOrEqual(-1e-6); expect(p.y).toBeGreaterThanOrEqual(-1e-6);
+      expect(p.x + p.w).toBeLessThanOrEqual(stage.w + 1e-6); expect(p.y + p.h).toBeLessThanOrEqual(stage.h + 1e-6);
+      expect(p.w).toBeGreaterThan(20); expect(p.h).toBeGreaterThan(20);
+    };
+    for (const id of ["laptop", "webcam", "mobile"] as PresetId[]) for (const hand of ["left", "right"] as const) dentro(clampRoi(presetRoi(id, frame, hand), frame, area));
+    let c = clampRoi(presetRoi("laptop", frame, "right"), frame, area);
+    for (let i = 0; i < 200; i++) {
+      const p = toScreen(c, frame, stage, mirror), dx = (r() - 0.5) * 900, dy = (r() - 0.5) * 900;
+      c = i % 2 ? clampRoi(toCamera({ ...p, x: p.x + dx, y: p.y + dy }, frame, stage, mirror), frame, area) : resizeRoi(c, toCamera({ ...p, w: p.w + dx, h: p.h + dy }, frame, stage, mirror), frame, area);
+      dentro(c);
     }
   });
 });
