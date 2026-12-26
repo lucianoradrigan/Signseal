@@ -49,10 +49,11 @@ export class LetterRelease {
   private n = 0;
   /** `from`: la mano isótropa con que se aceptó la vez anterior; null si no se conoce, y entonces moverse no basta */
   constructor(private from: number[][] | null) {}
+  get done(): boolean { return this.n >= RELEASE_FRAMES; }
   /** Devuelve true cuando ya se soltó. Hasta entonces, ninguna ventana cuenta. */
   push(hand: number[][] | null, shown: boolean): boolean {
     if (this.n < RELEASE_FRAMES) this.n = !hand || !shown || this.moved(hand) ? this.n + 1 : 0;
-    return this.n >= RELEASE_FRAMES;
+    return this.done;
   }
   private moved(h: number[][]): boolean {
     const f = this.from;

@@ -110,7 +110,7 @@ test("sin violaciones de accesibilidad en ningún estado", async ({ page }) => {
   await page.getByTestId("end").click(); await expect(page.getByTestId("session-score")).toHaveText("1 of 2 words signed"); expect(await violaciones(page), "resumen").toEqual([]);
 });
 
-test("con una cámara vertical pide una laptop y apaga la cámara (D3)", async ({ page }) => {
+for (const guiada of [false, true]) test(`con una cámara vertical pide una laptop y apaga la cámara (D3)${guiada ? ", también en la prueba guiada" : ""}`, async ({ page }) => {
   await sinAvatar(page);
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => {
@@ -118,17 +118,24 @@ test("con una cámara vertical pide una laptop y apaga la cámara (D3)", async (
       const s = c.captureStream(30), p = s.getVideoTracks()[0]; p.getSettings = () => ({ width: 540, height: 960 }); (window as unknown as { __pista: MediaStreamTrack }).__pista = p; return s;
     };
   });
-  await page.goto("/practice/words"); const bajar = page.getByTestId("words-download"), pide = page.getByTestId("laptop-only");
+  if (guiada) await hastaSenas(page); else await page.goto("/practice/words");
+  const bajar = page.getByTestId("words-download"), pide = page.getByTestId("laptop-only");
   await expect(bajar.or(pide).first()).toBeVisible(); if (await bajar.isVisible()) await bajar.getByRole("button").click();
   await expect(pide).toBeVisible({ timeout: 120_000 });
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __pista: MediaStreamTrack }).__pista.readyState)).toBe("ended");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __pista: MediaStreamTrack }).__pista.readyState), { timeout: 10_000 }).toBe("ended");
+  await expect(pide).toBeVisible();
 });
 
-test("la prueba guiada sigue de a una seña, con Next y Try again", async ({ page }) => {
-  await sinAvatar(page); await page.goto("/test-drive");
+/** prueba guiada, hasta el paso de las señas */
+async function hastaSenas(page: Page) {
+  await page.goto("/test-drive");
   await page.getByTestId("td-consent-log").check(); await page.getByTestId("td-start").click();
   for (const s of ["camera", "letters", "speed", "spell", "text"]) { await expect(page.getByTestId("td-step")).toHaveAttribute("data-step", s); await page.getByTestId(s === "text" ? "td-next" : "td-skip").click(); }
   await expect(page.getByTestId("td-step")).toHaveAttribute("data-step", "words");
+}
+
+test("la prueba guiada sigue de a una seña, con Next y Try again", async ({ page }) => {
+  await sinAvatar(page); await hastaSenas(page);
   const bajar = page.getByTestId("words-download"), empezar = page.getByTestId("start"); await expect(bajar.or(empezar).first()).toBeVisible(); if (await bajar.isVisible()) await bajar.getByRole("button").click();
   await expect(empezar).toBeEnabled({ timeout: 120_000 }); await page.waitForFunction(() => !!window.__signsealBody); await hacer(page, "reposo");
   const w = (await palabra(page).textContent())!; await empezar.click(); await page.waitForTimeout(500); await hacer(page, { sena: w });

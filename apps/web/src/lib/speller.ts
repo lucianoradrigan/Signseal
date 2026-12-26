@@ -31,8 +31,12 @@ export class WordRun {
   private k = 0; private wait: LetterRelease | null = null;
   /** la letra es la misma de antes y la mano todavía no la soltó */
   release = false;
-  constructor(readonly word: string, private th: LetterTh, readonly beats: Beats | null) {
+  /** la última letra, si salió: la palabra siguiente puede empezar con ella (CAT, TEA) */
+  private tail: { target: number; wait: LetterRelease } | null = null;
+  constructor(readonly word: string, private th: LetterTh, readonly beats: Beats | null, before: WordRun | null = null) {
     this.letters = [...word]; this.targets = this.letters.map(letterIndex); this.tracks = this.letters.map(() => this.fresh());
+    const b = before?.tail;
+    if (!beats && b?.target === this.targets[0] && !b.wait.done) { this.wait = b.wait; this.release = true; }
   }
   private fresh(): Track { return { win: new LetterWindow(this.th), n: 0, seconds: null, skipped: false, cut: false, best: null, early: null }; }
 
@@ -60,11 +64,16 @@ export class WordRun {
     const tr = this.tracks[i];
     if (this.beats) { this.beats.push(f.at, now, true); if (this.state(i, now) === "ok") tr.seconds = tr.n / 30; return; }
     tr.seconds = tr.n / 30;
+    if (i === this.letters.length - 1) this.tail = { target: this.targets[i], wait: new LetterRelease(f.hand) };
     this.next(this.targets[i + 1] === this.targets[i] ? new LetterRelease(f.hand) : null);
   }
   private next(wait: LetterRelease | null) { this.k++; this.wait = wait; this.release = !!wait; }
   /** Un cuadro de fuera del intento (en pausa, en la cuenta): soltar la letra también vale ahí. */
-  idle(f: LetterFrame) { if (this.wait) this.release = !this.wait.push(f.hand, showsLetter(isOpenHand(f.hand) ? null : f.probs, this.targets[this.k])); }
+  idle(f: LetterFrame) {
+    const probs = isOpenHand(f.hand) ? null : f.probs;
+    if (this.wait) this.release = !this.wait.push(f.hand, showsLetter(probs, this.targets[this.k]));
+    this.tail?.wait.push(f.hand, showsLetter(probs, this.tail.target));
+  }
 
   /** Sin metrónomo no hay límite de tiempo: saltar es la única forma de fallar una letra, y de no quedarse atascado en ella. */
   skip() { if (this.beats || this.k >= this.letters.length) return; this.tracks[this.k].skipped = true; this.next(null); }
@@ -122,7 +131,8 @@ export class SpellFeed {
   onWord: (word: string, letters: Spelled[], whole: boolean) => void = () => {};
   /** barra de la cámara: el avance de la mano abierta que empieza o sigue */
   bar = 0;
-  private run: WordRun | null = null; private phase: SessionPhase = "idle"; private words: SpellView["words"] = [];
+  /** `before`: la palabra anterior, hasta que empieza la siguiente */
+  private run: WordRun | null = null; private before: WordRun | null = null; private phase: SessionPhase = "idle"; private words: SpellView["words"] = [];
   private gesture = new SessionGesture(); private opened: number | null = null; private doneAt: number | null = null;
   private listeners = new Set<() => void>();
 
@@ -138,8 +148,8 @@ export class SpellFeed {
     const phase = phaseOf(this.actor.getSnapshot().value), was = this.phase;
     if (phase === was) return;
     this.phase = phase;
-    if (phase === "countdown" && (was === "armed" || was === "summary")) { this.run = null; this.words = []; }
-    else if ((was === "success" || was === "miss") && phase !== "summary") this.run = null;                  // viene otra palabra
+    if (phase === "countdown" && (was === "armed" || was === "summary")) { this.run = this.before = null; this.words = []; }
+    else if ((was === "success" || was === "miss") && phase !== "summary") { this.before = this.run; this.run = null; }      // viene otra palabra
     if (phase === "countdown" && this.run) { this.doneAt = null; this.run.resume(now + LEAD_MS); }
     else if ((phase === "countdown" || phase === "attempting") && !this.run) this.begin(now);
     else if (phase === "paused") { this.clicks?.cancel(); this.run?.pause(this.opened ?? now); }
@@ -149,7 +159,7 @@ export class SpellFeed {
   }
   private begin(now: number) {
     const word = currentItem(this.ctx)!;
-    this.doneAt = null; this.run = new WordRun(word, this.th, this.tempo && new Beats(now + LEAD_MS, this.tempo, word.length));
+    this.doneAt = null; this.run = new WordRun(word, this.th, this.tempo && new Beats(now + LEAD_MS, this.tempo, word.length), this.before); this.before = null;
   }
   private finish(now: number, whole: boolean) {
     const { word } = this.run!, letters = this.run!.spelled(now);
@@ -160,7 +170,7 @@ export class SpellFeed {
   push(f: LetterFrame, now = performance.now()) {
     const r = this.run;
     // con metrónomo decide la hora del cuadro, aunque llegue cuando ya suena la letra siguiente o la sesión está en pausa
-    if (r?.beats || (this.phase === "attempting" && f.attemptId === this.ctx.attemptId)) r?.push(f, now); else r?.idle(f);
+    if (r?.beats || (this.phase === "attempting" && f.attemptId === this.ctx.attemptId)) r?.push(f, now); else (r ?? this.before)?.idle(f);
     const waiting = isWaiting(this.phase), fired = this.gesture.push(f.t, isOpenHand(f.hand), waiting);
     this.bar = waiting ? this.gesture.progress : 0;
     if (fired) { this.opened = f.at - PAUSE_MS; this.onGesture(); this.opened = null; }

@@ -33,9 +33,9 @@ function Inner({ targets, onResult, cat, signs }: WordsProps & { cat: Catalog; s
   const { t } = useTranslation();
   const lim = useLimitations().data;
   const classes = cat.manifest.modelos.m2_palabras_v4.classes as string[];
-  const { go, notice } = useWordDownload(cat);
+  const { go, notice } = useWordDownload(cat), [portrait, setPortrait] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
-  const rt = useRuntime("words", video, go);
+  const rt = useRuntime("words", video, go && !portrait);
   const { engine, frame } = useWordsEngine(rt);
   const mirrored = useSettings((s) => s.dominantHand) === "left";
   const seq = useRef(0);
@@ -51,7 +51,6 @@ function Inner({ targets, onResult, cat, signs }: WordsProps & { cat: Catalog; s
   const target = state.context.target;
   const [handAlert, setHandAlert] = useState(false);
   const [signed, setSigned] = useState(0);
-  const [portrait, setPortrait] = useState(false);
   const [logId, setLogId] = useState<string | null>(null);
 
   useEffect(() => { if (rt.state.status === "ready") setPortrait(isPortraitCamera(rt.camera.current?.track)); }, [rt.state.status, rt.camera]);

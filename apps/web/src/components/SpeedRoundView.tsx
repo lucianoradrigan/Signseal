@@ -37,7 +37,7 @@ export function SpeedRoundView({ seconds, onDone }: { seconds: number; onDone?: 
   useEffect(() => { if (done) onDone?.(times); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   const box = useHandBox(true, video, rt, engine, {
     // el reloj de la ronda no se detiene: al ajustar el recuadro se empieza otra
-    pause: () => { if (!done) { setRound(0); setTimes([]); send({ type: "STOP" }); } return false; },
+    pause: () => { if (!done) { setRound(0); setTimeUp(false); setTimes([]); send({ type: "STOP" }); } return false; },
     resume: () => {},
   }), adjusting = !!box?.adjusting;
   const startRound = () => {

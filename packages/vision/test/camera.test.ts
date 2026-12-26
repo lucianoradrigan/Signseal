@@ -55,6 +55,15 @@ describe("keepAwake", () => {
     await keepAwake(ac.signal); expect(release).not.toHaveBeenCalled();
     ac.abort(); expect(release).toHaveBeenCalledTimes(1);
   });
+  it("al volver a la pestaña lo pide de nuevo, porque el navegador lo soltó al ocultarla; después de salir, no", async () => {
+    const doc = Object.assign(new EventTarget(), { hidden: false }), ver = (hidden: boolean) => { doc.hidden = hidden; doc.dispatchEvent(new Event("visibilitychange")); return turno(); };
+    vi.stubGlobal("document", doc);
+    const locks: { release: ReturnType<typeof vi.fn> }[] = [], ac = new AbortController(); request.mockImplementation(async () => { const l = { release: vi.fn(async () => {}) }; locks.push(l); return l; });
+    await keepAwake(ac.signal); await ver(true); expect(locks).toHaveLength(1);
+    await ver(false); expect(locks).toHaveLength(2);
+    ac.abort(); expect(locks[1].release).toHaveBeenCalledTimes(1);
+    await ver(true); await ver(false); expect(locks).toHaveLength(2);
+  });
   it("sin Wake Lock o si se niega, sigue sin error", async () => {
     request.mockRejectedValue(new DOMException("no", "NotAllowedError")); await keepAwake(new AbortController().signal);
     vi.stubGlobal("navigator", {}); await keepAwake(new AbortController().signal);

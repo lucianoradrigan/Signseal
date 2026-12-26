@@ -79,6 +79,7 @@ test("la barra espaciadora empieza, pausa y sigue; con el foco en el reproductor
   await conVista(page, "woman"); await abrirConManos(page, "/practice/letters?letter=F");
   const jugador = page.getByTestId("sign-player"); await expect(jugador).toHaveAttribute("data-avatar", "ready", { timeout: 90_000 });
   const y = () => page.evaluate(() => scrollY), alto = await y();
+  await page.getByRole("link", { name: "Practice letters" }).focus();                                           // así queda el foco al llegar por la pestaña
   await page.keyboard.press("Space"); await en(page, "count");
   await page.keyboard.press("Space"); await en(page, "paused");
   await page.keyboard.down("Space"); for (let i = 0; i < 5; i++) await page.keyboard.down("Space"); await page.keyboard.up("Space");        // sostenida: una vez

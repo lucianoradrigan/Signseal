@@ -128,3 +128,16 @@ test("si el navegador no deja guardar, la práctica sigue y compara con lo de la
   for (let i = 1; i <= 5; i++) await hacer(page, `${i} of 5`);
   await expect(id(page, "session-score")).toHaveText("5 of 5 letters signed"); await expect(id(page, "session-times")).toHaveText(/^Building your baseline/); expect(errores).toEqual([]);
 });
+
+test("ronda de 30 s de la prueba guiada: ajustar el recuadro con el tiempo cumplido empieza otra, y no anota una ronda vacía (M11)", async ({ page }) => {
+  await sinAvatar(page); await page.goto("/test-drive"); await page.getByTestId("td-consent-log").check(); await page.getByTestId("td-start").click();
+  for (const s of ["camera", "letters"]) { await expect(page.getByTestId("td-step")).toHaveAttribute("data-step", s); await page.getByTestId("td-skip").click(); }
+  await expect(page.getByTestId("state-frame")).toBeVisible({ timeout: 90_000 }); await page.waitForFunction(() => !!window.__signsealHands); await poner(page, null);
+  const queda = page.getByText("Round of 30 s", { exact: false }), fin = page.getByTestId("speed-done");
+  await page.getByTestId("start").click(); await expect(queda).toBeVisible();
+  await page.waitForTimeout(5000); await poner(page, await page.getByTestId("target-letter").textContent()); await expect(page.getByTestId("speed-times").locator("li")).toHaveCount(1); await poner(page, null);   // así, a los 30 s hay una letra a medias
+  await expect(page.getByTestId("speed-times").locator("li")).toHaveCount(2, { timeout: 25_000 }); await expect(queda).toBeVisible(); await expect(queda).toHaveCount(0, { timeout: 20_000 }); await expect(fin).toHaveCount(0);
+  await page.getByTestId("adjust-box").click(); await page.waitForTimeout(500); await expect(fin).toHaveCount(0);
+  await page.keyboard.press("Escape"); await expect(fin).toHaveCount(0); await expect(page.getByTestId("start")).toBeEnabled();
+  await page.getByTestId("start").click(); await expect(queda).toBeVisible();
+});

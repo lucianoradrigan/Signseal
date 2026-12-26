@@ -7,8 +7,8 @@ import { type RefObject, useCallback, useEffect, useRef } from "react";
 import { type PauseReason, phaseOf, sessionMachine, type SessionOptions, type SessionPhase } from "@/machines/session";
 
 export const isRunning = (p: SessionPhase) => p === "countdown" || p === "attempting" || p === "success" || p === "miss";
-/** en ellos la barra espaciadora ya hace algo */
-const OWN_SPACE = "button, input, textarea, select, a, summary, [contenteditable]";
+/** en ellos la barra espaciadora ya hace algo; en un enlace, no: al llegar por una pestaña, el foco queda en ella */
+const OWN_SPACE = "button, input, textarea, select, summary, [contenteditable]";
 
 interface Options {
   /** cámara y modelos listos */

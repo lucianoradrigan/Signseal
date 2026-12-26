@@ -133,6 +133,15 @@ describe("a qué intento pertenece cada cuadro (H11)", () => {
     m.capturado(antes); await m.dar(mano(0.2)); expect(m.vistos.at(-1)).toMatchObject({ attemptId: 1, frameIndex: 1, decision: null });
     m.capturado(performance.now() + 1); await m.dar(mano(0.2)); expect(m.vistos.at(-1)).toMatchObject({ attemptId: 2, frameIndex: 2 });
   });
+  it("a pocos cuadros por segundo, los puntos de la rejilla anteriores a la letra son de la anterior: ni entran en su ventana ni cuentan en su tiempo (M11)", async () => {
+    const m = motor(), t0 = performance.now() - 2000; m.e.attempt(B, 1);
+    m.capturado(t0); await m.dar(mano(0.2));
+    m.e.attempt(B, 2); const desde = performance.now(); m.vistos.length = 0;                             // la letra 2 aparece aquí
+    // el cuadro siguiente se capturó 40 ms después y llega 200 ms después del anterior: la rejilla rellena 6 puntos, y solo 2 son posteriores
+    m.saltar(5); m.capturado(desde + 40); await m.dar(mano(0.2));
+    expect(m.vistos.map((f) => [f.attemptId, f.at >= desde])).toEqual([...veces(4, nada()).map(() => [1, false]), [2, true], [2, true]]);
+    expect(m.e.elapsed).toBeCloseTo(2 / 30, 9); expect(m.e.attemptRaw).toHaveLength(2); expect(ultima(m.vistos)).toBeNull();
+  });
   it("en el deletreo, un cuadro de la palabra anterior lleva el número de esa palabra", async () => {
     const m = motor(true); m.e.follow(1);
     await m.dar(...veces(4, mano(0.2)));

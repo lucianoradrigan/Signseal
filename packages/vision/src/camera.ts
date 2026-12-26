@@ -48,11 +48,18 @@ export function processSize(w: number, h: number, maxSide = 960): [number, numbe
   return [Math.round((w * maxSide) / s), Math.round((h * maxSide) / s)];
 }
 
-/** Wake Lock hasta que `signal` se cancele (si el navegador lo permite); si llega después de salir, se suelta al recibirlo. */
+/**
+ * Wake Lock hasta que `signal` se cancele (si el navegador lo permite); si llega después de salir, se suelta al recibirlo. El navegador lo suelta al
+ * ocultar la pestaña: al volver se pide otra vez, porque en una sesión manos libres nadie toca el teclado y la pantalla se apagaría.
+ */
 export async function keepAwake(signal: AbortSignal): Promise<void> {
-  try {
-    const lock = await (navigator as any).wakeLock?.request("screen");
-    const release = () => { void lock?.release?.(); };
-    if (signal.aborted) release(); else signal.addEventListener("abort", release, { once: true });
-  } catch { /* sin Wake Lock la práctica sigue igual */ }
+  const ask = async () => {
+    try {
+      const lock = await (navigator as any).wakeLock?.request("screen");
+      const release = () => { void lock?.release?.(); };
+      if (signal.aborted) release(); else signal.addEventListener("abort", release, { once: true });
+    } catch { /* sin Wake Lock la práctica sigue igual */ }
+  };
+  if (!signal.aborted) globalThis.document?.addEventListener("visibilitychange", () => { if (!document.hidden) void ask(); }, { signal });
+  await ask();
 }

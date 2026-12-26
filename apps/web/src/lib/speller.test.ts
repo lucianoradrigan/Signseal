@@ -174,6 +174,13 @@ describe("sin metrónomo", () => {
     const q = await hastaLaDoble(); q.pasar(300, () => "C"); q.pasar(1000, () => "O"); expect(q.f.view.letter).toBe(3);
     const r = await hastaLaDoble(); r.a.send({ type: "PAUSE", by: "button" }); r.pasar(400); r.a.send({ type: "RESUME" }); r.hasta("attempting", () => "O"); r.pasar(1000, () => "O"); expect(r.f.view.letter).toBe(3);
   });
+  it("si la palabra siguiente empieza con la letra en que terminó la anterior, también hay que soltarla (M11)", async () => {
+    const p = await pantalla(["CAT", "TEA"], null); p.empezar(); p.hasta("success", p.bien); p.hasta("attempting", () => "T"); expect(p.palabra()).toBe("TEA");
+    p.pasar(5000, () => "T"); expect(p.f.view).toMatchObject({ letter: 0, release: true });
+    p.pasar(300); expect(p.f.view.release).toBe(false); p.pasar(1000, () => "T"); expect(p.f.view.letter).toBe(1);
+    const q = await pantalla(["CAT", "TEA"], null); q.empezar(); q.hasta("success", q.bien); q.pasar(500); q.hasta("attempting", () => "T"); q.pasar(1000, () => "T"); expect(q.f.view).toMatchObject({ letter: 1, release: false });   // soltarla entre las dos también vale
+    const r = await pantalla(["CAT", "DOG"], null); r.empezar(); r.hasta("success", r.bien); r.hasta("attempting", () => "T"); expect(r.f.view.release).toBe(false); r.pasar(1000, () => "D"); expect(r.f.view.letter).toBe(1);
+  });
   it("cada letra espera lo que haga falta y la palabra termina sola; la siguiente empieza a los 2 s, sin cuenta", async () => {
     const p = await pantalla(["CAT", "DOG"], null); p.empezar(); p.hasta("attempting"); p.pasar(30_000, () => "B"); expect(p.f.view).toMatchObject({ letter: 0, beat: -1 });
     p.hasta("success", p.bien); const t = performance.now(); p.hasta("attempting"); expect(performance.now() - t).toBeCloseTo(2000, -2); expect(p.palabra()).toBe("DOG"); expect(sonidos).toEqual([]);

@@ -67,8 +67,9 @@ export class LettersEngine {
     rt.vision.onLandmarks((o) => { this.receive(o); });
   }
   /**
-   * Un cuadro ya procesado por MediaPipe; `sent`, cuándo se capturó. Su intento se anota aquí, antes de esperar al modelo: el capturado antes de
-   * que empezara el actual es del anterior, y no entra en la ventana nueva (H11).
+   * Un cuadro ya procesado por MediaPipe; `sent`, cuándo se capturó. El intento de cada punto de la rejilla se anota aquí, antes de esperar al modelo:
+   * el anterior al comienzo del actual es del intento anterior, y ni entra en la ventana nueva (H11) ni cuenta en su tiempo. Va punto por punto porque,
+   * a pocos cuadros por segundo, un cuadro trae varios, y los primeros pueden ser de antes de que apareciera la letra.
    */
   receive(o: VisionOut, sent = this.pump.sentAt.get(o.seq)) {
     const shot = sent ?? performance.now();
@@ -79,10 +80,10 @@ export class LettersEngine {
       const actual = o.handLabel === "Left" ? "left" : "right";
       if (actual === this.opts.dominant) this.handSeen.declared++; else this.handSeen.other++;
     }
-    const run = sent !== undefined && sent < this.run.since ? this.before : this.run, epoch = this.epoch, grid = this.res.push(o.ts, o.hand!);
+    const now = this.run, before = this.before, epoch = this.epoch, grid = this.res.push(o.ts, o.hand!);
     grid.forEach((g, i) => {
-      const t = this.res.t - ((grid.length - 1 - i) * 1000) / 30;
-      this.chain = this.chain.then(() => this.step(g, o.w, o.h, { t, at: shot - (o.ts - t), run, epoch, sent }));
+      const t = this.res.t - ((grid.length - 1 - i) * 1000) / 30, at = shot - (o.ts - t), run = sent !== undefined && at < now.since ? before : now;
+      this.chain = this.chain.then(() => this.step(g, o.w, o.h, { t, at, run, epoch, sent }));
     });
   }
   start() { this.pump.start(); }
