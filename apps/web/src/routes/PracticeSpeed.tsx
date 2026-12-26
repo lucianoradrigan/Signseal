@@ -68,34 +68,34 @@ export function SpeedView({ seconds, onDone, avatar = false }: { seconds?: numbe
   return (
     <div className="space-y-6">
       <PracticeTabs />
-      <h1 className="text-3xl font-semibold">{t("practice.speed")}</h1>
+      <h1 className="text-title">{t("practice.speed")}</h1>
       <RuntimeGate state={rt.state} retry={rt.retry} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <CameraStage video={video} framing={frame?.framing ?? null} needs="hand" tele={rt.tele} />
         <section className="space-y-4">
-          {!done && <p data-testid="target-letter" key={target} aria-live="polite" className="animate-next font-display text-8xl font-semibold text-teal-900">{LETTERS24[target]}</p>}
+          {!done && <p data-testid="target-letter" key={target} aria-live="polite" className="animate-next w-[1.1em] shrink-0 text-center text-target text-brand-900">{LETTERS24[target]}</p>}
           {avatar && !done && <div data-testid="avatar-help" className="max-w-sm"><LetterAvatar text={LETTERS24[target]} rate={1} /></div>}
           {state.matches("waiting") && (
             <Button size="lg" disabled={rt.state.status !== "ready"} onClick={startRound} data-testid="start">{t("practice.speedGo")}</Button>
           )}
           {state.matches("attempting") && !done && <p className="text-muted">{t("practice.hold")}</p>}
           {bests[LETTERS24[target]] !== undefined && !done && (
-            <p className="text-sm">{t("practice.speedBest")}: {bests[LETTERS24[target]].toFixed(2)} {t("common.seconds")}</p>
+            <p className="text-sm tabular-nums">{t("practice.speedBest")}: {bests[LETTERS24[target]].toFixed(2)} {t("common.seconds")}</p>
           )}
           <Card>
             <ol className="space-y-2" aria-label={t("practice.speedTime")}>
               {times.map((x, i) => (
                 <li key={i} className="flex items-center justify-between gap-3">
-                  <span className="font-display text-2xl">{x.letter}</span>
-                  <span>{x.s === null ? t("practice.result.sin_evidencia") : t("practice.speedDone", { s: x.s.toFixed(2) })}</span>
+                  <span className="w-[1.1em] text-center text-2xl font-semibold">{x.letter}</span>
+                  <span className="tabular-nums">{x.s === null ? t("practice.result.sin_evidencia") : t("practice.speedDone", { s: x.s.toFixed(2) })}</span>
                   {x.best && <Badge tone="moss">{t("practice.speedNew")}</Badge>}
                 </li>
               ))}
             </ol>
           </Card>
-          {seconds && state.matches("attempting") && !timeUp && <p className="text-sm text-muted" aria-live="off">Round of {seconds} s: sign as many letters as you can.</p>}
+          {seconds && state.matches("attempting") && !timeUp && <p className="text-sm tabular-nums text-muted" aria-live="off">Round of {seconds} s: sign as many letters as you can.</p>}
           {done && !seconds && <Button onClick={() => { setTimes([]); send({ type: "NEXT", target: randomLetter(target) }); }}>{t("practice.retry")}</Button>}
-          {done && seconds && <p role="status" className="text-xl font-semibold" data-testid="speed-done">Time! {times.filter((x) => x.s !== null).length} letters signed.</p>}
+          {done && seconds && <p role="status" className="text-heading tabular-nums" data-testid="speed-done">Time! {times.filter((x) => x.s !== null).length} letters signed.</p>}
         </section>
       </div>
     </div>

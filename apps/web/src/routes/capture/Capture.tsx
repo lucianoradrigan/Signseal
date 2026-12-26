@@ -49,7 +49,7 @@ export default function Capture() {
     <Wrap title="Research recording session">
       <Notice tone="amber">This page is for an invited research recording (T3). It is not part of practice.</Notice>
       <label className="block max-w-sm"><span className="mb-1 block font-medium">Capture key</span>
-        <input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} className="min-h-12 w-full rounded-xl border border-black/15 px-3" /></label>
+        <input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} className="min-h-12 w-full rounded-xl border border-field px-3" /></label>
       {keyErr && <Notice role="alert" tone="rose">{keyErr}</Notice>}
       <Button onClick={checkKey} disabled={!key} data-testid="key-continue">Continue</Button>
     </Wrap>
@@ -91,7 +91,7 @@ export default function Capture() {
         </Notice>
       )}
       <label className="block max-w-sm"><span className="mb-1 block font-medium">Pseudonym (not your name or e-mail)</span>
-        <input value={pseudonym} onChange={(e) => setPseudonym(e.target.value.trim())} className="min-h-12 w-full rounded-xl border border-black/15 px-3" data-testid="pseudonym"
+        <input value={pseudonym} onChange={(e) => setPseudonym(e.target.value.trim())} className="min-h-12 w-full rounded-xl border border-field px-3" data-testid="pseudonym"
           aria-invalid={!!pseudonym && !pseudoOk} aria-describedby="pseudo-help" />
         <span id="pseudo-help" className="text-sm text-muted">3–64 letters, digits, "-" or "_".</span></label>
       <Radio legend="Dominant hand" value={dominant} set={setDominant} options={[["right", "Right"], ["left", "Left"]]} />
@@ -233,7 +233,7 @@ function Runner({ step, setStep, key_, consent, pseudonym, dominant, level, nive
           {step === "error" && <Notice role="alert" tone="rose">Something went wrong: {err}</Notice>}
           {step === "run" && it && (
             <>
-              <p className="text-sm text-muted">Item {idx + 1} of {plan.length} · block {it.bloque}</p>
+              <p className="text-sm tabular-nums text-muted">Item {idx + 1} of {plan.length} · block {it.bloque}</p>
               <Progress value={idx / plan.length} label="Session progress" />
               <p className={cn("rounded-2xl px-5 py-4 text-2xl font-semibold", phase === "rec" ? "bg-teal-900 text-paper" : "bg-teal-100")} data-testid="capture-prompt">
                 {phase === "idle" || phase === "paused" ? it.instruction : msg}
@@ -260,7 +260,7 @@ function Runner({ step, setStep, key_, consent, pseudonym, dominant, level, nive
           )}
           {step === "done" && result && (
             <Card className="space-y-3" data-testid="capture-done">
-              <h2 className="text-2xl font-semibold">Thank you!</h2>
+              <h2 className="text-heading">Thank you!</h2>
               <p>Your withdrawal code is shown <strong>only once</strong>. Keep it: it is the only way to delete your contribution.</p>
               <p className="break-all rounded-xl bg-teal-100 px-4 py-3 font-mono" data-testid="token">{result.token_retiro}</p>
               <p className="text-sm text-muted">Contribution id: <span className="font-mono" data-testid="contribution-id">{result.id}</span></p>
@@ -274,13 +274,13 @@ function Runner({ step, setStep, key_, consent, pseudonym, dominant, level, nive
 }
 
 function Wrap({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div className="max-w-5xl space-y-5"><h1 className="text-3xl font-semibold">{title}</h1>{children}</div>;
+  return <div className="max-w-5xl space-y-5"><h1 className="text-title">{title}</h1>{children}</div>;
 }
 function Radio<T extends string>({ legend, value, set, options }: { legend: string; value: T; set: (v: T) => void; options: [T, string][] }) {
   return (
     <fieldset><legend className="mb-2 font-medium">{legend}</legend>
       <div className="flex flex-wrap gap-2">{options.map(([v, l]) => (
-        <label key={v} className={cn("flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border-2 px-4", value === v ? "border-teal-900 bg-teal-100" : "border-black/10")}>
+        <label key={v} className={cn("flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border-2 px-4", value === v ? "border-brand-700 bg-brand-100" : "border-field")}>
           <input type="radio" className="sr-only" checked={value === v} onChange={() => set(v)} />{l}</label>))}</div>
     </fieldset>
   );

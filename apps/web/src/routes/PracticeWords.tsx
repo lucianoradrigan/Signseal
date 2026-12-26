@@ -113,9 +113,9 @@ function WordsInner({ targets, onResult }: WordsProps) {
   return (
     <div className="space-y-6">
       <PracticeTabs />
-      <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl font-semibold">{t("practice.words")}</h1><NcBadge /></div>
+      <div className="flex flex-wrap items-center gap-3"><h1 className="text-title">{t("practice.words")}</h1><NcBadge /></div>
       {!go && size && (
-        <Notice tone={meteredConnection() ? "amber" : "teal"} className="space-y-3" data-testid="words-download">
+        <Notice tone={meteredConnection() ? "amber" : "teal"} className="space-y-3 tabular-nums" data-testid="words-download">
           <p>{(meteredConnection() ? t("practice.wordsDownloadCellular", { mb: MB(size.br) }) : t("practice.wordsDownload", { mb: MB(size.br) }))}</p>
           <Button onClick={() => setAccepted(true)}>{t("practice.download")}</Button>
         </Notice>
@@ -125,7 +125,7 @@ function WordsInner({ targets, onResult }: WordsProps) {
         <CameraStage video={video} framing={go ? frame?.framing ?? null : null} needs="full" tele={rt.tele} />
         <section className="space-y-4">
           <h2 className="text-lg text-muted">{t("practice.targetWord")}</h2>
-          <p data-testid="target-word" className="font-display text-5xl font-semibold text-teal-900" aria-live="polite">{sign?.glosa ?? signId}</p>
+          <p data-testid="target-word" className="text-word text-brand-900" aria-live="polite">{sign?.glosa ?? signId}</p>
           {limitation && <Notice tone="amber">{t("practice.limitation", { reason: limitation.reason })}</Notice>}
           {clips.length > 0 && (
             <div className="space-y-1" data-testid="reference">

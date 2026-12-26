@@ -20,6 +20,11 @@ const lum = (hex) => {
 };
 export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
+// el velo sobre la cámara es translúcido: su peor caso es la imagen totalmente blanca detrás. Se calcula del token, así que bajarle la opacidad se nota aquí
+const [, cr, cg, cb, ca] = resolve("scrim").match(/rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/) ?? [];
+if (ca === undefined) throw new Error("--color-scrim debe ser rgb(r g b / a)");
+raw["scrim-blanco"] = "#" + [cr, cg, cb].map((c) => Math.round(c * ca + 255 * (1 - ca)).toString(16).padStart(2, "0")).join("");
+
 // [primer plano, fondo, mínimo, uso]
 const PAIRS = [
   ["ink", "paper", 4.5, "texto principal sobre blanco"],
@@ -43,6 +48,15 @@ const PAIRS = [
   ["paper", "bad-700", 4.5, "botón de peligro"],
   ["ink", "neutral-100", 4.5, "sin evidencia"],
   ["ink", "hl-100", 4.5, "texto principal dentro de una pista"],
+  ["field", "paper", 3, "borde de campos y opciones; interruptor apagado"],
+  ["muted", "active-bg", 4.5, "texto secundario dentro de la opción elegida"],
+  ...[["active", "marca o activo"], ["detect", "detectando"], ["success", "acierto"], ["retry", "reintento"]].flatMap(([k, use]) => [
+    [`${k}-ink`, `${k}-bg`, 4.5, `${use}: texto`],
+    [`${k}-ink`, "paper", 4.5, `${use}: texto sobre blanco`],
+    [`${k}-line`, "paper", 3, `${use}: borde sobre blanco`],
+    [`${k}-line`, `${k}-bg`, 3, `${use}: borde sobre su fondo`],
+    [`${k}-video`, "scrim-blanco", 5, `${use}: sobre la cámara, con imagen blanca detrás`],
+  ]),
 ];
 const rows = PAIRS.map(([fg, bg, min, use]) => {
   const r = ratio(resolve(fg), resolve(bg));

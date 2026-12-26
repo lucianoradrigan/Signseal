@@ -11,8 +11,8 @@ export function RuntimeGate({ state, retry }: { state: RuntimeState; retry: () =
   if (state.status === "loading") {
     return (
       <div className="space-y-2" aria-live="polite">
-        <p>{state.total > 1 ? t("practice.downloading", { done: `${MB(state.done)} MB`, total: `${MB(state.total)} MB` }) : t("practice.loading")}</p>
-        {state.total > 1 && <p className="text-xs text-muted">Downloaded once, then kept on this device for offline use.</p>}
+        <p className="tabular-nums">{state.total > 1 ? t("practice.downloading", { done: `${MB(state.done)} MB`, total: `${MB(state.total)} MB` }) : t("practice.loading")}</p>
+        {state.total > 1 && <p className="text-sm text-muted">Downloaded once, then kept on this device for offline use.</p>}
         <Progress value={state.total ? state.done / state.total : 0} label={t("practice.loading")} />
       </div>
     );
@@ -30,7 +30,7 @@ export function RuntimeGate({ state, retry }: { state: RuntimeState; retry: () =
           <Button variant="outline" onClick={retry}>{t("practice.retry")}</Button>
           <Link to="/status" className="inline-flex min-h-12 items-center underline underline-offset-2">Check browser support</Link>
         </div>
-        <details className="text-xs text-muted"><summary>Technical details</summary><code className="break-all">{state.message}</code></details>
+        <details className="text-sm text-muted"><summary>Technical details</summary><code className="break-all">{state.message}</code></details>
       </Notice>
     );
   }

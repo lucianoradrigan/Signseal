@@ -1297,6 +1297,18 @@ Los números de §5 no se tocaron. Esto es lo que se eligió donde el texto admi
 9. **`STOP`,** que no está en §5.3: M07 pide una salida. Va al resumen si hay resultados y, si no, a `armed`.
 10. **Preajustes del recuadro:** provisionales, elegidos por geometría. M04 los ajusta con capturas.
 
+## D-ML-04 — Sistema visual: lo que el documento dejaba abierto (M03, 2026-12-26)
+
+Los valores de §6 se copiaron tal cual. Esto es lo que se eligió. Los puntos 1, 2 y 4 los nota la persona: están en `ml/PENDIENTES.md`.
+
+1. **Una sola cosa llena de violeta por zona:** pestañas, vistas, velocidades y ritmos elegidos llevan fondo claro y borde violeta. Lleno queda el botón principal. Las listas (letras, palabras) conservan su elegido lleno: es lo único lleno ahí.
+2. **"Low accuracy" pasa de rojo a coral,** porque el rojo queda para errores y borrar datos. Sigue siendo distinto de "Not reviewed yet", que es amarillo (H5). También los avisos de `/review` que no son errores.
+3. **Resultados que piden repetir** ("this looked more like…", "needs adjustment") van en coral, no en ámbar: el ámbar queda para "detectando".
+4. **H16:** en el reproductor angosto, nombre y selector van en una fila encima del lienzo. Dentro taparían la cara. En el ancho siguen sobre el lienzo, en la misma fila.
+5. **Bordes de campos y opciones en `field` (4,69:1).** Antes, negro al 15 %, no llegaban a 3:1.
+6. **El manifiesto es `manifest.json`,** no `.webmanifest`: todos los servidores conocen su tipo. Abre como página normal (`display: browser`).
+7. **El verde de "You're well framed" sigue:** H2 es de M04, que cambia el recuadro completo.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

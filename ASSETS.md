@@ -1,5 +1,13 @@
 # ASSETS.md — Procedencia de recursos de SignSeal
 
+## Interfaz
+
+| Recurso | Dónde | Origen y licencia |
+|---|---|---|
+| Fuente Atkinson Hyperlegible Next 5.3.1 | paquete npm `@fontsource-variable/atkinson-hyperlegible-next`; la app usa `latin` y `latin-ext`, sin cursivas | Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors. **SIL OFL 1.1**: el texto va con cada build, en `apps/web/public/licenses/atkinson-hyperlegible-next.txt`. Aprobada en `APROBACIONES.md` |
+| La foca (ícono y mascota) | `apps/web/public/favicon.svg`, `apps/web/src/components/Seal.tsx` | Dibujo original del proyecto. SignSeal viene de *seal*, foca |
+| Íconos PNG | `apps/web/public/{apple-touch-icon,icon-192,icon-512}.png` | Generados desde `favicon.svg` con `node tools/icons/generar.mjs` |
+
 ## Avatar ASL
 
 _Copiado de `avatar_pack_v5/asl_avatar_claude_pack_v5/ASSETS.md` (2026-12-18). Las imágenes están en `docs/referencia/avatar_asl/` (ignorado por git); las rutas `assets/reference/...` del paquete corresponden a esa carpeta._

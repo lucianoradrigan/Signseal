@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/card";
 import { AUTHOR, checkKey, savedKey, savedWho, type Session } from "./api";
 
-export const BOX = "w-full rounded-xl border border-[#77708c] bg-white px-3 text-base";
+export const BOX = "w-full rounded-xl border border-field bg-white px-3 text-base";
 export function Gate({ onOpen, onOff, changing }: { onOpen: (s: Session) => void; onOff: () => void; /** ya estaba dentro: solo cambia quién revisa */ changing: boolean }) {
   const who = savedWho();
   const [key, setKey] = useState(savedKey), [author, setAuthor] = useState(who?.author ?? ""), [fluent, setFluent] = useState<boolean | null>(who?.fluent ?? null);
@@ -18,7 +18,7 @@ export function Gate({ onOpen, onOff, changing }: { onOpen: (s: Session) => void
   };
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <h1 className="text-3xl font-semibold">{changing ? "Who is reviewing?" : "Review signs"}</h1>
+      <h1 className="text-title">{changing ? "Who is reviewing?" : "Review signs"}</h1>
       <p className="text-muted">Watch how the 3D signer makes each letter and word, and write down what should change. Everything stays on this computer. The camera is not used.</p>
       <form className="space-y-5" onSubmit={enter} noValidate data-testid="review-gate">
         <label className="block max-w-sm"><span className="mb-1 block font-medium">Review key</span>
@@ -29,7 +29,7 @@ export function Gate({ onOpen, onOff, changing }: { onOpen: (s: Session) => void
         <fieldset><legend className="mb-1 font-medium">Are you fluent in ASL?</legend>
           <div className="flex flex-wrap gap-2">
             {([[true, "Yes", "yes"], [false, "No", "no"]] as const).map(([v, l, id]) => (
-              <label key={id} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl px-4 ring-1 ring-[#77708c]"><input type="radio" name="fluent" checked={fluent === v} onChange={() => setFluent(v)} className="h-5 w-5 accent-brand-700" data-testid={`fluent-${id}`} />{l}</label>
+              <label key={id} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl px-4 ring-1 ring-field"><input type="radio" name="fluent" checked={fluent === v} onChange={() => setFluent(v)} className="h-5 w-5 accent-brand-700" data-testid={`fluent-${id}`} />{l}</label>
             ))}
           </div>
           <p className="mt-1 text-sm text-muted">Only this yes or no is saved. A sign counts as validated only when someone fluent in ASL approves it.</p>

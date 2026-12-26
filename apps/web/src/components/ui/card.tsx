@@ -1,31 +1,33 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
+
+/** `teal`, `amber`, `rose` y `moss` son los nombres de I1; `coral` es "inténtalo otra vez" o "ojo con esto". `rose` queda para errores */
+const TONE = { teal: "bg-active-bg text-active-ink", amber: "bg-hl-100 text-hl-ink", coral: "bg-retry-bg text-retry-ink", rose: "bg-bad-100 text-bad-700", moss: "bg-success-bg text-success-ink" };
+export type Tone = keyof typeof TONE;
+
 export const Card = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("rounded-2xl bg-card p-5 shadow-sm ring-1 ring-black/5", className)} {...p} />
+  <div className={cn("rounded-2xl border border-line bg-card p-5", className)} {...p} />
 );
-export const Badge = ({ className, tone = "teal", ...p }: HTMLAttributes<HTMLSpanElement> & { tone?: "teal" | "amber" | "rose" | "moss" }) => (
-  <span className={cn("inline-flex items-center rounded-full px-3 py-1 text-sm font-medium",
-    { teal: "bg-teal-100 text-teal-950", amber: "bg-amber-100 text-hl-ink", rose: "bg-rose-100 text-rose-700", moss: "bg-moss-100 text-moss-700" }[tone], className)} {...p} />
+export const Badge = ({ className, tone = "teal", ...p }: HTMLAttributes<HTMLSpanElement> & { tone?: Tone }) => (
+  <span className={cn("inline-flex items-center rounded-full px-3 py-1 text-label", TONE[tone], className)} {...p} />
 );
 export function Progress({ value, label }: { value: number; label: string }) {
   const v = Math.max(0, Math.min(1, value));
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)}
-      className="h-3 w-full overflow-hidden rounded-full bg-teal-100">
-      <div className="h-full bg-teal-700 transition-[width]" style={{ width: `${v * 100}%` }} />
+      className="h-3 w-full overflow-hidden rounded-full bg-brand-100">
+      <div className="h-full origin-left bg-brand-700 transition-[transform] duration-(--dur-base) ease-out" style={{ transform: `scaleX(${v})` }} />
     </div>
   );
 }
-export function Notice({ tone = "teal", role = "status", className, ...p }: HTMLAttributes<HTMLDivElement> & { tone?: "teal" | "amber" | "rose" }) {
-  return <div role={role} className={cn("rounded-xl px-4 py-3",
-    { teal: "bg-teal-100 text-teal-950", amber: "bg-amber-100 text-hl-ink", rose: "bg-rose-100 text-rose-700" }[tone], className)} {...p} />;
+export function Notice({ tone = "teal", role = "status", className, ...p }: HTMLAttributes<HTMLDivElement> & { tone?: Tone }) {
+  return <div role={role} className={cn("rounded-2xl px-4 py-3", TONE[tone], className)} {...p} />;
 }
 export function Switch({ checked, onChange, label, id }: { checked: boolean; onChange: (v: boolean) => void; label: string; id: string }) {
   return (
     <button id={id} role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
-      className={cn("relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors min-h-8",
-        checked ? "bg-teal-700" : "bg-[#77708c]")}>
-      <span className={cn("inline-block h-6 w-6 rounded-full bg-white shadow transition-transform", checked ? "translate-x-7" : "translate-x-1")} />
+      className={cn("relative inline-flex h-8 min-h-8 w-14 shrink-0 items-center rounded-full", checked ? "bg-brand-700" : "bg-field")}>
+      <span className={cn("inline-block h-6 w-6 rounded-full bg-white transition-[transform] duration-(--dur-fast) ease-out", checked ? "[transform:translateX(1.75rem)]" : "[transform:translateX(.25rem)]")} />
     </button>
   );
 }

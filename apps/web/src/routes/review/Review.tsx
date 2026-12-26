@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Download, Search, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, GROUP, segment } from "@/components/ui/button";
 import { Card, Notice, Progress } from "@/components/ui/card";
 import { useCatalog, useDatos } from "@/lib/catalog";
 import type { AlphaEntry } from "@/lib/clips";
@@ -87,32 +87,32 @@ function Desk({ session, onLocked, onChange }: { session: Session; onLocked: () 
   return (
     <div className="space-y-6" data-testid="review-desk">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">Review signs</h1>
+        <h1 className="text-title">Review signs</h1>
         <p className="flex flex-wrap items-center gap-x-3 text-muted"><span data-testid="review-who">Reviewing as {session.author} · {session.fluent ? "fluent in ASL" : "not fluent in ASL"}</span><Button variant="ghost" className="min-h-11 px-3 text-sm" onClick={onChange}>Change</Button></p>
       </div>
       {items.isError && <Notice role="alert" tone="rose" className="flex flex-wrap items-center gap-3"><span className="flex-1">{String((items.error as Error).message)}</span><Button variant="outline" onClick={() => void items.refetch()}>Try again</Button></Notice>}
       {!ready && !items.isError && <p role="status">Loading the signs…</p>}
       {ready && L && W && <>
         <div className="grid gap-4 sm:grid-cols-2" data-testid="review-progress">
-          {([["letters", L], ["words", W]] as const).map(([n, p]) => <div key={n} className="space-y-1"><p className="font-medium">{p.reviewed} of {p.total.toLocaleString("en")} {n} reviewed <span className="font-normal text-muted">· {p.approved} approved</span></p><Progress value={p.total ? p.reviewed / p.total : 0} label={`${n} reviewed`} /></div>)}
+          {([["letters", L], ["words", W]] as const).map(([n, p]) => <div key={n} className="space-y-1"><p className="font-medium tabular-nums">{p.reviewed} of {p.total.toLocaleString("en")} {n} reviewed <span className="font-normal text-muted">· {p.approved} approved</span></p><Progress value={p.total ? p.reviewed / p.total : 0} label={`${n} reviewed`} /></div>)}
         </div>
         {waiting > 0 && <Notice tone="amber" className="flex flex-wrap items-center gap-3" data-testid="review-waiting"><span className="flex-1"><strong>{waiting} {waiting === 1 ? "sign is" : "signs are"} waiting for you:</strong> a correction was made, or there is a question.</span><Button variant="outline" onClick={goWaiting}>Show {waiting === 1 ? "it" : "them"}</Button></Notice>}
         {lost.length > 0 && <Notice role="alert" tone="rose" className="flex flex-wrap items-center gap-3"><span className="flex-1">Some text is only in this browser and was not saved. Open each sign to save it:</span>{lost.map((i) => { const t = all!.find((x) => keyOf(x) === keyOf(i)); return t && <Button key={keyOf(i)} variant="outline" onClick={() => { setKind(t.kind); pick(t, true); }}>{nameOf(t)}</Button>; })}</Notice>}
         <div className="grid gap-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
           <nav aria-label="Signs to review" className="lg:sticky lg:top-20 lg:self-start">
             <Card className="flex max-h-[24rem] flex-col gap-3 p-3 lg:max-h-[calc(100dvh-6rem)]">
-              <div role="group" aria-label="What to review" className="flex rounded-xl bg-white p-1 ring-1 ring-line">
-                {([["letter", "Letters"], ["sign", "Words"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => show(k, filter)} data-testid={`kind-${k}`} className={cn("min-h-11 flex-1 rounded-lg px-2 font-medium", kind === k ? "bg-brand-900 text-white" : "text-brand-900 hover:bg-brand-100")}>{l}</button>)}
+              <div role="group" aria-label="What to review" className={GROUP}>
+                {([["letter", "Letters"], ["sign", "Words"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => show(k, filter)} data-testid={`kind-${k}`} className={cn(segment(kind === k), "flex-1")}>{l}</button>)}
               </div>
               <label className="block text-sm font-medium">Show
                 <select value={filter} onChange={(e) => { const f = e.target.value as FilterId; show(kind, f, text); savePlace({ filter: f }); }} className={`${BOX} mt-1 min-h-11 font-normal`} data-testid="review-filter">{FILTERS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
               {kind === "sign" && <label className="relative block"><span className="sr-only">Find a word</span><Search aria-hidden className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-muted" />
                 <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a word…" className={`${BOX} min-h-11 pl-10`} data-testid="review-find" /></label>}
-              <p className="text-sm text-muted" aria-live="polite" data-testid="review-count">{left.toLocaleString("en")} {kind === "letter" ? "letter" : "word"}{left === 1 ? "" : "s"}</p>
+              <p className="text-sm tabular-nums text-muted" aria-live="polite" data-testid="review-count">{left.toLocaleString("en")} {kind === "letter" ? "letter" : "word"}{left === 1 ? "" : "s"}</p>
               <ul ref={scroller} className="-mr-1 flex-1 space-y-1 overflow-y-auto p-1" aria-label={kind === "letter" ? "Letters" : "Words"} data-testid="review-list">
                 {list.map((t) => { const on = t === target, s = served.get(keyOf(t))?.state ?? "not_reviewed"; return (
                   <li key={keyOf(t)}><button type="button" onClick={() => pick(t)} aria-current={on ? "true" : undefined} data-item={keyOf(t)} data-state={s} className={cn("flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 py-1 text-left", on ? "bg-brand-900 text-white" : "hover:bg-brand-100")}>
-                    <span className="min-w-0 break-words font-medium">{t.label}</span><span className={cn("shrink-0 text-right text-xs", on ? "text-white" : t.auto === "low" && s === "not_reviewed" ? "text-bad-700" : "text-muted")}>{s === "not_reviewed" ? (t.auto === "low" ? "Low accuracy" : "") : STATE_LABEL[s]}</span></button></li>); })}
+                    <span className="min-w-0 break-words font-medium">{t.label}</span><span className={cn("shrink-0 text-right text-sm", on ? "text-white" : t.auto === "low" && s === "not_reviewed" ? "text-retry-ink" : "text-muted")}>{s === "not_reviewed" ? (t.auto === "low" ? "Low accuracy" : "") : STATE_LABEL[s]}</span></button></li>); })}
               </ul>
               {list.length === 0 && <p className="text-sm text-muted">Nothing here. Try another option in "Show".</p>}
             </Card>
@@ -122,7 +122,7 @@ function Desk({ session, onLocked, onChange }: { session: Session; onLocked: () 
         </div>
         <Backup api={api} />
         <section aria-label="Keyboard shortcuts" className="space-y-2 text-sm"><label className="flex min-h-11 cursor-pointer items-center gap-2 font-medium"><input type="checkbox" className="h-5 w-5 accent-brand-700" checked={shortcuts} onChange={(e) => { setShortcuts(e.target.checked); savePlace({ shortcuts: e.target.checked }); }} data-testid="shortcuts" />Keyboard shortcuts</label>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-muted">{KEYS.map(([k, l]) => <li key={k}><kbd className="rounded border border-[#77708c] px-1.5 font-sans font-semibold text-ink">{k}</kbd> {l}</li>)}</ul></section>
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-muted">{KEYS.map(([k, l]) => <li key={k}><kbd className="rounded border border-field px-1.5 font-sans font-semibold text-ink">{k}</kbd> {l}</li>)}</ul></section>
       </>}
     </div>
   );
@@ -144,7 +144,7 @@ function Backup({ api }: { api: ReviewApi }) {
   });
   return (
     <section aria-label="Backup" className="space-y-2">
-      <h2 className="text-lg font-semibold">Backup</h2>
+      <h2 className="text-heading">Backup</h2>
       <p className="text-sm text-muted">Reviews live only on this computer. Export a copy from time to time.</p>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => void save()} data-testid="export"><Download aria-hidden className="h-5 w-5" />Export</Button>

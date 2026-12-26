@@ -1,29 +1,68 @@
-# Tokens de color y contraste (I3, D-I3-05)
+# Sistema visual: tokens y contraste (I3, D-I3-05; M03, D-ML-04)
 
-La paleta es blanco, morado y amarillo. Los tokens están en `apps/web/src/styles/app.css` (`@theme`). Los nombres de
-I1 e I2 (`teal-*`, `amber-*`, `rose-*`, `moss-*`) quedan como **alias** de los tokens nuevos. Así no hubo que tocar
-cada componente, y los colores fijos en hexadecimal se cambiaron por tokens.
+Todo sale de variables en `apps/web/src/styles/app.css`. La paleta es blanco, morado y amarillo, más cuatro colores de estado. Los nombres de
+I1 e I2 (`teal-*`, `amber-*`, `rose-*`, `moss-*`) y `ok-*` siguen como **alias**; el código nuevo usa los de estas tablas.
+
+## Color
 
 | Token | Valor | Uso |
 |---|---|---|
 | `paper` / `card` | #ffffff | Fondo de página y tarjetas |
 | `surface` | #f7f6fb | Superficies |
-| `line` | #e4e0ef | Bordes suaves |
-| `ink` | #1b1530 | Texto |
-| `muted` | #5a5470 | Texto secundario |
+| `line` | #e4e0ef | Borde de lo que está fijo: tarjetas, cámara, visor, grupos |
+| `field` | #77708c | Borde de campos y opciones; interruptor apagado |
+| `ink` / `muted` | #1b1530 / #5a5470 | Texto y texto secundario |
 | `brand-950` | #24124f | Texto de marca y QR |
-| `brand-900` | #3d1d86 | Acción principal, con texto blanco |
-| `brand-700` | #5b2dc4 | Navegación activa, foco y progreso |
-| `brand-200` / `brand-100` / `brand-50` | #ddd2f7 / #eee8fb / #f6f3fd | Hover y estados seleccionados |
-| `hl-100` / `hl-300` / `hl-500` | #fff4c2 / #ffe066 / #f2c200 | **Resaltado educativo** ("What to watch", avisos); `hl-500` solo para bordes |
-| `hl-ink` | #4a3800 | Texto sobre amarillo |
-| `ok-700` / `ok-100` | #2f6a1d / #e3f1d8 | Acierto |
-| `bad-700` / `bad-100` | #b4233c / #fbe3e7 | Error |
+| `brand-900` | #3d1d86 | Acción principal, con texto blanco. Una sola llena por zona |
+| `brand-700` | #5b2dc4 | Foco y progreso |
+| `brand-200` / `brand-100` / `brand-50` | #ddd2f7 / #eee8fb / #f6f3fd | Hover y fondos suaves |
+| `hl-100` / `hl-300` / `hl-500` / `hl-ink` | #fff4c2 / #ffe066 / #f2c200 / #4a3800 | **Resaltado educativo** y avisos; `hl-500` solo para bordes |
+| `bad-700` / `bad-100` | #b4233c / #fbe3e7 | **Solo errores y borrar datos** |
 | `neutral-100` | #ecebf0 | Neutro |
 
-- **Foco:** contorno `brand-700`, de 3 px.
-- **Clase `.hl`:** fondo `hl-100`, borde izquierdo `hl-500` y texto `hl-ink`.
-- **Avatares:** la camiseta de Woman es #5b2dc4 (brand-700) y la de Man #3d1d86 (brand-900).
+| Estado | Texto (`-ink`) | Fondo (`-bg`) | Borde (`-line`) | Sobre la cámara (`-video`) |
+|---|---|---|---|---|
+| `active`: marca, elegido | #24124f | #eee8fb | #5b2dc4 | #c9b6ff |
+| `detect`: detectando | #7a4d00 | #fff4c2 | #a86a00 | #ffc93d |
+| `success`: acierto | #0b6b3a | #dcf5e6 | #12834a | #5ee08f |
+| `retry`: reintento, baja fidelidad | #9a3a22 | #fdeae4 | #c65a3f | #ffab95 |
+
+- **Sobre la cámara**, siempre encima de `scrim`, `rgb(20 10 46 / .78)`. Con la imagen blanca detrás queda en #48405c. `pnpm contrast` calcula ese
+  peor caso desde el token: si alguien baja la opacidad, falla.
+- **Elegido dentro de un grupo:** `CHOSEN` (`components/ui/button.tsx`), fondo `active-bg` y borde `active-line`. No va lleno.
+- **Foco:** contorno `brand-700`, de 3 px. **Clase `.hl`:** fondo `hl-100`, borde izquierdo `hl-500` y texto `hl-ink`.
+- **Avatares públicos:** la camiseta de Woman es #5b2dc4 y la de Man #3d1d86.
+
+## Letra
+
+Atkinson Hyperlegible Next 5.3.1, una sola familia, servida desde el mismo origen (`latin` y `latin-ext`, sin cursivas). Licencia en `ASSETS.md`.
+
+| Clase | Tamaño / interlineado | Peso | Uso |
+|---|---|---|---|
+| `text-target` | 5 a 10rem / 1 | 800 | Letra que hay que hacer, centrada en una caja de `1.1em` |
+| `text-word` | 2,25 a 4rem / 1,05 | 750 | Palabra que hay que hacer |
+| `text-title` | 1,75 a 2,5rem / 1,15 | 700 | Título de página |
+| `text-heading` | 1,25rem / 1,3 | 650 | Sección |
+| `text-body` | 1rem / 1,55 | 400 | Texto |
+| `text-label` | 0,875rem / 1,4 | 550 | Botones pequeños y etiquetas |
+
+- `tabular-nums` en tiempos, contadores, ritmos y porcentajes.
+- Nada por debajo de 0,875rem, salvo el panel de depuración y `/dev/avatar`.
+- Un tamaño nuevo se declara también en `lib/utils.ts`: si no, `cn()` lo toma por un color y borra otro.
+
+## Radios, sombra y movimiento
+
+| Qué | Valor |
+|---|---|
+| Tarjetas, avisos, cámara y visor | `rounded-2xl`, 1rem |
+| Botones y campos | `rounded-xl`, 0,75rem |
+| Dentro de un grupo | `rounded-lg`, 0,5rem |
+| Etiquetas de estado y pestañas | `rounded-full` |
+| Sombra | `shadow-float`, solo en lo que flota sobre otra cosa |
+| `--dur-fast` / `--dur-base` / `--dur-slow` | 120 / 200 / 320 ms |
+| `--ease-out` | `cubic-bezier(.2,.8,.2,1)` |
+
+Solo se animan `transform` y `opacity`. Los colores cambian de golpe.
 
 ## Verificación AA (`pnpm contrast`, `tools/contrast-check/check.mjs`)
 
@@ -45,12 +84,36 @@ cada componente, y los colores fijos en hexadecimal se cambiaron por tokens.
 | brand-700 | surface | #5b2dc4 / #f7f6fb | 7.46:1 | 3:1 | sí | foco visible sobre superficie |
 | hl-ink | hl-100 | #4a3800 / #fff4c2 | 10.22:1 | 4.5:1 | sí | pista educativa: texto oscuro sobre amarillo |
 | hl-ink | hl-300 | #4a3800 / #ffe066 | 8.67:1 | 4.5:1 | sí | resaltado fuerte |
-| ok-700 | ok-100 | #2f6a1d / #e3f1d8 | 5.57:1 | 4.5:1 | sí | resultado correcto (con ícono y texto) |
+| ok-700 | ok-100 | #0b6b3a / #dcf5e6 | 5.74:1 | 4.5:1 | sí | resultado correcto (con ícono y texto) |
 | bad-700 | bad-100 | #b4233c / #fbe3e7 | 5.31:1 | 4.5:1 | sí | error / revisar |
 | paper | bad-700 | #ffffff / #b4233c | 6.47:1 | 4.5:1 | sí | botón de peligro |
 | ink | neutral-100 | #1b1530 / #ecebf0 | 14.80:1 | 4.5:1 | sí | sin evidencia |
 | ink | hl-100 | #1b1530 / #fff4c2 | 15.86:1 | 4.5:1 | sí | texto principal dentro de una pista |
+| field | paper | #77708c / #ffffff | 4.69:1 | 3:1 | sí | borde de campos y opciones; interruptor apagado |
+| muted | active-bg | #5a5470 / #eee8fb | 5.98:1 | 4.5:1 | sí | texto secundario dentro de la opción elegida |
+| active-ink | active-bg | #24124f / #eee8fb | 13.79:1 | 4.5:1 | sí | marca o activo: texto |
+| active-ink | paper | #24124f / #ffffff | 16.48:1 | 4.5:1 | sí | marca o activo: texto sobre blanco |
+| active-line | paper | #5b2dc4 / #ffffff | 8.02:1 | 3:1 | sí | marca o activo: borde sobre blanco |
+| active-line | active-bg | #5b2dc4 / #eee8fb | 6.71:1 | 3:1 | sí | marca o activo: borde sobre su fondo |
+| active-video | scrim-blanco | #c9b6ff / #48405c | 5.37:1 | 5:1 | sí | marca o activo: sobre la cámara, con imagen blanca detrás |
+| detect-ink | detect-bg | #7a4d00 / #fff4c2 | 6.57:1 | 4.5:1 | sí | detectando: texto |
+| detect-ink | paper | #7a4d00 / #ffffff | 7.27:1 | 4.5:1 | sí | detectando: texto sobre blanco |
+| detect-line | paper | #a86a00 / #ffffff | 4.44:1 | 3:1 | sí | detectando: borde sobre blanco |
+| detect-line | detect-bg | #a86a00 / #fff4c2 | 4.01:1 | 3:1 | sí | detectando: borde sobre su fondo |
+| detect-video | scrim-blanco | #ffc93d / #48405c | 6.32:1 | 5:1 | sí | detectando: sobre la cámara, con imagen blanca detrás |
+| success-ink | success-bg | #0b6b3a / #dcf5e6 | 5.74:1 | 4.5:1 | sí | acierto: texto |
+| success-ink | paper | #0b6b3a / #ffffff | 6.61:1 | 4.5:1 | sí | acierto: texto sobre blanco |
+| success-line | paper | #12834a / #ffffff | 4.80:1 | 3:1 | sí | acierto: borde sobre blanco |
+| success-line | success-bg | #12834a / #dcf5e6 | 4.17:1 | 3:1 | sí | acierto: borde sobre su fondo |
+| success-video | scrim-blanco | #5ee08f / #48405c | 5.79:1 | 5:1 | sí | acierto: sobre la cámara, con imagen blanca detrás |
+| retry-ink | retry-bg | #9a3a22 / #fdeae4 | 6.02:1 | 4.5:1 | sí | reintento: texto |
+| retry-ink | paper | #9a3a22 / #ffffff | 6.99:1 | 4.5:1 | sí | reintento: texto sobre blanco |
+| retry-line | paper | #c65a3f / #ffffff | 4.25:1 | 3:1 | sí | reintento: borde sobre blanco |
+| retry-line | retry-bg | #c65a3f / #fdeae4 | 3.66:1 | 3:1 | sí | reintento: borde sobre su fondo |
+| retry-video | scrim-blanco | #ffab95 / #48405c | 5.32:1 | 5:1 | sí | reintento: sobre la cámara, con imagen blanca detrás |
 
 Prohibido (texto amarillo sobre blanco): hl-500 1.68:1, hl-300 1.3:1
 
-Además, axe (`e2e/a11y.spec.ts`) recorre todas las rutas sin violaciones serias ni críticas; forma parte de los 64 E2E que pasan.
+`scrim-blanco` es el velo de la cámara con la imagen totalmente blanca detrás; ahí se exige 5:1.
+
+Además, axe (`e2e/a11y.spec.ts`) recorre todas las rutas y no encuentra violaciones.

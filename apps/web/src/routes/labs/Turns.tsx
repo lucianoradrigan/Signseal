@@ -27,7 +27,7 @@ export default function Turns({ onTurn }: { onTurn?: (tipo: string) => void } = 
   const { t } = useTranslation();
   const { data: cat } = useCatalog();
   const phone = useMemo(() => isPhoneLike(), []);
-  const head = <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl font-semibold">{t("labs.title")}</h1><NcBadge /></div>;
+  const head = <div className="flex flex-wrap items-center gap-3"><h1 className="text-title">{t("labs.title")}</h1><NcBadge /></div>;
   if (cat && !cat.ncEnabled) return <div className="space-y-4">{head}<Notice>{t("nc.disabled")}</Notice></div>;
   if (phone) return <div className="space-y-4">{head}<LaptopOnly /></div>;
   if (!cat) return head;
@@ -140,7 +140,7 @@ function TurnsInner({ head, onTurn }: { head: React.ReactNode; onTurn?: (tipo: s
               {d.tipo === "palabra" && (
                 <>
                   <p className="text-sm text-muted">{t("labs.word")}</p>
-                  <p className="font-display text-4xl font-semibold text-teal-900">{gloss(d.contenido!)}</p>
+                  <p className="text-title text-brand-900">{gloss(d.contenido!)}</p>
                 </>
               )}
               {d.tipo === "deletreo" && (
@@ -174,16 +174,16 @@ function TurnsInner({ head, onTurn }: { head: React.ReactNode; onTurn?: (tipo: s
           )}
           {history.length > 0 && (
             <Card className="space-y-2" data-testid="turn-history">
-              <h2 className="text-lg font-semibold">This session</h2>
+              <h2 className="text-heading">This session</h2>
               <ol className="space-y-1" reversed>
                 {[...history].reverse().map((h, i) => (
-                  <li key={history.length - i} className="flex items-baseline justify-between gap-3 border-t border-black/5 pt-1">
+                  <li key={history.length - i} className="flex items-baseline justify-between gap-3 border-t border-line pt-1">
                     <span className="font-mono">{h.text}</span>
                     <span className="text-sm text-muted">{h.kind}{h.answer ? ` · ${h.answer === "yes" ? "confirmed" : "rejected"}` : ""}</span>
                   </li>
                 ))}
               </ol>
-              <p className="text-xs text-muted">Kept only while this page is open.</p>
+              <p className="text-sm text-muted">Kept only while this page is open.</p>
             </Card>
           )}
           <p className="text-sm text-muted">{t("practice.privacyShort")}</p>

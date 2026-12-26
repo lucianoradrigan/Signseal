@@ -42,5 +42,5 @@ export function HandViewer({ points, mode, mirrored, label }: { points: number[]
     })();
     return () => { disposed = true; cleanup(); };
   }, [points, mode, mirrored]);
-  return <div ref={host} role="img" aria-label={label} className="w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/5" />;
+  return <div ref={host} role="img" aria-label={label} className="w-full overflow-hidden rounded-2xl bg-white ring-1 ring-line" />;
 }

@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* Atkinson Hyperlegible Next (OFL 1.1; ASSETS.md): una sola familia, servida desde el mismo origen. El CSS del paquete no se importa: la
+   Content-Security-Policy solo admite archivos propios, y aquí se elige qué se descarga (sin cursivas). */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url("@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url("@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @theme {
   /* I3 (D-I3-05): tokens semánticos blanco / morado / amarillo. Contraste AA verificado por tools/contrast-check. */
   --color-surface: #f7f6fb;          /* superficies */
@@ -18,9 +31,17 @@
   --color-hl-300: #ffe066;
   --color-hl-500: #f2c200;           /* borde / marca amarilla (nunca texto) */
   --color-hl-ink: #4a3800;           /* texto sobre amarillo */
-  --color-ok-700: #2f6a1d;  --color-ok-100: #e3f1d8;
-  --color-bad-700: #b4233c; --color-bad-100: #fbe3e7;
+  --color-bad-700: #b4233c; --color-bad-100: #fbe3e7;   /* solo errores y borrar datos */
   --color-neutral-100: #ecebf0;
+  --color-field: #77708c;            /* borde de campos y opciones, interruptor apagado (≥ 3:1) */
+  /* Estados (D-ML-04): -ink texto y -bg fondo sobre claro, -line borde sobre claro, -video sobre la cámara, siempre encima de scrim */
+  --color-active-ink: #24124f;  --color-active-bg: #eee8fb;  --color-active-line: #5b2dc4;  --color-active-video: #c9b6ff;
+  --color-detect-ink: #7a4d00;  --color-detect-bg: #fff4c2;  --color-detect-line: #a86a00;  --color-detect-video: #ffc93d;
+  --color-success-ink: #0b6b3a; --color-success-bg: #dcf5e6; --color-success-line: #12834a; --color-success-video: #5ee08f;
+  --color-retry-ink: #9a3a22;   --color-retry-bg: #fdeae4;   --color-retry-line: #c65a3f;   --color-retry-video: #ffab95;
+  --color-scrim: rgb(20 10 46 / .78);   /* no bajar la opacidad: con la imagen blanca detrás queda en #48405c */
+  --color-ok-700: var(--color-success-ink);
+  --color-ok-100: var(--color-success-bg);
   /* alias de compatibilidad (nombres de I1/I2 → tokens nuevos) */
   --color-teal-950: var(--color-brand-950);
   --color-teal-900: var(--color-brand-900);
@@ -34,14 +55,32 @@
   --color-rose-100: var(--color-bad-100);
   --color-moss-700: var(--color-ok-700);
   --color-moss-100: var(--color-ok-100);
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --radius-xl: 1rem;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  /* escala de texto: el tamaño trae su interlineado y su peso */
+  --text-target: clamp(5rem, 3.5rem + 7vw, 10rem);       --text-target--line-height: 1;     --text-target--font-weight: 800;
+  --text-word: clamp(2.25rem, 1.5rem + 3vw, 4rem);       --text-word--line-height: 1.05;    --text-word--font-weight: 750;
+  --text-title: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);  --text-title--line-height: 1.15;   --text-title--font-weight: 700;
+  --text-heading: 1.25rem;                               --text-heading--line-height: 1.3;  --text-heading--font-weight: 650;
+  --text-body: 1rem;                                     --text-body--line-height: 1.55;    --text-body--font-weight: 400;
+  --text-label: 0.875rem;                                --text-label--line-height: 1.4;    --text-label--font-weight: 550;
+  /* radios: 2xl (1rem) tarjetas, cámara y visor; xl (0,75rem) botones y campos; lg (0,5rem) dentro de un grupo; full solo etiquetas de estado y pestañas */
+  /* la única sombra: lo que flota. Lo fijo lleva borde `line` */
+  --shadow-*: initial;
+  --shadow-float: 0 4px 16px rgb(36 18 79 / .14);
+  --shadow-lg: var(--shadow-float);  /* alias: lo usa src/avatar/AslAvatar.tsx */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+}
+/* movimiento: solo transform y opacity. `static`: existen aunque ninguna clase las use, para leerlas desde JavaScript */
+@theme static {
+  --dur-fast: 120ms;   /* presionar, pasar el cursor, pulso */
+  --dur-base: 200ms;   /* cambio de letra, de estado y de pestaña */
+  --dur-slow: 320ms;   /* paneles y resumen */
 }
 
 @layer base {
   html { color: var(--color-ink); background: var(--color-paper); -webkit-text-size-adjust: 100%; }
-  body { @apply font-sans antialiased min-h-dvh; }
+  body { @apply font-sans text-body antialiased min-h-dvh; }
   :focus-visible { outline: 3px solid var(--color-brand-700); outline-offset: 2px; }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
   @media (prefers-reduced-motion: reduce) {
@@ -52,8 +91,9 @@
 .skip-link { position: absolute; left: -9999px; }
 .skip-link:focus { left: 1rem; top: 1rem; z-index: 50; background: white; padding: 0.75rem 1rem; border-radius: 0.5rem; }
 
-@keyframes slide-in { from { transform: translateX(40%); opacity: 0; } to { transform: none; opacity: 1; } }
-.animate-next { animation: slide-in 280ms ease-out; }
+/* cambio de letra: se lee desde el primer cuadro, porque el tiempo ya corre */
+@keyframes letter-in { from { transform: translateY(6px); opacity: .3; } to { transform: none; opacity: 1; } }
+.animate-next { animation: letter-in var(--dur-base) var(--ease-out); }
 @keyframes pulse-beat { 0% { transform: scale(1); } 15% { transform: scale(1.25); } 100% { transform: scale(1); } }
 .metronome-beat { animation: pulse-beat 400ms ease-out; }
 

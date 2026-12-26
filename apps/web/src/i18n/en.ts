@@ -24,7 +24,7 @@ export const en = {
     tips: "Tips" },
   practice: {
     letters: "Letter practice", speed: "Speed drill", spell: "Held spelling", words: "Word practice",
-    choose: "Choose a practice", start: "Start camera", stop: "Stop", next: "Next", retry: "Try again", skip: "Skip",
+    choose: "Choose a practice", start: "Start practice", stop: "Stop", next: "Next", retry: "Try again", skip: "Skip",
     target: "Sign this letter", targetWord: "Sign this word", hold: "Hold the letter steady",
     loading: "Loading on-device models…", downloading: "Downloading {{done}} of {{total}}", verifying: "Verifying files…",
     cameraDenied: "Camera access was blocked. Allow the camera in your browser settings to practice.",

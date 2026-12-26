@@ -82,7 +82,7 @@ export default function TestDrive() {
                 className={cn("h-2 w-8 rounded-full", k < i ? "bg-teal-700" : k === i ? "bg-amber-600" : unavailable(s.key) ? "bg-black/5" : "bg-black/15")} />
             ))}
           </ol>
-          <h1 id="td-h" tabIndex={-1} className="text-3xl font-semibold" data-testid="td-step" data-step={step.key}>
+          <h1 id="td-h" tabIndex={-1} className="text-title" data-testid="td-step" data-step={step.key}>
             {i + 1}. {step.title}</h1>
         </div>
 
@@ -114,7 +114,7 @@ export default function TestDrive() {
         {step.key === "done" && <Done onFinish={() => save((x) => ({ ...x, finished_at: new Date().toISOString() }))} />}
 
         {step.key !== "consent" && step.key !== "done" && (
-          <div className="flex flex-wrap gap-3 border-t border-black/5 pt-4">
+          <div className="flex flex-wrap gap-3 border-t border-line pt-4">
             <Button variant="ghost" onClick={() => go(-1)}>Back</Button>
             <Button onClick={() => go(1)} data-testid="td-next">Continue</Button>
             {["letters", "speed", "spell", "words", "otherhand", "labs", "camera"].includes(step.key) && (
@@ -175,7 +175,7 @@ function SpellStep({ onRecord }: { onRecord: (v: unknown) => void }) {
     <section className="space-y-3">
       <Notice>Spell 2 words, holding each letter until it turns green: first one from the list, then <strong>one you type yourself</strong> in "Or type your own word".</Notice>
       <SpellView words={["CAT", "BOOK", "HOME", "MILK"]} onDone={(w, r) => setDone((x) => { const y = [...x, { word: w, accepted: r.filter((h) => h.resultado === "aceptada").length, typed: !["CAT", "BOOK", "HOME", "MILK"].includes(w) }]; onRecord(y); return y; })} />
-      {done.length > 0 && <p className="text-sm text-muted" data-testid="td-spell-count">{done.length} of 2 words done{done.some((d) => d.typed) ? "" : " (remember to type one word yourself)"}.</p>}
+      {done.length > 0 && <p className="text-sm tabular-nums text-muted" data-testid="td-spell-count">{done.length} of 2 words done{done.some((d) => d.typed) ? "" : " (remember to type one word yourself)"}.</p>}
     </section>
   );
 }
@@ -194,14 +194,14 @@ function TextStep({ value, onRecord }: { value?: TextAns; onRecord: (v: TextAns)
             <legend className="font-semibold">Would a signer understand what the figure signed? (1 = not at all, 5 = completely)</legend>
             <div className="mt-2 flex gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
-                <label key={n} className="flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-xl ring-1 ring-black/15 has-[:checked]:bg-teal-900 has-[:checked]:text-paper">
+                <label key={n} className="flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-xl ring-1 ring-field has-[:checked]:bg-teal-900 has-[:checked]:text-paper">
                   <input type="radio" name="td-rate" className="sr-only" checked={a.rating === n} onChange={() => set({ rating: n })} data-testid={`td-rate-${n}`} />{n}
                 </label>
               ))}
             </div>
           </fieldset>
           <label className="block text-sm">Comment (optional)
-            <textarea rows={2} maxLength={1000} className="mt-1 w-full rounded-lg border border-black/15 p-2" value={a.comment ?? ""} onChange={(e) => set({ comment: e.target.value })} /></label>
+            <textarea rows={2} maxLength={1000} className="mt-1 w-full rounded-lg border border-field p-2" value={a.comment ?? ""} onChange={(e) => set({ comment: e.target.value })} /></label>
         </Card>
       )}
     </section>
@@ -253,7 +253,7 @@ function Survey({ value, onChange }: { value: Record<string, string | number>; o
           <legend className="font-semibold">{n + 1}. {q.q}</legend>
           <div className="mt-2 flex gap-2">
             {[1, 2, 3, 4, 5].map((x) => (
-              <label key={x} className="flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-xl ring-1 ring-black/15 has-[:checked]:bg-teal-900 has-[:checked]:text-paper">
+              <label key={x} className="flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-xl ring-1 ring-field has-[:checked]:bg-teal-900 has-[:checked]:text-paper">
                 <input type="radio" name={q.id} className="sr-only" checked={v[q.id] === x} onChange={() => set(q.id, x)} data-testid={`${q.id}-${x}`} />{x}
               </label>
             ))}
@@ -261,7 +261,7 @@ function Survey({ value, onChange }: { value: Record<string, string | number>; o
         </fieldset>
       ) : (
         <label key={q.id} className="block font-semibold">{n + 1}. {q.q}
-          <textarea rows={3} maxLength={2000} className="mt-2 w-full rounded-lg border border-black/15 p-2 font-normal" value={(v[q.id] as string) ?? ""}
+          <textarea rows={3} maxLength={2000} className="mt-2 w-full rounded-lg border border-field p-2 font-normal" value={(v[q.id] as string) ?? ""}
             onChange={(e) => set(q.id, e.target.value)} data-testid={q.id} /></label>
       ))}
     </section>

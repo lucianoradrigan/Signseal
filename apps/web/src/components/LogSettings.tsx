@@ -26,18 +26,18 @@ export function LogSettings() {
   return (
     <Card className="space-y-4" data-testid="log-settings">
       <div className="flex items-start justify-between gap-4">
-        <div><label htmlFor="log-attempts" className="text-xl font-semibold">Save attempt logs on this device to help improve SignSeal</label>
+        <div><label htmlFor="log-attempts" className="text-heading">Save attempt logs on this device to help improve SignSeal</label>
           <p className="text-sm text-muted">Each practice result is saved in this browser only: mode, target, result, the model's top 5 guesses, timings, device and versions. Nothing is uploaded. You decide if you export the file and give it to someone.</p></div>
         <Switch id="log-attempts" checked={s.logAttempts} onChange={s.setLogAttempts} label="Save attempt logs" />
       </div>
       {s.logAttempts && (
-        <div className="flex items-start justify-between gap-4 border-t border-black/5 pt-3">
+        <div className="flex items-start justify-between gap-4 border-t border-line pt-3">
           <div><label htmlFor="log-landmarks" className="font-semibold">Also save tracking points (landmarks)</label>
             <p className="text-sm text-muted">The points of your hands, body <strong>and face</strong> for each attempt (no video, no images). They let a developer replay the attempt as a stick figure. They can still describe how you move and your face shape.</p></div>
           <Switch id="log-landmarks" checked={s.logLandmarks} onChange={s.setLogLandmarks} label="Save landmarks" />
         </div>
       )}
-      <p className="text-sm" data-testid="log-count">{n === null ? "…" : `${n} attempt${n === 1 ? "" : "s"} saved on this device.`}</p>
+      <p className="text-sm tabular-nums" data-testid="log-count">{n === null ? "…" : `${n} attempt${n === 1 ? "" : "s"} saved on this device.`}</p>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" disabled={!n || busy} onClick={async () => { setBusy(true); try { await downloadLog(); } finally { setBusy(false); } }} data-testid="log-export">
           <Download aria-hidden className="h-4 w-4" /> Export .signseal-log.zip</Button>

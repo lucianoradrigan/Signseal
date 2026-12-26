@@ -8,7 +8,7 @@ import { describe, HAND, PART } from "./CorrectionForm";
 import { clean, LIMIT } from "./draft";
 import { BOX } from "./Gate";
 
-const STATUS = { open: ["Open", "amber"], question: ["Question for you", "rose"], in_progress: ["Being worked on", "teal"], ready_for_re_review: ["Ready for you to look again", "rose"], resolved: ["Fixed", "moss"], reopened: ["Reopened", "amber"] } as const;
+const STATUS = { open: ["Open", "amber"], question: ["Question for you", "coral"], in_progress: ["Being worked on", "teal"], ready_for_re_review: ["Ready for you to look again", "coral"], resolved: ["Fixed", "moss"], reopened: ["Reopened", "amber"] } as const;
 const VERDICT = { correct: "Correct", needs_correction: "Needs correction", not_sure: "Not sure" } as const;
 const DID = { created: "wrote this", edited: "edited it", answer: "answered", resolve: "said it is fixed", reopen: "reopened it", ask: "asked", start: "started, and understood it like this", ready: "made a change" } as const;
 const day = (s: string) => new Date(s).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" }), short = (h: string | null) => h?.slice(0, 12) ?? "not known";
@@ -51,7 +51,7 @@ export function ReviewCard({ r, author, stale, on }: { r: Review; author: string
       <div className="flex flex-wrap items-center gap-2"><Badge tone={tone}>{label}</Badge><p className="text-sm text-muted">{mine ? "You" : r.author} · {day(r.created_at)} · {describe(r.context)}</p></div>
       {r.text && <Said>{r.text}</Said>}
       {(r.part || r.hand || r.severity) && <p className="text-sm text-muted">{[r.part && PART[r.part], r.hand && HAND[r.hand], r.severity && `${r.severity} seriousness`].filter(Boolean).join(" · ")}</p>}
-      {r.verdict === "correct" && !r.current && <p className="text-sm font-medium text-bad-700" data-testid="review-expired">This sign changed after it was approved, so this approval no longer counts. Please look at it again.</p>}
+      {r.verdict === "correct" && !r.current && <p className="text-sm font-medium text-retry-ink" data-testid="review-expired">This sign changed after it was approved, so this approval no longer counts. Please look at it again.</p>}
       {(question || ready || r.status === "in_progress") && last.text && <div className="space-y-1 rounded-xl bg-surface p-3" data-testid="maker-says"><p className="text-sm font-medium">{question ? "Question about your correction" : ready ? "What was changed" : "How it was understood"}</p><Said>{last.text}</Said>{ready && <Change e={last} />}</div>}
       {question && box("answer", "Your answer", "Send answer")}
       {ready && !open && <div className="space-y-2">

@@ -17,15 +17,15 @@ export default function Settings() {
   const qc = useQueryClient();
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-3xl font-semibold">{t("settings.title")}</h1>
+      <h1 className="text-title">{t("settings.title")}</h1>
       <Card className="space-y-3">
         <fieldset>
-          <legend className="text-xl font-semibold">{t("settings.hand")}</legend>
+          <legend className="text-heading">{t("settings.hand")}</legend>
           <p className="mb-3 text-sm text-muted">{t("settings.handHelp")}</p>
           <div className="flex gap-2">
             {(["right", "left"] as const).map((h) => (
               <label key={h} className={cn("flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 font-medium",
-                s.dominantHand === h ? "border-teal-900 bg-teal-100" : "border-black/10")}>
+                s.dominantHand === h ? "border-brand-700 bg-brand-100" : "border-field")}>
                 <input type="radio" name="hand" className="sr-only" checked={s.dominantHand === h} onChange={() => s.setHand(h)} />
                 {t(`settings.${h}`)}
               </label>
@@ -35,17 +35,17 @@ export default function Settings() {
         <Link to="/welcome" className="inline-flex min-h-12 items-center text-sm underline underline-offset-2" data-testid="rerun-setup">Run the first-time setup again (hand, camera test)</Link>
       </Card>
       <Card className="flex items-start justify-between gap-4">
-        <div><label htmlFor="mirror" className="text-xl font-semibold">{t("settings.mirror")}</label><p className="text-sm text-muted">{t("settings.mirrorHelp")}</p></div>
+        <div><label htmlFor="mirror" className="text-heading">{t("settings.mirror")}</label><p className="text-sm text-muted">{t("settings.mirrorHelp")}</p></div>
         <Switch id="mirror" checked={s.mirrorView} onChange={s.setMirror} label={t("settings.mirror")} />
       </Card>
       <Card className="space-y-3">
-        <h2 className="text-xl font-semibold">{t("settings.download")}</h2>
+        <h2 className="text-heading">{t("settings.download")}</h2>
         <p className="text-sm text-muted">{t("settings.downloadHelp")}</p>
-        <table className="w-full text-left text-sm" data-testid="download-sizes">
+        <table className="w-full text-left text-sm tabular-nums sm:[&_td]:pr-3 sm:[&_th]:pr-3" data-testid="download-sizes">
           <thead><tr><th className="py-1"> </th><th>Brotli</th><th>gzip</th><th> </th></tr></thead>
           <tbody>
             {cat && (["letters", "words", "turns"] as const).filter((m) => m === "letters" || cat.ncEnabled).map((m) => (
-              <tr key={m} className="border-t border-black/5">
+              <tr key={m} className="border-t border-line">
                 <th className="py-2 font-medium">{t(`settings.${m}`)} {m !== "letters" && <NcBadge />}</th>
                 <td>{MB(cat.modes[m].size.br)} MB</td><td>{MB(cat.modes[m].size.gzip)} MB</td>
                 <td><Badge tone={cat.modes[m].cached ? "moss" : "teal"}>{cat.modes[m].cached ? t("settings.cached") : t("settings.notCached")}</Badge></td>
@@ -57,11 +57,11 @@ export default function Settings() {
       </Card>
       <LogSettings />
       <Card className="flex items-start justify-between gap-4">
-        <label htmlFor="debug" className="text-xl font-semibold">{t("settings.debug")}</label>
+        <label htmlFor="debug" className="text-heading">{t("settings.debug")}</label>
         <Switch id="debug" checked={s.debug} onChange={s.setDebug} label={t("settings.debug")} />
       </Card>
       <Card className="space-y-2">
-        <h2 className="text-xl font-semibold">{t("settings.data")}</h2>
+        <h2 className="text-heading">{t("settings.data")}</h2>
         <p className="text-sm text-muted">{t("settings.dataHelp")}</p>
         <Button variant="danger" onClick={s.reset}>{t("settings.reset")}</Button>
       </Card>

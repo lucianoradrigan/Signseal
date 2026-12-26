@@ -27,7 +27,7 @@ export default function DictionaryEntry() {
   return (
     <div className="space-y-6">
       <Link to="/dictionary" className={buttonVariants({ variant: "ghost" })}><ChevronLeft aria-hidden />{t("dictionary.title")}</Link>
-      <h1 className="font-display text-5xl font-semibold capitalize text-teal-900">{sign.glosa}</h1>
+      <h1 className="text-word capitalize text-brand-900">{sign.glosa}</h1>
       <p className="text-sm text-muted">{sign.variantes_de_glosa.join(" · ")}</p>
       <div className="grid gap-6 lg:grid-cols-2">
         {lpe && (
@@ -39,7 +39,7 @@ export default function DictionaryEntry() {
             <Link to="/look-up" search={{ q: sign.glosa }} className={buttonVariants({ size: "lg" })} data-testid="watch-avatar">{t("dictionary.watchSpelled")}</Link></section>
         )}
         {!lpe && !spelled && sign.plantilla && cat && (
-          <section aria-labelledby="tpl"><h2 id="tpl" className="mb-2 text-xl font-semibold">{t("dictionary.template")}</h2>
+          <section aria-labelledby="tpl"><h2 id="tpl" className="mb-2 text-heading">{t("dictionary.template")}</h2>
             <TemplatePlayer url={`/artifacts/${cat.index.package}/datos/${sign.plantilla}`} mirrored={mirrored} gloss={sign.glosa} /></section>
         )}
         <div className="space-y-4">
@@ -48,13 +48,13 @@ export default function DictionaryEntry() {
             <Link to="/practice/words" search={{ sign: sign.sign_id }} className={buttonVariants({ size: "lg" })}>{t("dictionary.practice")}</Link>
           )}
           {cat?.ncEnabled && ph && (
-            <Card className="space-y-2"><div className="flex flex-wrap items-center gap-2"><h2 className="text-xl font-semibold">{t("dictionary.phonology")}</h2><NcBadge /></div>
+            <Card className="space-y-2"><div className="flex flex-wrap items-center gap-2"><h2 className="text-heading">{t("dictionary.phonology")}</h2><NcBadge /></div>
               <dl className="grid grid-cols-2 gap-1 text-sm">
                 {Object.entries(ph).filter(([, v]) => v !== null && typeof v !== "object").map(([k, v]) => (<div key={k} className="contents"><dt className="text-muted">{k}</dt><dd>{String(v)}</dd></div>))}
               </dl></Card>
           )}
           {detail.data?.derechos && (
-            <Card><h2 className="mb-2 text-xl font-semibold">{t("dictionary.rights")}</h2>
+            <Card><h2 className="mb-2 text-heading">{t("dictionary.rights")}</h2>
               <ul className="space-y-1 text-sm">{Object.entries(detail.data.derechos).map(([k, v]) => <li key={k}><strong>{k}</strong>: {String(v)}</li>)}</ul></Card>
           )}
         </div>

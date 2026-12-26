@@ -9,7 +9,7 @@ import { browserSupport, canPractice } from "@/lib/support";
 import { MB } from "@/lib/utils";
 
 const Row = ({ k, v, ok, id }: { k: string; v: string; ok?: boolean; id?: string }) => (
-  <div className="flex items-center justify-between gap-4 border-b border-black/5 py-2" data-testid={id}>
+  <div className="flex items-center justify-between gap-4 border-b border-line py-2" data-testid={id}>
     <dt>{k}</dt>
     <dd className="flex items-center gap-2 text-right font-mono text-sm">{v}{ok !== undefined && <Badge tone={ok ? "moss" : "rose"}>{ok ? "OK" : "No"}</Badge>}</dd>
   </div>
@@ -22,11 +22,11 @@ export default function Status() {
   const s = useMemo(browserSupport, []);
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-3xl font-semibold">Status</h1>
+      <h1 className="text-title">Status</h1>
       <p className={canPractice(s) ? "text-moss-700" : "text-rose-700"} data-testid="status-summary">
         {canPractice(s) ? "This browser can run SignSeal practice." : "This browser cannot run camera practice (see the red items)."}
       </p>
-      <Card><h2 className="mb-2 text-xl font-semibold">Versions</h2><dl>
+      <Card><h2 className="mb-2 text-heading">Versions</h2><dl>
         <Row k="App" v={APP_VERSION} />
         <Row k="Model package" v={cat ? `${cat.index.package} (${cat.manifest.version})` : "…"} />
         <Row k="Preprocessing" v={cat?.manifest.preproc_version ?? "…"} />
@@ -34,7 +34,7 @@ export default function Status() {
         <Row k="Non-commercial modes (words, Labs)" v={cat ? (cat.ncEnabled ? "enabled" : "disabled") : "…"} id="status-nc" />
         <Row k="Research capture" v={health?.capture_enabled ? "enabled" : "disabled"} />
       </dl></Card>
-      <Card><h2 className="mb-2 text-xl font-semibold">Browser</h2><dl>
+      <Card><h2 className="mb-2 text-heading">Browser</h2><dl>
         <Row k="Secure context (https or localhost)" v={String(s.secure)} ok={s.secure} />
         <Row k="Cross-origin isolated" v={String(s.isolated)} ok={s.isolated} id="status-isolated" />
         <Row k="WebAssembly SIMD" v={String(s.simd)} ok={s.simd} />
@@ -44,7 +44,7 @@ export default function Status() {
         <Row k="IndexedDB (progress, logs)" v={String(s.indexedDB)} ok={s.indexedDB} />
         <Row k="CPU cores · memory" v={`${s.cores} · ${s.memoryGB ?? "?"} GB`} />
       </dl></Card>
-      <Card><h2 className="mb-2 text-xl font-semibold">Models on this device</h2><dl>
+      <Card><h2 className="mb-2 text-heading">Models on this device</h2><dl>
         {cat ? (["letters", "words", "turns"] as const).filter((m) => m === "letters" || cat.ncEnabled).map((m) => (
           <Row key={m} k={`${m[0].toUpperCase()}${m.slice(1)}`} v={`${cat.modes[m].cached ? "downloaded" : "not downloaded"} · ${MB(cat.modes[m].size.br)} MB`}
             ok={cat.modes[m].cached} id={`status-cache-${m}`} />
@@ -52,7 +52,7 @@ export default function Status() {
       </dl></Card>
       <AvatarsCard />
       <LanQr />
-      <p className="break-all text-xs text-muted">{s.userAgent}</p>
+      <p className="break-all text-sm text-muted">{s.userAgent}</p>
     </div>
   );
 }
@@ -79,7 +79,7 @@ function AvatarsCard() {
     })();
   }, []);
   return (
-    <Card><h2 className="mb-2 text-xl font-semibold">3D signers</h2><dl>
+    <Card><h2 className="mb-2 text-heading">3D signers</h2><dl>
       {rows ? rows.map((r) => <Row key={r.id} k={r.id === "woman" ? "Woman" : r.id === "man" ? "Man" : r.id} v={r.v} ok={r.ok} id={`status-avatar-${r.id}`} />) : <p>…</p>}
       <Row k="Last load error on this device" v={err ? `${err.id}: ${err.message} (${new Date(err.at).toLocaleString()})` : "none"} ok={!err} id="status-avatar-error" />
     </dl></Card>

@@ -52,7 +52,7 @@ export function TemplatePlayer({ url, fps = 30, mirrored, gloss }: { url: string
   }, [url, fps, mirrored]);
   return (
     <figure className="space-y-2">
-      <canvas ref={cv} width={480} height={360} className="w-full rounded-2xl bg-white ring-1 ring-black/5" role="img"
+      <canvas ref={cv} width={480} height={360} className="w-full rounded-2xl bg-white ring-1 ring-line" role="img"
         aria-label={`${t("practice.reference")}: ${gloss}`} />
       <figcaption><Badge tone="amber">{t("practice.referenceNote")}</Badge></figcaption>
     </figure>

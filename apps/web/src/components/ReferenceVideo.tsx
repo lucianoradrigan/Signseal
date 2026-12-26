@@ -30,9 +30,9 @@ export function ReferenceVideo({ reference, draw }: { reference: Reference; draw
   return (
     <>
       <div className="relative" data-testid="reference-video" data-state={state}>
-        <canvas ref={canvas} role="img" aria-label="Reference video of a person signing, at the same moment as the 3D signer" className="aspect-video w-full rounded-2xl bg-black/5 object-contain ring-1 ring-line" />
+        <canvas ref={canvas} role="img" aria-label="Reference video of a person signing, at the same moment as the 3D signer" className="aspect-video w-full rounded-2xl border border-line bg-black/5 object-contain" />
         {state !== "ready" && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center" role={state === "error" ? "alert" : "status"}>
-          <p className="rounded-xl bg-white/95 px-3 py-2 text-sm text-ink">{state === "loading" ? `Loading the video… ${Math.round(done * 100)}%` : `The video couldn't load. ${error}`}</p>
+          <p className="rounded-xl bg-white/95 px-3 py-2 text-sm tabular-nums text-ink">{state === "loading" ? `Loading the video… ${Math.round(done * 100)}%` : `The video couldn't load. ${error}`}</p>
           {state === "error" && <Button onClick={() => setAgain((n) => n + 1)}>Retry</Button>}
         </div>}
       </div>

@@ -826,3 +826,20 @@
 - **Pruebas:** typecheck y contraste pasan · unitarias 1 179 y las mismas 3 omitidas · API 131 · analizador 5. E2E sin repetir: el build es idéntico.
 - **No cubierto:** cámara real; los preajustes del recuadro son provisionales; la mano abierta solo se probó con pocas personas.
 - **Siguiente paso exacto:** M03, fuente, colores, foca y componentes base.
+
+## M03 / Práctica manos libres — Fuente, colores, foca y componentes base (2026-12-26, `64f26b0` → commit de M03)
+
+- **Resultado:** cumple "Listo cuando". Detalle y tabla por punto en `ml/estado/M03.md`.
+- **Cambios:**
+  - Sistema visual de §6 en `styles/app.css` y en los componentes base; documentado en `docs/tokens_y_contraste.md`.
+  - Foca: `favicon.svg`, PNG, `manifest.json`, `Seal.tsx` y `tools/icons/generar.mjs`. Licencia de la fuente en el build y en `ASSETS.md`.
+  - H15, H16, H17 y H18 corregidos. Decisiones en D-ML-04.
+  - `ml/capturas.mjs --rutas`: todas las rutas en cuatro tamaños, con detector de textos cortados.
+- **Evidencia:**
+  - `vite preview` con la CSP de producción: la fuente carga del mismo origen, 0 violaciones; una fuente `data:` queda bloqueada.
+  - `pnpm contrast`: 43 combinaciones pasan, 22 nuevas.
+  - `practica_visual.spec.ts`: 6 de 9 fallan con el código anterior; ahora pasan las 9.
+  - 92 capturas, 0 cortes.
+- **Pruebas:** typecheck pasa · unitarias 1 179 y las mismas 3 omitidas · API 131 · analizador 5 · builds local y publicable · E2E 61 sobre el código final; otras 104 antes del último ajuste, sin repetir.
+- **No cubierto:** cámara real, la pestaña del navegador a la vista y el rendimiento (M10).
+- **Siguiente paso exacto:** M04, recuadro ajustable y estados visibles.

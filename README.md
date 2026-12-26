@@ -1,3 +1,5 @@
+<img src="apps/web/public/favicon.svg" alt="A white seal waving a flipper, the SignSeal logo" width="96" height="96">
+
 # SignSeal
 
 SignSeal is a web app for learning American Sign Language (ASL). Look up signs on a 3D avatar, then practice them with your webcam and get feedback in real time.

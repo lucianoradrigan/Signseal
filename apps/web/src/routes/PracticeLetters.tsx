@@ -73,14 +73,14 @@ export function LetterPracticeView({ initial, pick = randomLetter, onResult, ava
   return (
     <div className="space-y-6">
       <PracticeTabs />
-      <h1 className="text-3xl font-semibold">{avatar ? "Practice letters" : t("practice.letters")}</h1>
+      <h1 className="text-title">{avatar ? "Practice letters" : t("practice.letters")}</h1>
       <RuntimeGate state={rt.state} retry={rt.retry} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <CameraStage video={video} framing={frame?.framing ?? null} needs="hand" tele={rt.tele} />
         <section aria-labelledby="target-h" className="space-y-4">
           <h2 id="target-h" className="text-lg text-muted">{t("practice.target")}</h2>
           <div className="flex items-center gap-4">
-            <p data-testid="target-letter" key={target} className="animate-next font-display text-8xl font-semibold leading-none text-teal-900" aria-live="polite">{LETTERS24[target]}</p>
+            <p data-testid="target-letter" key={target} className="animate-next w-[1.1em] shrink-0 text-center text-target text-brand-900" aria-live="polite">{LETTERS24[target]}</p>
             {ref && !avatar && <div className="w-40 shrink-0" data-testid="reference"><HandViewer points={ref.mano} mode="3d" mirrored={left} label={`${t("practice.reference")}: ${LETTERS24[target]}`} /></div>}
           </div>
           {avatar && <div data-testid="avatar-help"><p className="mb-1 text-sm font-medium text-muted">The signer shows it:</p><LetterAvatar text={LETTERS24[target]} rate={1} zoom seekClip={{ i: 0, n: target }} /></div>}

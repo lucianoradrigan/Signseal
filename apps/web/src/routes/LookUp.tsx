@@ -60,12 +60,12 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
 
   return (
     <div className="space-y-6">
-      {!embedded && <div className="space-y-1"><h1 className="text-3xl font-semibold">Look up <span className="text-xl font-normal text-muted">Text → Sign</span></h1>
+      {!embedded && <div className="space-y-1"><h1 className="text-title">Look up <span className="text-xl font-normal text-muted">Text → Sign</span></h1>
         <p className="text-muted">Type English words or a short sentence. Known signs are shown; anything else is fingerspelled.</p></div>}
       <form role="search" className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); submit(text); }}>
         <label htmlFor="lookup-text" className="sr-only">English text</label>
         <input id="lookup-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={200} placeholder="e.g. Thank you, mother. My name is Ana"
-          className="min-h-12 flex-1 rounded-xl border border-black/15 bg-white px-4 text-lg" data-testid="lookup-input" autoComplete="off" />
+          className="min-h-12 flex-1 rounded-xl border border-field bg-white px-4 text-lg" data-testid="lookup-input" autoComplete="off" />
         <Button type="submit" data-testid="lookup-go"><Search aria-hidden className="h-5 w-5" /> Show signs</Button>
       </form>
       {chips.length > 0 && (
@@ -105,9 +105,9 @@ function ChipView({ c, active, onShow, nc }: { c: Chip; active: boolean; onShow:
   return (
     <li>
       <button onClick={onShow} aria-current={active || undefined} data-kind={c.kind}
-        className={cn("min-h-12 rounded-xl px-4 py-2 text-left ring-1", active ? "bg-teal-900 text-paper ring-teal-900" : "bg-white ring-black/10 hover:bg-teal-100")}>
+        className={cn("min-h-12 rounded-xl px-4 py-2 text-left ring-1", active ? "bg-teal-900 text-paper ring-teal-900" : "bg-white ring-line hover:bg-teal-100")}>
         <span className="block font-semibold">{c.kind === "sign" ? c.gloss : c.letters.join("-")}</span>
-        <span className={cn("block text-xs", active ? "text-teal-100" : "text-muted")}>{c.kind === "sign" ? "sign" : c.reason === "number" ? "number, fingerspelled" : c.reason === "no_sign" ? "no sign available, fingerspelled" : "fingerspelled"}</span>
+        <span className={cn("block text-sm", active ? "text-teal-100" : "text-muted")}>{c.kind === "sign" ? "sign" : c.reason === "number" ? "number, fingerspelled" : c.reason === "no_sign" ? "no sign available, fingerspelled" : "fingerspelled"}</span>
       </button>
     </li>
   );
@@ -132,9 +132,9 @@ function Dictionary({ signs, onPick }: { signs?: Sign[]; onPick: (gloss: string)
   const list = useMemo(() => (signs ?? []).filter((s) => s.glosa.includes(f.toLowerCase().trim())).sort((a, b) => a.glosa.localeCompare(b.glosa)), [signs, f]);
   return (
     <Card className="space-y-3">
-      <h2 className="text-xl font-semibold">Dictionary <span className="text-base font-normal text-muted">({signs?.length ?? "…"} signs)</span></h2>
+      <h2 className="text-heading">Dictionary <span className="text-base font-normal text-muted">({signs?.length ?? "…"} signs)</span></h2>
       <label className="block max-w-sm"><span className="sr-only">Filter signs</span>
-        <input value={f} onChange={(e) => setF(e.target.value)} placeholder="Filter…" className="min-h-12 w-full rounded-xl border border-black/15 bg-white px-3" /></label>
+        <input value={f} onChange={(e) => setF(e.target.value)} placeholder="Filter…" className="min-h-12 w-full rounded-xl border border-field bg-white px-3" /></label>
       <ul className="flex flex-wrap gap-2" aria-label="Signs">
         {list.map((s) => (
           <li key={s.sign_id}><button className="min-h-12 rounded-lg bg-teal-100 px-3 hover:bg-brand-200" onClick={() => onPick(s.glosa)}>{s.glosa}</button></li>

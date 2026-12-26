@@ -27,22 +27,22 @@ export function Layout() {
       {NAV.map((n) => {
         const on = n.match.test(path);
         return (
-          <Link key={n.to} to={n.to} className={cn("flex min-h-12 items-center rounded-xl px-4 font-medium text-teal-950 hover:bg-teal-100", on && "bg-teal-100")}
+          <Link key={n.to} to={n.to} className={cn("flex min-h-12 items-center rounded-xl px-4 font-medium text-brand-950 hover:bg-brand-100", on && "bg-brand-100")}
             aria-current={on ? "page" : undefined} activeOptions={{ exact: true }}>{n.label}</Link>
         );
       })}
       {cat?.ncEnabled && (
-        <Link to="/labs/turns" className="flex min-h-12 items-center rounded-xl px-4 font-medium text-teal-950 hover:bg-teal-100"
-          activeProps={{ className: "bg-teal-100", "aria-current": "page" }}>{t("nav.labs")}</Link>
+        <Link to="/labs/turns" className="flex min-h-12 items-center rounded-xl px-4 font-medium text-brand-950 hover:bg-brand-100"
+          activeProps={{ className: "bg-brand-100", "aria-current": "page" }}>{t("nav.labs")}</Link>
       )}
     </>
   );
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="skip-link">{t("app.skip")}</a>
-      <header className="sticky top-0 z-30 border-b border-black/5 bg-paper/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-paper">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2">
-          <Link to="/" className="flex min-h-12 items-center gap-2 text-xl font-semibold text-teal-900" aria-label={`${t("app.name")} — ${t("nav.home")}`}>
+          <Link to="/" className="flex min-h-12 items-center gap-2 text-heading text-brand-900" aria-label={`${t("app.name")} — ${t("nav.home")}`}>
             <img src="/favicon.svg" alt="" width={32} height={32} /> {t("app.name")}
           </Link>
           <nav aria-label="Main" className="hidden gap-1 md:flex">{links}</nav>
@@ -54,7 +54,7 @@ export function Layout() {
         <nav id="mobile-nav" aria-label="Main" className={cn("flex-col gap-1 px-4 pb-3 md:hidden", open ? "flex" : "hidden")}>{links}</nav>
       </header>
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-6 lg:py-10"><LogOffer /><Outlet /></main>
-      <footer className="border-t border-black/5 bg-white/60">
+      <footer className="border-t border-line bg-white/60">
         <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-sm text-muted">
           <p>{t("footer.privacy")}</p>
           <p>{t("footer.letters")}</p>

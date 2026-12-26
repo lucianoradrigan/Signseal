@@ -4,7 +4,7 @@ import { type HeldLetter, LETTERS24 } from "@signseal/asl-core";
 import { CameraStage } from "@/components/CameraStage";
 import { LetterAvatar } from "@/components/LetterAvatar";
 import { RuntimeGate } from "@/components/RuntimeGate";
-import { Button } from "@/components/ui/button";
+import { Button, CHOSEN } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { letterIndex, SPELL_WORDS } from "@/lib/letters";
 import { logHeld } from "@/lib/logBuilders";
@@ -56,14 +56,14 @@ export function SpellView({ words = SPELL_WORDS, onDone, avatar = false }: { wor
   return (
     <div className="space-y-6">
       <PracticeTabs />
-      <h1 className="text-3xl font-semibold">{t("practice.spell")}</h1>
+      <h1 className="text-title">{t("practice.spell")}</h1>
       <RuntimeGate state={rt.state} retry={rt.retry} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <CameraStage video={video} framing={frame?.framing ?? null} needs="hand" tele={rt.tele} />
         <section className="space-y-4">
           <div className="flex flex-wrap gap-4">
             <label className="flex flex-col gap-1 text-sm font-medium">{t("practice.spellWord")}
-              <select className="min-h-12 rounded-xl border border-black/15 bg-white px-3 text-base" value={word} disabled={running}
+              <select className="min-h-12 rounded-xl border border-field bg-white px-3 text-base" value={word} disabled={running}
                 onChange={(e) => setWord(e.target.value)}>
                 {[...new Set([...words, ...(okWord(word) && !words.includes(word) ? [word] : [])])].map((w) => <option key={w}>{w}</option>)}
               </select>
@@ -72,16 +72,16 @@ export function SpellView({ words = SPELL_WORDS, onDone, avatar = false }: { wor
               <label htmlFor="spell-custom">Or type your own word</label>
               <div className="flex gap-2">
                 <input id="spell-custom" value={custom} onChange={(e) => setCustom(e.target.value.replace(/[^a-zA-Z]/g, "").slice(0, 10))} disabled={running}
-                  className="min-h-12 w-36 rounded-xl border border-black/15 bg-white px-3 text-base uppercase" data-testid="spell-custom" aria-describedby="spell-custom-help" />
+                  className="min-h-12 w-36 rounded-xl border border-field bg-white px-3 text-base uppercase" data-testid="spell-custom" aria-describedby="spell-custom-help" />
                 <Button type="submit" variant="outline" disabled={running || !okWord(custom.toUpperCase())} data-testid="spell-use">Use</Button>
               </div>
-              <span id="spell-custom-help" className="text-xs font-normal text-muted">2–10 letters, no J or Z (they need movement).</span>
+              <span id="spell-custom-help" className="text-sm font-normal text-muted">2–10 letters, no J or Z (they need movement).</span>
             </form>
             <fieldset className="flex flex-col gap-1 text-sm font-medium">
               <legend>{t("practice.spellRhythm")}</legend>
               <div className="flex gap-2">
                 {(["beginner", "fast"] as Rhythm[]).map((r) => (
-                  <label key={r} className={cn("flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border px-3", rhythm === r ? "border-teal-900 bg-teal-100" : "border-black/15")}>
+                  <label key={r} className={cn("flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border px-3 py-1", rhythm === r ? `border-transparent ${CHOSEN}` : "border-field")}>
                     <input type="radio" name="rhythm" value={r} checked={rhythm === r} disabled={running} onChange={() => setRhythm(r)} />
                     {t(`practice.${r}`)}
                   </label>
@@ -95,8 +95,8 @@ export function SpellView({ words = SPELL_WORDS, onDone, avatar = false }: { wor
                 const r = results[i];
                 return (
                   <li key={i} aria-current={running && i === cur ? "step" : undefined}
-                    className={cn("flex h-16 w-14 items-center justify-center rounded-xl font-display text-3xl",
-                      r?.resultado === "aceptada" ? "bg-moss-100 text-moss-700" : r ? "bg-amber-100 text-hl-ink" :
+                    className={cn("flex h-16 w-14 items-center justify-center rounded-xl text-3xl font-semibold",
+                      r?.resultado === "aceptada" ? "bg-success-bg text-success-ink" : r ? "bg-retry-bg text-retry-ink" :
                         running && i === cur ? "bg-teal-900 text-paper animate-next" : "bg-teal-100 text-teal-950")}
                   >
                     {c}
@@ -107,7 +107,7 @@ export function SpellView({ words = SPELL_WORDS, onDone, avatar = false }: { wor
             </ol>
           </Card>
           {running && cur < word.length && (
-            <p aria-live="polite" className="text-lg">{t("practice.spellNextLetter")}: <strong key={cur} className="inline-block animate-next font-display text-3xl">{word[cur]}</strong>
+            <p aria-live="polite" className="text-lg">{t("practice.spellNextLetter")}: <strong key={cur} className="inline-block w-[1.1em] animate-next text-center text-3xl">{word[cur]}</strong>
               {rhythm === "fast" && <span key={beat} aria-hidden className="metronome-beat ml-4 inline-block h-4 w-4 rounded-full bg-amber-600" />}
             </p>
           )}
@@ -117,7 +117,7 @@ export function SpellView({ words = SPELL_WORDS, onDone, avatar = false }: { wor
               <LetterAvatar text={running && cur < word.length ? word[cur] : word} rate={rhythm === "fast" ? 2 : 1} />
             </div>
           )}
-          {!running && results.length >= word.length && results.length > 0 && <p role="status" className="text-xl font-semibold">{t("practice.spellFinished")}</p>}
+          {!running && results.length >= word.length && results.length > 0 && <p role="status" className="text-heading">{t("practice.spellFinished")}</p>}
           {!running ? (
             <Button size="lg" disabled={rt.state.status !== "ready"} onClick={() => setRunning(true)} data-testid="start">{t("practice.start")}</Button>
           ) : (

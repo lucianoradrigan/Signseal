@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { type AvatarView, debugFromUrl, useSettings } from "@/store/settings";
 import { clearAvatarError, recordAvatarError } from "@/lib/avatarStatus";
 import { fidelityOf } from "@/lib/fidelity";
-import { Button } from "./ui/button";
+import { Button, CHOSEN, GROUP, segment } from "./ui/button";
 import { Badge } from "./ui/card";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
 import { autoView, handsAlone, handsInUse, type HandView, type HandViewName, leadHand, NEAR, type Side } from "@/lib/handView";
@@ -460,43 +460,53 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   const lowList = lib !== null ? [...new Set(clips.filter((c) => fidelityOf(c, hasCleanClip(lib, c), isI8(lib, c)) === "low").map((c) => (c.kind === "letter" ? c.label.toUpperCase() : c.label)))] : [];
   const hint = hints[clipIdx];
   const ib = "h-12 w-12";
-  const tog = (on: boolean) => cn("min-h-12 gap-2 px-3", on ? "bg-brand-100 text-brand-950 ring-2 ring-brand-700" : "");
+  const tog = (on: boolean) => cn("min-h-12 gap-2 px-3", on ? CHOSEN : "");
   const viewLabel = VIEWS.find((x) => x.v === effView)?.label ?? "";
+  // H16: el nombre y el selector van en la misma fila, y así nunca se tapan. En el reproductor angosto la fila va encima del lienzo:
+  // dentro cubriría la cara
+  const loading = status && <p className={cn("rounded-lg bg-white/95 px-2 py-1 text-sm tabular-nums text-ink", compact && "absolute left-3 top-3")} role="status">{status}</p>;
+  const header = (
+    <div className={cn("flex items-start justify-between gap-2", compact ? "flex-wrap" : "pointer-events-none absolute inset-x-3 top-3")} data-testid="player-header">
+      <div className="flex min-w-0 flex-col items-start gap-1">
+        <p className={cn("rounded-xl text-lg font-semibold text-brand-950", !compact && "bg-white/95 px-3 py-1 shadow-float")} aria-live="polite" data-testid="player-label">
+          {cur ? (cur.kind === "letter" ? `Letter ${cur.label}` : cur.label) : ""} <span className="whitespace-nowrap text-sm font-normal tabular-nums text-muted">{clipIdx + 1}/{clips.length}</span>
+        </p>
+        {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
+        {flags && fidelity === "unreviewed" && <Badge tone="amber" data-testid="fidelity-unreviewed">Not reviewed yet</Badge>}
+        {flags && fidelity === "low" && <Badge tone="coral" className="font-semibold" data-testid="fidelity-low">Low accuracy</Badge>}
+        {asl.preview && <Badge tone="amber" data-testid="avatar-preview">{asl.preview === "shown" ? "Previous signer" : "Previous signer not found"}</Badge>}
+        {!compact && loading}
+      </div>
+      <div className={cn("pointer-events-auto flex shrink-0 items-center gap-1 rounded-xl bg-white pl-2 text-label text-ink", compact ? "border border-field" : "shadow-float")}>
+        <Eye aria-hidden className="h-4 w-4 text-brand-700" />
+        <select value={effView} onChange={(e) => setView(e.target.value as AvatarView)} className="min-h-11 rounded-xl bg-transparent pr-1 font-medium" data-testid="view-select" aria-label="Signer">
+          {views.map((o) => { const off = dbg && isGlbView(o.v) && glbIds !== null && !glbIds.includes(o.v);
+            return <option key={o.v} value={o.v} disabled={off}>{o.label}{off ? " (not built yet)" : ""}</option>; })}
+        </select>
+      </div>
+    </div>
+  );
   return (
     <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView} data-avatar={avatar} data-playing={playing ? "1" : "0"}
       data-clip={cur ? (lib && hasCleanClip(lib, cur) ? "clean" : "draft") : "none"} data-clip-key={cur ? clipKey(cur) : ""} data-fidelity={fidelity ?? "none"}>
+      {compact && header}
       <div className={cn(handZoom && "grid gap-3", handZoom && (compact ? "grid-cols-2" : "sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"))}>
       <div className="relative">
         <div ref={host} className="w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#f7f6fb_60%,#eee8fb_100%)] ring-1 ring-line" role="img"
           aria-label={cur ? `${viewLabel} signing ${cur.kind === "letter" ? `the letter ${cur.label}` : cur.label}, ${clipIdx + 1} of ${clips.length}, ${playing ? "playing" : "paused"}` : "Reference figure"} />
-        <div className="pointer-events-none absolute left-3 top-3 flex max-w-[65%] flex-col items-start gap-1">
-          <p className="rounded-xl bg-white/95 px-3 py-1 text-lg font-semibold text-brand-950 shadow-sm" aria-live="polite" data-testid="player-label">
-            {cur ? (cur.kind === "letter" ? `Letter ${cur.label}` : cur.label) : ""} <span className="text-sm font-normal text-muted">{clipIdx + 1}/{clips.length}</span>
-          </p>
-          {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
-          {flags && fidelity === "unreviewed" && <Badge tone="amber" data-testid="fidelity-unreviewed">Not reviewed yet</Badge>}
-          {flags && fidelity === "low" && <Badge tone="rose" className="font-semibold" data-testid="fidelity-low">Low accuracy</Badge>}
-          {asl.preview && <Badge tone="amber" data-testid="avatar-preview">{asl.preview === "shown" ? "Previous signer" : "Previous signer not found"}</Badge>}
-          {status && <p className="rounded-lg bg-white/95 px-2 py-1 text-sm text-ink" role="status">{status}</p>}
-        </div>
+        {/* angosto: sobre el lienzo, para que al terminar de cargar no se mueva nada */}
+        {compact ? loading : header}
         {avatar === "error" && (
-          <div className="absolute inset-x-6 top-1/3 mx-auto max-w-sm space-y-3 rounded-2xl bg-white p-5 text-center shadow-lg ring-1 ring-bad-700" role="alert" data-testid="avatar-error">
+          <div className="absolute inset-x-6 top-1/3 mx-auto max-w-sm space-y-3 rounded-2xl bg-white p-5 text-center shadow-float ring-1 ring-bad-700" role="alert" data-testid="avatar-error">
             <p className="text-lg font-semibold text-ink">The 3D signer couldn't load.</p>
             {avatarErr && <p className="break-words text-sm text-muted">{avatarErr}</p>}
             <div className="flex items-center justify-center gap-3">
               <Button onClick={() => void st.current.setView?.(effView)} data-testid="avatar-retry">Retry</Button>
               <a href="/status" className="font-medium text-brand-900 underline">Check status</a>
             </div>
-            {dbg && <p className="text-xs text-muted">Debug: showing the simple figure behind this message.</p>}
+            {dbg && <p className="text-sm text-muted">Debug: showing the simple figure behind this message.</p>}
           </div>
         )}
-        <div className="absolute right-3 top-3 flex items-center gap-1 rounded-xl bg-white/95 pl-2 text-sm text-ink shadow-sm">
-          <Eye aria-hidden className="h-4 w-4 text-brand-700" />
-          <select value={effView} onChange={(e) => setView(e.target.value as AvatarView)} className="min-h-11 rounded-xl bg-transparent pr-1 font-medium" data-testid="view-select" aria-label="Signer">
-            {views.map((o) => { const off = dbg && isGlbView(o.v) && glbIds !== null && !glbIds.includes(o.v);
-              return <option key={o.v} value={o.v} disabled={off}>{o.label}{off ? " (not built yet)" : ""}</option>; })}
-          </select>
-        </div>
       </div>
       {handZoom && (
         <div className="relative">
@@ -510,7 +520,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       {handZoom && compare && reference && <ReferenceVideo reference={reference} draw={drawVideo} />}
       </div>
       {handZoom && <HandZoomControls view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact={compact} />}
-      {flags && lowList.length > 0 && <p className="rounded-xl bg-rose-100 px-4 py-2 text-sm text-rose-700" data-testid="fidelity-low-list"><strong>Low accuracy:</strong> {lowList.join(", ")}. The 3D signer may show {lowList.length > 1 ? "these" : "this one"} wrong.</p>}
+      {flags && lowList.length > 0 && <p className="rounded-xl bg-retry-bg px-4 py-2 text-sm text-retry-ink" data-testid="fidelity-low-list"><strong>Low accuracy:</strong> {lowList.join(", ")}. The 3D signer may show {lowList.length > 1 ? "these" : "this one"} wrong.</p>}
       <div className="relative pb-1">
         <input type="range" min={0} max={Math.max(0, T - 1)} step={1} value={Math.round(t)} aria-label="Position"
           aria-valuetext={cur ? `${cur.kind === "letter" ? `Letter ${cur.label}` : cur.label}, sign ${clipIdx + 1} of ${clips.length}` : undefined}
@@ -524,16 +534,16 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(-1)} aria-label="Previous sign"><ChevronsLeft aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(-1)} aria-label="Previous keyframe"><ChevronLeft aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goFrame(-1)} aria-label="Previous frame" data-testid="prev-frame"><StepBack aria-hidden /></Button>
-        <Button size="icon" className="h-14 w-14 rounded-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} data-testid="play">
+        <Button size="icon" className="h-14 w-14" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} data-testid="play">
           {playing ? <Pause aria-hidden /> : <Play aria-hidden />}</Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goFrame(1)} aria-label="Next frame" data-testid="next-frame"><StepForward aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(1)} aria-label="Next keyframe" data-testid="next-key"><ChevronRight aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(1)} aria-label="Next sign" data-testid="next-sign"><ChevronsRight aria-hidden /></Button>
         <Button variant="ghost" size="icon" className={ib} onClick={repeatSign} aria-label="Repeat this sign" data-testid="repeat-sign"><Repeat1 aria-hidden /></Button>
         <Button variant="ghost" className={tog(loop)} onClick={() => setLoop((l) => !l)} aria-pressed={loop} data-testid="loop"><Repeat aria-hidden className="h-5 w-5" />Loop</Button>
-        <div role="radiogroup" aria-label="Speed" className="flex flex-wrap items-center rounded-xl bg-white p-1 ring-1 ring-line" data-testid="speed">
+        <div role="radiogroup" aria-label="Speed" className={GROUP} data-testid="speed">
           {SPEEDS.map((s) => <button key={s} type="button" role="radio" aria-checked={speed === s} onClick={() => setSpeed(s)} data-testid={`speed-${s}`}
-            className={cn("min-h-10 min-w-12 rounded-lg px-2 text-sm font-medium", speed === s ? "bg-brand-900 text-white" : "text-brand-900 hover:bg-brand-100")}>{s}×</button>)}
+            className={cn(segment(speed === s), "min-h-10 tabular-nums")}>{s}×</button>)}
         </div>
         <label className={cn("flex cursor-pointer items-center rounded-xl text-sm font-medium text-brand-900", tog(step))}>
           <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={step} onChange={(e) => setStep(e.target.checked)} data-testid="step-mode" /><Footprints aria-hidden className="h-5 w-5" />Step by step</label>
@@ -550,7 +560,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
             <li><strong>Palm:</strong> {hint.palm}</li>
             <li><strong>Movement:</strong> {hint.movement}</li>
           </ul>
-          <p className="text-xs">A guide computed from the reference, not a linguistic description.</p>
+          <p className="text-sm">A guide computed from the reference, not a linguistic description.</p>
         </aside>
       )}
       {!compact && <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Camera">
@@ -562,7 +572,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         {([["left", ArrowLeft, "Rotate left"], ["right", ArrowRight, "Rotate right"], ["up", ArrowUp, "Look from above"], ["down", ArrowDown, "Look from below"], ["reset", RotateCcw, "Whole body"]] as const).map(([d, I, l]) => (
           <Button key={d} variant="ghost" size="icon" className={ib} onClick={() => st.current.orbit?.(d)} aria-label={l}><I aria-hidden /></Button>
         ))}
-        <span className="ml-auto text-xs text-muted">Space: play/pause · ←/→: keyframe · , / . : one frame · Shift+←/→: sign · R: repeat sign · drag to rotate</span>
+        <span className="ml-auto text-sm text-muted">Space: play/pause · ←/→: keyframe · , / . : one frame · Shift+←/→: sign · R: repeat sign · drag to rotate</span>
       </div>}
     </section>
   );

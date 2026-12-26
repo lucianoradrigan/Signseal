@@ -1,18 +1,34 @@
 #!/usr/bin/env node
 // Capturas de las pantallas de práctica y de las que las rodean (M01 y M10), en los cuatro tamaños de §7.
 //   node ml/capturas.mjs <carpeta> [url]        antes (M01, no repetir) o despues; url: un servidor ya abierto (por defecto http://localhost:5173)
+//   node ml/capturas.mjs <carpeta> --rutas      todas las rutas de e2e/a11y.spec.ts y la 404, página completa. Avisa de textos cortados y de páginas que se desbordan
 // La cámara es la sintética de Chromium: nunca hay personas. Salen en ml/registro/capturas/<carpeta>, fuera de git (muestran avatares privados).
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
 const RAIZ = path.resolve(import.meta.dirname, ".."), { chromium } = createRequire(path.join(RAIZ, "apps/web/package.json"))("@playwright/test");
-const [carpeta, BASE = "http://localhost:5173"] = process.argv.slice(2);
+const args = process.argv.slice(2), RUTAS = args.includes("--rutas"), [carpeta, BASE = "http://localhost:5173"] = args.filter((a) => a !== "--rutas");
 if (!/^[a-z0-9_-]+$/.test(carpeta ?? "")) throw new Error("uso: node ml/capturas.mjs <carpeta> [url]");
 const SALIDA = path.join(RAIZ, "ml/registro/capturas", carpeta);
 const TAMANOS = [[1440, 900], [1366, 768], [820, 1180], [390, 844]];
-const PANTALLAS = [["inicio", "/"], ["letras", "/practice/letters?letter=F"], ["velocidad", "/practice/speed"], ["deletreo", "/practice/spell"], ["senas", "/practice/words?sign=ASLLEX:A_01_027"],
+const A11Y = () => [...readFileSync(path.join(RAIZ, "apps/web/e2e/a11y.spec.ts"), "utf8").match(/const ROUTES = \[([\s\S]*?)\];/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).concat("/no-existe")
+  .map((r) => [r === "/" ? "inicio" : r.slice(1).replace(/[^a-z0-9-]+/gi, "_"), r]);
+const PANTALLAS = RUTAS ? A11Y() : [["inicio", "/"], ["letras", "/practice/letters?letter=F"], ["velocidad", "/practice/speed"], ["deletreo", "/practice/spell"], ["senas", "/practice/words?sign=ASLLEX:A_01_027"],
   ["spelling", "/spelling"], ["words", "/words"], ["progress", "/progress"], ["settings", "/settings"]];
+/** textos que no caben en su caja y la recortan, y páginas más anchas que la pantalla */
+const cortes = () => {
+  const mal = [], W = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > W) mal.push(`la página mide ${document.documentElement.scrollWidth} px de ancho`);
+  for (const e of document.querySelectorAll("body *")) {
+    if (!e.checkVisibility?.() || !e.textContent.trim() || e.closest(".sr-only, .skip-link, svg")) continue;
+    const c = getComputedStyle(e), b = e.getBoundingClientRect(), quien = `${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 40)}"`;
+    if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth && ["hidden", "clip"].includes(c.overflowX)) mal.push(`cortado: ${quien}`);
+    else if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && (b.right > W + 1 || b.left < -1)) mal.push(`fuera de la pantalla: ${quien}`);
+    else if (["BUTTON", "A", "SELECT"].includes(e.tagName) && c.display !== "inline" && e.scrollWidth > e.clientWidth + 1) mal.push(`no cabe: ${quien}`);
+  }
+  return mal;
+};
 const PRACTICA = new Set(["letras", "velocidad", "deletreo", "senas"]);
 
 mkdirSync(SALIDA, { recursive: true });
@@ -36,14 +52,14 @@ try {
         await page.waitForLoadState("networkidle").catch(() => {});
         if (await page.getByTestId("sign-player").count()) await page.locator("[data-testid=sign-player][data-avatar=ready]").first().waitFor({ timeout: 60_000 });
         await page.waitForTimeout(1000);            // el motor da el primer estado de encuadre
-        await foto(""); await foto("-completa", true);
+        if (RUTAS) { await foto("", true); for (const c of await page.evaluate(cortes)) fallas.push(`${nombre} ${width}x${height}: ${c}`); } else { await foto(""); await foto("-completa", true); }
         console.log(`${nombre} ${width}x${height}`);
       } catch (e) { fallas.push(`${nombre} ${width}x${height}: ${String(e).split("\n")[0]}`); await foto("-falla").catch(() => {}); }
       await page.close();
     }
     await ctx.close();
   };
-  // dos tamaños a la vez: sin GPU, cada pantalla usa varios núcleos
-  await Promise.all([0, 1].map(async () => { while (cola.length) await tamano(cola.shift()); }));
+  // dos tamaños a la vez: sin GPU, cada pantalla usa varios núcleos. Las rutas, casi todas sin avatar, van de a cuatro
+  await Promise.all(TAMANOS.slice(0, RUTAS ? 4 : 2).map(async () => { while (cola.length) await tamano(cola.shift()); }));
 } finally { await nav.close(); }
 if (fallas.length) { console.error(`Fallas:\n${fallas.join("\n")}`); process.exitCode = 1; }

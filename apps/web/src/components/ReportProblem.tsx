@@ -15,17 +15,17 @@ export function ReportProblem({ attemptId }: { attemptId: string | null }) {
   if (sent) return <p className="text-sm text-muted" role="status">Thanks. Your note is saved with this attempt on this device.</p>;
   if (!open) return <Button variant="ghost" onClick={() => setOpen(true)} data-testid="report-problem"><Flag aria-hidden className="h-4 w-4" /> Report a problem</Button>;
   return (
-    <form className="space-y-2 rounded-xl bg-white/70 p-3 ring-1 ring-black/10" data-testid="report-form"
+    <form className="space-y-2 rounded-xl bg-white/70 p-3 ring-1 ring-line" data-testid="report-form"
       onSubmit={async (e) => { e.preventDefault(); if (!kind) return; await reportProblem(attemptId, kind, comment); setSent(true); }}>
       <fieldset className="flex flex-wrap gap-2"><legend className="mb-1 text-sm font-semibold">What happened?</legend>
         {KINDS.map(([k, l]) => (
-          <label key={k} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-black/15 px-3">
+          <label key={k} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-field px-3">
             <input type="radio" name="report-kind" value={k} checked={kind === k} onChange={() => setKind(k)} data-testid={`report-${k}`} />{l}
           </label>
         ))}
       </fieldset>
       <label className="block text-sm">Comment (optional)
-        <textarea value={comment} onChange={(e) => setComment(e.target.value)} maxLength={2000} rows={2} className="mt-1 w-full rounded-lg border border-black/15 p-2" />
+        <textarea value={comment} onChange={(e) => setComment(e.target.value)} maxLength={2000} rows={2} className="mt-1 w-full rounded-lg border border-field p-2" />
       </label>
       <div className="flex gap-2">
         <Button type="submit" disabled={!kind} data-testid="report-send">Save note</Button>

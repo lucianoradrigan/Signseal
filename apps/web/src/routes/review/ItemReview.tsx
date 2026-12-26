@@ -99,16 +99,16 @@ export function ItemReview({ target, session, api, overview, alpha, lib, pkg, on
   return (
     <section className="min-w-0 space-y-4" aria-labelledby="review-title" data-testid="review-item" data-item={key} data-ready={ready ? "1" : "0"} data-current={current ? "1" : "0"} data-state={served?.state}>
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="review-title" ref={title} tabIndex={-1} className="mr-auto font-display text-3xl font-semibold text-brand-900 outline-offset-4">{nameOf(target)}</h2>
+        <h2 id="review-title" ref={title} tabIndex={-1} className="mr-auto text-title text-brand-900 outline-offset-4">{nameOf(target)}</h2>
         <Button variant="outline" onClick={onPrevious} disabled={!onPrevious} data-testid="previous-item"><ArrowLeft aria-hidden className="h-5 w-5" />Previous</Button>
         <Button variant="outline" onClick={onNext} disabled={!onNext} data-testid="next-item">Next<ArrowRight aria-hidden className="h-5 w-5" /></Button>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="item-state">
-        <Badge tone={served?.state === "approved" ? "moss" : served?.state === "waiting_for_reviewer" || served?.state === "expired" ? "rose" : "teal"}>{STATE_LABEL[served?.state ?? "not_reviewed"]}</Badge>
+        <Badge tone={served?.state === "approved" ? "moss" : served?.state === "waiting_for_reviewer" || served?.state === "expired" ? "coral" : "teal"}>{STATE_LABEL[served?.state ?? "not_reviewed"]}</Badge>
         {served && (["woman", "man"] as const).map((a) => <span key={a} className="text-muted">{NAME[a]}: {AVATAR_LABEL[served.avatars[a]]}</span>)}
       </div>
       {outdated && <Notice role="alert" tone="amber" className="flex flex-wrap items-center gap-3" data-testid="outdated"><span className="flex-1">What you see is not the version being served now, so it cannot be approved. It may have changed since you opened this page.</span><Button variant="outline" onClick={() => location.reload()}>Reload</Button></Notice>}
-      {waiting.length > 0 && <section aria-label="Waiting for you" className="space-y-3"><h3 className="text-lg font-semibold">Waiting for you</h3>{waiting.map(card)}</section>}
+      {waiting.length > 0 && <section aria-label="Waiting for you" className="space-y-3"><h3 className="text-heading">Waiting for you</h3>{waiting.map(card)}</section>}
       <div className="space-y-2" role="group" aria-label={`Is ${nameOf(target)} correct${avatar ? ` with ${NAME[avatar]}` : ""}?`}>
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={correct} disabled={!canApprove} aria-describedby="verdict-why" data-testid="verdict-correct"><Check aria-hidden className="h-5 w-5" />{approved ? "Approved" : "Correct"}</Button>
@@ -125,7 +125,7 @@ export function ItemReview({ target, session, api, overview, alpha, lib, pkg, on
         : clip.data ? <SignPlayer clips={clip.data.clips} mirrored={mirrored} handZoom handOnly={target.kind === "letter"} rest={!isStillLetter(clip.data.clips[0])} transFrames={target.kind === "letter" ? spellTiming(1).trans : undefined} onSeen={setSeen} flags={false} />
           : <p role="status">Loading the sign…</p>}
       {cards.isError && <Notice role="alert" tone="rose">The reviews of this sign could not be loaded. {String(cards.error.message)}</Notice>}
-      {rest.length > 0 && <section aria-label="Reviews of this sign" className="space-y-3"><h3 className="text-lg font-semibold">Reviews of this sign</h3>{rest.map(card)}</section>}
+      {rest.length > 0 && <section aria-label="Reviews of this sign" className="space-y-3"><h3 className="text-heading">Reviews of this sign</h3>{rest.map(card)}</section>}
     </section>
   );
 }

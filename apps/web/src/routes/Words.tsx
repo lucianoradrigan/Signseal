@@ -44,7 +44,7 @@ export default function Words() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-3xl font-semibold">Words</h1>
+        <h1 className="text-title">Words</h1>
         <p className="max-w-3xl text-muted">Choose a word and watch how it is signed. The box on the right follows the hands up close, so you can see the handshape.</p>
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
@@ -52,23 +52,23 @@ export default function Words() {
           <label className="relative block"><span className="sr-only">Find a word</span>
             <Search aria-hidden className="pointer-events-none absolute left-3 top-3.5 h-5 w-5 text-muted" />
             <input type="search" value={f} onChange={(e) => setF(e.target.value)} placeholder="Find a word…" data-testid="words-filter"
-              className="min-h-12 w-full rounded-xl border border-black/15 bg-white pl-10 pr-3 text-base" /></label>
+              className="min-h-12 w-full rounded-xl border border-field bg-white pl-10 pr-3 text-base" /></label>
           <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" className="h-5 w-5 accent-brand-700" checked={onlyWh} onChange={(e) => setOnlyWh(e.target.checked)} />Only question words (WH)</label>
-          <p className="text-xs text-muted" aria-live="polite">{plat ? `${list.length} of ${all.length} words` : "Loading…"}</p>
+          <p className="text-sm tabular-nums text-muted" aria-live="polite">{plat ? `${list.length} of ${all.length} words` : "Loading…"}</p>
           <ul className="-mr-1 flex-1 space-y-1 overflow-y-auto pr-1" aria-label="Words" data-testid="words-list">
             {list.map((s) => (
               <li key={s.sign_id}>
                 <button type="button" onClick={() => pick(s.sign_id)} aria-current={s.sign_id === sign?.sign_id || undefined}
                   className={cn("flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left capitalize",
                     s.sign_id === sign?.sign_id ? "bg-teal-900 text-paper" : "hover:bg-teal-100")}>
-                  {s.glosa}{plat?.spelled.has(s.sign_id) && <span className={cn("text-xs font-semibold normal-case", s.sign_id === sign?.sign_id ? "text-teal-100" : "text-muted")}>spelled</span>}{WH.has(s.glosa.toLowerCase()) && <span className={cn("text-xs font-semibold", s.sign_id === sign?.sign_id ? "text-teal-100" : "text-teal-700")}>WH</span>}
+                  {s.glosa}{plat?.spelled.has(s.sign_id) && <span className={cn("text-sm font-semibold normal-case", s.sign_id === sign?.sign_id ? "text-teal-100" : "text-muted")}>spelled</span>}{WH.has(s.glosa.toLowerCase()) && <span className={cn("text-sm font-semibold", s.sign_id === sign?.sign_id ? "text-teal-100" : "text-teal-700")}>WH</span>}
                 </button>
               </li>
             ))}
           </ul>
         </Card>
         <section className="space-y-4" aria-label="Sign">
-          {sign && <h2 className="font-display text-4xl font-semibold capitalize text-teal-900" data-testid="word-title">{sign.glosa}</h2>}
+          {sign && <h2 className="text-title capitalize text-brand-900" data-testid="word-title">{sign.glosa}</h2>}
           {spelled && <Notice tone="amber"><span data-testid="no-sign">No sign available for this word yet, so the signer fingerspells it.</span></Notice>}
           {clipQ.isError && <Notice role="alert" tone="rose">Couldn&apos;t load this sign: {String(clipQ.error)}</Notice>}
           {clipQ.data ? <SignPlayer key={sign!.sign_id} clips={clipQ.data} mirrored={mirrored} handZoom /> : !clipQ.isError && <p aria-live="polite">Loading the sign…</p>}

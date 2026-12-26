@@ -6,7 +6,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Hand, Move, ZoomIn, ZoomOut 
 import { useEffect, useRef } from "react";
 import { autoView, framesHands, HAND_VIEWS, type HandView, isAuto, pan, SHIFT, turn, TURN, ZOOM, zoomBy } from "@/lib/handView";
 import { cn } from "@/lib/utils";
-import { Button } from "./ui/button";
+import { Button, CHOSEN, GROUP, segment } from "./ui/button";
 
 const LABEL = { front: "Front", side: "Side", palm: "Palm", back: "Back", top: "Top" } as const;
 type Change = (f: (v: HandView) => HandView) => void;
@@ -17,19 +17,19 @@ export function HandZoomControls({ view, onChange, move, onMove, compact }: { vi
   const ib = "h-11 w-11", verb = move ? "Move" : "Rotate";
   return (
     <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Hand camera" data-testid="hand-camera" data-view={view.view} data-following={isAuto(view) ? "1" : "0"}>
-      <div role="group" aria-label="Hand view" className="flex flex-wrap items-center rounded-xl bg-white p-1 ring-1 ring-line">
+      <div role="group" aria-label="Hand view" className={GROUP}>
         {HAND_VIEWS.map((k) => <button key={k} type="button" aria-pressed={view.view === k} onClick={() => onChange(() => autoView(k))} data-testid={`hand-view-${k}`}
-          className={cn("min-h-11 min-w-12 rounded-lg px-2 text-sm font-medium", view.view === k ? "bg-brand-900 text-white" : "text-brand-900 hover:bg-brand-100")}>{LABEL[k]}</button>)}
+          className={segment(view.view === k)}>{LABEL[k]}</button>)}
       </div>
-      <Button variant="ghost" className={cn("min-h-11 gap-2 px-3 text-sm", isAuto(view) && "bg-brand-100 text-brand-950 ring-2 ring-brand-700")} aria-pressed={isAuto(view)} onClick={() => onChange((v) => autoView(v.view))} data-testid="hand-follow"><Hand aria-hidden className="h-5 w-5" />Follow hand</Button>
+      <Button variant="ghost" className={cn("min-h-11 gap-2 px-3 text-label", isAuto(view) && CHOSEN)} aria-pressed={isAuto(view)} onClick={() => onChange((v) => autoView(v.view))} data-testid="hand-follow"><Hand aria-hidden className="h-5 w-5" />Follow hand</Button>
       <Button variant="ghost" size="icon" className={ib} onClick={() => onChange((v) => zoomBy(v, 1 / ZOOM.step))} aria-label="Zoom out on the hand" data-testid="hand-zoom-out"><ZoomOut aria-hidden /></Button>
       <Button variant="ghost" size="icon" className={ib} onClick={() => onChange((v) => zoomBy(v, ZOOM.step))} aria-label="Zoom in on the hand" data-testid="hand-zoom-in"><ZoomIn aria-hidden /></Button>
       {!compact && <>
         {([["left", ArrowLeft, -1, 0], ["right", ArrowRight, 1, 0], ["up", ArrowUp, 0, 1], ["down", ArrowDown, 0, -1]] as const).map(([d, I, x, y]) => (
           <Button key={d} variant="ghost" size="icon" className={ib} onClick={() => onChange(arrow(x, y, move))} aria-label={`${verb} the hand camera ${d}`} data-testid={`hand-${d}`}><I aria-hidden /></Button>
         ))}
-        <Button variant="ghost" className={cn("min-h-11 gap-2 px-3 text-sm", move && "bg-brand-100 text-brand-950 ring-2 ring-brand-700")} aria-pressed={move} onClick={() => onMove(!move)} data-testid="hand-move"><Move aria-hidden className="h-5 w-5" />Move instead of rotate</Button>
-        <span className="text-xs text-muted">Drag to rotate · Shift or two fingers to move · wheel or pinch to zoom{framesHands(view) ? "" : " · fingers may be out of view"}</span>
+        <Button variant="ghost" className={cn("min-h-11 gap-2 px-3 text-label", move && CHOSEN)} aria-pressed={move} onClick={() => onMove(!move)} data-testid="hand-move"><Move aria-hidden className="h-5 w-5" />Move instead of rotate</Button>
+        <span className="text-sm text-muted">Drag to rotate · Shift or two fingers to move · wheel or pinch to zoom{framesHands(view) ? "" : " · fingers may be out of view"}</span>
       </>}
     </div>
   );

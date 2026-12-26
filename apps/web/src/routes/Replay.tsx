@@ -30,7 +30,7 @@ export default function Replay() {
   }, [sel, files]);
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">Replay an attempt log</h1>
+      <h1 className="text-title">Replay an attempt log</h1>
       <p className="text-muted">Open a <code>.signseal-log.zip</code> exported from Settings. The file stays in this browser.</p>
       <label className="block"><span className="sr-only">Log file</span>
         <input type="file" accept=".zip,application/zip" onChange={(e) => e.target.files?.[0] && void open(e.target.files[0])} data-testid="replay-file" /></label>

@@ -14,13 +14,13 @@ export function CameraStage({ video, framing, needs, children, tele, overlay }: 
   const debug = useSettings((s) => s.debug) || debugFromUrl();
   const ok = framing === "ok";
   return (
-    <div className="relative self-start overflow-hidden rounded-2xl bg-teal-950 shadow-inner">
+    <div className="relative self-start overflow-hidden rounded-2xl bg-brand-950">
       <video ref={video} className={cn("block aspect-video w-full object-cover", mirror && "-scale-x-100")} playsInline muted
         aria-label="Camera preview" />
       <Silhouette needs={needs} ok={ok} />
       {overlay}
-      <div aria-live="polite" className={cn("absolute left-3 top-3 rounded-full px-3 py-1 text-sm font-medium",
-        ok ? "bg-moss-100 text-moss-700" : "bg-amber-100 text-hl-ink", framing === null && "hidden")}>
+      <div aria-live="polite" className={cn("absolute left-3 top-3 rounded-full px-3 py-1 text-label",
+        ok ? "bg-success-bg text-success-ink" : "bg-detect-bg text-detect-ink", framing === null && "hidden")}>
         {framing ? t(`practice.framing.${framing}`) : ""}
       </div>
       {children}
@@ -56,7 +56,7 @@ export function DebugPanel({ t: x }: { t: Telemetry }) {
     ...(x.faceRate !== undefined ? [["face rate", x.faceRate.toFixed(2)] as [string, string]] : []),
   ];
   return (
-    <dl data-testid="debug-panel" className="absolute bottom-2 right-2 grid grid-cols-2 gap-x-3 rounded-lg bg-black/70 px-3 py-2 font-mono text-xs text-white">
+    <dl data-testid="debug-panel" className="absolute bottom-2 right-2 grid grid-cols-2 gap-x-3 rounded-lg bg-black/70 px-3 py-2 font-mono text-xs tabular-nums text-white">
       {rows.map(([k, v]) => (<div key={k} className="contents"><dt>{k}</dt><dd className="text-right">{v}</dd></div>))}
     </dl>
   );

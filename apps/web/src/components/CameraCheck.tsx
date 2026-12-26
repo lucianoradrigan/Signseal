@@ -53,7 +53,7 @@ export function CameraCheck({ task, onState }: { task: "holistic" | "hand"; onSt
   const item = (label: string, ok: boolean | undefined) => <Badge tone={ok ? "moss" : "amber"}>{label}: {ok ? "visible" : "not visible"}</Badge>;
   return (
     <div className="space-y-3" data-testid="camera-check">
-      {load && !err && <div className="space-y-1" aria-live="polite"><p>Loading the hand tracker… {load.total > 1 ? `${(load.done / 1e6).toFixed(1)} of ${(load.total / 1e6).toFixed(1)} MB` : ""}</p>
+      {load && !err && <div className="space-y-1" aria-live="polite"><p className="tabular-nums">Loading the hand tracker… {load.total > 1 ? `${(load.done / 1e6).toFixed(1)} of ${(load.total / 1e6).toFixed(1)} MB` : ""}</p>
         <Progress value={load.total ? load.done / load.total : 0} label="Loading" /></div>}
       {err && <Notice role="alert" tone="rose" className="space-y-2"><p>Camera problem: {err}</p><Button variant="outline" onClick={() => setGen((g) => g + 1)}>Try again</Button></Notice>}
       <CameraStage video={video} framing={st?.framing ?? null} needs={task === "holistic" ? "full" : "hand"} />
@@ -61,7 +61,7 @@ export function CameraCheck({ task, onState }: { task: "holistic" | "hand"; onSt
         {item("Hands", st?.hands)}
         {task === "holistic" && item("Face", st?.face)}
         {task === "holistic" && item("Shoulders", st?.torso)}
-        <Badge tone={st && st.fps >= 15 ? "moss" : "amber"}>{st ? `${st.fps.toFixed(0)} fps` : "– fps"}</Badge>
+        <Badge className="tabular-nums" tone={st && st.fps >= 15 ? "moss" : "amber"}>{st ? `${st.fps.toFixed(0)} fps` : "– fps"}</Badge>
       </div>
     </div>
   );
