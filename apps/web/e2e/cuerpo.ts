@@ -8,19 +8,32 @@ import { MANOS } from "./manos";
 const DATOS = path.resolve(import.meta.dirname, "../.artifacts/modelos-v1.0.1/datos"), N = 132 * 4, HOMBROS = [53, 54], CODOS_Y_MANOS = [55, 65];
 interface Sena { sign_id: string; glosa: string; plantilla: string }
 const LEXICO = (JSON.parse(readFileSync(path.join(DATOS, "lexico.json"), "utf8")) as { senas: Sena[] }).senas;
-/** Señas cuya plantilla M2 reconoce con holgura en esta cadena (181 de 205 lo hacen). Las sesiones de estas pruebas salen de aquí, para saber qué debe pasar. */
+/** Señas que M2 reconoce en esta cadena con cualquier reposo antes, de 0 a 4 s (182 de 205). Las sesiones de estas pruebas salen de aquí, para saber qué debe pasar. */
 export const SENAS = ["night", "cat", "book", "horse", "cow", "bird", "tiger", "milk", "radio", "shower", "water", "pig"];
 const sena = (g: string) => LEXICO.find((s) => s.glosa === g)!;
 export const idDe = (g: string) => sena(g).sign_id;
 
-const cuadros = (g: string): number[][] => {
+const leer = (g: string): number[][] => {
   const b = readFileSync(path.join(DATOS, sena(g).plantilla)), u = new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
   const x = Array.from(u, (h) => { const s = h & 0x8000 ? -1 : 1, e = (h >> 10) & 31, f = h & 1023; return e === 0 ? s * 2 ** -14 * (f / 1024) : e === 31 ? (f ? NaN : s * Infinity) : s * 2 ** (e - 15) * (1 + f / 1024); });
   return Array.from({ length: x.length / N }, (_, k) => x.slice(k * N, k * N + N));
 };
 /** el cuerpo de esa plantilla, quieto y con los brazos abajo, fuera de la imagen */
 const reposo = (c: number[]) => c.map((v, i) => (i < 42 * 4 || (i >= CODOS_Y_MANOS[0] * 4 && i < CODOS_Y_MANOS[1] * 4) ? NaN : v));
-const BASE = reposo(cuadros("cat")[0]);
+const BASE = reposo(leer("cat")[0]);
+/** centro y ancho de los hombros (mediana), con la misma escala en los dos ejes */
+const hombros = (cs: number[][]) => {
+  const m = (k: number, j: number) => { const v = cs.map((c) => c[k * 4 + j]).filter((x) => x === x).sort((a, b) => a - b); return v[v.length >> 1]; }, [l, r] = HOMBROS;
+  return { x: (m(l, 0) + m(r, 0)) / 2, y: (m(l, 1) + m(r, 1)) / 2, ancho: Math.hypot(((m(l, 0) - m(r, 0)) * 9) / 16, m(l, 1) - m(r, 1)) };
+};
+/**
+ * La seña, hecha por la persona de `BASE`: cada plantilla la grabó alguien de otro tamaño y en otro lugar. El preprocesado mide con los hombros de los
+ * últimos 2 s, así que cambiar de cuerpo al empezar la seña la deforma: "night" salía "pig" con más de 0,2 s de reposo antes.
+ */
+const cuadros = (g: string): number[][] => {
+  const cs = leer(g), a = hombros(cs), b = hombros([BASE]), k = b.ancho / a.ancho;
+  return cs.map((c) => c.map((v, i) => (i % 4 === 0 ? b.x + (v - a.x) * k : i % 4 === 1 ? b.y + (v - a.y) * k : i % 4 === 2 ? v * k : v)));
+};
 /** mano abierta a la altura del hombro derecho. Las plantillas vienen de una cámara vertical de 9:16 */
 const abierta = () => {
   const c = BASE.slice(), M = MANOS[5], k = 0.16 / (Math.max(...M.map((m) => m[1])) - Math.min(...M.map((m) => m[1]))), x0 = c[HOMBROS[1] * 4], y0 = c[HOMBROS[1] * 4 + 1];
@@ -30,7 +43,7 @@ const abierta = () => {
 export type Que = "reposo" | "abierta" | "nadie" | "sin cara" | { sena: string };
 /** Cambia lo que hace la persona: queda quieta, muestra la mano abierta, no está, o hace una seña una vez y baja las manos. */
 export async function hacer(page: Page, que: Que) {
-  const f = que === "nadie" ? null : que === "reposo" ? [BASE] : que === "abierta" ? [abierta()] : que === "sin cara" ? [BASE.map((v, i) => (i >= 67 * 4 ? NaN : v))] : (() => { const c = cuadros(que.sena); return [...c, reposo(c[0])]; })();
+  const f = que === "nadie" ? null : que === "reposo" ? [BASE] : que === "abierta" ? [abierta()] : que === "sin cara" ? [BASE.map((v, i) => (i >= 67 * 4 ? NaN : v))] : [...cuadros(que.sena), BASE];
   await page.evaluate((f) => {
     const v = document.querySelector("video")!, a = 9 / 16 / (v.videoWidth / v.videoHeight);       // misma forma en la cámara que haya
     window.__signsealBody!(f && f.map((c) => c.map((x, i) => (i % 4 === 0 ? 0.5 + (x - 0.5) * a : i % 4 === 2 ? x * a : x))));

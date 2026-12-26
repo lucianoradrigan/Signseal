@@ -949,4 +949,9 @@
   - Capturas en cuatro tamaños: 0 textos cortados.
 - **Pruebas:** typecheck, contraste y build pasan · unitarias 1 331 y las mismas 3 omitidas · API 131 · analizador 5. Archivos privados y modelos: mismas huellas.
 - **No cubierto:** personas y cámara reales. Con el video de BOOK, M2 varía entre corridas iguales (3 aciertos de 8). La latencia de palabras, en una sola corrida, fue mayor que la base: medirla en M10.
+- **Segundo intento (corrección):** la comprobación del ejecutor falló dos veces en `practica_distribucion`, "sesión de señas en 820×1180": la primera seña no daba acierto.
+  - Causa: el cuerpo sintético de `e2e/cuerpo.ts` cambiaba de tamaño al empezar cada seña. "night" fallaba con más de 0,2 s de reposo antes. La palabra sale al azar, y por eso no fallaba siempre.
+  - Evidencia: M2 fuera del navegador, 205 señas con 8 reposos de 0 a 4 s → reconocidas en los 8: 171 antes, 182 después; las 16 que usan las pruebas, todas.
+  - Cambios: solo `e2e/cuerpo.ts` y una prueba nueva en `practica_senas.spec.ts`, que falla con el cuerpo anterior. La prueba que falló y el código de la app no cambian.
+  - Comprobación del ejecutor, completa: unitarias pasan; E2E 143 de 143. `words.people`: 2 de 2.
 - **Siguiente paso exacto:** M10, movimiento y repaso visual.

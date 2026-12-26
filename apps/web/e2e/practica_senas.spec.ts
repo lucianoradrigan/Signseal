@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./avatars";
-import { abrirSenas, hacer, SENAS } from "./cuerpo";
+import { abrirSenas, hacer, idDe, SENAS } from "./cuerpo";
 import { grabar, pasos, sinAvatar, toques } from "./manos";
 
 /**
@@ -35,6 +35,11 @@ test("5 palabras seguidas sin tocar nada después del botón, y la primera es la
   expect(estados).toEqual(["count", ...hechas.flatMap(() => ["looking", "success"]), "ready"]);
   expect(p.filter((x, i) => x.letrero === "Watching you sign…" && p[i - 1].letrero !== x.letrero)).toHaveLength(5);
   for (const x of p.filter((x, i) => x.estado === "success" && p[i - 1].estado !== "success")) { const fin = p.find((y) => y.t > x.t && y.estado !== "success")!; expect(fin.t - x.t).toBeGreaterThan(1.8); expect(fin.t - x.t).toBeLessThan(2.6); }
+});
+
+test("cuánto espera la persona antes de hacer la seña no cambia el resultado", async ({ page }) => {
+  await sinAvatar(page); await abrirSenas(page, { ruta: `/practice/words?sign=${idDe("night")}` }); await page.getByTestId("start").click();
+  await buscando(page); await page.waitForTimeout(1000); await hacer(page, { sena: "night" }); await en(page, "success"); await expect(page.getByTestId("session-last")).toHaveText("night: right");
 });
 
 test("la mano abierta empieza y sigue, pero durante la seña no se escucha: puede ser parte de ella", async ({ page }) => {

@@ -1402,7 +1402,7 @@ Lo que nota la persona está en `ml/PENDIENTES.md`, P-ML-37 a P-ML-46.
 6. **El límite de la máquina es de 15 s.** El motor cierra cada seña a los 8; el límite solo actúa si la cámara deja de mandar cuadros.
 7. **Solo "correcto" es acierto.** "Casi", "otra seña" y "sin evidencia" son fallos, y el resumen dice cuál fue.
 8. **La prueba guiada** conserva la vista seña a seña (`WordPracticeView`), con `machines/practice.ts`.
-9. **Las pruebas usan M2 de verdad,** con un cuerpo sintético hecho de las plantillas de cada seña, y no resultados inventados. Las palabras de las pruebas se eligieron porque M2 las reconoce siempre así; no miden la calidad del modelo. `window.__signsealBody` solo existe en desarrollo, y el build se detiene si el nombre llega a él.
+9. **Las pruebas usan M2 de verdad,** con un cuerpo sintético hecho de las plantillas de cada seña, y no resultados inventados. Las palabras de las pruebas se eligieron porque M2 las reconoce siempre así; no miden la calidad del modelo. **Corregido en el segundo intento:** no era cierto para "night" ni "policeman". Cada plantilla la grabó una persona distinta, y al empezar la seña el cuerpo cambiaba de tamaño y de sitio. El preprocesado normaliza con los hombros de los últimos 2 s, así que el resultado dependía de cuánto reposo hubiera antes. Ahora la persona sintética conserva sus hombros (`cuadros`, en `e2e/cuerpo.ts`). `window.__signsealBody` solo existe en desarrollo, y el build se detiene si el nombre llega a él.
 
 ## Umbrales
 
