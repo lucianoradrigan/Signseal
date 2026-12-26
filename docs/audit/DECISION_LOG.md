@@ -1500,6 +1500,47 @@ Salen de §3 de `CLAUDE_SIGNSEAL_PALABRAS_Y_NUMEROS.md`, salvo las dos últimas,
 | D-PN-11 | Tiempos de cada número en los videos | Fuera de git, en `/mnt/datos/asl-datset/derived/numeros/fuentes.json`: son derivados de videos con derechos reservados. En git, solo títulos y tramos generales |
 | D-PN-12 | Qué PopSign se usa para medir | El piloto de la partición `val` (BOOK y NIGHT) puede elegir y comprobar. La muestra de la partición `test` (5 señas) ya se usó en pruebas de paridad y no es validación: a lo sumo se informa aparte y no decide |
 
+## D-PN-13 — Cómo se mide el reconocimiento de palabras (2026-12-26, escrito antes de medir)
+
+Detalla §4.1 de `CLAUDE_SIGNSEAL_PALABRAS_Y_NUMEROS.md` para N02, N03 y N10. Al escribirlo solo se habían mirado el largo de los intentos, qué mano aparece y cuántos hay por persona; ningún acierto.
+
+**Datos**
+
+1. **asl-signs, validación:** 14 609 intentos, 4 personas, 205 señas. Son puntos, sin video ni cuadros por segundo: se asumen 30 y 9:16, como al entrenar. **PopSign, piloto `val`:** 313 videos, 8 personas, BOOK y NIGHT.
+2. **Mitades por hash:** se ordenan los identificadores de persona por su SHA-256. La primera mitad **comprueba** y la segunda **elige**. En asl-signs comprueban `49445` y `18796`, y eligen `34503` y `61333`: son las mismas mitades que ya usó v4 (calibración y elección). En PopSign, 4 y 4.
+3. **N02 no elige nada.** Lo de hoy y lo que se pierde en cada etapa se informa con todas las personas. Lo que podría llegar a adoptarse (otra regla de decisión, la lectura especial) se mira **solo en la mitad que elige**.
+
+**Un intento**
+
+4. Pasa por el `WordsEngine` de la app, sin copiarlo: rejilla de 30, preprocesado en línea, segmentador, `sample96`, M2, compuerta de cara y regla. Solo se reemplazan la cámara, el reloj y el proceso que corre M2.
+5. **Reposo añadido (suposición):** los intentos de asl-signs vienen recortados. Se añade 1 s antes y 1 s después con la pose y la cara del cuadro más cercano, sin manos y con las muñecas bajas. Aparte se mide con la mano subiendo y bajando en 0,3 s, y sin reposo.
+6. **Mano declarada:** la que más se mueve en ese intento, como si la persona la hubiera declarado bien.
+7. **Cuadros por segundo:** 30, 15 y 8, tomando el cuadro de la cámara más cercano a cada instante, con una fase al azar de semilla fija. **La cifra principal es a 15:** la app da 16,5 en reposo y ~8 sin tarjeta gráfica.
+
+**Medidas**
+
+8. *Acierto:* la app dice "correcto" con la seña pedida. Un intento sin seña detectada cuenta como fallo.
+9. *Aceptación equivocada,* dos cifras: **parecidas**, contra las 3 señas a las que M2 da más probabilidad cuando se hace esa (sacadas de la otra mitad de personas), y **cualquiera**, contra las otras 204. No hace falta sortear: se prueban todas.
+10. *Top-1 y top-5* entre las 205, con promedio por seña. Aparte: las 22 difíciles, cada mano y cada velocidad.
+11. *Intervalos del 95 %:* percentiles de 10 000 remuestreos de personas, con todos sus intentos. Las diferencias son pareadas. **Con 2 personas por mitad el intervalo es casi el rango entre las dos:** cumplir (a) equivale a que mejoren ambas. Por eso se dan también los valores de cada persona.
+
+**Regla de adopción (N03 y N10)**
+
+12. Se adopta si, en la mitad que comprueba y una sola vez: (a) el acierto sube y el intervalo de la diferencia no incluye el cero; (b) ninguna de las dos aceptaciones equivocadas sube más de 1 punto; (c) ninguna seña con 10 intentos o más pierde más de 15 puntos; (d) la decisión sigue bajo 20 ms y los cuadros por segundo no bajan más de 5 %.
+13. Se decide a 15 cuadros por segundo; a 30 y a 8 el acierto no puede bajar más de 1 punto. Lo que se mide con puntos lo decide asl-signs; lo que necesita imagen, PopSign. En la otra fuente, si se puede medir, tampoco puede bajar más de 1 punto.
+
+**Validez del banco**
+
+14. Los casos dorados `palabras_e2e` dan el mismo segmento y las mismas probabilidades. El acuerdo intento a intento con el volcado de v4 se informa.
+15. Cuatro errores a propósito, a 30 cuadros por segundo. El banco los nota si el acierto cae 5 puntos o más y el intervalo no incluye el cero: **manos cambiadas** (se declara la otra); **mitad de los cuadros** (uno de cada dos, contados como si fueran 30 por segundo: la seña sale al doble de velocidad); **inicio cortado** (falta el primer 40 %); **objetivo equivocado** (se pide otra seña al azar), donde el acierto debe quedar en 2 % o menos.
+16. Una muestra de videos de PopSign se pasa también por el navegador, en tiempo real, y se compara con el banco.
+
+**Causas**
+
+17. Dos cuentas distintas. **Cuánto se pierde en cada etapa:** diferencia pareada entre una condición y la siguiente. **De quién es cada fallo:** los fallos a 8 cuadros por segundo se reparten en este orden, cada uno en la primera que se cumpla: *pocos cuadros* (a 30 acierta); *recorte* (con el intento entero, sin segmentar ni añadir reposo, acierta); *mano perdida* (falta toda mano en más del 20 % de los cuadros); *regla de decisión* (la seña pedida quedó segunda y a menos de 0,1 de la primera); *confusión* (ganó una de sus 3 parecidas); *modelo* (el resto).
+18. **Distancia y encuadre,** con PopSign: el video pegado en un cuadro de 960×540 con los hombros al 30, 20 y 13 % del ancho (normal, lejos y casi en el aviso de la app, que salta a 12 %), y al 30 % corrido hasta que un hombro toca el borde, o con los hombros al 85 % del alto. La referencia es el video entero. Dice cuánto se pierde **si** la persona está así; **con qué frecuencia pasa no se sabe,** porque `pn/uso/` está vacío.
+19. **R2:** segunda lectura sin la mano que no firma, mezclada con α de 0, 0,25 y 0,5, para las 22 difíciles y para todas. **R5:** el mismo video de BOOK, repetido en el navegador empezando en un punto cualquiera del bucle y empezando siempre al principio; y en el banco, 20 fases distintas a 8 cuadros por segundo.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
