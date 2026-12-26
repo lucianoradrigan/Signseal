@@ -278,33 +278,35 @@ test("cada estado se distingue por su texto, su ícono y su borde, no solo por e
     return { estado: (x as HTMLElement).dataset.state!, texto: x.querySelector("[data-testid=stage-state]")!.textContent!, icono: x.querySelector("[data-testid=stage-state] svg")!.innerHTML,
       borde: `${borde.getAttribute("stroke-dasharray")} ${borde.getAttribute("stroke-width")} ${!!barra} ${!!capa.querySelector("svg.lucide-check")}`, color: getComputedStyle(borde).stroke, barra: barra && new DOMMatrix(getComputedStyle(barra).transform).a };
   }));
-  await page.goto("/dev/stage?hold=0.6"); await expect(page.getByTestId("state-frame")).toHaveCount(13);
-  await expect.poll(async () => (await leer()).length).toBe(13);
+  await page.goto("/dev/stage?hold=0.6"); await expect(page.getByTestId("state-frame")).toHaveCount(19);
+  await expect.poll(async () => (await leer()).length).toBe(19);
   const v = await leer();
   expect(v.map((e) => [e.estado, e.texto])).toEqual([["nohand", "Show your hand in the box"], ["nohand", "Your hand is outside the box"], ["framed", "You're well framed"], ["ready", "Show an open hand to start"],
-    ["ready", "Show an open hand to go again"], ["count", "Get ready…"], ["looking", "Looking for F…"], ["looking", "Same letter again: release and repeat"], ["holding", "Hold it…"], ["success", "Got it!"], ["miss", "Not this time. Next one coming up"], ["miss", "Not this time"], ["paused", "Paused. Show an open hand to continue"]]);
+    ["ready", "Show an open hand to go again"], ["count", "Get ready…"], ["looking", "Looking for F…"], ["looking", "Same letter again: release and repeat"], ["holding", "Hold it…"], ["success", "Got it!"], ["miss", "Not this time. Next one coming up"], ["miss", "Not this time"], ["paused", "Paused. Show an open hand to continue"],
+    // los de Word practice (M09): qué falta para ver a la persona, y cómo va la seña
+    ["nohand", "Keep your face in view"], ["nohand", "Step back so your shoulders show"], ["nohand", "Move a little closer"], ["looking", "Lower your hands, then sign"], ["looking", "Watching you sign…"], ["looking", "Looking for grandmother…"]]);
   const uno = [...new Map(v.map((e) => [e.estado, e])).values()];
   // sin el color siguen siendo distintos: por el borde o, si es el mismo, por el ícono
   expect(new Set(uno.map((e) => `${e.borde} ${e.icono}`)).size).toBe(uno.length);
   expect(uno.filter((e) => e.color === uno.find((x) => x.estado === "success")!.color).map((e) => e.estado)).toEqual(["success"]);
   expect(v.filter((e) => e.barra !== null).map((e) => [e.estado, +e.barra!.toFixed(2)])).toEqual([["ready", 0.6], ["ready", 0.6], ["holding", 0.6]]);
-  await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await expect(page.getByTestId("state-frame")).toHaveCount(13);
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); await expect(page.getByTestId("state-frame")).toHaveCount(19);
   expect((await leer()).find((e) => e.estado === "holding")!.barra).toBeCloseTo(0.5, 5);
   // con el recuadro pegado arriba, el letrero taparía la barra: pasa al letrero, y nunca hay dos
-  await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/dev/stage?frame=540x960"); await expect(page.getByTestId("state-frame")).toHaveCount(13);
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/dev/stage?frame=540x960"); await expect(page.getByTestId("state-frame")).toHaveCount(19);
   await expect(page.locator("[data-testid=stage-state] [data-testid=hold-bar]")).toHaveCount(3);
   await expect(page.locator("[data-testid=state-frame] [data-testid=hold-bar]")).toHaveCount(0);
 });
 
 test("en un celular, ningún letrero pisa el recuadro ni la letra, y se sigue leyendo entero con un lector de pantalla", async ({ page }) => {
   await conVista(page, "skeleton"); await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/dev/stage"); await expect(page.getByTestId("state-frame")).toHaveCount(13); await page.evaluate(() => document.fonts.ready);
+  await page.goto("/dev/stage"); await expect(page.getByTestId("state-frame")).toHaveCount(19); await page.evaluate(() => document.fonts.ready);
   const v = await page.getByTestId("camera-stage").evaluateAll((xs) => xs.map((x) => {
     const c = (t: string) => x.querySelector(`[data-testid=${t}]`)?.getBoundingClientRect(), p = c("stage-state")!, pisa = (b?: DOMRect) => !!b && Math.min(p.right, b.right) - Math.max(p.left, b.left) > 1 && Math.min(p.bottom, b.bottom) - Math.max(p.top, b.top) > 1;
     return { se_ve: x.querySelector<HTMLElement>("[data-testid=stage-state]")!.innerText.trim(), mal: pisa(c("state-frame")) || pisa(c("target-letter")) || pisa(c("countdown")) };
   }));
   expect(v.filter((e) => e.mal)).toEqual([]);
-  await expect(page.getByTestId("stage-state").last()).toHaveText("Paused. Show an open hand to continue");
+  await expect(page.locator("[data-testid=camera-stage][data-state=paused] [data-testid=stage-state]")).toHaveText("Paused. Show an open hand to continue");
 });
 
 test("prueba guiada: al practicar con la otra mano no hay recuadro", async ({ page }) => {

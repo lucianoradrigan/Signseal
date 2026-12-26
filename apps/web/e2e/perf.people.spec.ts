@@ -31,8 +31,9 @@ test("palabras: 5 intentos", async ({ page }) => {
   if (await dl.isVisible()) await dl.getByRole("button", { name: "Download" }).click();
   await expect(page.getByTestId("debug-panel")).toBeVisible({ timeout: 180_000 });
   await page.waitForTimeout(3000); await reset(page);
-  for (let i = 0; i < 5; i++) {
-    await page.getByTestId("start").or(page.getByRole("button", { name: "Try again" })).first().click();
+  await page.getByTestId("start").click();                               // M09: las cinco siguen solas
+  for (let i = 1; i <= 5; i++) {
+    await expect(page.getByTestId("session-progress")).toHaveText(`${i} of 5`, { timeout: 30_000 });
     await expect(page.getByTestId("feedback")).toBeVisible({ timeout: 30_000 });
   }
   out.words = await report(page);

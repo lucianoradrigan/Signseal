@@ -65,8 +65,8 @@ function dropBundledOrtWasm(): Plugin {
     generateBundle(_o, bundle) { for (const k of Object.keys(bundle)) if (/ort-wasm-simd-threaded.*\.wasm$/.test(k)) delete bundle[k]; } };
 }
 
-/** Lo que solo existe en desarrollo no puede llegar al build: las manos sintéticas dejarían aprobar letras sin cámara */
-const DEV_ONLY = ["__signsealHands"];
+/** Lo que solo existe en desarrollo no puede llegar al build: las manos y el cuerpo sintéticos dejarían aprobar letras y señas sin cámara */
+const DEV_ONLY = ["__signsealHands", "__signsealBody"];
 function noDevTools(): Plugin {
   return { name: "signseal-no-dev-tools", apply: "build",
     generateBundle(_o, bundle) { for (const f of Object.values(bundle)) for (const x of DEV_ONLY) if (f.type === "chunk" && f.code.includes(x)) this.error(`${x} es solo para desarrollo y quedó en ${f.fileName}`); } };

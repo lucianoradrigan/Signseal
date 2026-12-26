@@ -7,7 +7,7 @@ const KINDS = [["app_wrong", "The app was wrong"], ["i_did_wrong", "I did it wro
 
 export interface Reportable { id: string; label: string }
 /** "Report a problem" (I2.6): anota el intento guardado. Solo aparece si el registro está activado (hay id). Con `choices`, la persona elige cuál; se ofrece `attemptId`. */
-export function ReportProblem({ attemptId, choices = [] }: { attemptId: string | null; choices?: Reportable[] }) {
+export function ReportProblem({ attemptId, choices = [], which = "Which letter?" }: { attemptId: string | null; choices?: Reportable[]; which?: string }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<(typeof KINDS)[number][0] | null>(null);
@@ -20,7 +20,7 @@ export function ReportProblem({ attemptId, choices = [] }: { attemptId: string |
     <form className="space-y-2 rounded-xl bg-white/70 p-3 ring-1 ring-line" data-testid="report-form"
       onSubmit={async (e) => { e.preventDefault(); if (!kind) return; await reportProblem(chosen ?? attemptId, kind, comment); setSent(true); }}>
       {choices.length > 1 && (
-        <label className="block text-sm font-semibold">Which letter?
+        <label className="block text-sm font-semibold">{which}
           <select value={chosen ?? attemptId} onChange={(e) => setChosen(e.target.value)} className="mt-1 block min-h-12 rounded-lg border border-field bg-card px-3 text-base font-normal" data-testid="report-which">
             {choices.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select></label>

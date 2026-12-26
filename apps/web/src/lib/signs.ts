@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useDatos } from "./catalog";
 
 export interface Sign { sign_id: string; glosa: string; variantes_de_glosa: string[]; plantilla_validada: boolean; plantilla: string | null; limitacion: string | null }
@@ -36,8 +36,9 @@ export function decodeF16(buf: ArrayBuffer): Float32Array {
 }
 
 /** Plantilla de una seña → Float32Array (API; si no responde, el archivo estático del paquete). */
-export function useTemplate(sign: Sign | undefined, pkg: string | undefined) {
-  return useQuery({
+export const useTemplate = (sign: Sign | undefined, pkg: string | undefined) => useQuery(templateQuery(sign, pkg));
+export function templateQuery(sign: Sign | undefined, pkg: string | undefined) {
+  return queryOptions({
     queryKey: ["template", sign?.sign_id, pkg], enabled: !!sign?.plantilla && !!pkg, staleTime: Infinity, retry: false,
     queryFn: async () => {
       for (const url of [`/api/v1/signs/${encodeURIComponent(sign!.sign_id)}/template`, `/artifacts/${pkg}/datos/${sign!.plantilla}`]) {

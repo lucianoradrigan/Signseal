@@ -1,19 +1,23 @@
 /** Lo que dice la cámara en una práctica (§5.4 del documento de práctica manos libres). Lo dibuja `CameraStage`. */
 import { reducedMotion } from "./device";
+import type { FramingIssue } from "@signseal/vision";
 import type { SessionPhase } from "@/machines/session";
 
 /** dónde está la mano: en el recuadro, a la vista pero fuera de él, o no se ve */
 export type HandSeen = "in" | "outside" | "none";
+/** en Word practice, qué falta para ver a la persona: `ok`, nada. Las manos no cuentan: en reposo quedan fuera de la imagen */
+export type BodySeen = Exclude<FramingIssue, "hand">;
 export type StageState =
-  | { kind: "nohand"; outside?: boolean }
+  /** `framing`: lo que falta es la cara o los hombros, no la mano */
+  | { kind: "nohand"; outside?: boolean; framing?: Exclude<BodySeen, "ok"> }
   /** la mano está en su sitio y todavía no pasa nada */
   | { kind: "framed" }
   /** espera la mano abierta; la barra es `setHold`. `again`: ya terminó una sesión */
   | { kind: "ready"; again?: boolean }
   /** 3-2-1 */
   | { kind: "count" }
-  /** `release`: es la misma letra de antes y todavía no se soltó */
-  | { kind: "looking"; item: string; release?: boolean }
+  /** `release`: es la misma letra de antes y todavía no se soltó. En una seña: `lower`, falta bajar las manos para empezar; `signing`, ya empezó */
+  | { kind: "looking"; item: string; release?: boolean; lower?: boolean; signing?: boolean }
   /** la barra es `setHold` */
   | { kind: "holding" }
   | { kind: "success" }
@@ -59,4 +63,12 @@ export function spellStage(s: { phase: SessionPhase; letter: string; ok: boolean
   if (s.phase === "attempting" && s.ok && seen) return { kind: "success" };
   const x = sessionStage({ phase: s.phase, holding: false, item: s.letter, release: s.release, last: s.last }, seen);
   return x?.kind === "miss" ? { ...x, word: s.signed } : x;
+}
+
+/** Lo mismo cuando cada elemento es una seña: importan la cara y los hombros, no un recuadro. La cara manda: sin ella la seña no cuenta (D1). */
+export function wordStage(s: { phase: SessionPhase; item: string; lower: boolean; signing: boolean; last: boolean }, seen: BodySeen | null): StageState | null {
+  if (!seen) return null;
+  if (seen !== "ok" && (s.phase === "idle" || s.phase === "armed" || s.phase === "summary" || s.phase === "attempting")) return { kind: "nohand", framing: seen };
+  if (s.phase === "attempting") return { kind: "looking", item: s.item, lower: s.lower, signing: s.signing };
+  return sessionStage({ phase: s.phase, holding: false, item: s.item, release: false, last: s.last }, "in");
 }

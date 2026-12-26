@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { conVista, expect, test } from "./avatars";
+import { abrirSenas, hacer } from "./cuerpo";
 import { abrirConManos, poner } from "./manos";
 
 /**
@@ -31,9 +32,10 @@ const defectos = (page: Page) => page.evaluate(() => {
   const id = (x: string) => document.querySelector(`[data-testid="${x}"]`);
   if (document.documentElement.scrollWidth > W) mal.push(`la página mide ${document.documentElement.scrollWidth} px de ancho`);
   // piezas que no pueden pisarse
-  const video = document.querySelector("video")!, grupos: [string, Element | null][][] = [
+  // en Word practice el borde rodea la cámara entera (M09): el letrero y la palabra van por dentro de él, sin tocar su trazo de 10 px
+  const video = document.querySelector("video")!, m0 = id("state-frame")?.getBoundingClientRect(), v0 = video.getBoundingClientRect(), entero = !!m0 && m0.width > v0.width - 2, grupos: [string, Element | null][][] = [
     [["cámara", video], ["barra", id("session-bar")], ["referencia", id("sign-player")], ["mostrar", id("show-me-how")]],
-    [["letrero", id("stage-state")], ["letra", id("target-letter")?.parentElement ?? id("target-word")?.parentElement ?? null], ["recuadro", id("state-frame")], ["pulso", id("beat")]],
+    [["letrero", id("stage-state")], ["letra", (id("target-letter") ?? id("target-word") ?? id("countdown"))?.parentElement ?? null], ["recuadro", entero ? null : id("state-frame")], ["pulso", id("beat")]],
     [...(id("session-bar")?.querySelectorAll("button, [data-testid=session-progress], [data-testid=session-last], [data-testid=session-note]") ?? [])].map((e) => [e.textContent!, e] as [string, Element]),
   ];
   for (const g of grupos) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) {
@@ -43,6 +45,7 @@ const defectos = (page: Page) => page.evaluate(() => {
   }
   // lo que va dentro de la cámara está entero dentro de ella
   const v = caja(video);
+  for (const [n, e] of grupos[1]) if (e && entero) { const c = caja(e); if (c.x < v.x + 10 || c.y < v.y + 10 || c.r > v.r - 10 || c.b > v.b - 10) mal.push(`${n} pisa el borde`); }
   for (const [n, e] of grupos[1]) if (e) { const c = caja(e); if (c.x < v.x - 1 || c.y < v.y - 1 || c.r > v.r + 1 || c.b > v.b + 1) mal.push(`${n} se sale de la cámara`); }
   // cada control se puede tocar en su centro y su texto cabe
   for (const e of document.querySelectorAll<HTMLElement>("[data-testid=practice-layout] :is(button, select, a, input)")) {
@@ -146,6 +149,19 @@ for (const [width, height] of TAMANOS) test(`sesión de palabras en ${width}×${
   await elegir("HI"); await page.getByLabel("Fast").check(); await page.getByTestId("start").click(); await expect(page.getByTestId("camera-stage")).toHaveAttribute("data-state", "miss", { timeout: 15_000 }); expect(await defectos(page)).toEqual([]);
   await terminar(); await expect(page.getByTestId("session-score")).toHaveText("0 of 1 words complete"); await asentado(page, "resumen");
   await page.evaluate(() => scrollTo(0, 0)); await aLaVista(page, "video", "cámara"); await aLaVista(page, "[data-testid=start]", "otra sesión");
+});
+
+for (const [width, height] of TAMANOS) test(`sesión de señas en ${width}×${height}: la barra no cambia de alto y nada se tapa o se desborda, de la primera palabra al resumen`, async ({ page }) => {
+  await conVista(page, "woman"); await page.setViewportSize({ width, height });
+  await abrirSenas(page, { senas: ["policeman", "grandmother", "toothbrush", "grandfather", "night"] }); await page.evaluate(() => document.fonts.ready);      // las más largas
+  const barra = async () => Math.round((await page.getByTestId("session-bar").boundingBox())!.height), estado = (s: string, timeout = 20_000) => expect(page.getByTestId("camera-stage")).toHaveAttribute("data-state", s, { timeout });
+  await expect(page.getByTestId("how-it-works")).toBeVisible(); await asentado(page, "antes de empezar"); const alto = await barra();
+  await page.getByTestId("start").click(); await estado("count"); expect(await defectos(page)).toEqual([]); expect(await barra(), "la barra no crece al empezar").toBe(alto);
+  await estado("looking"); expect(await defectos(page)).toEqual([]); await hacer(page, { sena: (await page.getByTestId("target-word").textContent())! }); await estado("success"); await asentado(page, "acierto"); expect(await barra(), "ni con un acierto").toBe(alto);
+  await expect(page.getByTestId("session-progress")).toHaveText("2 of 5"); await hacer(page, "sin cara"); await estado("nohand"); await asentado(page, "sin cara"); await hacer(page, "reposo");
+  await estado("miss"); await asentado(page, "fallo"); expect(await barra(), "ni con un fallo").toBe(alto);
+  await page.getByTestId("pause").click(); await asentado(page, "en pausa"); await page.getByTestId("end").click(); await expect(page.getByTestId("session-score")).toHaveText("1 of 2 words signed"); await asentado(page, "resumen");
+  await page.evaluate(() => scrollTo(0, 0)); await aLaVista(page, "video", "cámara"); await aLaVista(page, "[data-testid=start]", "otra sesión"); if (width >= 768) await aLaVista(page, "[data-testid=session-score]", "resultado");
 });
 
 test("al cambiar de letra, la página no salta: el lugar del avatar conserva su alto (M07)", async ({ page }) => {

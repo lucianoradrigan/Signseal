@@ -45,7 +45,7 @@ export const en = {
       "calidad baja": "The camera view was unclear. Check the light and your framing, then try again." },
     live: { "muestra la mano": "Show your hand to the camera", fuera_del_recuadro: "Your hand is outside the box, so it doesn't count. Move it into the box, or use Adjust box.", "mantén la letra quieta": "Hold the letter still", "Keep your face in view": "Keep your face in view" },
     /** dentro de la cámara (§5.4): pocas palabras, para leerlas a 2 m */
-    stage: { nohand: "Show your hand in the box", outside: "Your hand is outside the box", framed: "You're well framed", ready: "Show an open hand to start", again: "Show an open hand to go again", count: "Get ready…", release: "Same letter again: release and repeat", looking: "Looking for {{item}}…",
+    stage: { nohand: "Show your hand in the box", outside: "Your hand is outside the box", framed: "You're well framed", ready: "Show an open hand to start", again: "Show an open hand to go again", count: "Get ready…", release: "Same letter again: release and repeat", lower: "Lower your hands, then sign", signing: "Watching you sign…", looking: "Looking for {{item}}…",
       holding: "Hold it…", success: "Got it!", miss: "Not this time. Next one coming up", missStay: "Not this time",
       missWord: "{{n}} of {{total}} letters. Next word coming up", missWordStay: "{{n}} of {{total}} letters", paused: "Paused. Show an open hand to continue" },
     box: { open: "Adjust box", title: "Adjust the box", name: "Hand box",
@@ -55,7 +55,7 @@ export const en = {
       where: "{{x}}% from the left, {{y}}% from the top, {{w}}% wide, {{h}}% tall" },
     /** debajo de la cámara */
     bar: { of: "{{n}} of {{total}}", signed: "{{count}} signed",
-      last: "{{item}}: {{s}} s", lastMissed: "{{item}}: missed", missed: "Missed", pause: "Pause", resume: "Resume" },
+      last: "{{item}}: {{s}} s", lastMissed: "{{item}}: missed", lastRight: "{{item}}: right", missed: "Missed", pause: "Pause", resume: "Resume" },
     /** un tiempo frente a los anteriores de la misma letra */
     time: { faster: "{{s}} s faster", slower: "{{s}} s slower", same: "Same", than: { faster: "than usual", slower: "than usual", same: "as usual" }, baseline: "Building your baseline", known: "Not compared",
       sum: "Faster than usual: {{n}} of {{total}}.", sumBaseline: "Building your baseline: a letter's time is compared once you've signed it right 3 times.",
@@ -81,6 +81,12 @@ export const en = {
       sound: "Sound", blocked: "Your browser is blocking the sound. The beat still shows on the camera. Press Sound to try again.",
       of: "Word {{n}} of {{total}}", right: "right", missed: "missed", letters: "{{n}} of {{total}} letters right",
       score: "{{n}} of {{total}} words complete", words: "Your words", again: "Letters to practice again", missedOf: "Missed {{n}} of {{total}}" },
+    /** Word practice: una seña completa por palabra */
+    word: { how: "Start with your hands down, sign the word once, then lower them. The next one comes on its own.", round: "A session is {{n}} words. The ones you miss come back once at the end.",
+      pause: "To pause, press Space or use the Pause button. To continue, show an open hand.", signer: "The signer shows each word here.",
+      score: "{{n}} of {{total}} words signed", which: "Which word?", noReference: "The signer can't show this word right now.",
+      why: { casi: "Close", se_parecio_a_otra: "Looked more like {{other}}", necesita_ajuste: "Something in the sign needs a change", "muestra la mano": "We couldn't see your sign", "Keep your face in view": "Your face was out of the frame",
+        "no se detectó una seña": "We didn't catch a sign", "no se parece a ninguna seña conocida": "We couldn't match it to a known sign", "calidad baja": "The camera view was unclear" } },
     handAlert: "It looks like you're signing with your {{hand}} hand. Change your dominant hand in Settings?",
     handAlertAction: "Switch to {{hand}} hand", dismiss: "Dismiss", left: "left", right: "right",
     portrait: "Word practice is available on a laptop for now.", tryLetters: "Practice letters instead",

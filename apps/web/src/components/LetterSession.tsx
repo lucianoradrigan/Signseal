@@ -4,20 +4,21 @@
  * 30 s, `SpeedRoundView.tsx`.
  */
 import { Link } from "@tanstack/react-router";
-import { Hand, Pause } from "lucide-react";
+import { Pause } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LETTERS24 } from "@signseal/asl-core";
 import { CameraStage } from "@/components/CameraStage";
 import { Feedback } from "@/components/Feedback";
 import { HandAlert } from "@/components/HandAlert";
+import { HowItWorks } from "@/components/HowItWorks";
 import { LetterAvatar } from "@/components/LetterAvatar";
 import { PracticeLayout, SessionBar } from "@/components/PracticeLayout";
 import { ReportProblem } from "@/components/ReportProblem";
 import { RuntimeGate } from "@/components/RuntimeGate";
 import { type Compared, SessionSummary, tally } from "@/components/SessionSummary";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Notice } from "@/components/ui/card";
+import { Badge, Notice } from "@/components/ui/card";
 import { onScreen } from "@/lib/device";
 import { bestMark, change, type Hit, improvement, standing, type Timing } from "@/lib/improvement";
 import { LetterFeed, RELEASE, SHORT } from "@/lib/letterFeed";
@@ -135,7 +136,7 @@ export function LetterSession({ mode, first }: { mode: keyof typeof MODES; first
             </SessionBar>} />
       }
       reference={!summary && <div ref={help} data-testid="avatar-help"><LetterAvatar text={item} rate={1} zoom seekClip={{ i: 0, n: target }} /></div>}
-      cover={!shown && <HowItWorks steps={["howStart", howLetter, "howPause", howMissed]} n={length} />}>
+      cover={!shown && <HowItWorks steps={["howStart", howLetter, "howPause", howMissed].map((k) => t(`practice.session.${k}`, { n: length }))} signer={t("practice.session.signer")} />}>
       {shown && <h2 className="sr-only">{t("practice.target")}: {item}</h2>}
       {score && (
         <SessionSummary results={results} digits={digits} vs={(r) => notes[r.attemptId]?.vs} why={(r: SessionResult) => { const d = notes[r.attemptId]?.d ?? feed.verdict(r); return { ...d, other: other(d) }; }}>{report}</SessionSummary>
@@ -176,16 +177,4 @@ function Versus({ vs, digits }: { vs: Compared; digits: number }) {
   const { key, s } = change(vs.faster_ms, digits);
   // en la barra de un celular solo cabe la primera parte
   return <>{t(`practice.time.${key}`, { s })}<span className={key === "same" ? undefined : "@max-md:sr-only"}> {t(`practice.time.than.${key}`)}</span></>;
-}
-function HowItWorks({ steps, n }: { steps: string[]; n: number }) {
-  const { t } = useTranslation();
-  return (
-    <Card className="h-full space-y-4 bg-surface" data-testid="how-it-works">
-      <h2 className="flex items-center gap-2 text-heading"><Hand aria-hidden className="h-6 w-6 text-active-line" /> {t("practice.session.how")}</h2>
-      <ul className="list-disc space-y-2 pl-5">
-        {steps.map((k) => <li key={k}>{t(`practice.session.${k}`, { n })}</li>)}
-      </ul>
-      <p className="text-muted">{t("practice.session.signer")}</p>
-    </Card>
-  );
 }

@@ -1390,6 +1390,20 @@ Lo que nota la persona está en `ml/PENDIENTES.md`, P-ML-29 a P-ML-36.
 11. **La prueba guiada** usa el mismo componente con `onDone`: una palabra a la vez, sin avatar, sin resumen y sin guardar tiempos (D-ML-08, punto 9).
 12. **El avatar no se rehace con cada letra:** deletrea la palabra entera y salta a la que toca. Se rehace una vez por palabra.
 
+## D-ML-10 — Word practice manos libres: lo que el documento dejaba abierto (M09, 2026-12-26)
+
+Lo que nota la persona está en `ml/PENDIENTES.md`, P-ML-37 a P-ML-46.
+
+1. **La máquina no cambia.** `WordFeed` une el motor con la sesión: decide cuándo escuchar cada seña, recibe el resultado y atiende la mano abierta en las esperas.
+2. **Cada resultado lleva el número de su intento** (`attemptId`). M2 tarda en responder: lo que llega después de cancelar, o de empezar otra seña, se descarta.
+3. **Se escucha desde que las manos bajan** (4 cuadros, como `n_out` del segmentador) o a los 2 s. El segmentador abre una seña si las manos ya están arriba en el primer cuadro: la mano que empezó la sesión contaría como un intento.
+4. **"Manos arriba"** es tener alguna mano por encima de una línea a un ancho de hombros bajo los hombros (`handsUp`). Solo decide cuándo escuchar; el segmentador y sus umbrales no cambian.
+5. **La mano abierta** se acepta con cualquiera de las dos, y solo en `armed`, `paused` y `summary`. La que ya venía abierta de la seña no cuenta: hay que cerrarla antes.
+6. **El límite de la máquina es de 15 s.** El motor cierra cada seña a los 8; el límite solo actúa si la cámara deja de mandar cuadros.
+7. **Solo "correcto" es acierto.** "Casi", "otra seña" y "sin evidencia" son fallos, y el resumen dice cuál fue.
+8. **La prueba guiada** conserva la vista seña a seña (`WordPracticeView`), con `machines/practice.ts`.
+9. **Las pruebas usan M2 de verdad,** con un cuerpo sintético hecho de las plantillas de cada seña, y no resultados inventados. Las palabras de las pruebas se eligieron porque M2 las reconoce siempre así; no miden la calidad del modelo. `window.__signsealBody` solo existe en desarrollo, y el build se detiene si el nombre llega a él.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

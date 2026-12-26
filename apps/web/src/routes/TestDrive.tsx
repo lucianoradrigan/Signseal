@@ -14,6 +14,7 @@ import { downloadLog, getMeta, setLogSession, setMeta } from "@/lib/attemptLog";
 import { useCatalog } from "@/lib/catalog";
 import { SpeedRoundView } from "@/components/SpeedRoundView";
 import { SpellSession } from "@/components/SpellSession";
+import { WordPracticeView } from "@/components/WordPracticeView";
 import { isPhoneLike } from "@/lib/device";
 import { EmbedContext } from "@/lib/embed";
 import { useSigns } from "@/lib/signs";
@@ -21,7 +22,6 @@ import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 import Turns from "./labs/Turns";
 import { LookUpView } from "./LookUp";
-import { WordsPracticeView } from "./PracticeWords";
 
 type Step = "consent" | "camera" | "letters" | "speed" | "spell" | "text" | "words" | "otherhand" | "labs" | "survey" | "done";
 const STEPS: { key: Step; title: string; optional?: boolean; minutes: number }[] = [
@@ -224,7 +224,7 @@ function WordsStep({ onRecord }: { onRecord: (v: unknown) => void }) {
           : k === COVER_AT ? `Word ${k + 1} of 5: while you sign, briefly cover your face with your other hand. We want to check the app notices.`
             : `Word ${k + 1} of 5. Watch the reference, press Start, sign once and lower your hands. Then press Next.`}
       </Notice>
-      <WordsPracticeView targets={targets} onResult={(r, id, face) => setRes((x) => { const y = [...x, { sign: id, result: r.resultado, reason: r.motivo || null, face, covered: x.length === COVER_AT }]; onRecord(y); return y; })} />
+      <WordPracticeView targets={targets} onResult={(r, id, face) => setRes((x) => { const y = [...x, { sign: id, result: r.resultado, reason: r.motivo || null, face, covered: x.length === COVER_AT }]; onRecord(y); return y; })} />
     </section>
   );
 }

@@ -6,6 +6,7 @@
 //   node ml/capturas.mjs <carpeta> --sesion     una sesión de Practice letters: antes de empezar, cuenta, buscando, acierto, fallo, pausa y resumen (~1 min; solo contra `pnpm dev`)
 //   node ml/capturas.mjs <carpeta> --velocidad  lo mismo con Letter speed, con tiempos de otros días ya guardados, y después "My progress" (~1,5 min)
 //   node ml/capturas.mjs <carpeta> --deletreo   Practice words: soltar una doble, cuenta y letras con metrónomo, pausa, palabra incompleta, resumen y una palabra larga (~1,5 min)
+//   node ml/capturas.mjs <carpeta> --senas      Word practice con una persona sintética: antes, cuenta, bajar las manos, seña, acierto, sin cara, fallo, pausa y resumen (~1 min)
 //   node ml/capturas.mjs <carpeta> … --ancho=390   solo ese tamaño
 //   node ml/capturas.mjs <carpeta> --rutas      todas las rutas de e2e/a11y.spec.ts y la 404, página completa. Avisa de textos cortados y de páginas que se desbordan
 // La cámara es la sintética de Chromium: nunca hay personas. Salen en ml/registro/capturas/<carpeta>, fuera de git (muestran avatares privados).
@@ -14,7 +15,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 const RAIZ = path.resolve(import.meta.dirname, ".."), { chromium } = createRequire(path.join(RAIZ, "apps/web/package.json"))("@playwright/test");
-const args = process.argv.slice(2), RUTAS = args.includes("--rutas"), ESTADOS = args.includes("--estados"), SOLO = args.includes("--practica"), VERTICAL = args.includes("--vertical"), VELOCIDAD = args.includes("--velocidad"), SOLO_ANCHO = Number(args.find((a) => a.startsWith("--ancho="))?.slice(8)), DELETREO = args.includes("--deletreo"), SESION = VELOCIDAD || DELETREO || args.includes("--sesion"), [carpeta, BASE = "http://localhost:5173"] = args.filter((a) => !a.startsWith("--"));
+const args = process.argv.slice(2), RUTAS = args.includes("--rutas"), ESTADOS = args.includes("--estados"), SOLO = args.includes("--practica"), VERTICAL = args.includes("--vertical"), VELOCIDAD = args.includes("--velocidad"), SOLO_ANCHO = Number(args.find((a) => a.startsWith("--ancho="))?.slice(8)), DELETREO = args.includes("--deletreo"), SENAS = args.includes("--senas"), SESION = VELOCIDAD || DELETREO || SENAS || args.includes("--sesion"), [carpeta, BASE = "http://localhost:5173"] = args.filter((a) => !a.startsWith("--"));
 if (!/^[a-z0-9_-]+$/.test(carpeta ?? "")) throw new Error("uso: node ml/capturas.mjs <carpeta> [url]");
 const SALIDA = path.join(RAIZ, "ml/registro/capturas", carpeta);
 const TAMANOS = [[1440, 900], [1366, 768], [820, 1180], [390, 844]];
@@ -99,6 +100,25 @@ async function deletreo(page, foto) {
   await page.evaluate(() => { clearInterval(window.__sigue); window.__mano(null); });
   await page.getByLabel("No metronome").check(); await id("spell-custom").fill("BACKGROUND"); await id("spell-use").click(); await id("start").click(); await en("count"); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300); await foto("11-larga-cuenta"); await en("nohand"); await id("skip").click(); await page.waitForTimeout(300); await foto("12-larga");
 }
+/** la plantilla de esa seña (release), hecha una vez; "reposo", con los brazos abajo; "arriba", quieta con las manos a la vista; "sin cara". Entra por `__signsealBody`, solo en desarrollo */
+const cuerpo = async (que) => {
+  const D = "/artifacts/modelos-v1.0.1/datos/", lex = (await (await fetch(`${D}lexico.json`)).json()).senas, g = lex.find((x) => x.glosa === que) ?? lex.find((x) => x.glosa === "cat");
+  const u = new Uint16Array(await (await fetch(D + g.plantilla)).arrayBuffer()), N = 528, v = document.querySelector("video"), a = 9 / 16 / (v.videoWidth / v.videoHeight);
+  const x = Array.from(u, (h) => { const s = h & 0x8000 ? -1 : 1, e = (h >> 10) & 31, f = h & 1023; return e === 0 ? s * 2 ** -14 * (f / 1024) : e === 31 ? (f ? NaN : s * Infinity) : s * 2 ** (e - 15) * (1 + f / 1024); });
+  const c = Array.from({ length: x.length / N }, (_, k) => x.slice(k * N, k * N + N).map((y, i) => (i % 4 === 0 ? 0.5 + (y - 0.5) * a : i % 4 === 2 ? y * a : y))), quieto = c[0].map((y, i) => (i < 168 || (i >= 220 && i < 260) ? NaN : y));
+  window.__signsealBody(que === "reposo" ? [quieto] : que === "arriba" ? [c[c.length >> 1]] : que === "sin cara" ? [quieto.map((y, i) => (i >= 268 ? NaN : y))] : [...c, quieto]);
+};
+async function senas(page, foto) {
+  const en = (s, timeout = 30_000) => page.locator(`[data-testid=camera-stage][data-state=${s}]`).waitFor({ timeout }), id = (t) => page.getByTestId(t), hacer = (q) => page.evaluate(cuerpo, q), palabra = () => id("target-word").textContent();
+  await page.waitForFunction(() => window.__signsealBody); await hacer("reposo"); await en("ready"); await page.waitForTimeout(400); await foto("1-antes"); await foto("1-antes-completa", true);
+  await id("start").click(); await en("count"); await hacer("arriba"); await page.waitForTimeout(300); await foto("2-cuenta");
+  await page.getByText("Lower your hands, then sign").waitFor(); await foto("3-bajar"); await hacer("reposo"); await page.getByText(/^Looking for/).waitFor(); await page.waitForTimeout(300); await foto("4-buscando");
+  // M2 no reconoce todas las plantillas con cualquier cámara: si una falla, sale la siguiente
+  for (let i = 0; i < 4; i++) { const w = await palabra(); await hacer(w); await page.locator("[data-testid=camera-stage]:is([data-state=success], [data-state=miss])").waitFor({ timeout: 20_000 }); if (await page.locator("[data-testid=camera-stage][data-state=success]").count()) break; await hacer("reposo"); await en("looking"); }
+  await foto("5-acierto"); await foto("5-acierto-completa", true);
+  await en("looking"); await hacer("sin cara"); await en("nohand"); await foto("6-sin-cara"); await hacer("reposo"); await en("looking"); await hacer((await palabra()) === "milk" ? "cow" : "milk"); await en("miss"); await foto("7-fallo"); await foto("7-fallo-completa", true);
+  await id("pause").click(); await en("paused"); await page.waitForTimeout(400); await foto("8-pausa"); await foto("8-pausa-completa", true); await id("end").click(); await id("session-summary").waitFor(); await page.waitForTimeout(400); await foto("9-resumen"); await foto("9-resumen-completa", true);
+}
 
 mkdirSync(SALIDA, { recursive: true });
 const nav = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
@@ -112,8 +132,10 @@ try {
       const page = await ctx.newPage();
       try {
         if (VELOCIDAD) { await page.goto(`${BASE}/progress`); await page.getByTestId("letter-times").waitFor(); await page.waitForTimeout(300); await page.evaluate(historia); }
-        await page.goto(`${BASE}/practice/${DELETREO ? "spell" : VELOCIDAD ? "speed" : "letters"}`); await page.locator("[data-testid=sign-player][data-avatar=ready], [data-testid=show-me-how], [data-testid=how-it-works]").first().waitFor();
-        await (DELETREO ? deletreo : sesion)(page, async (n, fullPage = false) => { await page.screenshot({ path: path.join(SALIDA, `${n}-${width}x${height}.png`), fullPage }); for (const c of await page.evaluate(cortes)) fallas.push(`${n} ${width}x${height}: ${c}`); });
+        await page.goto(`${BASE}/practice/${SENAS ? `words${width === 1366 ? "?sign=ASLLEX:A_01_027" : ""}` : DELETREO ? "spell" : VELOCIDAD ? "speed" : "letters"}`);
+        if (SENAS) { const b = page.getByTestId("words-download"), e = page.getByTestId("start"); await b.or(e).first().waitFor(); if (await b.count()) await b.getByRole("button").click(); await page.locator("[data-testid=start]:enabled").waitFor({ timeout: 120_000 }); }
+        else await page.locator("[data-testid=sign-player][data-avatar=ready], [data-testid=show-me-how], [data-testid=how-it-works]").first().waitFor();
+        await (SENAS ? senas : DELETREO ? deletreo : sesion)(page, async (n, fullPage = false) => { await page.screenshot({ path: path.join(SALIDA, `${n}-${width}x${height}.png`), fullPage }); for (const c of await page.evaluate(cortes)) fallas.push(`${n} ${width}x${height}: ${c}`); });
         if (VELOCIDAD) { await page.goto(`${BASE}/progress`); await page.getByTestId("times-speed").click(); await page.getByTestId("times-table").waitFor(); await page.screenshot({ path: path.join(SALIDA, `8-progress-${width}x${height}.png`), fullPage: true }); for (const c of await page.evaluate(cortes)) fallas.push(`progress ${width}x${height}: ${c}`); }
         console.log(`sesión ${width}x${height}`);
       } catch (e) { fallas.push(`sesión ${width}x${height}: ${String(e).split("\n")[0]}`); await page.screenshot({ path: path.join(SALIDA, `falla-${width}x${height}.png`) }).catch(() => {}); }
@@ -142,6 +164,6 @@ try {
     await ctx.close();
   };
   // en Letter speed las letras pasan rápido y el avatar se rehace con cada una: con dos sesiones a la vez, el motor se queda sin cuadros. Lo demás, dos tamaños a la vez: sin GPU, cada pantalla usa varios núcleos, y con cuatro avatares el motor deja de ver la mano. Las rutas, casi todas sin avatar, van de a cuatro
-  await Promise.all(TAMANOS.slice(0, RUTAS ? 4 : VELOCIDAD || DELETREO ? 1 : 2).map(async () => { while (cola.length) await tamano(cola.shift()); }));
+  await Promise.all(TAMANOS.slice(0, RUTAS ? 4 : VELOCIDAD || DELETREO || SENAS ? 1 : 2).map(async () => { while (cola.length) await tamano(cola.shift()); }));
 } finally { await nav.close(); }
 if (fallas.length) { console.error(`Fallas:\n${fallas.join("\n")}`); process.exitCode = 1; }

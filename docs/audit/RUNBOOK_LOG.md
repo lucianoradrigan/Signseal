@@ -931,3 +931,22 @@
 - **Pruebas:** typecheck, contraste y build pasan · unitarias 1 307 y las mismas 3 omitidas · API 131 · analizador 5 · E2E en `ml/estado/M08.md`. Archivos privados y modelos: mismas huellas.
 - **No cubierto:** cámara, manos y altavoces reales; sin tarjeta gráfica, el avatar puede dejar al motor sin cuadros y se pierden letras.
 - **Siguiente paso exacto:** M09.
+
+## M09 / Práctica manos libres — Word practice (2026-12-26, `50e8d68` → commit de M09)
+
+- **Resultado:** cumple "Listo cuando". Detalle y tabla por punto en `ml/estado/M09.md`.
+- **Cambios:**
+  - `components/WordSession.tsx`: sesiones de 5 señas que avanzan solas, con pausa, repaso de las falladas y resumen (`WordSummary.tsx`). La vista de a una seña pasó a `WordPracticeView.tsx`, para la prueba guiada.
+  - `lib/wordFeed.ts`: une el motor con la sesión. Decide cuándo escuchar cada seña y atiende la mano abierta solo en las esperas.
+  - `WordsEngine`: cada resultado lleva su intento, lo cancelado se descarta y cada cuadro trae la hora y las manos. Los umbrales y `asl-core` no cambian.
+  - `CameraStage` y `lib/stage.ts`: avisos de cara, hombros y distancia, y de cómo va la seña.
+  - `dev/syntheticBody.ts`, `e2e/cuerpo.ts` y `ml/capturas.mjs --senas`: un cuerpo sintético para probar con M2 de verdad. Decisiones en D-ML-10.
+- **Evidencia:**
+  - `npx playwright test --project=ui practica_senas …` → las 9 nuevas pasan; la corrida completa, 175 de 177, y las 2 restantes tras actualizarlas para los estados nuevos.
+  - `npx playwright test --project=people --project=legacy-people words.people privacy.people perf.people turns.people` → 20 de 20; `words.people.spec.ts` no cambió.
+  - `npx playwright test --project=legacy-ui testdrive letters a11y routes` → 50 de 50.
+  - 20 errores introducidos a propósito: 16 detectados y, tras reforzar las pruebas, los otros 4.
+  - Capturas en cuatro tamaños: 0 textos cortados.
+- **Pruebas:** typecheck, contraste y build pasan · unitarias 1 331 y las mismas 3 omitidas · API 131 · analizador 5. Archivos privados y modelos: mismas huellas.
+- **No cubierto:** personas y cámara reales. Con el video de BOOK, M2 varía entre corridas iguales (3 aciertos de 8). La latencia de palabras, en una sola corrida, fue mayor que la base: medirla en M10.
+- **Siguiente paso exacto:** M10, movimiento y repaso visual.

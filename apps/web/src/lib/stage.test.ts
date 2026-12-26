@@ -2,8 +2,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createActor } from "xstate";
 import { practiceMachine } from "@/machines/practice";
-import { letterStage, sessionStage, setHold, spellStage } from "./stage";
+import { letterStage, sessionStage, setHold, spellStage, wordStage } from "./stage";
 import { handTracker } from "./useLetters";
+import { bodyTracker } from "./useWords";
 
 afterEach(() => { vi.unstubAllGlobals(); });
 const DENTRO = { present: true, outside: false }, FUERA = { present: false, outside: true }, NADA = { present: false, outside: false };
@@ -102,5 +103,22 @@ describe("motivo final de un intento sin evidencia", () => {
     expect(a.getSnapshot().value).toBe("success");
     a.send({ type: "STOP" });
     expect(a.getSnapshot().value).toBe("waiting");
+  });
+});
+
+describe("estado de una seña (M09)", () => {
+  const S = { phase: "attempting", item: "book", lower: false, signing: false, last: false } as const, FASES = ["idle", "armed", "countdown", "attempting", "success", "miss", "paused", "summary"] as const;
+  it("cada fase, con la persona a la vista", () => {
+    expect(FASES.map((phase) => wordStage({ ...S, phase }, "ok"))).toEqual([{ kind: "framed" }, { kind: "ready", again: false }, { kind: "count" }, { kind: "looking", item: "book", lower: false, signing: false }, { kind: "success" },
+      { kind: "miss", next: true }, { kind: "paused" }, { kind: "ready", again: true }]);
+    expect(FASES.map((phase) => wordStage({ ...S, phase }, null))).toEqual(FASES.map(() => null));
+  });
+  it("si falta la cara o los hombros lo dice antes de empezar y durante la seña, pero no tapa la cuenta, el resultado ni la pausa", () => {
+    for (const framing of ["face", "torso", "far"] as const) expect(FASES.filter((phase) => { const x = wordStage({ ...S, phase, signing: true }, framing); return x?.kind === "nohand" && x.framing === framing; })).toEqual(["idle", "armed", "attempting", "summary"]);
+  });
+  it("tener las manos abajo no es un problema; que falte la cara se avisa a los 8 cuadros, y que vuelva, al instante", () => {
+    const t = bodyTracker(), ver = (framing: Parameters<typeof t>[0]["framing"], n = 1) => Array.from({ length: n }, () => t({ framing }));
+    expect(ver("hand")).toEqual(["ok"]); expect(ver("face", 9)).toEqual([...Array(7).fill("ok"), "face", "face"]); expect(ver("hand")).toEqual(["ok"]);
+    ver("face", 5); expect(ver("ok")).toEqual(["ok"]); expect(ver("face", 7)).toEqual(Array(7).fill("ok"));
   });
 });

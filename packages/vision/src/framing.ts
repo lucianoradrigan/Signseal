@@ -17,3 +17,12 @@ export function framingHolistic(f: Float32Array): FramingIssue {
 export function framingHand(hand: Float32Array): FramingIssue {
   return hand[0] === hand[0] ? "ok" : "hand";
 }
+
+/** Hasta dónde llega la zona en que el segmentador busca señas: un ancho de hombros por debajo de ellos (`y_zone` = 1 en `asl-core`). */
+const ZONE = 1;
+/** ¿Hay alguna mano en esa zona? Si ya está ahí al empezar un intento, el segmentador abre una seña que nadie hizo. Sin hombros, cualquier mano cuenta. */
+export function handsUp(f: Float32Array, w: number, h: number): boolean {
+  const l = 42 + 11, r = 42 + 12, a = w / h;
+  const floor = (f[l * 4 + 1] + f[r * 4 + 1]) / 2 + ZONE * Math.hypot((f[l * 4] - f[r * 4]) * a, f[l * 4 + 1] - f[r * 4 + 1]);
+  return [0, 21].some((k) => f[k * 4] === f[k * 4] && !(f[k * 4 + 1] >= floor));
+}

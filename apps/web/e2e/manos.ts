@@ -11,7 +11,7 @@ const LIB: HandLib = leer("../../../tools/avatars/handshapes.json"), giro = (H: 
 const cinco = solveLetter(null, 1, "right");
 setHandOrient(cinco, "right", { fingers: [0, 1, 0.06], palm: [0, -0.06, 1] }); applyHandshape(cinco, "right", LIB.shapes["5"].shape);
 /** 21 puntos con la misma escala en los dos ejes: las manos reales de alfabeto.json, menos B, S y T, que M1 no reconoce y salen de la biblioteca, como la "5" */
-const MANOS: Record<string, number[][]> = {
+export const MANOS: Record<string, number[][]> = {
   ...Object.fromEntries((leer("../.artifacts/modelos-v1.0.1/datos/alfabeto.json") as { letra: string; mano: number[][]; ancho: number; alto: number }[]).map((m) => [m.letra, m.mano.map(([x, y, z]) => [(x * m.ancho) / m.alto, y, (z * m.ancho) / m.alto])])),
   ...Object.fromEntries(["B", "S", "T"].map((L) => [L, giro(avatarHandPoints(letterPose(LIB, L, "right"), "right"))])), 5: giro(avatarHandPoints(cinco, "right")),
 };
@@ -52,7 +52,7 @@ export async function grabar(page: Page) {
     V.__pasos = []; V.__toques = [];
     for (const e of ["pointerdown", "click", "keydown", "touchstart", "wheel"]) window.addEventListener(e, () => { V.__toques.push(e); }, true);
     const mirar = () => {
-      const p = { estado: (document.querySelector("[data-testid=camera-stage]") as HTMLElement | null)?.dataset.state ?? "-", letrero: q("stage-state") ?? "", cuenta: q("countdown"), letra: q("target-letter"), avance: q("session-progress") }, s = JSON.stringify(p);
+      const p = { estado: (document.querySelector("[data-testid=camera-stage]") as HTMLElement | null)?.dataset.state ?? "-", letrero: q("stage-state") ?? "", cuenta: q("countdown"), letra: q("target-letter") ?? q("target-word"), avance: q("session-progress") }, s = JSON.stringify(p);
       if (s !== antes) { antes = s; V.__pasos.push({ t: (performance.now() - t0) / 1000, ...p }); }
     };
     mirar(); new MutationObserver(mirar).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
