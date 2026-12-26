@@ -35,7 +35,7 @@ function pantalla(items = ["F", "A", "B"], frames?: number) {
     if (mia) { k++; win.push(m1); if (win.length > 5) win.shift(); }
     const w = win, decision: LetterFrame["decision"] = !mia || w.length < 5 ? null : w.includes(null) ? { resultado: "sin_evidencia", motivo: motivo ?? "muestra la mano" }
       : w.every((l) => l === pide) ? { resultado: "correcto", motivo: "" } : { resultado: "se_parecio_a_otra", motivo: "", parecida: letterIndex(w.find((l) => l !== pide)!) };
-    f.push({ t: (n++ * 1000) / 30, attemptId: intento ?? id, framing: que ? "ok" : "hand", present: !!que, outside: false, hand: que === "5" ? CINCO : que ? mano(x) : null,
+    f.push({ t: (n * 1000) / 30, at: (n++ * 1000) / 30, attemptId: intento ?? id, framing: que ? "ok" : "hand", present: !!que, outside: false, hand: que === "5" ? CINCO : que ? mano(x) : null,
       probs: !m1 ? null : Float32Array.from(LETTERS24, (l) => (l === m1 ? 0.9 : 0.004)), decision, frameIndex: k });
   };
   const ver = (que: string | null, veces: number, o?: Parameters<typeof cuadro>[1]) => { for (let i = 0; i < veces; i++) cuadro(que, o); };
@@ -71,7 +71,7 @@ describe("la mano abierta", () => {
 describe("el sostén", () => {
   it("ni siquiera uno que venga con la letra aprobada, si es de otro intento", () => {
     const p = empezada(), probs = Float32Array.from(LETTERS24, (l) => (l === "F" ? 0.9 : 0.004));
-    for (let i = 0; i < 20; i++) p.f.push({ t: 1e5 + i * 33, attemptId: 99, framing: "ok", present: true, outside: false, hand: mano(), probs, decision: { resultado: "correcto", motivo: "" }, frameIndex: 5 + i });
+    for (let i = 0; i < 20; i++) p.f.push({ t: 1e5 + i * 33, at: 1e5 + i * 33, attemptId: 99, framing: "ok", present: true, outside: false, hand: mano(), probs, decision: { resultado: "correcto", motivo: "" }, frameIndex: 5 + i });
     expect(p.estado()).toBe("attempting.looking"); p.ver("F", 5); expect(p.estado()).toBe("attempting.holding");
   });
   it("empieza en la primera ventana correcta, dura 12 cuadros y guarda el tiempo de esa ventana", () => {

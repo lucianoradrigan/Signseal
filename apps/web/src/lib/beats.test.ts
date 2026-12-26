@@ -102,3 +102,8 @@ describe("pausa", () => {
     expect(b.letter(b.time(3))).toBe(1);
   });
 });
+
+it("el último pulso es el que cierra la última letra, también después de una pausa", () => {
+  const b = new Beats(T0, "fast", 5), cierra = () => { expect(b.letter(b.time(b.lastBeat))).toBe(5); expect(b.letter(b.time(b.lastBeat) - 1)).toBe(4); };
+  expect(b.from).toBe(0); cierra(); b.pause(b.time(COUNT_IN + 2) + 10); b.resume(T0 + 60_000); expect(b.from).toBe(2); cierra();
+});

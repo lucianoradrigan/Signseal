@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createActor } from "xstate";
 import { practiceMachine } from "@/machines/practice";
-import { letterStage, sessionStage, setHold } from "./stage";
+import { letterStage, sessionStage, setHold, spellStage } from "./stage";
 import { handTracker } from "./useLetters";
 
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -54,6 +54,22 @@ describe("estado de una sesión manos libres", () => {
   it("durante la letra manda el sostén y, después, la mano; en la última no promete otra", () => {
     expect(sessionStage({ ...S, holding: true }, "none")?.kind).toBe("holding"); expect(sessionStage(S, "none")).toEqual({ kind: "nohand", outside: false });
     expect(sessionStage({ ...S, release: true }, "in")).toMatchObject({ kind: "looking", release: true }); expect(sessionStage({ ...S, phase: "miss", last: true }, "in")).toEqual({ kind: "miss", next: false });
+  });
+});
+
+describe("estado de una palabra", () => {
+  const W = { phase: "attempting", letter: "O", ok: false, release: false, last: false, signed: [1, 4] as [number, number] } as const;
+  it("la letra que ya salió se queda en verde hasta el pulso, aunque baje la mano; en pausa, no", () => {
+    for (const seen of ["in", "outside", "none"] as const) expect(spellStage({ ...W, ok: true }, seen)).toEqual({ kind: "success" });
+    expect(spellStage({ ...W, ok: true }, null)).toBeNull(); expect(spellStage({ ...W, ok: true, phase: "paused" }, "in")).toEqual({ kind: "paused" });
+  });
+  it("lo demás es lo de una letra: buscar, soltar la repetida y dónde está la mano", () => {
+    expect(spellStage(W, "in")).toEqual({ kind: "looking", item: "O", release: false }); expect(spellStage({ ...W, release: true }, "in")).toEqual({ kind: "looking", item: "O", release: true });
+    expect(spellStage(W, "outside")).toEqual({ kind: "nohand", outside: true });
+  });
+  it("al terminar dice cuántas letras salieron, y solo promete otra palabra si viene", () => {
+    expect(spellStage({ ...W, phase: "miss" }, "in")).toEqual({ kind: "miss", next: true, word: [1, 4] }); expect(spellStage({ ...W, phase: "miss", last: true }, "in")).toEqual({ kind: "miss", next: false, word: [1, 4] });
+    expect(spellStage({ ...W, phase: "success" }, "in")).toEqual({ kind: "success" });
   });
 });
 

@@ -5,6 +5,7 @@
 //   node ml/capturas.mjs <carpeta> --practica   solo las cuatro pantallas de práctica; con --vertical, con una cámara vertical dibujada (como la de un celular)
 //   node ml/capturas.mjs <carpeta> --sesion     una sesión de Practice letters: antes de empezar, cuenta, buscando, acierto, fallo, pausa y resumen (~1 min; solo contra `pnpm dev`)
 //   node ml/capturas.mjs <carpeta> --velocidad  lo mismo con Letter speed, con tiempos de otros días ya guardados, y después "My progress" (~1,5 min)
+//   node ml/capturas.mjs <carpeta> --deletreo   Practice words: soltar una doble, cuenta y letras con metrónomo, pausa, palabra incompleta, resumen y una palabra larga (~1,5 min)
 //   node ml/capturas.mjs <carpeta> … --ancho=390   solo ese tamaño
 //   node ml/capturas.mjs <carpeta> --rutas      todas las rutas de e2e/a11y.spec.ts y la 404, página completa. Avisa de textos cortados y de páginas que se desbordan
 // La cámara es la sintética de Chromium: nunca hay personas. Salen en ml/registro/capturas/<carpeta>, fuera de git (muestran avatares privados).
@@ -13,7 +14,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 const RAIZ = path.resolve(import.meta.dirname, ".."), { chromium } = createRequire(path.join(RAIZ, "apps/web/package.json"))("@playwright/test");
-const args = process.argv.slice(2), RUTAS = args.includes("--rutas"), ESTADOS = args.includes("--estados"), SOLO = args.includes("--practica"), VERTICAL = args.includes("--vertical"), VELOCIDAD = args.includes("--velocidad"), SOLO_ANCHO = Number(args.find((a) => a.startsWith("--ancho="))?.slice(8)), SESION = VELOCIDAD || args.includes("--sesion"), [carpeta, BASE = "http://localhost:5173"] = args.filter((a) => !a.startsWith("--"));
+const args = process.argv.slice(2), RUTAS = args.includes("--rutas"), ESTADOS = args.includes("--estados"), SOLO = args.includes("--practica"), VERTICAL = args.includes("--vertical"), VELOCIDAD = args.includes("--velocidad"), SOLO_ANCHO = Number(args.find((a) => a.startsWith("--ancho="))?.slice(8)), DELETREO = args.includes("--deletreo"), SESION = VELOCIDAD || DELETREO || args.includes("--sesion"), [carpeta, BASE = "http://localhost:5173"] = args.filter((a) => !a.startsWith("--"));
 if (!/^[a-z0-9_-]+$/.test(carpeta ?? "")) throw new Error("uso: node ml/capturas.mjs <carpeta> [url]");
 const SALIDA = path.join(RAIZ, "ml/registro/capturas", carpeta);
 const TAMANOS = [[1440, 900], [1366, 768], [820, 1180], [390, 844]];
@@ -81,6 +82,23 @@ async function sesion(page, foto) {
   await id("pause").click(); await page.evaluate(mano, null); await en("paused"); await page.waitForTimeout(400); await foto("6-pausa");
   await id("end").click(); await id("session-summary").waitFor(); await page.waitForTimeout(400); await foto("7-resumen");
 }
+/** la mano sigue a la letra que se pide, menos a las de `nunca` */
+const seguir = (page, nunca = "") => page.evaluate(`window.__mano = ${mano}; clearInterval(window.__sigue); { let L; window.__sigue = setInterval(() => { const x = document.querySelector("[data-testid=target-letter]")?.textContent ?? null, y = "${nunca}".includes(x) ? null : x; if (y !== L) window.__mano(L = y); }, 50); }`);
+async function deletreo(page, foto) {
+  const en = (s, timeout = 30_000) => page.locator(`[data-testid=camera-stage][data-state=${s}]`).waitFor({ timeout }), id = (t) => page.getByTestId(t), letra = (k) => page.locator(`[data-testid=spell-letters] li:nth-child(${k})[aria-current=step]`).waitFor();
+  await page.waitForFunction(() => window.__signsealHands); await page.evaluate(mano, null); await en("ready");
+  await id("spell-first").selectOption("COFFEE"); await page.waitForTimeout(400); await foto("1-antes"); await foto("1-antes-completa", true);
+  await id("start").click(); await en("count"); await page.waitForTimeout(300); await foto("2-cuenta-libre");
+  await seguir(page); await page.getByText("Same letter again").first().waitFor(); await page.waitForTimeout(200); await foto("3-soltar");
+  await page.evaluate(() => clearInterval(window.__sigue)); await id("pause").click(); await id("end").click(); await en("ready"); await page.evaluate(mano, null);
+  await page.getByLabel("Slow").check(); await id("sound").click(); await foto("4-ritmo-completa", true); await id("start").click(); await en("count"); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(2300); await foto("5-cuenta");
+  await seguir(page, "O"); await letra(1); await en("success"); await foto("6-acierto"); await letra(2); await page.waitForTimeout(500); await foto("7-buscando");
+  await letra(4); await id("pause").click(); await en("paused"); await page.waitForTimeout(300); await foto("8-pausa");
+  await id("start").or(id("pause")).first().click(); await en("miss", 60_000); await page.waitForTimeout(200); await foto("9-palabra");
+  await id("pause").click(); await id("end").click(); await id("session-summary").waitFor(); await page.waitForTimeout(400); await foto("10-resumen"); await foto("10-resumen-completa", true);
+  await page.evaluate(() => { clearInterval(window.__sigue); window.__mano(null); });
+  await page.getByLabel("No metronome").check(); await id("spell-custom").fill("BACKGROUND"); await id("spell-use").click(); await id("start").click(); await en("count"); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300); await foto("11-larga-cuenta"); await en("nohand"); await id("skip").click(); await page.waitForTimeout(300); await foto("12-larga");
+}
 
 mkdirSync(SALIDA, { recursive: true });
 const nav = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
@@ -94,8 +112,8 @@ try {
       const page = await ctx.newPage();
       try {
         if (VELOCIDAD) { await page.goto(`${BASE}/progress`); await page.getByTestId("letter-times").waitFor(); await page.waitForTimeout(300); await page.evaluate(historia); }
-        await page.goto(`${BASE}/practice/${VELOCIDAD ? "speed" : "letters"}`); await page.locator("[data-testid=sign-player][data-avatar=ready], [data-testid=show-me-how], [data-testid=how-it-works]").first().waitFor();
-        await sesion(page, async (n) => { await page.screenshot({ path: path.join(SALIDA, `${n}-${width}x${height}.png`) }); for (const c of await page.evaluate(cortes)) fallas.push(`${n} ${width}x${height}: ${c}`); });
+        await page.goto(`${BASE}/practice/${DELETREO ? "spell" : VELOCIDAD ? "speed" : "letters"}`); await page.locator("[data-testid=sign-player][data-avatar=ready], [data-testid=show-me-how], [data-testid=how-it-works]").first().waitFor();
+        await (DELETREO ? deletreo : sesion)(page, async (n, fullPage = false) => { await page.screenshot({ path: path.join(SALIDA, `${n}-${width}x${height}.png`), fullPage }); for (const c of await page.evaluate(cortes)) fallas.push(`${n} ${width}x${height}: ${c}`); });
         if (VELOCIDAD) { await page.goto(`${BASE}/progress`); await page.getByTestId("times-speed").click(); await page.getByTestId("times-table").waitFor(); await page.screenshot({ path: path.join(SALIDA, `8-progress-${width}x${height}.png`), fullPage: true }); for (const c of await page.evaluate(cortes)) fallas.push(`progress ${width}x${height}: ${c}`); }
         console.log(`sesión ${width}x${height}`);
       } catch (e) { fallas.push(`sesión ${width}x${height}: ${String(e).split("\n")[0]}`); await page.screenshot({ path: path.join(SALIDA, `falla-${width}x${height}.png`) }).catch(() => {}); }
@@ -124,6 +142,6 @@ try {
     await ctx.close();
   };
   // en Letter speed las letras pasan rápido y el avatar se rehace con cada una: con dos sesiones a la vez, el motor se queda sin cuadros. Lo demás, dos tamaños a la vez: sin GPU, cada pantalla usa varios núcleos, y con cuatro avatares el motor deja de ver la mano. Las rutas, casi todas sin avatar, van de a cuatro
-  await Promise.all(TAMANOS.slice(0, RUTAS ? 4 : VELOCIDAD ? 1 : 2).map(async () => { while (cola.length) await tamano(cola.shift()); }));
+  await Promise.all(TAMANOS.slice(0, RUTAS ? 4 : VELOCIDAD || DELETREO ? 1 : 2).map(async () => { while (cola.length) await tamano(cola.shift()); }));
 } finally { await nav.close(); }
 if (fallas.length) { console.error(`Fallas:\n${fallas.join("\n")}`); process.exitCode = 1; }

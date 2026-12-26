@@ -57,7 +57,7 @@ export default function SpellingWords() {
           </Card>
           <Card className="space-y-2">
             <h2 className="text-heading">Your turn</h2>
-            <p className="text-sm text-muted">Spell words in front of your camera, at beginner or fast rhythm. The signer shows each letter as you go.</p>
+            <p className="text-sm text-muted">Spell words in front of your camera, at your own pace or with a metronome. The signer shows each letter as you go.</p>
             <Link to="/practice/spell" className={buttonVariants()}><Camera aria-hidden className="h-5 w-5" /> Practice spelling words</Link>
           </Card>
         </aside>

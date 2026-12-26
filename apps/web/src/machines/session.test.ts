@@ -191,6 +191,24 @@ describe("la sesión", () => {
   });
 });
 
+describe("con metrónomo, la cuenta la lleva el metrónomo", () => {
+  const B: Partial<SessionOptions> = { limitMs: null, successMs: 2000, missMs: 2000, retryMissed: false }, abre = () => { const a = abrir(B); a.send({ type: "READY" }); a.send({ type: "START", items: ["CAT", "DOG"], options: { beats: true } }); return a; };
+  it("sin sus pulsos no avanza; con ellos, 3, 2, 1 y empieza", () => {
+    const a = abre(); pasa(60_000); expect(estado(a)).toBe("countdown"); expect(ctx(a).count).toBe(3);
+    for (const left of [2, 1]) { a.send({ type: "COUNT", left }); expect(ctx(a).count).toBe(left); } expect(estado(a)).toBe("countdown");
+    a.send({ type: "COUNT", left: 0 }); expect(estado(a)).toBe("attempting.looking"); expect(ctx(a).attemptId).toBe(1);
+  });
+  it("cada palabra tiene su cuenta, salga o no; después de la última, el resumen", () => {
+    const a = abre(); for (const ok of [true, false]) { expect(estado(a)).toBe("countdown"); expect(ctx(a).count).toBe(3); a.send({ type: "COUNT", left: 0 }); result(a, ok); pasa(1999); expect(estado(a)).toBe(ok ? "success" : "miss"); pasa(1); }
+    expect(estado(a)).toBe("summary"); expect(ctx(a).results.map((r) => [r.item, r.ok])).toEqual([["CAT", true], ["DOG", false]]); expect(relojes()).toBe(0);
+  });
+  it("sin metrónomo esos pulsos no hacen nada, y cada sesión puede cambiar de ritmo", () => {
+    const a = empezar(abrir(B)); a.send({ type: "COUNT", left: 0 }); expect(estado(a)).toBe("countdown"); expect(ctx(a).count).toBe(3); pasa(3000); result(a); pasa(2000); expect(estado(a)).toBe("attempting.looking");
+    a.send({ type: "STOP" }); a.send({ type: "START", items: ["CAT"], options: { beats: true } }); expect(ctx(a).options).toMatchObject({ ...B, beats: true }); pasa(9000); expect(estado(a)).toBe("countdown");
+    a.send({ type: "COUNT", left: 0 }); result(a); pasa(2000); a.send({ type: "START", items: ["CAT"], options: { beats: false } }); pasa(3000); expect(estado(a)).toBe("attempting.looking");
+  });
+});
+
 it("400 sesiones al azar: ningún intento se anota dos veces, y en reposo no corre ningún reloj", () => {
   let s = 20261226; const r = (n: number) => { s = (s * 1664525 + 1013904223) % 2 ** 32; return Math.floor((s / 2 ** 32) * n); };
   const eventos = Object.values(EVENTOS), vistos = new Set<string>();

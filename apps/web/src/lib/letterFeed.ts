@@ -5,10 +5,10 @@
 import type { LetterFrame } from "@signseal/vision";
 import type { ActorRefFrom } from "xstate";
 import { better, type Decision } from "@/machines/practice";
-import { currentItem, type SessionCtx, type sessionMachine, type SessionResult } from "@/machines/session";
+import { currentItem, phaseOf, type SessionCtx, type sessionMachine, type SessionResult } from "@/machines/session";
 import { HOLD_FRAMES, LetterHold, LetterRelease, showsLetter } from "./hold";
 import { letterIndex } from "./letters";
-import { isOpenHand, OpenHandHold, PAUSE_MS, START_MS } from "./openHand";
+import { isOpenHand, isWaiting, SessionGesture } from "./openHand";
 
 /** aviso mientras hay que soltar la letra */
 export const RELEASE = "release";
@@ -25,7 +25,7 @@ export class LetterFeed {
   bar = 0;
   /** por qué la letra no cuenta ahora: `RELEASE`, un motivo del motor o null */
   note: string | null = null;
-  private open = new OpenHandHold(); private waiting: boolean | null = null;
+  private open = new SessionGesture();
   private try: Try | null = null; private release: { letter: number; wait: LetterRelease } | null = null;
   private next: string | null = null; private same = 0;
 
@@ -83,9 +83,7 @@ export class LetterFeed {
   }
 
   private hand(t: number, open: boolean) {
-    const s = this.actor.getSnapshot(), waiting = ["armed", "paused", "summary"].some((x) => s.value === x);
-    if (waiting !== this.waiting) { this.open.restart(); this.waiting = waiting; }
-    const fired = this.open.push(t, open, waiting ? START_MS : PAUSE_MS);
+    const s = this.actor.getSnapshot(), waiting = isWaiting(phaseOf(s.value)), fired = this.open.push(t, open, waiting);
     this.bar = waiting ? this.open.progress : s.matches({ attempting: "holding" }) ? this.try?.hold.progress ?? 0 : 0;
     if (fired) this.gesture();
   }

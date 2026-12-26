@@ -4,10 +4,8 @@
  */
 import { useMachine } from "@xstate/react";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
-import { type PauseReason, sessionMachine, type SessionOptions } from "@/machines/session";
+import { type PauseReason, phaseOf, sessionMachine, type SessionOptions, type SessionPhase } from "@/machines/session";
 
-export type SessionPhase = "idle" | "armed" | "countdown" | "attempting" | "success" | "miss" | "paused" | "summary";
-const phaseOf = (v: string | object) => (typeof v === "string" ? v : Object.keys(v)[0]) as SessionPhase;
 export const isRunning = (p: SessionPhase) => p === "countdown" || p === "attempting" || p === "success" || p === "miss";
 /** en ellos la barra espaciadora ya hace algo */
 const OWN_SPACE = "button, input, textarea, select, a, summary, [contenteditable]";
@@ -17,8 +15,8 @@ interface Options {
   ready: boolean;
   /** mientras es true, ni la barra espaciadora ni la mano hacen nada (se está ajustando el recuadro) */
   blocked: RefObject<boolean>;
-  /** lo que se practica en la sesión que empieza; `again`: después de otra */
-  items: (again: boolean) => { items: string[]; known?: boolean };
+  /** lo que se practica en la sesión que empieza; `again`: después de otra. `options`: lo que la persona pudo cambiar entre una y otra */
+  items: (again: boolean) => { items: string[]; known?: boolean; options?: Partial<SessionOptions> };
   options?: Partial<SessionOptions>;
 }
 export function useSession({ ready, blocked, items, options }: Options) {

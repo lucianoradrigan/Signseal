@@ -8,7 +8,7 @@ import { useSettings } from "@/store/settings";
 import { GROUP, segment } from "./ui/button";
 import { Card } from "./ui/card";
 
-const MODES = [["letters", "Practice letters"], ["speed", "Letter speed"]] as const;
+const MODES = [["letters", "Practice letters"], ["speed", "Letter speed"], ["spell", "Practice words"]] as const;
 
 export function LetterTimes({ history }: { history: Timing[] }) {
   const { t } = useTranslation(), hand = useSettings((s) => s.dominantHand), speedBest = useSettings((s) => s.speedBest);
@@ -36,7 +36,7 @@ export function LetterTimes({ history }: { history: Timing[] }) {
                 <td className="whitespace-nowrap">{x.rate === null ? "—" : <>{Math.round(x.rate * 100)}% <span className="text-label text-muted">{x.hits}/{x.attempts}</span></>}</td>
               </tr>))}</tbody>
           </table>
-          <p className="text-sm text-muted">For your {hand} hand. Usual is the middle of your last 5 right signs, and it needs at least 3. A missed letter has no time: it only lowers the percentage.</p>
+          <p className="text-sm text-muted">For your {hand} hand. Usual is the middle of your last 5 right signs, and it needs at least 3. A missed letter has no time: it only lowers the percentage.{mode === "spell" && " A word's first letter and words with the metronome have no time either."}</p>
         </>
       )}
     </Card>

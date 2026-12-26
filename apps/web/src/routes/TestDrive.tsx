@@ -13,6 +13,7 @@ import { Card, Notice } from "@/components/ui/card";
 import { downloadLog, getMeta, setLogSession, setMeta } from "@/lib/attemptLog";
 import { useCatalog } from "@/lib/catalog";
 import { SpeedRoundView } from "@/components/SpeedRoundView";
+import { SpellSession } from "@/components/SpellSession";
 import { isPhoneLike } from "@/lib/device";
 import { EmbedContext } from "@/lib/embed";
 import { useSigns } from "@/lib/signs";
@@ -20,7 +21,6 @@ import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 import Turns from "./labs/Turns";
 import { LookUpView } from "./LookUp";
-import { SpellView } from "./PracticeSpell";
 import { WordsPracticeView } from "./PracticeWords";
 
 type Step = "consent" | "camera" | "letters" | "speed" | "spell" | "text" | "words" | "otherhand" | "labs" | "survey" | "done";
@@ -174,7 +174,7 @@ function SpellStep({ onRecord }: { onRecord: (v: unknown) => void }) {
   return (
     <section className="space-y-3">
       <Notice>Spell 2 words, holding each letter until it turns green: first one from the list, then <strong>one you type yourself</strong> in "Or type your own word".</Notice>
-      <SpellView words={["CAT", "BOOK", "HOME", "MILK"]} onDone={(w, r) => setDone((x) => { const y = [...x, { word: w, accepted: r.filter((h) => h.resultado === "aceptada").length, typed: !["CAT", "BOOK", "HOME", "MILK"].includes(w) }]; onRecord(y); return y; })} />
+      <SpellSession words={["CAT", "BOOK", "HOME", "MILK"]} onDone={(w, r) => setDone((x) => { const y = [...x, { word: w, accepted: r.filter((h) => h.ok).length, typed: !["CAT", "BOOK", "HOME", "MILK"].includes(w) }]; onRecord(y); return y; })} />
       {done.length > 0 && <p className="text-sm tabular-nums text-muted" data-testid="td-spell-count">{done.length} of 2 words done{done.some((d) => d.typed) ? "" : " (remember to type one word yourself)"}.</p>}
     </section>
   );

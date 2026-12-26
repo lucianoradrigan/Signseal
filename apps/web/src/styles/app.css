@@ -100,8 +100,9 @@
 /* cambio de letra: se lee desde el primer cuadro, porque el tiempo ya corre */
 @keyframes letter-in { from { transform: translateY(6px); opacity: .3; } to { transform: none; opacity: 1; } }
 .animate-next { animation: letter-in var(--dur-base) var(--ease-out); }
-@keyframes pulse-beat { 0% { transform: scale(1); } 15% { transform: scale(1.25); } 100% { transform: scale(1); } }
-.metronome-beat { animation: pulse-beat 400ms ease-out; }
+/* metrónomo: en el pulso exacto está en su tamaño mayor. Con "reducir movimiento" no crece; cambia de color (`Pulse`, en CameraStage) */
+@keyframes beat { from { transform: scale(1.15); } to { transform: none; } }
+.beat { animation: beat var(--dur-fast) var(--ease-out); }
 
 /* I3: resaltado educativo ("qué mirar"): fondo amarillo con borde, texto oscuro */
 .hl { background: var(--color-hl-100); color: var(--color-hl-ink); border-left: 4px solid var(--color-hl-500); }

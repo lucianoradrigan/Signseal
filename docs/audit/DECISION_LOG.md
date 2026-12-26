@@ -1373,6 +1373,23 @@ Los puntos 1 a 5 los nota la persona: están en `ml/PENDIENTES.md`.
 9. **La prueba guiada no guarda tiempos:** es otro ejercicio y no muestra al avatar. Su ronda de 30 s se movió, igual, a `SpeedRoundView.tsx`.
 10. **Si el navegador no deja guardar,** la práctica sigue y compara con lo de esa visita.
 
+## D-ML-09 — Practice words con metrónomo: lo que el documento dejaba abierto (M08, 2026-12-26)
+
+Lo que nota la persona está en `ml/PENDIENTES.md`, P-ML-29 a P-ML-36.
+
+1. **El reloj es `Beats`, con horas de `performance.now()`.** `SpellFeed` lo mira en cada cuadro de la pantalla y de la cámara, y publica una sola vista: letra, pulso y estados cambian en el mismo dibujo. La máquina no cuenta segundos con metrónomo (`beats`): recibe `COUNT`.
+2. **El sonido se programa hasta 400 ms antes, a la hora que da `Beats`.** Un tirón de la pantalla no lo atrasa. Se descuenta la demora del altavoz que informa el navegador, y lo que ya llegaría más de 30 ms tarde no suena.
+3. **200 ms entre el inicio de la cuenta y su primer pulso,** para poder programar también ese sonido.
+4. **Suena un pulso más que las letras:** el que cierra la última.
+5. **El motor ya no decide en una palabra.** `LettersEngine.follow` entrega mano, probabilidades y hora de captura (`LetterFrame.at`), y `WordRun` lleva una ventana por letra, con el mismo `letterPracticeDecision` y los mismos umbrales. `HeldLetterTracker` sigue en `asl-core`, sin cambios; la app ya no lo usa. Una prueba compara los dos: en palabras sin dobles aceptan en los mismos cuadros.
+6. **Soltar una doble** es la regla de D-ML-03 (`LetterRelease`): 5 cuadros sin la mano, sin la letra o con la muñeca corrida. Vale también en la pausa. Con metrónomo no hace falta (§5.5).
+7. **Una letra vale en cuanto sale bien,** sin sostenerla, como antes en esta pantalla.
+8. **La mano abierta no es una letra** (M1 la llama Y), y una palabra no se cierra con fallos mientras se está abriendo: espera como mucho 1,5 s, por si es una pausa.
+9. **Una palabra a medias** al terminar la sesión guarda sus letras, pero no entra en el resumen.
+10. **El motivo de una letra fallada** es lo más cerca que estuvo. Parecerse a la letra anterior solo se dice si no hubo otra cosa: es la mano que venía de ahí.
+11. **La prueba guiada** usa el mismo componente con `onDone`: una palabra a la vez, sin avatar, sin resumen y sin guardar tiempos (D-ML-08, punto 9).
+12. **El avatar no se rehace con cada letra:** deletrea la palabra entera y salta a la que toca. Se rehace una vez por palabra.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

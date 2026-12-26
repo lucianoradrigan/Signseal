@@ -2,6 +2,8 @@
  * Mano abierta ("5"): la seña que empieza, pausa y sigue. Sale de la geometría de los 21 puntos, no de M1, que solo conoce
  * 24 letras y siempre elige alguna. `H` es la mano isótropa (`LetterFrame.hand`); las distancias, en 3D y en largos de palma.
  */
+import type { SessionPhase } from "@/machines/session";
+
 /** yema más lejos de la muñeca que su nudillo medio: dedo estirado */
 const REACH = 1.15;
 /** separación entre yemas vecinas */
@@ -58,3 +60,17 @@ export class OpenHandHold {
     return true;
   }
 }
+
+/** La mano abierta a lo largo de una sesión: empieza y sigue a los 0,8 s, y pausa a los 1,5 s. Un gesto no empieza en una pantalla y termina en otra. */
+export class SessionGesture {
+  private hold = new OpenHandHold();
+  private waiting: boolean | null = null;
+  get progress() { return this.hold.progress; }
+  /** `waiting`: la sesión espera la mano (lista, en pausa o en el resumen). Devuelve true en el cuadro en que se completa. */
+  push(t: number, open: boolean, waiting: boolean): boolean {
+    if (waiting !== this.waiting) { this.hold.restart(); this.waiting = waiting; }
+    return this.hold.push(t, open, waiting ? START_MS : PAUSE_MS);
+  }
+}
+/** en ellos, la mano abierta empieza o sigue */
+export const isWaiting = (p: SessionPhase) => p === "armed" || p === "paused" || p === "summary";

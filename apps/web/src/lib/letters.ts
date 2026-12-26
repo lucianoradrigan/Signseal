@@ -12,12 +12,13 @@ export const randomLetter = (exclude?: number) => {
   if (i === exclude) i = (i + 1 + Math.floor(Math.random() * 23)) % 24;
   return i;
 };
-/** Letras de una sesión: distintas y al azar; `first`, si se da, va la primera. */
-export function sessionLetters(n: number, first?: string): string[] {
-  const rest = LETTERS24.filter((l) => l !== first);
+/** Lo que se practica en una sesión: `n` distintos de la lista y al azar; `first`, si se da, va el primero, aunque no esté en ella. */
+export function sessionItems(list: readonly string[], n: number, first?: string): string[] {
+  const rest = list.filter((l) => l !== first);
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   return (first ? [first, ...rest] : rest).slice(0, n);
 }
+export const sessionLetters = (n: number, first?: string) => sessionItems(LETTERS24, n, first);
 /** watch_pairs del manifiesto → pista según la letra pedida y la parecida */
 export function watchHint(target: string, other?: string): "IY" | "MN" | "DCO" | null {
   const p = new Set([target, other].filter(Boolean) as string[]);
@@ -26,6 +27,8 @@ export function watchHint(target: string, other?: string): "IY" | "MN" | "DCO" |
   if (p.has("D") && (p.has("C") || p.has("O"))) return "DCO";
   return null;
 }
+/** ¿se puede practicar esta palabra? De 2 a 10 letras, sin J ni Z, que se mueven */
+export const canSpell = (w: string) => /^[A-IK-Y]{2,10}$/.test(w);
 /** palabras de práctica de deletreo (solo letras estáticas; sin J ni Z) */
 export const SPELL_WORDS = ["CAT", "DOG", "SUN", "BOOK", "HELLO", "WATER", "FRIEND", "HOME", "BLUE", "MILK", "TREE", "FISH",
   "MOTHER", "FATHER", "SCHOOL", "APPLE", "HAPPY", "COFFEE", "PIANO", "TEACHER"];

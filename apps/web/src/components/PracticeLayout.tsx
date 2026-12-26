@@ -68,12 +68,13 @@ export function PracticeLayout({ title, gate, stage, children, reference, cover,
 
 /**
  * Debajo de la cámara: avance y último tiempo a la izquierda; los botones, a la derecha. El de ajustar el recuadro lo añade `CameraStage`. Si no hay
- * ancho, el texto pasa a dos líneas y los botones no se mueven; `above`: en un celular va encima, porque hay más de un botón.
+ * ancho, el texto pasa a dos líneas y los botones no se mueven; `above`: con poco ancho va encima, porque hay más de un botón.
+ * `rows`: con ancho, `last` va siempre debajo de `progress`; así la barra mide lo mismo con cualquier palabra.
  */
-export function SessionBar({ progress, last, note, above, children }: { progress?: ReactNode; last?: ReactNode; /** cómo fue ese último tiempo frente a los de antes */ note?: ReactNode; above?: boolean; children?: ReactNode }) {
+export function SessionBar({ progress, last, note, above, rows, children }: { progress?: ReactNode; last?: ReactNode; /** cómo fue ese último tiempo frente a los de antes */ note?: ReactNode; above?: boolean; rows?: boolean; children?: ReactNode }) {
   return (
     <>
-      <div className={cn("flex min-w-0 grow flex-wrap items-center gap-x-5 gap-y-1 tabular-nums", progress || last ? "basis-28" : "basis-0", above && "max-sm:basis-full")}>
+      <div className={cn("flex grow flex-wrap items-center gap-x-5 gap-y-1 tabular-nums", above ? "min-w-min" : "min-w-0", progress || last ? "basis-28" : "basis-0", above && "@max-xl:basis-full", rows && "@xl:flex-col @xl:items-start")}>
         {progress && <div data-testid="session-progress">{progress}</div>}
         {last && <p data-testid="session-last" className="text-muted">{last}</p>}
         {note && <p data-testid="session-note" className="text-label">{note}</p>}

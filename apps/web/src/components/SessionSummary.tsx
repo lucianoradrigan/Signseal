@@ -16,6 +16,23 @@ export function tally(results: SessionResult[]) {
   const last = new Map(results.map((r) => [r.item, r])), all = [...last.values()], signed = all.filter((r) => r.ok);
   return { total: all.length, signed, missed: all.filter((r) => !r.ok) };
 }
+/** letras por practicar de nuevo: por qué no contó cada una, y dónde verla */
+export function MissedLetters({ rows }: { rows: { letter: string; d: Decision & { other?: string }; note?: string }[] }) {
+  const { t } = useTranslation();
+  return (
+    <ul className="divide-y divide-line" data-testid="session-missed">
+      {rows.map(({ letter, d, note }) => (
+        <li key={letter} className="flex min-h-14 items-center gap-3 py-1">
+          <RotateCcw aria-hidden className="h-5 w-5 shrink-0 text-retry-line" />
+          <span className="w-[1.1em] shrink-0 text-center text-2xl font-semibold">{letter}</span>
+          <span className="min-w-0 flex-1">{t([`practice.session.why.${d.motivo || d.resultado}`, `practice.session.why.${d.resultado}`, "practice.session.why.muestra la mano"], { other: d.other })}
+            {note && <span className="block text-label tabular-nums text-muted">{note}</span>}</span>
+          <Link to="/learn/letters/$letter" params={{ letter }} className="inline-flex min-h-12 shrink-0 items-center underline underline-offset-2">{t("practice.session.see", { item: letter })}</Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 export function SessionSummary({ results, digits, vs, why, children }: { results: SessionResult[]; /** decimales de los tiempos */ digits: number; vs: (r: SessionResult) => Compared | undefined; why: (r: SessionResult) => Decision & { other?: string }; children?: ReactNode }) {
   const { t } = useTranslation(), { total, signed, missed } = tally(results);
   const all = signed.map((r) => ({ r, c: vs(r) })), compared = all.flatMap(({ c }) => c?.faster_ms ?? []), known = all.filter(({ c }) => c?.known);
@@ -52,19 +69,7 @@ export function SessionSummary({ results, digits, vs, why, children }: { results
       {missed.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-heading">{t("practice.session.missed")}</h3>
-          <ul className="divide-y divide-line" data-testid="session-missed">
-            {missed.map((r) => {
-              const d = why(r);
-              return (
-                <li key={r.item} className="flex min-h-14 items-center gap-3 py-1">
-                  <RotateCcw aria-hidden className="h-5 w-5 shrink-0 text-retry-line" />
-                  <span className="w-[1.1em] shrink-0 text-center text-2xl font-semibold">{r.item}</span>
-                  <span className="min-w-0 flex-1">{t([`practice.session.why.${d.motivo || d.resultado}`, `practice.session.why.${d.resultado}`, "practice.session.why.muestra la mano"], { other: d.other })}</span>
-                  <Link to="/learn/letters/$letter" params={{ letter: r.item }} className="inline-flex min-h-12 shrink-0 items-center underline underline-offset-2">{t("practice.session.see", { item: r.item })}</Link>
-                </li>
-              );
-            })}
-          </ul>
+          <MissedLetters rows={missed.map((r) => ({ letter: r.item, d: why(r) }))} />
         </section>
       )}
       {children}

@@ -913,3 +913,21 @@
 - **Pruebas:** typecheck, contraste y build pasan · unitarias 1 253 y las mismas 3 omitidas · API 131 · analizador 5 · E2E en `ml/estado/M07.md`. Archivos privados y modelos: mismas huellas.
 - **No cubierto:** cámara y manos reales; sin tarjeta gráfica, el avatar atrasa al motor y alarga los tiempos.
 - **Siguiente paso exacto:** M08, Practice words con metrónomo.
+
+## M08 / Práctica manos libres — Practice words con metrónomo (2026-12-26, `0e89f93` → commit de M08)
+
+- **Resultado:** cumple "Listo cuando". Detalle y tabla por punto en `ml/estado/M08.md`.
+- **Cambios:**
+  - `components/SpellSession.tsx` (antes, en `routes/PracticeSpell.tsx`): sesiones de 5 palabras que avanzan solas, a tu paso o con metrónomo (30, 60 o 106 letras por minuto), con pausa y resumen. `SpellLetters.tsx` y `SpellSummary.tsx`.
+  - `lib/speller.ts`: decide cada letra y une cuadros, reloj y sesión. `lib/clicks.ts`: sonido con osciladores. El reloj es `lib/beats.ts` (M02).
+  - `LettersEngine`: `follow` reemplaza a `spell`, y cada cuadro lleva su hora de captura (`at`). `asl-core` no cambia.
+  - `machines/session.ts`: con metrónomo, la cuenta la lleva el metrónomo (`COUNT`), y cada sesión puede cambiar de opciones.
+  - "Letter times" incluye Practice words. `ml/capturas.mjs --deletreo`. Decisiones en D-ML-09.
+- **Evidencia:**
+  - Antes del cambio, reproducido: en CAT rápido las letras cambiaban a los 183 y 375 ms, con el pulso a los 550; BOOK llegaba a la K con una sola O; con "reducir movimiento" el pulso no cambiaba nada.
+  - `practica_palabras.spec.ts`: 13 pasan. En los tres ritmos, con el reloj de la página simulado, letra, pulso y sonido cambian a menos de un cuadro de su hora.
+  - 22 errores introducidos a propósito: 16 detectados y, tras añadir o corregir pruebas, otros 5. El último mostró una línea que sobraba en `clicks.ts`; se quitó.
+  - 56 capturas en cuatro tamaños: 0 textos cortados. Las capturas y la E2E descubrieron tres defectos de esta tarea, corregidos: el pulso cambiaba de sitio, la barra cambiaba de alto y una palabra de 10 letras quedaba bajo "End session".
+- **Pruebas:** typecheck, contraste y build pasan · unitarias 1 307 y las mismas 3 omitidas · API 131 · analizador 5 · E2E en `ml/estado/M08.md`. Archivos privados y modelos: mismas huellas.
+- **No cubierto:** cámara, manos y altavoces reales; sin tarjeta gráfica, el avatar puede dejar al motor sin cuadros y se pierden letras.
+- **Siguiente paso exacto:** M09.

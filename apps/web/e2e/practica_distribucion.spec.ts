@@ -33,7 +33,7 @@ const defectos = (page: Page) => page.evaluate(() => {
   // piezas que no pueden pisarse
   const video = document.querySelector("video")!, grupos: [string, Element | null][][] = [
     [["cámara", video], ["barra", id("session-bar")], ["referencia", id("sign-player")], ["mostrar", id("show-me-how")]],
-    [["letrero", id("stage-state")], ["letra", id("target-letter")?.parentElement ?? id("target-word")?.parentElement ?? null], ["recuadro", id("state-frame")]],
+    [["letrero", id("stage-state")], ["letra", id("target-letter")?.parentElement ?? id("target-word")?.parentElement ?? null], ["recuadro", id("state-frame")], ["pulso", id("beat")]],
     [...(id("session-bar")?.querySelectorAll("button, [data-testid=session-progress], [data-testid=session-last], [data-testid=session-note]") ?? [])].map((e) => [e.textContent!, e] as [string, Element]),
   ];
   for (const g of grupos) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) {
@@ -127,6 +127,25 @@ for (const [width, height] of TAMANOS) test(`sesión de letras en ${width}×${he
   await asentado(page, "fallo"); await page.getByTestId("pause").click(); await asentado(page, "en pausa");
   await page.getByTestId("end").click(); await expect(page.getByTestId("session-score")).toHaveText("1 of 2 letters signed"); await asentado(page, "resumen"); expect(await barra(), "la barra del resumen, en una fila").toBe(alto);
   await page.evaluate(() => scrollTo(0, 0)); await aLaVista(page, "video", "cámara"); await aLaVista(page, "[data-testid=start]", "otra sesión"); if (width >= 768) await aLaVista(page, "[data-testid=session-score]", "resultado");
+});
+
+for (const [width, height] of TAMANOS) test(`sesión de palabras en ${width}×${height}: el pulso no se mueve de sitio, la barra no cambia de alto y nada se tapa, ni con 10 letras`, async ({ page }) => {
+  await conVista(page, "woman"); await page.setViewportSize({ width, height });
+  await abrirConManos(page, "/practice/spell"); await page.evaluate(() => document.fonts.ready);
+  const elegir = async (w: string) => { await page.getByTestId("spell-custom").fill(w); await page.getByTestId("spell-use").click(); await expect(page.getByTestId("target-letter")).toHaveText(w); };
+  const barra = async () => Math.round((await page.getByTestId("session-bar").boundingBox())!.height), item = (k: string) => expect(page.getByTestId("target-letter")).toHaveAttribute("data-item", k, { timeout: 15_000 });
+  // su lugar en la cámara, sin contar cuánto crece
+  const pulso = () => page.evaluate(() => { const e = document.querySelector<HTMLElement>("[data-testid=beat]")!; return [e.offsetLeft + e.parentElement!.offsetLeft, e.offsetTop + e.parentElement!.offsetTop]; });
+  const terminar = async (alto?: number) => { await page.getByTestId("pause").click(); await asentado(page, "en pausa"); if (alto) expect(await barra(), "ni en pausa").toBe(alto); await page.getByTestId("end").click(); };
+  const altos: number[] = []; for (const w of ["CAT", "COFFEE", "TEACHERS", "BACKGROUND"]) { await elegir(w); expect(await defectos(page)).toEqual([]); altos.push(await barra()); }
+  expect(new Set(altos).size, `la barra mide lo mismo con cualquier palabra: ${altos}`).toBe(1);
+  await page.evaluate(() => scrollTo(0, 0)); await page.getByTestId("start").click(); await expect(page.getByTestId("beat")).toBeVisible(); const alto = altos[0]; expect(await barra(), "ni al empezar").toBe(alto); expect(await defectos(page)).toEqual([]);
+  await item("0-0"); await page.getByTestId("skip").click(); await item("0-1"); expect(await barra(), "la barra no cambia al empezar").toBe(alto); expect(await defectos(page)).toEqual([]); await terminar(alto);
+  await page.getByLabel("Slow").check(); await page.getByTestId("start").click(); await expect(page.getByTestId("beat")).toBeVisible(); const donde = await pulso(); expect(await defectos(page)).toEqual([]);
+  await item("0-1"); expect(await pulso(), "el pulso está en el mismo sitio en la cuenta y en las letras").toEqual(donde); expect(await defectos(page)).toEqual([]); await terminar(alto);
+  await elegir("HI"); await page.getByLabel("Fast").check(); await page.getByTestId("start").click(); await expect(page.getByTestId("camera-stage")).toHaveAttribute("data-state", "miss", { timeout: 15_000 }); expect(await defectos(page)).toEqual([]);
+  await terminar(); await expect(page.getByTestId("session-score")).toHaveText("0 of 1 words complete"); await asentado(page, "resumen");
+  await page.evaluate(() => scrollTo(0, 0)); await aLaVista(page, "video", "cámara"); await aLaVista(page, "[data-testid=start]", "otra sesión");
 });
 
 test("al cambiar de letra, la página no salta: el lugar del avatar conserva su alto (M07)", async ({ page }) => {

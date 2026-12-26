@@ -1,6 +1,6 @@
 /** Lo que dice la cámara en una práctica (§5.4 del documento de práctica manos libres). Lo dibuja `CameraStage`. */
 import { reducedMotion } from "./device";
-import type { SessionPhase } from "./useSession";
+import type { SessionPhase } from "@/machines/session";
 
 /** dónde está la mano: en el recuadro, a la vista pero fuera de él, o no se ve */
 export type HandSeen = "in" | "outside" | "none";
@@ -17,8 +17,8 @@ export type StageState =
   /** la barra es `setHold` */
   | { kind: "holding" }
   | { kind: "success" }
-  /** `next`: la siguiente llega sola */
-  | { kind: "miss"; next?: boolean }
+  /** `next`: la siguiente llega sola. `word`: en una palabra, cuántas letras salieron y cuántas son */
+  | { kind: "miss"; next?: boolean; word?: [number, number] }
   | { kind: "paused" };
 export type StageKind = StageState["kind"];
 
@@ -49,4 +49,14 @@ export function sessionStage({ phase, holding, item, release, last }: { phase: S
     case "success": case "miss": return letterStage(phase, seen, item, !last);
     case "attempting": return holding ? { kind: "holding" } : seen === "in" ? { kind: "looking", item, release } : letterStage("attempt", seen, item);
   }
+}
+
+/**
+ * Lo mismo cuando cada elemento es una palabra: durante el intento manda la letra que toca. `ok`: esa letra ya salió y espera al pulso siguiente.
+ * `signed`: letras que salieron y total, para decir cómo quedó la palabra.
+ */
+export function spellStage(s: { phase: SessionPhase; letter: string; ok: boolean; release: boolean; last: boolean; signed: [number, number] }, seen: HandSeen | null): StageState | null {
+  if (s.phase === "attempting" && s.ok && seen) return { kind: "success" };
+  const x = sessionStage({ phase: s.phase, holding: false, item: s.letter, release: s.release, last: s.last }, seen);
+  return x?.kind === "miss" ? { ...x, word: s.signed } : x;
 }

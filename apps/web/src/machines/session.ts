@@ -3,7 +3,7 @@
  * `after`: se cancelan al salir del estado, así que en pausa no queda ninguno. La confianza del modelo no llega hasta aquí.
  *
  * Quien la use le manda solo cambios (`HOLD`, `LOST`, `RESULT`), no cada cuadro, y siempre con el `attemptId` que tenía el
- * cuadro al capturarse: los de otro intento se ignoran. `practice.ts` sigue sirviendo a la prueba guiada.
+ * cuadro al capturarse: los de otro intento se ignoran. Con metrónomo (`beats`), el reloj de la cuenta es el suyo. `practice.ts` sigue sirviendo a la prueba guiada.
  */
 import { and, assign, setup, stateIn } from "xstate";
 
@@ -23,8 +23,10 @@ export interface SessionOptions {
   successMs: number; missMs: number;
   /** los fallados vuelven una vez al final */
   retryMissed: boolean;
+  /** la cuenta previa la lleva el metrónomo, con `COUNT`, y cada elemento tiene la suya: aquí no corre ningún segundero */
+  beats: boolean;
 }
-export const SESSION_DEFAULTS: SessionOptions = { limitMs: 7000, successMs: 700, missMs: 1500, retryMissed: true };
+export const SESSION_DEFAULTS: SessionOptions = { limitMs: 7000, successMs: 700, missMs: 1500, retryMissed: true, beats: false };
 
 export interface SessionCtx {
   options: SessionOptions;
@@ -48,13 +50,17 @@ export interface SessionCtx {
 }
 export type SessionEv =
   | { type: "READY" } | { type: "NOT_READY" }
-  /** `known`: el primero ya se ve antes de empezar */
-  | { type: "START"; items: string[]; known?: boolean } | { type: "PAUSE"; by: PauseReason } | { type: "RESUME" } | { type: "STOP" }
+  /** `known`: el primero ya se ve antes de empezar. `options`: lo que cambia desde esta sesión */
+  | { type: "START"; items: string[]; known?: boolean; options?: Partial<SessionOptions> } | { type: "PAUSE"; by: PauseReason } | { type: "RESUME" } | { type: "STOP" }
+  /** con metrónomo: pulsos de la cuenta que faltan; 0, sonó el de la primera letra */
+  | { type: "COUNT"; left: number }
   /** empezó un sostén: `seconds` es el final de esa ventana correcta */
   | { type: "HOLD"; attemptId: number; seconds: number } | { type: "LOST"; attemptId: number }
   /** sostén completo, seña cerrada o, sin sostén, la primera ventana correcta */
   | { type: "RESULT"; attemptId: number; ok: boolean; seconds?: number };
 
+export type SessionPhase = "idle" | "armed" | "countdown" | "attempting" | "success" | "miss" | "paused" | "summary";
+export const phaseOf = (v: string | object) => (typeof v === "string" ? v : Object.keys(v)[0]) as SessionPhase;
 export const currentItem = (c: SessionCtx): string | undefined => c.queue[c.index];
 
 const COUNT = 3, COUNT_MS = 1000;
@@ -73,6 +79,7 @@ const settled = {
 export const sessionMachine = setup({
   types: { context: {} as SessionCtx, events: {} as SessionEv, input: {} as Partial<SessionOptions> | undefined },
   delays: {
+    second: ({ context }) => (context.options.beats ? NEVER : COUNT_MS),
     limit: ({ context }) => context.options.limitMs ?? NEVER,
     success: ({ context }) => context.options.successMs,
     miss: ({ context }) => context.options.missMs,
@@ -85,12 +92,14 @@ export const sessionMachine = setup({
     late: ({ context }) => context.late,
     last: ({ context }) => context.index + 1 >= context.queue.length,
     counting: ({ context }) => context.count > 1,
+    beats: ({ context }) => context.options.beats,
+    left: ({ event }) => event.type === "COUNT" && event.left > 0,
     hasResults: ({ context }) => context.results.length > 0,
   },
   actions: {
     ready: assign({ ready: true }),
     notReady: assign({ ready: false }),
-    load: assign(({ event }) => (event.type === "START" ? { queue: event.items, asked: event.items.length, index: 0, known: !!event.known, results: [] } : {})),
+    load: assign(({ context, event }) => (event.type === "START" ? { options: { ...context.options, ...event.options }, queue: event.items, asked: event.items.length, index: 0, known: !!event.known, results: [] } : {})),
     begin: assign(({ context: c }) => ({ attemptId: c.attemptId + 1, seconds: null, late: false, mustRelease: currentItem(c) === c.previous, previous: currentItem(c) ?? null })),
     /** manda la primera ventana correcta del intento, aunque ese sostén se pierda */
     time: assign({ seconds: ({ context, event }) => context.seconds ?? ("seconds" in event ? event.seconds : undefined) ?? null }),
@@ -120,11 +129,12 @@ export const sessionMachine = setup({
     countdown: {
       entry: assign({ count: COUNT }),
       initial: "tick",
-      states: { tick: { after: { [COUNT_MS]: [
+      states: { tick: { after: { second: [
         { guard: "counting", target: "tick", reenter: true, actions: assign({ count: ({ context }) => context.count - 1 }) },
         { target: "#session.attempting" },
       ] } } },
       on: {
+        COUNT: [{ guard: and(["beats", "left"]), actions: assign({ count: ({ event }) => event.left }) }, { guard: "beats", target: "attempting" }],
         PAUSE: { target: "paused", actions: "pausedBy" }, NOT_READY: { target: "paused", actions: ["notReady", "pausedBy"] },
         STOP: [{ guard: "hasResults", target: "summary" }, { target: "armed" }],
       },
@@ -149,12 +159,12 @@ export const sessionMachine = setup({
     },
     success: {
       entry: { type: "record", params: { ok: true } }, exit: "advance",
-      after: { success: [{ guard: "last", target: "summary" }, { target: "attempting" }] },
+      after: { success: [{ guard: "last", target: "summary" }, { guard: "beats", target: "countdown" }, { target: "attempting" }] },
       on: settled,
     },
     miss: {
       entry: { type: "record", params: { ok: false } }, exit: "advance",
-      after: { miss: [{ guard: "last", target: "summary" }, { target: "attempting" }] },
+      after: { miss: [{ guard: "last", target: "summary" }, { guard: "beats", target: "countdown" }, { target: "attempting" }] },
       on: settled,
     },
     paused: {

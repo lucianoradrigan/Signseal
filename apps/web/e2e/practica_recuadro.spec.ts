@@ -234,17 +234,21 @@ test("mientras se ajusta, la práctica está en pausa; al terminar, el intento e
   await expect(page.getByTestId("session-last")).toHaveText(/^F: \d\.\d s$/);
 });
 
-test("en Practice words, ajustar en mitad de una palabra la empieza de nuevo", async ({ page }) => {
+// M08: antes, la palabra empezaba de nuevo. Ahora ajustar es una pausa como las demás: vuelve la cuenta y sigue en la misma letra
+test("en Practice words, ajustar en mitad de una palabra sigue en la misma letra", async ({ page }) => {
   await preparar(page, HD);
   await abrir(page, "/practice/spell");
   const r = await recuadro(page), dentro = aCamara([r.x + r.w / 2, r.y + r.h / 2], r.W, r.H, HD, true);
+  await page.getByTestId("spell-first").selectOption("CAT");                   // M08: la primera es al azar si no se elige
   await page.getByTestId("start").click();
   await expect(page.getByTestId("target-letter")).toHaveText("C");
   await ponerMano(page, dentro, "C");
   await expect(page.getByTestId("target-letter")).toHaveText("A");
   await page.getByTestId("adjust-box").click(); await ponerMano(page, null);
   await page.getByTestId("box-done").click();
-  await expect(page.getByTestId("target-letter")).toHaveText("C");
+  await expect(escenario(page)).toHaveAttribute("data-state", "count");
+  await expect(page.getByTestId("target-letter")).toHaveText("A");
+  expect(await page.getByTestId("spell-letters").locator("li").evaluateAll((xs) => xs.map((x) => (x as HTMLElement).dataset.state))).toEqual(["ok", "open", "open"]);
   await expect(letrero(page)).toHaveText("Show your hand in the box");
 });
 

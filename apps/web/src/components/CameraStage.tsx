@@ -15,8 +15,14 @@ interface PracticeProps {
   state: StageState | null;
   /** lo que hay que hacer, en grande: una letra o una palabra */
   item?: string | null;
+  /** distingue dos iguales seguidas (la O de BOOK), para que se note el cambio */
+  itemKey?: string | number;
   /** cuenta previa, en el lugar donde aparecerá la letra */
   count?: number | null;
+  /** pulso del metrónomo y su cuenta previa, encima de la letra o de la palabra */
+  pulse?: { beat: number; count: number | null } | null;
+  /** cambia varias veces por segundo: un lector de pantalla no lo va leyendo */
+  quiet?: boolean;
   /** lo que va en la barra de debajo (`SessionBar`); a su derecha se añade "Adjust box" */
   bar?: ReactNode;
   /** el recuadro ajustable de la mano; sin él, el borde del estado rodea la cámara entera */
@@ -51,7 +57,7 @@ function FramingStage({ video, framing = null, needs = "hand", children, tele, o
 }
 
 /** §5.4: el recuadro de la mano con el estado, qué está pasando y la letra que hay que hacer, todo dentro de la imagen. */
-function PracticeStage({ video, state, item, count, box, seen, tele, stageRef, bar, canAdjust = true }: Pick<PlainProps, "video" | "tele"> & PracticeProps) {
+function PracticeStage({ video, state, item, itemKey, count, pulse, quiet, box, seen, tele, stageRef, bar, canAdjust = true }: Pick<PlainProps, "video" | "tele"> & PracticeProps) {
   const { t } = useTranslation();
   const debug = useSettings((s) => s.debug) || debugFromUrl();
   /** la barra va en el recuadro, junto a la mano; si está tan arriba que el letrero la taparía, o no hay recuadro, va en el letrero */
@@ -71,8 +77,8 @@ function PracticeStage({ video, state, item, count, box, seen, tele, stageRef, b
           {(state || adjusting) && <StateFrame kind={adjusting ? "ready" : state!.kind} box={box} bar={!adjusting && barInBox} />}
           {adjusting ? <BoxEditor box={box!} /> : (
             <>
-              <div aria-live="polite" className="absolute left-2 top-2 max-w-[calc(100%-1rem)] @md:left-3 @md:top-3 @md:max-w-[calc(100%-1.5rem)]">{state && <StatePill state={state} box={!!box} bar={!barInBox} />}</div>
-              {count ? <StageItem text={String(count)} testId="countdown" className="text-active-video" /> : item && <StageItem text={item} beside={!!box} />}
+              <div aria-live={quiet ? "off" : "polite"} className="absolute left-2 top-2 max-w-[calc(100%-1rem)] @md:left-3 @md:top-3 @md:max-w-[calc(100%-1.5rem)]">{state && <StatePill state={state} box={!!box} bar={!barInBox} />}</div>
+              {count ? <StageItem text={String(count)} testId="countdown" className="text-active-video" /> : item && <StageItem text={item} id={itemKey} quiet={quiet} beside={!!box} above={pulse && <Pulse {...pulse} />} />}
             </>
           )}
         </div>
@@ -96,13 +102,25 @@ function PracticeStage({ video, state, item, count, box, seen, tele, stageRef, b
 export const BAR = "@container flex min-h-16 flex-wrap items-center gap-2 rounded-2xl bg-surface p-2";
 /** Alto máximo de la cámara, para que la barra quede a la vista; una vertical, menos, por las pestañas del celular. Se limita con el ancho: así la imagen no se recorta más. */
 export const fit = (ratio: number) => ({ maxWidth: `calc(max(${ratio < 1 ? 52 : 58}dvh, 15rem) * ${ratio})`, marginInline: "auto" });
+/** tamaño del punto del pulso */
+const BEAT = "clamp(2.5rem, 11cqw, 5rem)";
 /** Letra o palabra que hay que hacer, abajo a la izquierda de la cámara. También mide según la cámara: en una vertical, la letra llegaría al recuadro. */
-export function StageItem({ text, testId = "target-letter", beside = false, className }: { text: string; testId?: string; className?: string; /** hay un recuadro al lado: una palabra larga se achica para no llegar a él */ beside?: boolean }) {
+export function StageItem({ text, id = text, testId = "target-letter", beside = false, quiet, above, className }: { text: string; /** al cambiar, la letra entra de nuevo */ id?: string | number; testId?: string; className?: string; /** hay un recuadro al lado: una palabra larga se achica para no llegar a él */ beside?: boolean; quiet?: boolean; /** el pulso: no cambia de sitio aunque debajo haya una palabra, más baja que una letra */ above?: ReactNode }) {
   const word = text.length > 1;
   return (
-    <div className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-2xl bg-scrim px-1 text-white @md:bottom-3 @md:left-3">
-      <p data-testid={testId} key={text} aria-live="polite" style={word && beside ? { fontSize: `min(var(--text-word-cam), ${(54 / text.length).toFixed(1)}cqw)` } : undefined} className={cn("animate-next", word ? "break-words px-3 py-1.5 text-word-cam" : "w-[1.1em] text-center text-target-cam", className)}>{text}</p>
+    <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] flex-col items-start justify-between gap-1.5 text-white @md:bottom-3 @md:left-3 @md:gap-2" style={above ? { minHeight: `calc(var(--text-target-cam) + ${BEAT} + .5rem)` } : undefined}>
+      {above}
+      <div className="max-w-full rounded-2xl bg-scrim px-1">
+        <p data-testid={testId} key={id} data-item={id} aria-live={quiet ? "off" : "polite"} style={word && beside ? { fontSize: `min(var(--text-word-cam), ${(54 / text.length).toFixed(1)}cqw)` } : undefined} className={cn("animate-next", word ? "break-words px-3 py-1.5 text-word-cam" : "w-[1.1em] text-center text-target-cam", className)}>{text}</p>
+      </div>
     </div>
+  );
+}
+/** Crece en cada pulso y pasa de lleno a vacío: con "reducir movimiento", ese cambio de color es lo que marca el ritmo (H7). */
+function Pulse({ beat, count }: { beat: number; count: number | null }) {
+  return (
+    <span aria-hidden key={beat} data-testid="beat" data-beat={beat} style={{ width: BEAT }} className={cn("beat flex aspect-square items-center justify-center rounded-full border-4 border-active-video text-[clamp(1.5rem,7cqw,3.25rem)]/none font-bold tabular-nums",
+      beat % 2 === 0 ? "bg-active-video text-active-ink" : "bg-scrim text-active-video")}>{count}</span>
   );
 }
 
@@ -169,9 +187,10 @@ function StateFrame({ kind, box, bar }: { kind: StageKind; box?: HandBox | null;
 function StatePill({ state: s, box, bar }: { state: StageState; box: boolean; bar: boolean }) {
   const { t } = useTranslation();
   const { icon: Icon, color } = LOOK[s.kind];
-  const text = s.kind === "nohand" ? (s.outside ? "outside" : box ? "nohand" : null) : s.kind === "miss" && !s.next ? "missStay" : s.kind === "ready" && s.again ? "again"
+  const word = s.kind === "miss" ? s.word : undefined;
+  const text = s.kind === "nohand" ? (s.outside ? "outside" : box ? "nohand" : null) : s.kind === "miss" ? `${word ? "missWord" : "miss"}${s.next ? "" : "Stay"}` : s.kind === "ready" && s.again ? "again"
     : s.kind === "looking" && s.release ? "release" : s.kind;
-  const label = text ? t(`practice.stage.${text}`, { item: "item" in s ? s.item : "" }) : t("practice.framing.hand");
+  const label = text ? t(`practice.stage.${text}`, { item: "item" in s ? s.item : "", n: word?.[0], total: word?.[1] }) : t("practice.framing.hand");
   // en una cámara angosta se ve una sola de las dos frases: en dos líneas, el letrero pisa el recuadro. Un lector de pantalla las lee las dos
   const parts = label.split(/(?<=[.:]) /), extra = s.kind === "miss" ? 1 : 0;
   return (

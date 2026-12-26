@@ -30,6 +30,10 @@ export class Beats {
     const k = this.beat(t) - COUNT_IN;
     return k < 0 ? -1 : Math.min(this.first + k, this.letters);
   }
+  /** letra del primer pulso después de la cuenta: 0, o la que se repite tras una pausa */
+  get from(): number { return this.first; }
+  /** el que cierra la última letra: después no suena ninguno */
+  get lastBeat(): number { return COUNT_IN + this.letters - this.first; }
   /** pulso que cierra la letra `i` */
   private end(i: number): number { return this.time(COUNT_IN + i - this.first + 1); }
 
