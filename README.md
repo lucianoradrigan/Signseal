@@ -1,106 +1,140 @@
 # SignSeal
 
-Aplicación web para aprender ASL (lengua de señas americana), con los modelos de `modelos-v1.0.1` corriendo
-**en el navegador**: la práctica no sube nada, ni vídeo ni landmarks. Todo corre en localhost; no hay despliegue
-público.
+SignSeal is a web app for learning American Sign Language (ASL). Look up signs on a 3D avatar, then practice them with your webcam and get feedback in real time.
 
-| Modo | Estado | Licencia de los modelos |
+The recognition models run **in your browser**. Practice never uploads anything: no video and no landmarks. The app runs on your own machine; there is no public deployment.
+
+> **Accuracy:** no sign shown by the avatar has been approved by a fluent ASL signer yet. The player labels them "Not reviewed yet" or "Low accuracy". Signs are shown word by word; this is **not ASL grammar**.
+
+## What you can do
+
+| Mode | Status | Model license |
 |---|---|---|
-| Letras: práctica, velocidad y deletreo sostenido (M1) | estable | comercializable (CC BY 4.0) |
-| Palabras: 205 señas (M2) | estable, solo portátil | **no comercial** (ASL-LEX) |
-| Turnos libres (único + CTC), en Labs | beta, apertura explícita | **no comercial** |
-| `/capture`: grabación de investigación T3 v1.1 | requiere clave | — |
+| Letters: practice, speed and sustained fingerspelling (M1) | stable | commercial use allowed (CC BY 4.0) |
+| Words: 205 signs (M2) | stable, laptop only | **non-commercial** (ASL-LEX) |
+| Free turns (single sign + CTC), in Labs | beta, opened explicitly | **non-commercial** |
+| `/capture`: research recording, T3 v1.1 | requires a key | — |
+| `/review`: sign review by a person | requires a key, this machine only | — |
 
-`SIGNSEAL_NC_ENABLED=false` apaga todo lo no comercial en la API, en la UI y en Caddy (404).
+`SIGNSEAL_NC_ENABLED=false` turns off everything non-commercial in the API, the interface and Caddy (404).
 
-## Arrancar (un comando)
+- **First run** (`/welcome`, can be repeated from Settings): dominant hand, camera check with a silhouette, and a short privacy note.
+- **Look up (text → sign):** type English. Words in the lexicon are shown as signs and the rest are fingerspelled. Choose the Woman or Man avatar, slow it down, step through it, mirror it, or zoom in on the hands from five views.
+- **Spelling:** watch the avatar fingerspell at 1 to 4 letters per second.
+- **Practice (sign → text):** letters (also on a phone), speed, sustained fingerspelling and words (laptop). The reference appears next to the camera, with slow motion when you are close.
+- **Labs → Free recognition (beta):** open a turn, sign or fingerspell, and close it. History lasts for the session.
+- **My progress:** attempts and correct answers per letter and sign, stored only on this device. You can delete them from the same page.
+- **Usage log** (Settings, off by default): saves each attempt in this browser. Landmarks, which include the face, need a separate checkbox; video is never saved. You can export the log as a zip and replay it at `/replay`.
+- **Test drive** (`/test-drive`, about 15 minutes): a guided tour with the log turned on, after you consent on screen.
+
+## Recent improvements (December 2026)
+
+Results of the automatic checks on the private clips and avatars used on the development machine:
+
+| | Before | Now |
+|---|---|---|
+| Letters with no failed check (Woman and Man) | 4 of 26 | 26 of 26 |
+| Words with no failed check, Woman | 443 of 1,950 | 1,526 of 1,951 |
+| Words with no failed check, Man | 457 of 1,950 | 1,556 of 1,951 |
+| Browser tests | 66 passed, 10 failed | 250 passed, 0 failed, 3 skipped |
+
+Some checks were added along the way, so the word comparison is approximate. "No failed check" does not mean the sign is correct.
+
+- Corrected handshapes for 25 letters, and words refitted to their reference videos.
+- New avatar meshes: no webbing between the fingers, no collapsed wrists, cleaner fingertips.
+- Hand close-up with five views that keeps the whole hand in frame.
+- A review screen where a person can approve signs or ask for corrections.
+
+Full summary, in Spanish: [`docs/MEJORAS_I8.md`](docs/MEJORAS_I8.md).
+
+## What this repository does not include
+
+- **The latest avatars and the corrected word clips.** They derive from private or rights-reserved material and stay on the development machine. A fresh clone uses the public avatars and the public dictionary clips.
+- **The recognition models** (`modelos-v1.0.1`). Practice needs that release; see Requirements.
+
+## Requirements
+
+- Node 24 or later and pnpm 12 (`corepack enable`)
+- Python 3.11 or later for the API
+- Docker with Compose for `infra/`
+- The `modelos-v1.0.1` release, at `/mnt/datos/asl-datset/release/modelos-v1.0.1` or wherever `SIGNSEAL_MODELS_DIR` points. It is only read, never modified.
+
+## Quick start
+
+After the setup in [Development](#development):
 
 ```bash
-pnpm start          # compila si hace falta, levanta API + sitio (Docker/Caddy en https://localhost; si no hay Docker, vite preview + API en http://localhost:4173) y abre el navegador
-pnpm start --lan    # además en la red local (https://<IP de la máquina>): la portada muestra un QR para el teléfono e instrucciones para instalar la CA.
-                    # Los clips y videos privados no salen a la red: ahí se ve el diccionario original
-pnpm stop           # para todo lo que arrancó pnpm start
-```
-`/status` muestra versiones, modos disponibles, si NC está activo, si el navegador puede practicar y qué modelos están en caché.
-
-## Cómo usar SignSeal v0.1
-
-- **Primera vez** (`/welcome`, se puede repetir desde Settings): mano dominante, prueba de cámara con la silueta y una frase de privacidad.
-- **Look up (Texto → Seña)**: escribe inglés; cada palabra del léxico se muestra como seña y el resto se deletrea con el
-  alfabeto. Reproductor con maniquí 3D o esqueleto, paso a paso (pausa al final de cada seña, 0,25×–1×, ← → por
-  keyframe, Shift+← → por seña), espejo y cámara orbitable. Es seña palabra por palabra, **no gramática de ASL**, y las
-  referencias no están validadas por una persona sorda.
-- **Practice (Seña → Texto)**: letras (también en el teléfono), velocidad, deletreo sostenido y palabras (portátil).
-  La referencia aparece junto a la cámara; en "casi" o "se pareció a otra" hay cámara lenta.
-- **Labs → Free recognition (beta)**: abre un turno, haz una seña o deletrea, ciérralo; historial de la sesión.
-- **My progress**: intentos y aciertos por letra y por seña, solo en este dispositivo; se borra desde la misma página.
-- **Registro para mejorar la app** (Settings, desactivado por defecto; `?debug=1` lo ofrece): guarda cada intento en
-  este navegador; landmarks solo con su casilla aparte (incluyen la cara); nunca vídeo. "Report a problem" en cada
-  resultado. **Export .signseal-log.zip** y analízalo con
-  `/home/seven/asl/.venv/bin/python tools/analyze-log/analyze.py <zip> -o informe_uso.md [--rerun]`; `/replay` reproduce los landmarks del zip.
-- **Test drive** (`/test-drive`, ~15 min): recorre todo con el registro activado (con consentimiento en pantalla) y
-  termina con la exportación.
-
-## Estructura
-
-```
-apps/web            Vite + React + TS (UI en inglés), workers de MediaPipe y ORT, /capture
-apps/api            FastAPI: artefactos, léxico, NC conmutable, contribuciones T3 (asl-t3-session/2)
-packages/asl-core   SPEC de modelos-v1.0.1 en TS puro (preprocesado, segmentación, decisiones, CTC)
-packages/vision     cámara, descarga verificada por SHA-256, workers, motores de letras/palabras/turnos
-packages/contracts  tipos generados del OpenAPI y del esquema de sesión T3
-tools/parity        paridad del extractor Python ↔ navegador (Playwright sobre packages/vision)
-tools/link-models   enlaza la release y el runtime en apps/web/.artifacts
-infra               Caddy + API en Docker Compose (https://localhost)
-docs                arquitectura, decisiones, versiones, bitácora, mediciones y reporte de la sesión I1
+pnpm start          # builds if needed, starts the API and the site, and opens the browser
+                    # with Docker: https://localhost; without Docker: http://localhost:4173
+pnpm stop           # stops everything pnpm start launched
 ```
 
-## Requisitos
+`pnpm start --lan` also serves the app on your local network, with a QR code and instructions to install the local certificate on a phone. Private clips and videos are blocked there. **This option has not been tested from a second device yet.**
 
-- Node ≥ 24 y pnpm 12 (`corepack enable`); Python 3.11+ para la API; Docker con Compose para `infra/`.
-- La release `/mnt/datos/asl-datset/release/modelos-v1.0.1`, o la que indique `SIGNSEAL_MODELS_DIR`. Se usa solo
-  en lectura.
+`/status` shows versions, available modes, whether non-commercial features are on, whether your browser can practice, and which models are cached.
 
-## Desarrollo
+## Development
 
 ```bash
 pnpm install
-pnpm models:link                       # apps/web/.artifacts → release + runtime (verifica SHA-256)
+pnpm models:link                       # links the model release and runtime (verifies SHA-256)
 cd apps/api && python -m venv .venv && .venv/bin/pip install -e '.[test]' && cd ../..
 apps/api/.venv/bin/uvicorn asgi:app --app-dir apps/api --port 8787 &
-pnpm dev                               # http://localhost:5173 (COOP/COEP activos)
+pnpm dev                               # http://localhost:5173 (COOP/COEP on)
 ```
 
-`?debug=1` en cualquier práctica muestra el panel de telemetría local: fps, ms y crossOriginIsolated.
+Add `?debug=1` to any practice page to see local telemetry: fps, milliseconds and `crossOriginIsolated`.
 
-## Pruebas
+## Tests
 
 ```bash
-pnpm test           # asl-core (casos dorados, paridad ORT), vision, web y pytest de la API
-pnpm test:e2e       # Playwright: rutas, aislamiento, integridad, axe WCAG 2.2 AA, letras/palabras/turnos/captura
-pnpm test:parity    # paridad del extractor sobre los 20 vídeos PopSign CC BY (requiere pnpm dev)
-SIGNSEAL_E2E_BASE=https://localhost pnpm test:e2e   # las mismas E2E contra el stack de Docker
+pnpm typecheck
+pnpm test           # asl-core, vision, web, and pytest for the API and the log analyzer
+pnpm test:e2e       # Playwright: routes, isolation, integrity, accessibility (axe, WCAG 2.2 AA), practice and capture
+pnpm test:parity    # extractor parity on the 20 PopSign CC BY videos (needs pnpm dev)
+SIGNSEAL_E2E_BASE=https://localhost pnpm test:e2e   # the same browser tests against the Docker stack
 ```
 
-En las E2E con vídeo de personas no se guardan capturas de pantalla, vídeo ni trazas. Los `.y4m` y los frames se
-generan en un directorio temporal y se borran al terminar.
+Browser tests that use video of people save no screenshots, video or traces. The `.y4m` files and frames are created in a temporary folder and deleted at the end.
 
-## Local con Docker (https://localhost)
+## Running with Docker
 
 ```bash
-pnpm build && pnpm models:link && pnpm site      # infra/var/site: SPA + artefactos con .br/.gz
-pnpm run up                                      # docker compose (infra/compose.mjs). No `pnpm up`: es `pnpm update`
-SIGNSEAL_NC_ENABLED=false pnpm run up            # solo el modo comercializable (letras)
-SIGNSEAL_CAPTURE_KEY=… pnpm run up               # habilita /capture para una sesión invitada
-SIGNSEAL_REVIEW_KEY=… pnpm run up                # habilita /review (modo supervisión), solo en esta máquina: docs/GUIA_SUPERVISION.md
+pnpm build && pnpm models:link && pnpm site      # infra/var/site: app and artifacts, with .br and .gz
+pnpm run up                                      # do not use `pnpm up`: that is `pnpm update`
+SIGNSEAL_NC_ENABLED=false pnpm run up            # only the modes that allow commercial use (letters)
+SIGNSEAL_CAPTURE_KEY=… pnpm run up               # enables /capture for a guest session
+SIGNSEAL_REVIEW_KEY=… pnpm run up                # enables /review, on this machine only
 pnpm run down
 ```
 
-`pnpm build` incluye el material privado de esta máquina: ese build no se comparte. Para publicar, `pnpm build:public`
-(`apps/web/dist-public`), que solo lleva lo que está en git.
+`pnpm build` includes any private material present on the machine, so do not share that build. To publish, use `pnpm build:public` (`apps/web/dist-public`), which contains only what is in git.
 
-Caddy usa su propia CA local (`tls internal`). Para que el navegador confíe en ella sin avisos, y para que se
-registre el service worker, importa el certificado raíz:
-`docker compose -f infra/docker-compose.yml cp caddy:/data/caddy/pki/authorities/local/root.crt .`.
+Caddy uses its own local certificate authority. To avoid browser warnings, and to let the service worker register, import its root certificate:
 
-Más detalle en `docs/arquitectura.md`, `docs/decisiones.md` y `docs/reporte_i1_para_claude.md`.
+```bash
+docker compose -f infra/docker-compose.yml cp caddy:/data/caddy/pki/authorities/local/root.crt .
+```
+
+## Project structure
+
+```
+apps/web            Vite + React + TypeScript interface, MediaPipe and ONNX Runtime workers, 3D avatars
+apps/api            FastAPI: artifacts, lexicon, non-commercial switch, research contributions, sign reviews
+packages/asl-core   the modelos-v1.0.1 spec in plain TypeScript (preprocessing, segmentation, decisions, CTC) and avatar poses
+packages/vision     camera, SHA-256 verified downloads, workers, and the letter, word and turn engines
+packages/contracts  types generated from OpenAPI and the session schemas
+tools/audit         measures the avatar against reference videos
+tools/parity        Python ↔ browser extractor parity
+infra               Caddy and the API in Docker Compose (https://localhost)
+docs                architecture, decisions, measurements and reports
+```
+
+## Documentation
+
+The interface is in English; the detailed documentation is in Spanish.
+
+- [`docs/arquitectura.md`](docs/arquitectura.md): architecture
+- [`docs/decisiones.md`](docs/decisiones.md) and [`docs/audit/DECISION_LOG.md`](docs/audit/DECISION_LOG.md): decisions
+- [`docs/GUIA_SUPERVISION.md`](docs/GUIA_SUPERVISION.md): guide for the person reviewing signs
+- [`ASSETS.md`](ASSETS.md): origin and licenses of the assets

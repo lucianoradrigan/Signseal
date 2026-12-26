@@ -2,7 +2,7 @@
   "name": "signseal",
   "private": true,
   "version": "0.1.0",
-  "description": "SignSeal \u2014 plataforma abierta para aprender ASL (integraci\u00f3n I1 de modelos-v1.0.1)",
+  "description": "SignSeal: open-source platform for learning American Sign Language",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
