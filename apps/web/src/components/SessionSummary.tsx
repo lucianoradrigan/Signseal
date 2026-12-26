@@ -4,17 +4,24 @@ import { Check, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Decision } from "@/machines/practice";
+import { change } from "@/lib/improvement";
 import type { SessionResult } from "@/machines/session";
 import { Seal } from "./Seal";
-import { Card } from "./ui/card";
+import { Badge, Card } from "./ui/card";
 
+/** un acierto frente a los anteriores de esa letra. `faster_ms` null: todavía no hay con qué compararlo, o ya se conocía la letra (`known`) */
+export interface Compared { faster_ms: number | null; isBest: boolean; known?: boolean }
 /** por letra, el último intento: el de la segunda vuelta, si la hubo */
 export function tally(results: SessionResult[]) {
   const last = new Map(results.map((r) => [r.item, r])), all = [...last.values()], signed = all.filter((r) => r.ok);
   return { total: all.length, signed, missed: all.filter((r) => !r.ok) };
 }
-export function SessionSummary({ results, why, children }: { results: SessionResult[]; why: (r: SessionResult) => Decision & { other?: string }; children?: ReactNode }) {
+export function SessionSummary({ results, digits, vs, why, children }: { results: SessionResult[]; /** decimales de los tiempos */ digits: number; vs: (r: SessionResult) => Compared | undefined; why: (r: SessionResult) => Decision & { other?: string }; children?: ReactNode }) {
   const { t } = useTranslation(), { total, signed, missed } = tally(results);
+  const all = signed.map((r) => ({ r, c: vs(r) })), compared = all.flatMap(({ c }) => c?.faster_ms ?? []), known = all.filter(({ c }) => c?.known);
+  const lines = [compared.length > 0 && t("practice.time.sum", { n: compared.filter((ms) => change(ms, digits).key === "faster").length, total: compared.length }),
+    all.some(({ c }) => c && !c.known && c.faster_ms === null) && t("practice.time.sumBaseline"),
+    known.length > 0 && t("practice.time.sumKnown", { items: known.map(({ r }) => r.item).join(", ") })].filter(Boolean);
   return (
     <Card className="space-y-5" data-testid="session-summary">
       <div className="flex items-center gap-4">
@@ -25,15 +32,21 @@ export function SessionSummary({ results, why, children }: { results: SessionRes
         <section className="space-y-2">
           <h3 className="text-heading">{t("practice.session.signed")}</h3>
           <ul className="flex flex-wrap gap-2" data-testid="session-signed">
-            {signed.map((r) => (
+            {all.map(({ r, c }) => {
+              const d = c && c.faster_ms !== null ? change(c.faster_ms, digits) : null;
+              return (
               <li key={r.item} className="flex min-h-12 items-center gap-2 rounded-xl border border-line px-3 py-1">
                 <Check aria-hidden className="h-5 w-5 text-success-line" />
                 <span className="w-[1.1em] text-center text-2xl font-semibold">{r.item}</span>
-                <span className="tabular-nums">{r.seconds?.toFixed(1)} s</span>
+                <span className="tabular-nums">{r.seconds?.toFixed(digits)} s</span>
+                {d && <span className="text-label tabular-nums text-muted">{t(`practice.time.${d.key}`, { s: d.s })}{d.key === "same" && ` ${t("practice.time.than.same")}`}</span>}
+                {c?.isBest && <Badge tone="moss">{t("practice.speedNew")}</Badge>}
                 {r.again && <span className="text-label text-muted">{t("practice.session.secondTry")}</span>}
               </li>
-            ))}
+              );
+            })}
           </ul>
+          {lines.length > 0 && <div className="space-y-1 tabular-nums" data-testid="session-times">{lines.map((x) => <p key={x as string}>{x}</p>)}</div>}
         </section>
       )}
       {missed.length > 0 && (

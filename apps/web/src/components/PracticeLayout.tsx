@@ -70,12 +70,13 @@ export function PracticeLayout({ title, gate, stage, children, reference, cover,
  * Debajo de la cámara: avance y último tiempo a la izquierda; los botones, a la derecha. El de ajustar el recuadro lo añade `CameraStage`. Si no hay
  * ancho, el texto pasa a dos líneas y los botones no se mueven; `above`: en un celular va encima, porque hay más de un botón.
  */
-export function SessionBar({ progress, last, above, children }: { progress?: ReactNode; last?: ReactNode; above?: boolean; children?: ReactNode }) {
+export function SessionBar({ progress, last, note, above, children }: { progress?: ReactNode; last?: ReactNode; /** cómo fue ese último tiempo frente a los de antes */ note?: ReactNode; above?: boolean; children?: ReactNode }) {
   return (
     <>
       <div className={cn("flex min-w-0 grow flex-wrap items-center gap-x-5 gap-y-1 tabular-nums", progress || last ? "basis-28" : "basis-0", above && "max-sm:basis-full")}>
         {progress && <div data-testid="session-progress">{progress}</div>}
         {last && <p data-testid="session-last" className="text-muted">{last}</p>}
+        {note && <p data-testid="session-note" className="text-label">{note}</p>}
       </div>
       {children}
     </>

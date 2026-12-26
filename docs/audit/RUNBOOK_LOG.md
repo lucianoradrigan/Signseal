@@ -896,3 +896,20 @@
 - **Pruebas:** typecheck, contraste y build pasan · unitarias 1 247 y las mismas 3 omitidas · API 131 · analizador 5 · E2E 138 sobre el código final; con avatares públicos, 29; con video de prueba, 17. Archivos privados y modelos: mismas huellas.
 - **No cubierto:** cámara y manos reales; la pestaña oculta se simuló; M1 no reconoce la B, la S ni la T de `alfabeto.json`; el rendimiento de letras necesita una línea base nueva (M10).
 - **Siguiente paso exacto:** M07, Letter speed.
+
+## M07 / Práctica manos libres — Tiempos, mejora y Letter speed (2026-12-26, `ec13dff` → commit de M07)
+
+- **Resultado:** cumple "Listo cuando". Detalle y tabla por punto en `ml/estado/M07.md`.
+- **Cambios:**
+  - `lib/timings.ts`: base IndexedDB `signseal-timings`, con tope de 200 por letra y modo. `lib/improvement.ts`: comparación con lo habitual y mejor marca.
+  - `components/LetterSession.tsx` (antes `routes/PracticeLetters.tsx`): la misma sesión para Practice letters y Letter speed. La ronda de 30 s pasa a `SpeedRoundView.tsx`.
+  - Comparación en la barra y en el resumen; "Letter times" en My progress (`LetterTimes.tsx`). Se borran desde My progress y desde Settings.
+  - `SignPlayer practice`: conserva su alto al cambiar de letra; antes la página saltaba.
+  - `ml/capturas.mjs --velocidad` y `--ancho`. Decisiones en D-ML-08.
+- **Evidencia:**
+  - `practica_tiempos.spec.ts`: 8 pasan. Una guarda tiempos, recarga, revisa la red y los borra por los dos caminos.
+  - 11 errores introducidos a propósito: 9 detectados y, tras corregir dos pruebas, también los otros 2.
+  - 32 capturas de Letter speed y My progress y 28 de Practice letters: 0 textos cortados. Descubrieron dos defectos, corregidos: la barra crecía en el celular y la página saltaba.
+- **Pruebas:** typecheck, contraste y build pasan · unitarias 1 253 y las mismas 3 omitidas · API 131 · analizador 5 · E2E en `ml/estado/M07.md`. Archivos privados y modelos: mismas huellas.
+- **No cubierto:** cámara y manos reales; sin tarjeta gráfica, el avatar atrasa al motor y alarga los tiempos.
+- **Siguiente paso exacto:** M08, Practice words con metrónomo.

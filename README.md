@@ -25,7 +25,7 @@ The recognition models run **in your browser**. Practice never uploads anything:
 - **Spelling:** watch the avatar fingerspell at 1 to 4 letters per second.
 - **Practice (sign → text):** letters (also on a phone), speed, sustained fingerspelling and words (laptop). The reference appears next to the camera, with slow motion when you are close.
 - **Labs → Free recognition (beta):** open a turn, sign or fingerspell, and close it. History lasts for the session.
-- **My progress:** attempts and correct answers per letter and sign, stored only on this device. You can delete them from the same page.
+- **My progress:** attempts and correct answers per letter and sign, and how long each letter takes you compared with your usual time. Stored only on this device. You can delete them from the same page.
 - **Usage log** (Settings, off by default): saves each attempt in this browser. Landmarks, which include the face, need a separate checkbox; video is never saved. You can export the log as a zip and replay it at `/replay`.
 - **Test drive** (`/test-drive`, about 15 minutes): a guided tour with the log turned on, after you consent on screen.
 

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
 import { downloadLog, getMeta, setLogSession, setMeta } from "@/lib/attemptLog";
 import { useCatalog } from "@/lib/catalog";
+import { SpeedRoundView } from "@/components/SpeedRoundView";
 import { isPhoneLike } from "@/lib/device";
 import { EmbedContext } from "@/lib/embed";
 import { useSigns } from "@/lib/signs";
@@ -19,7 +20,6 @@ import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 import Turns from "./labs/Turns";
 import { LookUpView } from "./LookUp";
-import { SpeedView } from "./PracticeSpeed";
 import { SpellView } from "./PracticeSpell";
 import { WordsPracticeView } from "./PracticeWords";
 
@@ -97,7 +97,7 @@ export default function TestDrive() {
         {step.key === "speed" && (
           <section className="space-y-3">
             <Notice>Sign as many letters as you can in 30 seconds. Press Go! to start.</Notice>
-            <SpeedView seconds={30} onDone={(t) => record("speed", { letters: t.length, signed: t.filter((x) => x.s !== null).length })} />
+            <SpeedRoundView seconds={30} onDone={(t) => record("speed", { letters: t.length, signed: t.filter((x) => x.s !== null).length })} />
           </section>
         )}
         {step.key === "spell" && <SpellStep onRecord={(v) => record("spell", v)} />}

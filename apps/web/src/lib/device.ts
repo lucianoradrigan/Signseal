@@ -14,3 +14,9 @@ export function meteredConnection(): boolean {
   return !!c && (c.saveData === true || c.type === "cellular" || /(^|-)2g|3g/.test(c.effectiveType ?? ""));
 }
 export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** ¿se ve este elemento, aunque sea en parte? Ni plegado, ni invisible, ni fuera de la ventana */
+export function onScreen(e: Element | null): boolean {
+  if (!e?.checkVisibility({ visibilityProperty: true })) return false;
+  const b = e.getBoundingClientRect();
+  return b.width > 0 && b.height > 0 && b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth;
+}

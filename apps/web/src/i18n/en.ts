@@ -55,10 +55,15 @@ export const en = {
     /** debajo de la cámara */
     bar: { of: "{{n}} of {{total}}", signed: "{{count}} signed",
       last: "{{item}}: {{s}} s", lastMissed: "{{item}}: missed", missed: "Missed", pause: "Pause", resume: "Resume" },
+    /** un tiempo frente a los anteriores de la misma letra */
+    time: { faster: "{{s}} s faster", slower: "{{s}} s slower", same: "Same", than: { faster: "than usual", slower: "than usual", same: "as usual" }, baseline: "Building your baseline", known: "Not compared",
+      sum: "Faster than usual: {{n}} of {{total}}.", sumBaseline: "Building your baseline: a letter's time is compared once you've signed it right 3 times.",
+      sumKnown: "{{items}}: not compared, because you saw the letter before its time started." },
     /** sesión manos libres */
     session: { again: "Practice again", end: "End session", second: "Second try: {{n}} of {{total}}",
       how: "How it works", howStart: "Show an open hand with your fingers spread for one second, press Space, or use the Start practice button.",
-      howLetter: "Sign each letter and hold it until the bar fills. The next one comes on its own.", howPause: "To pause, show an open hand a little longer, or press Space.",
+      howLetter: "Sign each letter and hold it until the bar fills. The next one comes on its own.", howSpeed: "Sign each letter as fast as you can. It counts as soon as it's right, with no need to hold it. The next one comes on its own.",
+      noHold: "It counts as soon as it's right", howRound: "A round is {{n}} letters. Your time starts when the letter appears.", howPause: "To pause, show an open hand a little longer, or press Space.",
       howMissed: "A session is {{n}} letters. The ones you miss come back once at the end.", signer: "The signer shows each letter here.",
       hidden: "Paused because you left this tab.",
       score: "{{n}} of {{total}} letters signed", signed: "Signed", secondTry: "2nd try", missed: "To practice again", see: "See {{item}}",
@@ -87,7 +92,7 @@ export const en = {
     left: "Left", right: "Right", mirror: "Mirror view", mirrorHelp: "Show the camera like a mirror. The models always receive the unmirrored image.",
     download: "Download size", downloadHelp: "Files are cached on this device after the first download.",
     letters: "Letters", words: "Words", turns: "Turns (Labs)", cached: "Downloaded", notCached: "Not downloaded", clear: "Remove downloaded models",
-    debug: "Show debug panel", data: "Your data", dataHelp: "Best times, settings and your hand box are stored only in this browser.", reset: "Reset local data" },
+    debug: "Show debug panel", data: "Your data", dataHelp: "Letter times, best times, settings and your hand box are stored only in this browser, and this button deletes them. Your attempt counts are deleted from My progress.", reset: "Reset local data" },
   labs: { title: "Free recognition (beta)", lead: "Open a turn, sign one word or fingerspell a word, then end the turn. SignSeal guesses which it was. Experimental, non-commercial.",
     open: "Start a turn", turnHelp: "Press the button (or Space), sign, then lower your hands.",
     raw: "Read as", adjusted: "Did you mean", confirm: "Yes", reject: "No", notUnderstood: "Not understood — try again",

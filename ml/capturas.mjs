@@ -4,6 +4,8 @@
 //   node ml/capturas.mjs <carpeta> --estados    los estados de la cámara (/dev/stage) sobre fondo blanco, negro y con detalle, en los cuatro tamaños (~20 s)
 //   node ml/capturas.mjs <carpeta> --practica   solo las cuatro pantallas de práctica; con --vertical, con una cámara vertical dibujada (como la de un celular)
 //   node ml/capturas.mjs <carpeta> --sesion     una sesión de Practice letters: antes de empezar, cuenta, buscando, acierto, fallo, pausa y resumen (~1 min; solo contra `pnpm dev`)
+//   node ml/capturas.mjs <carpeta> --velocidad  lo mismo con Letter speed, con tiempos de otros días ya guardados, y después "My progress" (~1,5 min)
+//   node ml/capturas.mjs <carpeta> … --ancho=390   solo ese tamaño
 //   node ml/capturas.mjs <carpeta> --rutas      todas las rutas de e2e/a11y.spec.ts y la 404, página completa. Avisa de textos cortados y de páginas que se desbordan
 // La cámara es la sintética de Chromium: nunca hay personas. Salen en ml/registro/capturas/<carpeta>, fuera de git (muestran avatares privados).
 import { mkdirSync, readFileSync } from "node:fs";
@@ -11,7 +13,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 const RAIZ = path.resolve(import.meta.dirname, ".."), { chromium } = createRequire(path.join(RAIZ, "apps/web/package.json"))("@playwright/test");
-const args = process.argv.slice(2), RUTAS = args.includes("--rutas"), ESTADOS = args.includes("--estados"), SOLO = args.includes("--practica"), VERTICAL = args.includes("--vertical"), SESION = args.includes("--sesion"), [carpeta, BASE = "http://localhost:5173"] = args.filter((a) => !a.startsWith("--"));
+const args = process.argv.slice(2), RUTAS = args.includes("--rutas"), ESTADOS = args.includes("--estados"), SOLO = args.includes("--practica"), VERTICAL = args.includes("--vertical"), VELOCIDAD = args.includes("--velocidad"), SOLO_ANCHO = Number(args.find((a) => a.startsWith("--ancho="))?.slice(8)), SESION = VELOCIDAD || args.includes("--sesion"), [carpeta, BASE = "http://localhost:5173"] = args.filter((a) => !a.startsWith("--"));
 if (!/^[a-z0-9_-]+$/.test(carpeta ?? "")) throw new Error("uso: node ml/capturas.mjs <carpeta> [url]");
 const SALIDA = path.join(RAIZ, "ml/registro/capturas", carpeta);
 const TAMANOS = [[1440, 900], [1366, 768], [820, 1180], [390, 844]];
@@ -57,6 +59,15 @@ const mano = async (L) => {
   const x0 = 0.5 - (r.left + r.width / 2 - e.left - e.width / 2) / s / W, y0 = 0.5 + (r.top + r.height / 2 - e.top - e.height / 2) / s / A;
   window.__signsealHands(M.flatMap(([x, y, z]) => [x0 + ((x - c[0]) * k) / a, y0 + (y - c[1]) * k, (z * k) / a]));
 };
+/** tiempos inventados en la base que ya creó la app: 4 por letra y práctica, para que haya con qué comparar */
+const historia = () => new Promise((ok, mal) => {
+  const o = indexedDB.open("signseal-timings"); o.onerror = () => mal(o.error);
+  o.onsuccess = () => {
+    const t = o.result.transaction("timings", "readwrite"), s = t.objectStore("timings"); let n = 0;
+    for (const letter of "ABCDEFGHIKLMNOPQRSTUVWXY") for (const mode of ["letters", "speed"]) for (const ms of [2600, 900, 1900, letter < "M" ? 2300 : null]) s.add({ letter, mode, hand: "right", at: new Date(Date.UTC(2026, 0, 1, 0, 0, n++)).toISOString(), avatar: true, ok: ms !== null, latency_ms: ms });
+    t.oncomplete = () => { o.result.close(); ok(); }; t.onerror = () => mal(t.error);
+  };
+});
 async function sesion(page, foto) {
   const en = (s, timeout = 30_000) => page.locator(`[data-testid=camera-stage][data-state=${s}]`).waitFor({ timeout }), id = (t) => page.getByTestId(t);
   await page.waitForFunction(() => window.__signsealHands); await page.evaluate(mano, null); await en("ready"); await page.waitForTimeout(400); await foto("1-antes");
@@ -75,15 +86,17 @@ mkdirSync(SALIDA, { recursive: true });
 const nav = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
 const fallas = [];
 try {
-  const cola = [...TAMANOS], tamano = async ([width, height]) => {
+  const cola = TAMANOS.filter(([w]) => !SOLO_ANCHO || SOLO_ANCHO === w), tamano = async ([width, height]) => {
     const ctx = await nav.newContext({ viewport: { width, height }, permissions: ["camera"], ignoreHTTPSErrors: true });
     await ctx.addInitScript(() => { if (!localStorage.getItem("signseal.settings.v1")) localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: "woman", onboarded: true }, version: 0 })); });
     if (VERTICAL) await ctx.addInitScript(camaraVertical);
     if (SESION) {
       const page = await ctx.newPage();
       try {
-        await page.goto(`${BASE}/practice/letters`); await page.locator("[data-testid=sign-player][data-avatar=ready], [data-testid=show-me-how], [data-testid=how-it-works]").first().waitFor();
+        if (VELOCIDAD) { await page.goto(`${BASE}/progress`); await page.getByTestId("letter-times").waitFor(); await page.waitForTimeout(300); await page.evaluate(historia); }
+        await page.goto(`${BASE}/practice/${VELOCIDAD ? "speed" : "letters"}`); await page.locator("[data-testid=sign-player][data-avatar=ready], [data-testid=show-me-how], [data-testid=how-it-works]").first().waitFor();
         await sesion(page, async (n) => { await page.screenshot({ path: path.join(SALIDA, `${n}-${width}x${height}.png`) }); for (const c of await page.evaluate(cortes)) fallas.push(`${n} ${width}x${height}: ${c}`); });
+        if (VELOCIDAD) { await page.goto(`${BASE}/progress`); await page.getByTestId("times-speed").click(); await page.getByTestId("times-table").waitFor(); await page.screenshot({ path: path.join(SALIDA, `8-progress-${width}x${height}.png`), fullPage: true }); for (const c of await page.evaluate(cortes)) fallas.push(`progress ${width}x${height}: ${c}`); }
         console.log(`sesión ${width}x${height}`);
       } catch (e) { fallas.push(`sesión ${width}x${height}: ${String(e).split("\n")[0]}`); await page.screenshot({ path: path.join(SALIDA, `falla-${width}x${height}.png`) }).catch(() => {}); }
       await ctx.close(); return;
@@ -110,7 +123,7 @@ try {
     }
     await ctx.close();
   };
-  // dos tamaños a la vez: sin GPU, cada pantalla usa varios núcleos, y con cuatro avatares el motor deja de ver la mano. Las rutas, casi todas sin avatar, van de a cuatro
-  await Promise.all(TAMANOS.slice(0, RUTAS ? 4 : 2).map(async () => { while (cola.length) await tamano(cola.shift()); }));
+  // en Letter speed las letras pasan rápido y el avatar se rehace con cada una: con dos sesiones a la vez, el motor se queda sin cuadros. Lo demás, dos tamaños a la vez: sin GPU, cada pantalla usa varios núcleos, y con cuatro avatares el motor deja de ver la mano. Las rutas, casi todas sin avatar, van de a cuatro
+  await Promise.all(TAMANOS.slice(0, RUTAS ? 4 : VELOCIDAD ? 1 : 2).map(async () => { while (cola.length) await tamano(cola.shift()); }));
 } finally { await nav.close(); }
 if (fallas.length) { console.error(`Fallas:\n${fallas.join("\n")}`); process.exitCode = 1; }

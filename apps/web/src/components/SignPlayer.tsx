@@ -215,6 +215,8 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       if (disposed || !host.current) return;
       const el = host.current;
       const w = el.clientWidth, h = practice ? Math.round(Math.max(220, Math.min(innerHeight * 0.36, w * 1.3, 340))) : Math.max(compact ? 260 : 320, Math.round(w * (compact ? 0.8 : 0.72)));
+      // en la práctica la letra cambia sola, y con cada una el lienzo se hace de nuevo: sin este alto, la página saltaba
+      if (practice) for (const x of [el, handHost.current]) if (x) x.style.minHeight = `${h}px`;
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, h);
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;

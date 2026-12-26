@@ -2,11 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LETTERS24 } from "@signseal/asl-core";
+import { LetterTimes } from "@/components/LetterTimes";
 import { Seal } from "@/components/Seal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { clearProgress, listProgress, mastered, type ProgressItem } from "@/lib/progress";
+import { clearTimings, useTimings } from "@/lib/timings";
 import { cn } from "@/lib/utils";
+import { useSettings } from "@/store/settings";
 
 const ago = (iso: string) => { const d = (Date.now() - Date.parse(iso)) / 86400000; return d < 1 ? "today" : d < 2 ? "yesterday" : `${Math.floor(d)} days ago`; };
 const ok = (p: ProgressItem) => (p.results.correcto ?? 0) + (p.results.aceptada ?? 0);
@@ -20,6 +23,11 @@ export default function Progress() {
     f(); window.addEventListener("signseal-progress", f);
     return () => window.removeEventListener("signseal-progress", f);
   }, []);
+  const times = useTimings() ?? [], hasBest = useSettings((s) => Object.keys(s.speedBest).length > 0);
+  const deleteAll = async () => {
+    useSettings.setState({ speedBest: {} });                                 // las mejores marcas de Letter speed también son progreso
+    await Promise.allSettled([clearProgress(), clearTimings()]); setConfirm(false);
+  };
   const letters = new Map((items ?? []).filter((x) => x.kind === "letter").map((x) => [x.id, x]));
   const signs = (items ?? []).filter((x) => x.kind === "sign").sort((a, b) => b.last.localeCompare(a.last));
   return (
@@ -35,8 +43,8 @@ export default function Progress() {
               <li key={L}>
                 <Link to="/practice/letters" search={{ letter: L }} className={cn("flex min-h-16 flex-col items-center justify-center rounded-xl ring-1 ring-line",
                   !p ? "bg-white" : mastered(p) ? "bg-success-bg" : "bg-hl-100")}
-                  aria-label={p ? `${L}: ${ok(p)} right of ${p.attempts} attempts, last ${ago(p.last)}` : `${L}: not practiced yet`}>
-                  <span className="text-2xl font-semibold">{L}</span>
+                  aria-label={p ? `${L} ${ok(p)}/${p.attempts} right, last ${ago(p.last)}` : `${L}: not practiced yet`}>
+                  <span className="text-2xl font-semibold">{L}</span>{" "}
                   <span className="text-sm tabular-nums text-muted">{p ? `${ok(p)}/${p.attempts}` : "—"}</span>
                 </Link>
               </li>
@@ -45,6 +53,7 @@ export default function Progress() {
         </ul>
         <p className="text-sm text-muted">Green: right at least twice and in at least half of the attempts. Amber: keep practicing. J and Z are not checked yet.</p>
       </Card>
+      <LetterTimes history={times} />
       <Card className="space-y-3">
         <h2 className="text-heading">Signs</h2>
         {signs.length === 0 ? <div className="flex items-center gap-4"><Seal pose="wait" className="h-16 w-16" /><p className="text-muted">No word practice yet. <Link to="/look-up" className="underline">Look up a sign</Link> and press "Practice this sign".</p></div> : (
@@ -58,8 +67,8 @@ export default function Progress() {
           </table>
         )}
       </Card>
-      {!confirm ? <Button variant="ghost" disabled={!items?.length} onClick={() => setConfirm(true)}><Trash2 aria-hidden className="h-4 w-4" /> Delete all progress</Button>
-        : <div className="flex gap-2"><Button variant="danger" onClick={async () => { await clearProgress(); setConfirm(false); }} data-testid="progress-delete">Yes, delete all progress</Button>
+      {!confirm ? <Button variant="ghost" disabled={!items?.length && !times.length && !hasBest} onClick={() => setConfirm(true)}><Trash2 aria-hidden className="h-4 w-4" /> Delete all progress</Button>
+        : <div className="flex gap-2"><Button variant="danger" onClick={deleteAll} data-testid="progress-delete">Yes, delete all progress and times</Button>
           <Button variant="ghost" onClick={() => setConfirm(false)}>Cancel</Button></div>}
     </div>
   );

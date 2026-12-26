@@ -34,7 +34,7 @@ const defectos = (page: Page) => page.evaluate(() => {
   const video = document.querySelector("video")!, grupos: [string, Element | null][][] = [
     [["cámara", video], ["barra", id("session-bar")], ["referencia", id("sign-player")], ["mostrar", id("show-me-how")]],
     [["letrero", id("stage-state")], ["letra", id("target-letter")?.parentElement ?? id("target-word")?.parentElement ?? null], ["recuadro", id("state-frame")]],
-    [...(id("session-bar")?.querySelectorAll("button, [data-testid=session-progress], [data-testid=session-last]") ?? [])].map((e) => [e.textContent!, e] as [string, Element]),
+    [...(id("session-bar")?.querySelectorAll("button, [data-testid=session-progress], [data-testid=session-last], [data-testid=session-note]") ?? [])].map((e) => [e.textContent!, e] as [string, Element]),
   ];
   for (const g of grupos) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) {
     if (!g[i][1] || !g[j][1]) continue;
@@ -75,7 +75,11 @@ for (const [width, height, modo] of TAMANOS) for (const ruta of RUTAS) {
     await abrir(page, ruta);
     await expect(page.getByTestId("practice-layout")).toHaveAttribute("data-mode", modo);
     // sin desplazar, en todos los tamaños: la cámara con lo que hay que hacer, y el botón para empezar
-    await aLaVista(page, "video", "cámara"); await aLaVista(page, "[data-testid=target-letter], [data-testid=target-word]", "letra"); await aLaVista(page, "[data-testid=start]", "botón de empezar");
+    await aLaVista(page, "video", "cámara"); await aLaVista(page, "[data-testid=start]", "botón de empezar");
+    // M07: en Letter speed la letra no se adelanta: hay que empezar para verla
+    const alEmpezar = ruta.endsWith("/speed");
+    if (alEmpezar) { expect(await defectos(page)).toEqual([]); await page.evaluate(() => scrollTo(0, 0)); await page.getByTestId("start").click(); await expect(page.getByTestId("target-letter")).toBeVisible({ timeout: 15_000 }); }
+    await aLaVista(page, "[data-testid=target-letter], [data-testid=target-word]", "letra");
     if (modo === "fold") {
       await expect(page.getByTestId("sign-player")).toHaveCount(0);            // plegada no se dibuja
       expect(await defectos(page)).toEqual([]);
@@ -90,7 +94,7 @@ for (const [width, height, modo] of TAMANOS) for (const ruta of RUTAS) {
     }
     // en marcha: aparecen "Pause" o "Stop" y los avisos
     await page.evaluate(() => scrollTo(0, 0));
-    await page.getByTestId("start").click();
+    if (!alEmpezar) await page.getByTestId("start").click();
     await expect(page.getByTestId("start")).toHaveCount(0);
     expect(await defectos(page)).toEqual([]);
     await page.getByTestId("more-controls").click();
@@ -123,6 +127,20 @@ for (const [width, height] of TAMANOS) test(`sesión de letras en ${width}×${he
   await asentado(page, "fallo"); await page.getByTestId("pause").click(); await asentado(page, "en pausa");
   await page.getByTestId("end").click(); await expect(page.getByTestId("session-score")).toHaveText("1 of 2 letters signed"); await asentado(page, "resumen"); expect(await barra(), "la barra del resumen, en una fila").toBe(alto);
   await page.evaluate(() => scrollTo(0, 0)); await aLaVista(page, "video", "cámara"); await aLaVista(page, "[data-testid=start]", "otra sesión"); if (width >= 768) await aLaVista(page, "[data-testid=session-score]", "resultado");
+});
+
+test("al cambiar de letra, la página no salta: el lugar del avatar conserva su alto (M07)", async ({ page }) => {
+  await conVista(page, "woman"); await page.setViewportSize({ width: 820, height: 1180 });
+  await abrirConManos(page, "/practice/speed"); await listo(page);
+  await page.getByTestId("start").click(); await expect(page.getByTestId("target-letter")).toBeVisible({ timeout: 15_000 }); await listo(page);
+  await page.evaluate(() => {
+    const V = window as unknown as { __altos: number[] }, e = document.querySelector("[data-testid=sign-player] [role=img]")!; V.__altos = [e.clientHeight];
+    new MutationObserver(() => { V.__altos.push(e.clientHeight); }).observe(e, { childList: true });
+  });
+  await expect(page.getByTestId("session-progress")).toHaveText("2 of 5", { timeout: 30_000 });                  // sin mano, a los 7 s sigue otra
+  const altos = () => page.evaluate(() => (window as unknown as { __altos: number[] }).__altos);
+  await expect.poll(async () => (await altos()).length, { message: "el lienzo se rehízo" }).toBeGreaterThan(2);
+  expect(Math.min(...await altos())).toBe((await altos())[0]);
 });
 
 test("una palabra propia de 10 letras cabe sin pisar el recuadro ni salirse de la barra", async ({ page }) => {
@@ -175,9 +193,9 @@ test("pausa: en letras sigue la misma letra y no cuenta como fallo; en velocidad
   await expect(page.getByTestId("feedback")).toHaveCount(0); await expect(page.getByTestId("target-letter")).toHaveText("F"); await expect(page.getByTestId("session-progress")).toHaveText("1 of 10");
   await page.getByTestId("start").click(); await expect(page.getByTestId("feedback")).toBeVisible({ timeout: 30_000 });
   await abrir(page, "/practice/speed");
-  await expect(page.getByTestId("session-progress")).toHaveText("0 of 5");
-  await page.getByTestId("start").click(); await expect(page.getByTestId("session-progress")).toHaveText("1 of 5", { timeout: 40_000 });
+  // M07: Letter speed es la misma sesión; el avance dice en qué letra va
+  await page.getByTestId("start").click(); await expect(page.getByTestId("session-progress")).toHaveText("2 of 5", { timeout: 40_000 });
   await page.getByTestId("pause").click(); await page.getByTestId("start").click();
   await expect(page.getByTestId("pause")).toBeVisible();
-  expect(await page.getByTestId("session-progress").textContent(), "en el acto: una ronda reiniciada volvería a 1 de 5 sola").toBe("1 of 5");
+  expect(await page.getByTestId("session-progress").textContent(), "en el acto: una ronda reiniciada volvería a 2 de 5 sola").toBe("2 of 5");
 });

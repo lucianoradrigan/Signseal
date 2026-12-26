@@ -1,6 +1,6 @@
 /** Mejora (M02): contra la mediana de los últimos 5 aciertos de la misma letra, modo y mano; un fallo no tiene tiempo. */
 import { describe, expect, it } from "vitest";
-import { type Hit, hitRate, improvement, median, type Timing } from "@/lib/improvement";
+import { bestMark, change, type Hit, hitRate, improvement, median, standing, type Timing } from "@/lib/improvement";
 
 let n = 0;
 const at = () => new Date(Date.UTC(2026, 11, 26, 12, 0, n++)).toISOString();
@@ -47,4 +47,21 @@ it("los fallos bajan el porcentaje y no tocan los tiempos", () => {
   const h = [acierto(2000), acierto(2000), acierto(2000)], con = [...h, fallo(), fallo(), fallo()];
   expect(hitRate([])).toBeNull(); expect(hitRate(h)).toBe(1); expect(hitRate(con)).toBe(0.5);
   const x = acierto(1500); expect(improvement(con, x)).toEqual(improvement(h, x));
+});
+it("un acierto sin tiempo cuenta en el porcentaje, y ni en la mediana ni en la mejor marca", () => {
+  const sin: Timing = { ...acierto(0), latency_ms: null }, h = [acierto(2000), sin, acierto(2200), sin];
+  expect(hitRate(h)).toBe(1); expect(improvement(h, acierto(100)).usual_ms).toBeNull();
+  expect(improvement([...h, acierto(2400)], acierto(1200))).toEqual({ usual_ms: 2200, faster_ms: 1000, best_ms: 2000, isBest: true });
+});
+it("lo guardado de una letra: habitual, mejor marca y porcentaje, de su modo y su mano", () => {
+  const h = [acierto(900), fallo(), ...[3000, 2000, 2600, 2400, 2200].map((x) => acierto(x)), acierto(1, { mode: "speed" }), acierto(1, { hand: "left" }), acierto(1, { letter: "E" })];
+  expect(standing(h, { letter: "F", mode: "letters", hand: "right" })).toEqual({ usual_ms: 2400, best_ms: 900, attempts: 7, hits: 6, rate: 6 / 7 });
+  expect(standing(h, { letter: "A", mode: "letters", hand: "right" })).toEqual({ usual_ms: null, best_ms: null, attempts: 0, hits: 0, rate: null });
+});
+it("la diferencia se lee con los decimales del tiempo, y la que se redondea a cero es lo de siempre", () => {
+  expect(change(400, 1)).toEqual({ key: "faster", s: "0.4" }); expect(change(-1260, 1)).toEqual({ key: "slower", s: "1.3" });
+  expect(change(40, 1).key).toBe("same"); expect(change(-40, 1).key).toBe("same"); expect(change(-40, 2)).toEqual({ key: "slower", s: "0.04" }); expect(change(0, 2).key).toBe("same");
+});
+it("la mejor marca de los ajustes y la de los tiempos: la menor", () => {
+  expect(bestMark(null)).toBeNull(); expect(bestMark(900)).toBe(900); expect(bestMark(null, 0.8)).toBe(800); expect(bestMark(900, 0.8)).toBe(800); expect(bestMark(700, 0.8)).toBe(700);
 });

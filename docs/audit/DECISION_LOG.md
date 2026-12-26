@@ -1358,6 +1358,21 @@ Los puntos 1 a 7 los nota la persona: están en `ml/PENDIENTES.md`.
 13. **Manos sintéticas:** `window.__signsealHands`, detrás de `import.meta.env.DEV`. `vite.config.ts` detiene el build si el nombre llega a él.
 14. **Avisos para las pruebas:** `data-seen` en la cámara dice dónde ve la mano el motor (`in`, `outside`, `none`). Antes de empezar ya no se lee "You're well framed".
 
+## D-ML-08 — Tiempos, mejora y Letter speed: lo que el documento dejaba abierto (M07, 2026-12-26)
+
+Los puntos 1 a 5 los nota la persona: están en `ml/PENDIENTES.md`.
+
+1. **Letter speed usa los tiempos de la sesión:** límite de 7 s (antes 15), verde de 0,7 s (antes 0,9) y la letra oculta hasta que empieza su tiempo.
+2. **Conserva sus 5 letras,** y las falladas no vuelven: la segunda vuelta de §4 es de la sesión de letras.
+3. **Un acierto con la letra ya conocida (`known`) se guarda con `latency_ms: null`.** Cuenta en el porcentaje, no en la mediana ni en la mejor marca. Así no hace falta un campo que §5.6 no enumera.
+4. **Las mejores marcas de Letter speed (`speedBest`) se conservan y se siguen usando;** en pantalla vale la menor entre esa y la de los tiempos. "Delete all progress" las borra también. "New best!" ya no sale la primera vez: no había marca que mejorar.
+5. **La comparación va en la barra** y se queda hasta el resultado siguiente. En una cámara angosta, sin "than usual".
+6. **Al pasar de 200 por letra y modo se borran los más antiguos,** salvo la mejor marca de cada mano: si no, "mejor de siempre" cambiaría sola.
+7. **"El avatar estaba a la vista"** es que se veía, aunque fuera en parte, al empezar o al terminar el intento: ni plegado ni fuera de la ventana. Se guarda, pero no separa la comparación (§5.6 dice letra, modo y mano).
+8. **La diferencia se redondea como el tiempo:** 1 decimal en letras, 2 en velocidad. Si da cero, "Same as usual".
+9. **La prueba guiada no guarda tiempos:** es otro ejercicio y no muestra al avatar. Su ronda de 30 s se movió, igual, a `SpeedRoundView.tsx`.
+10. **Si el navegador no deja guardar,** la práctica sigue y compara con lo de esa visita.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
