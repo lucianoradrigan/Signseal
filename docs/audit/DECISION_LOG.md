@@ -1436,6 +1436,12 @@ La persona resolvió P-ML-01, 02, 04 y 07. Reemplazan lo que decían D-ML-03 y s
 3. **Recuadro.** La pregunta se guarda por cámara (`deviceId`), no por orientación ni mano, en `signseal.roi.v1`. Una cámara que ya tenía recuadro guardado no pregunta. Va en una fila aparte, debajo de la barra: dentro de ella, la barra cambiaba de alto al empezar.
 4. **Botones.** "Start practice" y "Resume" en las cuatro prácticas y en la prueba guiada.
 
+## D-ML-14 — Letra del lado libre, pestañas de Word practice y certificado local (2026-12-26)
+
+1. **P-ML-08.** El lado de la letra sale de la mano dominante y del espejo, no de dónde está el recuadro: así no salta al ajustarlo. Reemplaza la zona fija "abajo a la izquierda" de §6.4 del documento. Word practice no tiene recuadro y no cambia.
+2. **P-ML-54.** Word practice pierde las pestañas de Spelling, también en su aviso de "solo laptop".
+3. **Certificado.** La persona pidió que Chrome no marque la página como insegura. Se registró la raíz de la CA local de Caddy en su almacén (`~/.pki/nssdb`), con confianza solo para sitios web, usando `tools/confiar_ca.py`. Respaldo del almacén: `~/.pki/nssdb.respaldo-20261226`. La clave de esa CA está en el volumen `signseal_caddy_data`: quien la copie podría hacerse pasar por cualquier sitio ante este Chrome.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

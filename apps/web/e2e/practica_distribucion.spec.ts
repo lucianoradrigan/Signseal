@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { conVista, expect, test } from "./avatars";
 import { abrirSenas, hacer } from "./cuerpo";
-import { abrirConManos, poner } from "./manos";
+import { abrirConManos, poner, sinAvatar } from "./manos";
 
 /**
  * Distribución de las pantallas de práctica (M05, §6.4): se miden las posiciones en los cuatro tamaños de M01. Nada se tapa ni se desborda, y en una
@@ -233,4 +233,22 @@ test("pausa: en letras sigue la misma letra y no cuenta como fallo; en velocidad
   await page.getByTestId("pause").click(); await page.getByTestId("start").click();
   await expect(page.getByTestId("pause")).toBeVisible();
   expect(await page.getByTestId("session-progress").textContent(), "en el acto: una ronda reiniciada volvería a 2 de 5 sola").toBe("2 of 5");
+});
+
+for (const [width, height] of TAMANOS) for (const [mano, mirrorView] of [["left", true], ["left", false], ["right", false], ["right", true]] as const)
+  test(`${width}×${height}, mano ${mano === "left" ? "izquierda" : "derecha"} ${mirrorView ? "con" : "sin"} espejo: la letra queda del lado contrario al recuadro (P-ML-08)`, async ({ page }) => {
+    await sinAvatar(page, { dominantHand: mano, mirrorView }); await page.setViewportSize({ width, height });
+    for (const ruta of ["/practice/letters?letter=W", "/practice/spell"]) {
+      await abrirConManos(page, ruta); await page.evaluate(() => document.fonts.ready); if (ruta.endsWith("spell")) { await page.getByTestId("spell-custom").fill("BACKGROUND"); await page.getByTestId("spell-use").click(); }
+      await asentado(page, `${ruta}, antes`); await page.evaluate(() => scrollTo(0, 0));
+      const x = async (id: string) => { const b = (await page.getByTestId(id).boundingBox())!; return b.x + b.width / 2; }, medio = await x("camera-stage");
+      expect(await x("state-frame") < medio, "el recuadro, del lado de la mano").toBe((mano === "left") === mirrorView); expect(await x("target-letter") < medio).toBe((mano === "left") !== mirrorView);
+      await page.getByTestId("start").click(); await expect(page.getByTestId("countdown").or(page.getByTestId("beat")).first()).toBeVisible(); expect(await defectos(page)).toEqual([]);
+    }
+  });
+
+test("Word practice no muestra las pestañas de Spelling; las demás prácticas, sí (P-ML-54)", async ({ page }) => {
+  await sinAvatar(page); await abrirSenas(page); await expect(page.getByTestId("spelling-tabs")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Word practice");
+  for (const r of ["letters", "speed", "spell"]) { await page.goto(`/practice/${r}`); await expect(page.getByTestId("spelling-tabs").locator("[aria-current=page]")).toHaveCount(1); }
 });

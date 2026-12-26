@@ -19,6 +19,8 @@ const watch = (f: () => void) => {
 };
 
 interface Props {
+  /** las pestañas de Spelling. Word practice es de la sección Words y no las lleva (P-ML-54) */
+  tabs?: boolean;
   title: ReactNode;
   /** descarga, errores */
   gate?: ReactNode;
@@ -33,14 +35,14 @@ interface Props {
   /** al subir, despliega la referencia (botón de cámara lenta) */
   reveal?: number;
 }
-export function PracticeLayout({ title, gate, stage, children, reference, cover, reveal = 0 }: Props) {
+export function PracticeLayout({ tabs = true, title, gate, stage, children, reference, cover, reveal = 0 }: Props) {
   const m = useSyncExternalStore(watch, mode), embedded = useEmbedded();
   const [open, setOpen] = useState(false), id = useId();
   useEffect(() => { if (reveal > 0) setOpen(true); }, [reveal]);
   const fold = m === "fold", shown = !fold || (open && !cover);
   return (
     <div className={cn("space-y-4", !embedded && "lg:-mt-4")}>
-      <PracticeTabs />
+      {tabs && <PracticeTabs />}
       {title}
       {gate}
       <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-testid="practice-layout" data-mode={m}>

@@ -64,6 +64,8 @@ function PracticeStage({ video, state, item, itemKey, itemTestId, count, pulse, 
   /** la barra va en el recuadro, junto a la mano; si está tan arriba que el letrero la taparía, o no hay recuadro, va en el letrero */
   const barInBox = !!box && box.rect.y >= 48;
   const portrait = usePortrait(video);
+  /** la letra va del lado contrario a la mano: con la izquierda en espejo, o la derecha sin él, el recuadro está a la izquierda (P-ML-08) */
+  const right = useSettings((s) => (s.dominantHand === "left") === s.mirrorView) && !!box;
   const adjusting = !!box?.adjusting, asking = !!box?.ask && canAdjust && !adjusting, whole = useRef<HTMLDivElement>(null), opener = useRef<HTMLButtonElement>(null), was = useRef(false);
   useEffect(() => {
     if (adjusting) whole.current?.scrollIntoView({ block: "nearest" });              // la cámara y sus botones, a la vista a la vez
@@ -82,7 +84,7 @@ function PracticeStage({ video, state, item, itemKey, itemTestId, count, pulse, 
           {adjusting ? <BoxEditor box={box!} /> : (
             <>
               <div aria-live={quiet ? "off" : "polite"} className={cn("absolute", box ? "left-2 top-2 max-w-[calc(100%-1rem)] @md:left-3 @md:top-3 @md:max-w-[calc(100%-1.5rem)]" : FRAMED.top)}>{state && <StatePill state={state} box={!!box} bar={!barInBox} />}</div>
-              {count ? <StageItem text={String(count)} testId="countdown" className="text-active-video" framed={!box} /> : item && <StageItem text={item} id={itemKey} testId={itemTestId} quiet={quiet} beside={!!box} framed={!box} above={pulse && <Pulse {...pulse} />} />}
+              {count ? <StageItem text={String(count)} testId="countdown" className="text-active-video" framed={!box} right={right} /> : item && <StageItem text={item} id={itemKey} testId={itemTestId} quiet={quiet} beside={!!box} framed={!box} right={right} above={pulse && <Pulse {...pulse} />} />}
             </>
           )}
         </div>
@@ -118,11 +120,11 @@ export const fit = (ratio: number) => ({ maxWidth: `calc(max(${ratio < 1 ? 52 : 
 const FRAMED = { top: "left-4 top-4 max-w-[calc(100%-2rem)] @md:left-6 @md:top-6 @md:max-w-[calc(100%-3rem)]", bottom: "bottom-4 left-4 max-w-[calc(100%-2rem)] @md:bottom-6 @md:left-6 @md:max-w-[calc(100%-3rem)]" };
 /** tamaño del punto del pulso */
 const BEAT = "clamp(2.5rem, 11cqw, 5rem)";
-/** Letra o palabra que hay que hacer, abajo a la izquierda de la cámara. También mide según la cámara: en una vertical, la letra llegaría al recuadro. */
-export function StageItem({ text, id = text, testId = "target-letter", beside = false, framed = false, quiet, above, className }: { text: string; /** al cambiar, la letra entra de nuevo */ id?: string | number; testId?: string; className?: string; /** hay un recuadro al lado: una palabra larga se achica para no llegar a él */ beside?: boolean; /** el borde del estado rodea la cámara entera: la letra va por dentro de él */ framed?: boolean; quiet?: boolean; /** el pulso: no cambia de sitio aunque debajo haya una palabra, más baja que una letra */ above?: ReactNode }) {
+/** Letra o palabra que hay que hacer, abajo a la izquierda de la cámara, o a la derecha con `right`. También mide según la cámara: en una vertical, la letra llegaría al recuadro. */
+export function StageItem({ text, id = text, testId = "target-letter", beside = false, framed = false, right = false, quiet, above, className }: { text: string; /** al cambiar, la letra entra de nuevo */ id?: string | number; testId?: string; className?: string; /** hay un recuadro al lado: una palabra larga se achica para no llegar a él */ beside?: boolean; /** el borde del estado rodea la cámara entera: la letra va por dentro de él */ framed?: boolean; right?: boolean; quiet?: boolean; /** el pulso: no cambia de sitio aunque debajo haya una palabra, más baja que una letra */ above?: ReactNode }) {
   const word = text.length > 1;
   return (
-    <div className={cn("absolute flex flex-col items-start justify-between gap-1.5 text-white @md:gap-2", framed ? FRAMED.bottom : "bottom-2 left-2 max-w-[calc(100%-1rem)] @md:bottom-3 @md:left-3")} style={above ? { minHeight: `calc(var(--text-target-cam) + ${BEAT} + .5rem)` } : undefined}>
+    <div className={cn("absolute flex flex-col justify-between gap-1.5 text-white @md:gap-2", right ? "items-end" : "items-start", framed ? FRAMED.bottom : cn("bottom-2 max-w-[calc(100%-1rem)] @md:bottom-3", right ? "right-2 @md:right-3" : "left-2 @md:left-3"))} style={above ? { minHeight: `calc(var(--text-target-cam) + ${BEAT} + .5rem)` } : undefined}>
       {above}
       <div className="max-w-full rounded-2xl bg-scrim px-1">
         <p data-testid={testId} key={id} data-item={id} aria-live={quiet ? "off" : "polite"} style={word && beside ? { fontSize: `min(var(--text-word-cam), ${(54 / text.length).toFixed(1)}cqw)` } : undefined} className={cn("animate-next", word ? "break-words px-3 py-1.5 text-word-cam" : "w-[1.1em] text-center text-target-cam", className)}>{text}</p>

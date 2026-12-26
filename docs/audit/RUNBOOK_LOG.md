@@ -1000,3 +1000,13 @@
     - Sesión de señas a 1440×900: falló en tres corridas con la máquina ocupada por otro proyecto; la última vez, con la página casi detenida. Sola, 4 de 4.
 - **No cubierto:** manos y cámara reales. `SHIFT` y la posición inicial del recuadro siguen sin calibrar.
 - **Siguiente paso exacto:** la persona hace la lista con cámara de `ml/INFORME.md`.
+
+## Práctica manos libres — Letra del lado libre, pestañas y certificado (2026-12-26, sobre `cb782a7`)
+
+- **Resultado:** P-ML-08 y P-ML-54 resueltas; Chrome confía en `https://localhost`. Criterios en D-ML-14.
+- **Evidencia:**
+  - `practica_distribucion -g "P-ML|sesión de palabras|practice/words"` → 25 de 25: cuatro tamaños, las dos manos, con y sin espejo. Las demás pruebas de práctica, `letters`, `testdrive`, `a11y`, `speed` y `routes` → 154 de 154.
+  - Unitarias → asl-core 293 y las mismas 3 omitidas, vision 46, web 1 003. Typecheck y contraste pasan. Capturas miradas a 1366×768.
+  - Chrome 159 con un perfil nuevo: con el certificado abre SignSeal; sin él, `ERR_CERT_AUTHORITY_INVALID`.
+- **Trampa:** en Playwright, `page.route` con una práctica ya abierta se queda colgado. Hay que llamarlo antes de abrirla.
+- **No cubierto:** cámara real, y el perfil de Chrome de la persona, que estaba abierto.

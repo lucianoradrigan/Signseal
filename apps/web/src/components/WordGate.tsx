@@ -9,20 +9,18 @@ import { type Catalog, useCatalog } from "@/lib/catalog";
 import { isPhoneLike, meteredConnection } from "@/lib/device";
 import { type Sign, useSigns } from "@/lib/signs";
 import { MB } from "@/lib/utils";
-import { PracticeTabs } from "@/routes/PracticeTabs";
 
 export function WordGate({ children }: { children: (cat: Catalog, signs: Sign[]) => ReactNode }) {
   const { t } = useTranslation(), { data: cat } = useCatalog(), signs = useSigns().data, phone = useMemo(() => isPhoneLike(), []);
   if (cat && !cat.ncEnabled) return <Notice>{t("nc.disabled")}</Notice>;
   if (phone) return <LaptopOnly />;
-  if (!cat || !signs) return <><PracticeTabs /><WordTitle /></>;           // las palabras salen del manifiesto, y sus nombres, del léxico
+  if (!cat || !signs) return <WordTitle />;           // las palabras salen del manifiesto, y sus nombres, del léxico
   return children(cat, signs);
 }
 export function LaptopOnly() {
   const { t } = useTranslation();
   return (
     <div className="space-y-4" data-testid="laptop-only">
-      <PracticeTabs />
       <Notice tone="amber">{t("practice.portrait")}</Notice>
       <Link to="/practice/letters" className={buttonVariants()}>{t("practice.tryLetters")}</Link>
     </div>

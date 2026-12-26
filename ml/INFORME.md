@@ -8,7 +8,7 @@
 - **Pasan todas las pruebas automáticas, pero ninguna persona lo ha probado con una cámara.** Las pruebas usan manos sintéticas en lugar de la cámara. Lo más incierto es la mano abierta, el recuadro inicial y cuánto hay que sostener cada letra.
 - **No cambió** ningún modelo, umbral, avatar ni seña. `https://localhost` sigue con la versión anterior.
 
-**Qué necesito de ti:** probar la lista del final (unos 30 minutos) y decidir los cuatro puntos de "Decisiones". Recomiendo no pasar esto a `main` antes de probarlo.
+**Qué necesito de ti:** probar la lista del final (unos 30 minutos) y decidir los dos puntos de "Decisiones". Recomiendo no pasar esto a `main` antes de probarlo.
 
 ## Cómo verlo
 
@@ -44,7 +44,6 @@ En ventanas de 1366×768 o más se ven a la vez cámara, letra y avatar. En el c
 
 Las 11 tareas quedaron hechas. Esto es lo que no está completo:
 
-- **Mano izquierda:** la letra tapa parte del recuadro. El documento fija la letra abajo a la izquierda (P-ML-08).
 - **Prueba guiada:** con la pestaña oculta el tiempo sigue corriendo, "Try again" acepta la letra sin bajar la mano, y no avisa si la cámara deja de mandar imagen (P-ML-56).
 - **Recortar la imagen al recuadro (`?roi=crop`)** no se hizo: era opcional. No había nada que medir.
 - **Registro de uso** (apagado por defecto): si pausas una palabra, guarda solo los puntos de la mano posteriores a la última pausa.
@@ -87,13 +86,11 @@ Los archivos privados y los modelos son idénticos a los del comienzo. Los núme
 
 ## Decisiones
 
-Se tomaron 56 decisiones pequeñas para no detener el trabajo. Están en `ml/PENDIENTES.md`, cada una con cómo cambiarla. Estas cuatro son las que más se notan:
+Se tomaron 56 decisiones pequeñas para no detener el trabajo. Están en `ml/PENDIENTES.md`, cada una con cómo cambiarla. La persona ya resolvió seis (01, 02, 04, 07, 08 y 54). De lo que queda, esto es lo que más se nota:
 
 | | Hoy | Recomiendo |
 |---|---|---|
-| P-ML-08, letra con la mano izquierda | Tapa parte del recuadro | Pasarla a la derecha para quienes usan la izquierda |
 | P-ML-04, tamaño inicial del recuadro | Calculado, sin cámara | Ajustarlo después de tus pruebas 1 y 2 |
-| P-ML-54, pestañas en Word practice | Muestra las de Spelling, sin ninguna marcada | No mostrar las de Spelling ahí |
 | P-ML-56, límites de la prueba guiada | Se conservan | Dejarlos, salvo que la uses con otras personas |
 
 ## Cómo volver atrás
@@ -124,7 +121,7 @@ Hazla con `?debug=1`. Sin marcar: nadie la ha hecho.
 | [ ] | 11 | CAT y BOOK a 30, 60 y 106 | La letra cambia con el pulso. Sin metrónomo, BOOK pide soltar entre las dos O, y también si una palabra empieza con la letra en que terminó la anterior |
 | [ ] | 12 | Sonido encendido y apagado; "reducir movimiento" | El ritmo se sigue en los tres casos |
 | [ ] | 13 | Salir durante la carga y durante la práctica (también en la prueba guiada) | La luz de la cámara se apaga |
-| [ ] | 14 | Mano izquierda, cambiando Settings (la letra tapa parte del recuadro: decide P-ML-08) | Recuadro del lado correcto y mismas reglas |
+| [ ] | 14 | Mano izquierda, cambiando Settings (la letra queda del otro lado) | Recuadro del lado correcto y mismas reglas |
 | [ ] | 15 | Practice letters en la laptop, sin desplazar la página | Se ven cámara, letra y referencia a la vez |
 | [ ] | 16 | Leer la letra a 2 m, con luz fuerte y con poca luz | Se distingue la I de la L, y el estado se lee |
 | [ ] | 17 | La foca en la pestaña del navegador | Se reconoce |

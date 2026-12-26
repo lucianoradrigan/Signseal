@@ -91,7 +91,7 @@ export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]
   const report = <ReportProblem key={reports.at(-1)?.id ?? "none"} attemptId={reports.at(-1)?.id ?? null} choices={reports} which={t("practice.word.which")} />;
   const how = <HowItWorks steps={[t("practice.session.howStart"), t("practice.word.how"), t("practice.word.pause"), t("practice.word.round", { n: WORDS })]} signer={chosen ? undefined : t("practice.word.signer")} />;
   return (
-    <PracticeLayout title={<WordTitle />} gate={<>{notice}<RuntimeGate state={rt.state} retry={rt.retry} /></>}
+    <PracticeLayout tabs={false} title={<WordTitle />} gate={<>{notice}<RuntimeGate state={rt.state} retry={rt.retry} /></>}
       stage={
         <CameraStage video={video} stageRef={stage} tele={rt.tele} itemTestId="target-word"
           state={go ? wordStage({ phase, item: name, ...live, last: ctx.index + 1 >= ctx.queue.length }, seen) : null}

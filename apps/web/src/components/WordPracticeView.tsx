@@ -77,7 +77,7 @@ function Inner({ targets, onResult, cat, signs }: WordsProps & { cat: Catalog; s
   const waiting = state.matches("waiting"), attempting = state.matches("attempting"), done = !!res && (state.matches("success") || state.matches("feedback"));
   const name = sign?.glosa ?? signId;
   return (
-    <PracticeLayout reveal={slow} title={<WordTitle />} gate={<>{notice}<RuntimeGate state={rt.state} retry={rt.retry} /></>}
+    <PracticeLayout tabs={false} reveal={slow} title={<WordTitle />} gate={<>{notice}<RuntimeGate state={rt.state} retry={rt.retry} /></>}
       stage={
         <div className="space-y-3">
           <div className="@container" style={fit(16 / 9)}>

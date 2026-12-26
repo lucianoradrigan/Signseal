@@ -1,6 +1,6 @@
 # Pendientes para la persona
 
-Decisiones tomadas para no detener el trabajo. Si no dices nada, quedan así. Las cuatro que dicen **RESUELTA** las decidió la persona después de la serie (D-ML-13).
+Decisiones tomadas para no detener el trabajo. Si no dices nada, quedan así. Las que dicen **RESUELTA** las decidió la persona después de la serie (D-ML-13 y D-ML-14).
 
 | # | Qué se eligió | Por qué | Cómo cambiarlo |
 |---|---|---|---|
@@ -11,7 +11,7 @@ Decisiones tomadas para no detener el trabajo. Si no dices nada, quedan así. La
 | P-ML-05 | "Low accuracy" se ve en coral, no en rojo | El documento deja el rojo solo para errores y borrar datos | `components/SignPlayer.tsx`: `tone="coral"` → `tone="rose"` en `fidelity-low` |
 | P-ML-06 | La pestaña, la vista y la velocidad elegidas ya no van llenas de violeta: fondo claro y borde | Así lo lleno es solo la acción principal | `components/ui/button.tsx`: `CHOSEN` |
 | P-ML-07 | **RESUELTA por la persona (2026-12-26).** "Start practice" para empezar y "Resume" después de una pausa. La ronda de 30 s de la prueba guiada, que decía "Go!", también dice "Start practice" | Un solo nombre para lo mismo. Tras un resumen sigue diciendo "Practice again" | `i18n/en.ts`: `practice.start` y `practice.bar.resume` |
-| P-ML-08 | Con la mano izquierda, la letra tapa parte del recuadro y de tu mano | El documento fija la letra abajo a la izquierda para todos. Mírala en el punto 14 de §9. Recomiendo cambiarlo: desde M05 la otra esquina está libre | `components/CameraStage.tsx`: en `StageItem`, `left-2` y `@md:left-3` → `right-2` y `@md:right-3`, solo si `dominantHand` es `left` |
+| P-ML-08 | **RESUELTA por la persona (2026-12-26).** La letra va siempre del lado contrario al recuadro: con la mano izquierda, abajo a la derecha. Vale también para la derecha con "Mirror view" apagado, que tenía el mismo problema | Antes tapaba parte del recuadro y de tu mano | `components/CameraStage.tsx`: `right` en `PracticeStage` |
 | P-ML-09 | Si tu mano se ve fuera del recuadro, dice "Your hand is outside the box" | El texto del documento era el mismo que cuando no se ve ninguna mano | `components/CameraStage.tsx`: en `StatePill`, quitar `s.outside ? "outside" :` |
 | P-ML-10 | La prueba guiada también usa el recuadro, salvo en "Other hand" | Así prueba lo mismo que se practica | El primer valor de `useHandBox` en `false`: en `components/SpeedRoundView.tsx`, siempre; en `components/LetterPracticeView.tsx`, quitando `handBox`; en `components/SpellSession.tsx`, `!one` |
 | P-ML-11 | En Practice words, ajustar el recuadro es una pausa: vuelve la cuenta y sigues en la misma letra | Desde M08. Antes, la palabra empezaba de nuevo | `lib/speller.ts`: en `sync`, al volver de la pausa, `begin` en vez de `run.resume` |
@@ -57,7 +57,7 @@ Decisiones tomadas para no detener el trabajo. Si no dices nada, quedan así. La
 | P-ML-51 | En un celular, las pestañas de práctica van en dos filas y "Letter times" en tres columnas | Se salían o quedaban muy apretadas | `routes/PracticeTabs.tsx` y `components/LetterTimes.tsx` |
 | P-ML-52 | El diccionario de Look up y, en un celular, la lista de Words tienen su propio desplazamiento | La página se hacía larguísima y el avatar quedaba lejos | `routes/LookUp.tsx` (`max-h-96`) y `routes/Words.tsx` (`max-h-80`) |
 | P-ML-53 | Si una búsqueda no encuentra nada, lo dice. La página no encontrada ofrece ir a Spelling y a Words | Antes quedaba un hueco en blanco | `routes/{Words,LookUp,NotFound}.tsx` |
-| P-ML-54 | Word practice muestra las pestañas de Spelling sin ninguna marcada. No lo cambié | Ya era así; decidir a qué sección pertenece es cosa de la persona | `routes/PracticeTabs.tsx` |
+| P-ML-54 | **RESUELTA por la persona (2026-12-26).** Word practice ya no muestra las pestañas de Spelling. Se llega y se sale por "Words", en el menú | Ninguna quedaba marcada: es de la sección Words | `components/WordSession.tsx` y `WordPracticeView.tsx`: quitar `tabs={false}` |
 | P-ML-55 | Sin metrónomo, si una palabra empieza con la letra en que terminó la anterior (CAT, TEACHER), también hay que soltarla | Si no, la mano quieta aprobaba la primera letra sin hacerla. Es la regla de las letras dobles | `lib/speller.ts`: en el constructor de `WordRun`, quitar `before` |
 | P-ML-56 | La prueba guiada conserva tres límites que las prácticas ya no tienen: con la pestaña oculta el tiempo sigue corriendo, "Try again" acepta la letra sin bajar la mano, y no avisa si la cámara deja de mandar imagen | El documento la deja en modo manual, con su máquina de antes (§5.3). No guarda tiempos | Pasarla a la máquina de sesión. Es una tarea aparte |
 

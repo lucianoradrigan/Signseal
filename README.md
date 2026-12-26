@@ -116,6 +116,7 @@ Caddy uses its own local certificate authority. To avoid browser warnings, and t
 
 ```bash
 docker compose -f infra/docker-compose.yml cp caddy:/data/caddy/pki/authorities/local/root.crt .
+python3 tools/confiar_ca.py root.crt     # Chrome on Linux; then quit and reopen it. Delete root.crt afterwards
 ```
 
 ## Project structure
