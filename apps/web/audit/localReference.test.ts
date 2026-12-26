@@ -54,7 +54,9 @@ it("el tramo de J y Z es el que siguen sus clips", () => {
   expect([Number(t[1]), Number(t[2])]).toEqual([TRAZO.J[0], TRAZO.Z[0]]);
 });
 
-describe.skipIf(![path.join(PRIV, "i8/activos.json"), path.join(DATOS, "derived/learnhowtosign/tramos.json"), path.join(DATOS, "videos/Signs")].every(existsSync))("con los videos de esta máquina", () => {
+const hay = [path.join(PRIV, "i8/activos.json"), path.join(DATOS, "derived/learnhowtosign/tramos.json"), path.join(DATOS, "videos/Signs")].every(existsSync);
+describe.skipIf(!hay)("con los videos de esta máquina", () => {
+  if (!hay) { it("necesita el material privado", () => {}); return; } // un describe omitido también ejecuta su cuerpo
   const leer = <T,>(f: string) => JSON.parse(readFileSync(path.join(PRIV, f), "utf8")) as T, { index, files } = referenceVideos(PUB);
   // las palabras visibles, como las arma lib/lifeprint.ts: el clip nuevo conserva la fuente de la palabra
   const lp = leer<{ senas: Entrada[] }>("lifeprint/index.json").senas.map((e) => ({ ...e, fuente: "lifeprint" as const })), ya = new Set(lp.map((e) => e.glosa)), m = leer<{ palabras: Record<string, string> }>("i8/activos.json").palabras;
