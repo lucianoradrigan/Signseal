@@ -1454,6 +1454,22 @@ La persona probó con su cámara: Practice letters funcionó, Letter speed no re
 5. **"Hide guide"** vale para las cuatro prácticas y se recuerda. En un celular no sale: ahí ya está "Show me how". Oculta, el avatar no se carga.
 6. **"Change angles"** cambia la vista de la mano en cada repetición, y como mínimo cada 2,5 s; una letra quieta no se repite, así que cambia con ese reloj. Elegir o mover la vista a mano lo apaga. Con "reducir movimiento" no existe. Solo en las prácticas: en Spelling y Words la vista sigue siendo la elegida.
 
+## D-ML-16 — P y O: girar la mano (2026-12-26)
+
+La persona avisó que la P y la O fallan por la posición. Se fotografió la mano del avatar cada 20° y se leyó con MediaPipe y M1 (p de la letra, Woman y Man):
+
+| Giro hacia el centro del cuerpo | P | O |
+|---|---|---|
+| 0° (como la enseña el avatar) | sin mano en los dos | falla: S 0,01 y O 0,51 |
+| 20° | 0,91 y 0,90 | 0,91 y 0,88 |
+| 40° | 0,92 y 0,91 | 0,78 y 0,74 |
+| 60° | 0,93 y 0,93 | 0,65 y 0,69 (menos de 0,7) |
+
+1. **Falla el detector, no M1.** Con los puntos exactos del avatar, M1 acepta casi cualquier giro. De frente, el índice de la P apunta a la cámara y tapa la mano.
+2. **La seña del avatar no cambia.** En las prácticas, la vista "Front" del zoom muestra la P girada 40° y la O 20° (`SIDEWAYS`, en `lib/letters.ts`), al revés con la izquierda. Las demás letras, igual que antes.
+3. **La indicación** de cómo girarla sale antes y durante el intento, y también en la ficha de la letra. Durante el intento reemplaza al aviso general, salvo si la mano está fuera del recuadro.
+4. **Límite de la prueba:** MediaPipe lee peor una mano dibujada que una real (`mediapipe_avatar.json`). Coincide con las fotos de ASL-HG, todas de costado, pero falta probarlo con la persona.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

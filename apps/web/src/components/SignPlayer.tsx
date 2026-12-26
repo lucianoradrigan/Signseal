@@ -16,7 +16,7 @@ import {
 } from "@signseal/asl-core";
 import { aslAvailable, aslParam, type AslModels, chooseModels } from "@/lib/aslModels";
 import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
-import { LETTER_MOTION } from "@/lib/letters";
+import { LETTER_MOTION, SIDEWAYS } from "@/lib/letters";
 import { onScreen, reducedMotion } from "@/lib/device";
 import { fade } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,8 @@ export type { PlayerClip };
 export interface PlayerSeen { avatar: AvatarView; glb: string | null; speed: number; mirror: boolean; view: HandViewName; playing: boolean; /** cuadro de la seña, a 30 por segundo, en el momento de preguntar */ frame: () => number }
 /** en la práctica: segundos quieto antes de dejar de dibujar (el reposo del avatar tarda 0,4 s en apagarse), y cuántos cuadros seguidos de más de 25 ms hacen que los dos lienzos se turnen */
 const CALM = 0.8, LATE = { ms: 25, frames: 12 };
+/** sentido de giro de la cámara que lleva el índice de la P hacia el centro del cuerpo */
+const SIGN = -1;
 /** lo mínimo que dura cada ángulo de la mano cuando cambian solos */
 const ANGLE_MS = 2500;
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5];
@@ -103,7 +105,11 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   
   // en las prácticas, cada repetición se ve desde otro ángulo; una letra quieta no se repite, así que cambia con el reloj. Elegir una vista lo apaga
   const angles = useSettings((s) => s.angles), setAngles = useSettings((s) => s.setAngles), turning = practice && handZoom && angles && !still;
-  const nextAngle = useCallback(() => onScreen(handHost.current) && setHandView((v) => autoView(HAND_VIEWS[(HAND_VIEWS.indexOf(v.view) + 1) % HAND_VIEWS.length])), []);
+  // P y O, desde donde la cámara de la persona sí las ve (D-ML-16): "Front" las muestra ya giradas
+  const only = practice && clips.length === 1 && clips[0].kind === "letter" ? clips[0].label.toUpperCase() : "", aside = (SIDEWAYS[only] ?? 0) * (mirror ? -1 : 1);
+  const viewOf = useCallback((n: HandViewName): HandView => (n === "front" ? { ...autoView(), yaw: SIGN * aside } : autoView(n)), [aside]);
+  useEffect(() => { if (practice) setHandView((v) => (turning || v.view === "front" ? viewOf("front") : v)); }, [only, viewOf]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nextAngle = useCallback(() => onScreen(handHost.current) && setHandView((v) => viewOf(HAND_VIEWS[(HAND_VIEWS.indexOf(v.view) + 1) % HAND_VIEWS.length])), [viewOf]);
   const chooseHand = useCallback((f: (v: HandView) => HandView) => { if (practice) setAngles(false); setHandView(f); }, [practice, setAngles]);
   useHandGestures(handHost, chooseHand, handMove, handZoom);
   const handHelp = useId(), moreId = useId();

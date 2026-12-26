@@ -72,7 +72,9 @@ export const en = {
         "muestra la mano": "We couldn't see your hand", fuera_del_recuadro: "Your hand was outside the box", "mantén la letra quieta": "Your hand kept moving" } },
     slow: "Watch the reference in slow motion", seeOther: "See {{other}}",
     watch: "Watch out: {{hint}}",
-    hint: { IY: "I and Y look alike to the camera. Turn your hand so the thumb is visible.", MN: "M and N look alike to the camera. Show your palm to the camera.", DCO: "D can look like C or O from the side. Show your palm to the camera, not your profile." },
+    hint: { IY: "I and Y look alike to the camera. Turn your hand so the thumb is visible.", MN: "M and N look alike to the camera. Show your palm to the camera.", DCO: "D can look like C or O from the side. Show your palm to the camera, not your profile.",
+      P: "Turn your hand sideways: index finger pointing across your body, middle finger down. If your index points at the camera, it can't see it.",
+      O: "Turn your hand a little toward the center of your body, so the camera sees the hole of the O." },
     speedBest: "Best time", speedTime: "Time", speedNew: "New best!",
     /** Practice words: una palabra letra por letra, con o sin metrónomo */
     spelling: { first: "First word", word: "Word", firstHelp: "A session is {{n}} words. The rest are a surprise.", own: "Or type your own word", ownHelp: "2–10 letters, no J or Z (they need movement).", use: "Use",

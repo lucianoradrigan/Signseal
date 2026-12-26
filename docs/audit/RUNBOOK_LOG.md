@@ -1020,3 +1020,10 @@
   - Unitarias → vision 52, web 1 003. `pnpm smoke` y `puertas.mjs` (474 de 474) pasan.
 - **No cubierto:** la causa del fallo de la persona es probable, no comprobada: no se vio su cámara. El 3-2-1 que no se veía solo se reprodujo sin tarjeta gráfica.
 - **Siguiente paso exacto:** la persona repite Letter speed con O, P y W en `https://localhost`.
+
+## Práctica manos libres — P y O giradas (2026-12-26, sobre `92ce6ca`)
+
+- **Resultado:** la guía muestra la P y la O desde un ángulo que el detector lee, con una indicación en pantalla. Criterios y medidas en D-ML-16.
+- **Evidencia:** `practica_pyo` 7 de 7. Prácticas de letras y deletreo, distribución, letras, prueba guiada y a11y → 140 de 141: la sesión de señas a 820×1180 falló con la página casi detenida, y sola pasa 4 de 4. Es la misma falla por carga ya anotada a 1440×900; no está demostrado que sea solo carga. Web 1 003. `pnpm smoke` y `puertas.mjs` pasan.
+- **No cubierto:** la mano real de la persona.
+- **Siguiente paso exacto:** la persona prueba P y O con la mano girada.

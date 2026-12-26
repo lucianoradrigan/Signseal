@@ -8,6 +8,7 @@ import { Pause } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LETTERS24 } from "@signseal/asl-core";
+import { MOTIVO_FUERA } from "@signseal/vision";
 import { CameraStage } from "@/components/CameraStage";
 import { Feedback } from "@/components/Feedback";
 import { HandAlert } from "@/components/HandAlert";
@@ -22,7 +23,7 @@ import { Badge, Notice } from "@/components/ui/card";
 import { onScreen } from "@/lib/device";
 import { bestMark, change, type Hit, improvement, standing, type Timing } from "@/lib/improvement";
 import { LetterFeed, RELEASE, SHORT } from "@/lib/letterFeed";
-import { letterIndex, sessionLetters, watchHint, watchPairFor } from "@/lib/letters";
+import { letterIndex, sessionLetters, SIDEWAYS, watchHint, watchPairFor } from "@/lib/letters";
 import { logLetter } from "@/lib/logBuilders";
 import { sessionStage, setHold } from "@/lib/stage";
 import { useTimingLog } from "@/lib/timings";
@@ -149,7 +150,7 @@ export function LetterSession({ mode, first }: { mode: keyof typeof MODES; first
         <SessionSummary results={results} digits={digits} vs={(r) => notes[r.attemptId]?.vs} why={(r: SessionResult) => { const d = notes[r.attemptId]?.d ?? feed.verdict(r); return { ...d, other: other(d) }; }}>{report}</SessionSummary>
       )}
       {rt.muted && <Notice tone="coral">{t("practice.cameraMuted")}</Notice>}
-      {trying && note !== RELEASE && <Notice>{t(`practice.live.${note}`, { defaultValue: t(hold === 0 ? "practice.session.noHold" : "practice.hold") })}</Notice>}
+      {trying && note !== RELEASE && <Notice>{SIDEWAYS[item] && note !== MOTIVO_FUERA ? t(`practice.hint.${item}`) : t(`practice.live.${note}`, { defaultValue: t(hold === 0 ? "practice.session.noHold" : "practice.hold") })}</Notice>}
       {shown && phase !== "paused" && (
         <p className="flex min-h-9 flex-wrap items-center gap-x-3 tabular-nums" data-testid="best-time">
           {t("practice.speedBest")} ({item}): {best_ms === null ? "—" : `${(best_ms / 1000).toFixed(digits)} ${t("common.seconds")}`}
@@ -167,7 +168,7 @@ export function LetterSession({ mode, first }: { mode: keyof typeof MODES; first
         </div>
       )}
       {phase === "paused" && report}
-      {pair && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pair}`) })}</Notice>}
+      {pair && !(trying && SIDEWAYS[item]) && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pair}`) })}</Notice>}
       <HandAlert show={handAlert} />
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
         {shown && <Link to="/learn/letters/$letter" params={{ letter: item }} className="text-ink underline underline-offset-2">{t("practice.session.see", { item: `the letter ${item}` })}</Link>}
