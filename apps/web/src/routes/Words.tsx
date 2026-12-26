@@ -73,7 +73,7 @@ export default function Words() {
           {clipQ.isError && <Notice role="alert" tone="rose">Couldn&apos;t load this sign: {String(clipQ.error)}</Notice>}
           {clipQ.data ? <SignPlayer key={sign!.sign_id} clips={clipQ.data} mirrored={mirrored} handZoom /> : !clipQ.isError && <p aria-live="polite">Loading the sign…</p>}
           <div className="flex flex-wrap items-start gap-4">
-            <div className="flex-1 space-y-2">
+            <div className="flex-1 basis-64 space-y-2">
               {(spelled || !isValidated(clipQ.data?.[0]?.id, clipQ.data?.[0]?.i8)) && <Badge tone="amber">Reference not yet validated by a Deaf signer</Badge>}
               {sign && isLp(clipQ.data?.[0]?.id) && <p className="text-sm text-muted" data-testid="lifeprint-note">Motion extracted from {lpSource(lpOfClip(plat?.byId, clipQ.data?.[0]?.id))}, used here as a local reference only.</p>}
               <p className="text-sm text-muted">{newAvatars

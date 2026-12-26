@@ -8,8 +8,9 @@ export type Tone = keyof typeof TONE;
 export const Card = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => (
   <div className={cn("rounded-2xl border border-line bg-card p-5", className)} {...p} />
 );
+/** radio de 1rem: en una línea es una píldora completa; si el texto ocupa varias, un óvalo lo rozaría */
 export const Badge = ({ className, tone = "teal", ...p }: HTMLAttributes<HTMLSpanElement> & { tone?: Tone }) => (
-  <span className={cn("inline-flex items-center rounded-full px-3 py-1 text-label", TONE[tone], className)} {...p} />
+  <span className={cn("inline-flex items-center rounded-2xl px-3 py-1 text-label", TONE[tone], className)} {...p} />
 );
 export function Progress({ value, label }: { value: number; label: string }) {
   const v = Math.max(0, Math.min(1, value));

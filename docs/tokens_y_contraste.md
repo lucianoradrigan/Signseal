@@ -57,7 +57,7 @@ Atkinson Hyperlegible Next 5.3.1, una sola familia, servida desde el mismo orige
 | Tarjetas, avisos, cámara y visor | `rounded-2xl`, 1rem |
 | Botones y campos | `rounded-xl`, 0,75rem |
 | Dentro de un grupo | `rounded-lg`, 0,5rem |
-| Etiquetas de estado y pestañas | `rounded-full` |
+| Etiquetas de estado y pestañas | Redondeado completo. `Badge` usa 1rem: igual en una línea, y sin óvalos cuando el texto ocupa varias |
 | Sombra | `shadow-float`, solo en lo que flota sobre otra cosa |
 | `--dur-fast` / `--dur-base` / `--dur-slow` | 120 / 200 / 320 ms |
 | `--ease-out` | `cubic-bezier(.2,.8,.2,1)` |
