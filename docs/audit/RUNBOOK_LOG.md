@@ -1035,3 +1035,17 @@
   Segunda vuelta completa: 387 pasan, 3 fallan (`practica_recuadro` 1, `practica_tiempos` 2), 3 omitidas. En las tres la página no llegó a cargar; en esos minutos otro proyecto cambiaba contenedores de Docker, causa probable. Los dos archivos enteros, repetidos: 26 de 26.
 - **No cubierto:** la accesibilidad de `/review` superó su tiempo límite en la primera vuelta y pasó después; no se sabe si fue solo carga. No se corrieron las pruebas `people` ni `perf`.
 - **Siguiente paso exacto:** la persona mira el resultado en `https://localhost`.
+
+## Palabras y números, N01 — Línea base e inventario (2026-12-26, sobre `8410d6f`)
+
+- **Resultado:** línea base sin fallas; datos, código de entrenamiento y videos localizados en `pn/INVENTARIO.md`. La app no cambió.
+- **Cambios:** `pn/INVENTARIO.md`, `pn/capturas.mjs`, `pn/rendimiento.json`, `pn/PENDIENTES.md`, la fila de los videos en `APROBACIONES.md` y D-PN-01 a D-PN-12. Fuera de git: `/mnt/datos/asl-datset/derived/numeros/{fuentes.py,fuentes.json}`.
+- **Evidencia:**
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 52 + 1 004, 3 omitidas (generadores). `pnpm contrast` → 58 de 58. `pnpm build` → pasa.
+  - E2E `letters testdrive a11y routes lookup presentacion practica`, 3 procesos → 226 pasan, 0 fallas, 0 omitidas.
+  - `perf.people`, 3 corridas → 3 de 3 cada vez. Medianas: letras 13,23 cuadros/s; palabras 7,81; turnos 16,31. Con otro proyecto ocupando 2 a 3 núcleos.
+  - `node pn/capturas.mjs antes` → 25 imágenes, miradas; ninguna página desbordada.
+  - `sha256sum -c` de los privados y de la release → sin cambios.
+- **Hallazgos:** N1, W1 y W2 se confirman. R2: el paquete no define la lectura especial y v4 ya la descartó. Learn How to Sign tiene 58 de los 103 números; AASD, del 1 al 100; ninguno queda sin referencia. De WHOSE no hay video.
+- **No cubierto:** dos de los cuatro videos (403 y 429). La causa de la caída de cuadros en letras frente a M11 es probable, no comprobada. No se corrieron la E2E completa, la API ni `build:public` (N11). Los videos de preguntas se localizaron por título y capítulo; N06 debe mirarlos.
+- **Siguiente paso exacto:** N02. Escribir la regla de §4.1 en `DECISION_LOG.md` antes de medir, contando con que hay 2 personas de asl-signs por mitad.

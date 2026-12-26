@@ -1481,6 +1481,25 @@ La persona dijo que la interfaz "no se ve muy bien" y no había visto cambios. S
 5. **Aviso de versión nueva** (`NewVersion`). Una pestaña abierta no se actualiza sola. Al volver a ella, y como mucho una vez por minuto, se pide `/` al mismo servidor y se compara el archivo principal. Nunca recarga sola.
 6. **No cambian** los modelos, los umbrales, los avatares ni las señas. En las E2E, `conVista` abre todos los controles; lo de fábrica lo prueba `presentacion.spec.ts`.
 
+## D-PN-01 a D-PN-12 — Palabras y números: valores por defecto (2026-12-26)
+
+Salen de §3 de `CLAUDE_SIGNSEAL_PALABRAS_Y_NUMEROS.md`, salvo las dos últimas, tomadas en N01. La persona puede cambiar cualquiera.
+
+| ID | Tema | Decisión |
+|---|---|---|
+| D-PN-01 | "Mejorar la precisión de las palabras" | Lo que reconoce la cámara. El avatar, solo en preguntas y números |
+| D-PN-02 | Menú | Spelling · Numbers · Words · Sentences · Progress · Labs, y el engranaje a la derecha |
+| D-PN-03 | Entrada a Words | Las preguntas y las categorías; la búsqueda, siempre visible |
+| D-PN-04 | Preguntas | WHO, WHAT, WHERE, WHEN, WHY, WHICH y HOW. WHOSE, HOW MANY y HOW MUCH, solo con un video que las muestre. N01 no encontró ninguno de WHOSE |
+| D-PN-05 | Hasta dónde contar | 0 a 100, más 1 000 y 1 000 000, según lo que muestren los videos |
+| D-PN-06 | Número sin referencia | Se dice que falta. Nunca se inventa ni se arma juntando otros dos |
+| D-PN-07 | Números con la cámara | 1 a 9. Los demás se miran y se adivinan |
+| D-PN-08 | Modelo nuevo de palabras | Candidato, detrás de `?m2=candidato`. Lo activa la persona |
+| D-PN-09 | Cambios sin reentrenar que cumplan §4.1 | Se activan, con un interruptor para volver atrás |
+| D-PN-10 | Variantes de un número | Manda Learn How to Sign; la otra se anota (§4.3) |
+| D-PN-11 | Tiempos de cada número en los videos | Fuera de git, en `/mnt/datos/asl-datset/derived/numeros/fuentes.json`: son derivados de videos con derechos reservados. En git, solo títulos y tramos generales |
+| D-PN-12 | Qué PopSign se usa para medir | El piloto de la partición `val` (BOOK y NIGHT) puede elegir y comprobar. La muestra de la partición `test` (5 señas) ya se usó en pruebas de paridad y no es validación: a lo sumo se informa aparte y no decide |
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

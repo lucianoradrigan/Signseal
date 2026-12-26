@@ -1,1 +1,24 @@
 # Pendientes para la persona
+
+Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
+
+## Qué puedes aportar
+
+- **15 minutos con tu cámara, lo que más ayuda** (N01). `pn/uso/` está vacío. Enciende el registro de uso en Settings, con la casilla de los puntos; haz 4 o 5 sesiones de Word practice y deja el zip en `pn/uso/`. Sin eso, nadie sabrá si las palabras mejoran contigo: para medir solo hay 4 personas, y ya se usaron al ajustar el modelo.
+- **Dos videos que YouTube no dejó descargar** (N01): respondió 403 y 429, y no se insistió. **No hacen falta:** los otros cubren del 0 al 100, 1 000 y 1 000 000. Si quieres sumarlos, ponlos en `/mnt/datos/asl-datset/videos/Numbers/` con estos nombres:
+  - `20131111 - Numbers_1_to_30_ASL_-_American_Sign_Language [hFCXyB6q2nU].mp4`
+  - `20180403 - ASL_Numbers_1-100_Sign_Language_Numbers [jjvzIgFNY9Q].mp4`
+- **Un video de WHOSE** (N01). No hay ninguno en el disco; sin él, esa pregunta no aparece.
+
+## Qué debes confirmar
+
+- **Licencia de asl-signs** (N01). La copia local dice CC BY 4.0, con el aviso de confirmarla en las reglas de Kaggle, que piden iniciar sesión: https://www.kaggle.com/competitions/asl-signs/rules. Importa sobre todo si algún día se publica un modelo reentrenado (N10).
+
+## Decisiones tomadas en tu lugar, y cómo cambiarlas
+
+- **Los tiempos de cada número no están en git** (N01, D-PN-11), porque salen de videos con derechos reservados. Para cambiarlo, copia `/mnt/datos/asl-datset/derived/numeros/fuentes.json` a `pn/`.
+- **La muestra `test` de PopSign no decide nada** (N01, D-PN-12). Para usarla también, edita D-PN-12 en `docs/audit/DECISION_LOG.md` antes de N02.
+
+## Para tener en cuenta
+
+- **Otro proyecto ocupaba el procesador durante las medidas de rendimiento** (N01). Las letras dieron 13 cuadros por segundo; el informe anterior dio 24. El código es el mismo y la carga es la causa probable, sin comprobar. Si la máquina está libre, las cifras de N03 y N11 serán más fiables.

@@ -1,0 +1,160 @@
+{
+ "que": "perf.people.spec.ts; mediana de las corridas. La latencia es decision_ms (de la captura del cuadro a la decisión)",
+ "commit": "8410d6f",
+ "nota": "N01. Otro proyecto (pytest) ocupaba 2 a 3 de 12 núcleos durante las tres corridas: comparar solo con una base medida en las mismas condiciones",
+ "corridas": [
+  {
+   "fecha": "2026-12-26T22:58:37.119Z",
+   "carga_media": [
+    11.92,
+    14.1,
+    13.81
+   ]
+  },
+  {
+   "fecha": "2026-12-26T23:00:05.275Z",
+   "carga_media": [
+    12.05,
+    13.89,
+    13.78
+   ]
+  },
+  {
+   "fecha": "2026-12-26T23:01:30.633Z",
+   "carga_media": [
+    9.36,
+    12.45,
+    13.27
+   ]
+  }
+ ],
+ "chromium": "160.0.8195.19",
+ "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+ "modo": "headless, cámara falsa y4m 30 fps (PopSign book, 1280×960 relleno), MediaPipe CPU, ORT wasm",
+ "letters": {
+  "fps_p50": {
+   "mediana": 13.23,
+   "corridas": [
+    15.22,
+    13.23,
+    12.06
+   ]
+  },
+  "vision_ms_p50": {
+   "mediana": 27.75,
+   "corridas": [
+    27.75,
+    26.53,
+    32.82
+   ]
+  },
+  "modelo_ms_p50": {
+   "mediana": 0.4,
+   "corridas": [
+    0.4,
+    0.41,
+    0.38
+   ]
+  },
+  "decision_ms_p50": {
+   "mediana": 59.14,
+   "corridas": [
+    67.23,
+    53.29,
+    59.14
+   ]
+  },
+  "decision_ms_p95": {
+   "mediana": 341.72,
+   "corridas": [
+    341.72,
+    409.44,
+    250.97
+   ]
+  }
+ },
+ "words": {
+  "fps_p50": {
+   "mediana": 7.81,
+   "corridas": [
+    7.81,
+    7.93,
+    7.74
+   ]
+  },
+  "vision_ms_p50": {
+   "mediana": 114.13,
+   "corridas": [
+    112.18,
+    118.46,
+    114.13
+   ]
+  },
+  "modelo_ms_p50": {
+   "mediana": 12.45,
+   "corridas": [
+    12.45,
+    12.59,
+    11.89
+   ]
+  },
+  "decision_ms_p50": {
+   "mediana": 97,
+   "corridas": [
+    97,
+    156.16,
+    52.62
+   ]
+  },
+  "decision_ms_p95": {
+   "mediana": 143.95,
+   "corridas": [
+    122.37,
+    585.63,
+    143.95
+   ]
+  }
+ },
+ "turns": {
+  "fps_p50": {
+   "mediana": 16.31,
+   "corridas": [
+    16.79,
+    16.31,
+    15.16
+   ]
+  },
+  "vision_ms_p50": {
+   "mediana": 69.85,
+   "corridas": [
+    69.24,
+    70.36,
+    69.85
+   ]
+  },
+  "modelo_ms_p50": {
+   "mediana": 25.05,
+   "corridas": [
+    20.31,
+    25.05,
+    25.26
+   ]
+  },
+  "decision_ms_p50": {
+   "mediana": 41.38,
+   "corridas": [
+    35.64,
+    41.38,
+    42.8
+   ]
+  },
+  "decision_ms_p95": {
+   "mediana": 57.63,
+   "corridas": [
+    45.92,
+    57.63,
+    95.5
+   ]
+  }
+ }
+}
