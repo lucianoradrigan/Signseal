@@ -34,6 +34,7 @@
     "avatars:build:comic": "bash tools/avatars/build_comic.sh",
     "audit:fidelity": "node tools/audit/fidelidad.mjs",
     "audit:spelling": "node tools/audit/deletreo.mjs",
+    "audit:words": "node tools/audit/palabras.mjs",
     "audit:states": "node tools/audit/estados.mjs",
     "review": "node tools/review.mjs",
     "review:pending": "node tools/review.mjs pending"
