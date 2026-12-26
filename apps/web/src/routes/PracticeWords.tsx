@@ -1,12 +1,14 @@
 import { useMachine } from "@xstate/react";
 import { Link, useSearch } from "@tanstack/react-router";
+import { Pause } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CameraStage } from "@/components/CameraStage";
+import { BAR, CameraStage, fit, StageItem } from "@/components/CameraStage";
 import { Feedback } from "@/components/Feedback";
 import { HandAlert } from "@/components/HandAlert";
 import { ReportProblem } from "@/components/ReportProblem";
 import { logWord } from "@/lib/logBuilders";
+import { PracticeLayout, SessionBar } from "@/components/PracticeLayout";
 import { NcBadge } from "@/components/NcBadge";
 import { RuntimeGate } from "@/components/RuntimeGate";
 import { SignPlayer } from "@/components/SignPlayer";
@@ -81,6 +83,7 @@ function WordsInner({ targets, onResult }: WordsProps) {
   const [state, send] = useMachine(practiceMachine, { input: { target: initial, timeoutMs: 15000 } });
   const target = state.context.target;
   const [handAlert, setHandAlert] = useState(false);
+  const [signed, setSigned] = useState(0);
   const [portrait, setPortrait] = useState(false);
   const [logId, setLogId] = useState<string | null>(null);
 
@@ -90,6 +93,7 @@ function WordsInner({ targets, onResult }: WordsProps) {
     if (state.matches("attempting")) engine.begin(target); else engine.cancel();
     return engine.onResult((r) => {
       setHandAlert(r.handAlert); send({ type: "RESULT", d: r.decision });
+      if (r.decision.resultado === "correcto") setSigned((n) => n + 1);
       onResult?.(r.decision, classes[target], r.faceRate);
       setLogId(null);
       if (rt.runtime.current) void logWord(engine, rt.runtime.current, classes, target, r, (id) => signs?.find((x) => x.sign_id === id)?.glosa ?? id).then(setLogId);
@@ -110,53 +114,61 @@ function WordsInner({ targets, onResult }: WordsProps) {
   const [slow, setSlow] = useState(0);
 
   if (portrait) return <LaptopOnly />;
+  const waiting = state.matches("waiting"), attempting = state.matches("attempting"), done = !!res && (state.matches("success") || state.matches("feedback"));
+  const name = sign?.glosa ?? signId;
   return (
-    <div className="space-y-6">
-      <PracticeTabs />
-      <div className="flex flex-wrap items-center gap-3"><h1 className="text-title">{t("practice.words")}</h1><NcBadge /></div>
-      {!go && size && (
-        <Notice tone={meteredConnection() ? "amber" : "teal"} className="space-y-3 tabular-nums" data-testid="words-download">
-          <p>{(meteredConnection() ? t("practice.wordsDownloadCellular", { mb: MB(size.br) }) : t("practice.wordsDownload", { mb: MB(size.br) }))}</p>
-          <Button onClick={() => setAccepted(true)}>{t("practice.download")}</Button>
-        </Notice>
-      )}
-      <RuntimeGate state={rt.state} retry={rt.retry} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <CameraStage video={video} framing={go ? frame?.framing ?? null : null} needs="full" tele={rt.tele} />
-        <section className="space-y-4">
-          <h2 className="text-lg text-muted">{t("practice.targetWord")}</h2>
-          <p data-testid="target-word" className="text-word text-brand-900" aria-live="polite">{sign?.glosa ?? signId}</p>
-          {limitation && <Notice tone="amber">{t("practice.limitation", { reason: limitation.reason })}</Notice>}
-          {clips.length > 0 && (
-            <div className="space-y-1" data-testid="reference">
-              <SignPlayer clips={clips} mirrored={mirrored} slow={slow} compact />
-              <Badge tone="amber">{t("practice.referenceNote")}</Badge>
+    <PracticeLayout reveal={slow} title={<div className="flex flex-wrap items-center gap-3"><h1 className="text-title">{t("practice.words")}</h1><NcBadge /></div>}
+      gate={<>
+        {!go && size && (
+          <Notice tone={meteredConnection() ? "amber" : "teal"} className="space-y-3 tabular-nums" data-testid="words-download">
+            <p>{(meteredConnection() ? t("practice.wordsDownloadCellular", { mb: MB(size.br) }) : t("practice.wordsDownload", { mb: MB(size.br) }))}</p>
+            <Button onClick={() => setAccepted(true)}>{t("practice.download")}</Button>
+          </Notice>
+        )}
+        <RuntimeGate state={rt.state} retry={rt.retry} />
+      </>}
+      stage={
+        <div className="space-y-3">
+          <div className="@container" style={fit(16 / 9)}>
+            <CameraStage video={video} framing={go ? frame?.framing ?? null : null} needs="full" tele={rt.tele} overlay={name && <StageItem text={name} testId="target-word" />} />
+          </div>
+          {go && (
+            <div data-testid="session-bar" className={BAR}>
+              <SessionBar progress={t("practice.bar.signed", { count: signed })}>
+                {waiting && <Button size="lg" disabled={rt.state.status !== "ready"} onClick={() => send({ type: "START" })} data-testid="start">{t(state.context.attempts ? "practice.bar.resume" : "practice.start")}</Button>}
+                {attempting && <Button variant="outline" onClick={() => send({ type: "STOP" })} data-testid="pause"><Pause aria-hidden className="h-5 w-5" /> {t("practice.bar.pause")}</Button>}
+                {done && <>
+                  <Button onClick={() => send({ type: "NEXT", target: pick(target) })} data-testid="next">{t("practice.next")}</Button>
+                  <Button variant="outline" onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>
+                </>}
+              </SessionBar>
             </div>
           )}
-          {state.matches("waiting") && go && (
-            <Button size="lg" disabled={rt.state.status !== "ready"} onClick={() => send({ type: "START" })} data-testid="start">{t("practice.start")}</Button>
-          )}
-          {state.matches("attempting") && <Notice>{frame?.active ? "…" : t("practice.targetWord")}</Notice>}
-          {res && (state.matches("success") || state.matches("feedback")) && (
-            <>
-              <Feedback d={res} otherLabel={other?.glosa} hint={pair && cat?.ncEnabled ? (pair.param in PARAMS ? t("practice.contrast", { other: pair.gloss_confusable, param: t(`practice.param.${pair.param as Param}`) })
-                : t("practice.contrastNear", { other: pair.gloss_confusable })) : null}
-                otherLink={other && <Link to="/look-up" search={{ q: other.glosa }} className="inline-flex min-h-12 items-center underline underline-offset-2">{t("practice.seeOther", { other: other.glosa })}</Link>}>
-                {(res.resultado === "casi" || res.resultado === "se_parecio_a_otra") && clips.length > 0 && (
-                  <Button variant="outline" onClick={() => setSlow((x) => x + 1)} data-testid="slow">{t("practice.slow")}</Button>
-                )}
-              </Feedback>
-              <div className="flex flex-wrap gap-3">
-                <Button onClick={() => send({ type: "NEXT", target: pick(target) })}>{t("practice.next")}</Button>
-                <Button variant="outline" onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>
-              </div>
-              <ReportProblem key={logId ?? "none"} attemptId={logId} />
-            </>
-          )}
-          <HandAlert show={handAlert} />
-          <p className="text-sm text-muted">{t("practice.privacyShort")}</p>
-        </section>
-      </div>
-    </div>
+        </div>
+      }
+      reference={clips.length > 0 && (
+        <div className="space-y-2" data-testid="reference">
+          <SignPlayer clips={clips} mirrored={mirrored} slow={slow} compact practice handZoom />
+          <Badge tone="amber">{t("practice.referenceNote")}</Badge>
+        </div>
+      )}>
+      <h2 className="sr-only">{t("practice.targetWord")}: {name}</h2>
+      {limitation && <Notice tone="amber">{t("practice.limitation", { reason: limitation.reason })}</Notice>}
+      {attempting && <Notice>{frame?.active ? "…" : t("practice.targetWord")}</Notice>}
+      {done && (
+        <>
+          <Feedback d={res} otherLabel={other?.glosa} hint={pair && cat?.ncEnabled ? (pair.param in PARAMS ? t("practice.contrast", { other: pair.gloss_confusable, param: t(`practice.param.${pair.param as Param}`) })
+            : t("practice.contrastNear", { other: pair.gloss_confusable })) : null}
+            otherLink={other && <Link to="/look-up" search={{ q: other.glosa }} className="inline-flex min-h-12 items-center underline underline-offset-2">{t("practice.seeOther", { other: other.glosa })}</Link>}>
+            {(res.resultado === "casi" || res.resultado === "se_parecio_a_otra") && clips.length > 0 && (
+              <Button variant="outline" onClick={() => setSlow((x) => x + 1)} data-testid="slow">{t("practice.slow")}</Button>
+            )}
+          </Feedback>
+          <ReportProblem key={logId ?? "none"} attemptId={logId} />
+        </>
+      )}
+      <HandAlert show={handAlert} />
+      <p className="text-sm text-muted">{t("practice.privacyShort")}</p>
+    </PracticeLayout>
   );
 }

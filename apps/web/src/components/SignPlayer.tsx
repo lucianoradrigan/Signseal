@@ -8,7 +8,7 @@
  * zurdos. Barra de reproducción grande; en paso a paso, el panel "What to watch". three.js y el solver se cargan aquí,
  * en diferido: solo Look up y la referencia de práctica lo usan.
  */
-import { Film, StepBack, StepForward, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
+import { ChevronDown, Film, StepBack, StepForward, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Smile } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   BONE_INDEX, BONES, decodeClip, RIG_CFG, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
@@ -76,9 +76,11 @@ export function useAslAvatars(): boolean {
  * `transFrames`: cuadros de transición entre clips (deletreo a distinta velocidad); `handZoom`: recuadro al lado del
  * avatar con la cámara cerca de las manos activas (Words); `rest`: en un deletreo, el brazo sube y baja (false: la letra
  * queda en su sitio, para mostrar una sola sin que el brazo vaya y venga).
+ * `practice` (junto a la cámara): a la vista quedan reproducir, la velocidad y las vistas de la mano; lo demás, en "More controls". El lienzo se
+ * ajusta al alto de la ventana.
  * `onSeen`: avisa cada vez que cambia lo que se ve (modo supervisión). `flags`: false quita los avisos de fidelidad, que ahí condicionarían el juicio.
  */
-export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean }) {
+export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -95,7 +97,8 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   const [handMove, setHandMove] = useState(false);
   const onHand = useCallback((f: (v: HandView) => HandView) => setHandView(f), []);
   useHandGestures(handHost, onHand, handMove, handZoom);
-  const handHelp = useId();
+  const handHelp = useId(), moreId = useId();
+  const [more, setMore] = useState(false);
   const [t, setT] = useState(0);
   const [glbIds, setGlbIds] = useState<string[] | null>(null);
   const [lib, setLib] = useState<ClipLib | null>(null);
@@ -211,7 +214,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       // sus lienzos y el deletreo iba al doble de la velocidad elegida (I8, T09)
       if (disposed || !host.current) return;
       const el = host.current;
-      const w = el.clientWidth, h = Math.max(compact ? 260 : 320, Math.round(w * (compact ? 0.8 : 0.72)));
+      const w = el.clientWidth, h = practice ? Math.round(Math.max(220, Math.min(innerHeight * 0.36, w * 1.3, 340))) : Math.max(compact ? 260 : 320, Math.round(w * (compact ? 0.8 : 0.72)));
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, h);
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -465,9 +468,28 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   // H16: el nombre y el selector van en la misma fila, y así nunca se tapan. En el reproductor angosto la fila va encima del lienzo:
   // dentro cubriría la cara
   const loading = status && <p className={cn("rounded-lg bg-white/95 px-2 py-1 text-sm tabular-nums text-ink", compact && "absolute left-3 top-3")} role="status">{status}</p>;
+  const play = (
+    <Button size="icon" className="h-14 w-14" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} data-testid="play">
+      {playing ? <Pause aria-hidden /> : <Play aria-hidden />}</Button>
+  );
+  const speeds = (
+    <div role="radiogroup" aria-label="Speed" className={cn(GROUP, practice && "min-w-0 flex-1 flex-nowrap")} data-testid="speed">
+      {SPEEDS.map((s) => <button key={s} type="button" role="radio" aria-checked={speed === s} onClick={() => setSpeed(s)} data-testid={`speed-${s}`}
+        className={cn(segment(speed === s), "min-h-10 tabular-nums", practice && "min-h-11 min-w-0 flex-1 px-0")}>{s}×</button>)}
+    </div>
+  );
+  const signer = (
+    <div className={cn("pointer-events-auto flex shrink-0 items-center gap-1 rounded-xl bg-white pl-2 text-label text-ink", compact ? "border border-field" : "shadow-float")}>
+      <Eye aria-hidden className="h-4 w-4 text-brand-700" />
+      <select value={effView} onChange={(e) => setView(e.target.value as AvatarView)} className="min-h-11 rounded-xl bg-transparent pr-1 font-medium" data-testid="view-select" aria-label="Signer">
+        {views.map((o) => { const off = dbg && isGlbView(o.v) && glbIds !== null && !glbIds.includes(o.v);
+          return <option key={o.v} value={o.v} disabled={off}>{o.label}{off ? " (not built yet)" : ""}</option>; })}
+      </select>
+    </div>
+  );
   const header = (
     <div className={cn("flex items-start justify-between gap-2", compact ? "flex-wrap" : "pointer-events-none absolute inset-x-3 top-3")} data-testid="player-header">
-      <div className="flex min-w-0 flex-col items-start gap-1">
+      <div className={cn("flex min-w-0 gap-1", practice ? "flex-wrap items-center gap-x-3" : "flex-col items-start")}>
         <p className={cn("rounded-xl text-lg font-semibold text-brand-950", !compact && "bg-white/95 px-3 py-1 shadow-float")} aria-live="polite" data-testid="player-label">
           {cur ? (cur.kind === "letter" ? `Letter ${cur.label}` : cur.label) : ""} <span className="whitespace-nowrap text-sm font-normal tabular-nums text-muted">{clipIdx + 1}/{clips.length}</span>
         </p>
@@ -477,14 +499,38 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         {asl.preview && <Badge tone="amber" data-testid="avatar-preview">{asl.preview === "shown" ? "Previous signer" : "Previous signer not found"}</Badge>}
         {!compact && loading}
       </div>
-      <div className={cn("pointer-events-auto flex shrink-0 items-center gap-1 rounded-xl bg-white pl-2 text-label text-ink", compact ? "border border-field" : "shadow-float")}>
-        <Eye aria-hidden className="h-4 w-4 text-brand-700" />
-        <select value={effView} onChange={(e) => setView(e.target.value as AvatarView)} className="min-h-11 rounded-xl bg-transparent pr-1 font-medium" data-testid="view-select" aria-label="Signer">
-          {views.map((o) => { const off = dbg && isGlbView(o.v) && glbIds !== null && !glbIds.includes(o.v);
-            return <option key={o.v} value={o.v} disabled={off}>{o.label}{off ? " (not built yet)" : ""}</option>; })}
-        </select>
-      </div>
+      {!practice && signer}
     </div>
+  );
+  const timeline = (
+    <>
+      <div className="relative pb-1">
+        <input type="range" min={0} max={Math.max(0, T - 1)} step={1} value={Math.round(t)} aria-label="Position"
+          aria-valuetext={cur ? `${cur.kind === "letter" ? `Letter ${cur.label}` : cur.label}, sign ${clipIdx + 1} of ${clips.length}` : undefined}
+          onChange={(e) => { seek(Number(e.target.value)); setPlaying(false); }} className="w-full accent-brand-700" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1">
+          {signSegs.map((s, i) => <span key={i} className={cn("absolute h-1 rounded-full", i === clipIdx ? "bg-brand-700" : "bg-brand-200")}
+            style={{ left: `${(s.start / Math.max(1, T - 1)) * 100}%`, width: `${((Math.min(s.end, T - 1) - s.start) / Math.max(1, T - 1)) * 100}%` }} />)}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-2" role="toolbar" aria-label={practice ? "More playback controls" : "Playback"}>
+        <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(-1)} aria-label="Previous sign"><ChevronsLeft aria-hidden /></Button>
+        <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(-1)} aria-label="Previous keyframe"><ChevronLeft aria-hidden /></Button>
+        <Button variant="ghost" size="icon" className={ib} onClick={() => goFrame(-1)} aria-label="Previous frame" data-testid="prev-frame"><StepBack aria-hidden /></Button>
+        {!practice && play}
+        <Button variant="ghost" size="icon" className={ib} onClick={() => goFrame(1)} aria-label="Next frame" data-testid="next-frame"><StepForward aria-hidden /></Button>
+        <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(1)} aria-label="Next keyframe" data-testid="next-key"><ChevronRight aria-hidden /></Button>
+        <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(1)} aria-label="Next sign" data-testid="next-sign"><ChevronsRight aria-hidden /></Button>
+        <Button variant="ghost" size="icon" className={ib} onClick={repeatSign} aria-label="Repeat this sign" data-testid="repeat-sign"><Repeat1 aria-hidden /></Button>
+        <Button variant="ghost" className={tog(loop)} onClick={() => setLoop((l) => !l)} aria-pressed={loop} data-testid="loop"><Repeat aria-hidden className="h-5 w-5" />Loop</Button>
+        {!practice && speeds}
+        <label className={cn("flex cursor-pointer items-center rounded-xl text-sm font-medium text-brand-900", tog(step))}>
+          <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={step} onChange={(e) => setStep(e.target.checked)} data-testid="step-mode" /><Footprints aria-hidden className="h-5 w-5" />Step by step</label>
+        <label className={cn("flex cursor-pointer items-center rounded-xl text-sm font-medium text-brand-900", tog(mirror))}>
+          <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={mirror} onChange={(e) => setMirror(e.target.checked)} data-testid="mirror" /><FlipHorizontal2 aria-hidden className="h-5 w-5" />Mirror</label>
+        {reference && <Button variant="ghost" className={tog(compare)} onClick={() => setCompare((c) => !c)} aria-pressed={compare} data-testid="compare"><Film aria-hidden className="h-5 w-5" />Reference video</Button>}
+      </div>
+    </>
   );
   return (
     <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView} data-avatar={avatar} data-playing={playing ? "1" : "0"}
@@ -519,38 +565,25 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       )}
       {handZoom && compare && reference && <ReferenceVideo reference={reference} draw={drawVideo} />}
       </div>
-      {handZoom && <HandZoomControls view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact={compact} />}
+      {practice ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {handZoom && <HandZoomControls part="views" view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact />}
+          <Button variant="ghost" className="px-3 text-label" aria-expanded={more} aria-controls={moreId} onClick={() => setMore((m) => !m)} data-testid="more-controls">
+            More controls <ChevronDown aria-hidden className={cn("h-4 w-4", more && "rotate-180")} />
+          </Button>
+        </div>
+      ) : handZoom && <HandZoomControls view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact={compact} />}
+      {practice && <div className="flex items-center gap-2 rounded-2xl bg-surface p-2" role="toolbar" aria-label="Playback">{play}{speeds}</div>}
       {flags && lowList.length > 0 && <p className="rounded-xl bg-retry-bg px-4 py-2 text-sm text-retry-ink" data-testid="fidelity-low-list"><strong>Low accuracy:</strong> {lowList.join(", ")}. The 3D signer may show {lowList.length > 1 ? "these" : "this one"} wrong.</p>}
-      <div className="relative pb-1">
-        <input type="range" min={0} max={Math.max(0, T - 1)} step={1} value={Math.round(t)} aria-label="Position"
-          aria-valuetext={cur ? `${cur.kind === "letter" ? `Letter ${cur.label}` : cur.label}, sign ${clipIdx + 1} of ${clips.length}` : undefined}
-          onChange={(e) => { seek(Number(e.target.value)); setPlaying(false); }} className="w-full accent-brand-700" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1">
-          {signSegs.map((s, i) => <span key={i} className={cn("absolute h-1 rounded-full", i === clipIdx ? "bg-brand-700" : "bg-brand-200")}
-            style={{ left: `${(s.start / Math.max(1, T - 1)) * 100}%`, width: `${((Math.min(s.end, T - 1) - s.start) / Math.max(1, T - 1)) * 100}%` }} />)}
+      {practice ? (
+        <div id={moreId} hidden={!more} className="space-y-3" data-testid="player-more">
+          <div className="flex flex-wrap items-center gap-2">
+            {signer}
+            {handZoom && <HandZoomControls part="rest" view={handView} onChange={onHand} move={handMove} onMove={setHandMove} compact />}
+          </div>
+          {timeline}
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-2" role="toolbar" aria-label="Playback">
-        <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(-1)} aria-label="Previous sign"><ChevronsLeft aria-hidden /></Button>
-        <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(-1)} aria-label="Previous keyframe"><ChevronLeft aria-hidden /></Button>
-        <Button variant="ghost" size="icon" className={ib} onClick={() => goFrame(-1)} aria-label="Previous frame" data-testid="prev-frame"><StepBack aria-hidden /></Button>
-        <Button size="icon" className="h-14 w-14" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} data-testid="play">
-          {playing ? <Pause aria-hidden /> : <Play aria-hidden />}</Button>
-        <Button variant="ghost" size="icon" className={ib} onClick={() => goFrame(1)} aria-label="Next frame" data-testid="next-frame"><StepForward aria-hidden /></Button>
-        <Button variant="ghost" size="icon" className={ib} onClick={() => goKey(1)} aria-label="Next keyframe" data-testid="next-key"><ChevronRight aria-hidden /></Button>
-        <Button variant="ghost" size="icon" className={ib} onClick={() => goSign(1)} aria-label="Next sign" data-testid="next-sign"><ChevronsRight aria-hidden /></Button>
-        <Button variant="ghost" size="icon" className={ib} onClick={repeatSign} aria-label="Repeat this sign" data-testid="repeat-sign"><Repeat1 aria-hidden /></Button>
-        <Button variant="ghost" className={tog(loop)} onClick={() => setLoop((l) => !l)} aria-pressed={loop} data-testid="loop"><Repeat aria-hidden className="h-5 w-5" />Loop</Button>
-        <div role="radiogroup" aria-label="Speed" className={GROUP} data-testid="speed">
-          {SPEEDS.map((s) => <button key={s} type="button" role="radio" aria-checked={speed === s} onClick={() => setSpeed(s)} data-testid={`speed-${s}`}
-            className={cn(segment(speed === s), "min-h-10 tabular-nums")}>{s}×</button>)}
-        </div>
-        <label className={cn("flex cursor-pointer items-center rounded-xl text-sm font-medium text-brand-900", tog(step))}>
-          <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={step} onChange={(e) => setStep(e.target.checked)} data-testid="step-mode" /><Footprints aria-hidden className="h-5 w-5" />Step by step</label>
-        <label className={cn("flex cursor-pointer items-center rounded-xl text-sm font-medium text-brand-900", tog(mirror))}>
-          <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={mirror} onChange={(e) => setMirror(e.target.checked)} data-testid="mirror" /><FlipHorizontal2 aria-hidden className="h-5 w-5" />Mirror</label>
-        {reference && <Button variant="ghost" className={tog(compare)} onClick={() => setCompare((c) => !c)} aria-pressed={compare} data-testid="compare"><Film aria-hidden className="h-5 w-5" />Reference video</Button>}
-      </div>
+      ) : timeline}
       {step && hint && (
         <aside className="hl space-y-1 rounded-xl px-4 py-3" aria-label="What to watch" data-testid="watch-panel">
           <p className="font-semibold">What to watch{cur ? ` — ${cur.kind === "letter" ? `letter ${cur.label}` : cur.label}` : ""}</p>

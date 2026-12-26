@@ -1,0 +1,75 @@
+/**
+ * Distribución de una práctica con cámara (§6.4 del documento de práctica manos libres). Desde 1024 px, la cámara y su barra a la izquierda y la
+ * referencia a la derecha; entre 768 y 1023, todo en una columna; en menos, igual, con la referencia plegada en "Show me how".
+ */
+import { ChevronDown } from "lucide-react";
+import { type ReactNode, useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEmbedded } from "@/lib/embed";
+import { cn } from "@/lib/utils";
+import { PracticeTabs } from "@/routes/PracticeTabs";
+import { Button } from "./ui/button";
+
+const SIDE = "(min-width: 64rem)", STACK = "(min-width: 48rem)";
+type Mode = "side" | "stack" | "fold";
+const mode = (): Mode => (matchMedia(SIDE).matches ? "side" : matchMedia(STACK).matches ? "stack" : "fold");
+const watch = (f: () => void) => {
+  const q = [SIDE, STACK].map((x) => matchMedia(x));
+  for (const m of q) m.addEventListener("change", f);
+  return () => { for (const m of q) m.removeEventListener("change", f); };
+};
+
+interface Props {
+  title: ReactNode;
+  /** descarga, errores */
+  gate?: ReactNode;
+  /** la cámara con su barra */
+  stage: ReactNode;
+  /** debajo de la barra: devolución, avisos, ajustes */
+  children?: ReactNode;
+  /** el avatar con la letra o la seña. Sin él, lo de abajo ocupa su lugar */
+  reference?: ReactNode;
+  /** al subir, despliega la referencia (botón de cámara lenta) */
+  reveal?: number;
+}
+export function PracticeLayout({ title, gate, stage, children, reference, reveal = 0 }: Props) {
+  const m = useSyncExternalStore(watch, mode), embedded = useEmbedded();
+  const [open, setOpen] = useState(false), id = useId();
+  useEffect(() => { if (reveal > 0) setOpen(true); }, [reveal]);
+  const shown = m !== "fold" || open;
+  return (
+    <div className={cn("space-y-4", !embedded && "lg:-mt-4")}>
+      <PracticeTabs />
+      {title}
+      {gate}
+      <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-testid="practice-layout" data-mode={m}>
+        <div className="min-w-0 space-y-4">{stage}{reference && children}</div>
+        <div className="min-w-0 space-y-3">
+          {reference ? (
+            <>
+              {m === "fold" && (
+                <Button variant="outline" className="w-full" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-testid="show-me-how">
+                  Show me how <ChevronDown aria-hidden className={cn("h-5 w-5", open && "rotate-180")} />
+                </Button>
+              )}
+              {/* plegada no existe: el avatar no gasta batería ni le quita cuadros a la cámara. `key`: el lienzo toma su tamaño al crearse */}
+              <div id={id} key={m} hidden={!shown}>{shown && reference}</div>
+            </>
+          ) : <div className="space-y-4">{children}</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Debajo de la cámara: avance y último tiempo a la izquierda; los botones, a la derecha. El de ajustar el recuadro lo añade `CameraStage`. */
+export function SessionBar({ progress, last, children }: { progress?: ReactNode; last?: ReactNode; children?: ReactNode }) {
+  return (
+    <>
+      <div className="mr-auto flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1 tabular-nums">
+        {progress && <div data-testid="session-progress">{progress}</div>}
+        {last && <p data-testid="session-last" className="text-muted">{last}</p>}
+      </div>
+      {children}
+    </>
+  );
+}

@@ -66,6 +66,9 @@
   --text-body: 1rem;                                     --text-body--line-height: 1.55;    --text-body--font-weight: 400;
   /* estado dentro de la cámara: crece con ella (`@container`) para leerse a 2 m */
   --text-state: clamp(1.125rem, 4.4cqw, 2rem);           --text-state--line-height: 1.2;    --text-state--font-weight: 650;
+  /* la letra y la palabra dentro de la cámara: además, medidas según su ancho */
+  --text-target-cam: min(var(--text-target), 26cqw);     --text-target-cam--line-height: 1;     --text-target-cam--font-weight: 800;
+  --text-word-cam: min(var(--text-word), 10cqw);         --text-word-cam--line-height: 1.05;    --text-word-cam--font-weight: 750;
   --text-label: 0.875rem;                                --text-label--line-height: 1.4;    --text-label--font-weight: 550;
   /* radios: 2xl (1rem) tarjetas, cámara y visor; xl (0,75rem) botones y campos; lg (0,5rem) dentro de un grupo; full solo etiquetas de estado y pestañas */
   /* la única sombra: lo que flota. Lo fijo lleva borde `line` */

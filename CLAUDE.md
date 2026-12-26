@@ -32,6 +32,7 @@ node tools/audit/cargador.mjs candidato.ts comparar   # avatar anterior contra a
 node tools/audit/validar_glb.mjs          # validador de Khronos sobre los GLB activos, o los que se le pasen
 node ml/capturas.mjs despues              # pantallas de práctica en cuatro tamaños, con cámara sintética y `pnpm dev` abierto (~1,5 min); en ml/registro/capturas/ (fuera de git)
 node ml/capturas.mjs <carpeta> --estados    # los estados de la cámara (/dev/stage) sobre blanco, negro y detalle (~15 s)
+node ml/capturas.mjs <carpeta> --practica   # solo las cuatro prácticas (~50 s); con --vertical, con cámara vertical, como la de un celular
 node ml/capturas.mjs <carpeta> --rutas      # todas las rutas de a11y.spec.ts en los mismos tamaños (~1,5 min); avisa de textos cortados y páginas desbordadas
 node tools/icons/generar.mjs              # PNG de la foca desde apps/web/public/favicon.svg; solo si cambia ese archivo
 node ml/rendimiento.mjs a.json b.json c.json   # mediana de varias corridas de perf.people.spec.ts; línea base en ml/rendimiento.json
@@ -61,6 +62,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Modo supervisión: fichas, ciclo y caducidad (D-I8-63) | `apps/api/signseal_api/review*.py`, `packages/contracts/schemas/signseal-review-1.schema.json`; datos en `apps/api/var/` |
 | Práctica manos libres: recuadro, mano abierta, sostén, metrónomo, mejora y sesión (criterios en D-ML-01 y D-ML-03) | `apps/web/src/lib/{roi,openHand,hold,beats,improvement}.ts`, `apps/web/src/store/roi.ts`, `apps/web/src/machines/session.ts`; tareas en `CLAUDE_SIGNSEAL_MANOS_LIBRES.md` y `ml/` |
 | Recuadro en pantalla y estados de la cámara (criterios en D-ML-05): `useHandBox` lo guarda y se lo pasa al motor; el filtro está en `LettersEngine.setBox` | `apps/web/src/lib/{useHandBox,stage,useLetters}.ts`, `apps/web/src/components/{CameraStage,HandBox}.tsx`, `packages/vision/src/letters.ts`; E2E en `e2e/practica_recuadro.spec.ts` |
+| Distribución de las prácticas (criterios en D-ML-06): columnas, barra de sesión y "Show me how"; controles plegados con `practice` en `SignPlayer` | `apps/web/src/components/{PracticeLayout,CameraStage,SignPlayer}.tsx`; E2E en `e2e/practica_distribucion.spec.ts`, que mide posiciones |
 | Sistema visual: colores, letra, radios, movimiento y foca (D-ML-04) | `apps/web/src/styles/app.css`, `apps/web/src/components/{ui/,Seal.tsx}`; tablas en `docs/tokens_y_contraste.md` |
 | Rutina I8 y tareas | `CLAUDE_SIGNSEAL_ROUTINE.md`, `i8/` |
 | Python con MediaPipe | `/home/seven/asl/.venv/bin/python`; el de la API es `apps/api/.venv` |

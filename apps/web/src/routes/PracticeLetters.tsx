@@ -1,11 +1,13 @@
 import { useMachine } from "@xstate/react";
 import { Link, useSearch } from "@tanstack/react-router";
+import { Pause } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LETTERS24 } from "@signseal/asl-core";
 import { CameraStage } from "@/components/CameraStage";
 import { Feedback } from "@/components/Feedback";
 import { HandAlert } from "@/components/HandAlert";
+import { PracticeLayout, SessionBar } from "@/components/PracticeLayout";
 import { ReportProblem } from "@/components/ReportProblem";
 import { logLetter } from "@/lib/logBuilders";
 import { RuntimeGate } from "@/components/RuntimeGate";
@@ -21,7 +23,6 @@ import { useHandBox } from "@/lib/useHandBox";
 import { useLettersEngine } from "@/lib/useLetters";
 import { useRuntime } from "@/lib/useRuntime";
 import { practiceMachine } from "@/machines/practice";
-import { PracticeTabs } from "./PracticeTabs";
 
 export default function PracticeLetters() {
   const search = useSearch({ strict: false }) as { letter?: string };
@@ -48,6 +49,7 @@ export function LetterPracticeView({ initial, pick = randomLetter, onResult, ava
   const [state, send] = useMachine(practiceMachine, { input: { target: initial, timeoutMs: 7000 } });
   const [handAlert, setHandAlert] = useState(false);
   const target = state.context.target;
+  const [signed, setSigned] = useState(0), [last, setLast] = useState<{ letter: string; s: number } | null>(null);      // de esta visita; no se guardan
   const box = useHandBox(handBox, video, rt, engine, {
     pause: () => { const running = state.matches("attempting"); if (running) send({ type: "STOP" }); return running; },
     resume: () => send({ type: "START" }),
@@ -67,6 +69,7 @@ export function LetterPracticeView({ initial, pick = randomLetter, onResult, ava
     const r = state.context.result;
     if (r && rt.runtime.current) void logLetter(engine, rt.runtime.current, "letters", target, r, engine.elapsed, alert).then(setLogId);
     if (r) onResult?.(r, target, alert);
+    if (state.matches("success")) { setSigned((n) => n + 1); if (state.context.seconds !== null) setLast({ letter: LETTERS24[target], s: state.context.seconds }); }
   }, [engine, state.value]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const res = state.context.result;
@@ -78,41 +81,39 @@ export function LetterPracticeView({ initial, pick = randomLetter, onResult, ava
   const left = useSettings((s) => s.dominantHand) === "left";
   const pre = watchPairFor(LETTERS24[target]);
 
+  const waiting = state.matches("waiting"), attempting = state.matches("attempting"), done = !!res && (state.matches("success") || state.matches("feedback"));
   return (
-    <div className="space-y-6">
-      <PracticeTabs />
-      <h1 className="text-title">{avatar ? "Practice letters" : t("practice.letters")}</h1>
-      <RuntimeGate state={rt.state} retry={rt.retry} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <CameraStage video={video} state={letterStage(state.matches("attempting") ? "attempt" : state.matches("success") ? "success" : state.matches("feedback") ? "miss" : "idle", seen, LETTERS24[target])}
-          item={LETTERS24[target]} box={box} seen={seen} tele={rt.tele} />
-        <section aria-labelledby="target-h" className="space-y-4">
-          <h2 id="target-h" className="text-heading">{t("practice.target")}: {LETTERS24[target]}</h2>
-          {ref && !avatar && <div className="w-40" data-testid="reference"><HandViewer points={ref.mano} mode="3d" mirrored={left} label={`${t("practice.reference")}: ${LETTERS24[target]}`} /></div>}
-          {avatar && <div data-testid="avatar-help"><p className="mb-1 text-sm font-medium text-muted">The signer shows it:</p><LetterAvatar text={LETTERS24[target]} rate={1} zoom seekClip={{ i: 0, n: target }} /></div>}
-          {pre && !res && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pre}`) })}</Notice>}
-          <p className="text-sm"><Link to="/learn/letters/$letter" params={{ letter: LETTERS24[target] }} className="underline underline-offset-2">{t("learn.title")}: {LETTERS24[target]}</Link></p>
-          {state.matches("waiting") && (
-            <Button size="lg" disabled={rt.state.status !== "ready" || box?.adjusting} onClick={() => send({ type: "START" })} data-testid="start">{t("practice.start")}</Button>
-          )}
-          {state.matches("attempting") && (
-            <Notice>{live?.motivo ? t(`practice.live.${live.motivo}`, { defaultValue: t("practice.hold") }) : t("practice.hold")}</Notice>
-          )}
-          {res && (state.matches("success") || state.matches("feedback")) && (
-            <>
-              <Feedback d={res} otherLabel={otherLetter} hint={hint ? t(`practice.hint.${hint}`) : null}
-                otherLink={otherLetter && <Link to="/learn/letters/$letter" params={{ letter: otherLetter }} className="inline-flex min-h-12 items-center underline underline-offset-2">{t("practice.seeOther", { other: otherLetter })}</Link>} />
-              <div className="flex flex-wrap gap-3">
+    <PracticeLayout title={<h1 className="text-title">{avatar ? "Practice letters" : t("practice.letters")}</h1>} gate={<RuntimeGate state={rt.state} retry={rt.retry} />}
+      stage={
+        <CameraStage video={video} state={letterStage(attempting ? "attempt" : state.matches("success") ? "success" : state.matches("feedback") ? "miss" : "idle", seen, LETTERS24[target])}
+          item={LETTERS24[target]} box={box} seen={seen} tele={rt.tele} bar={
+            <SessionBar progress={t("practice.bar.signed", { count: signed })} last={last && t("practice.bar.last", { item: last.letter, s: last.s.toFixed(1) })}>
+              {waiting && <Button size="lg" disabled={rt.state.status !== "ready" || box?.adjusting} onClick={() => send({ type: "START" })} data-testid="start">{t(state.context.attempts ? "practice.bar.resume" : "practice.start")}</Button>}
+              {attempting && <Button variant="outline" onClick={() => send({ type: "STOP" })} data-testid="pause"><Pause aria-hidden className="h-5 w-5" /> {t("practice.bar.pause")}</Button>}
+              {done && <>
                 <Button disabled={box?.adjusting} onClick={() => send({ type: "NEXT", target: pick(target) })} data-testid="next">{t("practice.next")}</Button>
                 <Button variant="outline" disabled={box?.adjusting} onClick={() => send({ type: "RETRY" })}>{t("practice.retry")}</Button>
-              </div>
-              <ReportProblem key={logId ?? "none"} attemptId={logId} />
-            </>
-          )}
-          <HandAlert show={handAlert} />
-          <p className="text-sm text-muted">{t("practice.privacyShort")}</p>
-        </section>
-      </div>
-    </div>
+              </>}
+            </SessionBar>} />
+      }
+      reference={avatar
+        ? <div data-testid="avatar-help"><LetterAvatar text={LETTERS24[target]} rate={1} zoom seekClip={{ i: 0, n: target }} /></div>
+        : ref && <div className="w-40" data-testid="reference"><HandViewer points={ref.mano} mode="3d" mirrored={left} label={`${t("practice.reference")}: ${LETTERS24[target]}`} /></div>}>
+      <h2 className="sr-only">{t("practice.target")}: {LETTERS24[target]}</h2>
+      {attempting && <Notice>{live?.motivo ? t(`practice.live.${live.motivo}`, { defaultValue: t("practice.hold") }) : t("practice.hold")}</Notice>}
+      {done && (
+        <>
+          <Feedback d={res} otherLabel={otherLetter} hint={hint ? t(`practice.hint.${hint}`) : null}
+            otherLink={otherLetter && <Link to="/learn/letters/$letter" params={{ letter: otherLetter }} className="inline-flex min-h-12 items-center underline underline-offset-2">{t("practice.seeOther", { other: otherLetter })}</Link>} />
+          <ReportProblem key={logId ?? "none"} attemptId={logId} />
+        </>
+      )}
+      {pre && !res && <Notice tone="amber" data-testid="watch-pair">{t("practice.watch", { hint: t(`practice.hint.${pre}`) })}</Notice>}
+      <HandAlert show={handAlert} />
+      <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+        <Link to="/learn/letters/$letter" params={{ letter: LETTERS24[target] }} className="text-ink underline underline-offset-2">{t("learn.title")}: {LETTERS24[target]}</Link>
+        <span>{t("practice.privacyShort")}</span>
+      </p>
+    </PracticeLayout>
   );
 }

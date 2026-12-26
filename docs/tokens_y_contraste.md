@@ -44,6 +44,7 @@ Atkinson Hyperlegible Next 5.3.1, una sola familia, servida desde el mismo orige
 | Clase | Tamaño / interlineado | Peso | Uso |
 |---|---|---|---|
 | `text-target` | 5 a 10rem / 1 | 800 | Letra que hay que hacer, centrada en una caja de `1.1em` |
+| `text-target-cam`, `text-word-cam` | Lo mismo, hasta 26 % y 10 % del ancho de la cámara | 800 y 750 | La letra o la palabra dentro de la cámara: en una vertical, no llega al recuadro |
 | `text-word` | 2,25 a 4rem / 1,05 | 750 | Palabra que hay que hacer |
 | `text-title` | 1,75 a 2,5rem / 1,15 | 700 | Título de página |
 | `text-heading` | 1,25rem / 1,3 | 650 | Sección |

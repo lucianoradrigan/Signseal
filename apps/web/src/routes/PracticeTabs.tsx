@@ -17,7 +17,7 @@ export function PracticeTabs() {
       {SPELLING_TABS.map(([to, label], i) => (
         <span key={to} className="contents">
           {i === 2 && <span aria-hidden className="mx-1 h-6 w-px bg-line" />}
-          <Link to={to} activeOptions={{ exact: true }} className="inline-flex min-h-12 items-center rounded-full border border-line px-4 font-medium hover:bg-brand-100"
+          <Link to={to} activeOptions={{ exact: true, includeSearch: false }} className="inline-flex min-h-12 items-center rounded-full border border-line px-4 font-medium hover:bg-brand-100"
             activeProps={{ className: `border-transparent ${CHOSEN}`, "aria-current": "page" }}>{label}</Link>
         </span>
       ))}

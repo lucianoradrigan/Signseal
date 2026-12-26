@@ -1,0 +1,165 @@
+import type { Page } from "@playwright/test";
+import { conVista, expect, test } from "./avatars";
+
+/**
+ * Distribución de las pantallas de práctica (M05, §6.4): se miden las posiciones en los cuatro tamaños de M01. Nada se tapa ni se desborda, y en una
+ * laptop de 1366×768 la cámara, la letra y la referencia con sus controles caben sin desplazar la página.
+ */
+const TAMANOS = [[1440, 900, "side"], [1366, 768, "side"], [820, 1180, "stack"], [390, 844, "fold"]] as const;
+const RUTAS = ["/practice/letters?letter=W", "/practice/speed", "/practice/spell", "/practice/words?sign=ASLLEX:A_01_027"] as const;
+interface Caja { x: number; y: number; r: number; b: number }
+
+test.describe.configure({ mode: "parallel" });          // con --workers=3 van varias a la vez; con uno, en orden
+async function abrir(page: Page, ruta: string) {
+  await page.goto(ruta);
+  if (ruta.includes("/words")) {
+    const bajar = page.getByTestId("words-download"), barra = page.getByTestId("session-bar");
+    await expect(bajar.or(barra).first()).toBeVisible();
+    if (await bajar.isVisible()) await bajar.getByRole("button").click();
+  }
+  await expect(page.getByTestId("start")).toBeEnabled({ timeout: 120_000 });
+  if (!ruta.includes("/words")) await expect(page.getByTestId("state-frame")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+const listo = (page: Page) => expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 90_000 });
+
+/** lo que está mal en la pantalla: páginas más anchas que la ventana, textos cortados, botones tapados y piezas que se pisan */
+const defectos = (page: Page) => page.evaluate(() => {
+  const mal: string[] = [], W = document.documentElement.clientWidth, H = innerHeight, y0 = scrollY;
+  const caja = (e: Element) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom }; };
+  const id = (x: string) => document.querySelector(`[data-testid="${x}"]`);
+  if (document.documentElement.scrollWidth > W) mal.push(`la página mide ${document.documentElement.scrollWidth} px de ancho`);
+  // piezas que no pueden pisarse
+  const video = document.querySelector("video")!, grupos: [string, Element | null][][] = [
+    [["cámara", video], ["barra", id("session-bar")], ["referencia", id("sign-player")], ["mostrar", id("show-me-how")]],
+    [["letrero", id("stage-state")], ["letra", id("target-letter")?.parentElement ?? id("target-word")?.parentElement ?? null], ["recuadro", id("state-frame")]],
+    [...(id("session-bar")?.querySelectorAll("button, [data-testid=session-progress], [data-testid=session-last]") ?? [])].map((e) => [e.textContent!, e] as [string, Element]),
+  ];
+  for (const g of grupos) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) {
+    if (!g[i][1] || !g[j][1]) continue;
+    const a = caja(g[i][1]!), b = caja(g[j][1]!), dx = Math.min(a.r, b.r) - Math.max(a.x, b.x), dy = Math.min(a.b, b.b) - Math.max(a.y, b.y);
+    if (dx > 1 && dy > 1) mal.push(`${g[i][0]} y ${g[j][0]} se pisan ${dx.toFixed(0)}×${dy.toFixed(0)} px`);
+  }
+  // lo que va dentro de la cámara está entero dentro de ella
+  const v = caja(video);
+  for (const [n, e] of grupos[1]) if (e) { const c = caja(e); if (c.x < v.x - 1 || c.y < v.y - 1 || c.r > v.r + 1 || c.b > v.b + 1) mal.push(`${n} se sale de la cámara`); }
+  // cada control se puede tocar en su centro y su texto cabe
+  for (const e of document.querySelectorAll<HTMLElement>("[data-testid=practice-layout] :is(button, select, a, input)")) {
+    if (!e.checkVisibility()) continue;
+    e.scrollIntoView({ block: "center" });
+    const c = caja(e), top = document.elementFromPoint((c.x + c.r) / 2, (c.y + c.b) / 2), quien = `${e.tagName.toLowerCase()} "${(e.getAttribute("aria-label") ?? e.textContent ?? "").slice(0, 30)}"`;
+    // un botón deshabilitado no recibe el toque: lo recibe lo que tiene detrás
+    if (!(e as HTMLButtonElement).disabled && (!top || !(e.contains(top) || top.contains(e) && top.tagName === "LABEL"))) mal.push(`${quien} está tapado por ${top?.tagName} "${top?.textContent?.slice(0, 20)}"`);
+    if (c.x < 0 || c.r > W + 0.5) mal.push(`${quien} se sale de la pantalla`);
+    if (["BUTTON", "SELECT"].includes(e.tagName) && e.scrollWidth > e.clientWidth + 1) mal.push(`${quien}: no cabe el texto`);
+    if (e.tagName === "BUTTON" && (c.b - c.y < 43.5 || c.r - c.x < 40)) mal.push(`${quien} mide ${(c.r - c.x).toFixed(0)}×${(c.b - c.y).toFixed(0)}`);
+  }
+  scrollTo(0, y0);
+  return H ? mal : ["sin ventana"];
+});
+/** tras cambiar el tamaño de la ventana, el recuadro y el modo se recalculan un cuadro después */
+const asentado = (page: Page, nombre: string) => expect.poll(() => defectos(page), { message: nombre, timeout: 5000 }).toEqual([]);
+/** entero en la ventana, sin desplazar */
+async function aLaVista(page: Page, selector: string, nombre: string) {
+  expect(await page.evaluate(() => scrollY), "sin desplazar").toBe(0);
+  const xs = await page.locator(selector).evaluateAll((es) => es.map((e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom }; })) as Caja[], v = page.viewportSize()!;
+  expect(xs.length, nombre).toBeGreaterThan(0);
+  for (const c of xs) { expect(c.y, nombre).toBeGreaterThanOrEqual(0); expect(c.b, `${nombre}: termina en ${c.b.toFixed(0)}`).toBeLessThanOrEqual(v.height); expect(c.r, nombre).toBeLessThanOrEqual(v.width); }
+}
+
+for (const [width, height, modo] of TAMANOS) for (const ruta of RUTAS) {
+  test(`${width}×${height} ${ruta.split("?")[0]}: nada se tapa ni se desborda`, async ({ page }) => {
+    await conVista(page, "woman");
+    await page.setViewportSize({ width, height });
+    await abrir(page, ruta);
+    await expect(page.getByTestId("practice-layout")).toHaveAttribute("data-mode", modo);
+    // sin desplazar, en todos los tamaños: la cámara con lo que hay que hacer, y el botón para empezar
+    await aLaVista(page, "video", "cámara"); await aLaVista(page, "[data-testid=target-letter], [data-testid=target-word]", "letra"); await aLaVista(page, "[data-testid=start]", "botón de empezar");
+    if (modo === "fold") {
+      await expect(page.getByTestId("sign-player")).toHaveCount(0);            // plegada no se dibuja
+      expect(await defectos(page)).toEqual([]);
+      await page.getByTestId("show-me-how").click();
+      await expect(page.getByTestId("show-me-how")).toHaveAttribute("aria-expanded", "true");
+    }
+    await listo(page);
+    expect(await defectos(page)).toEqual([]);
+    if (modo === "side") {
+      await aLaVista(page, "[data-testid=sign-player] canvas", "referencia"); await aLaVista(page, "[data-testid=session-bar]", "barra");
+      await aLaVista(page, "[data-testid=hand-camera], [data-testid=play], [data-testid=speed], [data-testid=more-controls]", "controles de la referencia");
+    }
+    // en marcha: aparecen "Pause" o "Stop" y los avisos
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.getByTestId("start").click();
+    await expect(page.getByTestId("start")).toHaveCount(0);
+    expect(await defectos(page)).toEqual([]);
+    await page.getByTestId("more-controls").click();
+    expect(await defectos(page)).toEqual([]);
+  });
+}
+
+test("con el resultado de un intento, los botones siguen junto a la cámara", async ({ page }) => {
+  await conVista(page, "woman");
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await abrir(page, "/practice/letters?letter=F");
+  await page.getByTestId("start").click();
+  await expect(page.getByTestId("feedback")).toBeVisible({ timeout: 30_000 });
+  await aLaVista(page, "[data-testid=next]", "siguiente"); await aLaVista(page, "[data-testid=feedback]", "devolución");
+  for (const [w, h] of [[1366, 768], [390, 844]]) { await page.setViewportSize({ width: w, height: h }); await asentado(page, `${w}×${h}`); }
+});
+
+test("una palabra propia de 10 letras cabe sin pisar el recuadro ni salirse de la barra", async ({ page }) => {
+  await conVista(page, "woman");
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await abrir(page, "/practice/spell");
+  await page.getByTestId("spell-custom").fill("BACKGROUND"); await page.getByTestId("spell-use").click();
+  await expect(page.getByTestId("target-letter")).toHaveText("BACKGROUND");
+  for (const [w, h] of TAMANOS) { await page.setViewportSize({ width: w, height: h }); await asentado(page, `${w}×${h}`); }
+});
+
+for (const [width, height] of TAMANOS) test(`cámara vertical en ${width}×${height}: escenario 3:4, entero a la vista y sin pisarse (H19)`, async ({ page }) => {
+  await conVista(page, "woman");
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const c = document.createElement("canvas"), g = c.getContext("2d")!; c.width = 540; c.height = 960;
+      setInterval(() => { g.fillStyle = "#888"; g.fillRect(0, 0, 540, 960); }, 33);
+      return c.captureStream(30);
+    };
+  });
+  await page.setViewportSize({ width, height });
+  await abrir(page, "/practice/letters?letter=W");
+  await expect.poll(async () => { const b = (await page.locator("video").boundingBox())!; return b.width / b.height; }).toBeCloseTo(0.75, 2);
+  await aLaVista(page, "video", "cámara"); await aLaVista(page, "[data-testid=start]", "botón de empezar");
+  expect(await defectos(page)).toEqual([]);
+});
+
+test("los controles plegados existen y solo se pliegan en la práctica", async ({ page }) => {
+  await conVista(page, "woman");
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await abrir(page, "/practice/letters?letter=F"); await listo(page);
+  const plegados = ["view-select", "prev-frame", "next-sign", "loop", "step-mode", "mirror", "hand-follow", "hand-zoom-in"];
+  for (const x of ["play", "speed", "hand-view-front", "hand-view-side", "hand-view-palm", "hand-view-back", "hand-view-top"]) await expect(page.getByTestId(x), x).toBeVisible();
+  for (const x of plegados) await expect(page.getByTestId(x), x).toBeHidden();
+  await page.getByTestId("more-controls").focus(); await page.keyboard.press("Enter");
+  for (const x of plegados) await expect(page.getByTestId(x), x).toBeVisible();
+  await page.getByTestId("view-select").selectOption("man"); await expect(page.getByTestId("sign-player")).toHaveAttribute("data-view", "man");
+  for (const r of ["/spelling", "/look-up?q=thank%20you"]) {
+    await page.goto(r); await listo(page);
+    await expect(page.getByTestId("more-controls")).toHaveCount(0);
+    for (const x of ["play", "speed", "view-select", "loop", "step-mode"]) await expect(page.getByTestId(x), `${r} ${x}`).toBeVisible();
+  }
+});
+
+test("pausa: en letras sigue la misma letra y no cuenta como fallo; en velocidad se conserva la ronda", async ({ page }) => {
+  await conVista(page, "woman");
+  await abrir(page, "/practice/letters?letter=F");
+  await page.getByTestId("start").click(); await page.getByTestId("pause").click();
+  await expect(page.getByTestId("start")).toHaveText("Resume"); await page.waitForTimeout(7500);              // más que el límite de 7 s
+  await expect(page.getByTestId("feedback")).toHaveCount(0); await expect(page.getByTestId("target-letter")).toHaveText("F");
+  await page.getByTestId("start").click(); await expect(page.getByTestId("feedback")).toBeVisible({ timeout: 30_000 });
+  await abrir(page, "/practice/speed");
+  await expect(page.getByTestId("session-progress")).toHaveText("0 of 5");
+  await page.getByTestId("start").click(); await expect(page.getByTestId("session-progress")).toHaveText("1 of 5", { timeout: 40_000 });
+  await page.getByTestId("pause").click(); await page.getByTestId("start").click();
+  await expect(page.getByTestId("pause")).toBeVisible();
+  expect(await page.getByTestId("session-progress").textContent(), "en el acto: una ronda reiniciada volvería a 1 de 5 sola").toBe("1 of 5");
+});

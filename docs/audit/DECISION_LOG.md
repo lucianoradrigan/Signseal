@@ -1325,6 +1325,20 @@ Los puntos 1, 3, 4, 6 y 9 los nota la persona: están en `ml/PENDIENTES.md`.
 10. **Ajustar sin arrastrar** (WCAG 2.5.7): tocar otro sitio lleva el recuadro allí, y hay botones para agrandar y achicar. No estaban pedidos.
 11. **`?roi=crop` no se hizo.** Es opcional en §5.1.
 
+## D-ML-06 — Distribución de la práctica: lo que el documento dejaba abierto (M05, 2026-12-26)
+
+Los puntos 1, 2, 3, 4 y 5 los nota la persona: están en `ml/PENDIENTES.md`.
+
+1. **"Adjust box" va en la barra, no sobre la cámara.** §6.4 lo nombra en los dos sitios. Sobre la cámara pisaba la esquina del recuadro en 1366 y 390 px. En la barra del celular queda solo el ícono, con su nombre para lectores de pantalla.
+2. **Acercamiento de la mano en las cuatro prácticas.** Las vistas Front, Side, Palm, Back y Top que pide §6.4 son las de ese recuadro, y solo lo tenía Practice letters. Cuesta un segundo lienzo.
+3. **El selector Woman / Man va en "More controls".** §6.4 enumera lo que queda a la vista, y no está. El nombre de la seña y "Not reviewed yet" sí se quedan.
+4. **La palabra entera se ve en la cámara antes de empezar** a deletrear; en marcha, la letra. Si es larga, se achica para no llegar al recuadro.
+5. **"Pause" en letras, Letter speed y Word practice** detiene el intento sin contarlo como fallo. En Practice words sigue "Stop" (M08), y en la ronda de 30 s no hay pausa, porque su reloj no se detiene.
+6. **Alto de la cámara:** 58 % de la ventana, 52 % si es vertical, y nunca menos de 240 px. Se limita con el ancho, para no recortar más la imagen.
+7. **Plegada, la referencia no existe:** en un celular el avatar no gasta batería ni le quita cuadros a la cámara hasta tocar "Show me how".
+8. **La letra y la palabra también miden según el ancho de la cámara** (`--text-target-cam`, `--text-word-cam`). En una vertical, el tamaño de §6.1 llegaría al recuadro.
+9. **"0 signed" y el último tiempo** son de la visita: no se guardan. Los guarda M07.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -13,14 +13,20 @@ type Change = (f: (v: HandView) => HandView) => void;
 /** una flecha gira la cámara alrededor de la mano o, en modo "Move", la desplaza */
 const arrow = (dx: number, dy: number, move: boolean) => (v: HandView) => (move ? pan(v, dx * SHIFT, dy * SHIFT) : turn(v, dx * TURN, dy * TURN));
 
-export function HandZoomControls({ view, onChange, move, onMove, compact }: { view: HandView; onChange: Change; move: boolean; onMove: (m: boolean) => void; compact: boolean }) {
+/** `part`: en la práctica, las vistas quedan a la vista y lo demás va en "More controls" */
+export function HandZoomControls({ view, onChange, move, onMove, compact, part }: { view: HandView; onChange: Change; move: boolean; onMove: (m: boolean) => void; compact: boolean; part?: "views" | "rest" }) {
   const ib = "h-11 w-11", verb = move ? "Move" : "Rotate";
+  if (part === "views") return (
+    <div role="group" aria-label="Hand view" className={cn(GROUP, "min-w-0 flex-1 flex-nowrap")} data-testid="hand-camera" data-view={view.view} data-following={isAuto(view) ? "1" : "0"}>
+      {HAND_VIEWS.map((k) => <button key={k} type="button" aria-pressed={view.view === k} onClick={() => onChange(() => autoView(k))} data-testid={`hand-view-${k}`} className={cn(segment(view.view === k), "min-w-0 flex-1 px-0")}>{LABEL[k]}</button>)}
+    </div>
+  );
   return (
-    <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Hand camera" data-testid="hand-camera" data-view={view.view} data-following={isAuto(view) ? "1" : "0"}>
-      <div role="group" aria-label="Hand view" className={GROUP}>
+    <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Hand camera" data-testid={part ? "hand-camera-more" : "hand-camera"} data-view={view.view} data-following={isAuto(view) ? "1" : "0"}>
+      {!part && <div role="group" aria-label="Hand view" className={GROUP}>
         {HAND_VIEWS.map((k) => <button key={k} type="button" aria-pressed={view.view === k} onClick={() => onChange(() => autoView(k))} data-testid={`hand-view-${k}`}
           className={segment(view.view === k)}>{LABEL[k]}</button>)}
-      </div>
+      </div>}
       <Button variant="ghost" className={cn("min-h-11 gap-2 px-3 text-label", isAuto(view) && CHOSEN)} aria-pressed={isAuto(view)} onClick={() => onChange((v) => autoView(v.view))} data-testid="hand-follow"><Hand aria-hidden className="h-5 w-5" />Follow hand</Button>
       <Button variant="ghost" size="icon" className={ib} onClick={() => onChange((v) => zoomBy(v, 1 / ZOOM.step))} aria-label="Zoom out on the hand" data-testid="hand-zoom-out"><ZoomOut aria-hidden /></Button>
       <Button variant="ghost" size="icon" className={ib} onClick={() => onChange((v) => zoomBy(v, ZOOM.step))} aria-label="Zoom in on the hand" data-testid="hand-zoom-in"><ZoomIn aria-hidden /></Button>

@@ -860,3 +860,20 @@
 - **Pruebas:** typecheck y build pasan · unitarias 1 216 y las mismas 3 omitidas · API 131 · analizador 5 · E2E 117 (91 y 26, en dos tandas). `/dev/stage` no aparece en el build. Archivos privados y modelos: mismas huellas.
 - **No cubierto:** cámara real; preajustes sin ajustar con capturas reales; `ready`, `holding` y `paused` no salen todavía en ninguna pantalla (M06); `?roi=crop`, opcional, no se hizo.
 - **Siguiente paso exacto:** M05, distribución de las pantallas de práctica.
+
+## M05 / Práctica manos libres — Distribución de las pantallas de práctica (2026-12-26, `3d8d9ba` → commit de M05)
+
+- **Resultado:** cumple "Listo cuando". Detalle y tabla por punto en `ml/estado/M05.md`.
+- **Cambios:**
+  - `PracticeLayout.tsx`: distribución de §6.4 en las cuatro prácticas y en la prueba guiada, con barra de sesión y "Show me how" en pantallas angostas.
+  - `CameraStage.tsx`: escenario 3:4 con cámara vertical (H19), alto según la ventana, y la palabra dentro de la cámara. "Adjust box" pasa a la barra.
+  - `SignPlayer practice`: controles plegados en "More controls" (H20). Pausa en letras, Letter speed y Word practice.
+  - `ml/capturas.mjs --practica` y `--vertical`. Decisiones en D-ML-06.
+- **Evidencia:**
+  - `practica_distribucion.spec.ts`: 24 pasan; mide posiciones en 1440×900, 1366×768, 820×1180 y 390×844.
+  - 6 errores introducidos a propósito: 5 detectados y, tras corregir la prueba, también el otro.
+  - Capturas de las cuatro prácticas en los cuatro tamaños: 0 textos cortados. También con cámara vertical y de los estados intermedios.
+  - `perf.people.spec.ts`, Word practice con y sin acercamiento de la mano: mismos fps; la decisión sube de 67 a unos 100 ms sin tarjeta gráfica.
+- **Pruebas:** typecheck, contraste y build pasan · unitarias 1 216 y las mismas 3 omitidas · API 131 · analizador 5 · E2E 88 sobre el código final; `zoom`, `compare`, `lookup`, `spelling` y `review`, 45; con video de prueba, 11; con avatares públicos, 29. Archivos privados y modelos: mismas huellas.
+- **No cubierto:** cámara y celular reales; con la mano izquierda la letra sigue tapando parte del recuadro (P-ML-08); rendimiento de letras, sin conclusión (M10).
+- **Siguiente paso exacto:** M06, Practice letters manos libres.

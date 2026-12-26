@@ -60,6 +60,8 @@ for (const [width, height] of TAMANOS) {
     await page.setViewportSize({ width, height });
     for (const r of ["/practice/letters?letter=W", "/practice/spell", "/spelling", "/look-up?q=thank%20you"]) {
       await page.goto(r);
+      // M05: en la práctica la referencia va plegada en el celular, y el selector, en "More controls"
+      if (r.startsWith("/practice")) { if (width < 768) await page.getByTestId("show-me-how").click(); await page.getByTestId("more-controls").click(); }
       await expect(page.getByTestId("player-label").first()).toContainText(/\d\/\d/);
       const n = await caja(page, "player-label"), s = await caja(page, "view-select"), p = await caja(page, "sign-player");
       const junto = Math.min(n.x + n.width, s.x + s.width) - Math.max(n.x, s.x), alto = Math.min(n.y + n.height, s.y + s.height) - Math.max(n.y, s.y);

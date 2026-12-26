@@ -1,5 +1,5 @@
 import { Check, Crop, Hand, type LucideIcon, Pause, RotateCcw, Search, SquareDashed, Timer } from "lucide-react";
-import { type ReactNode, type Ref, type RefObject, useEffect, useRef } from "react";
+import { type ReactNode, type Ref, type RefObject, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { FramingIssue, Telemetry } from "@signseal/vision";
 import type { HandSeen, StageKind, StageState } from "@/lib/stage";
@@ -7,13 +7,16 @@ import type { HandBox } from "@/lib/useHandBox";
 import { useSettings, debugFromUrl } from "@/store/settings";
 import { cn } from "@/lib/utils";
 import { BoxEditor, BoxPanel } from "./HandBox";
+import { Button } from "./ui/button";
 
 interface PlainProps { video: RefObject<HTMLVideoElement | null>; framing?: FramingIssue | null; needs?: "hand" | "full"; children?: ReactNode; tele?: Telemetry | null; overlay?: ReactNode }
 interface PracticeProps {
   /** qué está pasando; null: la cámara todavía no arranca */
   state: StageState | null;
-  /** lo que hay que hacer, en grande */
+  /** lo que hay que hacer, en grande: una letra o una palabra */
   item?: string | null;
+  /** lo que va en la barra de debajo (`SessionBar`); a su derecha se añade "Adjust box" */
+  bar?: ReactNode;
   /** el recuadro ajustable de la mano; sin él, el borde del estado rodea la cámara entera */
   box?: HandBox | null; canAdjust?: boolean;
   /** dónde está la mano, para comprobar el recuadro mientras se ajusta */
@@ -46,11 +49,12 @@ function FramingStage({ video, framing = null, needs = "hand", children, tele, o
 }
 
 /** §5.4: el recuadro de la mano con el estado, qué está pasando y la letra que hay que hacer, todo dentro de la imagen. */
-function PracticeStage({ video, state, item, box, seen, tele, stageRef, canAdjust = true }: Pick<PlainProps, "video" | "tele"> & PracticeProps) {
+function PracticeStage({ video, state, item, box, seen, tele, stageRef, bar, canAdjust = true }: Pick<PlainProps, "video" | "tele"> & PracticeProps) {
   const { t } = useTranslation();
   const debug = useSettings((s) => s.debug) || debugFromUrl();
   /** la barra va en el recuadro, junto a la mano; si está tan arriba que el letrero la taparía, o no hay recuadro, va en el letrero */
   const barInBox = !!box && box.rect.y >= 48;
+  const portrait = usePortrait(video);
   const adjusting = !!box?.adjusting, whole = useRef<HTMLDivElement>(null), opener = useRef<HTMLButtonElement>(null), was = useRef(false);
   useEffect(() => {
     if (adjusting) whole.current?.scrollIntoView({ block: "nearest" });              // la cámara y sus botones, a la vista a la vez
@@ -58,36 +62,63 @@ function PracticeStage({ video, state, item, box, seen, tele, stageRef, canAdjus
     was.current = adjusting;
   }, [adjusting]);
   return (
-    <div ref={whole} className="scroll-mb-4 scroll-mt-20 space-y-3 self-start">
-      <div ref={stageRef} data-testid="camera-stage" data-state={adjusting ? "adjusting" : state?.kind} className="@container relative overflow-hidden rounded-2xl bg-brand-950">
-        <Preview video={video} />
-        {(state || adjusting) && <StateFrame kind={adjusting ? "ready" : state!.kind} box={box} bar={!adjusting && barInBox} />}
-        {adjusting ? <BoxEditor box={box!} /> : (
-          <>
-            <div aria-live="polite" className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)]">{state && <StatePill state={state} box={!!box} bar={!barInBox} />}</div>
-            {item && (
-              <div className="absolute bottom-3 left-3 rounded-2xl bg-scrim px-1 text-white">
-                <p data-testid="target-letter" key={item} aria-live="polite" className="animate-next w-[1.1em] text-center text-target">{item}</p>
-              </div>
-            )}
-            {box && canAdjust && (
-              <button ref={opener} type="button" onClick={box.open} data-testid="adjust-box"
-                className="absolute bottom-3 right-3 inline-flex min-h-12 items-center gap-2 rounded-xl bg-scrim px-3.5 font-medium text-white ring-1 ring-inset ring-white/60 hover:bg-brand-950 focus-visible:shadow-[0_0_0_8px_var(--color-brand-950)] focus-visible:outline-white">
-                <Crop aria-hidden className="h-5 w-5" /> <span className="@max-md:sr-only">{t("practice.box.open")}</span>
-              </button>
-            )}
-          </>
-        )}
+    <div className="space-y-3">
+      <div ref={whole} className="scroll-mb-4 scroll-mt-20 space-y-3">
+        <div ref={stageRef} data-testid="camera-stage" data-state={adjusting ? "adjusting" : state?.kind} style={fit(portrait ? 3 / 4 : 16 / 9)} className="@container relative overflow-hidden rounded-2xl bg-brand-950">
+          <Preview video={video} portrait={portrait} />
+          {(state || adjusting) && <StateFrame kind={adjusting ? "ready" : state!.kind} box={box} bar={!adjusting && barInBox} />}
+          {adjusting ? <BoxEditor box={box!} /> : (
+            <>
+              <div aria-live="polite" className="absolute left-2 top-2 max-w-[calc(100%-1rem)] @md:left-3 @md:top-3 @md:max-w-[calc(100%-1.5rem)]">{state && <StatePill state={state} box={!!box} bar={!barInBox} />}</div>
+              {item && <StageItem text={item} beside={!!box} />}
+            </>
+          )}
+        </div>
+        {adjusting && <BoxPanel box={box!} seen={seen ?? null} />}
       </div>
-      {adjusting && <BoxPanel box={box!} seen={seen ?? null} />}
+      {(bar || (box && canAdjust)) && (
+        <div data-testid="session-bar" className={BAR}>
+          {bar}
+          {/* aquí y no sobre la cámara: en las pantallas chicas tapaba la esquina del recuadro */}
+          {box && canAdjust && !adjusting && (
+            <Button ref={opener} variant="ghost" className="px-3.5" onClick={box.open} data-testid="adjust-box"><Crop aria-hidden className="h-5 w-5" /> <span className="@max-md:sr-only">{t("practice.box.open")}</span></Button>
+          )}
+        </div>
+      )}
       {debug && tele && <DebugPanel t={tele} />}
     </div>
   );
 }
 
-const Preview = ({ video }: { video: RefObject<HTMLVideoElement | null> }) => {
+/** la barra de debajo de la cámara */
+export const BAR = "@container flex min-h-16 flex-wrap items-center gap-2 rounded-2xl bg-surface p-2";
+/** Alto máximo de la cámara, para que la barra quede a la vista; una vertical, menos, por las pestañas del celular. Se limita con el ancho: así la imagen no se recorta más. */
+export const fit = (ratio: number) => ({ maxWidth: `calc(max(${ratio < 1 ? 52 : 58}dvh, 15rem) * ${ratio})`, marginInline: "auto" });
+/** Letra o palabra que hay que hacer, abajo a la izquierda de la cámara. También mide según la cámara: en una vertical, la letra llegaría al recuadro. */
+export function StageItem({ text, testId = "target-letter", beside = false }: { text: string; testId?: string; /** hay un recuadro al lado: una palabra larga se achica para no llegar a él */ beside?: boolean }) {
+  const word = text.length > 1;
+  return (
+    <div className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-2xl bg-scrim px-1 text-white @md:bottom-3 @md:left-3">
+      <p data-testid={testId} key={text} aria-live="polite" style={word && beside ? { fontSize: `min(var(--text-word-cam), ${(54 / text.length).toFixed(1)}cqw)` } : undefined} className={cn("animate-next", word ? "break-words px-3 py-1.5 text-word-cam" : "w-[1.1em] text-center text-target-cam")}>{text}</p>
+    </div>
+  );
+}
+
+/** ¿La cámara entrega una imagen vertical? Se sabe al llegar el primer cuadro y cambia si el celular gira. */
+function usePortrait(video: RefObject<HTMLVideoElement | null>) {
+  const [portrait, setPortrait] = useState(false);
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const read = () => { if (v.videoWidth) setPortrait(v.videoHeight > v.videoWidth); };
+    read(); v.addEventListener("loadedmetadata", read); v.addEventListener("resize", read);
+    return () => { v.removeEventListener("loadedmetadata", read); v.removeEventListener("resize", read); };
+  }, [video]);
+  return portrait;
+}
+const Preview = ({ video, portrait = false }: { video: RefObject<HTMLVideoElement | null>; portrait?: boolean }) => {
   const mirror = useSettings((s) => s.mirrorView);
-  return <video ref={video} className={cn("block aspect-video w-full object-cover", mirror && "-scale-x-100")} playsInline muted aria-label="Camera preview" />;
+  return <video ref={video} className={cn("block w-full object-cover", portrait ? "aspect-3/4" : "aspect-video", mirror && "-scale-x-100")} playsInline muted aria-label="Camera preview" />;
 };
 
 /** Color, ícono y tipo de borde de cada estado: ninguno se distingue solo por el color. `dash`: trazo y hueco, en px */
@@ -137,7 +168,7 @@ function StatePill({ state: s, box, bar }: { state: StageState; box: boolean; ba
   const { icon: Icon, color } = LOOK[s.kind];
   const text = s.kind === "nohand" ? (s.outside ? "outside" : box ? "nohand" : null) : s.kind === "miss" && !s.next ? "missStay" : s.kind;
   return (
-    <div data-testid="stage-state" className={cn("rounded-2xl bg-scrim px-4 py-2 text-state", color)}>
+    <div data-testid="stage-state" className={cn("rounded-2xl bg-scrim px-3 py-1 text-state @md:px-4 @md:py-2", color)}>
       <p className="flex items-center gap-[.4em]"><Icon aria-hidden className="h-[1.1em] w-[1.1em] shrink-0" strokeWidth={2.5} />{text ? t(`practice.stage.${text}`, { item: "item" in s ? s.item : "" }) : t("practice.framing.hand")}</p>
       {bar && HAS_BAR(s.kind) && <Bar className="mb-1 mt-2 h-3" />}
     </div>
