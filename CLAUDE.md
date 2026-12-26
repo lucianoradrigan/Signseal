@@ -56,6 +56,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Banco de fidelidad: señales, errores a propósito, láminas | `apps/web/audit/`, `tools/audit/`; láminas en `tools/audit/out/` (fuera de git). Señales que el ajuste no persigue: `tools/audit/independiente.mjs` (D-I8-48) |
 | Modo supervisión: pantalla `/review` (D-I8-64); guía para la persona en `docs/GUIA_SUPERVISION.md` | `apps/web/src/routes/review/`; E2E en `e2e/review.spec.ts` |
 | Modo supervisión: fichas, ciclo y caducidad (D-I8-63) | `apps/api/signseal_api/review*.py`, `packages/contracts/schemas/signseal-review-1.schema.json`; datos en `apps/api/var/` |
+| Práctica manos libres: recuadro, mano abierta, sostén, metrónomo, mejora y sesión (criterios en D-ML-01 y D-ML-03) | `apps/web/src/lib/{roi,openHand,hold,beats,improvement}.ts`, `apps/web/src/store/roi.ts`, `apps/web/src/machines/session.ts`; tareas en `CLAUDE_SIGNSEAL_MANOS_LIBRES.md` y `ml/` |
 | Rutina I8 y tareas | `CLAUDE_SIGNSEAL_ROUTINE.md`, `i8/` |
 | Python con MediaPipe | `/home/seven/asl/.venv/bin/python`; el de la API es `apps/api/.venv` |
 

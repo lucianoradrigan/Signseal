@@ -1282,6 +1282,21 @@ Rige la tabla de §4 de `CLAUDE_SIGNSEAL_MANOS_LIBRES.md`: seña de inicio, tiem
 2. **Qué hace M10.** Mide otra vez el commit base `c7fc9ba` y el suyo, tres veces cada uno y alternando, con la misma carga. El 5 % se aplica entre esas dos medianas. `ml/rendimiento.json` queda como referencia.
 3. **Volver atrás:** si M10 encuentra la máquina libre, puede repetir la base y reemplazar el archivo, con una nota.
 
+## D-ML-03 — Piezas puras: lo que el documento dejaba abierto (M02, 2026-12-26)
+
+Los números de §5 no se tocaron. Esto es lo que se eligió donde el texto admitía más de una lectura. Los puntos 3, 5, 6 y 10 los nota la persona: están en `ml/PENDIENTES.md`, con cómo revertirlos.
+
+1. **Recuadro ampliado 15 %:** el tamaño total crece 15 %, con el mismo centro (7,5 % a cada lado).
+2. **Sostén de la mano abierta:** los 0,8 s empiezan y terminan en un cuadro abierto. Más de 250 ms sin cuadros lo reinicia. Los 0,5 s para rearmarse son seguidos. Las distancias son en 3D: así salen los números de §5.2; en 2D, el pulgar de la "5" baja de 1,32 a 1,18.
+3. **El límite de 7 s es para la primera ventana correcta.** Un sostén que ya empezó puede terminar; si se pierde, es un fallo. Sin esto, una letra correcta a los 6,9 s fallaría, y hoy se acepta.
+4. **Cuadro perdido en el sostén de la letra:** ni su ventana es correcta ni él muestra la letra. Una mano que falta un cuadro estropea 5 ventanas; contarlas a todas haría inútil la tolerancia de 2. Con 3 perdidos se corta. Pasados 2 s sin completarse, también.
+5. **Soltar una letra repetida:** 5 cuadros seguidos. "Muñeca desplazada" es 0,25 palmas, lo que se corre el avatar en las dobles (D-I8-19). También se pide al seguir después de una pausa y al empezar otra sesión con la misma letra.
+6. **Latencia:** la primera ventana correcta del intento, aunque ese sostén se pierda. Es la lectura literal de §5.6 y el mismo criterio de Letter speed.
+7. **Pausa durante el acierto o el fallo:** esa letra ya está resuelta, así que sigue la próxima. Si era la última, va al resumen.
+8. **Pausa con metrónomo:** se puede pausar en la hora en que se abrió la mano. En Fast, los 1,5 s del gesto son casi tres letras, que quedarían falladas.
+9. **`STOP`,** que no está en §5.3: M07 pide una salida. Va al resumen si hay resultados y, si no, a `armed`.
+10. **Preajustes del recuadro:** provisionales, elegidos por geometría. M04 los ajusta con capturas.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

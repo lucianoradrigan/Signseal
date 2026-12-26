@@ -1,0 +1,168 @@
+/**
+ * Sesión de práctica manos libres (XState v5): cuenta 3-2-1, un intento por elemento y avance automático. Todos los tiempos son
+ * `after`: se cancelan al salir del estado, así que en pausa no queda ninguno. La confianza del modelo no llega hasta aquí.
+ *
+ * Quien la use le manda solo cambios (`HOLD`, `LOST`, `RESULT`), no cada cuadro, y siempre con el `attemptId` que tenía el
+ * cuadro al capturarse: los de otro intento se ignoran. `practice.ts` sigue sirviendo a la prueba guiada.
+ */
+import { and, assign, setup, stateIn } from "xstate";
+
+export type PauseReason = "button" | "hand" | "hidden" | "camera" | "box";
+export interface SessionResult {
+  attemptId: number; item: string; ok: boolean;
+  /** segundos hasta la primera ventana correcta; un fallo no tiene tiempo */
+  seconds: number | null;
+  /** segunda vuelta de uno que se falló */
+  again: boolean;
+  /** una pausa cortó el intento anterior: ya se conocía la letra y su tiempo no se compara con los demás */
+  resumed: boolean;
+}
+export interface SessionOptions {
+  /** límite para la primera ventana correcta; null, sin límite */
+  limitMs: number | null;
+  successMs: number; missMs: number;
+  /** los fallados vuelven una vez al final */
+  retryMissed: boolean;
+}
+export const SESSION_DEFAULTS: SessionOptions = { limitMs: 7000, successMs: 700, missMs: 1500, retryMissed: true };
+
+export interface SessionCtx {
+  options: SessionOptions;
+  /** cámara y modelos listos */
+  ready: boolean;
+  /** los pedidos y, detrás, las segundas vueltas */
+  queue: string[]; asked: number; index: number;
+  /** crece siempre, también de una sesión a otra */
+  attemptId: number;
+  /** 3, 2, 1 */
+  count: number;
+  seconds: number | null;
+  /** el límite llegó con un sostén en marcha: si se pierde, no hay otra oportunidad */
+  late: boolean;
+  /** el elemento actual ya se mostró en un intento que cortó una pausa */
+  resumed: boolean;
+  /** el elemento es el mismo del intento anterior: hay que soltarlo antes de que cuente (`LetterRelease`) */
+  mustRelease: boolean; previous: string | null;
+  pausedBy: PauseReason | null;
+  results: SessionResult[];
+}
+export type SessionEv =
+  | { type: "READY" } | { type: "NOT_READY" }
+  | { type: "START"; items: string[] } | { type: "PAUSE"; by: PauseReason } | { type: "RESUME" } | { type: "STOP" }
+  /** empezó un sostén: `seconds` es el final de esa ventana correcta */
+  | { type: "HOLD"; attemptId: number; seconds: number } | { type: "LOST"; attemptId: number }
+  /** sostén completo, seña cerrada o, sin sostén, la primera ventana correcta */
+  | { type: "RESULT"; attemptId: number; ok: boolean; seconds?: number };
+
+export const currentItem = (c: SessionCtx): string | undefined => c.queue[c.index];
+
+const COUNT = 3, COUNT_MS = 1000;
+/** sin cuadros, un sostén no termina ni se pierde: pasado este tiempo se da por perdido */
+const STALL_MS = 2000;
+/** `setTimeout` no admite infinito: unos 24 días */
+const NEVER = 2 ** 31 - 1;
+
+/** salidas de `success` y `miss`. Lo que queda es el siguiente: si no hay, la sesión terminó y no hay nada que pausar */
+const settled = {
+  PAUSE: [{ guard: "last", target: "summary" }, { target: "paused", actions: "pausedBy" }],
+  NOT_READY: [{ guard: "last", target: "summary", actions: "notReady" }, { target: "paused", actions: ["notReady", "pausedBy"] }],
+  STOP: "summary",
+} as const;
+
+export const sessionMachine = setup({
+  types: { context: {} as SessionCtx, events: {} as SessionEv, input: {} as Partial<SessionOptions> | undefined },
+  delays: {
+    limit: ({ context }) => context.options.limitMs ?? NEVER,
+    success: ({ context }) => context.options.successMs,
+    miss: ({ context }) => context.options.missMs,
+  },
+  guards: {
+    canStart: ({ context, event }) => context.ready && event.type === "START" && event.items.length > 0,
+    ready: ({ context }) => context.ready,
+    current: ({ context, event }) => "attemptId" in event && event.attemptId === context.attemptId,
+    ok: ({ event }) => event.type === "RESULT" && event.ok,
+    late: ({ context }) => context.late,
+    last: ({ context }) => context.index + 1 >= context.queue.length,
+    counting: ({ context }) => context.count > 1,
+    hasResults: ({ context }) => context.results.length > 0,
+  },
+  actions: {
+    ready: assign({ ready: true }),
+    notReady: assign({ ready: false }),
+    load: assign(({ event }) => (event.type === "START" ? { queue: event.items, asked: event.items.length, index: 0, resumed: false, results: [] } : {})),
+    begin: assign(({ context: c }) => ({ attemptId: c.attemptId + 1, seconds: null, late: false, mustRelease: currentItem(c) === c.previous, previous: currentItem(c) ?? null })),
+    /** manda la primera ventana correcta del intento, aunque ese sostén se pierda */
+    time: assign({ seconds: ({ context, event }) => context.seconds ?? ("seconds" in event ? event.seconds : undefined) ?? null }),
+    record: assign(({ context: c }, { ok }: { ok: boolean }) => {
+      const item = currentItem(c)!, again = c.index >= c.asked;
+      return {
+        results: [...c.results, { attemptId: c.attemptId, item, ok, seconds: ok ? c.seconds : null, again, resumed: c.resumed }],
+        queue: ok || again || !c.options.retryMissed ? c.queue : [...c.queue, item],
+      };
+    }),
+    /** al salir de `success` o `miss`, por el camino que sea: el elemento ya quedó resuelto y no se repite */
+    advance: assign({ index: ({ context }) => context.index + 1, resumed: false }),
+    pausedBy: assign({ pausedBy: ({ event }) => (event.type === "PAUSE" ? event.by : event.type === "NOT_READY" ? "camera" : null) }),
+    cut: assign({ resumed: true }),
+  },
+}).createMachine({
+  id: "session",
+  context: ({ input }) => ({
+    options: { ...SESSION_DEFAULTS, ...input }, ready: false, queue: [], asked: 0, index: 0, attemptId: 0, count: COUNT, seconds: null, late: false,
+    resumed: false, mustRelease: false, previous: null, pausedBy: null, results: [],
+  }),
+  initial: "idle",
+  on: { READY: { actions: "ready" }, NOT_READY: { actions: "notReady" } },
+  states: {
+    idle: { on: { READY: { target: "armed", actions: "ready" } } },
+    armed: { on: { START: { guard: "canStart", target: "countdown", actions: "load" }, NOT_READY: { target: "idle", actions: "notReady" } } },
+    countdown: {
+      entry: assign({ count: COUNT }),
+      initial: "tick",
+      states: { tick: { after: { [COUNT_MS]: [
+        { guard: "counting", target: "tick", reenter: true, actions: assign({ count: ({ context }) => context.count - 1 }) },
+        { target: "#session.attempting" },
+      ] } } },
+      on: {
+        PAUSE: { target: "paused", actions: "pausedBy" }, NOT_READY: { target: "paused", actions: ["notReady", "pausedBy"] },
+        STOP: [{ guard: "hasResults", target: "summary" }, { target: "armed" }],
+      },
+    },
+    attempting: {
+      entry: "begin",
+      // el límite es para la primera ventana correcta: un sostén en marcha puede terminar
+      after: { limit: [{ guard: stateIn({ attempting: "holding" }), actions: assign({ late: true }) }, { target: "miss" }] },
+      initial: "looking",
+      states: {
+        looking: { on: { HOLD: { guard: "current", target: "holding", actions: "time" } } },
+        holding: {
+          after: { [STALL_MS]: [{ guard: "late", target: "#session.miss" }, { target: "looking" }] },
+          on: { LOST: [{ guard: and(["current", "late"]), target: "#session.miss" }, { guard: "current", target: "looking" }] },
+        },
+      },
+      on: {
+        RESULT: [{ guard: and(["current", "ok"]), target: "success", actions: "time" }, { guard: "current", target: "miss" }],
+        PAUSE: { target: "paused", actions: ["pausedBy", "cut"] }, NOT_READY: { target: "paused", actions: ["notReady", "pausedBy", "cut"] },
+        STOP: [{ guard: "hasResults", target: "summary" }, { target: "armed" }],
+      },
+    },
+    success: {
+      entry: { type: "record", params: { ok: true } }, exit: "advance",
+      after: { success: [{ guard: "last", target: "summary" }, { target: "attempting" }] },
+      on: settled,
+    },
+    miss: {
+      entry: { type: "record", params: { ok: false } }, exit: "advance",
+      after: { miss: [{ guard: "last", target: "summary" }, { target: "attempting" }] },
+      on: settled,
+    },
+    paused: {
+      exit: assign({ pausedBy: null }),
+      on: {
+        RESUME: { guard: "ready", target: "countdown" },
+        STOP: [{ guard: "hasResults", target: "summary" }, { guard: "ready", target: "armed" }, { target: "idle" }],
+      },
+    },
+    summary: { on: { START: { guard: "canStart", target: "countdown", actions: "load" } } },
+  },
+});

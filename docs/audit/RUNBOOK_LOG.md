@@ -811,3 +811,18 @@
 - **Pruebas:** antes, unitarias 745 y 3 omitidas, API 131, analizador 5 y E2E 106. Después, unitarias 753 y las mismas 3 omitidas, API 131, analizador 5 y E2E 138. Typecheck, contraste y build pasan.
 - **No cubierto:** cámara real; rendimiento con la máquina libre; no se corrió la E2E completa, solo los archivos de la tarea y los que abren la cámara.
 - **Siguiente paso exacto:** M02, piezas puras con pruebas.
+
+## M02 / Práctica manos libres — Piezas puras con pruebas (2026-12-26, `0e0c90c` → commit de M02)
+
+- **Resultado:** cumple "Listo cuando". Detalle, tabla por punto y uso de cada pieza en `ml/estado/M02.md`.
+- **Cambios:**
+  - En `apps/web/src/`: `lib/roi.ts`, `store/roi.ts`, `lib/openHand.ts`, `lib/hold.ts`, `lib/beats.ts`, `lib/improvement.ts` y `machines/session.ts`, con sus pruebas. Ninguna pantalla los usa todavía.
+  - Decisiones en D-ML-03; las que nota la persona, en `ml/PENDIENTES.md`.
+- **Evidencia:**
+  - `vitest run` de los siete archivos: 426 pruebas pasan.
+  - 62 errores introducidos a propósito: 58 detectados al principio y, tras cerrar los huecos de las pruebas, también los otros 4.
+  - `vite build` publicable con y sin los archivos nuevos: `diff -r` no da diferencias.
+  - Regla de mano abierta sobre landmarks reales: 0 de 26 letras de ASL-HG; FIVE 99 % y FINE 92 % de los cuadros (clips locales; solo se guardó el conteo).
+- **Pruebas:** typecheck y contraste pasan · unitarias 1 179 y las mismas 3 omitidas · API 131 · analizador 5. E2E sin repetir: el build es idéntico.
+- **No cubierto:** cámara real; los preajustes del recuadro son provisionales; la mano abierta solo se probó con pocas personas.
+- **Siguiente paso exacto:** M03, fuente, colores, foca y componentes base.
