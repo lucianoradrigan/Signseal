@@ -1,7 +1,7 @@
 /**
  * Motor de letras: HandLandmarker (numHands 1) → rejilla de 30 fps (E14) → M1 por frame con mano → ventana de 5 frames
  * → letter_practice_decision / speed_drill_time. En una palabra (`follow`) la ventana de cada letra la lleva la sesión. Sin mano, o con
- * la mano fuera del recuadro (`setBox`), no se llama a M1.
+ * la mano fuera del recuadro (`setBox`), no se llama a M1. Con `read` (los números), decide ese lector y M1 no se usa.
  */
 import { CausalWrists, handIso, LETTER_TH_V4, letterPracticeDecision, type LetterDecision, type LetterTh, localOf, MOTIVO_MANO } from "@signseal/asl-core";
 import type { CameraHandle } from "./camera";
@@ -13,13 +13,16 @@ import { FramePump, type Region, type Runtime } from "./runtime";
 
 /**
  * `present`: hay una mano que cuenta. `outside`: la hay, pero fuera del recuadro; entonces `present` es false y no hay `hand` ni `probs`.
+ * `unread`: por qué el lector (`read`) no la leyó, si está mal puesta; hay `hand`, pero no `probs`.
  * `t`: hora del cuadro, en ms del reloj de la cámara. `at`: la misma hora en el de `performance.now()`, el del metrónomo; no es la de llegada.
  * `attemptId`: el intento en marcha cuando se capturó; si ya empezó otro, no hay `decision`.
  */
-export interface LetterFrame { t: number; at: number; attemptId: number; framing: FramingIssue; present: boolean; outside: boolean; probs: Float32Array | null; hand: number[][] | null;
+export interface LetterFrame { t: number; at: number; attemptId: number; framing: FramingIssue; present: boolean; outside: boolean; unread?: string | null; probs: Float32Array | null; hand: number[][] | null;
   decision: LetterDecision | null; frameIndex: number }
 /** motivo de `sin_evidencia` cuando la mano se ve, pero fuera del recuadro */
 export const MOTIVO_FUERA = "fuera_del_recuadro";
+/** y cuando está en el recuadro, pero de dorso o acostada (solo los números) */
+export const MOTIVO_DORSO = "dorso", MOTIVO_ACOSTADA = "acostada";
 /** ¿cuenta esta mano? Recibe los 21 puntos como los da MediaPipe: en [0, 1] sobre el cuadro de la cámara, sin espejo */
 export type HandBoxTest = (hand: number[][]) => boolean;
 /**
@@ -37,22 +40,24 @@ export function lookAt(box: Region, w: number, h: number): Region | null {
 const LOOK_RUN = 3;
 /** Los últimos `n_frames` cuadros de una letra y lo que decide M1 sobre ellos. Una por letra: al cambiar de letra se empieza otra. */
 export class LetterWindow {
-  private win: { loc: number[][] | null; wrist: number[] | null; probs: number[] | null; outside: boolean }[] = [];
+  private win: { loc: number[][] | null; wrist: number[] | null; probs: number[] | null; outside: boolean; unread?: string | null }[] = [];
   constructor(private th: LetterTh) {}
   get length() { return this.win.length; }
   /** probabilidades de sus cuadros; solo si están todos y en todos se ve la mano */
   get probs(): number[][] | null { return this.win.length === this.th.n_frames && this.win.every((x) => x.loc && x.probs) ? this.win.map((x) => x.probs!) : null; }
   /** `loc`: la mano en su marco local (`localOf`); `wrist`, de `CausalWrists`. Mientras no esté llena, null. */
-  push(f: { loc: number[][] | null; wrist: number[] | null; probs: ArrayLike<number> | null; outside: boolean }, target: number): LetterDecision | null {
+  push(f: { loc: number[][] | null; wrist: number[] | null; probs: ArrayLike<number> | null; outside: boolean; unread?: string | null }, target: number): LetterDecision | null {
     this.win.push({ ...f, probs: f.probs ? Array.from(f.probs) : null });
     if (this.win.length > this.th.n_frames) this.win.shift();
     if (this.win.length < this.th.n_frames) return null;
     const lost = this.win.findLast((x) => !x.loc || !x.probs);            // el más reciente: dónde está la mano ahora
-    if (lost) return { resultado: "sin_evidencia", motivo: lost.outside ? MOTIVO_FUERA : MOTIVO_MANO };
+    if (lost) return { resultado: "sin_evidencia", motivo: lost.outside ? MOTIVO_FUERA : lost.unread ?? MOTIVO_MANO };
     return letterPracticeDecision(this.win.map((x) => x.loc!), this.win.map((x) => x.wrist!), this.win.map((x) => x.probs!), target, this.th);
   }
 }
-export interface LettersOptions { dominant: "left" | "right"; th?: LetterTh }
+/** Lee la mano (`handIso`) en lugar de M1: la probabilidad de cada cosa que conoce o, si está mal puesta, el motivo */
+export type HandReader = (hand: number[][], left: boolean) => Float32Array | string;
+export interface LettersOptions { dominant: "left" | "right"; th?: LetterTh; read?: HandReader }
 
 export class LettersEngine {
   readonly pump: FramePump; private res = new TimeResampler(30); private chain: Promise<void> = Promise.resolve();
@@ -140,7 +145,9 @@ export class LettersEngine {
     const seen = g[0] === g[0] ? Array.from({ length: 21 }, (_, j) => [g[j * 3], g[j * 3 + 1], g[j * 3 + 2]]) : null;
     const outside = !!seen && !!this.box && !this.box(seen), raw = outside ? null : seen;
     let probs: Float32Array | null = null, H: number[][] | null = null;
-    if (raw) {
+    let unread: string | null = null; const { read } = this.opts;
+    if (raw && read) { H = handIso(raw, w, h); const x = read(H, this.opts.dominant === "left"); if (typeof x === "string") unread = x; else probs = x; }
+    else if (raw) {
       H = handIso(raw, w, h);
       const r = await this.rt.infer.run("m1_letras_v4", {
         hand: { data: Float32Array.from(H.flat()), dims: [1, 21, 3], dtype: "float32" },
@@ -156,7 +163,7 @@ export class LettersEngine {
     let decision: LetterDecision | null = null;
     if (mine && this.target >= 0) {
       this.n++;
-      decision = this.win.push({ loc, wrist, probs, outside }, this.target);
+      decision = this.win.push({ loc, wrist, probs, outside, unread }, this.target);
       const full = decision && this.win.probs;
       if (full) {
         const N = this.attemptRaw.length;
@@ -165,7 +172,7 @@ export class LettersEngine {
       }
     }
     if (sent !== undefined) this.rt.meter.sample("decisionMs", performance.now() - sent);
-    const fr: LetterFrame = { t, at, attemptId: run.id, framing: raw ? "ok" : "hand", present: !!raw, outside, probs, hand: H, decision, frameIndex: this.n };
+    const fr: LetterFrame = { t, at, attemptId: run.id, framing: raw ? "ok" : "hand", present: !!raw, outside, unread, probs, hand: H, decision, frameIndex: this.n };
     for (const l of this.listeners) l(fr);
   }
   /** segundos desde el inicio del intento según speed_drill_time (fin de la ventana / 30) */

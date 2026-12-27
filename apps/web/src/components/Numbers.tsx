@@ -1,4 +1,4 @@
-/** Lo común a las tres pantallas de Numbers (D-PN-19): pestañas, título, qué números hay en esta máquina y el aviso si no hay ninguno. */
+/** Lo común a las pantallas de Numbers (D-PN-19): pestañas, título, qué números hay en esta máquina y el aviso si no hay ninguno. */
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useMemo } from "react";
 import { Seal } from "@/components/Seal";
@@ -8,14 +8,16 @@ import { useLifeprint } from "@/lib/lifeprint";
 import { asRanges, figure, NUMBERS, type NumberSign, numberSigns } from "@/lib/numbers";
 import { cn } from "@/lib/utils";
 
-export const NUMBER_TABS = [["/numbers", "Learn"], ["/numbers/count", "Count"], ["/numbers/guess", "Guess"]] as const;
+export const NUMBER_TABS = [["/numbers", "Learn"], ["/numbers/count", "Count"], ["/numbers/guess", "Guess"], ["/numbers/practice", "Practice"]] as const;
+/** la raya separa mirar de practicar con la cámara, como en Spelling */
+export const NumberTabs = () => <SectionTabs name="Numbers" tabs={NUMBER_TABS} split={3} testId="number-tabs" />;
 
 /** `children` recibe los números con seña; si no hay ninguno, en su lugar se dice, sin avatar */
 export function NumbersPage({ title, intro, children }: { title: string; intro: string; children: (signs: Map<number, NumberSign>) => ReactNode }) {
   const { data } = useLifeprint(), signs = useMemo(() => data && numberSigns(data), [data]);
   return (
     <div className="space-y-6">
-      <SectionTabs name="Numbers" tabs={NUMBER_TABS} testId="number-tabs" />
+      <NumberTabs />
       <div className="space-y-1"><h1 className="text-title">{title}</h1><p className="max-w-2xl text-muted">{intro}</p></div>
       {!signs ? <p aria-live="polite">Loading the numbers…</p> : signs.size ? children(signs) : (
         <Card className="flex flex-wrap items-center gap-5" data-testid="numbers-missing">

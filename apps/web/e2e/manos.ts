@@ -15,6 +15,12 @@ export const MANOS: Record<string, number[][]> = {
   ...Object.fromEntries((leer("../.artifacts/modelos-v1.0.1/datos/alfabeto.json") as { letra: string; mano: number[][]; ancho: number; alto: number }[]).map((m) => [m.letra, m.mano.map(([x, y, z]) => [(x * m.ancho) / m.alto, y, (z * m.ancho) / m.alto])])),
   ...Object.fromEntries(["B", "S", "T"].map((L) => [L, giro(avatarHandPoints(letterPose(LIB, L, "right"), "right"))])), 5: giro(avatarHandPoints(cinco, "right")),
 };
+/**
+ * Números 1 a 9 (N09): "n7" es una mano real de ASL-HG con la palma hacia la cámara (CC BY 4.0; `numeros.json` dice de dónde sale). De ella salen "izq7", la misma con la
+ * izquierda; "dorso7", girada para enseñar el dorso, que es un cálculo y no una foto; y "lado7", acostada 80°. La "5" de arriba es la mano abierta del avatar.
+ */
+const NUMEROS = leer("../../../packages/vision/test/numeros.json").manos as Record<string, number[][]>;
+for (const [n, H] of Object.entries(NUMEROS)) Object.assign(MANOS, { [`n${n}`]: H, [`izq${n}`]: H.map(([x, y, z]) => [-x, y, z]), [`dorso${n}`]: H.map(([x, y, z]) => [-x, y, -z]), [`lado${n}`]: H.map(([x, y, z]) => [0.17 * x - 0.98 * y, 0.98 * x + 0.17 * y, z]) });
 
 /** Sin avatar: sin tarjeta gráfica, dibujarlo ocupa la máquina y atrasa los relojes. */
 export async function sinAvatar(page: Page, ajustes: Record<string, unknown> = {}) {
@@ -31,7 +37,7 @@ export async function abrirConManos(page: Page, ruta: string) {
   await page.waitForFunction(() => !!window.__signsealHands);
   await poner(page, null);
 }
-/** Pone la mano de esa letra, la mano abierta ("5") o ninguna. `dx`: cuánto se corre del centro del recuadro, en anchos del recuadro. */
+/** Pone la mano de esa letra, la mano abierta ("5"), la de un número ("n7") o ninguna. `dx`: cuánto se corre del centro del recuadro, en anchos del recuadro. */
 export async function poner(page: Page, que: string | null, dx = 0) {
   await page.evaluate(([mano, dx]) => {
     if (!mano) { window.__signsealHands!(null); return; }

@@ -1802,6 +1802,15 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
 14. **El cambio, y ya no hay otro:** G, H, P y Q salen de "ninguno", que queda con 11 letras. Lo que las distingue es la inclinación, así que eso lo decide una regla: **una mano a más de 45° de la vertical no se lee**, y la pantalla pide apuntar los dedos hacia arriba. En las fotos, los números llegan a 22° y la G va de 41 a 70°. Lo demás de la receta y las metas no cambian.
 15. **Consecuencia:** como el cambio se eligió viendo el fallo de estas mismas 8 personas, la segunda cifra es más optimista que la primera. Se informan las dos.
 
+### Resultado final de D-PN-20 (semilla 0, fotos de 200 px)
+
+16. **El 1 no llega y no se pide:** 77,5 %. En cinco personas acierta siempre; en P8, nunca, en P6, el 44 % de las veces, y en P3, el 76 %, porque ahí MediaPipe no ve la mano en algunas fotos. P6 y P8 dejan el pulgar al lado del índice y no sobre los dedos.
+17. **Del 2 al 9 entran:** de 97,9 a 100 % por número. Sin el 1, cada persona queda entre 97,3 y 100 %; con él, P8 quedaba en 88,9 %. Aceptadas por error: 0 % en total y 0,13 % en la peor pareja (se pide el 4 y se muestra el 7).
+18. **La semilla 2 daría 80,6 % en el 1, y no se usa.** La regla fijaba la 0. Escoger la que pasa, o cambiar otra vez la receta con las mismas 8 personas, sería ajustar la cifra. Hacen falta manos nuevas.
+19. **La red conserva la salida del 1:** así, un 1 en lugar de otro número se reconoce y no da verde.
+20. **El dorso no se puede medir:** se ve la palma en las 28 424 lecturas con mano. Con los puntos girados por cálculo acierta 95,8 %, pero eso no habilita nada (punto 7). La práctica pide la palma en todos los números y dice "gira la mano" si ve el dorso.
+21. **Zurdos (fotos reflejadas):** las mismas conclusiones; el 7 baja a 92,3 %.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

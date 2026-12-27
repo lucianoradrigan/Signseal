@@ -16,8 +16,8 @@ export type StageState =
   | { kind: "ready"; again?: boolean }
   /** 3-2-1 */
   | { kind: "count" }
-  /** `release`: es la misma letra de antes y todavía no se soltó. En una seña: `lower`, falta bajar las manos para empezar; `signing`, ya empezó */
-  | { kind: "looking"; item: string; release?: boolean; lower?: boolean; signing?: boolean }
+  /** `release`: es la misma letra de antes y todavía no se soltó; con números, también la mano abierta que empezó. En una seña: `lower`, falta bajar las manos para empezar; `signing`, ya empezó */
+  | { kind: "looking"; item: string; release?: boolean | "number"; lower?: boolean; signing?: boolean }
   /** la barra es `setHold` */
   | { kind: "holding" }
   | { kind: "success" }
@@ -42,7 +42,7 @@ export function letterStage(phase: "idle" | "attempt" | "success" | "miss", seen
 }
 
 /** Lo mismo en una sesión manos libres. `last`: no viene otra detrás. */
-export function sessionStage({ phase, holding, item, release, last }: { phase: SessionPhase; holding: boolean; item: string; release: boolean; last: boolean }, seen: HandSeen | null): StageState | null {
+export function sessionStage({ phase, holding, item, release, last }: { phase: SessionPhase; holding: boolean; item: string; release: boolean | "number"; last: boolean }, seen: HandSeen | null): StageState | null {
   if (!seen) return null;
   switch (phase) {
     case "idle": return letterStage("idle", seen, item);

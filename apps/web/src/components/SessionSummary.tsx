@@ -1,7 +1,7 @@
 /** Resumen de una sesión de letras: cuántas salieron, en cuánto tiempo y por qué no contaron las otras. Va donde estaba el avatar: la foca nunca aparece junto a él. */
 import { Link } from "@tanstack/react-router";
 import { Check, RotateCcw } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import type { Decision } from "@/machines/practice";
 import { change } from "@/lib/improvement";
@@ -16,8 +16,15 @@ export function tally(results: SessionResult[]) {
   const last = new Map(results.map((r) => [r.item, r])), all = [...last.values()], signed = all.filter((r) => r.ok);
   return { total: all.length, signed, missed: all.filter((r) => !r.ok) };
 }
-/** letras por practicar de nuevo: por qué no contó cada una, y dónde verla */
-export function MissedLetters({ rows }: { rows: { letter: string; d: Decision & { other?: string }; note?: string }[] }) {
+/** Los textos de una sesión: `practice.<texts>.…` si lo que se practica tiene el suyo (los números) y, si no, el de las letras */
+export function useTexts(texts?: string) {
+  const { t } = useTranslation();
+  return useCallback((key: string, o: Record<string, unknown> = {}): string => t(texts ? [`practice.${texts}.${key}`, `practice.${key}`] : `practice.${key}`, o), [t, texts]);
+}
+/** dónde se ve una letra con calma */
+export const LetterLink = ({ item, className, children }: { item: string; className: string; children: ReactNode }) => <Link to="/learn/letters/$letter" params={{ letter: item }} className={className}>{children}</Link>;
+/** letras por practicar de nuevo: por qué no contó cada una, y dónde verla. `texts`: los de los números, donde no valen los de las letras */
+export function MissedLetters({ rows, texts, link: See = LetterLink }: { rows: { letter: string; d: Decision & { other?: string }; note?: string }[]; texts?: string; link?: typeof LetterLink }) {
   const { t } = useTranslation();
   return (
     <ul className="divide-y divide-line" data-testid="session-missed">
@@ -25,25 +32,25 @@ export function MissedLetters({ rows }: { rows: { letter: string; d: Decision & 
         <li key={letter} className="flex min-h-14 items-center gap-3 py-1">
           <RotateCcw aria-hidden className="h-5 w-5 shrink-0 text-retry-line" />
           <span className="w-[1.1em] shrink-0 text-center text-2xl font-semibold">{letter}</span>
-          <span className="min-w-0 flex-1">{t([`practice.session.why.${d.motivo || d.resultado}`, `practice.session.why.${d.resultado}`, "practice.session.why.muestra la mano"], { other: d.other })}
+          <span className="min-w-0 flex-1">{t([...(texts ? [`practice.${texts}.session.why.${d.motivo || d.resultado}`] : []), `practice.session.why.${d.motivo || d.resultado}`, `practice.session.why.${d.resultado}`, "practice.session.why.muestra la mano"], { other: d.other })}
             {note && <span className="block text-label tabular-nums text-muted">{note}</span>}</span>
-          <Link to="/learn/letters/$letter" params={{ letter }} className="inline-flex min-h-12 shrink-0 items-center underline underline-offset-2">{t("practice.session.see", { item: letter })}</Link>
+          <See item={letter} className="inline-flex min-h-12 shrink-0 items-center underline underline-offset-2">{t("practice.session.see", { item: letter })}</See>
         </li>
       ))}
     </ul>
   );
 }
-export function SessionSummary({ results, digits, vs, why, children }: { results: SessionResult[]; /** decimales de los tiempos */ digits: number; vs: (r: SessionResult) => Compared | undefined; why: (r: SessionResult) => Decision & { other?: string }; children?: ReactNode }) {
-  const { t } = useTranslation(), { total, signed, missed } = tally(results);
+export function SessionSummary({ results, digits, vs, why, texts, link, children }: { results: SessionResult[]; texts?: string; link?: typeof LetterLink; /** decimales de los tiempos */ digits: number; vs: (r: SessionResult) => Compared | undefined; why: (r: SessionResult) => Decision & { other?: string }; children?: ReactNode }) {
+  const { t } = useTranslation(), { total, signed, missed } = tally(results), tt = useTexts(texts);
   const all = signed.map((r) => ({ r, c: vs(r) })), compared = all.flatMap(({ c }) => c?.faster_ms ?? []), known = all.filter(({ c }) => c?.known);
   const lines = [compared.length > 0 && t("practice.time.sum", { n: compared.filter((ms) => change(ms, digits).key === "faster").length, total: compared.length }),
-    all.some(({ c }) => c && !c.known && c.faster_ms === null) && t("practice.time.sumBaseline"),
-    known.length > 0 && t("practice.time.sumKnown", { items: known.map(({ r }) => r.item).join(", ") })].filter(Boolean);
+    all.some(({ c }) => c && !c.known && c.faster_ms === null) && tt("time.sumBaseline"),
+    known.length > 0 && tt("time.sumKnown", { items: known.map(({ r }) => r.item).join(", ") })].filter(Boolean);
   return (
     <Card className="animate-panel space-y-5" data-testid="session-summary">
       <div className="flex items-center gap-4">
         <Seal pose={signed.length ? "celebrate" : "wait"} className="h-20 w-20" />
-        <h2 role="status" className="text-title tabular-nums" data-testid="session-score">{t("practice.session.score", { n: signed.length, total })}</h2>
+        <h2 role="status" className="text-title tabular-nums" data-testid="session-score">{tt("session.score", { n: signed.length, total })}</h2>
       </div>
       {signed.length > 0 && (
         <section className="space-y-2">
@@ -69,7 +76,7 @@ export function SessionSummary({ results, digits, vs, why, children }: { results
       {missed.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-heading">{t("practice.session.missed")}</h3>
-          <MissedLetters rows={missed.map((r) => ({ letter: r.item, d: why(r) }))} />
+          <MissedLetters texts={texts} link={link} rows={missed.map((r) => ({ letter: r.item, d: why(r) }))} />
         </section>
       )}
       {children}

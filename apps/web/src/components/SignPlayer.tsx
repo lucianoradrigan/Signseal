@@ -87,9 +87,10 @@ export function useAslAvatars(): boolean {
  * ajusta al alto de la ventana.
  * `hold` (Numbers): segundos que sostiene cada seña al terminarla, con el mismo reloj, antes de pasar a la siguiente o de bajar el brazo. `rate`: la velocidad la
  * elige la página, y aquí no sale su selector. `noVideo`: sin "Reference video" (en un juego, el video dice la respuesta).
+ * `palmTurn` (en la práctica): cuánto se gira la vista "Front" de la mano, en radianes, para enseñarla como tiene que verla la cámara de la persona.
  * `onSeen`: avisa cada vez que cambia lo que se ve (modo supervisión). `flags`: false quita los avisos de fidelidad, que ahí condicionarían el juicio.
  */
-export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, hold = 0, rate, noVideo = false, onBusy }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; hold?: number; rate?: number; noVideo?: boolean; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
+export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, hold = 0, rate, noVideo = false, palmTurn = 0, onBusy }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; hold?: number; rate?: number; noVideo?: boolean; palmTurn?: number; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -108,7 +109,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   // en las prácticas, cada repetición se ve desde otro ángulo; una letra quieta no se repite, así que cambia con el reloj. Elegir una vista lo apaga
   const angles = useSettings((s) => s.angles), setAngles = useSettings((s) => s.setAngles), turning = practice && handZoom && angles && !still;
   // P y O, desde donde la cámara de la persona sí las ve (D-ML-16): "Front" las muestra ya giradas
-  const only = practice && clips.length === 1 && clips[0].kind === "letter" ? clips[0].label.toUpperCase() : "", aside = (SIDEWAYS[only] ?? 0) * (mirror ? -1 : 1);
+  const only = practice && clips.length === 1 && clips[0].kind === "letter" ? clips[0].label.toUpperCase() : "", aside = (SIDEWAYS[only] ?? palmTurn) * (mirror ? -1 : 1);
   const viewOf = useCallback((n: HandViewName): HandView => (n === "front" ? { ...autoView(), yaw: SIGN * aside } : autoView(n)), [aside]);
   useEffect(() => { if (practice) setHandView((v) => (turning || v.view === "front" ? viewOf("front") : v)); }, [only, viewOf]); // eslint-disable-line react-hooks/exhaustive-deps
   const nextAngle = useCallback(() => onScreen(handHost.current) && setHandView((v) => viewOf(HAND_VIEWS[(HAND_VIEWS.indexOf(v.view) + 1) % HAND_VIEWS.length])), [viewOf]);

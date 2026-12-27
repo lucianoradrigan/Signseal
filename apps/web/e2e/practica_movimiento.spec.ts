@@ -67,7 +67,7 @@ for (const [que, ir, deben] of RECORRIDOS) {
 
 test("ninguna regla ni transición de la app toca otra propiedad", async ({ page }) => {
   const mal: string[] = [];
-  for (const r of ["/", "/welcome", "/spelling", "/spelling/words", "/words", "/numbers", "/numbers/count", "/numbers/guess", "/look-up", "/progress", "/settings", "/practice/letters", "/practice/spell", "/practice/words", "/no-existe"]) {
+  for (const r of ["/", "/welcome", "/spelling", "/spelling/words", "/words", "/numbers", "/numbers/count", "/numbers/guess", "/look-up", "/progress", "/settings", "/practice/letters", "/practice/spell", "/practice/words", "/numbers/practice", "/no-existe"]) {
     await page.goto(r); await expect(page.locator("h1").first()).toBeVisible();
     mal.push(...await page.evaluate((r) => {
       const ok = new Set(["transform", "opacity", "none"]), mal: string[] = [];

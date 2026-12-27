@@ -21,8 +21,8 @@ const watch = (f: () => void) => {
 };
 
 interface Props {
-  /** las pestañas de Spelling. Word practice es de la sección Words y no las lleva (P-ML-54) */
-  tabs?: boolean;
+  /** las pestañas de Spelling, u otras (Numbers). Word practice es de la sección Words y no las lleva (P-ML-54) */
+  tabs?: ReactNode;
   title: ReactNode;
   /** descarga, errores */
   gate?: ReactNode;
@@ -46,7 +46,7 @@ export function PracticeLayout({ tabs = true, title, gate, stage, children, refe
   const fold = m === "fold", hiddenGuide = !fold && !guide, shown = fold ? open && !cover : guide;
   return (
     <div className={cn("space-y-4", !embedded && "lg:-mt-4")}>
-      {tabs && <PracticeTabs />}
+      {tabs === true ? <PracticeTabs /> : tabs}
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         {title}
         {reference && !fold && (

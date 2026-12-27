@@ -219,7 +219,7 @@ function StatePill({ state: s, box, bar }: { state: StageState; box: boolean; ba
   const { icon: Icon, color } = LOOK[s.kind];
   const word = s.kind === "miss" ? s.word : undefined;
   const text = s.kind === "nohand" ? (s.framing ? null : s.outside ? "outside" : box ? "nohand" : null) : s.kind === "miss" ? `${word ? "missWord" : "miss"}${s.next ? "" : "Stay"}` : s.kind === "ready" && s.again ? "again"
-    : s.kind === "looking" ? (s.release ? "release" : s.lower ? "lower" : s.signing ? "signing" : s.kind) : s.kind;
+    : s.kind === "looking" ? (s.release ? (s.release === "number" ? "releaseNumber" : "release") : s.lower ? "lower" : s.signing ? "signing" : s.kind) : s.kind;
   const label = text ? t(`practice.stage.${text}`, { item: "item" in s ? s.item : "", n: word?.[0], total: word?.[1] }) : t(`practice.framing.${(s.kind === "nohand" && s.framing) || "hand"}`);
   // en una cámara angosta se ve una sola de las dos frases: en dos líneas, el letrero pisa el recuadro. Un lector de pantalla las lee las dos
   const parts = label.split(/(?<=[.:]) /), extra = s.kind === "miss" ? 1 : 0;

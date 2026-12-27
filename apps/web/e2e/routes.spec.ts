@@ -3,7 +3,7 @@ import { expect, test } from "./avatars";
 const ROUTES = ["/", "/learn/letters", "/learn/letters/B", "/practice/letters", "/practice/speed", "/practice/spell", "/practice/words",
   "/dictionary", "/dictionary/ASLLEX:A_01_002", "/settings", "/labs/turns", "/capture", "/look-up", "/look-up?q=thank%20you", "/status", "/phone",
   "/welcome", "/progress", "/test-drive", "/replay", "/review", "/words", "/words?c=animals", "/words?c=no-existe", "/words?w=no-existe",
-  "/numbers", "/numbers?n=42", "/numbers?n=no-existe", "/numbers/count", "/numbers/guess"];
+  "/numbers", "/numbers?n=42", "/numbers?n=no-existe", "/numbers/count", "/numbers/guess", "/numbers/practice", "/numbers/practice?n=7", "/numbers/practice?n=1"];
 
 for (const r of ROUTES) {
   test(`ruta ${r}`, async ({ page }) => {

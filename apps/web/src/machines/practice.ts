@@ -10,8 +10,10 @@ export type Resultado = "correcto" | "casi" | "se_parecio_a_otra" | "necesita_aj
 export interface Decision { resultado: Resultado; motivo?: string; parecida?: number | null; cause?: SeenCause | null }
 const RANK: Record<Resultado, number> = { sin_evidencia: 0, necesita_ajuste: 1, se_parecio_a_otra: 2, casi: 3, correcto: 4 };
 
-/** Entre dos resultados iguales gana el primero, salvo que solo se supiera que no había mano: verla fuera del recuadro explica el fallo. */
-export const better = (a: Decision, b: Decision | null) => !b || RANK[a.resultado] > RANK[b.resultado] || (a.motivo === "fuera_del_recuadro" && b.motivo === "muestra la mano");
+/** la mano se vio, pero no se pudo leer: fuera del recuadro o, con los números, de dorso o acostada */
+const SEEN = new Set(["fuera_del_recuadro", "dorso", "acostada"]);
+/** Entre dos resultados iguales gana el primero, salvo que solo se supiera que no había mano: verla mal puesta explica el fallo. */
+export const better = (a: Decision, b: Decision | null) => !b || RANK[a.resultado] > RANK[b.resultado] || (SEEN.has(a.motivo ?? "") && b.motivo === "muestra la mano");
 
 export interface PracticeCtx { target: number; best: Decision | null; live: Decision | null; result: Decision | null; seconds: number | null; attempts: number }
 export type PracticeEv =

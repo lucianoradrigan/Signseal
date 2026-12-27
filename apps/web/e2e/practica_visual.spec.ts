@@ -34,7 +34,7 @@ test("la foca está en la pestaña, en el encabezado y en el manifiesto", async 
 
 test("la foca no aparece donde está la cámara o el avatar", async ({ page }) => {
   await conVista(page, "woman");
-  for (const r of ["/practice/letters", "/practice/speed", "/practice/spell", "/practice/words", "/spelling", PALABRA, "/numbers", "/numbers/count"]) {
+  for (const r of ["/practice/letters", "/practice/speed", "/practice/spell", "/practice/words", "/spelling", PALABRA, "/numbers", "/numbers/count", "/numbers/practice"]) {
     await page.goto(r); await expect(page.locator("h1").first()).toBeVisible(); await expect(page.getByTestId("seal"), r).toHaveCount(0);
   }
 });

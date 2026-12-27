@@ -3,6 +3,7 @@ export * from "./camera";
 export * from "./framing";
 export * from "./ladder";
 export * from "./letters";
+export * from "./numbers";
 export * from "./protocol";
 export * from "./resample";
 export * from "./runtime";

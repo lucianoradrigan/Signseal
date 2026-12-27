@@ -2,6 +2,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CHECKED_NUMBERS } from "@signseal/vision";
+import { pickNumbers } from "../components/NumberSession";
 import { categoriesOf } from "./categories";
 import fidelity from "./fidelity.json";
 import { loadLifeprint, type LpEntry } from "./lifeprint";
@@ -41,6 +43,13 @@ describe("los números (D-PN-19)", () => {
     expect([...s.keys()]).toEqual([7, 8, 9]); expect(s.get(7)!.entry.file).toBe("seven.f16"); expect(numberSigns([]).size).toBe(0);
     const low = new Map([...s].map(([k, x]) => [k, { ...x, fidelity: k === 8 ? "low" as const : "unreviewed" as const }]));
     expect(askable(low, 10)).toEqual([7, 9]); expect(askable(low, 8)).toEqual([7]);
+  });
+});
+
+describe("Practice (D-PN-20)", () => {
+  it("pide los ocho que la cámara sabe revisar, sin repetir; el 5 nunca abre la sesión, salvo que la persona lo elija", () => {
+    for (let i = 0; i < 200; i++) { const xs = pickNumbers(8); expect([...xs].sort()).toEqual([...CHECKED_NUMBERS]); expect(xs[0]).not.toBe("5"); }
+    for (const n of CHECKED_NUMBERS) { const xs = pickNumbers(8, n); expect(xs[0]).toBe(n); expect(new Set(xs).size).toBe(8); }
   });
 });
 

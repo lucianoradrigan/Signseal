@@ -1,10 +1,11 @@
 /** Numbers → Learn: los números por grupos; el elegido, con el avatar, la mano de cerca y qué mirar. `?n=` abre uno. */
-import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Eye } from "lucide-react";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { Camera, Eye } from "lucide-react";
 import { useState } from "react";
+import { CHECKED_NUMBERS } from "@signseal/vision";
 import { BigNumber, Missing, NumbersPage } from "@/components/Numbers";
 import { SignPlayer } from "@/components/SignPlayer";
-import { GROUP, segment } from "@/components/ui/button";
+import { buttonVariants, GROUP, segment } from "@/components/ui/button";
 import { Badge, Card, Notice } from "@/components/ui/card";
 import { isValidated } from "@/lib/fidelity";
 import { LP_PREFIX, lpSource } from "@/lib/lifeprint";
@@ -50,6 +51,7 @@ function Learn({ signs }: { signs: Map<number, NumberSign> }) {
         {!sign ? <Notice tone="amber" data-testid="number-no-sign">There is no sign for {figure(item.value)} in this version yet. Choose another number.</Notice>
           : clips.isError ? <Notice role="alert" tone="rose">Couldn&apos;t load this number: {String(clips.error)}</Notice>
           : clips.data ? <SignPlayer key={item.value} clips={clips.data} mirrored={mirrored} handZoom hold={HOLD} /> : <p aria-live="polite">Loading the sign…</p>}
+        {CHECKED_NUMBERS.includes(String(item.value) as (typeof CHECKED_NUMBERS)[number]) && <p><Link to="/numbers/practice" search={{ n: item.value }} className={buttonVariants({ variant: "outline" })} data-testid="number-practice"><Camera aria-hidden className="h-5 w-5" /> Practice with your camera</Link></p>}
         {sign && <div className="max-w-2xl space-y-2">
           {!isValidated(LP_PREFIX + item.word, sign.entry.i8) && <Badge tone="amber">Reference not yet validated by a Deaf signer</Badge>}
           <p className="text-sm text-muted" data-testid="number-source">Motion extracted from {lpSource(sign.entry)}, used here as a local reference only.</p>

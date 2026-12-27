@@ -1,5 +1,5 @@
 /**
- * De los cuadros del motor a la sesión de letras: la mano abierta, el sostén, soltar una letra que se repite y por qué no cuenta. Sin React, para
+ * De los cuadros del motor a la sesión de letras o de números: la mano abierta, el sostén, soltar una letra que se repite y por qué no cuenta. Sin React, para
  * probarlo con cuadros escritos a mano. Uno solo por pantalla, también de una sesión a otra: recuerda qué letra hay que soltar.
  */
 import type { LetterFrame } from "@signseal/vision";
@@ -17,6 +17,9 @@ export const SHORT = "no se sostuvo";
 /** cuadros seguidos (0,27 s) para cambiar el aviso: si no, parpadearía */
 const NOTE_FRAMES = 8;
 
+/** Lo que se practica: en qué salida del modelo está cada elemento y cuál de ellos se hace con la mano abierta (el 5), si hay uno (D-PN-20.9) */
+export interface FeedItems { index: (item: string) => number; open?: string }
+
 interface Try { id: number; letter: number; hold: LetterHold; wait: LetterRelease | null; /** última mano que mostró la letra */ hand: number[][] | null;
   /** lo más cerca que estuvo; `early`, mientras la mano seguía en la letra anterior */ best: Decision | null; early: Decision | null; came: boolean; over: boolean }
 
@@ -28,22 +31,28 @@ export class LetterFeed {
   private open = new SessionGesture();
   private try: Try | null = null; private release: { letter: number; wait: LetterRelease } | null = null;
   private next: string | null = null; private same = 0;
+  /** la mano abierta que dio la última orden: si después se pide el 5, hay que soltarla para que cuente */
+  private order: LetterRelease | null = null;
 
   /** `gesture`: se completó la mano abierta. `frames`: sostén que hace falta; 0, la primera ventana correcta ya es el acierto */
-  constructor(private actor: ActorRefFrom<typeof sessionMachine>, private gesture: () => void, private frames = HOLD_FRAMES) {}
+  constructor(private actor: ActorRefFrom<typeof sessionMachine>, private gesture: () => void, private frames = HOLD_FRAMES, private items: FeedItems = { index: letterIndex }) {}
 
   push(f: LetterFrame) {
     const s = this.actor.getSnapshot(), c = s.context, trying = s.matches("attempting");
-    // una mano abierta no es ninguna letra, aunque M1 siempre elija una
-    const open = isOpenHand(f.hand), probs = open ? null : f.probs;
+    const open = isOpenHand(f.hand), five = this.items.open, phase = phaseOf(s.value);
+    /** se pide el 5: la mano abierta es la respuesta, no una orden */
+    const asked = five !== undefined && currentItem(c) === five && phase !== "idle" && !isWaiting(phase);
+    // una mano abierta no es ninguna letra, aunque M1 siempre elija una. Entre los números sí es uno, y la red lo conoce
+    const probs = open && five === undefined ? null : f.probs;
     if (trying && f.attemptId === c.attemptId) {
       if (this.try?.id !== c.attemptId) this.begin(c);
-      this.letter(f, probs, open);
+      this.letter(f, probs, open && !asked);
     } else {
       if (!trying) this.finish();
       if (this.release) this.release.wait.push(f.hand, showsLetter(probs, this.release.letter));
     }
-    this.hand(f.t, open);
+    if (this.order && this.try?.wait !== this.order && this.order.push(f.hand, open)) this.order = null;
+    this.hand(f, open, asked);
   }
 
   /** resultado para el registro y para explicarlo; la máquina solo sabe si salió */
@@ -55,7 +64,8 @@ export class LetterFeed {
 
   private begin(c: SessionCtx) {
     this.finish();
-    this.try = { id: c.attemptId, letter: letterIndex(currentItem(c)!), hold: new LetterHold(this.frames), wait: c.mustRelease ? this.release?.wait ?? null : null, hand: null, best: null, early: null, came: false, over: false };
+    const item = currentItem(c)!, wait = item === this.items.open && this.order && !this.order.done ? this.order : c.mustRelease ? this.release?.wait ?? null : null;
+    this.try = { id: c.attemptId, letter: this.items.index(item), hold: new LetterHold(this.frames), wait, hand: null, best: null, early: null, came: false, over: false };
     this.note = this.next = null; this.same = 0;
   }
   private finish() {
@@ -82,9 +92,12 @@ export class LetterFeed {
     if (now || this.same >= NOTE_FRAMES) this.note = note;
   }
 
-  private hand(t: number, open: boolean) {
-    const s = this.actor.getSnapshot(), waiting = isWaiting(phaseOf(s.value)), fired = this.open.push(t, open, waiting);
+  private hand({ t, hand }: LetterFrame, open: boolean, asked: boolean) {
+    const s = this.actor.getSnapshot(), waiting = !asked && isWaiting(phaseOf(s.value)), fired = !asked && this.open.push(t, open, waiting);
+    if (asked) this.open.answer(t, open);
     this.bar = waiting ? this.open.progress : s.matches({ attempting: "holding" }) ? this.try?.hold.progress ?? 0 : 0;
-    if (fired) this.gesture();
+    if (!fired) return;
+    if (this.items.open !== undefined) this.order = new LetterRelease(hand);
+    this.gesture();
   }
 }

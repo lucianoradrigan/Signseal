@@ -74,6 +74,8 @@ export class SessionGesture {
   private hold = new OpenHandHold();
   private waiting: boolean | null = null;
   get progress() { return this.hold.progress; }
+  /** Un cuadro en que la mano abierta es la respuesta (el número 5) y no una orden. La que quede en alto después tiene que cerrarse 0,5 s para volver a mandar. */
+  answer(t: number, open: boolean) { this.waiting = null; this.hold.watch(t, open); }
   /** `waiting`: la sesión espera la mano (lista, en pausa o en el resumen). Devuelve true en el cuadro en que se completa. */
   push(t: number, open: boolean, waiting: boolean): boolean {
     if (waiting !== this.waiting) { this.hold.restart(); this.waiting = waiting; }

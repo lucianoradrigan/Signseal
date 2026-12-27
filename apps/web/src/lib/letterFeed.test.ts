@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { applyHandshape, avatarHandPoints, type HandLib, LETTERS24, setHandOrient, solveLetter } from "@signseal/asl-core";
-import type { LetterFrame } from "@signseal/vision";
+import { type LetterFrame, MOTIVO_DORSO, NUMBERS9 } from "@signseal/vision";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createActor } from "xstate";
 import { LetterFeed, RELEASE, SHORT } from "@/lib/letterFeed";
@@ -19,24 +19,26 @@ const mano = (x = 0.3) => Array.from({ length: 21 }, (_, j) => [x + 0.002 * j, 0
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
 
-/** pantalla de mentira: la máquina, los cuadros a 30 fps y una ventana de 5 como la del motor */
-function pantalla(items = ["F", "A", "B"], frames?: number) {
+const indice9 = (x: string) => NUMBERS9.indexOf(x as "1");
+/** pantalla de mentira: la máquina, los cuadros a 30 fps y una ventana de 5 como la del motor. `numeros`: lee la red de los números, y la mano abierta es el 5 */
+function pantalla(items = ["F", "A", "B"], frames?: number, numeros = false) {
+  const SALIDAS: readonly string[] = numeros ? NUMBERS9 : LETTERS24, indice = numeros ? indice9 : letterIndex;
   const a = createActor(sessionMachine, { input: undefined }).start(); a.send({ type: "READY" });
   const estado = () => { const v = a.getSnapshot().value; return typeof v === "string" ? v : Object.entries(v).map(([k, w]) => (k === "countdown" ? k : `${k}.${w}`))[0]; }, c = () => a.getSnapshot().context;
   const gestos: string[] = [];
-  const f = new LetterFeed(a, () => { gestos.push(estado()); const e = estado(); a.send(e === "armed" || e === "summary" ? { type: "START", items } : e === "paused" ? { type: "RESUME" } : { type: "PAUSE", by: "hand" }); }, frames);
+  const f = new LetterFeed(a, () => { gestos.push(estado()); const e = estado(); a.send(e === "armed" || e === "summary" ? { type: "START", items } : e === "paused" ? { type: "RESUME" } : { type: "PAUSE", by: "hand" }); }, frames, numeros ? { index: indice9, open: "5" } : undefined);
   let n = 0, id = 0, k = 0, win: (string | null)[] = [];
   /** un cuadro: una letra, "5", o null sin mano. `m1`: lo que dice el modelo, si no es lo que se ve */
   const cuadro = (que: string | null, { m1 = que, x = 0.3, intento, motivo }: { m1?: string | null; x?: number; intento?: number; motivo?: string } = {}) => {
     vi.advanceTimersByTime(1000 / 30);
-    const s = a.getSnapshot(), pide = s.matches("attempting") ? LETTERS24[letterIndex(s.context.queue[s.context.index])] : null, actual = pide ? s.context.attemptId : 0;
+    const s = a.getSnapshot(), pide = s.matches("attempting") ? SALIDAS[indice(s.context.queue[s.context.index])] : null, actual = pide ? s.context.attemptId : 0;
     if (actual !== id) { id = actual; k = 0; win = []; }
     const mia = pide && (intento ?? id) === id;
     if (mia) { k++; win.push(m1); if (win.length > 5) win.shift(); }
     const w = win, decision: LetterFrame["decision"] = !mia || w.length < 5 ? null : w.includes(null) ? { resultado: "sin_evidencia", motivo: motivo ?? "muestra la mano" }
-      : w.every((l) => l === pide) ? { resultado: "correcto", motivo: "" } : { resultado: "se_parecio_a_otra", motivo: "", parecida: letterIndex(w.find((l) => l !== pide)!) };
+      : w.every((l) => l === pide) ? { resultado: "correcto", motivo: "" } : { resultado: "se_parecio_a_otra", motivo: "", parecida: indice(w.find((l) => l !== pide)!) };
     f.push({ t: (n * 1000) / 30, at: (n++ * 1000) / 30, attemptId: intento ?? id, framing: que ? "ok" : "hand", present: !!que, outside: false, hand: que === "5" ? CINCO : que ? mano(x) : null,
-      probs: !m1 ? null : Float32Array.from(LETTERS24, (l) => (l === m1 ? 0.9 : 0.004)), decision, frameIndex: k });
+      probs: !m1 ? null : Float32Array.from(SALIDAS, (l) => (l === m1 ? 0.9 : 0.004)), decision, frameIndex: k });
   };
   const ver = (que: string | null, veces: number, o?: Parameters<typeof cuadro>[1]) => { for (let i = 0; i < veces; i++) cuadro(que, o); };
   return { a, f, c, estado, gestos, ver, hasta: (e: string, que: string | null = null, tope = 400) => { for (let i = 0; i < tope && estado() !== e; i++) cuadro(que); expect(estado()).toBe(e); } };
@@ -139,4 +141,47 @@ describe("por qué no contó", () => {
 it("las letras de una sesión son distintas, y la elegida va primero", () => {
   for (let i = 0; i < 50; i++) { const l = sessionLetters(10, "F"); expect(l[0]).toBe("F"); expect(new Set(l).size).toBe(10); expect(new Set(sessionLetters(10)).size).toBe(10); }
   expect(new Set(sessionLetters(24)).size).toBe(24);
+});
+
+/** N09 (D-PN-20.9): entre los números, la mano abierta es también el 5 */
+describe("cuando se pide el 5", () => {
+  const numeros = (items: string[]) => { const p = pantalla(items, undefined, true); p.a.send({ type: "START", items }); p.hasta("attempting.looking"); return p; };
+  const pedido = (p: ReturnType<typeof pantalla>) => p.c().queue[p.c().index];
+  it("la mano abierta es la respuesta: no pausa, por más que se sostenga, tampoco en la cuenta ni en el resultado", () => {
+    const p = pantalla(["5", "7"], undefined, true); p.a.send({ type: "START", items: ["5", "7"] });
+    p.hasta("attempting.looking", "5"); p.ver("5", 60); expect(p.gestos).toEqual([]); expect(p.c().results[0]).toMatchObject({ item: "5", ok: true });
+    // sigue abierta mientras se pide el 7: no pausa hasta que se cierre y se vuelva a abrir
+    p.ver("5", 150); expect(p.gestos).toEqual([]); expect(pedido(p)).toBe("7"); expect(p.estado()).toBe("attempting.looking"); expect(p.c().results).toHaveLength(1);
+  });
+  it("si el modelo no ve un 5, sostener la mano abierta tampoco pausa: solo no cuenta", () => {
+    const p = numeros(["5", "7"]); p.ver("5", 120, { m1: null }); expect(p.gestos).toEqual([]); expect(p.estado()).toBe("attempting.looking"); expect(p.c().results).toEqual([]);
+  });
+  it("después del 5, la mano que se cierra 0,5 s vuelve a mandar", () => {
+    const p = numeros(["5", "7"]); p.ver("5", 45); p.hasta("attempting.looking", "5"); expect(pedido(p)).toBe("7");
+    p.ver(null, 17); p.ver("5", 44); expect(p.gestos).toEqual([]); p.ver("5", 4); expect(p.estado()).toBe("paused");
+  });
+  it("con otro número pedido, la mano abierta pausa como siempre y no da el acierto", () => {
+    const p = numeros(["4", "7"]); p.ver("5", 43); expect(p.estado()).toBe("attempting.looking"); expect(p.f.verdict({ attemptId: 1, item: "4", ok: false, seconds: null, again: false, known: false })).toMatchObject({ resultado: "se_parecio_a_otra", parecida: 4 });
+    p.ver("5", 4); expect(p.estado()).toBe("paused"); expect(p.c().results).toEqual([]);
+  });
+  it("si el 5 es el primero, la mano que empezó la sesión no vale como respuesta hasta que se suelta", () => {
+    const p = pantalla(["5", "7"], undefined, true); p.ver("5", 25); expect(p.estado()).toBe("countdown"); p.hasta("attempting.looking", "5");
+    p.ver("5", 60); expect(p.estado()).toBe("attempting.looking"); expect(p.f.note).toBe(RELEASE); expect(p.c().results).toEqual([]);
+    p.ver(null, 12); p.ver("5", 20); expect(p.c().results[0]).toMatchObject({ item: "5", ok: true }); expect(p.gestos).toEqual(["armed"]);
+  });
+  it("si ya se soltó durante la cuenta, el 5 cuenta a la primera", () => {
+    const p = pantalla(["5", "7"], undefined, true); p.ver("5", 25); p.ver(null, 20); p.hasta("attempting.looking"); p.ver("5", 20); expect(p.c().results[0]).toMatchObject({ item: "5", ok: true });
+  });
+  it("en pausa con el 5 pendiente, la mano abierta reanuda, y tampoco vale todavía como respuesta", () => {
+    const p = numeros(["5", "7"]); p.a.send({ type: "PAUSE", by: "button" }); p.ver(null, 5); p.ver("5", 25); expect(p.estado()).toBe("countdown");
+    p.hasta("attempting.looking", "5"); p.ver("5", 40); expect(p.c().results).toEqual([]); p.ver(null, 12); p.ver("5", 20); expect(p.c().results[0]).toMatchObject({ item: "5", ok: true });
+  });
+  it("si es el último, la misma mano no empieza otra sesión desde el resumen", () => {
+    const p = numeros(["7", "5"]); p.ver("7", 20); p.hasta("attempting.looking"); p.ver("5", 45); p.hasta("summary", "5"); p.ver("5", 120); expect(p.estado()).toBe("summary"); expect(p.gestos).toEqual([]);
+    p.ver(null, 17); p.ver("5", 25); expect(p.estado()).toBe("countdown");
+  });
+  it("de dorso no cuenta, y el aviso dice por qué", () => {
+    const p = numeros(["7", "5"]); p.ver(null, 20); p.ver("7", 30, { m1: null, motivo: MOTIVO_DORSO }); expect(p.f.note).toBe(MOTIVO_DORSO); expect(p.estado()).toBe("attempting.looking");
+    expect(p.f.verdict({ attemptId: 1, item: "7", ok: false, seconds: null, again: false, known: false })).toEqual({ resultado: "sin_evidencia", motivo: MOTIVO_DORSO });
+  });
 });

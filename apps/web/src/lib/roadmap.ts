@@ -24,6 +24,7 @@ export const ROADMAP: readonly RoadmapItem[] = [
   { id: "letter-practice", state: "available", to: "/practice/letters", name: "Letter practice", text: "Your camera checks the letters you make, hands-free." },
   { id: "spelling-practice", state: "available", to: "/practice/spell", name: "Spelling practice", text: "Spell whole words to your camera, at your own pace." },
   { id: "numbers", state: "available", to: "/numbers", videos: true, name: "Numbers", text: "Learn 0 to 100, count along with the signer, and guess the number." },
+  { id: "number-practice", state: "available", to: "/numbers/practice", name: "Number practice", text: "Your camera checks 2 to 9, hands-free." },
   { id: "dictionary", state: "available", to: "/words", name: "Dictionary", text: "Find a word by question, category or search, and see it signed up close." },
   { id: "word-practice", state: "available", to: "/practice/words", nc: true, laptop: true, name: "Word practice", text: "Sign a word and your camera tells you how it went." },
   { id: "look-up", state: "available", to: "/look-up", name: "Look up a phrase", text: "See a phrase signed word by word. It is not ASL grammar." },
@@ -36,7 +37,7 @@ export const ROADMAP: readonly RoadmapItem[] = [
 
   { id: "signer-review", state: "planned", name: "Review by fluent signers", text: "A person who is fluent in ASL checks each sign." },
   { id: "sentences", state: "planned", name: "Sentences", text: "ASL grammar, word order and facial expression." },
-  { id: "number-practice", state: "planned", name: "Numbers with your camera", text: "Practice 1 to 9 the way you practice letters." },
+  { id: "more-number-practice", state: "planned", name: "More numbers with your camera", text: "The 1, and numbers that move, from 10 on." },
 ];
 
 /** lo que hoy no se puede esperar de SignSeal; va en el aviso de alcance */
@@ -44,6 +45,7 @@ export const LIMITS: readonly { id: string; text: string; nc?: true }[] = [
   { id: "not-approved", text: "No sign has been approved yet by a Deaf or fluent ASL signer." },
   { id: "laptop", text: "Practicing words with the camera needs a laptop or desktop computer.", nc: true },
   { id: "j-z", text: "J and Z are shown, but the camera does not check them." },
+  { id: "numbers", text: "With numbers, the camera checks only 2 to 9, with your palm facing it." },
 ];
 
 export const visible = <T extends { nc?: true }>(list: readonly T[], nc: boolean): T[] => list.filter((x) => nc || !x.nc);

@@ -1,7 +1,8 @@
 /** Mejora de una letra frente a uno mismo: la mediana de los últimos 5 aciertos. Un fallo no tiene tiempo, solo cuenta en el porcentaje. */
 import type { Hand } from "@/store/settings";
 
-export interface TimingKey { letter: string; mode: "letters" | "speed" | "spell"; hand: Hand }
+/** en `numbers`, `letter` es la cifra */
+export interface TimingKey { letter: string; mode: "letters" | "speed" | "spell" | "numbers"; hand: Hand }
 export type Timing = TimingKey & { /** fecha ISO */ at: string; /** el avatar estaba a la vista */ avatar: boolean }
   /** un acierto sin tiempo: la letra ya se conocía antes de empezar, así que no es comparable */
   & ({ ok: true; latency_ms: number | null } | { ok: false; latency_ms: null });

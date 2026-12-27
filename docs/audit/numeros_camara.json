@@ -1,0 +1,312 @@
+{
+ "que": "Clasificador de números 1 a 9 (D-PN-20). Validación dejando fuera una persona cada vez, en porcentaje. ASL-HG, CC BY 4.0, sin P5 ni P10",
+ "chromium": "160.0.8195.19",
+ "decide": "foto de 200 px, semilla 0",
+ "umbrales": {
+  "n_frames": 5,
+  "s_max": 0.08,
+  "w_max": 1,
+  "tau_ok": 0.7,
+  "tau_casi": 0.1,
+  "tau_other": 0.4
+ },
+ "entregado": {
+  "archivo": "packages/vision/src/numbers.weights.json",
+  "sha256": "5d7931677a854858a6f7760e7a22802def82cefaa7659efcaa40dd0d628a0d0e",
+  "entrenado_con": [
+   "P1",
+   "P2",
+   "P3",
+   "P4",
+   "P6",
+   "P7",
+   "P8",
+   "P9"
+  ],
+  "se_piden": [
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "por_persona_solo_los_que_se_piden": {
+   "P1": 100,
+   "P2": 100,
+   "P3": 97.25,
+   "P4": 100,
+   "P6": 100,
+   "P7": 100,
+   "P8": 100,
+   "P9": 100
+  }
+ },
+ "primera_receta_200": {
+  "aviso": "Con G, H, P y Q en \"ninguno\" y sin mirar la inclinación (D-PN-20.12)",
+  "por_persona": {
+   "P1": 100,
+   "P2": 100,
+   "P3": 94.89,
+   "P4": 100,
+   "P6": 88.89,
+   "P7": 100,
+   "P8": 94.56,
+   "P9": 100
+  },
+  "por_numero": {
+   "1": 78.38,
+   "2": 100,
+   "3": 100,
+   "4": 100,
+   "5": 100,
+   "6": 100,
+   "7": 99.5,
+   "8": 100,
+   "9": 97.75
+  },
+  "bajo_80": [
+   "P3 1: 76",
+   "P6 1: 0",
+   "P8 1: 51"
+  ],
+  "total": 97.29,
+  "aceptadas_por_error": 0,
+  "peores_parejas": {
+   "4←7": 0.13
+  }
+ },
+ "orientacion": {
+  "lecturas": 28560,
+  "con_mano": 28424,
+  "de_dorso": 0,
+  "acostadas": 0
+ },
+ "decision_200": {
+  "por_persona": {
+   "P1": 100,
+   "P2": 100,
+   "P3": 94.89,
+   "P4": 100,
+   "P6": 93.78,
+   "P7": 100,
+   "P8": 88.89,
+   "P9": 100
+  },
+  "por_numero": {
+   "1": 77.5,
+   "2": 100,
+   "3": 100,
+   "4": 100,
+   "5": 100,
+   "6": 100,
+   "7": 99.38,
+   "8": 100,
+   "9": 97.88
+  },
+  "bajo_80": [
+   "P3 1: 76",
+   "P6 1: 44",
+   "P8 1: 0"
+  ],
+  "total": 97.19,
+  "aceptadas_por_error": 0,
+  "peores_parejas": {
+   "4←7": 0.13
+  }
+ },
+ "otras_semillas_200": [
+  {
+   "por_persona": {
+    "P1": 100,
+    "P2": 100,
+    "P3": 94.44,
+    "P4": 100,
+    "P6": 94.11,
+    "P7": 100,
+    "P8": 88.89,
+    "P9": 100
+   },
+   "por_numero": {
+    "1": 77.88,
+    "2": 100,
+    "3": 100,
+    "4": 100,
+    "5": 100,
+    "6": 100,
+    "7": 99.5,
+    "8": 100,
+    "9": 97.25
+   },
+   "bajo_80": [
+    "P3 1: 76",
+    "P3 9: 78",
+    "P6 1: 47",
+    "P8 1: 0"
+   ],
+   "total": 97.18,
+   "aceptadas_por_error": 0,
+   "peores_parejas": {}
+  },
+  {
+   "por_persona": {
+    "P1": 99.56,
+    "P2": 100,
+    "P3": 94.33,
+    "P4": 100,
+    "P6": 93.78,
+    "P7": 100,
+    "P8": 91.67,
+    "P9": 100
+   },
+   "por_numero": {
+    "1": 80.63,
+    "2": 100,
+    "3": 100,
+    "4": 100,
+    "5": 100,
+    "6": 99.5,
+    "7": 99.5,
+    "8": 100,
+    "9": 97.13
+   },
+   "bajo_80": [
+    "P3 1: 76",
+    "P3 9: 77",
+    "P6 1: 44",
+    "P8 1: 25"
+   ],
+   "total": 97.42,
+   "aceptadas_por_error": 0,
+   "peores_parejas": {
+    "4←7": 0.13
+   }
+  }
+ ],
+ "px_320": {
+  "por_persona": {
+   "P1": 100,
+   "P2": 100,
+   "P3": 87,
+   "P4": 100,
+   "P6": 94.33,
+   "P7": 100,
+   "P8": 88.89,
+   "P9": 100
+  },
+  "por_numero": {
+   "1": 69.38,
+   "2": 99.75,
+   "3": 100,
+   "4": 100,
+   "5": 100,
+   "6": 100,
+   "7": 99.25,
+   "8": 99.13,
+   "9": 99
+  },
+  "bajo_80": [
+   "P3 1: 6",
+   "P6 1: 49",
+   "P8 1: 0"
+  ],
+  "total": 96.28,
+  "aceptadas_por_error": 0,
+  "peores_parejas": {}
+ },
+ "px_130": {
+  "por_persona": {
+   "P1": 100,
+   "P2": 100,
+   "P3": 94.67,
+   "P4": 100,
+   "P6": 92,
+   "P7": 100,
+   "P8": 88.89,
+   "P9": 100
+  },
+  "por_numero": {
+   "1": 78.38,
+   "2": 100,
+   "3": 100,
+   "4": 100,
+   "5": 100,
+   "6": 100,
+   "7": 97.5,
+   "8": 100,
+   "9": 96.63
+  },
+  "bajo_80": [
+   "P3 9: 73",
+   "P6 1: 28",
+   "P8 1: 0"
+  ],
+  "total": 96.94,
+  "aceptadas_por_error": 0.01,
+  "peores_parejas": {
+   "4←7": 0.5
+  }
+ },
+ "zurdos_200": {
+  "por_persona": {
+   "P1": 100,
+   "P2": 100,
+   "P3": 92.22,
+   "P4": 100,
+   "P6": 93.11,
+   "P7": 100,
+   "P8": 88.89,
+   "P9": 100
+  },
+  "por_numero": {
+   "1": 78.75,
+   "2": 100,
+   "3": 100,
+   "4": 100,
+   "5": 100,
+   "6": 100,
+   "7": 92.25,
+   "8": 100,
+   "9": 100
+  },
+  "bajo_80": [
+   "P3 7: 38",
+   "P6 1: 38",
+   "P8 1: 0"
+  ],
+  "total": 96.78,
+  "aceptadas_por_error": 0.04,
+  "peores_parejas": {
+   "4←7": 2.51
+  }
+ },
+ "letras_200": {
+  "letras_tomadas_por_un_numero": {
+   "A": 0,
+   "C": 0,
+   "E": 0,
+   "G": 0,
+   "H": 0,
+   "I": 0,
+   "L": 0,
+   "M": 0,
+   "N": 0,
+   "O": 0,
+   "P": 0,
+   "Q": 0,
+   "S": 0,
+   "T": 0,
+   "Y": 0
+  }
+ },
+ "dorso_calculado_200": {
+  "aviso": "puntos girados con un cálculo, no fotos: no prueba nada sobre un dorso real",
+  "total_por_semilla": [
+   95.77,
+   95.49,
+   96.82
+  ]
+ }
+}
