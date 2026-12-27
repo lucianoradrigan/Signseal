@@ -1547,6 +1547,44 @@ Detalla §4.1 de `CLAUDE_SIGNSEAL_PALABRAS_Y_NUMEROS.md` para N02, N03 y N10. Al
     - **Mano quitada a propósito** (`m15_mano_quitada`): a intentos con la mano siempre a la vista se les quita en los mismos cuadros en que le faltó a otro de la misma persona. Separa causa de coincidencia. **Espejo** (`m15_espejo`): el intento reflejado, con la otra mano declarada, debe dar lo mismo.
     - **Fases iguales:** las condiciones que se comparan entre sí toman los mismos cuadros de la cámara. En la primera corrida, los controles a 15 y a 8 tomaban otros; se repitieron. Lo principal no cambió.
 
+## D-PN-14 — N03: qué se prueba para las palabras y cómo se decide (2026-12-26, escrito antes de medir)
+
+Los datos, las mitades, las medidas y la regla de adopción son los de D-PN-13 (puntos 12, 13 y 21). Aquí van las candidatas, sus opciones y el procedimiento.
+
+**La mitad que comprueba no está intacta:** N02 publicó lo de hoy con las 4 personas, también cuánto quita la rejilla a 30 y cuánto se gana de 15 a 30 cuadros por segundo. No publicó allí ningún resultado de un cambio.
+
+**Candidatas que se miden con puntos (las decide asl-signs)**
+
+1. **Rejilla.** Si a un punto le falta uno de los dos cuadros vecinos, vale el del más cercano. Una sola opción.
+2. **Fin de la seña.** Tres partes sueltas: (a) un tramo de menos de 8 cuadros no termina el intento, se sigue escuchando; (b) al cerrarse un tramo se esperan 5, 9 o 15 cuadros por si la mano vuelve, y los tramos se unen como ya sabe hacer el segmentador; (c) si se agota el tiempo sin ningún tramo, pero se vio una mano en la zona de señas en 3 o 5 cuadros o más, se lee desde el primero hasta el último.
+3. **Huecos.** Con el tramo ya cerrado, los huecos de la mano de hasta 6, 9 o 15 cuadros se rellenan en línea recta entre los dos cuadros que sí la tienen, en vez de repetir la última posición. Solo para la lectura de M2: el segmentador no cambia.
+4. **Regla de verificación.** Dos familias: la seña pedida está entre las 2, 3 o 5 primeras con p de 0,02 a 0,4; o llega a una fracción (0,1 a 0,9) de la primera, con p mínima de 0,02, 0,05 o 0,1. En ambas, con NADA contada como rival o sin contarla.
+
+**Candidatas que necesitan imagen (las decide PopSign, con los 313 videos o los que se indiquen)**
+
+5. **Perder menos la mano:** `minHandLandmarksConfidence` de Holistic en 0,3 y 0,1 (hoy 0,5), a 15 cuadros por segundo. Además se cuenta cuántas manos aparecen donde la muñeca de la pose está bajo la zona de señas: una mano inventada en reposo abriría una seña que nadie hizo.
+6. **Mirar de cerca (R1):** recorte que sigue los hombros, suavizado, con espacio para la cabeza y las manos. A 20 y 13 % de ancho de hombros, contra el cuadro entero, con la cámara de hoy (960 px) y con una de 1 920. Y con una persona quieta: la velocidad de los puntos no puede subir.
+7. **Dos procesos de visión** que se turnan los cuadros. No cambia ningún punto por sí mismo: da más cuadros. Se adopta si (i) en Chromium, con la app completa, los cuadros por segundo suben 25 % o más con tarjeta gráfica y no bajan más de 5 % sin ella, y la decisión sigue bajo 20 ms; (ii) en PopSign, mitad que comprueba, dos extractores turnándose a 30 no aciertan menos que uno solo a 15; (iii) en asl-signs, mitad que comprueba, pasar de los cuadros por segundo medidos antes a los medidos después cumple 12(a), (b) y (c).
+8. **Avatar quieto mientras se firma,** si dibujarlo le quita cuadros a la cámara. Mismas condiciones que 7(i), al revés: 25 % o más sin tarjeta gráfica y no más de 5 % de baja con ella.
+
+**No se repite:** la lectura especial (R2), descartada en N02 con la mitad que elige.
+
+**Decir qué corregir.** No cambia ninguna decisión, así que no pasa por la regla. Se pide otra cosa, en PopSign: avisar en 80 % o más de los videos con un hombro en el borde o la persona muy abajo, y en 5 % o menos de los que están bien (hombros al 30 y al 20 %). Los límites se fijan con la mitad que elige y se comprueban con la otra.
+
+**Cómo se elige**
+
+9. Solo con la mitad que elige, a 15 cuadros por segundo y con todos los intentos. Una opción sirve si el acierto sube en las dos personas y también en los intentos de 0,5 s o más; si a 30 y a 8 no baja más de 0,5 puntos; y si ninguna aceptación equivocada sube más de 0,5. **Es la mitad de lo que permite la regla,** para dejar margen.
+10. Entre las que sirven gana la de más acierto; si otra más simple queda a 0,3 puntos o menos, gana la más simple. Se elige en este orden, cada una encima de las anteriores: 1, 2, 3, 4. Todas juntas no pueden subir la aceptación equivocada más de 0,7 en esta mitad. Cada una se mide también sola.
+11. Una candidata de imagen pasa a la comprobación solo si en la mitad que elige gana 1 punto o más.
+
+**Cómo se comprueba, una vez**
+
+12. Con todo ya elegido y escrito aquí, se corre la mitad que comprueba: cada una sola y todas sus combinaciones. La que no cumpla sola queda fuera. Las que queden deben cumplir juntas; si no, se quitan desde la última (4, 3, 2) hasta que cumplan.
+13. En PopSign, con los puntos del video entero (`popsign`, 15 cuadros por segundo, mitad que comprueba), el acierto no puede bajar más de 1 punto.
+14. El tiempo y los cuadros por segundo se miden en Chromium, antes y después, alternados en la misma sesión.
+
+**Interruptor.** `?palabras=antes` devuelve todo a como estaba; se recuerda en la pestaña, igual que `?activos=antes`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
