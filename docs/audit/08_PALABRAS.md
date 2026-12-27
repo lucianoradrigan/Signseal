@@ -1,8 +1,92 @@
-# 08. Reconocimiento de palabras: diagnóstico (N02) y mejoras (N03)
+# 08. Reconocimiento de palabras: diagnóstico (N02), mejoras (N03) y modelo candidato (N10)
 
-Fecha: 2026-12-26. Criterios en D-PN-13 y D-PN-14, escritos antes de medir. Cifras, en esta carpeta: `palabras_medidas.json` y `palabras_navegador.json` (N02), `palabras_n03.json` y `palabras_hoy.json` (N03).
+Fecha: 2026-12-26; N10, 2026-12-27. Criterios en D-PN-13, D-PN-14 y D-PN-21, escritos antes de medir. Cifras, en esta carpeta: `palabras_medidas.json` y `palabras_navegador.json` (N02), `palabras_n03.json` y `palabras_hoy.json` (N03), `palabras_n10.json` (N10).
 
 **Todas las cifras son de validación y optimistas:** 4 personas en asl-signs, ya usadas al ajustar M2. Los intervalos son del 95 % por personas. **No dicen cuánto acertará una persona frente a su webcam.**
+
+# N10: un modelo candidato
+
+**No conviene activarlo: acierta 1,4 puntos más que M2, pero incumple dos reglas fijadas antes de medir; si aun así lo quieres, hace falta un paquete de modelos nuevo, no cambiar el actual.** M2 sigue siendo el modelo de la app.
+
+El candidato es la misma red que M2, con la misma entrada y el mismo tamaño. Se entrenó con los mismos 55 359 intentos de asl-signs, más dos cambios: copias de cada intento vistas por una cámara de 7 a 26 cuadros por segundo, y señas de 0,5 a 1,8 veces su velocidad.
+
+## M2 contra el candidato, según §4.1
+
+En las 2 personas reservadas para comprobar, una sola vez, con la app de hoy: 6 887 intentos, y 156 de PopSign. Decide la semilla 0, fijada antes de entrenar.
+
+| Regla | M2 | Candidato | Diferencia | ¿Cumple? |
+|---|---|---|---|---|
+| Acierto a 15 cuadros/s: sube, sin el cero en el intervalo | 63,4 % | 64,8 % | **+1,4 [0,8 a 1,9]** | Sí |
+| Lo mismo en intentos de 0,5 s o más | | | +1,4 [0,8 a 1,7] | Sí |
+| Parecidas aceptadas: +1 punto como mucho | | | −0,3 (las de M2) · −0,2 (las del candidato) | Sí |
+| Cualquier otra seña: +1 como mucho | | | 0,0 | Sí |
+| **Ninguna seña con 10 intentos o más pierde más de 15** | | | **CEREAL, −24;** otras cinco, de −16 a −23 | **No** |
+| Acierto a 30: no baja más de 1 | 67,7 % | 68,6 % | +0,9 [0,4 a 1,3] | Sí |
+| Acierto a 8: no baja más de 1 | 58,1 % | 59,6 % | +1,6 [1,0 a 2,0] | Sí |
+| **PopSign: no baja más de 1** | 87,2 % | 80,8 % | **−6,4 [−12,5 a 0,0]** | **No** |
+| Las otras dos semillas también suben a 15 | | 66,0 y 65,3 % | +2,6 y +1,9 | Sí |
+| Lo que no es una seña, tomado por una: +1 como mucho | 0 % | 0 % | 0 | Sí |
+| Decisión por debajo de 20 ms | 18 ms | 17 ms | | Sí |
+| Cuadros por segundo: no bajan más de 5 % | 25,6 | 25,4 | −0,8 % | Sí |
+
+- **Media de las tres semillas a 15:** +2,0 puntos, con 1,2 entre la mejor y la peor.
+- **Entre las 205, con promedio por seña:** la primera acierta el 64,3 % (M2, 62,9); entre las cinco primeras, 78,5 % (M2, 77,7).
+- **Las 22 señas difíciles no mejoran:** −0,7, −2,2 y +0,6 según la semilla.
+- **Mano izquierda:** solo 26 intentos en esta mitad; no se puede decir nada.
+- **"Sin el cero en el intervalo" es poco exigente con 2 personas:** solo quiere decir que mejoran las dos.
+
+## Por qué falla, y qué parte es azar
+
+Esto se midió después y no cambia el veredicto.
+
+- **En PopSign, el M2 activo es un ejemplar con suerte.** Otros cuatro modelos hechos con su misma receta dan 73,1, 80,1, 80,8 y 81,4 % en esas personas; él, 87,2. Los tres candidatos dan 79,5, 80,8 y 82,1. **La receta nueva no parece peor, pero cambiar el archivo de hoy por este sí bajaría esa cifra.** Son solo dos señas, BOOK y NIGHT, y 4 personas.
+- **Que una seña pierda más de 15 puntos pasa solo con cambiar la semilla:** entre los dos M2 rehechos, una pierde 15 y otra 21. Con unos 35 intentos por seña y 205 señas, casi ningún modelo reentrenado cumpliría esta regla.
+- **Pero no todo es azar:** YELLOW baja de 75 a 57 % en las tres semillas. En las tres suben 15 puntos o más CAT, PENNY, STORY y DROP.
+
+## Qué ayudó y qué no
+
+Diferencia con M2 rehecho, en las 2 personas de elegir, a 15 cuadros por segundo; media de dos semillas.
+
+| Cambio | Diferencia | ¿Sirve? |
+|---|---|---|
+| Cámara de 7 a 26 cuadros por segundo | +0,8 | Sí |
+| Velocidad de 0,5 a 1,8 veces, y no uniforme | +0,8 | Sí |
+| **Los dos juntos** | **+1,2** | **Es el candidato** |
+| Manos perdidas, copiadas de otros intentos | −0,4 | No |
+| Giros del cuerpo, distancia e inclinación de la cámara | −0,6 | No |
+| Las 22 difíciles, el doble de veces y con más margen | −0,05 en total; +3,0 en las 22 | No: la regla pedía que el total no bajara |
+| La mano que firma, por intento y no por persona | 0,0 | No |
+
+**La mano perdida no se arregla así.** N02 y N03 apostaban por enseñarle al modelo a aguantarla, y no funcionó. Queda conseguir que la cámara la vea.
+
+## Qué no cubre N10
+
+- **Una persona real frente a su webcam:** `pn/uso/` sigue vacío.
+- **Estas 4 personas ya se habían usado** al ajustar M2 y en N02 y N03. La cifra es optimista.
+- **Gestos cotidianos de verdad.** "Lo que no es una seña" son imágenes sin manos y movimientos sintéticos.
+- **Uso comercial:** no. El candidato hereda las etiquetas de ASL-LEX (CC BY-NC 4.0), igual que M2.
+
+## Probarlo, y activarlo si lo decides
+
+**Probarlo:** con `pnpm dev`, abre `/practice/words?m2=candidato`. Un aviso dice que está puesto y esos intentos no se guardan; `?m2=actual` lo quita. No existe en ningún build.
+
+**Activarlo:** está sin probar. Pide una copia de la release con otra versión, y en su `manifest.json` el archivo, el SHA-256, el tamaño y la temperatura de la ficha (1,882). Después, `node tools/link-models.mjs --pkg <carpeta>` y rehacer los casos dorados de M2.
+
+**Antes de otro intento,** más que otra receta hacen falta personas nuevas en validación, y decidir si las dos reglas que fallaron deben medirse contra varias semillas de M2 y no contra un solo archivo.
+
+## Repetir N10
+
+```bash
+/home/seven/asl/.venv/bin/python tools/modelo/datos.py base cam1 cam2                       # datos en memoria, unos 6 GB en /dev/shm (~7 min)
+/home/seven/asl/.venv/bin/python tools/modelo/entrenar.py corre juntas --semillas 0 1 2     # ~15 min por semilla; se puede cortar y seguir
+/home/seven/asl/.venv/bin/python tools/modelo/evaluar.py tabla                              # la elección
+/home/seven/asl/.venv/bin/python tools/modelo/exportar.py candidato juntas                  # ONNX, paridad y ficha (~80 s)
+node tools/audit/palabras.mjs --n03 comprueba --solo 15-keep+rescue3 --modelo <onnx> --carpeta n10_comprueba_s0
+node tools/audit/cargador.mjs palabras_n10.ts comparar comprueba                            # regla por regla
+/home/seven/asl/.venv/bin/python tools/modelo/diagnostico.py leer                           # las otras semillas (~90 s); después, `resumen`
+```
+
+`entrenar.py` y `evaluar.py` necesitan antes lo que la app le da al modelo: `palabras.mjs --n03 elige --solo 15-keep+rescue3,30-keep+rescue3,8-keep+rescue3 --volcar --carpeta n10_elige_entradas`. Son puntos: no van a git.
 
 # N03: qué cambió
 
@@ -96,7 +180,7 @@ La mano falta en más de la mitad de la seña en el 52 % de los fallos y en el 1
 
 ## Qué conviene después
 
-1. **N10, enseñarle a M2 a aguantar manos y cuadros perdidos.** A 30 cuadros por segundo la app está a 2,5 puntos de lo que M2 puede dar.
+1. ~~N10, enseñarle a M2 a aguantar manos y cuadros perdidos.~~ **Hecho:** con los cuadros ayudó un poco; con las manos, no. Ver arriba.
 2. **15 minutos de uso real,** antes de tocar nada más del camino.
 
 # N02: el diagnóstico, con la app de antes

@@ -1231,3 +1231,30 @@
   - `sha256sum -c` de los 5 405 privados y los 297 de la release → sin cambios.
 - **No cubierto:** si otro proyecto vuelve a saturar la máquina durante una comprobación, las pruebas que miden tiempos reales pueden fallar otra vez. No se corrieron de nuevo las E2E fuera de la orden del ejecutor, ni la API, el analizador o los builds: solo cambió una prueba.
 - **Siguiente paso exacto:** N10.
+
+## Palabras y números, N10 — Modelo candidato de palabras (2026-12-27, sobre `bf5ed6b`)
+
+- **Resultado:** hay un candidato entrenado, medido y guardado, y **no conviene activarlo**. Acierta +1,4 puntos [0,8 a 1,9] a 15 cuadros por segundo, pero una seña pierde 24 (límite, 15) y PopSign baja 6,4 (límite, 1). M2 sigue activo. Criterios y resultado en D-PN-21; comparación en `08_PALABRAS.md`.
+- **Orden de los commits:** `7e45ca7`, el plan antes de entrenar; "se elige la combinación", antes de abrir la mitad que comprueba; "el candidato, comprobado una vez", con el resultado.
+- **Cambios:**
+  - Entrenamiento: `tools/modelo/{datos,tarea,entrenar,evaluar,exportar,diagnostico,paridad_datos}.py`. Usa la red y la receta de los scripts de v4 sin tocarlos.
+  - Medida: `palabras.mjs` acepta `--modelo`, `--carpeta` y `--volcar`; nuevos, `palabras_n10.ts` y `modelo_navegador.mjs`; `perf_palabras.people.spec.ts` tiene la variante `candidato`.
+  - App: `?m2=candidato`, solo en desarrollo (`candidateModel.ts`, `lib/wordCandidate.ts`, `CandidateNotice.tsx`). `createRuntime` acepta `models`. `vite.config.ts` detiene un build que lo contenga.
+  - Fuera de git: `/mnt/datos/asl-datset/derived/modelos-candidatos/`, con la ficha, las tres semillas y las 17 corridas (470 MB).
+- **Corrección:** `pn/INVENTARIO.md` decía que M2 se entrenó también con ASL Citizen y WLASL. Solo se entrenó con asl-signs.
+- **Evidencia:**
+  - `entrenar.py reproduce` → 72,80 y 72,84 % (v4: 72,60 y 73,01): M2 se reproduce.
+  - `evaluar.py tabla` → sirven `cuadros` (+0,76) y `velocidad` (+0,79); juntos, +1,20. No sirven `manos`, `vista`, `dificiles` ni `declarada`.
+  - `palabras_n10.ts comparar comprueba` → 8 de 10 puntos cumplen. Por semilla: +1,4, +2,6 y +1,9; media +2,0.
+  - `exportar.py control` → con los pesos de M2, las mismas salidas que la release (diferencia 0). El banco, con ese ONNX, repite byte a byte las lecturas de N03.
+  - Paridad: PyTorch y ONNX, 1 000 de 1 000; Python y Chromium, 200 de 200.
+  - `perf_palabras`, 3 vueltas alternadas → 25,6 y 25,4 cuadros por segundo; decisión, 18 y 17 ms.
+  - `pn_candidato.spec.ts`, nueva → 4 de 4, con el archivo real incluido. El aviso, mirado en 1366 y 1024.
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 73 + 1 072, y las mismas 3 omitidas. API, 131; analizador, 5. `pnpm contrast` → pasa.
+  - `pnpm build` y `pnpm build:public` → pasan; el candidato no aparece en ninguno.
+  - E2E completa sin `perf*`, 3 procesos → 503 pasan, 0 fallas, 4 omitidas: las 3 de siempre y la del archivo real, que aún no existía y pasó después.
+  - `sha256sum -c` de los 5 405 privados y los 297 de la release → sin cambios.
+- **Cómputo:** 256 minutos de entrenamiento, de 360. Una sola tarea de tarjeta gráfica a la vez.
+- **Trampas:** la partición `test` está en la misma caché que hacía v4. Una espera con `pgrep -f` se encuentra a sí misma y no termina: usa `tail --pid`. Chromium se cierra si `page.route` le entrega 80 MB de una vez.
+- **No cubierto:** ninguna persona real. Activar el candidato no se probó. No se investigó por qué YELLOW baja 18 puntos en las tres semillas. No se corrió `puertas.mjs`; que el candidato solo se sirve a esta máquina lo comprueba `candidateModel.test.ts`. No se actualizó Docker.
+- **Siguiente paso exacto:** la tarea que siga en `CLAUDE_SIGNSEAL_PALABRAS_Y_NUMEROS.md` §6. Para N10 no hay nada pendiente sin personas nuevas o una decisión (`pn/PENDIENTES.md`).

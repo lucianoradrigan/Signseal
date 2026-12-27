@@ -46,7 +46,7 @@ if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 400
     L = tarea.lecturas("elige", ("15", "8", "30"))
     for c, (fr, m) in L.items():
-        m = m[m["T"] <= 210]                                       # con más, la app corta a los 8 s y `datos.py` no: son el 1 % de los intentos
+        m = m[m["T"] <= 210]                                       # con más, la app corta a los 8 s y `datos.py` no: son el 2,9 % de los de validación
         q = m.iloc[np.random.default_rng(0).permutation(len(m))[:n]]
         with ProcessPoolExecutor(8) as ex:
             R = list(ex.map(uno, [(int(i), int(c)) for i in q.i], chunksize=20))

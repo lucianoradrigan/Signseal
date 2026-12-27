@@ -1895,6 +1895,16 @@ La aceptación de parecidas no se movió en ninguno (de −0,07 a 0,00).
 20. **Enseñarle a M2 manos perdidas no ayudó,** y era lo que recomendaban N02 y N03. Ver la mano faltar en más intentos no le dice qué hacía esa mano.
 21. **Cómputo:** 256 minutos de entrenamiento en 17 corridas, de 360 posibles.
 
+### Resultado, segunda parte: la comprobación (una vez, 2026-12-27)
+
+22. **El candidato no cumple y no se activa.** A 15 cuadros por segundo sube +1,4 [0,8 a 1,9], de 63,4 a 64,8 %, y las otras semillas +2,6 y +1,9. Falla en dos puntos: CEREAL pierde 24 (límite, 15) y PopSign baja 6,4 (límite, 1). La tabla completa está en `08_PALABRAS.md`; las cifras, en `palabras_n10.json`.
+23. **No se probó nada más después de ver esta mitad.** Ni otra receta, ni otra semilla, ni una mezcla de modelos: sería buscar lo que pase la regla con las personas que debían comprobarla.
+24. **Diagnóstico, escrito después; no decide.** En PopSign, el M2 activo es el mejor de cinco modelos con su misma receta (87,2 frente a 73,1, 80,1, 80,8 y 81,4). Y entre los dos M2 rehechos hay señas que pierden 15 y 21 puntos. Las dos reglas comparan con un solo archivo, y eso las hace depender del azar del entrenamiento. **No se cambian aquí:** queda como pregunta para la persona.
+25. **YELLOW baja 18 puntos en las tres semillas:** ahí hay algo más que azar, y no se investigó.
+26. **Paridad:** PyTorch y ONNX, la misma seña en 1 000 de 1 000 intentos; Python y Chromium, en 200 de 200. El exportador, con los pesos de M2, repite la release sin ninguna diferencia. El banco, con el ONNX de M2 dado como candidato, repite byte a byte las lecturas de N03.
+27. **Mientras se prueba el candidato no se guardan los intentos,** ni en "My progress" ni en el registro de uso: contarían como leídos por M2.
+28. **El camino de la app escrito en Python** (`tools/modelo/datos.py`) coincide con el motor en 1 200 de 1 200 intentos de hasta 210 cuadros. Con más, la app corta a los 8 s y él no: son el 2,9 % de los intentos de validación.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -17,6 +17,7 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 ## Qué debes confirmar
 
 - **Licencia de asl-signs** (N01). La copia local dice CC BY 4.0, con el aviso de confirmarla en las reglas de Kaggle, que piden iniciar sesión: https://www.kaggle.com/competitions/asl-signs/rules. Importa sobre todo si algún día se publica un modelo reentrenado (N10).
+  **N10 ya hizo ese modelo** y no está activo ni publicado. Aunque se confirme, seguiría sin ser de uso comercial, por las etiquetas de ASL-LEX.
 
 ## Decisiones tomadas en tu lugar, y cómo cambiarlas
 
@@ -44,6 +45,9 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **Cuando se pide el 5, la mano abierta no pausa** (N09, D-PN-20.9 a 11): se pausa con el botón o la barra espaciadora. El 5 nunca abre la sesión, salvo que lo elijas.
 - **La práctica de números no queda en el registro de uso de Settings** (N09). Su formato no admite ese modo y está en `packages/contracts`, que esta serie no toca. Los tiempos sí se ven en "My progress".
 - **En el sitio público, Numbers dice que no está en esa versión** (N08). Todos los clips vienen de videos con derechos reservados y no se publican.
+
+- **El modelo candidato de palabras no se activó** (N10, D-PN-21). Acierta 1,4 puntos más, pero una seña pierde 24 y PopSign baja 6,4, y los límites eran 15 y 1. **Qué decidir antes de otro intento:** si esas dos reglas deben compararse con un solo archivo o con varias semillas de M2. Entre dos M2 iguales ya hay señas que pierden 21 puntos, y en PopSign el M2 de hoy es el mejor de cinco. Para probarlo tú: `pnpm dev` y `/practice/words?m2=candidato`; no guarda esos intentos.
+- **Personas nuevas para medir** (N10). Las 4 de validación ya se han mirado en cuatro ocasiones. Otro modelo elegido con ellas diría cada vez menos.
 
 ## Por resolver
 
