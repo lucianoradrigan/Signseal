@@ -1873,6 +1873,28 @@ Al escribir esto solo se había comprobado que los tres M2 de v4, sobre los dato
 
 **Entrega.** En `/mnt/datos/asl-datset/derived/modelos-candidatos/`, con ficha, huellas y semilla. `?m2=candidato` lo carga solo en desarrollo y con un aviso. El modelo activo no cambia: eso lo decide la persona.
 
+### Resultado, primera parte: qué se eligió (escrito antes de abrir la mitad que comprueba)
+
+16. **M2 se reproduce:** 72,8 y 72,8 % en la mitad que elige, frente a 72,6 y 73,0 de v4 (+0,2 y −0,2 puntos). Se podía seguir.
+17. **Sirven `cuadros` y `velocidad`.** Diferencia con `m2` a 15 cuadros por segundo, media de las semillas 0 y 1, por el camino de la app. `m2` da 70,6 %.
+
+| Cambio | Acierto (34503 / 61333) | 0,5 s o más | A 30 | A 8 | Las 22 difíciles | ¿Sirve? |
+|---|---|---|---|---|---|---|
+| `cuadros` | **+0,76** (+0,67 / +0,85) | +0,74 | +0,47 | +0,92 | +0,43 | **Sí** |
+| `velocidad` | **+0,79** (+1,02 / +0,57) | +0,98 | +0,93 | +0,95 | +0,25 | **Sí** |
+| `manos` | −0,41 (−0,46 / −0,37) | −0,22 | −0,40 | −0,27 | −0,25 | No |
+| `vista` | −0,56 (−0,66 / −0,46) | −0,37 | −0,47 | −0,09 | −0,68 | No |
+| `dificiles` | −0,05 (−0,07 / −0,04) | +0,08 | −0,05 | +0,34 | **+3,02** | No: el total baja, aunque sea 0,05 |
+| `declarada` | +0,01 (+0,12 / −0,09) | +0,02 | +0,10 | +0,39 | −0,06 | No |
+| **`juntas`** (los dos que sirven) | **+1,20** (+1,63 / +0,81) | +1,24 | +1,02 | +1,49 | +1,30 | **Sí** |
+
+La aceptación de parecidas no se movió en ninguno (de −0,07 a 0,00).
+
+18. **La candidata es `juntas`.** Con sus tres semillas: 71,6 · 72,0 · 71,3 %; media 71,6, y 0,7 puntos entre la mejor y la peor. Se entrega la 0.
+19. **La diferencia entre dos semillas del mismo cambio llega a 0,7 puntos,** casi tanto como lo que aporta cada cambio solo. Con dos semillas, `cuadros` y `velocidad` son indicios. Lo que decide es la comprobación.
+20. **Enseñarle a M2 manos perdidas no ayudó,** y era lo que recomendaban N02 y N03. Ver la mano faltar en más intentos no le dice qué hacía esa mano.
+21. **Cómputo:** 256 minutos de entrenamiento en 17 corridas, de 360 posibles.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
