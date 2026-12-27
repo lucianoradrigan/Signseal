@@ -1694,6 +1694,26 @@ Los puntos 1 a 9 se escribieron con los 13 candidatos ya extraídos y vistos en 
 20. **Herramientas.** `lotes.mjs` acepta en un lote de otro video las cuatro del punto 8 (`PREGUNTAS`) y solo esas, y `comprobar` admite palabras nuevas y una plantilla que cambia de id. WHO pasa de `ASLLEX:C_01_041` a `LP:who`; la plantilla conserva su ROJA para quien no tenga los videos.
 21. **Volver atrás, en detalle.** Al quitarlas de `activos.json`, WHEN, WHY, WHICH y HOW recuperan su clip anterior y WHO, su plantilla; HOW MANY y HOW MUCH salen de Words y Look up las deletrea. Después: `node tools/audit/fidelidad.mjs --todo --json docs/audit/fidelidad_medida.json` y `pnpm audit:states`.
 
+## D-PN-18 — N07: señas de los números (2026-12-27, escrito antes de medir)
+
+Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin extraer, medir ni ver en el avatar ningún clip nuevo.
+
+1. **Causas de los 14 que fallan hoy.** En `one`, `six`, `nine`, `fourteen`, `fifteen`, `seventeen`, `eighteen`, `twenty one` y `twenty five`, el recorrido de la muñeca queda fuera de 0,81 a 1,21 (D-I8-60). En `ten` y `twenty` tiembla más que el video.
+   En `twenty seven`, `twenty eight` y `twenty nine` (N2 de `pn/INVENTARIO.md`), la mano del video pasa **por delante** de la cara sin tocarla. El banco lo cuenta como contacto posible porque la yema cae dentro del óvalo de la cara en la imagen, y el avatar no la toca. No es un defecto del avatar. Se busca una toma con la mano al lado de la cara, no se cambia la medida.
+2. **Fuentes, en este orden:** Learn How to Sign, que es la que manda si hay variantes; Atlanta Area School for the Deaf (AASD), del 1 al 100 y la única con todos los que faltan; y Lifeprint, cuando tiene ese número solo. ASL THAT y Our Berg Life solo confirman la forma: en el segundo la mano tapa la boca.
+   AASD entra como tercera fuente (`aasd`) con el mismo trato que las otras dos: referencia local, nada en git ni en un sitio público.
+3. **Corte.** De un solo tramo del video, sin juntar nada. Empieza cuando la mano ya sube o ya tiene la primera cifra y termina antes de que cambie hacia el número siguiente: ningún cuadro del clip puede mostrar otro número. Cada corte se mira.
+4. **Método.** El camino de las demás palabras y los ajustes y pasos que ya existen, con sus pesos. Ningún umbral cambia. Cada candidato se mide sin ajustar y con los ajustes 1, 4 y 9; el 12 y el 14, solo si ninguno de esos queda sin fallas.
+5. **Motivos de ROJA de un clip:** medidas del banco que fallan, más recorrido fuera de 0,81 a 1,21 y temblor 0,02 por encima del video, sumando Woman y Man. Es la cuenta de D-PN-17.4.
+6. **Los que ya existen y son ROJA** (los 14). Un clip nuevo se activa si tiene menos motivos que el de hoy, si ninguna medida que hoy pasa deja de pasar y si su lámina muestra el número al menos tan bien como la de hoy. Si no, queda el de hoy, con su aviso.
+7. **Los AMARILLA no cambian,** con una excepción: `fifty five` sale de un video titulado "55 CHILDREN". Si el clip incluye CHILDREN, muestra otra cosa y se rehace.
+8. **Los que faltan** (0, 31 a 39, 41 a 54, 56 a 69, 71 a 89, 91 a 99 y 1 000). Se activa el candidato con menos motivos. Si empatan, decide el orden del punto 2 y, dentro de la misma fuente, el menor p90 de las yemas. Si falla algo, sale con su aviso. Si el número no se reconoce a la vista con ningún candidato, no se activa y consta que falta. 1 000 000 usa `million`.
+9. **Mirada.** La lámina de cada número, contra su video: palma, pulgar, cantidad de dedos, movimiento y dirección. La hago yo, sabiendo el número, y no domino ASL.
+10. **Lectura a ciegas.** Un subagente que no sabe qué número es lee tiras del avatar, con código en vez de nombre y en el orden del hash `N07-orden:<glosa>`. Lee todos los números, también los que no cambian. Otro lee las tiras de los videos, con otros códigos: así se separa lo que no se lee en el avatar de lo que tampoco se lee en el video.
+    Cada lectura se guarda una sola vez. **Un número nuevo que se lee como otro en el avatar y bien en el video no se activa** hasta tener una versión que se lea; esa segunda lectura la hace un subagente nuevo. Los demás fallos se anotan en `pn/NUMEROS.md`.
+11. **Excepción a P-25.** `six`, `nine`, `ten`, `seventeen` y `twenty` volvieron a su clip por P-25 (D-I8-47) y no admiten lotes. N07 pide repetirlos, así que pueden entrar, pero solo si cambia el video. El ajuste descartado entonces no vuelve.
+12. **Volver atrás:** quitar el número de `palabras` en `private/i8/activos.json`. Los que ya existían recuperan su clip; los nuevos salen de Words y se deletrean.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
