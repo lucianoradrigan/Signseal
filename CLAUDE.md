@@ -126,6 +126,8 @@ node tools/audit/cargador.mjs numeros_camara.ts   # acierto de los números con 
 - Vite no deja abrir dos servidores de la web a la vez: cierra el tuyo antes de una E2E.
 - Playwright arranca los servidores antes de `globalSetup`. El service worker no se registra sin confiar en la CA local.
 - Una E2E suelta puede quedar en blanco por `ERR_NETWORK_CHANGED` si otro proyecto crea o borra contenedores: repítela sola.
+- En una E2E con el avatar a la vista, mide muchos elementos en una sola pregunta (`evaluateAll`): de uno en uno, cada pregunta (`boundingBox()`, `textContent()`) espera un cuadro del avatar, y sin tarjeta gráfica 73 botones tardaron 41 s.
+- Si una E2E falla o tarda el doble, mira antes si otro proyecto ocupaba la máquina: `sar -u` y `sar -q` guardan el día, cada 10 min.
 - Sin tarjeta gráfica, dibujar el avatar deja la cámara en 4 a 8 cuadros por segundo, y con huecos de más de 250 ms el motor da por perdida la mano. Las E2E que dependen
   de la mano quitan WebGL y ponen puntos sintéticos en lugar de MediaPipe (`preparar`, en `practica_recuadro.spec.ts`).
 - `window.__signsealHands(puntos)` cambia la cámara por manos sintéticas, solo en desarrollo; el build se detiene si el nombre llega a él. En las E2E, `abrirConManos` y `poner` (`e2e/manos.ts`).

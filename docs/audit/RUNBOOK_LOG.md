@@ -1213,3 +1213,21 @@
 - **Trampas:** una G es un 1 acostado y la entrada endereza la mano: enseñarle la G como "ninguno" le hizo rechazar el 1. Al cerrar un Vite abierto con `npx`, el proceso hijo sigue vivo y bloquea la E2E: hay que cerrar también ese PID.
 - **No cubierto:** ninguna persona lo probó con su webcam ni en un celular real. El dorso no se midió. El modelo entregado se entrenó con las 8 personas y no quedó nadie para medirlo. No se corrió `puertas.mjs`, porque no cambió nada de lo que sirve los archivos, ni se actualizó Docker: `https://localhost` sigue con la versión anterior.
 - **Siguiente paso exacto:** N10. En N09 no hay nada más que hacer sin manos nuevas o una decisión de la persona (`pn/PENDIENTES.md`).
+
+## Palabras y números, N09, segundo intento — La comprobación del ejecutor (2026-12-27, sobre `9e31534`)
+
+- **Resultado: sigue PARCIAL,** por lo mismo: el 1 no llegó a la meta y no se pide. No se probó otra receta ni otra semilla (D-PN-20.18). Lo que se arregló es la comprobación, que había fallado.
+- **Qué falló y por qué.** Cayeron tres pruebas distintas en dos corridas, y ninguna en las dos:
+  - `testdrive`, en la primera: la página quedó en blanco. Empezó hacia las 08:47:41, y a las 08:47:40 otro proyecto quitó un contenedor de Docker. Es la trampa conocida de `ERR_NETWORK_CHANGED`; la causa es muy probable, porque el error no quedó anotado.
+  - `pn_numeros` a 390 px, en la segunda: pasó de 180 s. Desde las 08:50 el procesador no tenía tiempo libre (0,2 a 0,4 %, `sar -u`), y las mismas pruebas tardaron 1,75 veces más. **Esta sí tenía un defecto propio:** medía 73 botones uno por uno, y cada medida esperaba un cuadro del avatar. Eran 41 de sus 55 s.
+  - `practica_letras`, 10 letras seguidas, también en la segunda: 0,315 s de sostén, con mínimo de 0,33. No se reprodujo.
+- **Cambio:** `apps/web/e2e/pn_numeros.spec.ts` mide todos los botones en una sola pregunta. Son los mismos botones y los mismos 44 px, y ahora falla también si no encuentra ninguno. Ni la aplicación ni ningún margen cambiaron.
+- **Evidencia:**
+  - La prueba de 390 px → de 44 a 12 s; con el procesador disputado, 23 s. Exigiéndole 200 px falla, así que sigue distinguiendo.
+  - Sostén de las letras, `af471db` contra ahora, 80 letras cada uno con el procesador disputado → mediana 0,399 y 0,397 s, misma dispersión (D-PN-20.30).
+  - La orden E2E del ejecutor, entera y con un proceso → **297 pasan, 0 fallas** (33,3 min).
+  - `pnpm typecheck`, `pnpm -r test` (293 + 73 + 1 060, las mismas 3 omitidas) y `pnpm contrast` → pasan.
+  - `numeros_camara.ts` → repite `numeros_camara.json` sin diferencias.
+  - `sha256sum -c` de los 5 405 privados y los 297 de la release → sin cambios.
+- **No cubierto:** si otro proyecto vuelve a saturar la máquina durante una comprobación, las pruebas que miden tiempos reales pueden fallar otra vez. No se corrieron de nuevo las E2E fuera de la orden del ejecutor, ni la API, el analizador o los builds: solo cambió una prueba.
+- **Siguiente paso exacto:** N10.

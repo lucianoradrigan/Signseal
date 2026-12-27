@@ -133,7 +133,9 @@ for (const width of [320, 390, 768, 1024, 1366]) test(`a ${width} px nada se des
     expect(await page.evaluate(() => document.documentElement.scrollWidth), donde).toBeLessThanOrEqual(width);
     expect(await page.locator("main button:visible").evaluateAll((es) => es.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)), `${donde}: cortado`).toEqual([]);
     if (width !== 390) continue;
-    for (const b of await page.locator("[data-number]:visible, [data-option]:visible, [data-testid=number-tabs] a, [data-testid=number-groups] button:visible, [data-testid=count-pace] button:visible").all()) { const x = (await b.boundingBox())!; expect(Math.min(x.width, x.height), `${donde}: ${await b.textContent()}`).toBeGreaterThanOrEqual(44); }
+    // todos en una sola pregunta: de uno en uno, cada medida espera un cuadro del avatar, y sin tarjeta gráfica eran 41 de los 55 s de esta prueba
+    const lados = await page.locator("[data-number]:visible, [data-option]:visible, [data-testid=number-tabs] a, [data-testid=number-groups] button:visible, [data-testid=count-pace] button:visible").evaluateAll((es) => es.map((e) => { const x = e.getBoundingClientRect(); return { que: e.textContent, lado: Math.min(x.width, x.height) }; }));
+    expect(lados.length, donde).toBeGreaterThan(4); for (const b of lados) expect(b.lado, `${donde}: ${b.que}`).toBeGreaterThanOrEqual(44);
     if (r.endsWith("guess")) for (const x of [opciones(page).first(), opciones(page).last(), page.locator("[data-testid=sign-player] canvas").first()]) await expect(x, "se ve sin bajar").toBeInViewport({ ratio: 0.5 });
     await expect(lista(page)).toBeVisible({ timeout: 60_000 }); await quieta(page); expect((await new AxeBuilder({ page }).withTags(AXE).analyze()).violations.map((v) => v.id), donde).toEqual([]);
   }

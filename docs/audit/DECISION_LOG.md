@@ -1828,6 +1828,10 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
 28. **Decisiones: idénticas** en los 18 000 cuadros, con las dos manos, con sostén y sin él. Pasan por todos los estados: aciertos, fallos, pausas y resúmenes. La comparación sí distingue: con un solo cuadro más de sostén en la copia, dio distinto.
 29. **Rendimiento:** 22,0 → 23,9 cuadros por segundo, y 31,8 → 30,7 ms de latencia. La diferencia a favor es variación entre corridas, no una mejora: ese código no cambió.
 
+**Después de la primera comprobación del ejecutor** (mismo día; sin umbral escrito antes, así que solo informa)
+
+30. **El sostén que se ve en pantalla es el mismo.** Una E2E de las letras falló una vez: 0,315 s entre "sostén" y "correcto", con mínimo de 0,33 y la máquina saturada por otro proyecto. Se midió en `af471db` y ahora, alternando, 80 letras cada uno, con el navegador en dos núcleos disputados por otros diez procesos: mediana 0,399 → 0,397 s, y del percentil 5 al 95, 0,377–0,434 → 0,374–0,435. Ninguna bajó de 0,33, así que **el fallo exacto no se reprodujo**. El margen de la prueba no se tocó.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
