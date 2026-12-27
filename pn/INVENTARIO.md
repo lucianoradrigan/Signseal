@@ -73,7 +73,7 @@ Contado en `D/manifests/v4/splits_702010.parquet` y `v2/signs.parquet`, leyendo 
 | WLASL | Uso académico | 799 / 45 | 414 / 13 | No, igual |
 | Sin manos y reposo sintético | Propios | negativos | negativos | Solo como negativos |
 
-**Consecuencia para N10:** M2 se entrenó también con ASL Citizen y WLASL. La regla §4.1 habla de los datos para **medir**; reproducir sus cifras exige esas dos fuentes. N10 debe decidirlo y escribirlo en su plan antes de empezar.
+**Corregido en N10 (2026-12-27):** aquí decía que M2 se entrenó también con ASL Citizen y WLASL, y no es así. Su `config.json` dice `n_train` 55 359, que son los de asl-signs, y sus negativos salen de ahí mismo. Las otras dos fuentes solo decidían en qué época parar. N10 reproduce M2 sin ellas y compara con la cifra de asl-signs, que sus registros guardan época por época (D-PN-21).
 
 **asl-signs, validación.** Las mitades ya existen en `D/manifests/v6/val_halves.parquet`:
 
