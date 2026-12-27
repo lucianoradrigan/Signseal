@@ -1776,6 +1776,25 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
 10. **En un celular, la lista de Count va debajo del avatar** (añadido al ver las capturas). Arriba quedaban solo los controles, y quien cuenta empezaba fuera de la pantalla.
 11. **El segundo clic de un doble clic no responde en Guess.** Al pulsar "Start" dos veces, el segundo clic caía sobre una respuesta y la contaba.
 
+## D-PN-20 — N09: números con la cámara (2026-12-27, escrito antes de medir)
+
+**Datos.** Solo ASL-HG (CC BY 4.0, DOI 10.17632/j4y5w2c8w9.1): 100 fotos por persona y dígito. Se usan P1, P2, P3, P4, P6, P7, P8 y P9; **P5 y P10 no se leen**. De las 7 200 fotos del 1 al 9 se quita una copia de cada repetida exacta; no hay ninguna repetida entre personas ni entre números. El 0 queda fuera: se hace con dos manos.
+
+1. **Mismo camino que la app.** Los puntos los extrae el MediaPipe del navegador (`VisionClient`, modo video). Cada foto se pega en un cuadro de 960×540, en el recuadro de fábrica, y se manda la parte que mandaría `lookAt`. Primero un cuadro vacío, después la foto 6 veces; cuentan los 5 últimos, que son una ventana. Tamaños: 320, 200 y 130 px. **Decide 200;** los otros se informan.
+2. **Qué es un acierto.** La app dice "correcto" para el número que muestra la foto, con los umbrales de las letras sin tocar (primera opción y p ≥ 0,7, `LetterWindow`). Una foto en que MediaPipe no ve la mano es un fallo.
+3. **Validación:** ocho modelos, cada uno sin una persona (ni sus números ni sus letras). El que se entrega se entrena después con las ocho, con la misma receta.
+4. **Metas:** cada una de las 8 personas ≥ 90 %, y cada número ≥ 80 % (media de las 8). El número que no llega no se pide.
+5. **Otro número no da verde.** Se prueba cada foto contra los otros ocho números. Aceptadas por error: ≤ 1 % en total y ≤ 5 % en cualquier pareja (pedido, mostrado). Si una pareja pasa del 5 %, ese número pedido no entra.
+6. **Receta fija, sin buscar la mejor:** red de una capa oculta de 32 sobre los 21 puntos, con la muñeca en el origen, el tamaño de la palma como unidad y la palma vertical. Diez salidas: 1 a 9 y "ninguno", aprendido de 15 letras de las mismas personas que no se parecen a un número (A C E G H I L M N O P Q S T Y; sin la I de P6, que es copia de la de P5). Las otras 11 no se usan: V, W y F son el 2, el 6 y el 9, y B, D, J, K, R, U, X y Z se les parecen demasiado. Tres semillas: se entrega la 0 y se informa la diferencia. Si no llega a la meta, se puede cambiar la receta **una vez**, y se dice.
+7. **La palma.** Se cuenta en cuántas fotos se ve la palma y en cuántas el dorso. Una orientación entra solo si se midió con fotos reales y cumple 4 y 5. **Un giro calculado de los puntos o una mano dibujada informan, pero no habilitan nada.** Si el dorso no se puede medir, la pantalla pide la palma, reconoce el dorso por la geometría para decir "gira la mano" y no lo da por bueno. En las fotos de palma, tomar la palma por dorso: ≤ 1 %.
+8. **Zurdos:** las mismas fotos reflejadas, que son la mano izquierda de verdad. Mismas metas.
+
+**La mano abierta y el 5**
+
+9. Mientras se pide el 5 (cuenta previa, intento y resultado), la mano abierta es una respuesta y no una orden: no pausa. La que queda en alto después del 5 tampoco pausa el siguiente ni empieza otra sesión: hay que cerrarla 0,5 s, como ya se hace con la que empezó la sesión.
+10. Al revés también: la mano abierta con que se empezó o se siguió no vale como respuesta si el primer número es el 5. Hay que soltarla. Para que casi nunca pase, el 5 no abre una sesión, salvo que la persona lo elija.
+11. Con el 5 en pantalla se pausa con el botón o la barra espaciadora. En la pausa, la mano abierta sigue la sesión, también si el que viene es el 5.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
