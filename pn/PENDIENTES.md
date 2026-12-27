@@ -49,6 +49,9 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **El modelo candidato de palabras no se activó** (N10, D-PN-21). Acierta 1,4 puntos más, pero una seña pierde 24 y PopSign baja 6,4, y los límites eran 15 y 1. **Qué decidir antes de otro intento:** si esas dos reglas deben compararse con un solo archivo o con varias semillas de M2. Entre dos M2 iguales ya hay señas que pierden 21 puntos, y en PopSign el M2 de hoy es el mejor de cinco. Para probarlo tú: `pnpm dev` y `/practice/words?m2=candidato`; no guarda esos intentos.
 - **Personas nuevas para medir** (N10). Las 4 de validación ya se han mirado en cuatro ocasiones. Otro modelo elegido con ellas diría cada vez menos.
 
+- **Antes del push: los minutos de los videos en `pn/INVENTARIO.md`** (N11). El repositorio es público, y §3.1 y §4 dicen en qué segundos sale cada tema en los videos con derechos reservados. No son los cortes usados, ni hay imágenes ni puntos, pero D-PN-11 pedía dejar fuera de git los de cada número. Si prefieres que no se publiquen, hay que quitarlos también de la historia de la rama: dímelo antes de autorizar el push.
+- **WHO perdió el botón "Practice this sign" en Words** (N11). Desde N06 su seña sale de un video, y esas palabras nunca lo han tenido. La cámara sí reconoce WHO: se llega por Word practice. Si quieres el botón en todas las que la cámara conoce, dímelo.
+
 ## Por resolver
 
 - **Las cejas del avatar no bajan en las preguntas** (N06). En los videos sí bajan, sobre todo en HOW MANY. El programa toma como reposo la expresión media de cada clip, y en una pregunta esa expresión ya es el ceño bajo. Está en `faceBaseline()`, de `packages/asl-core`, que esta serie no puede tocar.
@@ -57,6 +60,8 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **Cuando se actualice `https://localhost`, 68 números no tendrán "Reference video"** (N07). La seña sí se verá; falta el video al lado, porque Docker no monta la carpeta del video de AASD. Se arregla en `infra/`, que esta serie no puede tocar. Con `pnpm dev` funciona. Dime si autorizas ese cambio.
 
 ## Para tener en cuenta
+
+- **Rehacer las siete preguntas con tus ocho videos** va después de esta serie, como pediste (N11). El inicio ya lo anuncia en "Planned".
 
 - **Para que Word practice te entienda mejor** (N02): deja los dos hombros y espacio debajo de las manos dentro del cuadro. Desde N03 la app avisa si no es así. Estar algo lejos importa mucho menos.
 - **Otro proyecto ocupaba el procesador durante las medidas de rendimiento** (N01). Las letras dieron 13 cuadros por segundo; el informe anterior dio 24. El código es el mismo y la carga es la causa probable, sin comprobar. Si la máquina está libre, las cifras de N03 y N11 serán más fiables.

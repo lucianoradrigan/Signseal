@@ -1258,3 +1258,23 @@
 - **Trampas:** la partición `test` está en la misma caché que hacía v4. Una espera con `pgrep -f` se encuentra a sí misma y no termina: usa `tail --pid`. Chromium se cierra si `page.route` le entrega 80 MB de una vez.
 - **No cubierto:** ninguna persona real. Activar el candidato no se probó. No se investigó por qué YELLOW baja 18 puntos en las tres semillas. No se corrió `puertas.mjs`; que el candidato solo se sirve a esta máquina lo comprueba `candidateModel.test.ts`. No se actualizó Docker.
 - **Siguiente paso exacto:** N11, validación e informe. Para N10 no hay nada pendiente sin personas nuevas o una decisión (`pn/PENDIENTES.md`).
+
+## Palabras y números, N11 — Validación e informe (2026-12-27, sobre `c55a664`)
+
+- **Resultado:** la serie está validada contra N01 y explicada en `pn/INFORME.md`. Las capturas y la revisión encontraron siete defectos, ninguno grave; están corregidos (D-PN-22).
+- **Revisión independiente:** un subagente sin contexto previo leyó `git diff eb33d76 HEAD` contra el documento de la serie. Recalculó las cifras de N03, N09 y N10 desde sus JSON, y cuadran. Halló cinco defectos de código: cuatro corregidos y uno (WHO sin "Practice this sign") en `pn/PENDIENTES.md`. También corrigió dos textos: un 2,8 que era 2,6 (D-PN-14.16) y qué cuenta la fila "Palabras" en `FIDELIDAD.md`.
+- **Capturas:** 82 en `pn/registro/capturas/despues/`, abiertas, más diez pantallas del build público en dos tamaños. De ahí salieron la mano de cerca del 7 con medio cuerpo y la tarjeta "How it works" cortada.
+- **Cambios de código:** `lib/handView.ts` (`ONE_HANDED`), `lib/useRuntime.ts` (`trial`), `packages/vision/src/runtime.ts` (cierre al fallar la carga; un worker caído no detiene la práctica), `lib/numbersHere.ts`, `components/{NumberSession,LetterSession,HowItWorks,PracticeLayout}.tsx`, `i18n/en.ts` y `lib/roadmap.ts` ("Clearer question words").
+- **Documentos:** `pn/INFORME.md`, `docs/INFORME_PLATAFORMA.md`, `README.md`, `CLAUDE.md`, `pn/PENDIENTES.md`, D-PN-22.
+- **Evidencia:**
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 75 + 1 073 = 1 441 (N01: 1 349), y las mismas 3 omitidas. API, 131; analizador, 5. `pnpm contrast` → 58 de 58.
+  - E2E completa sin `perf*`, 3 procesos → **505 pasan, 0 fallas, 3 omitidas** (23,1 min). Los archivos que corrió N01: 247 de 247 (entonces, 226). Las `pn_*`: 55.
+  - `perf*`, después y solas → 9 de 9. Con el código final, 23,3 cuadros por segundo en letras, 14,5 en señas y 17,1 en turnos.
+  - Antes contra ahora, seis corridas alternadas → `pn/rendimiento_n11.json`: señas, 8,6 → 14,2; letras, 21,6 → 23,3; turnos, 17,2 → 17,1. Una de las tres de antes no midió señas ni turnos (Vite, ver Trampas).
+  - `pnpm build` y `pnpm build:public` → pasan. El público no tiene ningún archivo privado ni el candidato; abierto en el navegador, dice que los números no están y muestra tres preguntas (WHO, WHERE y WHY), con las animaciones del diccionario público.
+  - `puertas.mjs` → 474 de 474. `encuadre.mjs` → 0 cuadros fuera en 2 073 señas.
+  - La E2E nueva de Test drive falla si se devuelve el defecto: pide `/dev-m2/ficha.json` y `modelo.onnx`.
+  - `sha256sum -c` de los 5 405 privados y los 297 de la release → sin cambios. Ningún archivo vetado cambió.
+- **Trampas:** la primera E2E en una copia nueva del repo puede fallar porque Vite aún prepara las dependencias. Vite tampoco deja correr dos builds a la vez.
+- **No cubierto:** ninguna persona frente a su webcam, ni un celular o un lector de pantalla reales. No se midió con tarjeta gráfica ni en otro equipo. No se actualizó Docker: `https://localhost` sigue con la versión anterior. Los workers caídos se probaron con workers simulados.
+- **Siguiente paso exacto:** la persona prueba la lista de `pn/INFORME.md` y decide sus tres puntos. Después, rehacer las siete preguntas con los ocho videos que eligió.

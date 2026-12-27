@@ -30,7 +30,7 @@ Una palabra también queda **ROJA** si su video no sirve de referencia, aunque p
 
 La clave es el id del clip que se reproduce: `LP:<glosa>` si sale de un video y `ASLLEX:…` si sale del diccionario. Una misma
 palabra puede tener las dos, porque `/practice/words` usa el diccionario y Words el video. La fila "Palabras" cuenta las que se ven en
-Words: 2 021 con video, incluidas THANK YOU desde T10, WHO, HOW MANY y HOW MUCH desde N06, y 68 números desde N07. Las animaciones del diccionario no tienen estado aquí, salvo la anterior de WHO; sus avisos
+Words. El banco mide 2 021 con video, y 35 de ellas son títulos que no se muestran. Están incluidas THANK YOU desde T10, WHO, HOW MANY y HOW MUCH desde N06, y 68 números desde N07. Las animaciones del diccionario no tienen estado aquí, salvo la anterior de WHO; sus avisos
 salen de la ida y vuelta (`avatarFlags.json`).
 
 ## Resultado

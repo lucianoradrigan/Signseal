@@ -1591,7 +1591,7 @@ Diferencias en puntos de acierto a 15 cuadros por segundo, 7 722 intentos, 2 per
 
 15. **Rejilla:** sirve, +4,6 [4,4 a 4,8]. **Fin de la seña:** solo la parte (c), con 3 cuadros o más: +1,8 [1,1 a 2,5] sola y +2,6 encima de la rejilla. Con 5 cuadros da lo mismo. La parte (a) no cambia nada (0,0).
     La (b) suma 0,4 encima de las demás con 15 cuadros de espera y 0,2 con 9. **Queda fuera aunque el punto 10 la dejaría entrar:** retrasa cada respuesta entre 0,3 y 0,5 s, un costo que este procedimiento no contaba. **Huecos:** no sirve (−0,1 a 0,0).
-16. **Regla de verificación:** vale también la seña pedida con p ≥ 0,15. Era "entre las 5 primeras y p ≥ 0,15", pero con esa probabilidad siempre queda entre las 5. Suma 2,3 sola y 2,8 encima de lo demás. Otra opción daba 0,2 más y aceptaba más señas equivocadas: gana la simple (punto 10).
+16. **Regla de verificación:** vale también la seña pedida con p ≥ 0,15. Era "entre las 5 primeras y p ≥ 0,15", pero con esa probabilidad siempre queda entre las 5. Suma 2,3 sola y 2,6 encima de lo demás (decía 2,8; corregido en N11 con `palabras_n03.json`). Otra opción daba 0,2 más y aceptaba más señas equivocadas: gana la simple (punto 10).
     Se añade una condición que quita y no da: si M2 cree más que no fue ninguna seña (NADA), no vale. Los datos no traen gestos que no sean señas, así que ese riesgo no se puede medir. En esta mitad afecta a 1 intento.
 17. **Juntas:** de 62,9 a 72,7 %, +9,8 [8,1 a 11,6], y +7,6 en los intentos de 0,5 s o más. Aceptación equivocada: +0,57 con parecidas y +0,06 con cualquiera. A 30, +7,8; a 8, +12,1.
 18. **Un cambio sobre lo escrito en 2(c):** la lectura no espera a que se agote el tiempo. Si la mano pasó y lleva 20 cuadros (0,7 s) sin verse, se lee ya, y solo cuenta si la respuesta es "correcto"; si no, se sigue escuchando. Da las mismas respuestas y evita esperar 8 s.
@@ -1904,6 +1904,21 @@ La aceptación de parecidas no se movió en ninguno (de −0,07 a 0,00).
 26. **Paridad:** PyTorch y ONNX, la misma seña en 1 000 de 1 000 intentos; Python y Chromium, en 200 de 200. El exportador, con los pesos de M2, repite la release sin ninguna diferencia. El banco, con el ONNX de M2 dado como candidato, repite byte a byte las lecturas de N03.
 27. **Mientras se prueba el candidato no se guardan los intentos,** ni en "My progress" ni en el registro de uso: contarían como leídos por M2.
 28. **El camino de la app escrito en Python** (`tools/modelo/datos.py`) coincide con el motor en 1 200 de 1 200 intentos de hasta 210 cuadros. Con más, la app corta a los 8 s y él no: son el 2,9 % de los intentos de validación.
+
+## D-PN-22 — N11: lo corregido al validar (2026-12-27)
+
+Lo encontraron las capturas y un revisor sin contexto previo, que leyó todo el diff y no halló nada grave.
+
+1. **El recuadro de la mano mostraba medio cuerpo en 2, 7 y 12.** En esos videos el brazo que no seña cuelga a 11 o 12 cm del reposo del avatar, y desde 10 cuenta como mano usada (D-I8-61). Se nombran esos tres en `ONE_HANDED` (`lib/handView.ts`). **El límite de 10 cm no se movió:** vale para todas las palabras y habría que medirlas otra vez. Medidos los 103 números, solo 1 000 y 1 000 000 usan de verdad las dos manos.
+2. **`?m2=candidato` también cambiaba el modelo en Test drive,** sin aviso y guardando los intentos como de M2. Ahora solo lo carga Word practice, que avisa y no los guarda (`trial` en `useRuntime`). Solo pasaba con `pnpm dev`.
+3. **Los workers quedaban vivos si fallaba la carga,** y cada reintento sumaba otros. Venía de antes; ahora se cierran.
+4. **El segundo proceso de visión no puede detener la práctica.** Si no arranca en 10 s después del primero, o se cae en marcha, se sigue con el otro y sus cuadros se dan por perdidos. Que se caiga así no se ha visto: se previene.
+5. **El inicio decía que no había números si se borraba `activos.json`,** la forma documentada de volver atrás, aunque quedaran los de antes. Ahora mira también el índice de Learn How to Sign, y un fallo de red no se recuerda como un no.
+6. **En el sitio público, la práctica de números prometía lo que no hay:** "You can watch them all in Learn" y "The signer shows each number here". Ahora dice que no puede mostrarlos y que da una indicación escrita. Además, la tarjeta "How it works" se cortaba y su texto se salía, porque tomaba el alto de un avatar que ahí no está (`PracticeLayout`).
+7. **El inicio anuncia "Clearer question words" en "Planned":** la persona pidió rehacer las siete preguntas y ese trabajo va después de la serie.
+8. **No se cambió:** en Words, WHO ya no ofrece "Practice this sign", porque su seña sale ahora de un video. Es la regla de siempre para esas señas; queda como pregunta en `pn/PENDIENTES.md`.
+
+9. **Rendimiento, el código de antes de la serie contra el de ahora,** sin tarjeta gráfica y alternando seis corridas (`pn/rendimiento_n11.json`): señas, 8,6 → 14,2 cuadros por segundo; letras, 21,6 → 23,3; turnos, 17,2 → 17,1. Ninguna baja más del 5 % de §4.1. El tiempo hasta decidir una seña va de 39 a 42 ms; es el de toda la cadena, no los 20 ms de §4.1, que son solo del modelo y la regla. Se midió antes de los puntos 2 a 6.
 
 ## Umbrales
 

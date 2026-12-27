@@ -1,0 +1,170 @@
+{
+ "que": "perf.people.spec.ts, el código de antes de la serie (eb33d76) y el de N11, seis corridas alternadas: antes, ahora, ahora, antes, antes, ahora. Medianas y corridas",
+ "fecha": "2026-12-27",
+ "modo": "headless, cámara falsa y4m 30 fps (PopSign book, 1280×960 relleno), MediaPipe CPU, ORT wasm",
+ "nota": "Sin tarjeta gráfica. Falta una corrida de palabras y turnos de antes: en la primera de una copia nueva, la práctica no llegó a cargar porque Vite aún preparaba las dependencias. Los arreglos de D-PN-22, puntos 2 a 6, son posteriores a esta medida",
+ "antes": {
+  "carga": [
+   2.81,
+   5.72,
+   6.78
+  ],
+  "letters": {
+   "fps_p50": {
+    "mediana": 21.64,
+    "corridas": [
+     21.64,
+     21.55,
+     22.18
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 24.01,
+    "corridas": [
+     24.39,
+     23.91,
+     24.01
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 32.03,
+    "corridas": [
+     32.41,
+     32.03,
+     31.43
+    ]
+   }
+  },
+  "words": {
+   "fps_p50": {
+    "mediana": 8.61,
+    "corridas": [
+     8.53,
+     8.69
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 112.82,
+    "corridas": [
+     114.29,
+     111.34
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 38.98,
+    "corridas": [
+     36.68,
+     41.27
+    ]
+   }
+  },
+  "turns": {
+   "fps_p50": {
+    "mediana": 17.22,
+    "corridas": [
+     17.33,
+     17.1
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 67.94,
+    "corridas": [
+     67.97,
+     67.91
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 28.21,
+    "corridas": [
+     29.31,
+     27.1
+    ]
+   }
+  }
+ },
+ "ahora": {
+  "carga": [
+   5.8,
+   6.37,
+   7.11
+  ],
+  "letters": {
+   "fps_p50": {
+    "mediana": 23.27,
+    "corridas": [
+     23.39,
+     23.27,
+     23.04
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 23.87,
+    "corridas": [
+     23.96,
+     23.87,
+     23.66
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 30.72,
+    "corridas": [
+     31.1,
+     30.72,
+     30.69
+    ]
+   }
+  },
+  "words": {
+   "fps_p50": {
+    "mediana": 14.25,
+    "corridas": [
+     14.25,
+     14.21,
+     14.5
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 109.49,
+    "corridas": [
+     109.49,
+     107.68,
+     110.9
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 42.04,
+    "corridas": [
+     42.04,
+     42.5,
+     35.47
+    ]
+   }
+  },
+  "turns": {
+   "fps_p50": {
+    "mediana": 17.08,
+    "corridas": [
+     17.08,
+     17.1,
+     16.77
+    ]
+   },
+   "vision_ms_p50": {
+    "mediana": 67.96,
+    "corridas": [
+     67.84,
+     67.96,
+     67.97
+    ]
+   },
+   "decision_ms_p50": {
+    "mediana": 26.53,
+    "corridas": [
+     30.69,
+     26.53,
+     25.81
+    ]
+   }
+  }
+ }
+}

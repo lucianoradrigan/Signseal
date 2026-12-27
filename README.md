@@ -2,7 +2,7 @@
 
 # SignSeal
 
-SignSeal is a web app for learning American Sign Language (ASL). Look up signs on a 3D avatar, then practice them with your webcam and get feedback in real time.
+SignSeal is a web app for learning American Sign Language (ASL). Look up signs and numbers on a 3D avatar, then practice them with your webcam and get feedback in real time.
 
 The recognition models run **in your browser**. Practice never uploads anything: no video and no landmarks. The app runs on your own machine; there is no public deployment.
 
@@ -13,6 +13,7 @@ The recognition models run **in your browser**. Practice never uploads anything:
 | Mode | Status | Model license |
 |---|---|---|
 | Letters: practice, speed and sustained fingerspelling (M1) | stable | commercial use allowed (CC BY 4.0) |
+| Numbers: 2 to 9 with your palm facing the camera | new, not yet tried by people on a webcam | commercial use allowed (CC BY 4.0) |
 | Words: 205 signs (M2) | stable, laptop only | **non-commercial** (ASL-LEX) |
 | Free turns (single sign + CTC), in Labs | beta, opened explicitly | **non-commercial** |
 | `/capture`: research recording, T3 v1.1 | requires a key | — |
@@ -23,7 +24,9 @@ The recognition models run **in your browser**. Practice never uploads anything:
 - **First run** (`/welcome`, can be repeated from Settings): dominant hand, camera check with a silhouette, and a short privacy note.
 - **Look up (text → sign):** type English. Words in the lexicon are shown as signs and the rest are fingerspelled. Choose the Woman or Man avatar, slow it down, step through it, mirror it, or zoom in on the hands from five views.
 - **Spelling:** watch the avatar fingerspell at 1 to 4 letters per second.
-- **Practice (sign → text):** letters (also on a phone), speed, fingerspelled words at your own pace or with a metronome, and signs (laptop). Sessions move on by themselves, so you can stand back and keep your hands free. The reference appears next to the camera.
+- **Numbers:** learn 0 to 100, 1,000 and 1,000,000, count along with the signer at three paces, and guess the number. The signs come from private clips, so a fresh clone does not include them.
+- **Words:** a dictionary that starts with the question words, then 23 categories, with a search across all of them.
+- **Practice (sign → text):** letters and numbers (also on a phone), speed, fingerspelled words at your own pace or with a metronome, and signs (laptop). Sessions move on by themselves, so you can stand back and keep your hands free. The reference appears next to the camera.
 - **Labs → Free recognition (beta):** open a turn, sign or fingerspell, and close it. History lasts for the session.
 - **My progress:** attempts and correct answers per letter and sign, and how long each letter takes you compared with your usual time. Stored only on this device. You can delete them from the same page.
 - **Usage log** (Settings, off by default): saves each attempt in this browser. Landmarks, which include the face, need a separate checkbox; video is never saved. You can export the log as a zip and replay it at `/replay`.
@@ -31,14 +34,20 @@ The recognition models run **in your browser**. Practice never uploads anything:
 
 ## Recent improvements (December 2026)
 
+The home page lists what works today, what is in progress and what is planned.
+
+**Word practice accepts more correct signs with the same model:** from 50.2% to 63.4% at 15 frames per second (+13.2 points, 95% interval 9.9 to 17.9). This was measured on two validation signers who had already been used to tune the model, so expect less with your own webcam. Details, in Spanish: [`docs/audit/08_PALABRAS.md`](docs/audit/08_PALABRAS.md).
+
 Results of the automatic checks on the private clips and avatars used on the development machine:
 
-| | Before | Now |
+| | Before | After, on December 26 |
 |---|---|---|
 | Letters with no failed check (Woman and Man) | 4 of 26 | 26 of 26 |
 | Words with no failed check, Woman | 443 of 1,950 | 1,526 of 1,951 |
 | Words with no failed check, Man | 457 of 1,950 | 1,556 of 1,951 |
 | Browser tests | 66 passed, 10 failed | 250 passed, 0 failed, 3 skipped |
+
+On December 27 the browser suite had 505 passed, 0 failed and 3 skipped.
 
 Some checks were added along the way, so the word comparison is approximate. "No failed check" does not mean the sign is correct.
 
@@ -139,5 +148,6 @@ The interface is in English; the detailed documentation is in Spanish.
 
 - [`docs/arquitectura.md`](docs/arquitectura.md): architecture
 - [`docs/decisiones.md`](docs/decisiones.md) and [`docs/audit/DECISION_LOG.md`](docs/audit/DECISION_LOG.md): decisions
+- [`docs/INFORME_PLATAFORMA.md`](docs/INFORME_PLATAFORMA.md) and [`pn/INFORME.md`](pn/INFORME.md): state of the platform, and the latest round of changes
 - [`docs/GUIA_SUPERVISION.md`](docs/GUIA_SUPERVISION.md): guide for the person reviewing signs
 - [`ASSETS.md`](ASSETS.md): origin and licenses of the assets
