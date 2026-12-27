@@ -1640,6 +1640,25 @@ Diferencias en puntos de acierto a 15 cuadros por segundo, 7 722 intentos, 2 per
 10. **`roadmap.ts`:** "Words by category" sale de "Planned" y se funde con "Dictionary", que ya llevaba a `/words`. Dos entradas con el mismo destino confundirían.
 11. **Se quita la casilla "Only question words (WH)":** la reemplaza el bloque de preguntas.
 
+## D-PN-17 — N06: señas de las preguntas (2026-12-27, escrito antes de medir)
+
+Los puntos 1 a 9 se escribieron con los 13 candidatos ya extraídos y vistos en sus videos, pero sin medir ninguno ni verlo en el avatar.
+
+1. **Causa de fondo.** `glosa_de()`, de `extraer.py`, solo acepta títulos en mayúsculas, guion y apóstrofo. Los videos de Lifeprint de WHO, WHEN, WHY y WHICH terminan en un signo de interrogación de ancho completo, así que quedaron fuera. Por eso las preguntas salieron de trozos de oraciones, y WHO, de una plantilla sin video.
+2. **Fuente.** Primero, un video de Lifeprint con esa seña sola; si no hay (HOW), un tramo de una oración con la seña entera. Learn How to Sign solo confirma la forma: Lifeprint es la referencia del diccionario. WHOSE no tiene video en ninguna de las dos y no aparece.
+3. **Método.** Los ajustes y los pasos de limpieza que ya existen, con sus pesos. Ningún umbral cambia. Cada candidato se prueba con el ajuste 1 y los de contacto que le correspondan (cara, 6; manos, 7). La muñeca quieta (4) y el giro de la mano (14), solo si los anteriores no cumplen.
+4. **WHEN, WHY, WHICH y HOW** ya tienen clip. Un clip nuevo se activa si:
+   - ninguna medida que hoy pasa deja de pasar, en ningún avatar;
+   - recorrido, temblor, dedos que se atraviesan, saltos y mano hundida no empeoran contra el mismo clip nuevo sin ajustar, como en D-I8-33: el de hoy sale de otro video y dura otra cosa;
+   - cuenta menos motivos de ROJA que el de hoy, sumando los dos avatares, las señales de D-I8-60 y la mirada del punto 6;
+   - su lámina y su tira de movimiento, miradas, muestran la seña del video mejor que las de hoy.
+5. **WHO, HOW MANY y HOW MUCH** no tienen clip de video. Como THANK YOU (D-I8-27): el candidato que menos falla, si la seña se reconoce a la vista. Si falla algo, sale con su aviso. Si no se reconoce, HOW MANY y HOW MUCH no aparecen y WHO sigue como está.
+6. **Mirada con número.** El juicio "distinta" va atado al clip: al cambiarlo, el aviso de WHY y HOW se quitaría sin que nadie mirara. Por eso cada clip que se vaya a activar entra en láminas como las de P-32, mezclado con 16 de control (8 ROJA por forma, palma o lugar y 8 AMARILLA; hash `N06-control:<palabra>`, orden `N06-orden:<palabra>`). Juicio 0, 1 o 2, guardado una sola vez antes de ver las medidas de ese clip. Un 2 lo deja ROJA.
+   **Su límite:** reconozco las preguntas en la lámina, así que no es de verdad a ciegas. Lo juzga Claude, que no domina ASL.
+7. **Entre candidatos** de la misma palabra: menos motivos de ROJA; si empatan, menor p90 de las yemas, promedio de Woman y Man.
+8. **Excepción a dos reglas de los lotes.** WHEN es del conjunto fijo de D-I8-21; WHICH, HOW y WHY volvieron a su clip por P-25 (D-I8-47). N06 pide rehacerlas y aquí cambia el video, no solo el ajuste, así que pueden entrar en un lote de otro video. El ajuste descartado en P-25 no vuelve. `lotes.mjs comprobar` sigue exigiendo que las otras 19 del conjunto fijo y todo lo ajeno al lote den los mismos valores.
+9. **Volver atrás:** quitar la palabra de `palabras` en `private/i8/activos.json`. Los clips anteriores no se tocan.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
