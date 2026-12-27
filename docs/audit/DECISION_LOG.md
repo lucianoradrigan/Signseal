@@ -1795,6 +1795,13 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
 10. Al revés también: la mano abierta con que se empezó o se siguió no vale como respuesta si el primer número es el 5. Hay que soltarla. Para que casi nunca pase, el 5 no abre una sesión, salvo que la persona lo elija.
 11. Con el 5 en pantalla se pausa con el botón o la barra espaciadora. En la pausa, la mano abierta sigue la sesión, también si el que viene es el 5.
 
+### Primer resultado de D-PN-20 y único cambio de receta (escrito antes de volver a medir)
+
+12. **La primera receta no llegó.** El 1 quedó en 78,4 % (meta 80) y P6 en 88,9 % (meta 90), por lo mismo: el 1 de P6 dio 0 %. Los otros ocho números, entre 97,8 y 100 %; aceptadas por error, 0 %.
+13. **Causa:** la G es un 1 acostado, y la entrada endereza la mano antes de leerla. Al poner la G en "ninguno", la red aprendió a rechazar un 1 con el pulgar al lado del índice, que es como lo hace P6. Con la misma lógica, la H es un 2, y la P y la Q son esas formas hacia abajo.
+14. **El cambio, y ya no hay otro:** G, H, P y Q salen de "ninguno", que queda con 11 letras. Lo que las distingue es la inclinación, así que eso lo decide una regla: **una mano a más de 45° de la vertical no se lee**, y la pantalla pide apuntar los dedos hacia arriba. En las fotos, los números llegan a 22° y la G va de 41 a 70°. Lo demás de la receta y las metas no cambian.
+15. **Consecuencia:** como el cambio se eligió viendo el fallo de estas mismas 8 personas, la segunda cifra es más optimista que la primera. Se informan las dos.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
