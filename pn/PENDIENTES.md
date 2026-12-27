@@ -29,7 +29,7 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 ## Por resolver
 
 - **Las cejas del avatar no bajan en las preguntas** (N06). En los videos sí bajan, sobre todo en HOW MANY. El programa toma como reposo la expresión media de cada clip, y en una pregunta esa expresión ya es el ceño bajo. Está en `faceBaseline()`, de `packages/asl-core`, que esta serie no puede tocar.
-  **Propuesta:** usar un reposo por persona, sacado de varios videos suyos, y medir de nuevo las 1 953 palabras, porque puede cambiar la cara en todas. Dime si lo autorizas. Mientras tanto, Words avisa de que las cejas casi no se mueven.
+  **Propuesta:** usar un reposo por persona, sacado de varios videos suyos, y medir de nuevo las 2 021 palabras, porque puede cambiar la cara en todas. Dime si lo autorizas. Mientras tanto, Words avisa de que las cejas casi no se mueven.
 - **WHEN conserva "Low accuracy"** (N06). Los índices ya se tocan, y antes quedaban a 4 cm. Lo que falla es el tamaño del recorrido de la mano: un 31 % más grande que en el video en Woman y un 41 % más chico en Man. Probé 17 variantes y ninguna cumple las dos cosas. En Woman, las que dejan bien el recorrido separan las manos; en Man, ninguna lo deja bien. No sé todavía qué lo corregiría.
 
 ## Para tener en cuenta

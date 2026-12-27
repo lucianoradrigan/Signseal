@@ -36,8 +36,8 @@ const json = (f, si = null) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8
 const registro = json(REG, { lotes: [] }), control = new Set(Object.values(json(path.join(R, "docs/audit/control_palabras.json")).grupos).flat()), AV = ["woman", "man"], PROCESOS = 8;
 /** AMARILLA que volvieron a su clip anterior por decisión de la persona (P-25, D-I8-47): no entran en ningún lote */
 for (const p of json(path.join(R, "docs/audit/p25.json"), { palabras: [] }).palabras) if (p.estado !== "activada") control.add(p.glosa);
-/** preguntas de N06 (D-PN-17, punto 8) y números de N07 (D-PN-18, punto 11) que se piden rehacer desde otro video: son las únicas de `control` que admiten un lote, y solo si cambia el video */
-const OTRO_VIDEO = new Set(["when", "why", "which", "how", "six", "nine", "ten", "seventeen", "twenty"]), fija = (x) => control.has(x.glosa) && !(OTRO_VIDEO.has(x.glosa) && x.indice && x.base === "otro video");
+/** preguntas de N06 (D-PN-17, punto 8) y números de N07 (D-PN-18, puntos 11 y 15) que se piden rehacer desde otro video: son las únicas de `control` que admiten un lote, y solo si cambia el video */
+const OTRO_VIDEO = new Set(["when", "why", "which", "how", "six", "eight", "nine", "ten", "seventeen", "twenty"]), fija = (x) => control.has(x.glosa) && !(OTRO_VIDEO.has(x.glosa) && x.indice && x.base === "otro video");
 const hechas = new Set(registro.lotes.flatMap((l) => l.palabras.map((p) => p.glosa)));
 /** palabras ROJA que quedan, con su primera causa */
 function quedan() {
@@ -151,7 +151,7 @@ if (orden === "causas") {
   const filas = json(path.join(DIR, "filas.json")).filter((f) => f.porque && !f.porque.length), G = filas.map((f) => f.glosa), F = (n) => path.join(DIR, n), py = (...a) => correr("/home/seven/asl/.venv/bin/python", ["-I", ...a], { maxBuffer: 1 << 26 });
   if (!G.length) { console.log("ninguna palabra cumple la regla medida"); process.exit(0); }
   if (!args.length) {
-    const F_C = path.join(PAL, "candidatas_t13.json"), cand = json(F_C, { fuente: "Lifeprint y Learn How to Sign (derechos reservados): solo uso local", senas: [] }), act = json(path.join(I8, "activos.json"), { version: 1, palabras: {} }), antes = structuredClone(act), nuevo = structuredClone(act);
+    const F_C = path.join(PAL, "candidatas_t13.json"), cand = json(F_C, { fuente: "Lifeprint, Learn How to Sign y AASD (derechos reservados): solo uso local", senas: [] }), act = json(path.join(I8, "activos.json"), { version: 1, palabras: {} }), antes = structuredClone(act), nuevo = structuredClone(act);
     for (const f of filas) {
       const o = F(`${f.clave}.f16`), d = path.join(PAL, `${f.clave}.f16`), k = f.entrada.glosa; if (!existsSync(d)) copyFileSync(o, d); else if (hash(readFileSync(d)) !== hash(readFileSync(o))) throw new Error(`${d} ya existe con otro contenido`);
       cand.senas = [...cand.senas.filter((e) => e.glosa !== k), f.entrada]; nuevo.palabras[k] = "palabras/candidatas_t13.json"; if (f.base === "rehecho") antes.palabras[k] = "palabras/indice.json";
@@ -187,8 +187,8 @@ if (orden === "causas") {
     }
     palabras.push(p);
   }
-  if (viejas.senas.length) writeFileSync(F_ANT, `${JSON.stringify({ fuente: "Lifeprint y Learn How to Sign (derechos reservados): solo uso local", ...viejas }, null, 1)}\n`);
-  writeFileSync(F_AJ, `${JSON.stringify({ fuente: "Lifeprint y Learn How to Sign (derechos reservados): solo uso local", ...aj }, null, 1)}\n`); writeFileSync(F_ACT, `${JSON.stringify(act, null, 1)}\n`);
+  if (viejas.senas.length) writeFileSync(F_ANT, `${JSON.stringify({ fuente: "Lifeprint, Learn How to Sign y AASD (derechos reservados): solo uso local", ...viejas }, null, 1)}\n`);
+  writeFileSync(F_AJ, `${JSON.stringify({ fuente: "Lifeprint, Learn How to Sign y AASD (derechos reservados): solo uso local", ...aj }, null, 1)}\n`); writeFileSync(F_ACT, `${JSON.stringify(act, null, 1)}\n`);
   registro.lotes.push({ lote: Number(lote), causa, fecha: new Date().toISOString().slice(0, 10), ...(pedidas.some((p) => p.ajuste) ? { ajuste: Math.max(...pedidas.map((p) => p.ajuste ?? 0)) } : {}), ...(filas.some((f) => f.base === "rehecho") ? { regla: "D-I8-33" } : {}), palabras }); registro.lotes.sort((a, b) => a.lote - b.lote); guardar();
   console.log(`lote ${lote} (${causa}): ${palabras.filter((p) => p.resultado === "activada").length} activadas, ${palabras.filter((p) => p.resultado === "activada" && !p.quedan).length} sin ninguna falla, ${palabras.filter((p) => p.motivo).length} sin activar`);
 } else if (orden === "repasar") {

@@ -156,7 +156,8 @@ async function medir(pedido: string, parte: number, de: number) {
     const gira = w.ajuste === 14; if (gira && e0.ajustado_de) { const { touch: _t, steps: _s, skin: _k, hands: _h, ajustado_de: _a, ...x } = original(e0); e0 = x as Entrada; }   // la mano se ajusta otra vez, desde el clip sin ajustar
     const alta = w.ajuste === 12, suelta = w.ajuste === 13, entra = w.ajuste === 11 || alta || suelta, otra7 = w.ajuste === 7, cede = w.ajuste === 15, medias = w.ajuste === 10 || cede || entra, otra5 = w.ajuste === 5 || w.ajuste === 10 || cede || !!w.piel, ya = suelta || cede || ((otra5 || otra7 || entra) && e0.ajustado_de) ? e0 : null, solo = entra && !!ya && !w.piel; if (alta && !ya && !w.partes) { f.motivo = "no tiene la mano ajustada"; continue; } if (ya) { const { touch: _t, steps: _s, skin: _k, hands: _h, ajustado_de: _a, ...x } = original(e0); e0 = x as Entrada; }
     let conCara = otra5 || w.ajuste === 6 || (otra7 && !!ya?.steps?.skin); const previo = (w.ajuste ?? 1) >= 5 ? w.previo ?? 1 : w.ajuste ?? 1;
-    const e: Entrada = otra ? { ...e0, ...otra, sign_id: e0.sign_id, fuente: otra.fuente ?? e0.fuente, i8: true } : e0, ref = e.ajustado_de ? null : refPalabra(e);
+    const { touch: _t0, steps: _s0, skin: _k0, hands: _h0, ajustado_de: _a0, ...sinAjuste } = e0;   // un clip de otro video no hereda el ajuste del de hoy (N07)
+    const e: Entrada = otra ? { ...sinAjuste, ...otra, sign_id: e0.sign_id, fuente: otra.fuente ?? e0.fuente, i8: true } : e0, ref = e.ajustado_de ? null : refPalabra(e);
     if (!ref) { f.motivo = e.ajustado_de ? "ya está ajustada" : "sus landmarks de referencia no están en esta máquina"; continue; }
     if (ref.girada) { f.motivo = "la persona no está de frente: la forma no se puede medir ni ajustar"; continue; }
     const juntas = solo || cede ? ya!.hands ?? [] : otra7 ? manos(e) : []; if (otra7 && !juntas.length) { f.motivo = "el video no muestra las manos tocándose"; continue; }

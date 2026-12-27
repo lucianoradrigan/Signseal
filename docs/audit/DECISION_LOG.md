@@ -1714,6 +1714,22 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
 11. **Excepción a P-25.** `six`, `nine`, `ten`, `seventeen` y `twenty` volvieron a su clip por P-25 (D-I8-47) y no admiten lotes. N07 pide repetirlos, así que pueden entrar, pero solo si cambia el video. El ajuste descartado entonces no vuelve.
 12. **Volver atrás:** quitar el número de `palabras` en `private/i8/activos.json`. Los que ya existían recuperan su clip; los nuevos salen de Words y se deletrean.
 
+**Añadido después de la primera lectura a ciegas y antes de medir los reemplazos** (mismo día):
+
+13. **Primera lectura.** En el video se leen bien los 103. En el avatar, 95. Fallan cinco que cambian o son nuevos: 55 (leído 25), 66 y 77 (22), 88 (55) y 1 000 (1 000 000). Y tres que no iban a cambiar: 7 (77), 8 (88) y 1 000 000 (0).
+14. **Los cinco primeros** siguen el punto 10: otra versión y otra lectura.
+15. **`seven` y `eight` se añaden a la excepción del punto 7.** El punto 10 mandaba solo anotarlos, pero N07 pide que ningún número muestre otro, y estos lo muestran: a mitad del clip la docente sube la mano para insistir y la baja, y parece la cifra dos veces. Se prueban tramos sin ese gesto.
+    Cambian solo si el clip nuevo no tiene ningún motivo de ROJA (punto 5), su lámina es al menos tan clara como la de hoy y lo lee bien un lector nuevo. Si no, queda el de hoy y se anota. `eight` es de P-25: entra en la excepción del punto 11.
+    **1 000 000 deja de usar `million`.** Ese clip es la palabra MILLION, sola y con una mano; Learn How to Sign enseña el número con el 1 delante, igual que 100 y 1 000. Se añade `one million` con las reglas de los que faltan (punto 8), y `million` sigue como está. Si no sale bien, 1 000 000 vuelve a usar `million`.
+16. **97 cambia de fuente.** En el video de Learn How to Sign la otra mano señala la muñeca para explicar, y el avatar levanta ese brazo sin motivo. No es parte del número.
+17. **Lecturas siguientes.** Las hace cada vez un subagente nuevo, con otros códigos y otro orden (hash `N07-orden-2:<glosa>`, y así). Los reemplazos van mezclados con otros números que ya se leyeron bien, para que nadie sepa cuáles están en duda.
+18. **Tercera lectura, la última** (escrito después de la segunda y antes de prepararla). En la segunda se leen bien 7, 8, 55, 97, 1 000 y 1 000 000. Los dobles 66, 77 y 88, ahora de AASD, se leen 16, 17 y 18, y el 17 se lee 77. Los distingue el movimiento: 16 a 18 repiten el giro de la muñeca y los dobles lo hacen una vez. Con 10 cuadros por seña eso no se ve: el 17 dura 4 s.
+    Se dan 20 cuadros por seña, en el avatar y en el video, con dos lectores nuevos. Entran 16 a 19, 66, 77, 88 y 99, otros dos que también fallaron (72 y 100) y varios que se leyeron bien. Para 66 se añade un corte del video propio de Lifeprint.
+    Antes de la lectura, 17 y 18 se cortan otra vez del mismo video: la docente mostraba después un 7 y un 8 quietos, y eso no es parte del número. A los lectores se les dice cómo se distinguen 16 a 19 de los dobles.
+    Este resultado es el que vale, y no hay más lecturas. Un número nuevo que en el avatar se lee como otro y en el video se lee bien no se activa. Los demás fallos se anotan.
+19. **Una excepción a "no hay más lecturas"** (escrito después de la tercera y antes de medir). En la tercera se leen bien 16 a 19, 66 (AASD), 77, 88, 99, 7 y 8. No se activan `thirty three` (leído 13) ni `forty four` (14) con el clip de Learn How to Sign. `seventy two` se lee 2 también en el video: mi corte empezaba tarde y dejaba fuera casi todo el 7. `one hundred` se leyó 100, 51 y 15: el clip de hoy muestra 1, C y otra vez 1.
+    Se prueban clips **distintos**: 33 y 44 de AASD, como los demás dobles; 72 con el 7 entero; y 100 sin la repetición, con la condición del punto 15. Los lee un subagente nuevo, mezclados con otros. No se repite la lectura de ningún clip ya leído para conseguir otro resultado. El que se lea como otro número no se activa y consta que falta; en 100 queda el de hoy.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

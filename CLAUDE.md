@@ -90,7 +90,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 - **Lo versionado no es lo que se ve.** Los archivos privados reemplazan a los públicos. Indica siempre qué archivo
   mediste y su SHA-256. `?avatar=legacy` muestra los avatares públicos y se recuerda en la pestaña.
 - **En `fidelity.json`, `DELETREADA` y `TITULO` no son estados de calidad:** la app deletrea esas 31 palabras con un aviso y saca de Words 35 títulos (D-I8-55). Salen de
-  `docs/audit/referencias.json`. El banco mide los 1 953 clips; la app muestra 1 918 palabras.
+  `docs/audit/referencias.json`. El banco mide los 2 021 clips; la app muestra 1 986 palabras.
 - **`comprobacion_60.json` e `imagen_ciega.json` (en `docs/audit/`) dejan en ROJA palabras que el banco da por buenas**, mientras su clip sea el mismo; el recorrido y el temblor también, en `independientes` de `estados.mjs`
   (D-I8-57 y D-I8-60). MediaPipe lee mal las manos dibujadas (`mediapipe_avatar.json`): solo informa, no decide. `zona_video` es provisional hasta que una persona anote la zona (D-I8-59).
 - **Las letras privadas también incluyen J y Z.** Cambiar solo `avatars/clips.json` no cambia ninguna letra en pantalla.
