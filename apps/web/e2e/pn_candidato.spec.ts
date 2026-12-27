@@ -46,6 +46,15 @@ test("si el candidato no está, o llega dañado, lo dice y se practica con el mo
   await expect(aviso(page)).toHaveAttribute("data-ok", "false"); await expect(aviso(page)).toContainText("SHA-256"); await expect(aviso(page)).toContainText("You are practicing with the usual model"); await hazLibro(page); await expect.poll(() => guardadas(page)).toBe(1);
 });
 
+test("en Test drive no se usa, aunque la pestaña lo recuerde: ahí no hay aviso y los intentos se guardan", async ({ page }) => {
+  const l = pedidos(page); await sinAvatar(page); await page.addInitScript(() => sessionStorage.setItem("signseal.m2", "candidato")); await page.goto("/test-drive");
+  await page.getByTestId("td-consent-log").check(); await page.getByTestId("td-start").click(); await page.getByTestId("td-next").click();
+  for (const s of ["letters", "speed", "spell", "text"]) { await expect(page.getByTestId("td-step")).toHaveAttribute("data-step", s); await page.getByTestId(s === "text" ? "td-next" : "td-skip").click(); }
+  await expect(page.getByTestId("td-step")).toHaveAttribute("data-step", "words"); const baja = page.getByTestId("words-download"), empezar = page.getByTestId("start");
+  await expect(baja.or(empezar).first()).toBeVisible({ timeout: 30_000 }); if (await baja.isVisible()) await baja.getByRole("button", { name: "Download" }).click();
+  await expect(empezar).toBeEnabled({ timeout: 120_000 }); expect(l).toEqual([]);
+});
+
 test("el candidato de esta máquina carga y reconoce una seña", async ({ page }) => {
   test.skip(!existsSync(path.join(CANDIDATE_DIR, "ficha.json")), "no hay candidato en esta máquina");
   await sinAvatar(page); await abrirSenas(page, { ruta: `${RUTA}?m2=candidato&${BOOK}` }); await expect(aviso(page)).toHaveAttribute("data-ok", "true"); await hazLibro(page);

@@ -202,7 +202,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
     return eff.map((c, i) => {
       const seg = tl.segments.find((g) => !g.transition && g.clip === i);
       if (handOnly || c.kind === "letter" || !seg) return ["right"];
-      const ps = poses.slice(seg.start, seg.end), used: Side[] = baseRef.current[i] ? ["left", "right"] : handsInUse(ps, idle), lead = leadHand(ps, used);
+      const ps = poses.slice(seg.start, seg.end), used: Side[] = baseRef.current[i] ? ["left", "right"] : handsInUse(ps, idle, c.id), lead = leadHand(ps, used);
       return [lead, ...used.filter((s) => s !== lead)];
     });
   }, [tl, lib, handZoom, handOnly, fono, aslMode]); // eslint-disable-line react-hooks/exhaustive-deps

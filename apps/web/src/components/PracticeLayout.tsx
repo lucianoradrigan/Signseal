@@ -67,9 +67,10 @@ export function PracticeLayout({ tabs = true, title, gate, stage, children, refe
                 </Button>
               ))}
               {/* plegada no existe: el avatar no gasta batería ni le quita cuadros a la cámara. `key`: el lienzo toma su tamaño al crearse */}
-              <div id={id} key={m} hidden={!shown} className={cn("relative", fold && "animate-panel")}>
-                {shown && <div className={cn(cover && "invisible")}>{reference}</div>}
-                {!fold && cover && <div className="absolute inset-0 *:h-full">{cover}</div>}
+              <div id={id} key={m} hidden={!shown} className={cn("grid grid-cols-[minmax(0,1fr)] *:[grid-area:1/1]", fold && "animate-panel")}>
+                {/* las dos en la misma celda: si la referencia es más baja que la explicación (sin avatar, en la versión pública), manda la explicación */}
+                {shown && <div className={cn("min-w-0", cover && "invisible")}>{reference}</div>}
+                {!fold && cover && <div className="min-w-0 *:h-full">{cover}</div>}
               </div>
             </>
           ) : <div className="space-y-4">{children}</div>}

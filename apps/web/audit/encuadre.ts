@@ -56,7 +56,7 @@ export async function medir(parte: number, partes: number, vieja: boolean, todo:
   for (const q of QUIENES) {
     const av = await cargarAvatar(glb(q)), leer = handReader(av.root);
     for (const { a, sola } of S) for (const zurda of sola ? [false, true] : [false]) {
-      const ps: RigPose[] = zurda ? a.poses.map(mirrorPose) : a.poses, usa: Side[] = sola ? [zurda ? "left" : "right"] : a.base ? ["left", "right"] : handsInUse(ps, idle), guia = sola ? usa[0] : leadHand(ps, usa);
+      const ps: RigPose[] = zurda ? a.poses.map(mirrorPose) : a.poses, usa: Side[] = sola ? [zurda ? "left" : "right"] : a.base ? ["left", "right"] : handsInUse(ps, idle, a.id), guia = sola ? usa[0] : leadHand(ps, usa);
       if (q === QUIENES[0] && !sola) out.manos.push({ id: a.id, usa, lexico: manosDe(a.glosa) });
       // los puntos de cada pose, una sola vez: los de la cámara y los del banco
       av.base(a.base); av.sostener(ps[0]);

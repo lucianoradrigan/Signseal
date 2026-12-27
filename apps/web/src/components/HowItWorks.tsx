@@ -1,12 +1,13 @@
 /** Cómo se empieza, se pausa y se avanza en una sesión manos libres. Va donde estará el avatar, hasta que se empieza. */
 import { Hand, Pause, Repeat, Sparkles } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "./ui/card";
 
 /** empezar, señar, pausar y lo que dura */
 const ICONS = [Hand, Sparkles, Pause, Repeat];
 
-export function HowItWorks({ steps, signer }: { steps: string[]; /** qué se verá en este lugar */ signer?: string }) {
+export function HowItWorks({ steps, signer }: { steps: string[]; /** qué se verá en este lugar */ signer?: ReactNode }) {
   const { t } = useTranslation();
   return (
     <Card className="space-y-4" data-testid="how-it-works">

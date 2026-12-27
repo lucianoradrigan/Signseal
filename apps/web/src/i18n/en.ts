@@ -85,7 +85,7 @@ export const en = {
       time: { sumBaseline: "Building your baseline: a number's time is compared once you've signed it right 3 times.", sumKnown: "{{items}}: not compared, because you saw the number before its time started." },
       session: { howLetter: "Turn your palm to the camera, sign each number and hold it until the bar fills. The next one comes on its own.",
         howPause: "To pause, show an open hand a little longer, or press Space. When the number is 5, your open hand is the answer: use Space or the Pause button.",
-        howMissed: "A session is {{n}} numbers, 2 to 9. The ones you miss come back once at the end.", signer: "The signer shows each number here.",
+        howMissed: "A session is {{n}} numbers, 2 to 9. The ones you miss come back once at the end.", signer: "The signer shows each number here.", noSigner: "The signer can't show the numbers in this version. You get a written tip for each one.",
         score: "{{n}} of {{total}} numbers signed", why: { dorso: "Your palm was facing you, not the camera", acostada: "Your hand was tilted. Point your fingers up" } } },
     /** Practice words: una palabra letra por letra, con o sin metrónomo */
     spelling: { first: "First word", word: "Word", firstHelp: "A session is {{n}} words. The rest are a surprise.", own: "Or type your own word", ownHelp: "2–10 letters, no J or Z (they need movement).", use: "Use",

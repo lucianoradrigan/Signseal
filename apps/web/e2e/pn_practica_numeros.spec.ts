@@ -112,7 +112,10 @@ test("de Learn a la práctica y de vuelta; el 1, el 0 y el 10 no se ofrecen", as
 });
 
 test("sin los videos de referencia la práctica sigue: falta quien lo enseñe, y lo dice", async ({ page }) => {
-  await page.route(/\/avatars\/private\//, (r) => r.fulfill({ status: 404, body: "" })); await sinAvatar(page); await abrirConManos(page, `${RUTA}?n=8`);
+  await page.route(/\/avatars\/private\//, (r) => r.fulfill({ status: 404, body: "" })); await sinAvatar(page); await abrirConManos(page, RUTA);
+  // sin avatar, la explicación cabe entera en su tarjeta y no promete a nadie (N11)
+  const como = id(page, "how-it-works"); await expect(como).toContainText("The signer can't show the numbers in this version"); expect(await como.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  await abrirConManos(page, `${RUTA}?n=8`); await expect(id(page, "numbers-scope")).not.toContainText("Learn");      // allí tampoco están (N11)
   await expect(id(page, "number-no-signer")).toContainText("Turn the palm out"); await expect(id(page, "sign-player")).toHaveCount(0);
   await id(page, "start").click(); await hacer(page, "1 of 8"); await expect(avance(page)).toHaveText("2 of 8", { timeout: 20_000 });
 });

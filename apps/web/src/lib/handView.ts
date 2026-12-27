@@ -39,8 +39,11 @@ export const NEAR = { body: 0.62, alone: 0.44 } as const;
 
 /** a cuánto del reposo (m) y en qué parte de los cuadros de una seña cuenta una mano como usada (D-I8-61) */
 export const IN_USE = { away: 0.1, share: 0.3 } as const;
-/** manos que usa una seña, según sus poses; si no levanta ninguna, la que más se aparta */
-export function handsInUse(poses: RigPose[], idle: RigPose | null): Side[] {
+/** Números de una mano en los que quien enseña deja el otro brazo a 11 o 12 cm del reposo del avatar: sin esto cuenta como usada y el recuadro muestra medio cuerpo (N11, D-PN-22) */
+export const ONE_HANDED: ReadonlySet<string> = new Set(["LP:two", "LP:seven", "LP:twelve"]);
+/** manos que usa una seña, según sus poses; si no levanta ninguna, la que más se aparta. `id`: el de su clip, para `ONE_HANDED` */
+export function handsInUse(poses: RigPose[], idle: RigPose | null, id?: string): Side[] {
+  if (id && ONE_HANDED.has(id)) return ["right"];
   const wrists = (p: RigPose) => { const f = fk(p).pos; return { left: f[BONE_INDEX.leftHand], right: f[BONE_INDEX.rightHand] }; };
   if (!poses.length) return ["right"];
   const rest = wrists(idle ?? poses[0]), W = poses.map(wrists);

@@ -21,10 +21,11 @@ function rpcWorker(w: Worker) {
       if (m.id !== undefined && pending.has(m.id)) { pending.get(m.id)!.rej(err); pending.delete(m.id); } else fail?.(err);
     }
   };
-  w.onerror = (e) => fail?.(new Error(e.message));
+  let onDead: ((e: Error) => boolean) | null = null;
+  w.onerror = (e) => { const err = new Error(e.message); if (!onDead?.(err)) fail?.(err); };
   return {
     whenReady: () => new Promise<Ready>((res, rej) => { ready = res; fail = rej; }),
-    pending, setOnLandmarks: (f: (o: VisionOut) => void) => { onLm = f; }, setOnLost: (f: (seq: number) => void) => { onLost = f; }, onFail: (f: (e: Error) => void) => { fail = f; },
+    pending, setOnLandmarks: (f: (o: VisionOut) => void) => { onLm = f; }, setOnLost: (f: (seq: number) => void) => { onLost = f; }, /** error sin atrapar en el worker; true: ya está resuelto */ setOnDead: (f: (e: Error) => boolean) => { onDead = f; }, onFail: (f: (e: Error) => void) => { fail = f; },
   };
 }
 
@@ -47,12 +48,14 @@ export class InferenceClient {
   close() { this.w.postMessage({ type: "close" }); setTimeout(() => this.w.terminate(), 500); }
 }
 
+/** cuánto se espera a los demás workers de visión cuando el primero ya está listo */
+const LANE_MS = 10_000;
 /**
  * MediaPipe en uno o más workers. Con varios se turnan los cuadros: cada uno tarda lo mismo, pero a la vez salen más por segundo (D-PN-14).
  * Los resultados se entregan siempre en el orden en que se mandaron: la rejilla de 30 descarta un cuadro anterior al último.
  */
 export class VisionClient {
-  private lanes: { w: Worker; r: ReturnType<typeof rpcWorker>; busy: number }[]; private queue: { seq: number; out: VisionOut | "lost" | null }[] = [];
+  private lanes: { w: Worker; r: ReturnType<typeof rpcWorker>; busy: number }[]; private queue: { seq: number; w: Worker; out: VisionOut | "lost" | null }[] = [];
   private listener: ((o: VisionOut) => void) | null = null; private fail: ((e: Error) => void) | null = null;
   constructor(lanes = 1) {
     this.lanes = Array.from({ length: lanes }, (_, i) => {
@@ -62,29 +65,41 @@ export class VisionClient {
     for (const l of this.lanes) {
       l.r.setOnLandmarks((o) => { l.busy = Math.max(0, l.busy - 1); this.deliver(o.seq, o); });
       l.r.setOnLost((seq) => { l.busy = Math.max(0, l.busy - 1); this.deliver(seq, "lost"); });
+      l.r.setOnDead(() => this.drop(l.w));
     }
   }
+  /** Un worker caído en marcha: si queda otro, se sigue con él y sus cuadros se dan por perdidos. Antes de estar listo, o si es el único, lo resuelve quien espera */
+  private drop(w: Worker): boolean {
+    if (!this.up || this.lanes.length < 2) return false;
+    this.lanes = this.lanes.filter((l) => l.w !== w); w.terminate();
+    for (const { seq } of this.queue.filter((x) => x.w === w && !x.out)) this.deliver(seq, "lost");
+    return true;
+  }
+  private up = false;
   delegate: Delegate = "CPU";
   /** cuadros en vuelo */
   get busy() { return this.queue.length; }
   get size() { return this.lanes.length; }
-  /** Basta con el primero: si otro no arranca (poca memoria), se sigue sin él. */
+  /** Basta con el primero: si otro no arranca (poca memoria), o tarda más de `LANE_MS` tras él, se sigue sin él. */
   async init(task: VisionTask, loaderUrl: string, wasm: Uint8Array<ArrayBuffer>, model: Uint8Array<ArrayBuffer>, delegate: Delegate = "CPU") {
-    const up = await Promise.allSettled(this.lanes.map((l) => {
+    const starts = this.lanes.map((l) => {
       const p = l.r.whenReady();
       l.w.postMessage({ type: "init", task, loaderUrl, wasm, model, delegate });
       return p;
-    }));
+    });
+    const late = () => starts[0].then(() => new Promise<never>((_, no) => { setTimeout(() => no(new Error("vision lane timeout")), LANE_MS); }));
+    const up = await Promise.allSettled(starts.map((p, i) => (i ? Promise.race([p, late()]) : p)));
     if (up[0].status === "rejected") throw up[0].reason;
     this.delegate = (up[0].value.info?.delegate as Delegate) ?? "CPU";
     this.lanes = this.lanes.filter((l, i) => up[i].status === "fulfilled" || (l.w.terminate(), false));
+    this.up = true;
     if (this.fail) this.onError(this.fail);
   }
   onLandmarks(f: (o: VisionOut) => void) { this.listener = f; }
   onError(f: (e: Error) => void) { this.fail = f; for (const l of this.lanes) l.r.onFail(f); }
   send(bitmap: ImageBitmap, ts: number, w: number, h: number, seq: number) {
     const l = this.lanes.reduce((a, b) => (b.busy < a.busy ? b : a));
-    l.busy++; this.queue.push({ seq, out: null });
+    l.busy++; this.queue.push({ seq, w: l.w, out: null });
     l.w.postMessage({ type: "frame", bitmap, ts, w, h, seq }, [bitmap]);
   }
   /** El que llega antes que uno anterior lo espera; uno que falló no detiene a los demás. */
@@ -112,15 +127,16 @@ export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: 
   const taskFile = `${index.package}/${mode === "letters" ? manifest.extractor.hand_task.file : manifest.extractor.holistic_task.file}`;
   const models: Partial<Record<ModelId, Uint8Array<ArrayBuffer>>> = {};
   for (const id of MODELS[mode]) models[id] = opts.models?.[id] ?? bytes[`${index.package}/${manifest.modelos[id].file}`];
-  await Promise.all([
+  const close = () => { vision.close(); infer.close(); };
+  try { await Promise.all([
     vision.init(task, abs(`${index.runtime.tasks_vision}vision_wasm_module_internal.js`),
       bytes[`${index.runtime.tasks_vision}vision_wasm_module_internal.wasm`], bytes[taskFile], opts.delegate ?? "CPU"),
     infer.init(abs(index.runtime.ort), bytes[`${index.runtime.ort}ort-wasm-simd-threaded.wasm`], models),
-  ]);
+  ]); } catch (e) { close(); throw e; }               // sin esto, cada reintento dejaría vivos los workers del anterior
   await warmUp(infer, MODELS[mode]);
   const meter = new Meter();
   meter.set({ threads: Number(infer.info.threads ?? 1), isolated: Boolean(infer.info.isolated), backend: `${String(infer.info.backend ?? "wasm")} · MP ${vision.delegate}` });
-  return { mode, manifest, index, vision, infer, meter, close: () => { vision.close(); infer.close(); } };
+  return { mode, manifest, index, vision, infer, meter, close };
 }
 
 /** Primera inferencia de cada modelo durante la carga (la primera ejecución de ORT reserva memoria y compila). */

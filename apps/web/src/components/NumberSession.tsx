@@ -4,6 +4,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { CHECKED_NUMBERS, NUMBERS9, readNumber } from "@signseal/vision";
 import { LetterSession, type Subject } from "@/components/LetterSession";
 import { NumberTabs } from "@/components/Numbers";
@@ -12,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { sessionItems } from "@/lib/letters";
 import { useLifeprint } from "@/lib/lifeprint";
 import { NUMBERS, numberSigns, useNumberClips } from "@/lib/numbers";
+import { useNumbersHere } from "@/lib/numbersHere";
 import { useSettings } from "@/store/settings";
 
 const OPEN = "5";
@@ -37,14 +39,19 @@ function Signer({ item, n, onBusy }: { item: string; n: number; onBusy: (b: bool
   return <SignPlayer clips={one} mirrored={mirrored} compact practice handZoom handOnly hold={HOLD} palmTurn={facesYou(item) ? Math.PI : 0} seekClip={{ i: 0, n }} onBusy={onBusy} />;
 }
 
+/** en la versión pública no hay señas de números: Learn no las enseña */
+const WatchAll = () => (useNumbersHere() ? <> You can watch them all in <Link to="/numbers" className="text-ink underline underline-offset-2">Learn</Link>.</> : null);
+const Shows = () => { const { t } = useTranslation(); return t(useNumbersHere() ? "practice.numbers.session.signer" : "practice.numbers.session.noSigner"); };
+
 const SUBJECT: Subject = {
   read: readNumber, items: { index: (x) => NUMBERS9.indexOf(x as (typeof NUMBERS9)[number]), open: OPEN }, name: (i) => NUMBERS9[i], pick: pickNumbers, texts: "numbers",
   tabs: <NumberTabs />, signer: (p) => <Signer {...p} />,
   link: ({ item, className, children }) => <Link to="/numbers" search={{ n: Number(item) }} className={className}>{children}</Link>,
   tip: (item, t) => ({ watch: t(facesYou(item) ? "practice.numbers.turn" : `practice.numbers.touch.${item}`), live: null, missed: () => null }),
+  shows: <Shows />,
   scope: (
     <div className="space-y-1 text-sm text-muted" data-testid="numbers-scope">
-      <p>The camera checks 2 to 9. It still misses the 1 on some hands, so it doesn&apos;t ask for it. From 10 on, most numbers move, and it can&apos;t check them yet. You can watch them all in <Link to="/numbers" className="text-ink underline underline-offset-2">Learn</Link>.</p>
+      <p>The camera checks 2 to 9. It still misses the 1 on some hands, so it doesn&apos;t ask for it. From 10 on, most numbers move, and it can&apos;t check them yet.<WatchAll /></p>
       <p>It learned from photos of 8 people in ASL-HG (Pranto et al., 2025, CC BY 4.0). No Deaf or fluent signer has reviewed it.</p>
     </div>
   ),

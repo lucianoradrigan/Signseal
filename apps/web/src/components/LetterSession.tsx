@@ -57,6 +57,8 @@ export interface Subject {
   log?: (e: LettersEngine, rt: Runtime, mode: keyof typeof MODES, target: number, d: Decision, seconds: number | null, alert: boolean) => Promise<string | null>;
   /** cómo poner la mano: antes de hacerlo, durante el intento (en lugar del aviso general) y después de un fallo */
   tip: (item: string, t: (key: string) => string) => { watch: string | null; live: string | null; missed: (other?: string) => string | null };
+  /** qué se verá donde está la explicación, si no es lo de siempre */
+  shows?: ReactNode;
   /** debajo de todo, antes de empezar */
   scope?: ReactNode;
 }
@@ -177,7 +179,7 @@ export function LetterSession({ mode, first, subject = LETTERS }: { mode: keyof 
             </SessionBar>} />
       }
       reference={!summary && <div ref={help} data-testid="avatar-help">{subject.signer({ item, n: target, onBusy: setBusy })}</div>}
-      cover={!shown && <HowItWorks steps={["howStart", howLetter, "howPause", howMissed].map((k) => tt(`session.${k}`, { n: length }))} signer={tt("session.signer")} />}>
+      cover={!shown && <HowItWorks steps={["howStart", howLetter, "howPause", howMissed].map((k) => tt(`session.${k}`, { n: length }))} signer={subject.shows ?? tt("session.signer")} />}>
       {shown && <h2 className="sr-only">{tt("target")}: {item}</h2>}
       {score && (
         <SessionSummary texts={texts} link={See} results={results} digits={digits} vs={(r) => notes[r.attemptId]?.vs} why={(r: SessionResult) => { const d = notes[r.attemptId]?.d ?? feed.verdict(r); return { ...d, other: other(d) }; }}>{report}</SessionSummary>

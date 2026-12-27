@@ -49,7 +49,7 @@ export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]
   const [list, setList] = useState(() => sessionItems(pool, WORDS, chosen));
   const { go, notice } = useWordDownload(cat), [portrait, setPortrait] = useState(false);
   const video = useRef<HTMLVideoElement>(null), stage = useRef<HTMLDivElement>(null), blocked = useRef(false);
-  const rt = useRuntime("words", video, go && !portrait);
+  const rt = useRuntime("words", video, go && !portrait, true);
   const { engine, seen, room } = useWordsEngine(rt), testing = useRef(false);
   testing.current = !!rt.candidate && !rt.candidate.error;
   useEffect(() => { if (rt.state.status === "ready") setPortrait(isPortraitCamera(rt.camera.current?.track)); }, [rt.state.status, rt.camera]);

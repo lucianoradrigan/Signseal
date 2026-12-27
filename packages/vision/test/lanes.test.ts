@@ -5,17 +5,17 @@ import { VisionClient } from "../src/runtime";
 
 /** worker de mentira: anota lo que recibe y contesta cuando la prueba quiere */
 class Falso {
-  static todos: Falso[] = []; static fallan: number[] = [];
-  onmessage: ((e: { data: unknown }) => void) | null = null; onerror: unknown = null; cuadros: number[] = []; cerrado = false; n = Falso.todos.push(this) - 1;
+  static todos: Falso[] = []; static fallan: number[] = []; static callan: number[] = [];
+  onmessage: ((e: { data: unknown }) => void) | null = null; onerror: ((e: { message: string }) => void) | null = null; cuadros: number[] = []; cerrado = false; n = Falso.todos.push(this) - 1;
   postMessage(m: { type: string; seq: number }) {
-    if (m.type === "init") queueMicrotask(() => this.dice(Falso.fallan.includes(this.n) ? { type: "error", message: "sin memoria" } : { type: "ready", info: { delegate: "CPU" } }));
+    if (m.type === "init" && !Falso.callan.includes(this.n)) queueMicrotask(() => this.dice(Falso.fallan.includes(this.n) ? { type: "error", message: "sin memoria" } : { type: "ready", info: { delegate: "CPU" } }));
     if (m.type === "frame") this.cuadros.push(m.seq);
   }
   terminate() { this.cerrado = true; }
   dice(data: unknown) { this.onmessage?.({ data }); }
   responde(seq: number) { this.dice({ type: "landmarks", seq, ts: seq * 33, w: 1, h: 1, ms: 70 } satisfies VisionOut); }
 }
-beforeEach(() => { Falso.todos = []; Falso.fallan = []; vi.stubGlobal("Worker", Falso); });
+beforeEach(() => { Falso.todos = []; Falso.fallan = []; Falso.callan = []; vi.stubGlobal("Worker", Falso); });
 afterEach(() => { vi.unstubAllGlobals(); });
 const abrir = async (n?: number) => { const v = new VisionClient(n), salen: number[] = []; await v.init("holistic", "", new Uint8Array(), new Uint8Array()); v.onLandmarks((o) => salen.push(o.seq)); return { v, salen, da: (...s: number[]) => { for (const k of s) v.send({} as ImageBitmap, k * 33, 1, 1, k); } }; };
 
@@ -38,5 +38,13 @@ describe("workers de visión que se turnan", () => {
   it("si el segundo no arranca, se sigue con el primero; si falla el primero, no hay visión", async () => {
     Falso.fallan = [1]; const { v, salen, da } = await abrir(2), [a, b] = Falso.todos; expect([v.size, b.cerrado]).toEqual([1, true]); da(1, 2); a.responde(1); a.responde(2); expect(salen).toEqual([1, 2]);
     Falso.todos = []; Falso.fallan = [0]; await expect(abrir(2)).rejects.toThrow("sin memoria");
+  });
+  it("si uno se cae en marcha, sus cuadros se pierden y se sigue con el otro; el último sí es un error", async () => {
+    const { v, salen, da } = await abrir(2), [a, b] = Falso.todos, errores: string[] = []; v.onError((e) => errores.push(e.message)); da(1, 2, 3);
+    b.responde(2); a.onerror!({ message: "caído" }); expect(salen).toEqual([2]); expect([v.busy, v.size, a.cerrado, errores]).toEqual([0, 1, true, []]);
+    da(4); expect(b.cuadros).toEqual([2, 4]); b.responde(4); expect(salen).toEqual([2, 4]); b.onerror!({ message: "caído" }); expect(errores).toEqual(["caído"]);
+  });
+  it("si el segundo no contesta al arrancar, no se le espera para siempre", async () => {
+    vi.useFakeTimers(); Falso.callan = [1]; const p = abrir(2); await vi.advanceTimersByTimeAsync(10_000); const { v } = await p; expect([v.size, Falso.todos[1].cerrado]).toEqual([1, true]); vi.useRealTimers();
   });
 });

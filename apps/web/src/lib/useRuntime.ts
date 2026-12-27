@@ -11,8 +11,8 @@ export type RuntimeState =
   | { status: "ready" }
   | { status: "error"; kind: "camera-denied" | "camera-missing" | "camera-busy" | "camera-lost" | "integrity" | "load"; message: string };
 
-/** Descarga/arranca el runtime de un modo y abre la cámara; libera cámara y workers al salir de la ruta. */
-export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement | null>, enabled: boolean) {
+/** Descarga/arranca el runtime de un modo y abre la cámara; libera cámara y workers al salir de la ruta. `trial`: la pantalla admite `?m2=candidato`, porque lo avisa y no guarda esos intentos (N10) */
+export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement | null>, enabled: boolean, trial = false) {
   const [state, setState] = useState<RuntimeState>({ status: "idle" });
   const [tele, setTele] = useState<Telemetry | null>(null);
   const rt = useRef<Runtime | null>(null);
@@ -33,7 +33,7 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
       try {
         setState({ status: "loading", done: 0, total: 1 });
         let other: Uint8Array<ArrayBuffer> | undefined;
-        if (import.meta.env.DEV && mode === "words") {
+        if (import.meta.env.DEV && trial) {
           const { loadCandidate, wantsCandidate } = await import("./wordCandidate"), c = wantsCandidate() ? await loadCandidate(ac.signal) : null;
           if (!alive) return;
           setCandidate(c?.info ?? null); other = c?.bytes;
@@ -67,7 +67,7 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
       rt.current?.close(); rt.current = null;
       setState({ status: "idle" }); setMuted(false);
     };
-  }, [mode, enabled, gen, video]);
+  }, [mode, enabled, gen, video, trial]);
 
   return { state, tele, runtime: rt, camera: cam, muted, retry, candidate };
 }
