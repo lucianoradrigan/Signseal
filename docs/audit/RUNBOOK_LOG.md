@@ -1257,4 +1257,4 @@
 - **Cómputo:** 256 minutos de entrenamiento, de 360. Una sola tarea de tarjeta gráfica a la vez.
 - **Trampas:** la partición `test` está en la misma caché que hacía v4. Una espera con `pgrep -f` se encuentra a sí misma y no termina: usa `tail --pid`. Chromium se cierra si `page.route` le entrega 80 MB de una vez.
 - **No cubierto:** ninguna persona real. Activar el candidato no se probó. No se investigó por qué YELLOW baja 18 puntos en las tres semillas. No se corrió `puertas.mjs`; que el candidato solo se sirve a esta máquina lo comprueba `candidateModel.test.ts`. No se actualizó Docker.
-- **Siguiente paso exacto:** la tarea que siga en `CLAUDE_SIGNSEAL_PALABRAS_Y_NUMEROS.md` §6. Para N10 no hay nada pendiente sin personas nuevas o una decisión (`pn/PENDIENTES.md`).
+- **Siguiente paso exacto:** N11, validación e informe. Para N10 no hay nada pendiente sin personas nuevas o una decisión (`pn/PENDIENTES.md`).
