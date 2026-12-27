@@ -3,7 +3,7 @@ import { expect, test } from "./avatars";
 
 const ROUTES = ["/", "/learn/letters", "/learn/letters/A", "/practice/letters", "/practice/spell", "/practice/words", "/dictionary", "/dictionary/ASLLEX:A_01_027", "/settings", "/labs/turns", "/capture",
   "/look-up?q=thank%20you%20Ana", "/status", "/phone", "/welcome", "/progress", "/test-drive", "/replay",
-  "/words", "/words?c=question-words&w=LP:what", "/words?c=food-drink", "/words?q=good", "/spelling", "/spelling/words", "/review"];
+  "/words", "/words?c=question-words&w=LP:what", "/words?c=food-drink", "/words?q=good", "/spelling", "/spelling/words", "/numbers", "/numbers?n=42", "/numbers/count", "/numbers/guess", "/review"];
 for (const r of ROUTES) {
   test(`WCAG 2.2 AA: ${r}`, async ({ page }) => {
     await page.goto(r);

@@ -2,7 +2,9 @@
  * Progreso local (I2.5): por letra y por seña, intentos, resultados y última fecha. IndexedDB de este navegador;
  * siempre activo (no depende del registro de intentos), nada se sube. Se borra desde "My progress".
  */
-export interface ProgressItem { key: string; kind: "letter" | "sign"; id: string; label: string; attempts: number; results: Record<string, number>; last: string }
+/** `number`: las respuestas de Guess, en Numbers */
+export type ProgressKind = "letter" | "sign" | "number";
+export interface ProgressItem { key: string; kind: ProgressKind; id: string; label: string; attempts: number; results: Record<string, number>; last: string }
 const DB = "signseal-progress";
 let dbp: Promise<IDBDatabase> | null = null;
 function db() {
@@ -16,7 +18,7 @@ async function run<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBReq
   const d = await db();
   return new Promise<T>((res, rej) => { const t = d.transaction("items", mode); const r = f(t.objectStore("items")); t.oncomplete = () => res(r.result); t.onerror = () => rej(t.error); });
 }
-export async function recordProgress(kind: "letter" | "sign", id: string, label: string, result: string) {
+export async function recordProgress(kind: ProgressKind, id: string, label: string, result: string) {
   if (typeof indexedDB === "undefined") return;
   try {
     const key = `${kind}:${id}`;

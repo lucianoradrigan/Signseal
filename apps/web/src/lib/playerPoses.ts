@@ -115,6 +115,11 @@ const SLIDE = -7 * rigMath.DEG, SLIDES = 3;
 /** centro de la mano (cerca de los nudillos) en el espacio del contrato */
 const handCenter = (p: RigPose): [number, number, number] => { const f = fk(p).pos, w = f[BONE_INDEX.rightHand], m = f[BONE_INDEX.rightMiddleProximal]; return [0, 1, 2].map((k) => w[k] + (m[k] - w[k]) * 0.95) as [number, number, number]; };
 
+/** cuadros en que la primera y la última seña salen del reposo y vuelven a él; se toman de sus propios cuadros, así que en los últimos la mano ya baja */
+export function signRest(clips: PlayerClip[]): number {
+  return Math.min(7, Math.floor(Math.min(...[clips[0], clips[clips.length - 1]].filter((c) => c?.kind === "sign").map((c) => nFrames(c.frames))) / 4));
+}
+
 /** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
 export function buildPoses(clips: PlayerClip[], lib: ClipLib | null, trans = TRANS, rest: { in: number; out: number } = { in: 0, out: 0 }): RigPose[] {
   return sequencePoses(clips, lib, trans, rest).poses;
@@ -133,8 +138,7 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
   if (idle && per.length) {
     const cleanFirst = !!lib?.clips[clipKey(clips[0])] && (lib?.clips[clipKey(clips[0])]?.n ?? 0) > 1;
     const cleanLast = !!lib?.clips[clipKey(clips[clips.length - 1])] && (lib?.clips[clipKey(clips[clips.length - 1])]?.n ?? 0) > 1;
-    const first = per[0], last = per[per.length - 1], signs = [[clips[0], first], [clips[clips.length - 1], last]].filter(([c]) => (c as PlayerClip).kind === "sign").map(([, p]) => (p as RigPose[]).length);
-    const K = Math.min(7, Math.floor(Math.min(...signs) / 4));
+    const first = per[0], last = per[per.length - 1], K = signRest(clips);
     if (!cleanFirst && clips[0].kind === "sign") for (let k = 0; k < Math.min(K, first.length); k++) first[k] = slerpPose(idle, first[k], (k + 1) / (K + 1));
     if (!cleanLast && clips[clips.length - 1].kind === "sign") for (let k = 0; k < Math.min(K, last.length); k++) { const i = last.length - 1 - k; last[i] = slerpPose(idle, last[i], (k + 1) / (K + 1)); }
   }

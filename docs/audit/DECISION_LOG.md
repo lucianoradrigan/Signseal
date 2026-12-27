@@ -1762,6 +1762,20 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
 
     Después: `node tools/audit/fidelidad.mjs --todo --json docs/audit/fidelidad_medida.json`, `node tools/audit/inventario.mjs --json docs/audit/inventario_visible.json` y `pnpm audit:states`.
 
+## D-PN-19 — N08: sección Numbers (2026-12-27, escrito antes del código)
+
+1. **Rutas.** `/numbers` (Learn), `/numbers/count` y `/numbers/guess`, con pestañas como Spelling. `?n=7` abre un número. "Practice" no sale hasta que N09 lo tenga: una pestaña que no hace nada engaña.
+2. **De dónde sale cada número.** `lib/numbers.ts` dice el valor, la palabra y la indicación. El clip, el origen y el estado se leen de los mismos índices que Words, con la misma regla: un número no tiene dos versiones ni un estado escrito a mano. Si falta su clip, consta como no disponible y no se arma con otros.
+3. **La indicación** describe lo que se ve en el clip **activo**, no la teoría. Miré antes las tiras de los 103, video y avatar. De 26 a 99 sigue un patrón (una cifra y luego la otra, palma al frente); 20 a 25, los dobles y las decenas llevan la suya. No dice derecha ni izquierda, porque se refleja para zurdos.
+4. **Grupos de Learn:** los cinco de §5 (0–10, 11–19, 20–29, decenas y grandes) y uno más, 31–99, porque N07 dejó también esos.
+5. **Count tiene un solo reloj,** el del reproductor. Al terminar una seña la sostiene y después pasa a la siguiente; el número grande cambia con ese mismo reloj. Los ritmos cambian la velocidad y la pausa: Slow 0,75× y 1,5 s; Medium 1× y 0,8 s; Fast 1,25× y 0,25 s. No es un metrónomo: hay clips de 0,8 s y de 4,1 s, y para igualarlos habría que deformarlos.
+6. **Guess.** Solo números que no son `low`. Tres tamaños: 0–10, 0–20 y todos. Diez preguntas sin repetir número. Opciones falsas por parecido, en este orden: misma decena con la última cifra de 6 a 9; 13 y 30, 67 y 76, 66 y 16; las grandes entre sí; el anterior y el siguiente; y después las demás. En el juego no hay "Reference video": los videos llevan el número escrito.
+7. **Progreso.** Cada respuesta va a la base que ya usa "My progress" (`signseal-progress`), con su propio tipo, y se borra con lo demás. Nada sale por la red.
+8. **Learn y Guess sostienen el número 1 s** (añadido al ver las primeras capturas). Hay clips de 0,8 s y el reproductor usa sus primeros y últimos cuadros para subir y bajar el brazo: casi no se alcanzaba a ver. Por eso mismo, la última seña se sostiene **antes** de que baje el brazo. Los clips y la vista de Words no cambian.
+9. **Sin los clips privados,** las tres pestañas dicen que los números no están en esta versión, sin avatar. El inicio tampoco los ofrece como disponibles.
+10. **En un celular, la lista de Count va debajo del avatar** (añadido al ver las capturas). Arriba quedaban solo los controles, y quien cuenta empezaba fuera de la pantalla.
+11. **El segundo clic de un doble clic no responde en Guess.** Al pulsar "Start" dos veces, el segundo clic caía sobre una respuesta y la contaba.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -75,7 +75,7 @@ export function LookUpView({ embedded = false, onShown }: { embedded?: boolean; 
           <ul className="flex flex-wrap gap-2" data-testid="chips">
             {chips.map((c, i) => <ChipView key={i} c={c} active={i === activeChip} onShow={() => setActive(clips.findIndex((x) => x.chip === i))} nc={!!cat?.ncEnabled} />)}
           </ul>
-          {hasNumber && <p className="text-sm text-muted">Numbers are fingerspelled as English words for now (number signs are not in SignSeal yet).</p>}
+          {hasNumber && <p className="text-sm text-muted">Numbers written as digits are fingerspelled here, as English words.{!embedded && <> To see their signs, go to <Link to="/numbers" className="underline underline-offset-2">Numbers</Link>.</>}</p>}
           {noSign.length > 0 && <Notice tone="amber"><span data-testid="no-sign">No sign available yet for {noSign.map((w) => `“${w}”`).join(", ")}, so the signer fingerspells it.</span></Notice>}
           {hasMoving && <p className="text-sm text-muted">J and Z move: the signer traces them in the air (J with the little finger, Z with the index).</p>}
           {clipsQ.isLoading && <p aria-live="polite">Loading the references…</p>}

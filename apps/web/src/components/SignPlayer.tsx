@@ -9,13 +9,13 @@
  * en diferido: solo Look up y la referencia de práctica lo usan.
  */
 import { ChevronDown, Film, StepBack, StepForward, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Repeat, Repeat1, FlipHorizontal2, Footprints, Eye, Hand, Rotate3d, Smile } from "lucide-react";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   BONE_INDEX, BONES, decodeClip, RIG_CFG, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { aslAvailable, aslParam, type AslModels, chooseModels } from "@/lib/aslModels";
-import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, TRANS } from "@/lib/playerPoses";
+import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, signRest, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION, SIDEWAYS } from "@/lib/letters";
 import { onScreen, reducedMotion } from "@/lib/device";
 import { fade } from "@/lib/motion";
@@ -85,9 +85,11 @@ export function useAslAvatars(): boolean {
  * queda en su sitio, para mostrar una sola sin que el brazo vaya y venga).
  * `practice` (junto a la cámara): a la vista quedan reproducir, la velocidad y las vistas de la mano; lo demás, en "More controls". El lienzo se
  * ajusta al alto de la ventana.
+ * `hold` (Numbers): segundos que sostiene cada seña al terminarla, con el mismo reloj, antes de pasar a la siguiente o de bajar el brazo. `rate`: la velocidad la
+ * elige la página, y aquí no sale su selector. `noVideo`: sin "Reference video" (en un juego, el video dice la respuesta).
  * `onSeen`: avisa cada vez que cambia lo que se ve (modo supervisión). `flags`: false quita los avisos de fidelidad, que ahí condicionarían el juicio.
  */
-export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, onBusy }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
+export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, hold = 0, rate, noVideo = false, onBusy }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; hold?: number; rate?: number; noVideo?: boolean; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -157,13 +159,15 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   const { clips: eff, poses } = tl;
   const T = nFrames(tl.frames);
   const signSegs = tl.segments.filter((s) => !s.transition);
+  // dónde se sostiene cada seña (`hold`): al terminar; la última, y la que va sola, antes de que el brazo vuelva al reposo
+  const holdAt = signSegs.map((g, i) => (i === signSegs.length - 1 && eff[g.clip].kind === "sign" && !(lib && hasCleanClip(lib, eff[g.clip])) ? g.end - 1 - signRest(eff) : g.end - 1));
   // comparador (I8, T18): solo con el recuadro de las manos y si el video está en esta máquina. Empieza cerrado: primero se mira el avatar
   const [reference, setReference] = useState<Reference | null>(null), [compare, setCompare] = useState(false), drawVideo = useRef<DrawVideo | null>(null);
   useEffect(() => {
     let live = true; setReference(null);
-    if (handZoom && lib) void findReference(tl, clips, lib).then((r) => { if (live) setReference(r); });
+    if (handZoom && lib && !noVideo) void findReference(tl, clips, lib).then((r) => { if (live) setReference(r); });
     return () => { live = false; };
-  }, [tl, clips, lib, handZoom]);
+  }, [tl, clips, lib, handZoom, noVideo]);
   // I7: mano base de las señas sobre la otra mano (solo visor ASL): fonología de la seña + punto bajo el recorrido dominante
   const [fono, setFono] = useState<Record<string, Phonology | null>>({});
   useEffect(() => {
@@ -203,13 +207,15 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   }, [tl, lib, handZoom, handOnly, fono, aslMode]); // eslint-disable-line react-hooks/exhaustive-deps
   const handsRef = useRef(handsOf); handsRef.current = handsOf;
   // estado compartido con el bucle de render (sin re-render por frame)
-  const st = useRef({ t: 0, playing, speed, step, loop, view: effView, mirror, seek: null as number | null, hand: handView, focus: "body" as "body" | "hands" | "face", lap: null as null | (() => void), orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
-  Object.assign(st.current, { playing, speed, step, loop, mirror, hand: handView });
+  const st = useRef({ t: 0, playing, speed, step, loop, view: effView, mirror, seek: null as number | null, rest: hold, wait: 0, hand: handView, focus: "body" as "body" | "hands" | "face", lap: null as null | (() => void), orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
+  Object.assign(st.current, { playing, speed: rate ?? speed, rest: hold, step, loop, mirror, hand: handView });
   // en una repetición muy corta la vista dura al menos ANGLE_MS, para que dé tiempo a mirarla
   const turned = useRef(0);
   st.current.lap = turning ? () => { const now = performance.now(); if (now - turned.current >= ANGLE_MS) { turned.current = now; nextAngle(); } } : null;
   const seek = (f: number) => { st.current.seek = Math.max(0, Math.min(T - 1, f)); };
-  useEffect(() => { st.current.t = 0; setT(0); setClipIdx(0); }, [tl]);
+  // sin bucle, la seña se queda en el último cuadro: reproducir otra vez empieza de nuevo, en lugar de no hacer nada
+  const toggle = () => { if (!playing && !loop && !step && T > 1 && (st.current.seek ?? st.current.t) >= T - 1) seek(0); setPlaying((p) => !p); };
+  useEffect(() => { st.current.t = 0; st.current.wait = 0; setT(0); setClipIdx(0); }, [tl]);
   useEffect(() => { if (slow > 0) { setSpeed(0.25); st.current.seek = 0; setPlaying(true); } }, [slow]);
   // `seekClip` (n cambia en cada pedido): ir a ese clip y quedarse quieto en la mitad de la seña o letra
   useEffect(() => {
@@ -361,15 +367,19 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         raf = requestAnimationFrame(loop);
         try {
         if (s.playing) idleT += dt;     // respiración y parpadeo solo al reproducir: en pausa la imagen queda quieta (estudio)
-        if (s.seek !== null) { s.t = s.seek; s.seek = null; }
+        if (s.seek !== null) { s.t = s.seek; s.seek = null; s.wait = 0; }
+        else if (s.wait > 0) { if (s.playing) s.wait -= dt; }      // sostiene la seña que terminó (`hold`)
         else if (s.playing && T > 1 && !loading) {
           const prev = s.t;
           s.t += dt * PLAYER_FPS * s.speed;
           if (s.step) {                                   // paso a paso: pausa al final de cada seña
             const seg = signSegs.find((g) => prev >= g.start && prev < g.end - 1);
             if (seg && s.t >= seg.end - 1) { s.t = seg.end - 1; s.playing = false; setPlaying(false); }
+          } else if (s.rest > 0) {
+            const end = holdAt.find((f) => prev < f && s.t >= f);
+            if (end !== undefined) { s.t = end; s.wait = s.rest; }
           }
-          if (s.t >= T - 1) { if (s.step || !s.loop) { s.t = T - 1; s.playing = false; setPlaying(false); } else { s.t = 0; s.lap?.(); } }
+          if (s.t >= T - 1 && !(s.wait > 0)) { if (s.step || !s.loop) { s.t = T - 1; s.playing = false; setPlaying(false); } else { s.t = 0; s.lap?.(); } }
         }
         if (!(s.t >= 0)) s.t = 0; if (s.t > T - 1) s.t = Math.max(0, T - 1);
         let body = true, close = true;
@@ -471,7 +481,8 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
     return () => { disposed = true; cleanup(); };
   }, [tl, poses, aslOk]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { onClip?.(clipIdx); }, [clipIdx]); // eslint-disable-line react-hooks/exhaustive-deps
+  // antes de pintar: lo que la página muestra con esto (el número de Count) cambia en el mismo dibujo que el reproductor
+  useLayoutEffect(() => { onClip?.(clipIdx); }, [clipIdx]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownGlb = avatar === "ready" && glbUrl?.view === effView ? glbUrl.url : null;
   useEffect(() => {
     const g = signSegs[clipIdx], frame = () => Math.max(0, Math.min((g?.end ?? 1) - (g?.start ?? 0) - 1, Math.round(st.current.seek ?? st.current.t) - (g?.start ?? 0)));
@@ -490,7 +501,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
     const tag = (e.target as HTMLElement).tagName;
     if (tag === "SELECT" || (tag === "INPUT" && (e.target as HTMLInputElement).type !== "checkbox")) return;
     if ((tag === "BUTTON" || tag === "INPUT") && (e.key === " " || e.key === "Enter")) return;
-    if (e.key === " ") { e.preventDefault(); setPlaying((p) => !p); }
+    if (e.key === " ") { e.preventDefault(); toggle(); }
     else if (e.key === "ArrowRight") { e.preventDefault(); e.shiftKey ? goSign(1) : goKey(1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); e.shiftKey ? goSign(-1) : goKey(-1); }
     else if (e.key === "." || e.key === ",") { e.preventDefault(); goFrame(e.key === "." ? 1 : -1); }
@@ -519,10 +530,10 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   // dentro cubriría la cara
   const loading = status && <p className={cn("rounded-lg bg-white/95 px-2 py-1 text-sm tabular-nums text-ink", compact && "absolute left-3 top-3")} role="status">{status}</p>;
   const play = (
-    <Button size="icon" className="h-14 w-14" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} data-testid="play">
+    <Button size="icon" className="h-14 w-14" onClick={toggle} aria-label={playing ? "Pause" : "Play"} data-testid="play">
       {playing ? <Pause aria-hidden /> : <Play aria-hidden />}</Button>
   );
-  const speeds = (
+  const speeds = rate === undefined && (
     <div role="radiogroup" aria-label="Speed" className={cn(GROUP, practice && "min-w-0 flex-1 flex-nowrap")} data-testid="speed">
       {SPEEDS.map((s) => <button key={s} type="button" role="radio" aria-checked={speed === s} onClick={() => setSpeed(s)} data-testid={`speed-${s}`}
         className={cn(segment(speed === s), "min-h-10 tabular-nums", practice && "min-h-11 min-w-0 flex-1 px-0")}>{s}×</button>)}

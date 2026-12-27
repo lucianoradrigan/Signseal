@@ -3,11 +3,12 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, CircleCheck, Hammer, type LucideIcon, Map } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
+import { useNumbersHere } from "@/lib/numbersHere";
 import { type Available, ROADMAP, type RoadmapItem, visible } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
 
 export function RoadmapColumns({ nc, phone }: { nc: boolean; phone: boolean }) {
-  const items = visible(ROADMAP, nc), of = (s: RoadmapItem["state"]) => items.filter((x) => x.state === s);
+  const here = useNumbersHere(), items = visible(ROADMAP, nc), of = (s: RoadmapItem["state"]) => items.filter((x) => x.state === s);
   return (
     <section aria-labelledby="roadmap" className="space-y-4" data-testid="roadmap">
       <h2 id="roadmap" className="text-title">What works today, and what comes next</h2>
@@ -15,7 +16,7 @@ export function RoadmapColumns({ nc, phone }: { nc: boolean; phone: boolean }) {
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
         <Column state="available" icon={CircleCheck} title="Available now" tone="bg-brand-900 text-paper" className="border-brand-700 md:max-lg:col-span-2">
           <ul className="-mx-3 grid gap-x-2 sm:grid-cols-2">
-            {items.filter((x): x is Available => x.state === "available").map((x) => <li key={x.id}><Open x={x} off={phone && !!x.laptop} /></li>)}
+            {items.filter((x): x is Available => x.state === "available").map((x) => <li key={x.id}><Open x={x} off={phone && x.laptop ? "Needs a laptop." : x.videos && !here ? "Not in this version." : undefined} /></li>)}
           </ul>
         </Column>
         <Column state="in_progress" icon={Hammer} title="In progress" tone="bg-hl-100 text-hl-ink"><Pending items={of("in_progress")} /></Column>
@@ -35,8 +36,8 @@ function Column({ state, icon: Icon, title, tone, className, children }: { state
 }
 
 /** toda la fila se puede tocar. El nombre accesible es todo lo que se lee, nombre y frase (WCAG 2.5.3) */
-function Open({ x, off }: { x: Available; off: boolean }) {
-  if (off) return <div className="px-3 py-2"><p className="font-semibold">{x.name}</p><p className="text-sm text-muted">{x.text} <strong>Needs a laptop.</strong></p></div>;
+function Open({ x, off }: { x: Available; /** por qué no se puede abrir aquí */ off?: string }) {
+  if (off) return <div className="px-3 py-2"><p className="font-semibold">{x.name}</p><p className="text-sm text-muted">{x.text} <strong>{off}</strong></p></div>;
   return (
     <Link to={x.to} className="group flex h-full min-h-12 items-start gap-2 rounded-xl px-3 py-2 hover:bg-brand-100">
       <span className="min-w-0 flex-1">

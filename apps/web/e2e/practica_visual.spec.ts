@@ -34,7 +34,7 @@ test("la foca está en la pestaña, en el encabezado y en el manifiesto", async 
 
 test("la foca no aparece donde está la cámara o el avatar", async ({ page }) => {
   await conVista(page, "woman");
-  for (const r of ["/practice/letters", "/practice/speed", "/practice/spell", "/practice/words", "/spelling", PALABRA]) {
+  for (const r of ["/practice/letters", "/practice/speed", "/practice/spell", "/practice/words", "/spelling", PALABRA, "/numbers", "/numbers/count"]) {
     await page.goto(r); await expect(page.locator("h1").first()).toBeVisible(); await expect(page.getByTestId("seal"), r).toHaveCount(0);
   }
 });
@@ -84,9 +84,9 @@ test("los contadores usan cifras del mismo ancho (H18)", async ({ page }) => {
 test("en un celular ninguna página se sale de la pantalla, ni antes ni después de cargar el avatar", async ({ page }) => {
   await conVista(page, "woman"); await page.setViewportSize({ width: 390, height: 844 });
   const ancho = () => page.evaluate(() => document.documentElement.scrollWidth);
-  for (const r of ["/", "/welcome", "/spelling", "/spelling/words", "/words", PALABRA, "/look-up", "/progress", "/settings", "/no-existe"]) {
+  for (const r of ["/", "/welcome", "/spelling", "/spelling/words", "/words", PALABRA, "/numbers", "/numbers/count", "/look-up", "/progress", "/settings", "/no-existe"]) {
     await page.goto(r); await expect(page.locator("h1").first()).toBeVisible(); expect(await ancho(), r).toBe(390);
-    if (r !== "/words" && /spelling|words|look-up/.test(r)) { await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 90_000 }); expect(await ancho(), `${r}, con el avatar`).toBe(390); }
+    if (r !== "/words" && /spelling|words|numbers|look-up/.test(r)) { await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 90_000 }); expect(await ancho(), `${r}, con el avatar`).toBe(390); }
   }
 });
 

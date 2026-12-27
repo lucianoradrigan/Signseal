@@ -26,6 +26,11 @@ const phone = createRoute({ ...parent, path: "/phone", component: lazyRouteCompo
 const welcome = createRoute({ ...parent, path: "/welcome", component: lazyRouteComponent(() => import("./routes/Welcome")) });
 const spelling = createRoute({ ...parent, path: "/spelling", component: lazyRouteComponent(() => import("./routes/SpellingAlphabet")) });
 const spellingWords = createRoute({ ...parent, path: "/spelling/words", component: lazyRouteComponent(() => import("./routes/SpellingWords")) });
+const numbers = createRoute({ ...parent, path: "/numbers", component: lazyRouteComponent(() => import("./routes/Numbers")),
+  // `n`, un número (llega como número o como texto); lo que no lo es se queda en -1, y la página lo dice
+  validateSearch: (s: Record<string, unknown>): { n?: number } => ({ n: s.n === undefined || s.n === "" ? undefined : Number.isFinite(Number(s.n)) ? Number(s.n) : -1 }) });
+const numbersCount = createRoute({ ...parent, path: "/numbers/count", component: lazyRouteComponent(() => import("./routes/NumbersCount")) });
+const numbersGuess = createRoute({ ...parent, path: "/numbers/guess", component: lazyRouteComponent(() => import("./routes/NumbersGuess")) });
 const words = createRoute({ ...parent, path: "/words", component: lazyRouteComponent(() => import("./routes/Words")),
   // `w`, una palabra; `c`, una categoría; `q`, lo escrito en la búsqueda, para que Atrás lo devuelva (un número llega como número)
   validateSearch: (s: Record<string, unknown>): { w?: string; c?: string; q?: string } => ({ w: typeof s.w === "string" ? s.w : undefined, c: str(s.c), q: s.q === undefined ? undefined : String(s.q).slice(0, 100) || undefined }) });
@@ -45,7 +50,7 @@ const devAvatar = import.meta.env.DEV ? [createRoute({ ...parent, path: "/dev/av
   // M04: los estados de la cámara, todos a la vez y sobre un fondo dibujado
   createRoute({ ...parent, path: "/dev/stage", component: lazyRouteComponent(() => import("./routes/DevStage")) })] : [];
 
-const routeTree = root.addChildren([home, spelling, spellingWords, words, sentences, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture,
+const routeTree = root.addChildren([home, spelling, spellingWords, numbers, numbersCount, numbersGuess, words, sentences, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture,
   status, phone, welcome, lookUp, progress, testDrive, replay, review, ...devAvatar]);
 export const router = createRouter({ routeTree, defaultPreload: "intent", scrollRestoration: true });
 declare module "@tanstack/react-router" { interface Register { router: typeof router } }

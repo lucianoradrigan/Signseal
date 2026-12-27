@@ -49,7 +49,9 @@ test("nada se desborda a 320, 390, 768, 1024 y 1366 px, con el menú abierto o e
   }
 });
 
-test("el inicio muestra roadmap.ts: solo lo disponible lleva enlace, y cada enlace abre", async ({ page }) => {
+test("el inicio muestra roadmap.ts: solo lo disponible lleva enlace, y cada enlace abre", async ({ page, request }) => {
+  // N08: Numbers necesita los clips de esta máquina; donde no están, se muestra sin enlace
+  const hay = /json/.test((await request.head("/avatars/private/i8/activos.json")).headers()["content-type"] ?? ""), abre = available.filter((x) => hay || !x.videos);
   await conVista(page, "woman"); await page.goto("/");
   const col = (s: string) => page.getByTestId(`roadmap-${s}`);
   await expect(col("available").getByRole("link", { name: "Word practice" })).toBeVisible();
@@ -58,12 +60,12 @@ test("el inicio muestra roadmap.ts: solo lo disponible lleva enlace, y cada enla
     const suyos = ROADMAP.filter((x) => x.state === s);
     await expect(col(s).getByRole("listitem")).toHaveCount(suyos.length);
     for (const x of suyos) await expect(col(s).getByRole("listitem").filter({ has: page.getByText(x.name, { exact: true }) })).toContainText(x.text);
-    await expect(col(s).getByRole("link")).toHaveCount(s === "available" ? suyos.length : 0);
+    await expect(col(s).getByRole("link")).toHaveCount(s === "available" ? abre.length : 0);
   }
   for (const x of LIMITS) await expect(page.getByTestId("scope-notice")).toContainText(x.text);
   await quieta(page);
   expect((await new AxeBuilder({ page }).include("[data-testid=roadmap]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
-  for (const x of available) {
+  for (const x of abre) {
     await page.goto("/"); const a = col("available").getByRole("link", enlace(x)); await a.click();
     await expect(page, x.id).toHaveURL((u) => u.pathname === x.to); await expect(page.locator("h1").first(), x.id).toBeVisible();
     await expect(page.getByText("Page not found"), x.id).toHaveCount(0);

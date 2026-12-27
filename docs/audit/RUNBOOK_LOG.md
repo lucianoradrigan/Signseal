@@ -1170,3 +1170,22 @@
 - **Trampas:** `inventario.mjs` sin `--json` no escribe nada. Un clip que arranca con el final de una repetición, o que la incluye a medias, se lee como otra seña: conviene mirar cada tira con esa sola pregunta. Se me pasó en 22, 26, 70 y 90 hasta el final. Con 10 cuadros sueltos, 66, 77, 88 y 99 se confunden con 16, 17, 18 y 19; con 20 se distinguen.
 - **No cubierto:** ninguna persona que domine ASL vio los números. Las lecturas a ciegas son de imágenes sueltas y las hizo un modelo. No se corrieron las E2E `perf` ni se actualizó Docker: `https://localhost` sigue con la versión anterior, y cuando se actualice faltará el video de AASD al lado (está en `infra/`, vetado).
 - **Siguiente paso exacto:** N08. `numbers.ts` puede sacar cada número de `pn/NUMEROS.md` ("Palabra en Words"): el clip es el mismo de Words y 1 000 000 es `one million`.
+
+## Palabras y números, N08 — Sección Numbers (2026-12-27, sobre `4d4a8af`)
+
+- **Resultado:** Numbers está en el menú, entre Spelling y Words, y en el inicio. Learn enseña los 103 números; Count cuenta por tramos; Guess hace diez preguntas y guarda los aciertos en "My progress". Criterios en D-PN-19.
+- **Cambios:**
+  - Nuevo: `lib/{numbers,numbersHere}.ts`, `components/{Numbers,SectionTabs}.tsx`, `routes/Numbers{,Count,Guess}.tsx`, `lib/numbers.test.ts` y `e2e/pn_numeros.spec.ts`.
+  - `SignPlayer`: `hold` sostiene cada seña al terminarla, `rate` fija la velocidad y `noVideo` quita "Reference video". Sin ellas, los clips se ven igual que antes. Un cambio sí llega a las demás pantallas: con el clip terminado y sin bucle, Play vuelve a empezar; antes no hacía nada.
+  - Menú, inicio (`roadmap.ts`, tarjeta Numbers), "My progress" y el aviso de Look up sobre cifras, que ahora lleva a Numbers.
+- **Pruebas anteriores que cambiaron:** `a11y`, `routes`, `practica_movimiento` y `practica_visual` recorren también las rutas nuevas. `pn_inicio` ya no exige enlace a Numbers si faltan los clips privados; en esta máquina lo sigue exigiendo. Ningún límite cambió.
+- **Evidencia:**
+  - Tiras de los 103 clips activos, miradas antes de escribir las indicaciones: `tools/audit/out/n08/` (fuera de git).
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 65 + 1 049, y las mismas 3 omitidas. API, 131; analizador, 5. `pnpm contrast` → 58 de 58. `pnpm build` y `pnpm build:public` → pasan; en el público no hay `avatars/private`.
+  - E2E completa sin `perf*`, 3 procesos → 476 pasan, 0 fallas, 3 omitidas (21,9 min); las omitidas son del grupo de avatares públicos, al que no aplican. Incluye `pn_numeros.spec.ts`, 14 de 14.
+  - `node pn/capturas.mjs n08` → 4 tamaños, sin páginas desbordadas. Miradas las tres pestañas, una respuesta, el resumen y "My progress", en 1366 y 390.
+  - Cambiar el tramo de Count, hasta poder contar → 2,2 s para 1–20 y 1,8 s para diez números.
+  - `puertas.mjs` → 474 de 474. `sha256sum -c` de los 5 405 privados y de la release → sin cambios.
+- **Trampas:** el reproductor usa los primeros y los últimos cuadros de un clip para subir y bajar el brazo. Sostener el último cuadro muestra el brazo abajo: hay que parar antes (`signRest`).
+- **No cubierto:** ninguna persona que domine ASL leyó las indicaciones ni vio la sección. No se probó en un celular real ni con un lector de pantalla real. No se corrieron las E2E `perf` ni se actualizó Docker: `https://localhost` sigue con la versión anterior.
+- **Siguiente paso exacto:** N09. La pestaña Practice se añade en `NUMBER_TABS` (`components/Numbers.tsx`); si su ruta no empieza por `/numbers`, también en `NAV` (`Layout.tsx`); y `number-practice` pasa a disponible en `roadmap.ts`.

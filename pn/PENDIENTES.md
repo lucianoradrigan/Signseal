@@ -9,6 +9,8 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **Mirar las siete preguntas nuevas** (N06). Ninguna medida dice si una seña está bien, y las miré yo, que no domino ASL. Ábrelas en Words y pulsa "Reference video", que está en "More controls"; o pídeselo a alguien que domine ASL.
 - **Mirar los números, empezando por 13, 66, 77, 88, 99 y 0** (N07). Son los más dudosos: el 13 lo confundió uno de tres lectores, y los cuatro dobles se parecen a 16, 17, 18 y 19. La tabla completa está en `pn/NUMEROS.md`. Como con las preguntas, lo ideal es alguien que domine ASL.
 
+- **Mirar las indicaciones de Numbers** (N08). Cada número dice en qué fijarse ("Turn the palm out and touch your thumb to your ring finger"). Las escribí mirando los clips activos, y no domino ASL. Se corrigen en `HINTS` y `hintOf`, en `apps/web/src/lib/numbers.ts`.
+
 ## Qué debes confirmar
 
 - **Licencia de asl-signs** (N01). La copia local dice CC BY 4.0, con el aviso de confirmarla en las reglas de Kaggle, que piden iniciar sesión: https://www.kaggle.com/competitions/asl-signs/rules. Importa sobre todo si algún día se publica un modelo reentrenado (N10).
@@ -30,6 +32,12 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **1 000 000 es ahora `one million`, con el 1 delante** (N07). `million` sigue en Words como palabra. Si prefieres una sola, dilo.
 - **Los números salen de dos docentes:** 35 de Learn How to Sign y 68 de AASD, una escuela para sordos (N07). La mayoría de los que faltaban solo están en el video de AASD. Al pasar de uno a otro puede cambiar un poco la altura o la velocidad.
 - **Para deshacer un número,** los pasos exactos están en D-PN-18.28 (N07).
+- **Numbers tiene un grupo más de los que pediste: 31–99** (N08, D-PN-19.4). N07 dejó también esos números. Para quitarlo, borra la línea `31-99` de `GROUPS` en `apps/web/src/lib/numbers.ts`. Guess con todos los números los seguiría preguntando: para quitarlos también de ahí, borra `all` de `LEVELS`.
+- **Count no es un metrónomo** (N08, D-PN-19.5). Cada seña dura lo suyo, de 0,8 a 4,1 s, y luego se sostiene: 1,5 s en Slow, 0,8 en Medium y 0,25 en Fast. Se cambia en `PACES`, en ese mismo archivo.
+- **Guess tiene tres tamaños: 0–10, 0–20 y todos** (N08). Empieza en 0–10. Se cambia en `LEVELS`.
+- **En Guess no hay "Reference video"** (N08): los videos llevan el número escrito. Está en Learn y en Count.
+- **La pestaña Practice no aparece todavía** (N08). La añade N09, cuando funcione.
+- **En el sitio público, Numbers dice que no está en esa versión** (N08). Todos los clips vienen de videos con derechos reservados y no se publican.
 
 ## Por resolver
 

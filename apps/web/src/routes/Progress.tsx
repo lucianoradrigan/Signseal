@@ -30,6 +30,7 @@ export default function Progress() {
   };
   const letters = new Map((items ?? []).filter((x) => x.kind === "letter").map((x) => [x.id, x]));
   const signs = (items ?? []).filter((x) => x.kind === "sign").sort((a, b) => b.last.localeCompare(a.last));
+  const numbers = (items ?? []).filter((x) => x.kind === "number").sort((a, b) => Number(a.id) - Number(b.id)), sum = (f: (p: ProgressItem) => number) => numbers.reduce((n, p) => n + f(p), 0);
   return (
     <div className="space-y-6">
       <div className="space-y-1"><h1 className="text-title">My progress</h1>
@@ -54,6 +55,20 @@ export default function Progress() {
         <p className="text-sm text-muted">Green: right at least twice and in at least half of the attempts. Amber: keep practicing. J and Z are not checked yet.</p>
       </Card>
       <LetterTimes history={times} />
+      <Card className="space-y-3" data-testid="progress-numbers">
+        <h2 className="text-heading">Numbers</h2>
+        {numbers.length === 0 ? <p className="text-muted">No guesses yet. Play <Link to="/numbers/guess" className="underline">Guess the number</Link>.</p> : <>
+          <p className="text-lg tabular-nums" data-testid="numbers-total">{sum(ok)} of {sum((p) => p.attempts)} guesses right</p>
+          <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
+            {numbers.map((p) => (
+              <li key={p.key}><Link to="/numbers" search={{ n: Number(p.id) }} className={cn("flex min-h-16 flex-col items-center justify-center rounded-xl ring-1 ring-line", mastered(p) ? "bg-success-bg" : "bg-hl-100")}
+                aria-label={`${p.label} ${ok(p)}/${p.attempts} right, last ${ago(p.last)}`}>
+                <span className={cn("font-semibold", p.label.length > 5 ? "text-base" : "text-2xl")}>{p.label}</span>{" "}<span className="text-sm tabular-nums text-muted">{ok(p)}/{p.attempts}</span></Link></li>
+            ))}
+          </ul>
+          <p className="text-sm text-muted">From Guess, in Numbers. Green: right at least twice and in at least half of the guesses. Amber: watch it again.</p>
+        </>}
+      </Card>
       <Card className="space-y-3">
         <h2 className="text-heading">Signs</h2>
         {signs.length === 0 ? <div className="flex items-center gap-4"><Seal pose="wait" className="h-16 w-16" /><p className="text-muted">No word practice yet. <Link to="/look-up" className="underline">Look up a sign</Link> and press "Practice this sign".</p></div> : (
