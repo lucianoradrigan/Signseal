@@ -43,24 +43,29 @@ def poses(items, frames):
     return out
 
 
-def work(job):
-    os.nice(10)
+def leer(it, factor=.5):
+    """Cuadros del video, achicados, leídos del TAR sin extraerlo al disco."""
     import cv2
     cv2.setNumThreads(1)
-    from pose_extractor import MediaPipeHolisticExtractor
-    it, (l, r, izq), conds = job
     g, name = it["id"].split(":", 1)[1].split("/")
     with tarfile.open(TAR / f"{g}.tar") as t:
-        data = t.extractfile(next(m for m in t.getmembers() if m.name.endswith(f"/{name}.mp4") or m.name == f"{g}/{name}")).read()
+        data = t.extractfile(f"{g}/{name}.mp4").read()
     with tempfile.NamedTemporaryFile(suffix=".mp4", dir="/dev/shm") as f:
         f.write(data); f.flush()
         cap, frames = cv2.VideoCapture(f.name), []
         while True:
             ok, fr = cap.read()
             if not ok:
-                break
-            frames.append(cv2.resize(fr, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA))
-        cap.release()
+                return frames
+            frames.append(cv2.resize(fr, None, fx=factor, fy=factor, interpolation=cv2.INTER_AREA))
+
+
+def work(job):
+    os.nice(10)
+    import cv2
+    from pose_extractor import MediaPipeHolisticExtractor
+    it, (l, r, izq), conds = job
+    frames = leer(it)
     h, w = frames[0].shape[:2]
     sw, cx, cy = abs(l[0] - r[0]) * w, (l[0] + r[0]) / 2 * w, (l[1] + r[1]) / 2 * h
     res = {}
@@ -71,7 +76,7 @@ def work(job):
         if corrida:                                  # el hombro del lado que firma queda justo en el borde
             hx = (l if izq else r)[0] * w * s + x0
             x0 += (W - hx) if hx > W / 2 else -hx
-        M, idx, k = np.float32([[s, 0, x0], [0, s, y0]]), [], 0.0
+        idx, k = [], 0.0
         while round(k) < len(frames):
             idx.append(round(k)); k += 30 / fps
         # achicar antes con INTER_AREA evita el dentado de warpAffine
@@ -80,11 +85,68 @@ def work(job):
         seq = ((cv2.warpAffine(cv2.resize(frames[i], None, fx=z, fy=z, interpolation=cv2.INTER_AREA) if z < 1 else frames[i], P, (W, H)),
                 int(i * 1000 / 30)) for i in idx)
         res[c] = (MediaPipeHolisticExtractor()._run_video(seq)[:, :, :3], idx)
-        del M
     return it["id"], res
 
 
+def webm(path, frames, fps=30):
+    """Escribe cuadros BGR en VP8 de buena calidad: el Chromium de las pruebas no trae H.264."""
+    import subprocess
+    h, w = frames[0].shape[:2]
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-", "-c:v", "libvpx",
+                          "-crf", "10", "-b:v", "8M", "-deadline", "realtime", "-cpu-used", "12", "-threads", "1", "-g", "30", str(path)], stdin=subprocess.PIPE)
+    for f in frames:
+        p.stdin.write(f.tobytes())
+    p.stdin.close()
+    assert p.wait() == 0
+
+
+def navegador(job):
+    """Un video para el navegador: el mismo cuadro de 960x540 con los hombros al 30 % y 1,2 s en negro al final; o, para R5, el clip en bucle
+    con el montaje de las E2E, donde se vio (video entero en un cuadro de 4:3)."""
+    import pose_extractor
+    it, pose, dst, bucle = job
+    if bucle:
+        fr = [f[:960 - f.shape[0] % 2] for f in leer(it, 960 / 2592)]
+        h, w = fr[0].shape[:2]
+        full = np.zeros((len(fr), h, 1280, 3), np.uint8)
+        full[:, :, (1280 - w) // 2:(1280 - w) // 2 + w] = np.stack(fr)
+        webm(dst, list(full) * 5)
+        return {"id": it["id"], "persona": it["persona"], "y": it["y"], "archivo": Path(dst).name, "cuadros": len(fr), "bucle": True}
+    got = []
+
+    class Guarda:                                    # en lugar de Holistic: se queda con los cuadros ya montados
+        def _run_video(self, seq):
+            got.extend(f for f, _ in seq)
+            return np.zeros((len(got), 132, 4), np.float16)
+    real, pose_extractor.MediaPipeHolisticExtractor = pose_extractor.MediaPipeHolisticExtractor, Guarda
+    try:
+        work((it, pose, ["d30"]))
+    finally:
+        pose_extractor.MediaPipeHolisticExtractor = real
+    n = len(got)
+    webm(dst, got + [np.zeros_like(got[0])] * 36)
+    return {"id": it["id"], "persona": it["persona"], "y": it["y"], "archivo": Path(dst).name, "cuadros": n, "bucle": False}
+
+
+def para_navegador(a):
+    src, dst = json.loads((OUT / "pop_d30.json").read_text())["items"], Path(a.navegador)
+    full = {it["id"]: it for it in json.loads((OUT / "popsign.json").read_text())["items"]}
+    vistos, sel = {}, []
+    for it in src:                                   # a.por_grupo por persona y seña, en el mismo orden que pop_d30
+        k = (it["persona"], it["y"])
+        vistos[k] = vistos.get(k, 0) + 1
+        if vistos[k] <= a.por_grupo:
+            sel.append(full[it["id"]])
+    book = next(it for it in full.values() if it["id"].endswith("4a.7002-book-2022_12_18_22_49_13.287-0"))   # el de las E2E y de R5
+    P = poses([*sel, book], None)
+    jobs = [(it, P[it["id"]], str(dst / f"v{i:03d}.webm"), False) for i, it in enumerate(sel)] + [(book, P[book["id"]], str(dst / "bucle.webm"), True)]
+    with ProcessPoolExecutor(a.procesos) as ex:
+        (dst / "videos.json").write_text(json.dumps(list(ex.map(navegador, jobs))))
+
+
 def main(a):
+    if a.navegador:
+        return para_navegador(a)
     src = json.loads((OUT / "popsign.json").read_text())
     groups = {}
     for it in src["items"]:
@@ -114,4 +176,5 @@ if __name__ == "__main__":
     ap.add_argument("--por-grupo", type=int, default=6)
     ap.add_argument("--procesos", type=int, default=6)
     ap.add_argument("--solo", default="")
+    ap.add_argument("--navegador", default="", help="carpeta temporal para los .webm de palabras_navegador.mjs, que la borra")
     main(ap.parse_args())

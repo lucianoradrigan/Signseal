@@ -4,7 +4,7 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 
 ## Qué puedes aportar
 
-- **15 minutos con tu cámara, lo que más ayuda** (N01). `pn/uso/` está vacío. Enciende el registro de uso en Settings, con la casilla de los puntos; haz 4 o 5 sesiones de Word practice y deja el zip en `pn/uso/`. Sin eso, nadie sabrá si las palabras mejoran contigo: para medir solo hay 4 personas, y ya se usaron al ajustar el modelo.
+- **15 minutos con tu cámara, lo que más ayuda** (N01). `pn/uso/` está vacío. Enciende el registro de uso en Settings, con la casilla de los puntos; haz 4 o 5 sesiones de Word practice y deja el zip en `pn/uso/`. Sin eso, nadie sabrá si las palabras mejoran contigo: para medir solo hay 4 personas, y ya se usaron al ajustar el modelo. **N02 añade dos motivos:** no se sabe con qué frecuencia tus manos salen del cuadro (cuando pasa, se pierden hasta 28 puntos de acierto) ni a cuántos cuadros por segundo va tu computador (de 30 a 8 se pierden 12).
 - **Dos videos que YouTube no dejó descargar** (N01): respondió 403 y 429, y no se insistió. **No hacen falta:** los otros cubren del 0 al 100, 1 000 y 1 000 000. Si quieres sumarlos, ponlos en `/mnt/datos/asl-datset/videos/Numbers/` con estos nombres:
   - `20131111 - Numbers_1_to_30_ASL_-_American_Sign_Language [hFCXyB6q2nU].mp4`
   - `20180403 - ASL_Numbers_1-100_Sign_Language_Numbers [jjvzIgFNY9Q].mp4`
@@ -18,7 +18,10 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 
 - **Los tiempos de cada número no están en git** (N01, D-PN-11), porque salen de videos con derechos reservados. Para cambiarlo, copia `/mnt/datos/asl-datset/derived/numeros/fuentes.json` a `pn/`.
 - **La muestra `test` de PopSign no decide nada** (N01, D-PN-12). Para usarla también, edita D-PN-12 en `docs/audit/DECISION_LOG.md` antes de N02.
+- **Los clips de menos de 0,5 s se informan aparte** (N02, D-PN-13.21). Es una decisión tomada después de ver los resultados. La cifra principal sigue siendo con todos, y N03 debe mejorar en las dos cuentas. Para quitarla, borra el punto 21 antes de N03.
+- **Nada de la app cambió en N02.** El defecto de la rejilla (`packages/vision/src/resample.ts`) queda medido, sin corregir: le toca a N03.
 
 ## Para tener en cuenta
 
+- **Mientras tanto, para que Word practice te entienda mejor** (N02): deja los dos hombros y espacio debajo de las manos dentro del cuadro. La app todavía no avisa cuando las manos quedan fuera. Estar algo lejos importa mucho menos.
 - **Otro proyecto ocupaba el procesador durante las medidas de rendimiento** (N01). Las letras dieron 13 cuadros por segundo; el informe anterior dio 24. El código es el mismo y la carga es la causa probable, sin comprobar. Si la máquina está libre, las cifras de N03 y N11 serán más fiables.

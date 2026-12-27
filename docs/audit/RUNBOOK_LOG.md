@@ -1049,3 +1049,20 @@
 - **Hallazgos:** N1, W1 y W2 se confirman. R2: el paquete no define la lectura especial y v4 ya la descartó. Learn How to Sign tiene 58 de los 103 números; AASD, del 1 al 100; ninguno queda sin referencia. De WHOSE no hay video.
 - **No cubierto:** dos de los cuatro videos (403 y 429). La causa de la caída de cuadros en letras frente a M11 es probable, no comprobada. No se corrieron la E2E completa, la API ni `build:public` (N11). Los videos de preguntas se localizaron por título y capítulo; N06 debe mirarlos.
 - **Siguiente paso exacto:** N02. Escribir la regla de §4.1 en `DECISION_LOG.md` antes de medir, contando con que hay 2 personas de asl-signs por mitad.
+
+## Palabras y números, N02 — Medición y diagnóstico de las palabras (2026-12-26, sobre `609aac1`)
+
+- **Resultado:** `08_PALABRAS.md` dice cuánto se pierde en cada etapa, con intervalos, y ordena qué atacar. A 15 cuadros por segundo la app acierta el 56,9 % [47,0 a 70,8]; con el intento entero, M2 acierta el 72,6 %. La app no cambió. Criterios en D-PN-13.
+- **Cambios:** el banco (`apps/web/audit/palabras*.ts`, `tools/audit/palabras*`), `pnpm audit:words`, `palabras_medidas.json` y `palabras_navegador.json`. Fuera de git: puntos en `/mnt/datos/asl-datset/derived/palabras_n02/`.
+- **Evidencia:**
+  - `pnpm audit:words --completo` → 14 609 intentos en 391 s. Casos dorados, 4 de 4. Los cuatro errores a propósito, notados: manos −10,4 puntos, mitad de los cuadros −7,4, inicio −12,4 y objetivo equivocado 0,1 % de acierto.
+  - `pnpm audit:words` → muestra fija de 820 intentos en 79 s, con otras pruebas a la vez. También nota los cuatro.
+  - `palabras_datos.py --acuerdo` → misma respuesta que el volcado de v4 en el 99,95 % de los intentos con la misma mano.
+  - `palabras_navegador.mjs` y `palabras_comprobar.ts navegador` → 50 de 50 intentos iguales a Chromium en tiempo real.
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 52 + 1 019, y las mismas 3 omitidas. `pnpm contrast` → 58 de 58.
+  - E2E `letters testdrive a11y routes lookup presentacion practica`, 3 procesos → 226 pasan, 0 fallas (10,2 min).
+  - `sha256sum -c` de los 4 999 privados y los 297 archivos de la release → sin cambios.
+- **Hallazgos:** la rejilla de 30 (`TimeResampler`) borra la mano si falta en un cuadro vecino: 5,8 puntos. R1 no se confirma para la distancia, pero sí pesa el encuadre. R2, descartada. R3, confirmado. R4 tiene un techo de +4,8 puntos. R5, en parte era la prueba.
+- **Trampa:** al dar varios videos seguidos a MediaPipe, la hora de los cuadros no puede volver a cero. La primera comparación con Chromium salió mal por eso; era un defecto del script, y se repitió entera.
+- **No cubierto:** una persona real con su webcam, con qué frecuencia queda mal encuadrada, y por qué Chromium y Python difieren en 9 de 32 videos. No se corrieron `pnpm build`, las E2E `perf` y `people`, ni la API: la app no cambió.
+- **Siguiente paso exacto:** N03. Corregir la rejilla en `packages/vision/src/resample.ts`, con interruptor, y medirla en la mitad que comprueba una sola vez.

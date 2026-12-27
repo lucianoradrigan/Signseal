@@ -1,0 +1,132 @@
+{
+ "criterios": "D-PN-13.16 y .19",
+ "navegador": {
+  "navegador": {
+   "chromium": "160.0.8195.19",
+   "carga_media": [
+    6.08,
+    9.79,
+    13.79
+   ],
+   "vision": "CPU",
+   "intentos": 34,
+   "videos": 32,
+   "fps": 14.587,
+   "holistic_ms": 72.325,
+   "decision_ms": {
+    "mediana": 10.435,
+    "maxima": 33.485
+   },
+   "banco_repite_a_la_app": {
+    "misma_respuesta": "34 de 34",
+    "mismo_segmento": "34 de 34",
+    "mayor_diferencia_de_probabilidad": 4.76837158203125e-7
+   },
+   "con_puntos_de_python": {
+    "misma_respuesta": "23 de 32",
+    "aciertos_app": "21 de 32",
+    "aciertos_python": "18 de 32"
+   }
+  },
+  "navegador_r5": {
+   "chromium": "160.0.8195.19",
+   "carga_media": [
+    6.17,
+    11.13,
+    14.86
+   ],
+   "vision": "CPU",
+   "intentos": 16,
+   "videos": 0,
+   "fps": 13.158,
+   "holistic_ms": 79.135,
+   "decision_ms": {
+    "mediana": 11.405,
+    "maxima": 30.005
+   },
+   "banco_repite_a_la_app": {
+    "misma_respuesta": "16 de 16",
+    "mismo_segmento": "16 de 16",
+    "mayor_diferencia_de_probabilidad": 0.0000012516975402832031
+   },
+   "con_puntos_de_python": {
+    "misma_respuesta": "0 de 0",
+    "aciertos_app": "0 de 0",
+    "aciertos_python": "0 de 0"
+   },
+   "r5_book": {
+    "bucle_inicio": {
+     "correcto": 8,
+     "respuestas_distintas": 1
+    },
+    "bucle_fase": {
+     "correcto": 4,
+     "se_parecio_a_otra": 4,
+     "respuestas_distintas": 2
+    }
+   }
+  }
+ },
+ "fases": {
+  "pop_d30": {
+   "8": {
+    "intentos": 96,
+    "siempre_acierta": 0.458,
+    "nunca_acierta": 0.115,
+    "a_veces": 0.427,
+    "dos_corridas_no_coinciden": 0.15
+   },
+   "15": {
+    "intentos": 96,
+    "siempre_acierta": 0.698,
+    "nunca_acierta": 0.167,
+    "a_veces": 0.135,
+    "dos_corridas_no_coinciden": 0.071
+   }
+  },
+  "asl_signs": {
+   "8": {
+    "todos": {
+     "intentos": 820,
+     "siempre_acierta": 0.315,
+     "nunca_acierta": 0.398,
+     "a_veces": 0.288,
+     "dos_corridas_no_coinciden": 0.12
+    },
+    "desde_medio_segundo": {
+     "intentos": 603,
+     "siempre_acierta": 0.408,
+     "nunca_acierta": 0.295,
+     "a_veces": 0.297,
+     "dos_corridas_no_coinciden": 0.124
+    }
+   },
+   "15": {
+    "todos": {
+     "intentos": 820,
+     "siempre_acierta": 0.489,
+     "nunca_acierta": 0.402,
+     "a_veces": 0.109,
+     "dos_corridas_no_coinciden": 0.062
+    },
+    "desde_medio_segundo": {
+     "intentos": 603,
+     "siempre_acierta": 0.59,
+     "nunca_acierta": 0.312,
+     "a_veces": 0.098,
+     "dos_corridas_no_coinciden": 0.056
+    }
+   }
+  }
+ },
+ "book_en_el_banco": {
+  "8": {
+   "aciertos": "12 de 20",
+   "respuestas_distintas": 2
+  },
+  "15": {
+   "aciertos": "20 de 20",
+   "respuestas_distintas": 1
+  }
+ }
+}

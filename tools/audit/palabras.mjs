@@ -12,10 +12,10 @@ const RAIZ = path.resolve(import.meta.dirname, "../.."), arg = (k, d) => { const
 const completo = process.argv.includes("--completo"), procesos = +arg("procesos", 6), salida = path.join(RAIZ, "tools/audit/out/palabras", completo ? "completo" : "rapido");
 const DATOS = path.join(process.env.ASL_DATA_ROOT ?? "/mnt/datos/asl-datset", "derived/palabras_n02");
 if (!fs.existsSync(path.join(DATOS, "asl_signs.json"))) { console.error("Faltan los datos: corre antes tools/audit/palabras_datos.py"); process.exit(1); }
-const MAIN = ["m15", "m8", "m30", "entero", "m30_sin_rejilla", "recortado"], CONTROL = ["m15_guarda", "m8_guarda", "m15_transicion", "m15_sin_reposo", "error_manos", "error_mitad", "error_inicio"];
+const MAIN = ["m15", "m8", "m30", "entero", "m30_sin_rejilla", "recortado"], CONTROL = ["m15_guarda", "m8_guarda", "m15_transicion", "m15_sin_reposo", "m15_mano_quitada", "m15_espejo", "error_manos", "error_mitad", "error_inicio"];
 const solo = arg("solo"), tareas = [];
 const poner = (fuente, condiciones, partes, porGrupo = 0) => { for (let parte = 0; parte < partes; parte++) tareas.push({ fuente, condiciones, parte, partes, porGrupo, salida }); };
-if (solo) poner("asl_signs", solo.split(","), procesos, completo ? 0 : 1);
+if (solo) poner("asl_signs", solo.split(","), procesos, completo && MAIN.includes(solo.split(",")[0]) ? 0 : completo ? 3 : 1);
 else {
   for (const c of MAIN) poner("asl_signs", [c], completo ? 8 : 1, completo ? 0 : 1);
   for (const c of CONTROL) poner("asl_signs", [c], completo ? 2 : 1, completo ? 3 : 1);

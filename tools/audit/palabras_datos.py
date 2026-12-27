@@ -5,6 +5,7 @@ Datos del banco de palabras (N02), fuera de git. Escribe en <datos>/derived/pala
   popsign.f16 + popsign.json          lo mismo con los puntos del piloto `val` de PopSign (video entero)
 Solo lee la partición de validación: nunca `test`, T1–T5 ni los vetados. Uso (con el .venv de los scripts, ~20 s):
   /home/seven/asl/.venv/bin/python tools/audit/palabras_datos.py
+Con --acuerdo <carpeta de pnpm audit:words --completo>, compara la condición "recortado" con el volcado de v4 (PyTorch), intento a intento.
 """
 import hashlib
 import json
@@ -87,7 +88,31 @@ def popsign():
     write("popsign", arrays, rows, {"fuente": "PopSign, piloto val", "fps": 30, "w": 720, "h": 960})
 
 
+def acuerdo(carpeta):
+    """v4 declaró la mano por persona (la mayoritaria) y el banco, por intento: se separan los intentos en que coinciden."""
+    z = np.load(D / "reports/data/v4/val_dump/f3_tres_m2_v4_s0.npz", allow_pickle=False)
+    cls = list(z["classes"])
+    orden = [cls.index(c) for c in CLASSES]
+    v4 = dict(zip(z["asl_signs__signs_sample_id"], z["asl_signs__signs_logits"][:, orden].argmax(1)))
+    items = json.loads((OUT / "asl_signs.json").read_text())["items"]
+    d = []
+    for f in sorted(Path(carpeta).glob("asl_signs.recortado.*.json")):
+        P = np.fromfile(f.with_suffix(".f32"), np.float32).reshape(-1, 206)
+        for i, _, _, mano, _, n in json.loads(f.read_text())["filas"]:
+            it = items[i]
+            d.append((it["persona"], mano, it["y"], P[n].argmax(), v4[it["id"]]))
+    d = pd.DataFrame(d, columns=["persona", "mano", "y", "banco", "v4"])
+    d["misma_mano"] = d.mano == d.groupby("persona").mano.transform(lambda m: m.mode()[0])
+    d["igual"], d["ok"], d["ok4"] = d.banco == d.v4, d.banco == d.y, d.v4 == d.y
+    r = {"intentos": len(d), "acierto_banco": d.ok.mean(), "acierto_v4": d.ok4.mean(), "misma_respuesta": d.igual.mean(),
+         "misma_mano": {"intentos": int(d.misma_mano.sum()), "misma_respuesta": d[d.misma_mano].igual.mean(), "acierto_banco": d[d.misma_mano].ok.mean(), "acierto_v4": d[d.misma_mano].ok4.mean()},
+         "otra_mano": {"intentos": int((~d.misma_mano).sum()), "acierto_banco": d[~d.misma_mano].ok.mean(), "acierto_v4": d[~d.misma_mano].ok4.mean()}}
+    print(json.dumps(r, indent=1, default=lambda x: round(float(x), 4)))
+
+
 if __name__ == "__main__":
+    if "--acuerdo" in sys.argv:
+        sys.exit(acuerdo(sys.argv[-1]))
     OUT.mkdir(parents=True, exist_ok=True)
     asl_signs()
     popsign()
