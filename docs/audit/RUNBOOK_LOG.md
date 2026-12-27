@@ -1083,3 +1083,18 @@
 - **Trampas:** dos pruebas unitarias pasaron de sus 5 s con la máquina a carga 40, y pasan con ella más libre. Holistic en Python se detiene si la imagen cambia de tamaño. Al armar el JSON, las parecidas de una mitad se reutilizaban en la otra; se notó al comparar con la tabla y está corregido. No afectó a ninguna decisión.
 - **No cubierto:** una persona real con su webcam; gestos que no son señas; portátiles con 8 núcleos y poca memoria. Con dos procesos, de 17 a 25 cuadros por segundo, no consta mejora en los intentos de 0,5 s o más. No se corrieron la API, la E2E completa ni `build:public` (N11).
 - **Siguiente paso exacto:** N04. Para las palabras, lo que sigue es N10: enseñar a M2 a aguantar manos y cuadros perdidos.
+
+## Palabras y números, N04 — Engranaje e inicio con el estado del proyecto (2026-12-27, sobre `918bb87`)
+
+- **Resultado:** Settings es un engranaje a la derecha del menú, y en el celular, ícono y palabra. El inicio dice qué se puede usar hoy, qué está en curso y qué viene, desde `roadmap.ts`. Criterios en D-PN-15.
+- **Cambios:** `apps/web/src/lib/roadmap.ts` y su prueba, `components/{RoadmapColumns,Layout}.tsx`, `routes/Home.tsx`, `e2e/pn_inicio.spec.ts`; `pn/capturas.mjs` fotografía también a 768 px. Sentences deja de tener tarjeta; My progress, Test drive y Labs pasan a "Available now". Ninguna prueba anterior cambió.
+- **Evidencia:**
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 65 + 1 031, y las mismas 3 omitidas. `pnpm contrast` → 58 de 58. `pnpm build` → pasa.
+  - E2E `letters testdrive a11y routes lookup presentacion practica pn_ zoom compare review speed avatar_clips`, 3 procesos → 284 pasan, 0 fallas (16,2 min).
+  - `pn_inicio.spec.ts`: el engranaje se abre con ratón y con teclado, y tiene rol, nombre y página activa; nada se desborda a 320, 390, 768, 1024 y 1366 px en `/` y `/settings`; cada enlace del inicio abre su página.
+  - `node pn/capturas.mjs n04` → 4 tamaños, sin páginas desbordadas; inicio, menú y Settings, miradas.
+  - `sha256sum -c` de los privados y de la release → sin cambios.
+- **Hallazgos:** la primera versión de los enlaces daba al lector de pantalla menos texto del que se ve (WCAG 2.5.3). La detectó `a11y.spec.ts`; `pn_inicio` no, porque le faltaba esa regla. Corregidas las dos.
+- **Trampa:** lanzar Playwright con `setsid` en segundo plano lo separa de la tarea, que se da por terminada mientras la suite sigue. Una corrida se perdió por eso y se repitió entera.
+- **No cubierto:** un lector de pantalla real; se comprobó lo que recibe (rol, nombre y estado). El inicio en un celular es más largo: 3 544 px frente a 2 675. No se corrieron los avatares públicos (`legacy-ui`), `people`, `perf`, la API ni `build:public` (N11).
+- **Siguiente paso exacto:** N05. Al terminar, pasar `categories` a `available` en `roadmap.ts`, con su ruta.

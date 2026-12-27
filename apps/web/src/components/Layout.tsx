@@ -1,7 +1,7 @@
 import { LogOffer } from "./LogSettings";
 import { NewVersion } from "./NewVersion";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Menu, Settings, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCatalog } from "@/lib/catalog";
@@ -9,13 +9,12 @@ import { PACKAGE } from "@/lib/config";
 import { fade } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/** secciones: Spelling (alfabeto, palabras deletreadas y práctica con cámara), Words (diccionario), Sentences (pendiente) */
+/** secciones: Spelling (alfabeto, palabras deletreadas y práctica con cámara), Words (diccionario), Sentences (pendiente). Settings va aparte, como engranaje */
 const NAV = [
   { to: "/spelling", label: "Spelling", match: /^\/(spelling|practice\/(letters|speed|spell)|learn)/ },
   { to: "/words", label: "Words", match: /^\/(words|dictionary|practice\/words)/ },
   { to: "/sentences", label: "Sentences", match: /^\/(sentences|look-up)/ },
   { to: "/progress", label: "Progress", match: /^\/progress/ },
-  { to: "/settings", label: "Settings", match: /^\/settings/ },
 ] as const;
 
 export function Layout() {
@@ -25,19 +24,24 @@ export function Layout() {
   const { data: cat } = useCatalog();
   const main = useRef<HTMLElement>(null), from = useRef(path);
   useEffect(() => { setOpen(false); if (from.current !== path) { from.current = path; fade(main.current); } }, [path]);
-  const links = (
+  // `wide`: el menú de escritorio, donde Settings es solo el engranaje; en el del celular lleva también la palabra
+  const links = (wide: boolean) => (
     <>
       {NAV.map((n) => {
         const on = n.match.test(path);
         return (
-          <Link key={n.to} to={n.to} className={cn("flex min-h-12 items-center rounded-xl px-4 font-medium text-brand-950 hover:bg-brand-100", on && "bg-brand-100")}
+          <Link key={n.to} to={n.to} className={cn("flex min-h-12 items-center rounded-xl px-4 font-medium text-brand-950 hover:bg-brand-100 md:max-lg:px-3", on && "bg-brand-100")}
             aria-current={on ? "page" : undefined} activeOptions={{ exact: true }}>{n.label}</Link>
         );
       })}
       {cat?.ncEnabled && (
-        <Link to="/labs/turns" className="flex min-h-12 items-center rounded-xl px-4 font-medium text-brand-950 hover:bg-brand-100"
+        <Link to="/labs/turns" className="flex min-h-12 items-center rounded-xl px-4 font-medium text-brand-950 hover:bg-brand-100 md:max-lg:px-3"
           activeProps={{ className: "bg-brand-100", "aria-current": "page" }}>{t("nav.labs")}</Link>
       )}
+      <Link to="/settings" aria-label={t("nav.settings")} title={wide ? t("nav.settings") : undefined} activeProps={{ className: "bg-brand-100", "aria-current": "page" }}
+        className={cn("flex items-center rounded-xl font-medium text-brand-950 hover:bg-brand-100", wide ? "h-12 w-12 shrink-0 justify-center" : "min-h-12 gap-3 px-4")}>
+        <Settings aria-hidden className="h-6 w-6" />{!wide && t("nav.settings")}
+      </Link>
     </>
   );
   return (
@@ -48,13 +52,13 @@ export function Layout() {
           <Link to="/" className="flex min-h-12 items-center gap-2 text-heading text-brand-900" aria-label={`${t("app.name")} — ${t("nav.home")}`}>
             <img src="/favicon.svg" alt="" width={32} height={32} /> {t("app.name")}
           </Link>
-          <nav aria-label="Main" className="hidden gap-1 md:flex">{links}</nav>
+          <nav aria-label="Main" className="hidden gap-1 md:flex">{links(true)}</nav>
           <button className="inline-flex h-12 w-12 items-center justify-center rounded-xl md:hidden" aria-expanded={open}
             aria-controls="mobile-nav" aria-label={t("nav.menu")} onClick={() => setOpen(!open)}>
             {open ? <X aria-hidden /> : <Menu aria-hidden />}
           </button>
         </div>
-        <nav id="mobile-nav" aria-label="Main" className={cn("flex-col gap-1 px-4 pb-3 md:hidden", open ? "animate-panel flex" : "hidden")}>{links}</nav>
+        <nav id="mobile-nav" aria-label="Main" className={cn("flex-col gap-1 px-4 pb-3 md:hidden", open ? "animate-panel flex" : "hidden")}>{links(false)}</nav>
       </header>
       <main ref={main} id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-6 lg:py-8"><LogOffer /><Outlet /></main>
       <footer className="border-t border-line bg-paper">

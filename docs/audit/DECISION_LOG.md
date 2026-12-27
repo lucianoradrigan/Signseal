@@ -1614,6 +1614,18 @@ Diferencias en puntos de acierto a 15 cuadros por segundo, 7 722 intentos, 2 per
     - **Con tarjeta gráfica no consta que sirva en los intentos de 0,5 s o más:** +0,8 [−0,8 a 1,4]. De 8 a 12 sí: +2,9 [0,6 a 3,8]. El punto 21 de D-PN-13 pide eso a 15 cuadros por segundo; el punto 7 de aquí, escrito antes de medir, no lo pedía. Se adopta con esa salvedad.
 26. **Avatar quieto: descartado.** Sin tarjeta gráfica sumó 15 % y 11 % de cuadros en dos sesiones, y hacía falta 25. Con dos procesos no añade nada.
 
+## D-PN-15 — N04: engranaje e inicio con el estado del proyecto (2026-12-27)
+
+1. **Settings sale de la lista del menú** y queda como engranaje, al final y a la derecha: 48 × 48 px, nombre accesible "Settings", `title` al pasar el cursor y la misma marca de página activa. En el menú del celular lleva ícono y palabra. Se usa `title` y no un globo propio: el globo taparía la página y tendría que poder cerrarse con el teclado (WCAG 1.4.13).
+2. **De 768 a 1023 px el menú va algo más junto** (12 px a cada lado en vez de 16). En 768 sobran unos 140 px: cabe "Numbers" cuando N08 lo añada.
+3. **`lib/roadmap.ts` es la única fuente** del estado y de los límites. Solo lo disponible lleva ruta; el tipo no deja ponerla en lo demás. `nc` oculta lo que usa modelos no comerciales si están apagados; `laptop` quita el enlace en un celular y dice por qué.
+4. **Qué es "In progress" hoy:** Numbers (N01 ya identificó sus videos), reconocimiento de palabras (N03) y precisión de las señas (lotes de I8). Words por categorías queda en "Planned", porque no se ha empezado: lo mueve N05.
+5. **La revisión por una persona que domine ASL es "Planned".** La pantalla `/review` existe, pero no hay ninguna aprobación.
+6. **La tarjeta con My progress, Test drive y Labs desaparece.** Las tres pasan a "Available now": dos listas con lo mismo confundirían.
+7. **Aviso de alcance:** conserva lo que decía y suma los límites. "Its references are not yet validated by a Deaf signer" pasa a ser "No sign has been approved yet by a Deaf or fluent ASL signer".
+8. **El nombre accesible de cada enlace es todo lo que se lee,** nombre y frase. La primera versión daba solo el nombre, con la frase como descripción, y `a11y.spec.ts` la rechazó (WCAG 2.5.3).
+9. **"Available now" es más ancha** y usa el morado lleno; "In progress" va en amarillo y "Planned" en gris. No se usa el verde, que es solo para aciertos. Entre 768 y 1023 px ocupa una fila entera, con las otras dos debajo.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

@@ -10,7 +10,7 @@ const RAIZ = path.resolve(import.meta.dirname, ".."), { chromium } = createRequi
 const [carpeta, BASE = "http://localhost:5173"] = process.argv.slice(2);
 if (!/^[a-z0-9_-]+$/.test(carpeta ?? "")) throw new Error("uso: node pn/capturas.mjs <carpeta> [url]");
 const SALIDA = path.join(RAIZ, "pn/registro/capturas", carpeta);
-const TAMANOS = [[1440, 900], [1366, 768], [390, 844]];
+const TAMANOS = [[1440, 900], [1366, 768], [768, 1024], [390, 844]];   // 768 se añadió en N04: no tiene "antes"
 const PANTALLAS = [["inicio", "/"], ["words", "/words"], ["spelling", "/spelling"], ["settings", "/settings"]];
 const CON_AVATAR = new Set(["words", "spelling"]);
 
