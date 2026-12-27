@@ -266,6 +266,6 @@ node tools/audit/palabras_navegador.mjs                                   # Chro
 node tools/audit/cargador.mjs palabras_comprobar.ts navegador <carpeta>   # el banco repite lo que hizo Chromium
 ```
 
-Lo descartado al elegir se midió con el motor del commit `38c210a` y sus cambios previos, que ya no están en el código: los nombres `short`, `wait` y `fill` no se pueden repetir hoy. Las cifras quedan en `palabras_n03.json`.
+Lo descartado al elegir (`short`, `wait` y `fill`) se midió con una versión del motor que se quitó antes de cualquier commit: hoy no se puede repetir sin volver a escribirla. Las cifras quedan en `palabras_n03.json`.
 
 El uso de `fases` y `juntar` está al inicio de `apps/web/audit/palabras_comprobar.ts`.

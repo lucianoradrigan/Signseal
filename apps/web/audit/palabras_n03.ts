@@ -104,7 +104,7 @@ function informe(salida: string, fps?: string) {
     const B = leer(path.join(OUT, `n03_${m}`), "asl_signs", "15-antes");
     R[m] = { antes_15: media(B.map((f) => ({ persona: f.persona, x: acierta(f) }))), asl_signs: tabla(m, "keep,rescue3", "asl_signs"), popsign: tabla(m, "keep,rescue3", "popsign"), con_imagen: img, avisos: avisos(m) };
   }
-  // opciones descartadas al elegir: se midieron con el motor de `38c210a^`, antes de quitarlas
+  // opciones descartadas al elegir: se midieron con un motor que las tenía y que no llegó a ningún commit
   const dir = path.join(OUT, "n03_elige"), par = lasParecidas("elige"), sueltas = readdirSync(dir).filter((f) => /^asl_signs\.15-.*\.0\.json$/.test(f)).map((f) => f.slice("asl_signs.".length, -".0.json".length)).filter((c) => /short|wait|fill|rescue5/.test(c));
   R.descartadas_al_elegir = Object.fromEntries(sueltas.map((c) => { const base = c.replace(/\+?(short|wait\d+|fill\d+|rescue5)/, "").replace("15-+", "15-").replace(/-$/, "-antes"); return [c, { contra: base, ...comparar(leer(dir, "asl_signs", base), leer(dir, "asl_signs", c), par, "asl_signs") }]; }));
   // dos procesos de visión: de los cuadros por segundo medidos antes a los medidos después, con y sin tarjeta gráfica
