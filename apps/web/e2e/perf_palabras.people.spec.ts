@@ -9,22 +9,24 @@ import path from "node:path";
  * M2 de verdad. Cada variante cambia `lib/wordTuning.ts` al servirlo; se alternan para que la carga de la máquina les toque igual. Solo números.
  *   SIGNSEAL_PERF_PALABRAS=<archivo.jsonl> VARIANTES=antes,dos VUELTAS=3 GPU=0 npx playwright test perf_palabras --project=people
  */
-const uno = { engine: "WORDS_NOW", lanes: 1 }, VARIANTES: Record<string, typeof uno> = { antes: { ...uno, engine: "WORDS_BEFORE" }, uno, dos: { ...uno, lanes: 2 } };
+/** `candidato`: lo mismo que `dos`, con `?m2=candidato` (N10); necesita el modelo en esta máquina */
+interface Variante { engine: string; lanes: number; url?: string }
+const uno: Variante = { engine: "WORDS_NOW", lanes: 1 }, VARIANTES: Record<string, Variante> = { antes: { ...uno, engine: "WORDS_BEFORE" }, uno, dos: { ...uno, lanes: 2 }, candidato: { ...uno, lanes: 2, url: "&m2=candidato" } };
 const pedidas = (process.env.VARIANTES ?? "antes,dos").split(","), vueltas = +(process.env.VUELTAS ?? 1), SEG = +(process.env.SEGUNDOS ?? 14), gpu = process.env.GPU !== "0";
 const fake = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${path.join(process.env.SIGNSEAL_E2E_TMP!, "camera.y4m")}`];
 
 async function medir(page: Page, v: string) {
-  const { engine, lanes } = VARIANTES[v];
+  const { engine, lanes, url = "" } = VARIANTES[v];
   await page.route("**/src/lib/wordTuning.ts*", async (r) => {
     const res = await r.fetch(), t = await res.text(), n = t.replace(/export const wordTuning = [\s\S]*?;\n/, `export const wordTuning = () => ({ engine: ${engine}, lanes: ${lanes}, advice: true });\n`);
     if (n === t) throw new Error("wordTuning cambió de forma: la variante no se aplicó");
     await r.fulfill({ response: res, body: n });
   });
   await page.addInitScript(() => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { avatarView: "woman", onboarded: true }, version: 0 })));
-  await page.goto("/practice/words?sign=ASLLEX:A_01_027&debug=1");
+  await page.goto(`/practice/words?sign=ASLLEX:A_01_027&debug=1${url}`);
   const bajar = page.getByTestId("words-download"), panel = page.getByTestId("debug-panel");
   await expect(bajar.or(panel).first()).toBeVisible({ timeout: 30_000 }); if (await bajar.isVisible()) await bajar.getByRole("button").click();
-  await expect(panel).toBeVisible({ timeout: 120_000 });
+  await expect(panel).toBeVisible({ timeout: 120_000 }); if (url) await expect(page.getByTestId("candidate-notice")).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
   await page.waitForTimeout(1500);
   await page.evaluate(() => {
