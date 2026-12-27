@@ -5,9 +5,6 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 ## Qué puedes aportar
 
 - **15 minutos con tu cámara, lo que más ayuda** (N01). `pn/uso/` está vacío. Enciende el registro de uso en Settings, con la casilla de los puntos; haz 4 o 5 sesiones de Word practice y deja el zip en `pn/uso/`. Sin eso, nadie sabrá si las palabras mejoran contigo: para medir solo hay 4 personas, y ya se usaron al ajustar el modelo. **N02 añade dos motivos:** no se sabe con qué frecuencia tus manos salen del cuadro (cuando pasa, se pierden hasta 28 puntos de acierto) ni a cuántos cuadros por segundo va tu computador (de 30 a 8 se pierden 12).
-- **Dos videos que YouTube no dejó descargar** (N01): respondió 403 y 429, y no se insistió. **No hacen falta:** los otros cubren del 0 al 100, 1 000 y 1 000 000. Si quieres sumarlos, ponlos en `/mnt/datos/asl-datset/videos/Numbers/` con estos nombres:
-  - `20131111 - Numbers_1_to_30_ASL_-_American_Sign_Language [hFCXyB6q2nU].mp4`
-  - `20180403 - ASL_Numbers_1-100_Sign_Language_Numbers [jjvzIgFNY9Q].mp4`
 - **Un video de WHOSE** (N01). N06 volvió a buscar en Lifeprint y Learn How to Sign y no hay ninguno; sin él, esa pregunta no aparece.
 - **Mirar las siete preguntas nuevas** (N06). Ninguna medida dice si una seña está bien, y las miré yo, que no domino ASL. Ábrelas en Words y pulsa "Reference video", que está en "More controls"; o pídeselo a alguien que domine ASL.
 

@@ -144,8 +144,8 @@ Ninguno declara una licencia (campo vacío en su JSON). Se tratan como todos los
 |---|---|---|---|---|
 | `6r8HDsBMk1E` | "Numbers 1 to 100 in American Sign Language", AASD Accessible Materials Project | 206 s, 2016-01-12 | En `D/videos/Numbers/` (13,7 MB, SHA-256 `46596e152ad08f09…`) | **1 a 100, completos y en orden,** de 5 a 205 s, entre 1,1 y 3,3 s cada uno |
 | `Y4stD_ypaAI` | "How to Sign Numbers in ASL \| Ultimate Guide", Learn How to Sign | 734 s, 2022-09-06 | Ya estaba **entero**: `D/referencias/learnhowtosign/videos/20220906_Y4stD_ypaAI.mp4` (`d149509ac3bd10e4…`) | 0–30 (84–355 s) · 31–40, y 33, 44… 99 (366–414) · decenas 40–90 (423–434) · 97 y 68 (438–475) · 100 (475–493) · 1 000 (493–508) · 1 000 000 (540–561) |
-| `hFCXyB6q2nU` | "Numbers 1 to 30 \| ASL - American Sign Language", ASL THAT | 105 s, 2013-11-11 | **No se descargó** (HTTP 403). Hay JSON y subtítulos | 1 a 30, de 10 a 100 s, **según los subtítulos**; no se vio |
-| `jjvzIgFNY9Q` | "ASL Numbers 1-100 Sign Language Numbers"; canal, duración y licencia sin conocer | 2018-04-03 | **No se descargó** (HTTP 429). Sin JSON | Sin comprobar; por el título, 1 a 100 |
+| `hFCXyB6q2nU` | "Numbers 1 to 30 \| ASL - American Sign Language", ASL THAT | 105 s, 2013-11-11 | En `D/videos/Numbers/` desde el 27-12 (2,6 MB, SHA-256 `0f5ad6900a045de3…`); el 26 dio HTTP 403 | 1 a 30, de 10 a 100 s. Visto en N07: solo confirma la forma |
+| `jjvzIgFNY9Q` | "ASL Numbers 1-100 \| Sign Language Numbers", Our Berg Life | 273 s, 2018-04-03 | En `D/videos/Numbers/` desde el 27-12 (8,1 MB, SHA-256 `afee632e24582585…`); el 26 dio HTTP 429 | 1 a 100. Visto en N07: solo confirma la forma, porque la mano tapa la boca |
 
 `pn/registro/videos.tsv` da para `Y4stD_ypaAI` un recorte (250 000 000), no el video: usa la ruta de esta tabla. Es AV1; OpenCV no lo abre, `ffmpeg` sí.
 

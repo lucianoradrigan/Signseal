@@ -27,8 +27,8 @@ export interface Referencia { fps: number; hombros: number; palma: number; cuadr
 
 /** dos detecciones coinciden si difieren en menos de esto, en largos de palma (D-I8-10) */
 export const ACUERDO = 0.3;
-/** largo de palma / ancho de hombros de quien seña en cada canal: mediana del percentil 95 del largo en 2D (D-I8-10) */
-const PROPORCION: Record<string, number> = { lifeprint: 0.328, lhts: 0.29, plantilla: 0.29 };
+/** largo de palma / ancho de hombros de quien seña en cada canal: mediana del percentil 95 del largo en 2D (D-I8-10). `aasd`: los 100 tramos de su video (D-PN-18) */
+const PROPORCION: Record<string, number> = { lifeprint: 0.328, lhts: 0.29, aasd: 0.34, plantilla: 0.29 };
 /** ancho de hombros / alto de cara de una persona de frente (mediana de los 1 943 clips con video), y cuánto puede variar (D-I8-10) */
 const DE_FRENTE = 1.62, VARIA = 0.2;
 const K = 132, POSE = 42, CARA = 67;

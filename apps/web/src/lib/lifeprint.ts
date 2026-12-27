@@ -4,6 +4,7 @@
  * los .f16 viven en /avatars/private/lifeprint/ (fuera de git) y solo se usan si están en esta máquina.
  * 2026-12-21: se suman, con el mismo trato, palabras nuevas de un segundo canal de referencia (/avatars/private/lhts/,
  * fuente "lhts"); una palabra que ya tiene video de Lifeprint conserva el de Lifeprint.
+ * 2026-12-27 (N07): parte de los números sale de un tercer canal, "aasd" (Atlanta Area School for the Deaf); solo entra por `i8/activos.json`.
  */
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -12,7 +13,7 @@ import { type Sign, useSigns } from "@/lib/signs";
 
 export interface LpEntry {
   glosa: string; file: string; n: number; fps: number; aspect: number; sign_id: string | null; titulo: string; video_id: string;
-  fuente?: "lifeprint" | "lhts"; variantes?: string[];
+  fuente?: "lifeprint" | "lhts" | "aasd"; variantes?: string[];
   /** es la versión nueva que elige `private/i8/activos.json`: su estado de fidelidad es otro */
   i8?: boolean;
   /** contacto pulgar–dedo por cuadro de un clip con la mano ajustada al video (T11) */
@@ -39,8 +40,8 @@ const indice = async (url: string): Promise<LpEntry[]> => (await leer<{ senas?: 
 
 /**
  * I8 (T10): `private/i8/activos.json` (solo en esta máquina) elige, palabra por palabra, el índice que trae su clip nuevo:
- * `{ "palabras": { "deposit": "palabras/indice.json" } }`. Cambia el movimiento, no a qué seña del diccionario corresponde; una
- * palabra que no estaba se añade. Sin manifiesto, o si falta el índice o la palabra, queda lo de siempre.
+ * `{ "palabras": { "deposit": "palabras/indice.json" } }`. Cambia el movimiento y, si el clip nuevo es de otro canal, la fuente;
+ * no a qué seña del diccionario corresponde. Una palabra que no estaba se añade. Sin manifiesto, o si falta el índice o la palabra, queda lo de siempre.
  */
 async function conI8(lp: LpEntry[]): Promise<LpEntry[]> {
   if (!lp.length) return lp;
@@ -51,10 +52,10 @@ async function conI8(lp: LpEntry[]): Promise<LpEntry[]> {
   const nuevas = new Map<string, LpEntry>();
   for (const [g, f] of elegidas) { const e = indices.get(f)?.get(g); if (e && /^i8\/palabras\/[\w-]+\.f16$/.test(e.file)) nuevas.set(g, { ...e, i8: true }); }
   const ya = new Set(lp.map((e) => e.glosa));
-  return [...lp.map((e) => { const x = nuevas.get(e.glosa); return x ? { ...e, ...x, sign_id: e.sign_id, fuente: e.fuente, variantes: e.variantes } : e; }), ...[...nuevas.values()].filter((e) => !ya.has(e.glosa))];
+  return [...lp.map((e) => { const x = nuevas.get(e.glosa); return x ? { ...e, ...x, sign_id: e.sign_id, fuente: x.fuente ?? e.fuente, variantes: e.variantes } : e; }), ...[...nuevas.values()].filter((e) => !ya.has(e.glosa))];
 }
 
-/** clips de los dos canales de referencia que hay en esta máquina (vacío si no están) */
+/** clips de los canales de referencia que hay en esta máquina (vacío si no están) */
 export async function loadLifeprint(): Promise<LpEntry[]> {
   const [lp, lh] = await Promise.all([indice("/avatars/private/lifeprint/index.json"), indice("/avatars/private/lhts/index.json")]);
   const ya = new Set(lp.map((e) => e.glosa));
@@ -65,7 +66,7 @@ export function useLifeprint() {
 }
 
 /** de qué video sale el movimiento (para la nota de la referencia) */
-export const lpSource = (e?: LpEntry) => (e?.fuente === "lhts" ? "a Learn How to Sign video" : "a Lifeprint video (Dr. Bill Vicars)");
+export const lpSource = (e?: LpEntry) => (e?.fuente === "lhts" ? "a Learn How to Sign video" : e?.fuente === "aasd" ? "an Atlanta Area School for the Deaf video" : "a Lifeprint video (Dr. Bill Vicars)");
 /** la entrada de un clip de referencia (id LP:<glosa>) */
 export const lpOfClip = (byId: Map<string, LpEntry> | undefined, clipId?: string) =>
   clipId && isLp(clipId) ? [...(byId?.values() ?? [])].find((e) => LP_PREFIX + e.glosa === clipId) : undefined;

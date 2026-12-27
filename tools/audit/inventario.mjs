@@ -40,7 +40,7 @@ const deSiempre = [...lifeprint, ...leer("lhts", "lhts").filter((e) => !ya.has(e
 const palabrasI8 = json(path.join(PRIV, "i8/activos.json"))?.palabras ?? {}, nuevas = new Map();
 for (const [g, f] of Object.entries(palabrasI8)) { const e = json(path.join(PRIV, "i8", f))?.senas.find((x) => x.glosa === g); if (e) nuevas.set(g, { ...e, i8: true }); }
 const conocidas = new Set(deSiempre.map((e) => e.glosa));
-const lp = [...deSiempre.map((e) => { const x = nuevas.get(e.glosa); return x ? { ...e, ...x, sign_id: e.sign_id, fuente: e.fuente } : e; }), ...[...nuevas.values()].filter((e) => !conocidas.has(e.glosa))];
+const lp = [...deSiempre.map((e) => { const x = nuevas.get(e.glosa); return x ? { ...e, ...x, sign_id: e.sign_id, fuente: x.fuente ?? e.fuente } : e; }), ...[...nuevas.values()].filter((e) => !conocidas.has(e.glosa))];
 const porGlosa = new Map(signs.map((s) => [s.glosa.toLowerCase().replace(/_/g, " "), s.sign_id]));
 const byId = new Map(), extra = [];
 for (const e of lp) {
@@ -52,7 +52,7 @@ for (const e of lp) {
 const visibles = [...(lp.length ? signs.filter((s) => byId.has(s.sign_id) || WH.has(s.glosa.toLowerCase())) : signs), ...extra];
 /** resolución del video de referencia, si sus metadatos están en la máquina */
 function resolucion(e) {
-  const m = json(e.fuente === "lhts" ? path.join(DATOS, "derived/learnhowtosign/landmarks", `${e.clip}.json`) : path.join(DATOS, "derived/lifeprint_signs", `${e.video_id}.json`));
+  const m = json(e.fuente === "lhts" ? path.join(DATOS, "derived/learnhowtosign/landmarks", `${e.clip}.json`) : e.fuente === "aasd" ? path.join(DATOS, "derived/numeros/landmarks", `${e.clip}.json`) : path.join(DATOS, "derived/lifeprint_signs", `${e.video_id}.json`));
   return m?.w ? `${m.w}x${m.h}` : null;
 }
 /** P-21: la app no muestra el clip de estas; DELETREADA se deletrea y TITULO no sale en Words. Misma regla que `notShown` (lib/fidelity.ts) */

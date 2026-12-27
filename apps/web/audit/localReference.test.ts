@@ -58,10 +58,11 @@ const hay = [path.join(PRIV, "i8/activos.json"), path.join(DATOS, "derived/learn
 describe.skipIf(!hay)("con los videos de esta máquina", () => {
   if (!hay) { it("necesita el material privado", () => {}); return; } // un describe omitido también ejecuta su cuerpo
   const leer = <T,>(f: string) => JSON.parse(readFileSync(path.join(PRIV, f), "utf8")) as T, { index, files } = referenceVideos(PUB);
-  // las palabras visibles, como las arma lib/lifeprint.ts: el clip nuevo conserva la fuente de la palabra
+  // las palabras visibles, como las arma lib/lifeprint.ts: el clip nuevo trae la suya o conserva la de la palabra
   const lp = leer<{ senas: Entrada[] }>("lifeprint/index.json").senas.map((e) => ({ ...e, fuente: "lifeprint" as const })), ya = new Set(lp.map((e) => e.glosa)), m = leer<{ palabras: Record<string, string> }>("i8/activos.json").palabras;
   const base = [...lp, ...leer<{ senas: Entrada[] }>("lhts/index.json").senas.filter((e) => !ya.has(e.glosa)).map((e) => ({ ...e, fuente: "lhts" as const }))], nuevos = new Map([...new Set(Object.values(m))].map((f) => [f, new Map(leer<{ senas: Entrada[] }>(`i8/${f}`).senas.map((e) => [e.glosa, e]))]));
-  const vistas = base.map((e): Entrada => { const x = m[e.glosa] ? nuevos.get(m[e.glosa])?.get(e.glosa) : undefined; return x ? { ...e, ...x, i8: true, fuente: (e as LpEntry).fuente } : e; });
+  const vistas = base.map((e): Entrada => { const x = m[e.glosa] ? nuevos.get(m[e.glosa])?.get(e.glosa) : undefined; return x ? { ...e, ...x, i8: true, fuente: x.fuente ?? (e as LpEntry).fuente } : e; });
+  for (const [g, f] of Object.entries(m)) if (!base.some((e) => e.glosa === g)) { const x = nuevos.get(f)?.get(g); if (x) vistas.push({ ...x, i8: true }); }   // las que solo existen en I8 (N06 y N07)
   it("todas las palabras con clip de video tienen su video en el índice", () => { expect(vistas.length).toBeGreaterThan(1900); expect(vistas.filter((e) => !index.clips[e.file]).map((e) => e.glosa)).toEqual([]); });
   it("mismo archivo y mismo primer cuadro que la referencia del banco", () => {
     const malas = vistas.filter((_, i) => i % 7 === 0).flatMap((e) => {
