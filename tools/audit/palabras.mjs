@@ -4,6 +4,7 @@
 //   pnpm audit:words --completo    los 14 609 intentos en las condiciones principales y 3 por persona y seña en las demás (~8 min); escribe docs/audit/palabras_hoy.json
 //   … --antes                      la app hasta N02 (?palabras=antes): con --completo escribe docs/audit/palabras_medidas.json, de donde salen las tablas de N02
 //   … --n03 elige --solo 15-antes,15-keep    ajustes de N03 (D-PN-14) en una sola mitad de las personas, con todos sus intentos; en tools/audit/out/palabras/n03_<mitad>/. --fuente popsign
+//   … --n03 elige --solo 15-keep+rescue3 --modelo x.onnx --carpeta n10_elige_x    otro modelo en lugar de M2 (N10, D-PN-21), con su carpeta; --volcar guarda lo que la app le da al modelo
 //   … --solo m15,m8                solo esas condiciones (sin resumen) · --resumen  solo vuelve a resumir · --procesos 6
 // Necesita los datos de tools/audit/palabras_datos.py (~10 s) y, para la distancia, los de tools/audit/palabras_video.py. Nada de lo que escribe lleva puntos ni imágenes.
 import { spawn } from "node:child_process";
@@ -12,13 +13,15 @@ import path from "node:path";
 
 const RAIZ = path.resolve(import.meta.dirname, "../.."), arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const completo = process.argv.includes("--completo"), antes = process.argv.includes("--antes"), n03 = arg("n03"), procesos = +arg("procesos", 6);
-const salida = path.join(RAIZ, "tools/audit/out/palabras", n03 ? `n03_${n03}` : (completo ? "completo" : "rapido") + (antes ? "" : "_hoy"));
+const modelo = arg("modelo"), volcar = process.argv.includes("--volcar"), carpeta = arg("carpeta");
+if (modelo && !carpeta) { console.error("Con --modelo hace falta --carpeta: sus lecturas no pueden mezclarse con las de M2"); process.exit(1); }
+const salida = path.join(RAIZ, "tools/audit/out/palabras", carpeta ? carpeta : n03 ? `n03_${n03}` : (completo ? "completo" : "rapido") + (antes ? "" : "_hoy"));
 if (antes) process.env.SIGNSEAL_PALABRAS = "antes";
 const DATOS = path.join(process.env.ASL_DATA_ROOT ?? "/mnt/datos/asl-datset", "derived/palabras_n02");
 if (!fs.existsSync(path.join(DATOS, "asl_signs.json"))) { console.error("Faltan los datos: corre antes tools/audit/palabras_datos.py"); process.exit(1); }
 const MAIN = ["m15", "m8", "m30", "entero", "m30_sin_rejilla", "recortado"], CONTROL = ["m15_guarda", "m8_guarda", "m15_transicion", "m15_sin_reposo", "m15_mano_quitada", "m15_espejo", "error_manos", "error_mitad", "error_inicio"];
 const solo = arg("solo"), tareas = [];
-const poner = (fuente, condiciones, partes, porGrupo = 0) => { for (let parte = 0; parte < partes; parte++) tareas.push({ fuente, condiciones, parte, partes, porGrupo, salida, mitad: n03 }); };
+const poner = (fuente, condiciones, partes, porGrupo = 0) => { for (let parte = 0; parte < partes; parte++) tareas.push({ fuente, condiciones, parte, partes, porGrupo, salida, mitad: n03, modelo: modelo && path.resolve(modelo), volcar }); };
 if (n03) for (const c of solo.split(",")) poner(arg("fuente", "asl_signs"), [c], arg("fuente") ? 2 : 6);
 else if (solo) poner("asl_signs", solo.split(","), procesos, completo && MAIN.includes(solo.split(",")[0]) ? 0 : completo ? 3 : 1);
 else {

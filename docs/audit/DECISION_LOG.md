@@ -1832,6 +1832,47 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
 
 30. **El sostén que se ve en pantalla es el mismo.** Una E2E de las letras falló una vez: 0,315 s entre "sostén" y "correcto", con mínimo de 0,33 y la máquina saturada por otro proyecto. Se midió en `af471db` y ahora, alternando, 80 letras cada uno, con el navegador en dos núcleos disputados por otros diez procesos: mediana 0,399 → 0,397 s, y del percentil 5 al 95, 0,377–0,434 → 0,374–0,435. Ninguna bajó de 0,33, así que **el fallo exacto no se reprodujo**. El margen de la prueba no se tocó.
 
+## D-PN-21 — N10: plan del modelo candidato de palabras (2026-12-27, escrito antes de entrenar)
+
+**Por qué reentrenar.** N02 dice que M2 pesa: con la mano a la vista, el intento entero y 0,5 s o más, falla el 15,5 %. N03 dejó la app a 5,7 puntos de lo que M2 puede dar a 15 cuadros por segundo, y a 9,8 a 8. **Qué ataca:** sobre todo la seña que llega con cuadros y manos perdidos, y no las parejas parecidas, que son el 2 % de los fallos.
+
+Al escribir esto solo se había comprobado que los tres M2 de v4, sobre los datos rehechos, dan las cifras publicadas en asl-signs (0,7246 · 0,7262 · 0,7229), y cuánto tarda una época (unos 14 s). Ningún modelo nuevo se había entrenado.
+
+**Datos y licencias**
+
+1. **Se entrena solo con asl-signs, partición `train`:** 55 359 intentos de 15 personas. CC BY 4.0 según la copia local, todavía sin confirmar en Kaggle (`pn/PENDIENTES.md`). Las etiquetas auxiliares son de ASL-LEX (CC BY-NC 4.0), como en M2: **el candidato tampoco sería de uso comercial.**
+   `pn/INVENTARIO.md` decía que M2 se entrenó también con ASL Citizen y WLASL. **No es así:** su configuración dice 55 359 intentos, que son exactamente los de asl-signs. Esos dos conjuntos solo decidían cuándo parar.
+2. **ASL Citizen y WLASL no se usan para nada.** §4.1 no los admite y no hacen falta: los registros de v4 guardan el acierto en asl-signs época por época, y con eso se compara la reproducción.
+3. **Ninguna persona en dos partes:** 15 entrenan, `34503` y `61333` eligen, `49445` y `18796` comprueban. Son las mitades de D-PN-13.2. La partición `test` no se lee; el constructor de datos de v4 sí lo hacía, y por eso hay otro (`tools/modelo/datos.py`).
+
+**Reproducir M2**
+
+4. La receta de v4 con su mismo código, semillas 0 y 1. La mejor época en la mitad que elige debe quedar a 1 punto o menos de lo que dio v4 con esa misma cuenta (72,6 · 73,0 · 72,5; media, 72,7). **Si no llega, N10 termina ahí.**
+
+**Qué se prueba, de a una, sobre la receta de M2.** Misma red, mismo tamaño y misma entrada.
+
+5. **`cuadros`:** dos copias de cada intento pasadas por el camino de la app con una cámara de 7 a 26 cuadros por segundo (reposo, rejilla y tramo). Cada época toma al azar el original o una copia. **`manos`:** dos copias en que la mano falta en los mismos cuadros en que le faltó a otro intento de entrenamiento.
+6. **`vista`:** cuerpo girado hasta 30°, cámara inclinada hasta 20°, distinta distancia y proporción de imagen, y algo de temblor. Se normaliza de nuevo como en la app. **`velocidad`:** de 0,5 a 1,8 veces y no uniforme (M2: de 0,7 a 1,3).
+7. **`dificiles`:** las 22, con el doble de intentos y más margen. **`declarada`** (añadida al mirar los datos): la mano que firma, por intento. v4 la fijaba por persona, y `37055` firma con la otra el 44,5 % de las veces: el 4 % de los intentos se enseñó por el lado equivocado.
+
+**Cómo se elige,** con la mitad que elige y por el camino de la app: lo que el `WordsEngine` le da al modelo, volcado una vez.
+
+8. Dos semillas (0 y 1) de cada cambio, contra las mismas semillas de `m2`. La época se elige por el acierto de la app a 15 en esta mitad, para todos igual.
+9. Un cambio **sirve** si, en promedio de las dos semillas, a 15 cuadros por segundo: sube 0,5 puntos o más, sube en las dos personas y en los intentos de 0,5 s o más; a 30 y a 8 no baja más de 0,5; y la aceptación de parecidas no sube más de 0,5. `dificiles` sirve si las 22 suben 2 puntos o más y el total no baja.
+10. **`juntas`:** todos los que sirven a la vez, con tres semillas (0, 1 y 2). Si sirve uno solo, ese, con su tercera semilla. Si `juntas` queda 0,3 puntos o más por debajo del mejor solo, gana el solo. Si no sirve ninguno, el candidato es el mejor de los probados y se informa como resultado negativo.
+11. **Se entrega la semilla 0,** decidido ahora. No se escoge la mejor.
+
+**Cómo se comprueba, una vez,** con la otra mitad y el banco de verdad (`pnpm audit:words` con el ONNX), contra el M2 que hoy usa la app:
+
+12. Conviene activarlo si la semilla 0 cumple D-PN-13, puntos 12, 13 y 21, y además las semillas 1 y 2 también suben a 15.
+13. **Las parecidas se cuentan de dos maneras** y ninguna puede subir más de 1 punto: con las 3 que más confunde M2, como hasta ahora, y con las 3 que más confunde el propio candidato. Un modelo nuevo puede confundir otras.
+14. **Lo que no es una seña** (sin manos y movimientos cotidianos sintéticos): tomarlo por una seña no puede subir más de 1 punto.
+15. Se informan la media de las tres semillas y la distancia entre ellas. **Con 2 personas, "el intervalo no incluye el cero" quiere decir que mejoran las dos.** Esta mitad ya se miró en N02 y N03, y con ella se calibró M2: no es una prueba nueva.
+
+**Límites.** Una sola tarea de GPU a la vez y 6 horas de cómputo como máximo, contando lo que se descarte. Si no alcanza, se quita primero la segunda semilla de lo que peor vaya.
+
+**Entrega.** En `/mnt/datos/asl-datset/derived/modelos-candidatos/`, con ficha, huellas y semilla. `?m2=candidato` lo carga solo en desarrollo y con un aviso. El modelo activo no cambia: eso lo decide la persona.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

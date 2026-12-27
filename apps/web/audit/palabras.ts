@@ -1,6 +1,7 @@
 /**
  * Una parte del banco de palabras: corre las condiciones pedidas sobre los intentos que le tocan. La lanza `tools/audit/palabras.mjs`, varias a la vez.
  * Argumento: JSON con { fuente, condiciones, parte, partes, porGrupo, salida }. Escribe un .f32 y un .json por condición.
+ * Con `modelo`, corre ese ONNX en lugar de M2; con `volcar`, guarda además lo que la app le dio a M2 (`.entradas.f16`, puntos: nunca va a git).
  */
 import { writeFileSync } from "node:fs";
 import { MIRROR_PERM } from "@signseal/asl-core";
@@ -46,12 +47,12 @@ function donantes(items: Intento[], L: ReturnType<typeof lector>) {
 const espejo = (f: Cuadro): Cuadro => { const g = new Float32Array(f.length); MIRROR_PERM.forEach((o, k) => { g.set(f.subarray(o * 4, o * 4 + 4), k * 4); g[k * 4] = 1 - g[k * 4]; }); return g; };
 
 export default async function main(args: string[]) {
-  const a = JSON.parse(args[0]) as { fuente: string; condiciones: string[]; parte: number; partes: number; porGrupo: number; salida: string; mitad?: Intento["mitad"] };
-  const F = fuente(a.fuente), L = lector(a.fuente), man = manifiesto(), m2 = await abrirM2();
+  const a = JSON.parse(args[0]) as { fuente: string; condiciones: string[]; parte: number; partes: number; porGrupo: number; salida: string; mitad?: Intento["mitad"]; modelo?: string; volcar?: boolean };
+  const F = fuente(a.fuente), L = lector(a.fuente), man = manifiesto(), m2 = await abrirM2(a.modelo);
   const ix = muestra(F.items, a.porGrupo).filter((i) => !a.mitad || F.items[i].mitad === a.mitad).filter((_, i) => i % a.partes === a.parte), asp = F.w / F.h;
   if (a.parte === 0 && a.fuente === "asl_signs" && !a.mitad) writeFileSync(`${a.salida}/dorados.json`, JSON.stringify(await dorados(man, m2)));
   for (const c of a.condiciones) {
-    const C = condicion(c), P = new Float32Array(ix.length * CLASES).fill(NaN), filas: unknown[] = [], alt: [number, number[]][] = [];
+    const C = condicion(c), P = new Float32Array(ix.length * CLASES).fill(NaN), filas: unknown[] = [], alt: [number, number[]][] = [], entradas: { largo: number; x: Float16Array }[] = [];
     const aj = ajustes(C.con ?? "antes"), donante = C.quitar ? donantes(F.items, L) : null;
     for (const [n, i] of ix.entries()) {
       const it = F.items[i], x = C.espejo ? L.leer(it).map(espejo) : L.leer(it), mano = manoDe(x), r = azar(`${it.id}|${C.fps && C.fps < 30 ? `m${C.fps}` : c}`), falta = x.filter((f) => !conMano(f)).length / x.length;
@@ -60,21 +61,24 @@ export default async function main(args: string[]) {
         if (!m) continue;
         x.forEach((f, t) => { if (!m[Math.floor((t * m.length) / x.length)]) f.fill(NaN, 0, 42 * 4); });
       }
-      let q: Lectura;
+      let q: Lectura, entrada: { largo: number; x: Float16Array } | null = null;
       if (C.entero) q = await entero(m2, x, { w: F.w, h: F.h, mano }, C.recorte);
       else {
         const e = C.error, base = e === "inicio" ? x.slice(Math.floor(x.length * 0.4)) : x;
         let cuadros = flujo(base, asp, C.entrada), camara = e === "mitad" ? elegidos(cuadros.length, 15) : elegidos(cuadros.length, C.fps!, r());
         if (it.idx && it.idx.at(-1)! >= it.T) ({ cuadros, camara } = flujoLento(x, it.idx, asp)); else cuadros = camara.map((j) => cuadros[j]);
         q = await intento(man, m2, cuadros, { w: F.w, h: F.h, mano: e === "manos" ? (mano === "left" ? "right" : "left") : mano,
-          ts: e === "mitad" ? undefined : camara.map((j) => (j * 1000) / 30), segunda: C.segunda, identidad: C.identidad, ajustes: C.con ? aj : undefined });
+          ts: e === "mitad" ? undefined : camara.map((j) => (j * 1000) / 30), segunda: C.segunda, identidad: C.identidad, ajustes: C.con ? aj : undefined,
+          anotar: a.volcar ? (f, v) => { const largo = v.reduce((s, z) => s + z, 0); entrada = { largo, x: Float16Array.from(f.subarray(0, largo * 174 * 3)) }; } : undefined });
       }
+      if (a.volcar) entradas.push(q.probs && entrada ? entrada : { largo: 0, x: new Float16Array(0) });
       if (q.probs) P.set(q.probs, n * CLASES);
       if (q.alt) alt.push([n, Array.from(q.alt)]);
       filas.push([i, q.estado, q.seg, mano, +(donante ? x.filter((f) => !conMano(f)).length / x.length : falta).toFixed(3), n]);
     }
     const f = `${a.salida}/${a.fuente}.${c}.${a.parte}`;
     writeFileSync(`${f}.f32`, Buffer.from(P.buffer)); writeFileSync(`${f}.json`, JSON.stringify({ filas, alt }));
+    if (a.volcar) { writeFileSync(`${f}.entradas.f16`, Buffer.concat(entradas.map((e) => Buffer.from(e.x.buffer)))); writeFileSync(`${f}.entradas.txt`, entradas.map((e) => e.largo).join(",")); }
   }
   L.cerrar();
 }

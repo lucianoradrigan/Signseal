@@ -141,7 +141,7 @@ export function ajustes(nombre: string): WordsTuning {
   return t;
 }
 
-export interface Opciones { /** sin la rejilla de la app */ identidad?: boolean; /** por defecto, los de la app: `APP` */ ajustes?: WordsTuning; w: number; h: number; mano: "left" | "right"; objetivo?: number; ts?: number[]; segunda?: boolean; /** el tiempo se agota en el último cuadro, sin añadir ninguno */ corte?: boolean }
+export interface Opciones { /** sin la rejilla de la app */ identidad?: boolean; /** por defecto, los de la app: `APP` */ ajustes?: WordsTuning; w: number; h: number; mano: "left" | "right"; objetivo?: number; ts?: number[]; segunda?: boolean; /** el tiempo se agota en el último cuadro, sin añadir ninguno */ corte?: boolean; /** recibe lo que la app le da a M2 */ anotar?: (features: Float32Array, valid: Uint8Array) => void }
 /** Un intento, del primer cuadro al resultado, como en la app. `ts`: hora de cada cuadro en ms; por defecto, a 30 por segundo. */
 export async function intento(man: Manifest, m2: M2, cuadros: Cuadro[], o: Opciones): Promise<Lectura> {
   let reloj = 0, alt: Float32Array | null = null;
@@ -151,7 +151,7 @@ export async function intento(man: Manifest, m2: M2, cuadros: Cuadro[], o: Opcio
     const nada = () => {}, meter = { frame: nada, sample: nada, set: nada, drop: nada, t: { fps: 30 } };
     const rt = { manifest: man, meter, vision: { onLandmarks: nada, busy: 0, send: nada }, infer: {
       run: async (_: string, f: Record<string, { data: Float32Array | Uint8Array }>) => {
-        const x = f.features.data as Float32Array, v = f.valid.data as Uint8Array;
+        const x = f.features.data as Float32Array, v = f.valid.data as Uint8Array; o.anotar?.(x, v);
         if (o.segunda) { const y = sinOtraMano(x); if (y) alt = Float32Array.from(await m2(y, v)); }
         return { ms: 0, outputs: { probs: { data: Float32Array.from(await m2(x, v)) } } };
       } } } as unknown as Runtime;
