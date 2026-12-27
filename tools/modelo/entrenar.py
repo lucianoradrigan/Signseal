@@ -3,6 +3,7 @@
 N10 (D-PN-21): entrena los experimentos del plan, de a uno, y anota cada corrida. Guarda avances: si se corta, el mismo comando sigue donde quedó.
   /home/seven/asl/.venv/bin/python tools/modelo/entrenar.py cache                       el M2 entregado, sobre estos datos: tiene que dar las cifras publicadas
   /home/seven/asl/.venv/bin/python tools/modelo/entrenar.py corre m2 vista --semillas 0 1
+  /home/seven/asl/.venv/bin/python tools/modelo/entrenar.py reproduce                   ¿M2 da lo que dio en v4? Si no, el plan manda parar
   /home/seven/asl/.venv/bin/python tools/modelo/entrenar.py tiempo                      cuánto tarda una época (no mira aciertos)
 Las corridas quedan en <datos>/derived/modelos-candidatos/entrenamiento/, con `corridas.jsonl`.
 """
@@ -63,6 +64,17 @@ def cache():
         print(f"semilla {s}: aquí {r['val_asl_signs_top1']:.4f}, publicado {pub['val_asl_signs_top1']:.4f} · por la app a 15 {r['val_app15']:.4f}", flush=True)
 
 
+def reproduce():
+    """D-PN-21.4: la mejor época de cada semilla, a 1 punto o menos de lo que dio v4 en asl-signs con la misma cuenta. Si no, no se sigue."""
+    bien = True
+    for s in (0, 1):
+        a, b = [max(json.loads(x)["val_asl_signs_top1"] for x in open(f)) for f in (EXP / GRUPO / f"m2_s{s}/metrics.jsonl", T.D / f"experiments/v4/f3_tres/m2_v4_s{s}/metrics.jsonl")]
+        bien &= a >= b - .01
+        print(f"m2 semilla {s}: {a:.4f}, v4 {b:.4f} ({(a - b) * 100:+.2f} puntos)", flush=True)
+    print("M2 SE REPRODUCE" if bien else "NO SE REPRODUCE: N10 termina aquí", flush=True)
+    raise SystemExit(0 if bien else 1)
+
+
 def tiempo(nombre):
     t, red, cfg = T.montar({**EXPERIMENTOS[nombre], "seed": 9, "name": "tiempo"})
     red = red.cuda()
@@ -88,13 +100,15 @@ def tiempo(nombre):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("que", choices=["cache", "corre", "tiempo"])
+    ap.add_argument("que", choices=["cache", "corre", "reproduce", "tiempo"])
     ap.add_argument("nombres", nargs="*")
     ap.add_argument("--semillas", nargs="*", type=int, default=[0])
     a = ap.parse_args()
     if a.que == "cache":
         cache()
-    for n in a.nombres if a.que != "cache" else []:
+    if a.que == "reproduce":
+        reproduce()
+    for n in a.nombres if a.que in ("corre", "tiempo") else []:
         if a.que == "tiempo":
             tiempo(n)
         else:
