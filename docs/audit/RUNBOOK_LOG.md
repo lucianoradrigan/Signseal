@@ -1146,3 +1146,27 @@
 - **Trampas:** el lote 232 ya existía; los de N06 empiezan en 233. Tras añadir una palabra hay que regenerar también `inventario_visible.json`, o falla `fidelity.test.ts`.
 - **No cubierto:** ninguna persona que domine ASL vio estas señas, y las láminas las miró Claude. En HOW no se midieron el recorrido ni el contacto entre manos. No se corrieron las E2E `perf`, `build:public` ni Docker: `https://localhost` sigue con la versión anterior.
 - **Siguiente paso exacto:** N07. Cada número nuevo necesita su línea en `categories.json`, y `palabra_nueva.py` ya corta tramos de un video.
+
+## Palabras y números, N07 — Señas de los números (2026-12-27, sobre `3e8d594`)
+
+- **Resultado:** 0 a 100, 1 000 y 1 000 000 tienen seña en Words y ninguno lleva "Low accuracy". Son 68 nuevos, 19 con otro video, 3 con otro corte del mismo y 13 sin cambios. Los 14 que fallaban ya no fallan. Tabla en `pn/NUMEROS.md`; criterios y medidas en D-PN-18.
+- **Orden de los commits:** `64e03e3`, la regla antes de medir; `bd6b1bc`, AASD como tercera fuente; `dc42893`, 86 números activados y medidos; `5fd88b8`, otros cuatro; el siguiente, documentos y estado. Los puntos 13 a 20 de D-PN-18 se escribieron después de cada lectura a ciegas y antes de medir lo siguiente, pero van en los mismos commits que sus medidas.
+- **Cambios:**
+  - Herramientas: `palabra_nueva.py`, `referencia.ts` e `inventario.mjs` aceptan la fuente `aasd`; `lotes.ts` ya no pasa el ajuste de un clip a otro de distinto video; `lotes.mjs` admite seis números más que estaban fijos.
+  - App: `lib/lifeprint.ts` (nota de AASD), `lib/categories.json` (68 números).
+  - Medidas: `lotes.json` (237 a 243), `fidelidad_medida.json`, `FIDELIDAD.md`, `fidelity.json`, `inventario_visible.json`.
+  - Fuera de git: 90 clips con su base y su referencia, `candidatos_numeros.json` y los índices de `private/i8/`. Se borraron 566 temporales de esta tarea.
+- **Pruebas anteriores que cambiaron,** porque hay 68 palabras más y una fuente nueva: `fidelity.test.ts`, `localReference.test.ts` y `test_review.py` (1 953 → 2 021). Ningún límite cambió.
+- **Evidencia:**
+  - `fidelidad.mjs --todo` y `pnpm audit:states` → 1 986 palabras visibles (antes 1 918); ROJA, 1 029 → 1 015; AMARILLA, 858 → 940; 31 deletreadas.
+  - `lotes.mjs comprobar` → tras los lotes 237 a 242 cambian 18 y hay 68 nuevas; tras el 243 cambian 4. Ninguna falla más que antes, y el grupo de control sigue igual.
+  - Láminas de los 103 contra su video, miradas: `tools/audit/out/n07/` (fuera de git).
+  - Lectura a ciegas en cinco rondas, con subagentes: los 90 que cambian se leyeron bien en su última lectura. El 13, que no cambia, falló en la suya y acertó en las otras dos.
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 65 + 1 040, y las mismas 3 omitidas. API, 131; analizador, 5. `pnpm contrast` → 58 de 58. `pnpm build` y `pnpm build:public` → pasan. `puertas.mjs` → 474 de 474: nada privado sale por la red.
+  - E2E completa sin `perf*`, 3 procesos → 447 pasan, 0 fallas, 3 omitidas (20,3 min), las mismas 3 de N06. Incluye `pn_senas_numeros.spec.ts`, nueva, 4 de 4.
+  - `encuadre.mjs` → ninguna mano fuera del zoom, en las 2 073 señas y letras que recorre.
+  - Comparador con el video → los 103 números, 515 de 515 cuadros correctos, con una copia temporal de `comparador.mjs` que los elige; la muestra normal, 149 palabras y ninguna mal.
+  - `sha256sum -c` de los 5 045 privados y los 297 archivos de la release → sin cambios.
+- **Trampas:** `inventario.mjs` sin `--json` no escribe nada. Un clip que arranca con el final de una repetición, o que la incluye a medias, se lee como otra seña: conviene mirar cada tira con esa sola pregunta. Se me pasó en 22, 26, 70 y 90 hasta el final. Con 10 cuadros sueltos, 66, 77, 88 y 99 se confunden con 16, 17, 18 y 19; con 20 se distinguen.
+- **No cubierto:** ninguna persona que domine ASL vio los números. Las lecturas a ciegas son de imágenes sueltas y las hizo un modelo. No se corrieron las E2E `perf` ni se actualizó Docker: `https://localhost` sigue con la versión anterior, y cuando se actualice faltará el video de AASD al lado (está en `infra/`, vetado).
+- **Siguiente paso exacto:** N08. `numbers.ts` puede sacar cada número de `pn/NUMEROS.md` ("Palabra en Words"): el clip es el mismo de Words y 1 000 000 es `one million`.

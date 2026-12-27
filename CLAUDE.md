@@ -80,7 +80,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Presentación (criterios en D-ML-17): portada, "More controls" fuera de la práctica (`controls`) y aviso de versión nueva | `apps/web/src/routes/Home.tsx`, `apps/web/src/components/{SignPlayer,NewVersion}.tsx`; E2E en `e2e/presentacion.spec.ts` |
 | Words por categorías (criterios en D-PN-16): orden e íconos, palabra → categorías, portada y búsqueda. Una palabra nueva se añade a `categories.json`; si falta, cae en "Other" y la prueba avisa | `apps/web/src/lib/categories.{ts,json}`, `apps/web/src/components/WordsHome.tsx`, `apps/web/src/routes/Words.tsx`; E2E en `e2e/pn_categorias.spec.ts` |
 | Señas de las preguntas (N06; criterios y resultado en D-PN-17): qué clip tiene cada una y por qué WHEN sigue con aviso. Las siete nuevas salen de `private/i8/activos.json` | `docs/audit/lotes.json` (lotes 233 a 236), `tools/audit/palabra_nueva.py`; E2E en `e2e/pn_preguntas.spec.ts` |
-| Señas de los números (N07; criterios y resultado en D-PN-18): de qué video sale cada uno, lecturas a ciegas y dudas, en `pn/NUMEROS.md`. 67 vienen de AASD (`fuente: "aasd"`, en `/mnt/datos/asl-datset/derived/numeros/`) | `docs/audit/lotes.json` (lotes 237 a 242), `private/i8/palabras/candidatos_numeros.json`; E2E en `e2e/pn_senas_numeros.spec.ts` |
+| Señas de los números (N07; criterios y resultado en D-PN-18): de qué video sale cada uno, lecturas a ciegas y dudas, en `pn/NUMEROS.md`. 68 vienen de AASD (`fuente: "aasd"`, en `/mnt/datos/asl-datset/derived/numeros/`) | `docs/audit/lotes.json` (lotes 237 a 243), `private/i8/palabras/candidatos_numeros.json`; E2E en `e2e/pn_senas_numeros.spec.ts` |
 | Estado del proyecto en el inicio y engranaje de Settings (criterios en D-PN-15): al terminar o empezar algo, se cambia `roadmap.ts` | `apps/web/src/lib/roadmap.ts`, `apps/web/src/components/{RoadmapColumns,Layout}.tsx`; E2E en `e2e/pn_inicio.spec.ts`; capturas con `node pn/capturas.mjs <carpeta>` |
 | Sistema visual: colores, letra, radios, movimiento y foca (D-ML-04) | `apps/web/src/styles/app.css`, `apps/web/src/components/{ui/,Seal.tsx}`; tablas en `docs/tokens_y_contraste.md` |
 | Rutina I8 y tareas | `CLAUDE_SIGNSEAL_ROUTINE.md`, `i8/` |
@@ -140,7 +140,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 - `extraer.py` descarta los títulos con signos que no sean guion o apóstrofo. Si falta una palabra, busca su video en el disco antes de darla por perdida: así faltaban las preguntas (D-PN-17.1).
 - **1 000 000 es `one million`, no `million`:** la segunda es la palabra sola, sin el 1. Una lista de números toma la primera (D-PN-18.15).
 - Tras añadir o cambiar palabras: `fidelidad.mjs --todo --json docs/audit/fidelidad_medida.json`, `inventario.mjs --json docs/audit/inventario_visible.json` (sin `--json` no escribe nada) y `pnpm audit:states`.
-- Un clip cortado de un video largo no puede mostrar nada más que la seña: si quien enseña repite el gesto o deja la mano quieta al final, el avatar parece hacer otra seña (7 se leía 77).
+- Un clip cortado de un video largo no puede mostrar nada más que la seña: si quien enseña repite el gesto, o el tramo arranca con el final de la repetición anterior, el avatar parece hacer otra seña (7 se leía 77).
 - `review_assets.py` repite en Python cómo la app elige cada clip (`conI8`). Si cambias esa regla, cambia las dos: una prueba compara los hashes con los del banco, y falla también si `fidelidad_medida.json` quedó atrasada.
 
 ## Reglas

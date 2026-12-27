@@ -7,7 +7,7 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **15 minutos con tu cámara, lo que más ayuda** (N01). `pn/uso/` está vacío. Enciende el registro de uso en Settings, con la casilla de los puntos; haz 4 o 5 sesiones de Word practice y deja el zip en `pn/uso/`. Sin eso, nadie sabrá si las palabras mejoran contigo: para medir solo hay 4 personas, y ya se usaron al ajustar el modelo. **N02 añade dos motivos:** no se sabe con qué frecuencia tus manos salen del cuadro (cuando pasa, se pierden hasta 28 puntos de acierto) ni a cuántos cuadros por segundo va tu computador (de 30 a 8 se pierden 12).
 - **Un video de WHOSE** (N01). N06 volvió a buscar en Lifeprint y Learn How to Sign y no hay ninguno; sin él, esa pregunta no aparece.
 - **Mirar las siete preguntas nuevas** (N06). Ninguna medida dice si una seña está bien, y las miré yo, que no domino ASL. Ábrelas en Words y pulsa "Reference video", que está en "More controls"; o pídeselo a alguien que domine ASL.
-- **Mirar los números, empezando por 13, 22, 66, 77, 88, 99 y 0** (N07). Son los más dudosos: 13 y 22 los confundió uno de tres lectores, y los cuatro dobles se parecen a 16, 17, 18 y 19. La tabla completa está en `pn/NUMEROS.md`. Como con las preguntas, lo ideal es alguien que domine ASL.
+- **Mirar los números, empezando por 13, 66, 77, 88, 99 y 0** (N07). Son los más dudosos: el 13 lo confundió uno de tres lectores, y los cuatro dobles se parecen a 16, 17, 18 y 19. La tabla completa está en `pn/NUMEROS.md`. Como con las preguntas, lo ideal es alguien que domine ASL.
 
 ## Qué debes confirmar
 
@@ -26,9 +26,9 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **Words ya no se abre en WHAT ni muestra las 1 916 palabras seguidas** (N05). Se llega por una pregunta, una categoría o la búsqueda. No hay botón para verlas todas; si lo quieres, dilo.
 - **Cuatro preguntas cambiaron de video aunque una regla anterior las dejaba fijas** (N06, D-PN-17.8). WHEN era de un grupo de control; WHICH, HOW y WHY habían vuelto a su clip anterior por P-25. Para deshacer cualquiera, quítala de `palabras` en `apps/web/public/avatars/private/i8/activos.json`; los clips anteriores siguen ahí. Los pasos completos están en D-PN-17.21.
 - **HOW MUCH se ve igual que HOW MANY** (N06). La tarjeta lo dice. Hay otra versión, de una mano, que se distingue mejor, pero el avatar la hace mal: suma 3 fallas.
-- **Siete, ocho y cien cambiaron aunque ya no tenían aviso** (N07, D-PN-18.15 y 26). En el avatar se leían como 77, 88 y 51: quien enseña repetía el gesto o una cifra. Otros cinco números (6, 9, 10, 17 y 20) y el 8 estaban fijos por P-25, y la tarea pedía rehacerlos.
+- **Ocho números cambiaron aunque ya no tenían aviso** (N07, D-PN-18, puntos 7, 15, 20 y 26). 7, 8 y 100 se leían como otro número en el avatar; 55 incluía la palabra CHILDREN; 22, 26, 70 y 90 empezaban con el final de una repetición: se veía 0 y luego 70. También cambiaron 6, 9, 10, 17 y 20, fijos por P-25 como el 8, porque la tarea pedía rehacerlos.
 - **1 000 000 es ahora `one million`, con el 1 delante** (N07). `million` sigue en Words como palabra. Si prefieres una sola, dilo.
-- **Los números salen de dos docentes:** 36 de Learn How to Sign y 67 de AASD, una escuela para sordos (N07). La mayoría de los que faltaban solo están en el video de AASD. Al pasar de uno a otro puede cambiar un poco la altura o la velocidad.
+- **Los números salen de dos docentes:** 35 de Learn How to Sign y 68 de AASD, una escuela para sordos (N07). La mayoría de los que faltaban solo están en el video de AASD. Al pasar de uno a otro puede cambiar un poco la altura o la velocidad.
 - **Para deshacer un número,** los pasos exactos están en D-PN-18.28 (N07).
 
 ## Por resolver
@@ -36,7 +36,7 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **Las cejas del avatar no bajan en las preguntas** (N06). En los videos sí bajan, sobre todo en HOW MANY. El programa toma como reposo la expresión media de cada clip, y en una pregunta esa expresión ya es el ceño bajo. Está en `faceBaseline()`, de `packages/asl-core`, que esta serie no puede tocar.
   **Propuesta:** usar un reposo por persona, sacado de varios videos suyos, y medir de nuevo las 2 021 palabras, porque puede cambiar la cara en todas. Dime si lo autorizas. Mientras tanto, Words avisa de que las cejas casi no se mueven.
 - **WHEN conserva "Low accuracy"** (N06). Los índices ya se tocan, y antes quedaban a 4 cm. Lo que falla es el tamaño del recorrido de la mano: un 31 % más grande que en el video en Woman y un 41 % más chico en Man. Probé 17 variantes y ninguna cumple las dos cosas. En Woman, las que dejan bien el recorrido separan las manos; en Man, ninguna lo deja bien. No sé todavía qué lo corregiría.
-- **Cuando se actualice `https://localhost`, 67 números no tendrán "Reference video"** (N07). La seña sí se verá; falta el video al lado, porque Docker no monta la carpeta del video de AASD. Se arregla en `infra/`, que esta serie no puede tocar. Con `pnpm dev` funciona. Dime si autorizas ese cambio.
+- **Cuando se actualice `https://localhost`, 68 números no tendrán "Reference video"** (N07). La seña sí se verá; falta el video al lado, porque Docker no monta la carpeta del video de AASD. Se arregla en `infra/`, que esta serie no puede tocar. Con `pnpm dev` funciona. Dime si autorizas ese cambio.
 
 ## Para tener en cuenta
 

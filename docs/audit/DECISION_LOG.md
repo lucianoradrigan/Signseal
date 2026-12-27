@@ -1735,8 +1735,8 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
 
 ### Resultado de N07 (2026-12-27)
 
-21. **Los 103 números quedan con seña y sin "Low accuracy".** Se midieron 191 cortes, casi todos con varios ajustes: 875 medidas. Cambian 86: 68 nuevos y 18 con otro video, 19 de Learn How to Sign y 67 de AASD. Los 86 tienen 0 motivos de ROJA. Lotes 237 a 242; la tabla está en `pn/NUMEROS.md`.
-    Con el banco completo (2 047 señas), las palabras ROJA pasan de 1 029 a 1 015 y las AMARILLA, de 858 a 940. `lotes.mjs comprobar`: cambian las 18, ninguna ajena, y nada falla más que antes. Ningún umbral cambió.
+21. **Los 103 números quedan con seña y sin "Low accuracy".** Se midieron unos 200 cortes, casi todos con varios ajustes. Cambian 90: 68 nuevos, 19 con otro video y 3 con otro corte del mismo (punto 20). 68 de los 103 salen de AASD y 35 de Learn How to Sign. Los 90 tienen 0 motivos de ROJA. Lotes 237 a 243; la tabla está en `pn/NUMEROS.md`.
+    Con el banco completo (2 047 señas), las palabras ROJA pasan de 1 029 a 1 015 y las AMARILLA, de 858 a 940. `lotes.mjs comprobar`, tras los lotes 237 a 242 y otra vez tras el 243: cambian solo los de esos lotes y nada falla más que antes. Ningún umbral cambió.
 22. **Los 14 que fallaban** ya no fallan. En 27, 28 y 29 la mano de AASD va al lado de la cara, no delante. El `fifty five` de antes incluía CHILDREN (punto 7) y ahora es solo el número.
 23. **Lecturas a ciegas,** con subagentes. Aciertos por ronda:
 
@@ -1746,18 +1746,19 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
     | 2 | 10 | 18 de 25 | 21 de 25 | 66, 77, 88 y 99 (leídos 16, 17, 18 y 19), 17 (77), 72 y 100 |
     | 3 | 20 | 13 de 19 | 18 de 19 | 22, 33, 44, 72, 100 y el 66 de Lifeprint |
     | 4 | 20 | 11 de 12 | 12 de 12 | 13, leído 15 |
+    | 5 | 20 | 10 de 10 | 8 de 10 | Ninguno |
 
-    Los clips que fallaron en la ronda 1 o en la 3 se cambiaron, salvo 22. Con el clip activo, cada uno de los 86 que cambian se leyó bien en su última lectura.
-    **13 y 22 son los únicos con el último intento fallido** (15 y 12). Son AMARILLA, no cambian (punto 7) y otros dos lectores los leyeron bien. Quedan anotados.
-24. **Lo que limita esas lecturas.** Son imágenes sueltas, no movimiento, y las lee un modelo que puede equivocarse igual que yo. Hubo cuatro rondas: con varios intentos es más fácil acertar, y por eso la tabla dice cuántas de cuántas.
-    En la ronda 3 la pista que di tenía un error: decía que los dobles se desplazan una sola vez, y los de 22 a 55 rebotan con la palma hacia abajo. Pudo influir en el fallo de 22 y en los de 33 y 44. La corregí en la ronda 4. A 33 y 44 se les cambió el clip igualmente; 22 no se volvió a leer.
+    Los clips que fallaron en la ronda 1 o en la 3 se cambiaron. Con el clip activo, cada uno de los 90 que cambian se leyó bien en su última lectura.
+    **13 es el único con el último intento fallido** (15). No cambia (punto 7): otros dos lectores lo leyeron bien y su tira muestra pulgar, índice y medio, como el video. En la ronda 5, los dos fallos del video son 67 (87) y 96 (98), que en el avatar se leyeron bien.
+24. **Lo que limita esas lecturas.** Son imágenes sueltas, no movimiento, y las lee un modelo que puede equivocarse igual que yo. Hubo cinco rondas: con varios intentos es más fácil acertar, y por eso la tabla dice cuántas de cuántas.
+    En la ronda 3 la pista que di tenía un error: decía que los dobles se desplazan una sola vez, y los de 22 a 55 rebotan con la palma hacia abajo. Pudo influir en el fallo de 22 y en los de 33 y 44. La corregí en la ronda 4. A los tres se les cambió el clip igualmente.
 25. **Variantes que no se usan.** 66, 77 y 88 de Learn How to Sign llevan la palma hacia abajo y rebotan, y en el avatar no se leen; se usan los de AASD, con la palma al frente. 33 y 44, igual. De 16 a 19, AASD pasa por el 10 y Learn How to Sign repite un giro: manda Learn How to Sign (punto 2).
-26. **`one hundred`** muestra ahora 1 y C una sola vez. El clip anterior era AMARILLA y repetía el 1, y se leyó 51 y 15. Es la tercera excepción al punto 7, con `seven` y `eight`.
+26. **`one hundred`** muestra ahora 1 y C una sola vez. El clip anterior era AMARILLA y repetía el 1, y se leyó 51 y 15. Es una excepción al punto 7, como `seven` y `eight` y las cuatro del punto 20. `twenty six` sale de AASD porque en los tramos de Learn How to Sign el dedo pasa por delante de la cara y suma fallas.
 27. **Corregido por el camino:** `lotes.ts` pasaba a un clip de otro video el ajuste del clip anterior, y `lotes.mjs` rechazaba por eso los números que ya estaban ajustados.
 28. **Volver atrás, en detalle** (precisa el punto 12). En `palabras` de `private/i8/activos.json`:
-    - 0, 31 a 39 y los demás nuevos: quitar la línea. Salen de Words y se deletrean.
+    - Los 68 nuevos: quitar la línea. Salen de Words y se deletrean.
     - `six`, `eight`, `nine`, `ten`, `fifteen`, `seventeen` y `twenty`: quitar la línea. Vuelve el clip de antes.
-    - `one`, `seven`, `fourteen`, `eighteen`, `twenty one`, `twenty five`, `twenty seven`, `twenty eight`, `twenty nine`, `fifty five` y `one hundred`: poner `"palabras/ajustadas_antes.json"` en vez de `"palabras/ajustadas.json"`.
+    - `one`, `seven`, `fourteen`, `eighteen`, `twenty one`, `twenty five`, `twenty seven`, `twenty eight`, `twenty nine`, `fifty five`, `one hundred`, `twenty two`, `twenty six`, `seventy` y `ninety`: poner `"palabras/ajustadas_antes.json"` en vez de `"palabras/ajustadas.json"`.
 
     Después: `node tools/audit/fidelidad.mjs --todo --json docs/audit/fidelidad_medida.json`, `node tools/audit/inventario.mjs --json docs/audit/inventario_visible.json` y `pnpm audit:states`.
 
