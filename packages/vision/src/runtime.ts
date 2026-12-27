@@ -102,7 +102,7 @@ export interface Runtime { mode: Mode; manifest: Manifest; index: ArtifactIndex;
 const MODELS: Record<Mode, ModelId[]> = { letters: ["m1_letras_v4"], words: ["m2_palabras_v4"], turns: ["unico_v4", "ctc_deletreo_v5"] };
 
 /** Descarga, verifica y arranca los workers de un modo. */
-export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: AbortSignal, opts: { delegate?: Delegate; /** workers de MediaPipe */ lanes?: number } = {}): Promise<Runtime> {
+export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: AbortSignal, opts: { delegate?: Delegate; /** workers de MediaPipe */ lanes?: number; /** ONNX que se usa en lugar del de la release (solo pruebas en desarrollo) */ models?: Partial<Record<ModelId, Uint8Array<ArrayBuffer>>> } = {}): Promise<Runtime> {
   const [index, manifest] = await Promise.all([loadIndex(), loadManifest()]);
   const files = bundleFor(mode, index, manifest);
   const bytes = await fetchBundle(files, index, onProgress, signal);
@@ -111,7 +111,7 @@ export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: 
   const task: VisionTask = mode === "letters" ? "hand" : "holistic";
   const taskFile = `${index.package}/${mode === "letters" ? manifest.extractor.hand_task.file : manifest.extractor.holistic_task.file}`;
   const models: Partial<Record<ModelId, Uint8Array<ArrayBuffer>>> = {};
-  for (const id of MODELS[mode]) models[id] = bytes[`${index.package}/${manifest.modelos[id].file}`];
+  for (const id of MODELS[mode]) models[id] = opts.models?.[id] ?? bytes[`${index.package}/${manifest.modelos[id].file}`];
   await Promise.all([
     vision.init(task, abs(`${index.runtime.tasks_vision}vision_wasm_module_internal.js`),
       bytes[`${index.runtime.tasks_vision}vision_wasm_module_internal.wasm`], bytes[taskFile], opts.delegate ?? "CPU"),

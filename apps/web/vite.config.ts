@@ -4,6 +4,7 @@ import { defineConfig, type Plugin, type PreviewServer, type ViteDevServer } fro
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { CSP, CSP_DEV } from "./csp";
+import { candidateModel } from "./candidateModel";
 import { copyPublished, privateMaterial } from "./localReference";
 
 /** COOP/COEP en todas las respuestas (E9): sin ellas no hay crossOriginIsolated ni wasm multihilo. */
@@ -66,7 +67,9 @@ function dropBundledOrtWasm(): Plugin {
 }
 
 /** Lo que solo existe en desarrollo no puede llegar al build: las manos y el cuerpo sintéticos dejarían aprobar letras y señas sin cámara */
-const DEV_ONLY = ["__signsealHands", "__signsealBody"];
+const DEV_ONLY = ["__signsealHands", "__signsealBody", "/dev-m2/", "candidate model"];
+/** N10: `?m2=candidato`. Sin `configurePreviewServer`: ni siquiera un build servido aquí lo ofrece */
+const candidate = (): Plugin => ({ name: "signseal-candidate", configureServer(server) { server.middlewares.use(candidateModel()); } });
 function noDevTools(): Plugin {
   return { name: "signseal-no-dev-tools", apply: "build",
     generateBundle(_o, bundle) { for (const f of Object.values(bundle)) for (const x of DEV_ONLY) if (f.type === "chunk" && f.code.includes(x)) this.error(`${x} es solo para desarrollo y quedó en ${f.fileName}`); } };
@@ -75,7 +78,7 @@ function noDevTools(): Plugin {
 const API = process.env.SIGNSEAL_API_URL ?? "http://127.0.0.1:8787";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), privateOnly(), artifacts(), dropBundledOrtWasm(), noDevTools(), publishedFiles()],
+  plugins: [react(), tailwindcss(), privateOnly(), artifacts(), candidate(), dropBundledOrtWasm(), noDevTools(), publishedFiles()],
   server: { port: 5173, strictPort: true, headers: ISOLATION, proxy: { "/api": { target: API, changeOrigin: false } } },
   preview: { port: 4173, strictPort: true, headers: ISOLATION, proxy: { "/api": { target: API, changeOrigin: false } } },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },

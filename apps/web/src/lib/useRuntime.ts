@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { debugFromUrl, useSettings } from "@/store/settings";
+import type { Candidate } from "./wordCandidate";
 import { wordTuning } from "./wordTuning";
 import { CameraError, type CameraHandle, createRuntime, keepAwake, type Mode, openCamera, type Runtime, type Telemetry } from "@signseal/vision";
 
@@ -19,6 +20,8 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
   /** la cámara sigue abierta, pero dejó de mandar imagen (otra app la tomó, se cerró la tapa) */
   const [muted, setMuted] = useState(false);
   const [gen, setGen] = useState(0);
+  /** `?m2=candidato`, solo en desarrollo; null: se practica con el modelo de siempre */
+  const [candidate, setCandidate] = useState<Candidate | null>(null);
   const retry = useCallback(() => setGen((g) => g + 1), []);
 
   useEffect(() => {
@@ -29,7 +32,13 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
     (async () => {
       try {
         setState({ status: "loading", done: 0, total: 1 });
-        const r = await createRuntime(mode, (done, total) => { if (alive && !ac.signal.aborted) setState({ status: "loading", done, total }); }, ac.signal, { lanes: mode === "words" ? wordTuning().lanes : 1 });
+        let other: Uint8Array<ArrayBuffer> | undefined;
+        if (import.meta.env.DEV && mode === "words") {
+          const { loadCandidate, wantsCandidate } = await import("./wordCandidate"), c = wantsCandidate() ? await loadCandidate(ac.signal) : null;
+          if (!alive) return;
+          setCandidate(c?.info ?? null); other = c?.bytes;
+        }
+        const r = await createRuntime(mode, (done, total) => { if (alive && !ac.signal.aborted) setState({ status: "loading", done, total }); }, ac.signal, { lanes: mode === "words" ? wordTuning().lanes : 1, ...(other && { models: { m2_palabras_v4: other } }) });
         if (!alive) { r.close(); return; }
         rt.current = r;
         off = r.meter.on(setTele) as () => void;
@@ -60,5 +69,5 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
     };
   }, [mode, enabled, gen, video]);
 
-  return { state, tele, runtime: rt, camera: cam, muted, retry };
+  return { state, tele, runtime: rt, camera: cam, muted, retry, candidate };
 }

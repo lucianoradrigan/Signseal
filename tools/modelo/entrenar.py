@@ -40,8 +40,8 @@ def corre(nombre, semilla):
     if (d / "summary.json").exists():
         return print(nombre, semilla, "ya está")
     t0 = time.time()
-    # M2 elegía la época con intentos limpios; los demás, igual: `mejor_app.pt` guarda aparte la mejor por el camino de la app
-    t, red, cfg = T.montar({**EXPERIMENTOS[nombre], "seed": semilla, "name": nombre, "dir": str(d)})
+    # la época, para todos igual: la de más acierto por el camino de la app en la mitad que elige (D-PN-21.8)
+    t, red, cfg = T.montar({**EXPERIMENTOS[nombre], "seed": semilla, "name": nombre, "select_metric": "val_app15"})
     red, s = train(red, t, cfg, GRUPO, d.name)
     m = json.loads((d / "summary.json").read_text())
     anotar({"experimento": nombre, "semilla": semilla, "minutos": (time.time() - t0) / 60, **m})

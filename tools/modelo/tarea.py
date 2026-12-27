@@ -184,7 +184,6 @@ class Tarea(U.UnifiedTask):
         d = set(DIFICILES) if cfg.get("dificiles") else set()
         self.extra = np.flatnonzero(self.train_df.label.isin(d).to_numpy())
         self.margen = torch.as_tensor([.1 * 30 if c in d else 0. for c in self.classes], device=dev)
-        self.dir, self.mejor = Path(cfg["dir"]) if cfg.get("dir") else None, -1.
 
     def _version(self, ep, ix, sal):
         k = np.random.default_rng([self.seed, ep, sal]).integers(0, len(self.S), len(ix))
@@ -224,10 +223,6 @@ class Tarea(U.UnifiedTask):
             return {**o, "logits": o["logits"] - torch.nn.functional.one_hot(y.clamp(min=0), o["logits"].shape[-1]) * m[:, None]}
         return super().loss(con_margen, batch)
 
-    def probabilidades(self, model, df):
-        z = self.predict(model, df)
-        return z
-
     def app(self, model, cond):
         """Acierto por el camino de la app (lecturas volcadas por `pnpm audit:words`): la seña pedida, primera entre las 206. Sin lectura, fallo."""
         d = self.st.lecturas[cond]
@@ -240,12 +235,7 @@ class Tarea(U.UnifiedTask):
     def evaluate(self, model):
         r = super().evaluate(model)
         if "15" in self.st.lecturas:
-            ok, _, _ = self.app(model, "15")
-            r["val_app15"] = float(ok.mean())
-            if self.dir is not None and r["val_app15"] > self.mejor and not model.training:
-                self.mejor = r["val_app15"]
-                self.dir.mkdir(parents=True, exist_ok=True)
-                torch.save({"model": {k: v.detach().cpu() for k, v in model.state_dict().items()}, "app15": self.mejor}, self.dir / "mejor_app.pt")
+            r["val_app15"] = float(self.app(model, "15")[0].mean())
         return r
 
 

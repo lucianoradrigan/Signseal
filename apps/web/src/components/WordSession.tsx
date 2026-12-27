@@ -7,6 +7,7 @@ import { Pause } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CameraStage } from "@/components/CameraStage";
+import { CandidateNotice } from "@/components/CandidateNotice";
 import { HandAlert } from "@/components/HandAlert";
 import { HowItWorks } from "@/components/HowItWorks";
 import { PracticeLayout, SessionBar } from "@/components/PracticeLayout";
@@ -49,7 +50,8 @@ export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]
   const { go, notice } = useWordDownload(cat), [portrait, setPortrait] = useState(false);
   const video = useRef<HTMLVideoElement>(null), stage = useRef<HTMLDivElement>(null), blocked = useRef(false);
   const rt = useRuntime("words", video, go && !portrait);
-  const { engine, seen, room } = useWordsEngine(rt);
+  const { engine, seen, room } = useWordsEngine(rt), testing = useRef(false);
+  testing.current = !!rt.candidate && !rt.candidate.error;
   useEffect(() => { if (rt.state.status === "ready") setPortrait(isPortraitCamera(rt.camera.current?.track)); }, [rt.state.status, rt.camera]);
   const { state, send, actor, phase, act } = useSession({ ready: rt.state.status === "ready" && !!engine && !rt.muted, blocked, items: () => ({ items: list }), options: OPTIONS });
   const ctx = state.context, { results } = ctx, trying = phase === "attempting", summary = phase === "summary", running = isRunning(phase), before = phase === "idle" || phase === "armed";
@@ -71,7 +73,8 @@ export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]
       const item = currentItem(actor.getSnapshot().context);
       if (!item || !feed.result(tuning.advice ? r : { ...r, cause: null })) return;
       setHandAlert(r.handAlert);
-      if (rt.runtime.current) void logWord(engine, rt.runtime.current, classes, classes.indexOf(item), r, (id) => byId.get(id)?.glosa ?? id).then((id) => setLogs((x) => ({ ...x, [r.attemptId]: id })));
+      // con el modelo candidato no se guarda nada: ese intento contaría como si lo hubiera leído M2
+      if (rt.runtime.current && !testing.current) void logWord(engine, rt.runtime.current, classes, classes.indexOf(item), r, (id) => byId.get(id)?.glosa ?? id).then((id) => setLogs((x) => ({ ...x, [r.attemptId]: id })));
     })];
     return () => { for (const off of offs) off(); setHold(stage.current, 0); };
   }, [engine, feed]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,7 +95,7 @@ export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]
   const report = <ReportProblem key={reports.at(-1)?.id ?? "none"} attemptId={reports.at(-1)?.id ?? null} choices={reports} which={t("practice.word.which")} />;
   const how = <HowItWorks steps={[t("practice.session.howStart"), t("practice.word.how"), t("practice.word.pause"), t("practice.word.round", { n: WORDS })]} signer={chosen ? undefined : t("practice.word.signer")} />;
   return (
-    <PracticeLayout tabs={false} title={<WordTitle />} gate={<>{notice}<RuntimeGate state={rt.state} retry={rt.retry} /></>}
+    <PracticeLayout tabs={false} title={<WordTitle />} gate={<>{notice}{import.meta.env.DEV && rt.candidate && <CandidateNotice of={rt.candidate} />}<RuntimeGate state={rt.state} retry={rt.retry} /></>}
       stage={
         <CameraStage video={video} stageRef={stage} tele={rt.tele} itemTestId="target-word"
           state={go ? wordStage({ phase, item: name, ...live, last: ctx.index + 1 >= ctx.queue.length }, seen) : null}
