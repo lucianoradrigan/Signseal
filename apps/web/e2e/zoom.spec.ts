@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { conVista, expect, test } from "./avatars";
+import { conVista, expect, PALABRA, test } from "./avatars";
 import { seek, silueta } from "./pixels";
 
 /**
@@ -64,7 +64,7 @@ async function abrir(page: Page, ruta: string, view = "woman", quieto = true) {
 }
 
 // una palabra en Words (con el cuerpo detrás) y un deletreo (solo la mano), al derecho y a la velocidad más alta
-for (const view of ["woman", "man"] as const) for (const ruta of ["/words", "/spelling/words"]) test(`encuadre ${view} ${ruta}: yemas y muñeca dentro en cada cuadro, parado y reproduciendo`, async ({ page }) => {
+for (const view of ["woman", "man"] as const) for (const ruta of [PALABRA, "/spelling/words"]) test(`encuadre ${view} ${ruta.split("?")[0]}: yemas y muñeca dentro en cada cuadro, parado y reproduciendo`, async ({ page }) => {
   await abrir(page, ruta, view);
   const max = Number(await posicion(page).getAttribute("max")); await borrar(page);
   for (let k = 0; k <= 8; k++) { const i = Math.round((max * k) / 8); await seek(page, i); await page.waitForFunction((t) => window.__cuadros!.some((c) => c.t === t), i); }
@@ -92,7 +92,7 @@ test("vistas: Front mira a quien seña, y Side, Palm, Back y Top salen de la ori
 });
 
 test("Words: de frente se ve el cuerpo; desde otra vista, solo las manos y enteras", async ({ page }) => {
-  await abrir(page, "/words"); await seek(page, Math.round(Number(await posicion(page).getAttribute("max")) / 2));
+  await abrir(page, PALABRA); await seek(page, Math.round(Number(await posicion(page).getAttribute("max")) / 2));
   const lienzo = recuadro(page).locator("canvas"), lleno = async () => { const s = await silueta(page, lienzo); return { n: s.filas.flat().filter(Boolean).length / 48 ** 2, borde: enBorde(s.filas) }; };
   expect((await ahora(page)).alone).toBe(false); const cuerpo = await lleno();
   await page.getByTestId("hand-view-palm").click(); expect((await ahora(page)).alone).toBe(true); const mano = await lleno();
@@ -109,7 +109,7 @@ test("Spelling: solo la mano, también con los avatares públicos (H8)", async (
 });
 
 test("avance de un cuadro con botones y teclado, y velocidades hasta 1,5×", async ({ page }) => {
-  await abrir(page, "/words"); await seek(page, 10); await expect(posicion(page)).toHaveValue("10");
+  await abrir(page, PALABRA); await seek(page, 10); await expect(posicion(page)).toHaveValue("10");
   await page.getByTestId("next-frame").click(); await expect(posicion(page)).toHaveValue("11"); expect((await ahora(page)).t).toBe(11);
   await page.getByTestId("prev-frame").click(); await page.getByTestId("prev-frame").click(); await expect(posicion(page)).toHaveValue("9");
   await page.getByTestId("next-frame").focus();
@@ -178,7 +178,7 @@ test.describe("táctil", () => {
 });
 
 test("cambiar de Woman a Man conserva tiempo, velocidad, pausa y vista", async ({ page }) => {
-  await abrir(page, "/words"); await seek(page, 14); await expect(posicion(page)).toHaveValue("14");
+  await abrir(page, PALABRA); await seek(page, 14); await expect(posicion(page)).toHaveValue("14");
   await page.getByTestId("speed-0.5").click(); await page.getByTestId("hand-view-side").click(); await recuadro(page).focus(); await page.keyboard.press("ArrowUp"); await page.keyboard.press("+");
   const lienzo = visor(page).locator("canvas").first(); await page.getByRole("button", { name: "Rotate right" }).click(); const w = await ahora(page);
   await page.getByTestId("view-select").selectOption("man"); await expect(visor(page)).toHaveAttribute("data-view", "man"); await listo(page); const m = await ahora(page);
@@ -196,7 +196,7 @@ test("cambiar de Woman a Man conserva tiempo, velocidad, pausa y vista", async (
 });
 
 test("cambiar dos veces antes de que cargue deja el avatar pedido al final", async ({ page }) => {
-  await abrir(page, "/words"); let suelta = () => {}; const espera = new Promise<void>((r) => { suelta = r; });
+  await abrir(page, PALABRA); let suelta = () => {}; const espera = new Promise<void>((r) => { suelta = r; });
   await page.route(/(avatar_asl_hombre_i8|man_comic)\.glb/, async (r) => { if (r.request().method() === "GET") await espera; await r.continue(); });
   await page.getByTestId("view-select").selectOption("man"); await expect(visor(page)).toHaveAttribute("data-avatar", "loading");
   await page.getByTestId("view-select").selectOption("woman"); await listo(page);

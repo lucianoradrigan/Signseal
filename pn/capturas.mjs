@@ -10,9 +10,9 @@ const RAIZ = path.resolve(import.meta.dirname, ".."), { chromium } = createRequi
 const [carpeta, BASE = "http://localhost:5173"] = process.argv.slice(2);
 if (!/^[a-z0-9_-]+$/.test(carpeta ?? "")) throw new Error("uso: node pn/capturas.mjs <carpeta> [url]");
 const SALIDA = path.join(RAIZ, "pn/registro/capturas", carpeta);
-const TAMANOS = [[1440, 900], [1366, 768], [768, 1024], [390, 844]];   // 768 se añadió en N04: no tiene "antes"
-const PANTALLAS = [["inicio", "/"], ["words", "/words"], ["spelling", "/spelling"], ["settings", "/settings"]];
-const CON_AVATAR = new Set(["words", "spelling"]);
+const TAMANOS = [[1440, 900], [1366, 768], [768, 1024], [390, 844]];   // 768 se añadió en N04: no tiene "antes". Desde N05, /words no lleva avatar; una categoría y una pregunta, sí
+const PANTALLAS = [["inicio", "/"], ["words", "/words"], ["categoria", "/words?c=food-drink"], ["pregunta", "/words?c=question-words&w=LP:what"], ["busqueda", "/words?q=good"], ["spelling", "/spelling"], ["settings", "/settings"]];
+const CON_AVATAR = new Set(["categoria", "pregunta", "spelling"]);
 
 mkdirSync(SALIDA, { recursive: true });
 const nav = await chromium.launch(), avisos = [];

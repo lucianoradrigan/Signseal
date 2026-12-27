@@ -1626,6 +1626,20 @@ Diferencias en puntos de acierto a 15 cuadros por segundo, 7 722 intentos, 2 per
 8. **El nombre accesible de cada enlace es todo lo que se lee,** nombre y frase. La primera versión daba solo el nombre, con la frase como descripción, y `a11y.spec.ts` la rechazó (WCAG 2.5.3).
 9. **"Available now" es más ancha** y usa el morado lleno; "In progress" va en amarillo y "Planned" en gris. No se usa el verde, que es solo para aciertos. Entre 768 y 1023 px ocupa una fila entera, con las otras dos debajo.
 
+## D-PN-16 — N05: Words por categorías (2026-12-27)
+
+1. **`lib/categories.ts` tiene el orden, el nombre y el ícono; `lib/categories.json`, de una a tres categorías por palabra,** la principal primero. La palabra sale en todas las suyas. Cubre las 1 916 visibles, las 37 del diccionario que solo se ven sin los videos y `past`, el nombre del clip de BEFORE.
+2. **Se asignaron leyendo cada palabra,** sin ASL-LEX. El sentido sale del título o de la lección del video, y en las dudosas, de sus cuadros: FALL es el otoño; ORANGE, el color; WATCH, el reloj; WAVE, la del mar; FAIR, lo justo; RIGHT, lo correcto. Los títulos y cuadros no están en git.
+3. **Criterios:** las palabras de función (FOR, THAT, CAN) y los pronombres van en "Greetings & basics"; las letras sueltas, los modismos y la lingüística, en "Deaf culture & ASL"; los países y estados, en "Places & travel"; las nacionalidades, en "People & family".
+4. **"Other" queda vacía y no se muestra.** El mínimo de 5 palabras no se le exige: es el lugar de las palabras nuevas, y vacía es lo mejor que puede estar. El máximo de 3 % sí. El mínimo se cuenta por categoría principal, que es lo más exigente.
+5. **Dirección:** `?c=` categoría, `?w=` palabra y `?q=` lo escrito. La palabra manda: si no es de esa categoría, se abre la suya. `q` no estaba en el plan; hace falta para que Atrás devuelva la búsqueda. Escribir no hace ninguna petición; al recargar viaja al servidor propio, como ya pasaba en Look up.
+6. **Historial:** entrar en algo suma un paso; cambiar de palabra dentro de la lista, no. Atrás vuelve de una vez a las categorías.
+7. **La búsqueda** ordena: igual, empieza así, contiene. Muestra 100 como máximo y dice cuántas hay.
+8. **Las preguntas llevan su "Low accuracy" ya en la tarjeta** (cinco de siete): ponerlas primero sin decirlo enseñaría mal lo fundamental. Es el mismo estado que muestra el reproductor.
+9. **Consejo de las cejas:** en las siete, `browDown` del avatar da de media entre 0,01 y 0,12 sobre 1. Por eso el texto dice que casi no las mueve. Si N06 lo cambia, hay que cambiar el texto (`WordsHome.tsx`).
+10. **`roadmap.ts`:** "Words by category" sale de "Planned" y se funde con "Dictionary", que ya llevaba a `/words`. Dos entradas con el mismo destino confundirían.
+11. **Se quita la casilla "Only question words (WH)":** la reemplaza el bloque de preguntas.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

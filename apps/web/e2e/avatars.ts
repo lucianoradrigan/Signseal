@@ -41,6 +41,8 @@ export const test = base.extend<{ avatars: Avatars }>({
 });
 export { expect };
 
+/** WHAT en Words: `/words` a secas ya no muestra un avatar (N05). En una máquina sin sus videos, sale la primera pregunta con seña */
+export const PALABRA = "/words?c=question-words&w=LP:what";
 /** sin los videos de referencia de esta máquina: el diccionario original completo y sus clips limpios */
 export async function sinVideos(page: Page) {
   await page.route(/\/avatars\/private\/(lifeprint|lhts)\/index\.json$/, (r) => r.fulfill({ json: { senas: [] } }));

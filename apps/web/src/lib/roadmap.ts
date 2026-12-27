@@ -21,7 +21,7 @@ export const ROADMAP: readonly RoadmapItem[] = [
   { id: "spelled-words", state: "available", to: "/spelling/words", name: "Spelled words", text: "Type a name or a word and watch it, letter by letter." },
   { id: "letter-practice", state: "available", to: "/practice/letters", name: "Letter practice", text: "Your camera checks the letters you make, hands-free." },
   { id: "spelling-practice", state: "available", to: "/practice/spell", name: "Spelling practice", text: "Spell whole words to your camera, at your own pace." },
-  { id: "dictionary", state: "available", to: "/words", name: "Dictionary", text: "Watch a word signed, with a close-up of the hands." },
+  { id: "dictionary", state: "available", to: "/words", name: "Dictionary", text: "Find a word by question, category or search, and see it signed up close." },
   { id: "word-practice", state: "available", to: "/practice/words", nc: true, laptop: true, name: "Word practice", text: "Sign a word and your camera tells you how it went." },
   { id: "look-up", state: "available", to: "/look-up", name: "Look up a phrase", text: "See a phrase signed word by word. It is not ASL grammar." },
   { id: "progress", state: "available", to: "/progress", name: "My progress", text: "Your results and times, saved only on this device." },
@@ -32,7 +32,6 @@ export const ROADMAP: readonly RoadmapItem[] = [
   { id: "word-recognition", state: "in_progress", nc: true, name: "Better word recognition", text: "So the camera understands more of the words you sign." },
   { id: "sign-accuracy", state: "in_progress", name: "More accurate signs", text: "Many words still carry a “Low accuracy” label. We are correcting them in batches." },
 
-  { id: "categories", state: "planned", name: "Words by category", text: "Question words first, then food, family, feelings and more." },
   { id: "signer-review", state: "planned", name: "Review by fluent signers", text: "A person who is fluent in ASL checks each sign." },
   { id: "sentences", state: "planned", name: "Sentences", text: "ASL grammar, word order and facial expression." },
   { id: "number-practice", state: "planned", name: "Numbers with your camera", text: "Practice 1 to 9 the way you practice letters." },

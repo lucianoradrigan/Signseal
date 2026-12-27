@@ -13,7 +13,7 @@ import path from "node:path";
 const RAIZ = path.resolve(import.meta.dirname, "../.."), { chromium } = createRequire(path.join(RAIZ, "apps/web/package.json"))("@playwright/test");
 const A = process.argv.slice(2), val = (k, d) => { const i = A.indexOf(`--${k}`); return i < 0 ? d : A[i + 1]; };
 const BASE = A[0]?.startsWith("http") ? A[0].replace(/\/$/, "") : "http://localhost:4173", TOMAS = Number(val("tomas", 3)), MS = Number(val("ms", 5000));
-const CASOS = [["letra J", "/spelling/words", "letter_J"], ["una mano: MOTHER", "/words", "sign_LP:mother"], ["dos manos: HOUSE", "/words", "sign_LP:house"]];
+const CASOS = [["letra J", "/spelling/words", "letter_J"], ["una mano: MOTHER", "/words?c=people-family", "sign_LP:mother"], ["dos manos: HOUSE", "/words?c=home-objects", "sign_LP:house"]];
 
 const smi = (q) => execFileSync("nvidia-smi", [`--query-gpu=${q}`, "--format=csv,noheader,nounits"], { encoding: "utf8" }).trim();
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -57,9 +57,10 @@ try {
   const medir = async (desglose) => {
     const casos = [], tomas = desglose ? 1 : TOMAS;
     for (const v of ["woman", "man"]) for (const [nombre, ruta, clip] of CASOS) {
-      const p = await (await nav.newContext({ viewport: { width: Number(val("ancho", 1280)), height: Number(val("alto", 900)) } })).newPage(); await p.addInitScript(vigilar, { desglose, freno: Number(val("freno", 0)) });
+      const p = await (await nav.newContext({ viewport: { width: Number(val("ancho", 1280)), height: Number(val("alto", 900)) } })).newPage(); await p.addInitScript(() => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { onboarded: true, controls: true }, version: 0 })));   // el comparador está en "More controls" (D-ML-17)
+      await p.addInitScript(vigilar, { desglose, freno: Number(val("freno", 0)) });
       await p.goto(BASE + ruta); const visor = p.getByTestId("sign-player").first(); await visor.waitFor(); if (clip === "letter_J") { await p.getByTestId("spell-word").fill("J"); await p.keyboard.press("Enter"); }
-      else await p.evaluate((w) => [...document.querySelectorAll("[data-testid=words-list] button")].find((b) => b.firstChild.textContent === w).click(), clip.split(":")[1]);
+      else await p.evaluate((w) => document.querySelector(`[data-testid=words-list] [data-word="${w}"]`).closest("button").click(), clip.split(":")[1]);
       await p.locator(`[data-testid=sign-player][data-clip-key="${clip}"]`).waitFor({ timeout: 8000 });
       await p.getByTestId("view-select").first().selectOption(v); await p.waitForFunction(() => document.querySelector("[data-testid=sign-player]")?.dataset.avatar === "ready", null, { timeout: 60_000 });
       await p.getByTestId("compare").first().click(); await p.locator("[data-testid=reference-video][data-state=ready]").waitFor({ timeout: 60_000 }); await visor.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 70)); await espera(1500); if (process.env.FOTOS) await p.screenshot({ path: path.join(process.env.FOTOS, `fluidez_${v}_${clip.replace(/\W/g, "_")}.png`) });

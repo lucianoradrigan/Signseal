@@ -1098,3 +1098,25 @@
 - **Trampa:** lanzar Playwright con `setsid` en segundo plano lo separa de la tarea, que se da por terminada mientras la suite sigue. Una corrida se perdió por eso y se repitió entera.
 - **No cubierto:** un lector de pantalla real; se comprobó lo que recibe (rol, nombre y estado). El inicio en un celular es más largo: 3 544 px frente a 2 675. No se corrieron los avatares públicos (`legacy-ui`), `people`, `perf`, la API ni `build:public` (N11).
 - **Siguiente paso exacto:** N05. Al terminar, pasar `categories` a `available` en `roadmap.ts`, con su ruta.
+
+## Palabras y números, N05 — Words por categorías (2026-12-27, sobre `65cf700`)
+
+- **Resultado:** Words abre con la búsqueda, las siete preguntas y 23 categorías; la lista y el reproductor salen al entrar en una. Las 1 916 palabras visibles tienen categoría y ninguna está en "Other". Criterios en D-PN-16.
+- **Cambios:** `apps/web/src/lib/categories.{ts,json}` y su prueba, `components/WordsHome.tsx`, `routes/{Words,Home}.tsx`, `router.tsx` (`c` y `q`), `lib/roadmap.ts`, `e2e/pn_categorias.spec.ts`. `tools/audit/{memoria,fluidez}.mjs` y `pn/capturas.mjs` abren ahora una categoría.
+- **Pruebas anteriores que cambiaron,** porque daban por hecho que `/words` abría en WHAT con la lista entera:
+  - `zoom`, `privacy.people` y `practica_visual`: abren WHAT con su dirección (`PALABRA`). `practica_visual` comprueba además `/words` sin avatar.
+  - `presentacion`: la palabra elegida es la última de "People & family" y sigue a la vista al recargar.
+  - `lookup`: "tips" se busca y el resultado es vacío. Con la búsqueda anterior, la comprobación habría pasado siempre.
+  - `a11y` y `routes`: suman las direcciones nuevas.
+- **Evidencia:**
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 65 + 1 040, y las mismas 3 omitidas. `pnpm contrast` → 58 de 58. `pnpm build` → pasa.
+  - E2E `letters testdrive a11y routes lookup presentacion practica pn_ zoom compare review speed avatar_clips`, 3 procesos → 296 de 297 (18 min). La otra, "sesión de señas en 820×1180" (`practica_distribucion`), se quedó en la cuenta atrás con la máquina a carga 23; sola pasa 3 de 3.
+  - `privacy.people`, `words.people` y, con los avatares públicos, `lookup a11y routes zoom` → 84 de 84.
+  - `pn_categorias`, después de añadirle el caso sin videos → 7 de 7.
+  - Repaso de 100 palabras visibles al azar (orden por SHA-256 con semilla `n05-a`), por un subagente que eligió antes de ver la asignación → 2 mal puestas (MEDAL y PUT AWAY), 12 dudosas y 86 bien. Corregidas las 2 y 4 de las dudosas (READY, SWEET, LESS THAN, CENSOR); y GREATER THAN, por igualarla con LESS THAN.
+  - `node pn/capturas.mjs n05` → 4 tamaños, sin páginas desbordadas; miradas la portada, una categoría, una pregunta y la búsqueda.
+  - `sha256sum -c` de los privados y de la release → sin cambios.
+- **Hallazgos:** las cejas del avatar casi no bajan en ninguna de las siete preguntas (media de `browDown`, 0,01 a 0,12 sobre 1). Medido con un guion temporal sobre las poses del reproductor; no se comparó con las cejas del video.
+- **Herramientas, probadas:** `memoria.mjs --senas 6` → recorre la categoría, 2 lienzos. `fluidez.mjs` contra el build → 60 cuadros por segundo en los 6 casos, cumple. Fallaba en el primer caso, que no depende de Words: "Compare" está en "More controls" desde D-ML-17. Corregido. `memoria.mjs --comparador` busca el mismo botón y puede tener el mismo problema; no se probó.
+- **No cubierto:** `memoria.mjs` abre ahora 30 señas de "Food & drink" y no de toda la lista: sus cifras no se comparan una a una con las anteriores. No se corrieron `perf`, la API, `build:public` ni el resto de los avatares públicos (N11). El inicio y Words no se probaron con un lector de pantalla real.
+- **Siguiente paso exacto:** N06. Si mejora una pregunta, su "Low accuracy" se quita solo en la tarjeta; si cambian las cejas, hay que corregir el consejo en `WordsHome.tsx`.

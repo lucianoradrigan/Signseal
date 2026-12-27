@@ -52,7 +52,7 @@ export default function Home() {
         <Card className="flex flex-col gap-3" data-testid="dir-words">
           <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-700"><Search className="h-6 w-6" /></span>
           <h2 className="text-heading">Words</h2>
-          <p className="flex-1 text-muted">The dictionary: choose a word and watch the signer, with a close-up of the hands next to it.</p>
+          <p className="flex-1 text-muted">The dictionary: start with the question words, browse by category or search, and watch the signer with a close-up of the hands.</p>
           <div className="flex flex-wrap gap-2">
             <Link to="/words" className={buttonVariants()}><BookOpen aria-hidden className="h-5 w-5" /> Dictionary</Link>
             {nc && !phone && <Link to="/practice/words" className={buttonVariants({ variant: "outline" })}><Hand aria-hidden className="h-5 w-5" /> Practice</Link>}

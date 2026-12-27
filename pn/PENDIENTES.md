@@ -23,6 +23,8 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **La regla de aceptar más quedó fuera por 0,05 puntos** (N03, D-PN-14.21). Daría 3 puntos más de acierto, y la app aceptaría una seña parecida el 2,4 % de las veces en vez del 1,9 % (antes de N03, 1,3 %). El límite era tuyo (§4.1: 1 punto) y no lo moví. Si prefieres aceptar más, dilo y se añade: es una línea.
 - **Dos procesos de visión en equipos con 8 núcleos o más** (N03). Dan entre 46 y 71 % más cuadros por segundo y usan 140 a 200 MB más. Si tu computador se calienta o va lento, cambia `lanes()` por `1` en ese mismo archivo.
 - **El inicio ya no tiene la tarjeta con My progress, Test drive y Labs** (N04, D-PN-15). Las tres están en "Available now". Lo que dice cada columna se cambia en `apps/web/src/lib/roadmap.ts`.
+- **En qué categoría está cada palabra** (N05, D-PN-16). Si buscas una donde no está, cámbiala en `apps/web/src/lib/categories.json`: la primera categoría es la principal y puede llevar tres.
+- **Words ya no se abre en WHAT ni muestra las 1 916 palabras seguidas** (N05). Se llega por una pregunta, una categoría o la búsqueda. No hay botón para verlas todas; si lo quieres, dilo.
 
 ## Para tener en cuenta
 

@@ -99,7 +99,7 @@ test("Words y Look up: sin una seña válida, la palabra se deletrea con un avis
   // un título de capítulo no sale en Words; una palabra con seña no lleva el aviso
   await page.goto("/words");
   await page.getByTestId("words-filter").fill("tips");
-  await expect(page.getByTestId("words-list").getByRole("button", { name: "tips", exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("words-empty")).toContainText("tips");       // N05: la búsqueda mira en todas las palabras
   await page.goto("/words?w=LP%3Agood%20morning");
   await expect(player).toHaveAttribute("data-clip-key", "sign_LP:good morning");
   await expect(aviso).toHaveCount(0);

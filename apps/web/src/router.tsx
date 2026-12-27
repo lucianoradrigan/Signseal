@@ -27,7 +27,8 @@ const welcome = createRoute({ ...parent, path: "/welcome", component: lazyRouteC
 const spelling = createRoute({ ...parent, path: "/spelling", component: lazyRouteComponent(() => import("./routes/SpellingAlphabet")) });
 const spellingWords = createRoute({ ...parent, path: "/spelling/words", component: lazyRouteComponent(() => import("./routes/SpellingWords")) });
 const words = createRoute({ ...parent, path: "/words", component: lazyRouteComponent(() => import("./routes/Words")),
-  validateSearch: (s: Record<string, unknown>): { w?: string } => ({ w: typeof s.w === "string" ? s.w : undefined }) });
+  // `w`, una palabra; `c`, una categoría; `q`, lo escrito en la búsqueda, para que Atrás lo devuelva (un número llega como número)
+  validateSearch: (s: Record<string, unknown>): { w?: string; c?: string; q?: string } => ({ w: typeof s.w === "string" ? s.w : undefined, c: str(s.c), q: s.q === undefined ? undefined : String(s.q).slice(0, 100) || undefined }) });
 const sentences = createRoute({ ...parent, path: "/sentences", component: lazyRouteComponent(() => import("./routes/Sentences")) });
 const lookUp = createRoute({ ...parent, path: "/look-up", component: lazyRouteComponent(() => import("./routes/LookUp")),
   validateSearch: (s: Record<string, unknown>): { q?: string } => ({ q: typeof s.q === "string" && s.q.length <= 200 ? s.q : undefined }) });

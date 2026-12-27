@@ -57,7 +57,7 @@ const leer = async () => {
 };
 let mal = false;
 try {
-  await cdp("Page.navigate", { url: `${BASE}/words${hay("legacy") ? "?avatar=legacy" : ""}` }, S); await listo();
+  await cdp("Page.navigate", { url: `${BASE}/words?c=food-drink${hay("legacy") ? "&avatar=legacy" : ""}` }, S); await listo();
   const sal = { avatares: hay("legacy") ? "publicos" : "activos", comparador: COMP, dibuja: await ev(() => { const g = document.createElement("canvas").getContext("webgl2"), r = g.getParameter(g.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL); g.getExtension("WEBGL_lose_context").loseContext(); return r; }) };
   if (FPS) {
     const fps = (ms) => ev((dur) => new Promise((ok) => { const d = []; let t0 = 0, u = 0; const f = (t) => { if (u) d.push(t - u); else t0 = t; u = t; if (t - t0 < dur) requestAnimationFrame(f); else { d.sort((x, y) => x - y); ok({ mediana: +(1000 / d[d.length >> 1]).toFixed(1), ms_p95: +d[Math.floor(d.length * 0.95)].toFixed(1) }); } }; requestAnimationFrame(f); }), ms);
@@ -71,7 +71,7 @@ try {
   } else {
     const F = []; let conVideo = 0;
     for (let k = 0; k < N * VUELTAS; k++) {
-      const g = await ev((q) => { const l = document.querySelectorAll("[data-testid=words-list] button"), b = l[Math.floor(q * l.length)]; b.click(); return b.firstChild.textContent; }, ((k % N) + 0.5) / N);
+      const g = await ev((q) => { const l = document.querySelectorAll("[data-testid=words-list] button"), b = l[Math.floor(q * l.length)]; b.click(); return b.querySelector("[data-word]").dataset.word; }, ((k % N) + 0.5) / N);
       await hasta(`() => document.querySelector("[data-testid=word-title]")?.textContent === ${JSON.stringify(g)}`, g); await espera(50); await listo(); if (COMP && (await abrirVideo())) conVideo++;
       const m = await leer(), s = ((Date.now() - T0) / 1000).toFixed(0); F.push(m); console.log(`${s.padStart(4)} s ${String(k + 1).padStart(3)} ${g.padEnd(26)} js ${m.js.toFixed(1).padStart(7)} MB · página ${m.pagina.toFixed(0).padStart(5)} MB · GPU ${m.gpu.toFixed(0).padStart(5)} MB · lienzos 3D ${m.gl}`);
     }

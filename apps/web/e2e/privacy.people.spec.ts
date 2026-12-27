@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { conVista, expect, test } from "./avatars";
+import { conVista, expect, PALABRA, test } from "./avatars";
 import { type Fuga, vigilar } from "./net";
 
 /**
@@ -72,7 +72,7 @@ test("Look up, Words y Spelling: el texto buscado y el avatar no salen del naveg
   await expect(page.getByTestId("chips")).toContainText("Z-O-R-A-I-D-A");
   await expect(player).toHaveAttribute("data-avatar", "ready");
   expect(red.vistas.filter((v) => /zoraida/i.test(v)), "el texto no viaja en ninguna URL").toEqual([]);
-  for (const r of ["/words", "/spelling", "/spelling/words"]) {
+  for (const r of [PALABRA, "/spelling", "/spelling/words"]) {
     await page.goto(r);
     await expect(player).toHaveAttribute("data-avatar", "ready");
   }
