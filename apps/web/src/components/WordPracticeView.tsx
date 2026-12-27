@@ -19,6 +19,7 @@ import { logWord } from "@/lib/logBuilders";
 import { type Sign, useLimitations, useTemplate } from "@/lib/signs";
 import { useRuntime } from "@/lib/useRuntime";
 import { useWordsEngine } from "@/lib/useWords";
+import { wordTuning } from "@/lib/wordTuning";
 import { practiceMachine } from "@/machines/practice";
 import { useSettings } from "@/store/settings";
 
@@ -36,7 +37,7 @@ function Inner({ targets, onResult, cat, signs }: WordsProps & { cat: Catalog; s
   const { go, notice } = useWordDownload(cat), [portrait, setPortrait] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const rt = useRuntime("words", video, go && !portrait);
-  const { engine, frame } = useWordsEngine(rt);
+  const { engine, frame, room } = useWordsEngine(rt), [tuning] = useState(wordTuning);
   const mirrored = useSettings((s) => s.dominantHand) === "left";
   const seq = useRef(0);
   const pick = (exclude?: number) => {
@@ -58,7 +59,7 @@ function Inner({ targets, onResult, cat, signs }: WordsProps & { cat: Catalog; s
     if (!engine) return;
     if (state.matches("attempting")) engine.begin(target); else engine.cancel();
     return engine.onResult((r) => {
-      setHandAlert(r.handAlert); send({ type: "RESULT", d: r.decision });
+      setHandAlert(r.handAlert); send({ type: "RESULT", d: { ...r.decision, cause: tuning.advice ? r.cause : null } });
       if (r.decision.resultado === "correcto") setSigned((n) => n + 1);
       onResult?.(r.decision, classes[target], r.faceRate);
       setLogId(null);
@@ -99,12 +100,13 @@ function Inner({ targets, onResult, cat, signs }: WordsProps & { cat: Catalog; s
       }
       reference={clips.length > 0 && (
         <div className="space-y-2" data-testid="reference">
-          <SignPlayer clips={clips} mirrored={mirrored} slow={slow} compact practice handZoom />
+          <SignPlayer clips={clips} mirrored={mirrored} slow={slow} compact practice handZoom quiet={attempting && !!frame?.active && tuning.quiet} />
           <Badge tone="amber">{t("practice.referenceNote")}</Badge>
         </div>
       )}>
       <h2 className="sr-only">{t("practice.targetWord")}: {name}</h2>
       {limitation && <Notice tone="amber">{t("practice.limitation", { reason: limitation.reason })}</Notice>}
+      {room && !attempting && <Notice tone="amber" data-testid="room-advice">{t(`practice.room.${room}`)}</Notice>}
       {attempting && <Notice>{frame?.active ? "…" : t("practice.targetWord")}</Notice>}
       {done && (
         <>

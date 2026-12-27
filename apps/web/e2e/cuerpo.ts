@@ -41,13 +41,16 @@ const abierta = () => {
   return c;
 };
 export type Que = "reposo" | "abierta" | "nadie" | "sin cara" | { sena: string };
+/** `x`, `y`: cuánto se corre en la imagen, en [0, 1]. `tapada`: en qué parte de los cuadros del medio no se ve la mano. */
+export interface Donde { x?: number; y?: number; tapada?: number }
 /** Cambia lo que hace la persona: queda quieta, muestra la mano abierta, no está, o hace una seña una vez y baja las manos. */
-export async function hacer(page: Page, que: Que) {
-  const f = que === "nadie" ? null : que === "reposo" ? [BASE] : que === "abierta" ? [abierta()] : que === "sin cara" ? [BASE.map((v, i) => (i >= 67 * 4 ? NaN : v))] : [...cuadros(que.sena), BASE];
-  await page.evaluate((f) => {
+export async function hacer(page: Page, que: Que, { x: dx = 0, y: dy = 0, tapada = 0 }: Donde = {}) {
+  let f = que === "nadie" ? null : que === "reposo" ? [BASE] : que === "abierta" ? [abierta()] : que === "sin cara" ? [BASE.map((v, i) => (i >= 67 * 4 ? NaN : v))] : [...cuadros(que.sena), BASE];
+  if (f && tapada) { const n = f.length - 1, a = (n * (1 - tapada)) / 2; f = f.map((c, t) => (t >= a && t < n - a ? c.map((v, i) => (i < 42 * 4 ? NaN : v)) : c)); }
+  await page.evaluate(({ f, dx, dy }) => {
     const v = document.querySelector("video")!, a = 9 / 16 / (v.videoWidth / v.videoHeight);       // misma forma en la cámara que haya
-    window.__signsealBody!(f && f.map((c) => c.map((x, i) => (i % 4 === 0 ? 0.5 + (x - 0.5) * a : i % 4 === 2 ? x * a : x))));
-  }, f);
+    window.__signsealBody!(f && f.map((c) => c.map((x, i) => (i % 4 === 0 ? 0.5 + dx + (x - 0.5) * a : i % 4 === 1 ? x + dy : i % 4 === 2 ? x * a : x))));
+  }, { f, dx, dy });
 }
 /** Sin avatar: sin tarjeta gráfica, dibujarlo le quita cuadros al motor. Las palabras de la sesión salen solo de `senas`. */
 export async function abrirSenas(page: Page, { ruta = "/practice/words", senas = SENAS }: { ruta?: string; senas?: string[] } = {}) {

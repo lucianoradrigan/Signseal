@@ -29,6 +29,7 @@ import { useRuntime } from "@/lib/useRuntime";
 import { isRunning, useSession } from "@/lib/useSession";
 import { useWordsEngine } from "@/lib/useWords";
 import { cn } from "@/lib/utils";
+import { wordTuning } from "@/lib/wordTuning";
 import { WordFeed } from "@/lib/wordFeed";
 import { currentItem, type SessionOptions } from "@/machines/session";
 import { useSettings } from "@/store/settings";
@@ -39,7 +40,7 @@ const OPTIONS: Partial<SessionOptions> = { limitMs: 15_000, successMs: GAP_MS, m
 
 /** `first`: el sign_id que eligió la persona; abre cada sesión */
 export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]; first?: string }) {
-  const { t } = useTranslation(), lim = useLimitations().data;
+  const { t } = useTranslation(), lim = useLimitations().data, [tuning] = useState(wordTuning);
   const classes = cat.manifest.modelos.m2_palabras_v4.classes as string[], byId = useMemo(() => new Map(signs.map((s) => [s.sign_id, s])), [signs]);
   /** señas que el modelo conoce y el avatar puede mostrar */
   const pool = useMemo(() => classes.filter((c) => c.startsWith("ASLLEX:") && byId.get(c)?.plantilla), [classes, byId]);
@@ -48,7 +49,7 @@ export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]
   const { go, notice } = useWordDownload(cat), [portrait, setPortrait] = useState(false);
   const video = useRef<HTMLVideoElement>(null), stage = useRef<HTMLDivElement>(null), blocked = useRef(false);
   const rt = useRuntime("words", video, go && !portrait);
-  const { engine, seen } = useWordsEngine(rt);
+  const { engine, seen, room } = useWordsEngine(rt);
   useEffect(() => { if (rt.state.status === "ready") setPortrait(isPortraitCamera(rt.camera.current?.track)); }, [rt.state.status, rt.camera]);
   const { state, send, actor, phase, act } = useSession({ ready: rt.state.status === "ready" && !!engine && !rt.muted, blocked, items: () => ({ items: list }), options: OPTIONS });
   const ctx = state.context, { results } = ctx, trying = phase === "attempting", summary = phase === "summary", running = isRunning(phase), before = phase === "idle" || phase === "armed";
@@ -68,7 +69,7 @@ export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]
       setLive((x) => (x.lower === feed.lower && x.signing === feed.signing ? x : { lower: feed.lower, signing: feed.signing }));
     }), engine.onResult((r) => {
       const item = currentItem(actor.getSnapshot().context);
-      if (!item || !feed.result(r)) return;
+      if (!item || !feed.result(tuning.advice ? r : { ...r, cause: null })) return;
       setHandAlert(r.handAlert);
       if (rt.runtime.current) void logWord(engine, rt.runtime.current, classes, classes.indexOf(item), r, (id) => byId.get(id)?.glosa ?? id).then((id) => setLogs((x) => ({ ...x, [r.attemptId]: id })));
     })];
@@ -108,13 +109,14 @@ export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]
       }
       reference={!summary && (
         <div className="space-y-2" data-testid="reference">
-          {clips.length > 0 ? <SignPlayer clips={clips} mirrored={mirrored} compact practice handZoom /> : <p className="text-sm text-muted">{tpl?.isError ? t("practice.word.noReference") : "Loading the signer…"}</p>}
+          {clips.length > 0 ? <SignPlayer clips={clips} mirrored={mirrored} compact practice handZoom quiet={live.signing && tuning.quiet} /> : <p className="text-sm text-muted">{tpl?.isError ? t("practice.word.noReference") : "Loading the signer…"}</p>}
           <Badge tone="amber">{t("practice.referenceNote")}</Badge>
         </div>
       )}
       cover={before && !chosen && how}>
       {!summary && <h2 className="sr-only">{t("practice.targetWord")}: {name}</h2>}
       {score && <WordSummary results={results} name={nameOf} why={(r) => { const d = feed.verdict(r); return { ...d, other: otherOf(d.parecida)?.glosa }; }}>{report}</WordSummary>}
+      {room && !running && <Notice tone="amber" data-testid="room-advice">{t(`practice.room.${room}`)}</Notice>}
       {rt.muted && <Notice tone="coral">{t("practice.cameraMuted")}</Notice>}
       {phase === "paused" && ctx.pausedBy === "hidden" && <Notice>{t("practice.session.hidden")}</Notice>}
       {last && verdict && (phase === "success" || phase === "miss" || (phase === "paused" && !last.ok)) && (

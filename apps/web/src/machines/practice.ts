@@ -2,10 +2,12 @@
  * Máquina de práctica (XState v5): esperando → intentando → acierto | devolución. Nunca expone la confianza: solo el
  * resultado (correcto, casi, se_parecio_a_otra, necesita_ajuste, sin_evidencia) y el motivo.
  */
+import type { SeenCause } from "@signseal/vision";
 import { assign, setup } from "xstate";
 
 export type Resultado = "correcto" | "casi" | "se_parecio_a_otra" | "necesita_ajuste" | "sin_evidencia";
-export interface Decision { resultado: Resultado; motivo?: string; parecida?: number | null }
+/** `cause`: en una seña que no salió, el problema de la imagen que lo explica */
+export interface Decision { resultado: Resultado; motivo?: string; parecida?: number | null; cause?: SeenCause | null }
 const RANK: Record<Resultado, number> = { sin_evidencia: 0, necesita_ajuste: 1, se_parecio_a_otra: 2, casi: 3, correcto: 4 };
 
 /** Entre dos resultados iguales gana el primero, salvo que solo se supiera que no había mano: verla fuera del recuadro explica el fallo. */

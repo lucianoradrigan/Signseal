@@ -40,7 +40,7 @@ export function WordSummary({ results, name, why, children }: { results: Session
                 <li key={r.item} className="flex min-h-14 items-center gap-3 py-1">
                   <RotateCcw aria-hidden className="h-5 w-5 shrink-0 text-retry-line" />
                   <span className="min-w-0 flex-1"><span className="block font-semibold">{name(r.item)}</span>
-                    {t([`practice.word.why.${d.motivo || d.resultado}`, `practice.word.why.${d.resultado}`, "practice.word.why.muestra la mano"], { other: d.other })}</span>
+                    {d.cause ? t(`practice.word.whyCause.${d.cause}`) : t([`practice.word.why.${d.motivo || d.resultado}`, `practice.word.why.${d.resultado}`, "practice.word.why.muestra la mano"], { other: d.other })}</span>
                   <Link to="/look-up" search={{ q: name(r.item) }} className="inline-flex min-h-12 shrink-0 items-center underline underline-offset-2">{t("practice.session.see", { item: name(r.item) })}</Link>
                 </li>
               );

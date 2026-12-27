@@ -4,7 +4,7 @@ import { createActor } from "xstate";
 import { practiceMachine } from "@/machines/practice";
 import { letterStage, sessionStage, setHold, spellStage, wordStage } from "./stage";
 import { handTracker } from "./useLetters";
-import { bodyTracker } from "./useWords";
+import { bodyTracker, roomTracker } from "./useWords";
 
 afterEach(() => { vi.unstubAllGlobals(); });
 const DENTRO = { present: true, outside: false }, FUERA = { present: false, outside: true }, NADA = { present: false, outside: false };
@@ -120,5 +120,17 @@ describe("estado de una seña (M09)", () => {
     const t = bodyTracker(), ver = (framing: Parameters<typeof t>[0]["framing"], n = 1) => Array.from({ length: n }, () => t({ framing }));
     expect(ver("hand")).toEqual(["ok"]); expect(ver("face", 9)).toEqual([...Array(7).fill("ok"), "face", "face"]); expect(ver("hand")).toEqual(["ok"]);
     ver("face", 5); expect(ver("ok")).toEqual(["ok"]); expect(ver("face", 7)).toEqual(Array(7).fill("ok"));
+  });
+});
+
+describe("consejo de encuadre en Word practice (D-PN-14)", () => {
+  const ver = (t: ReturnType<typeof roomTracker>, room: "edge" | "low" | null, n: number) => { let r: ReturnType<typeof t> = null; for (let i = 0; i < n; i++) r = t({ room }); return r; };
+  it("sale tras un segundo y se quita cuando la persona ya se movió; un momento no lo cambia", () => {
+    const t = roomTracker(); expect(ver(t, "edge", 29)).toBeNull(); expect(ver(t, "edge", 1)).toBe("edge");
+    expect(ver(t, null, 9)).toBe("edge"); expect(ver(t, "edge", 30)).toBe("edge"); expect(ver(t, null, 21)).toBeNull();
+    expect(ver(t, "low", 9)).toBeNull(); expect(ver(t, "low", 21)).toBe("low");
+  });
+  it("entre dos consejos que se alternan no parpadea", () => {
+    const t = roomTracker(), salidos = new Set(Array.from({ length: 90 }, (_, i) => t({ room: i % 2 ? "edge" : "low" }))); expect([...salidos]).toEqual([null]);
   });
 });

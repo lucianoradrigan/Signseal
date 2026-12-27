@@ -4,21 +4,24 @@
  */
 import { writeFileSync } from "node:fs";
 import { MIRROR_PERM } from "@signseal/asl-core";
-import { abrirM2, azar, CLASES, conMano, type Cuadro, dorados, elegidos, entero, flujo, flujoLento, type Entrada, fuente, intento, type Intento, type Lectura, lector, manifiesto, manoDe, type Rejilla } from "./palabras_motor";
+import { abrirM2, ajustes, azar, CLASES, conMano, type Cuadro, dorados, elegidos, entero, flujo, flujoLento, type Entrada, fuente, intento, type Intento, type Lectura, lector, manifiesto, manoDe } from "./palabras_motor";
 
-interface Condicion { fps?: number; entrada?: Entrada; segunda?: boolean; error?: "manos" | "mitad" | "inicio"; entero?: boolean; recorte?: boolean; rejilla?: Rejilla; quitar?: boolean; espejo?: boolean }
+interface Condicion { fps?: number; entrada?: Entrada; segunda?: boolean; error?: "manos" | "mitad" | "inicio"; entero?: boolean; recorte?: boolean; identidad?: boolean; /** nombre para `ajustes` */ con?: string; quitar?: boolean; espejo?: boolean }
 /** D-PN-13: lo que se mide y los errores a propósito, que van a 30 cuadros por segundo */
 export const CONDICIONES: Record<string, Condicion> = {
   entero: { entero: true }, m30: { fps: 30 }, m15: { fps: 15, segunda: true }, m8: { fps: 8 },
   m15_transicion: { fps: 15, entrada: "transicion" }, m15_sin_reposo: { fps: 15, entrada: "nada" },
   // añadidas al armar el banco (D-PN-13.20): el tramo del segmentador sin reposo, como al entrenar, y cuánto pesa la rejilla
-  recortado: { entero: true, recorte: true }, m30_sin_rejilla: { fps: 30, rejilla: "identidad" }, m15_guarda: { fps: 15, rejilla: "guarda" }, m8_guarda: { fps: 8, rejilla: "guarda" },
+  recortado: { entero: true, recorte: true }, m30_sin_rejilla: { fps: 30, identidad: true }, m15_guarda: { fps: 15, con: "keep" }, m8_guarda: { fps: 8, con: "keep" },
   // añadida después de ver los primeros resultados: a intentos con la mano siempre a la vista se les quita como le faltó a otro de la misma persona
   m15_mano_quitada: { fps: 15, quitar: true },
   // el mismo intento reflejado y con la otra mano declarada: una persona zurda tiene que obtener lo mismo
   m15_espejo: { fps: 15, espejo: true },
   error_manos: { fps: 30, error: "manos" }, error_mitad: { fps: 30, error: "mitad" }, error_inicio: { fps: 30, error: "inicio" },
 };
+
+/** Las de arriba o, para N03, `<cuadros por segundo>-<ajustes>`: `15-keep+wait9`. */
+const condicion = (c: string): Condicion => { const m = /^(\d+)-(.+)$/.exec(c); return m ? { fps: +m[1], con: m[2] } : CONDICIONES[c]; };
 
 /** Los mismos intentos siempre: hasta `n` por persona y seña, elegidos con semilla fija. */
 export function muestra(items: Intento[], n: number): number[] {
@@ -43,13 +46,13 @@ function donantes(items: Intento[], L: ReturnType<typeof lector>) {
 const espejo = (f: Cuadro): Cuadro => { const g = new Float32Array(f.length); MIRROR_PERM.forEach((o, k) => { g.set(f.subarray(o * 4, o * 4 + 4), k * 4); g[k * 4] = 1 - g[k * 4]; }); return g; };
 
 export default async function main(args: string[]) {
-  const a = JSON.parse(args[0]) as { fuente: string; condiciones: string[]; parte: number; partes: number; porGrupo: number; salida: string };
+  const a = JSON.parse(args[0]) as { fuente: string; condiciones: string[]; parte: number; partes: number; porGrupo: number; salida: string; mitad?: Intento["mitad"] };
   const F = fuente(a.fuente), L = lector(a.fuente), man = manifiesto(), m2 = await abrirM2();
-  const ix = muestra(F.items, a.porGrupo).filter((_, i) => i % a.partes === a.parte), asp = F.w / F.h;
-  if (a.parte === 0 && a.fuente === "asl_signs") writeFileSync(`${a.salida}/dorados.json`, JSON.stringify(await dorados(man, m2)));
+  const ix = muestra(F.items, a.porGrupo).filter((i) => !a.mitad || F.items[i].mitad === a.mitad).filter((_, i) => i % a.partes === a.parte), asp = F.w / F.h;
+  if (a.parte === 0 && a.fuente === "asl_signs" && !a.mitad) writeFileSync(`${a.salida}/dorados.json`, JSON.stringify(await dorados(man, m2)));
   for (const c of a.condiciones) {
-    const C = CONDICIONES[c], P = new Float32Array(ix.length * CLASES).fill(NaN), filas: unknown[] = [], alt: [number, number[]][] = [];
-    const donante = C.quitar ? donantes(F.items, L) : null;
+    const C = condicion(c), P = new Float32Array(ix.length * CLASES).fill(NaN), filas: unknown[] = [], alt: [number, number[]][] = [];
+    const aj = ajustes(C.con ?? "antes"), donante = C.quitar ? donantes(F.items, L) : null;
     for (const [n, i] of ix.entries()) {
       const it = F.items[i], x = C.espejo ? L.leer(it).map(espejo) : L.leer(it), mano = manoDe(x), r = azar(`${it.id}|${C.fps && C.fps < 30 ? `m${C.fps}` : c}`), falta = x.filter((f) => !conMano(f)).length / x.length;
       if (donante) {
@@ -64,7 +67,7 @@ export default async function main(args: string[]) {
         let cuadros = flujo(base, asp, C.entrada), camara = e === "mitad" ? elegidos(cuadros.length, 15) : elegidos(cuadros.length, C.fps!, r());
         if (it.idx && it.idx.at(-1)! >= it.T) ({ cuadros, camara } = flujoLento(x, it.idx, asp)); else cuadros = camara.map((j) => cuadros[j]);
         q = await intento(man, m2, cuadros, { w: F.w, h: F.h, mano: e === "manos" ? (mano === "left" ? "right" : "left") : mano,
-          ts: e === "mitad" ? undefined : camara.map((j) => (j * 1000) / 30), segunda: C.segunda, rejilla: C.rejilla });
+          ts: e === "mitad" ? undefined : camara.map((j) => (j * 1000) / 30), segunda: C.segunda, identidad: C.identidad, ajustes: C.con ? aj : undefined });
       }
       if (q.probs) P.set(q.probs, n * CLASES);
       if (q.alt) alt.push([n, Array.from(q.alt)]);

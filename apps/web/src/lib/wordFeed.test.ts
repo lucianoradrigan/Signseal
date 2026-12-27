@@ -88,3 +88,8 @@ describe("la mano abierta", () => {
   });
   it("si ya estaba cerrada antes de la pausa, cuenta enseguida", () => { const p = lista(); p.ver("abierta", 25); p.hasta("attempting"); p.ver("abajo", 20); p.a.send({ type: "PAUSE", by: "button" }); p.ver("abierta", 25); expect(p.fase()).toBe("countdown"); expect(p.gestos).toEqual(["armed", "paused"]); });
 });
+
+it("el problema de la imagen que explica una seña fallida llega al resultado, también en el resumen", () => {
+  const p = empezada(); expect(p.f.result({ attemptId: 1, decision: { resultado: "se_parecio_a_otra", parecida: 4, motivo: "" }, cause: "hand_lost" })).toBe(true);
+  expect(p.f.verdict(p.c().results.at(-1)!)).toMatchObject({ resultado: "se_parecio_a_otra", cause: "hand_lost" });
+});

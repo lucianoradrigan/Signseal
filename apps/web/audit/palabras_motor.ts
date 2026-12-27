@@ -6,7 +6,7 @@ import { closeSync, openSync, readFileSync, readSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fromJson, type Manifest, ONLINE_CONFIG, preprocess, sample96, segmentActivity } from "@signseal/asl-core";
-import { type CameraHandle, type Runtime, TimeResampler, WordsEngine, type WordResultEv } from "@signseal/vision";
+import { type CameraHandle, type Runtime, TimeResampler, WORDS_BEFORE, WordsEngine, type WordResultEv, type WordsTuning } from "@signseal/vision";
 
 export const RAIZ = process.env.ASL_DATA_ROOT ?? "/mnt/datos/asl-datset";
 export const PAQUETE = process.env.SIGNSEAL_MODELS_DIR ?? path.join(RAIZ, "release", "modelos-v1.0.1");
@@ -125,28 +125,23 @@ function sinOtraMano(f: Float32Array): Float32Array | null {
   return vista ? g : null;
 }
 
-/**
- * Dos rejillas que la app no tiene, para saber cuánto pesa la suya (`TimeResampler`), que borra un punto si falta en alguno de los dos cuadros vecinos.
- * `identidad`: cada cuadro pasa tal cual (solo a 30 por segundo). `guarda`: si falta en uno, vale el del cuadro más cercano.
- */
+/** Una rejilla que la app no tiene, para saber cuánto pesa la suya: cada cuadro pasa tal cual (solo a 30 por segundo). */
 class Identidad extends TimeResampler { private n = 0; override push(_: number, f: Float32Array) { this.n++; return [f.slice()]; } override get t() { return ((this.n - 1) * 1000) / 30; } }
-class Guarda extends TimeResampler {
-  private ant: { ts: number; f: Float32Array } | null = null; private cero = 0; private m = 0;
-  override push(ts: number, f: Float32Array) {
-    const a = this.ant; this.ant = { ts, f };
-    if (!a) { this.cero = ts; this.m = 1; return [f.slice()]; }
-    const out: Float32Array[] = [];
-    for (; this.cero + (this.m * 1000) / 30 <= ts + 1e-6; this.m++) {
-      const w = Math.min(1, Math.max(0, (this.cero + (this.m * 1000) / 30 - a.ts) / (ts - a.ts)));
-      out.push(ts - a.ts > 250 ? new Float32Array(f.length).fill(NaN) : f.map((v, i) => { const u = a.f[i], hu = u === u, hv = v === v; return hu && hv ? (1 - w) * u + w * v : w < 0.5 ? u : v; }));
-    }
-    return out;
-  }
-  override get t() { return this.cero + ((this.m - 1) * 1000) / 30; }
-}
-export type Rejilla = "app" | "identidad" | "guarda";
 
-export interface Opciones { rejilla?: Rejilla; w: number; h: number; mano: "left" | "right"; objetivo?: number; ts?: number[]; segunda?: boolean; /** el tiempo se agota en el último cuadro, sin añadir ninguno */ corte?: boolean }
+/** La regla que se eligió con la mitad que elige (D-PN-14.15). */
+export const ACEPTA = 0.15;
+/** Ajustes de N03 a partir de su nombre: `keep+rescue3+accept`. "antes", ninguno: la app hasta N02. */
+export function ajustes(nombre: string): WordsTuning {
+  const t: WordsTuning = { ...WORDS_BEFORE };
+  for (const x of nombre === "antes" ? [] : nombre.split("+")) {
+    const [, k, n] = /^([a-z]+)(\d*)$/.exec(x)!;
+    if (!(k in t)) throw new Error(`ajuste desconocido: ${x}`);
+    Object.assign(t, { [k]: k === "accept" ? ACEPTA : n ? +n : true });
+  }
+  return t;
+}
+
+export interface Opciones { /** sin la rejilla de la app */ identidad?: boolean; /** por defecto, la app hasta N02 */ ajustes?: WordsTuning; w: number; h: number; mano: "left" | "right"; objetivo?: number; ts?: number[]; segunda?: boolean; /** el tiempo se agota en el último cuadro, sin añadir ninguno */ corte?: boolean }
 /** Un intento, del primer cuadro al resultado, como en la app. `ts`: hora de cada cuadro en ms; por defecto, a 30 por segundo. */
 export async function intento(man: Manifest, m2: M2, cuadros: Cuadro[], o: Opciones): Promise<Lectura> {
   let reloj = 0, alt: Float32Array | null = null;
@@ -160,8 +155,8 @@ export async function intento(man: Manifest, m2: M2, cuadros: Cuadro[], o: Opcio
         if (o.segunda) { const y = sinOtraMano(x); if (y) alt = Float32Array.from(await m2(y, v)); }
         return { ms: 0, outputs: { probs: { data: Float32Array.from(await m2(x, v)) } } };
       } } } as unknown as Runtime;
-    const e = new WordsEngine(rt, { width: o.w, height: o.h, video: {} } as CameraHandle, { dominant: o.mano });
-    if (o.rejilla && o.rejilla !== "app") (e as unknown as { res: TimeResampler }).res = o.rejilla === "guarda" ? new Guarda(30) : new Identidad(30);
+    const e = new WordsEngine(rt, { width: o.w, height: o.h, video: {} } as CameraHandle, { dominant: o.mano, tuning: o.ajustes ?? WORDS_BEFORE });
+    if (o.identidad) (e as unknown as { res: TimeResampler }).res = new Identidad(30);
     let r: WordResultEv | null = null, oye = true, listo = nada;
     const fin = new Promise<void>((f) => { listo = f; });
     e.onResult((x) => { r = x; listo(); }); e.onFrame((f) => { oye = f.listening; });
@@ -194,7 +189,7 @@ export async function dorados(man: Manifest, m2: M2) {
   for (const c of g.cases) {
     const m = c.meta, x = (fromJson(c.input) as number[][][]).map((f) => Float32Array.from(f.flat()));
     const o = { w: m.width ?? 540, h: m.height ?? 960, mano: m.dominant_hand ?? "right", objetivo: c.expected.target } as Opciones;
-    const q = await intento(man, m2, x, { ...o, corte: true, rejilla: "identidad" });
+    const q = await intento(man, m2, x, { ...o, corte: true, identidad: true });
     const dif = q.probs ? Math.max(...q.probs.map((v, i) => Math.abs(v - c.expected.probs[i]))) : Infinity;
     out.push({ caso: c.name, segmento: q.seg?.[0] === c.expected.segment[0] && q.seg?.[1] === c.expected.segment[1], dif });
   }

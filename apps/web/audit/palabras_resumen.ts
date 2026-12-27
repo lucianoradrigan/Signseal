@@ -7,11 +7,11 @@ import { CORTO } from "./palabras";
 import { framingHolistic } from "@signseal/vision";
 import { CLASES, fuente, lector, manifiesto, NADA, PAQUETE } from "./palabras_motor";
 
-interface Extra extends Fila { seg: [number, number] | null; sinMano: number; alt?: Float32Array }
+export interface Extra extends Fila { seg: [number, number] | null; sinMano: number; alt?: Float32Array }
 const r4 = (x: number) => +x.toFixed(4);
 const val = (v: Valor) => ({ v: r4(v.v), ic: v.ic.map(r4), n: v.n, personas: Object.fromEntries(Object.entries(v.personas).map(([k, x]) => [k.replace("asl_signs:", ""), r4(x)])) });
 
-function leer(dir: string, src: string, cond: string): Extra[] {
+export function leer(dir: string, src: string, cond: string): Extra[] {
   const F = fuente(src).items, out: Extra[] = [];
   for (const f of readdirSync(dir).filter((n) => n.startsWith(`${src}.${cond}.`) && n.endsWith(".json"))) {
     const j = JSON.parse(readFileSync(path.join(dir, f), "utf8")), b = readFileSync(path.join(dir, f.replace(".json", ".f32"))), P = new Float32Array(b.buffer, b.byteOffset, b.length / 4), alt = new Map<number, number[]>(j.alt);

@@ -83,12 +83,18 @@ export const en = {
       sound: "Sound", blocked: "Your browser is blocking the sound. The beat still shows on the camera. Press Sound to try again.",
       of: "Word {{n}} of {{total}}", right: "right", missed: "missed", letters: "{{n}} of {{total}} letters right",
       score: "{{n}} of {{total}} words complete", words: "Your words", again: "Letters to practice again", missedOf: "Missed {{n}} of {{total}}" },
+    /** el encuadre deja practicar, pero la mano se va a perder (D-PN-14) */
+    room: { edge: "You're near the edge of the picture, so your hands may leave it. Move toward the middle.", low: "There's little room for your hands at the bottom of the picture. Move back, or tilt the camera down." },
+    /** la seña no salió y se nota por qué en la imagen. Corto: en una sesión se ve 2 segundos */
+    cause: { edge: "You're too close to the edge of the picture. Move toward the middle.", low: "Your hands left the bottom of the picture. Move back, or tilt the camera down.", far: "You're too far away. Move a little closer.",
+      hand_out: "Your hand left the picture. Move back a little.", hand_lost: "The camera lost your hand. Try more light, or sign a little slower.", note: "We couldn't see enough to judge the sign." },
     /** Word practice: una seña completa por palabra */
     word: { how: "Start with your hands down, sign the word once, then lower them. The next one comes on its own.", round: "A session is {{n}} words. The ones you miss come back once at the end.",
       pause: "To pause, press Space or use the Pause button. To continue, show an open hand.", signer: "The signer shows each word here.",
       score: "{{n}} of {{total}} words signed", which: "Which word?", noReference: "The signer can't show this word right now.",
       why: { casi: "Close", se_parecio_a_otra: "Looked more like {{other}}", necesita_ajuste: "Something in the sign needs a change", "muestra la mano": "We couldn't see your sign", "Keep your face in view": "Your face was out of the frame",
-        "no se detectó una seña": "We didn't catch a sign", "no se parece a ninguna seña conocida": "We couldn't match it to a known sign", "calidad baja": "The camera view was unclear" } },
+        "no se detectó una seña": "We didn't catch a sign", "no se parece a ninguna seña conocida": "We couldn't match it to a known sign", "calidad baja": "The camera view was unclear" },
+      whyCause: { edge: "You were too close to the edge of the picture", low: "Your hands left the bottom of the picture", far: "You were too far away", hand_out: "Your hand left the picture", hand_lost: "The camera lost your hand" } },
     handAlert: "It looks like you're signing with your {{hand}} hand. Change your dominant hand in Settings?",
     handAlertAction: "Switch to {{hand}} hand", dismiss: "Dismiss", left: "left", right: "right",
     portrait: "Word practice is available on a laptop for now.", tryLetters: "Practice letters instead",

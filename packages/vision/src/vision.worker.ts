@@ -45,6 +45,6 @@ self.onmessage = async (e: MessageEvent<VisionInit | VisionFrame | { type: "clos
       lm?.close(); lm = null; self.close();
     }
   } catch (err) {
-    self.postMessage({ type: "error", message: String((err as Error)?.message ?? err) });
+    self.postMessage({ type: "error", message: String((err as Error)?.message ?? err), ...(m.type === "frame" ? { seq: m.seq } : {}) });
   }
 };

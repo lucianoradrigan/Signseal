@@ -9,7 +9,7 @@ import { Meter } from "./telemetry";
 function rpcWorker(w: Worker) {
   let ready: ((r: Ready) => void) | null = null, fail: ((e: Error) => void) | null = null;
   const pending = new Map<number, { res: (o: InferOut) => void; rej: (e: Error) => void }>();
-  let onLm: ((o: VisionOut) => void) | null = null;
+  let onLm: ((o: VisionOut) => void) | null = null, onLost: ((seq: number) => void) | null = null;
   w.onmessage = (e: MessageEvent<Ready | InferOut | VisionOut | WorkerError>) => {
     const m = e.data;
     if (m.type === "ready") ready?.(m);
@@ -17,13 +17,14 @@ function rpcWorker(w: Worker) {
     else if (m.type === "landmarks") onLm?.(m);
     else if (m.type === "error") {
       const err = new Error(m.message);
+      if (m.seq !== undefined) onLost?.(m.seq);
       if (m.id !== undefined && pending.has(m.id)) { pending.get(m.id)!.rej(err); pending.delete(m.id); } else fail?.(err);
     }
   };
   w.onerror = (e) => fail?.(new Error(e.message));
   return {
     whenReady: () => new Promise<Ready>((res, rej) => { ready = res; fail = rej; }),
-    pending, setOnLandmarks: (f: (o: VisionOut) => void) => { onLm = f; }, onFail: (f: (e: Error) => void) => { fail = f; },
+    pending, setOnLandmarks: (f: (o: VisionOut) => void) => { onLm = f; }, setOnLost: (f: (seq: number) => void) => { onLost = f; }, onFail: (f: (e: Error) => void) => { fail = f; },
   };
 }
 
@@ -46,25 +47,54 @@ export class InferenceClient {
   close() { this.w.postMessage({ type: "close" }); setTimeout(() => this.w.terminate(), 500); }
 }
 
+/**
+ * MediaPipe en uno o más workers. Con varios se turnan los cuadros: cada uno tarda lo mismo, pero a la vez salen más por segundo (D-PN-14).
+ * Los resultados se entregan siempre en el orden en que se mandaron: la rejilla de 30 descarta un cuadro anterior al último.
+ */
 export class VisionClient {
-  private w: Worker; private r: ReturnType<typeof rpcWorker>; busy = 0;
-  constructor() {
-    this.w = new Worker(new URL("./vision.worker.ts", import.meta.url), { type: "module", name: "vision" });
-    this.r = rpcWorker(this.w);
+  private lanes: { w: Worker; r: ReturnType<typeof rpcWorker>; busy: number }[]; private queue: { seq: number; out: VisionOut | "lost" | null }[] = [];
+  private listener: ((o: VisionOut) => void) | null = null; private fail: ((e: Error) => void) | null = null;
+  constructor(lanes = 1) {
+    this.lanes = Array.from({ length: lanes }, (_, i) => {
+      const w = new Worker(new URL("./vision.worker.ts", import.meta.url), { type: "module", name: `vision${i || ""}` });
+      return { w, r: rpcWorker(w), busy: 0 };
+    });
+    for (const l of this.lanes) {
+      l.r.setOnLandmarks((o) => { l.busy = Math.max(0, l.busy - 1); this.deliver(o.seq, o); });
+      l.r.setOnLost((seq) => { l.busy = Math.max(0, l.busy - 1); this.deliver(seq, "lost"); });
+    }
   }
   delegate: Delegate = "CPU";
+  /** cuadros en vuelo */
+  get busy() { return this.queue.length; }
+  get size() { return this.lanes.length; }
+  /** Basta con el primero: si otro no arranca (poca memoria), se sigue sin él. */
   async init(task: VisionTask, loaderUrl: string, wasm: Uint8Array<ArrayBuffer>, model: Uint8Array<ArrayBuffer>, delegate: Delegate = "CPU") {
-    const p = this.r.whenReady();
-    this.w.postMessage({ type: "init", task, loaderUrl, wasm, model, delegate });
-    this.delegate = ((await p).info?.delegate as Delegate) ?? "CPU";
+    const up = await Promise.allSettled(this.lanes.map((l) => {
+      const p = l.r.whenReady();
+      l.w.postMessage({ type: "init", task, loaderUrl, wasm, model, delegate });
+      return p;
+    }));
+    if (up[0].status === "rejected") throw up[0].reason;
+    this.delegate = (up[0].value.info?.delegate as Delegate) ?? "CPU";
+    this.lanes = this.lanes.filter((l, i) => up[i].status === "fulfilled" || (l.w.terminate(), false));
+    if (this.fail) this.onError(this.fail);
   }
-  onLandmarks(f: (o: VisionOut) => void) { this.r.setOnLandmarks((o) => { this.busy = Math.max(0, this.busy - 1); f(o); }); }
-  onError(f: (e: Error) => void) { this.r.onFail(f); }
+  onLandmarks(f: (o: VisionOut) => void) { this.listener = f; }
+  onError(f: (e: Error) => void) { this.fail = f; for (const l of this.lanes) l.r.onFail(f); }
   send(bitmap: ImageBitmap, ts: number, w: number, h: number, seq: number) {
-    this.busy++;
-    this.w.postMessage({ type: "frame", bitmap, ts, w, h, seq }, [bitmap]);
+    const l = this.lanes.reduce((a, b) => (b.busy < a.busy ? b : a));
+    l.busy++; this.queue.push({ seq, out: null });
+    l.w.postMessage({ type: "frame", bitmap, ts, w, h, seq }, [bitmap]);
   }
-  close() { this.w.postMessage({ type: "close" }); setTimeout(() => this.w.terminate(), 500); }
+  /** El que llega antes que uno anterior lo espera; uno que falló no detiene a los demás. */
+  private deliver(seq: number, out: VisionOut | "lost") {
+    const q = this.queue.find((x) => x.seq === seq);
+    if (!q) return;
+    q.out = out;
+    while (this.queue[0]?.out) { const { out: o } = this.queue.shift()!; if (o && o !== "lost") this.listener?.(o); }
+  }
+  close() { for (const { w } of this.lanes) { w.postMessage({ type: "close" }); setTimeout(() => w.terminate(), 500); } }
 }
 
 export interface Runtime { mode: Mode; manifest: Manifest; index: ArtifactIndex; vision: VisionClient; infer: InferenceClient; meter: Meter; close: () => void }
@@ -72,12 +102,12 @@ export interface Runtime { mode: Mode; manifest: Manifest; index: ArtifactIndex;
 const MODELS: Record<Mode, ModelId[]> = { letters: ["m1_letras_v4"], words: ["m2_palabras_v4"], turns: ["unico_v4", "ctc_deletreo_v5"] };
 
 /** Descarga, verifica y arranca los workers de un modo. */
-export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: AbortSignal, opts: { delegate?: Delegate } = {}): Promise<Runtime> {
+export async function createRuntime(mode: Mode, onProgress?: Progress, signal?: AbortSignal, opts: { delegate?: Delegate; /** workers de MediaPipe */ lanes?: number } = {}): Promise<Runtime> {
   const [index, manifest] = await Promise.all([loadIndex(), loadManifest()]);
   const files = bundleFor(mode, index, manifest);
   const bytes = await fetchBundle(files, index, onProgress, signal);
   const abs = (rel: string) => new URL(`/artifacts/${rel}`, location.origin).href;
-  const vision = new VisionClient(), infer = new InferenceClient();
+  const vision = new VisionClient(opts.lanes), infer = new InferenceClient();
   const task: VisionTask = mode === "letters" ? "hand" : "holistic";
   const taskFile = `${index.package}/${mode === "letters" ? manifest.extractor.hand_task.file : manifest.extractor.holistic_task.file}`;
   const models: Partial<Record<ModelId, Uint8Array<ArrayBuffer>>> = {};

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { debugFromUrl, useSettings } from "@/store/settings";
+import { wordTuning } from "./wordTuning";
 import { CameraError, type CameraHandle, createRuntime, keepAwake, type Mode, openCamera, type Runtime, type Telemetry } from "@signseal/vision";
 
 export type RuntimeState =
@@ -28,7 +29,7 @@ export function useRuntime(mode: Mode, video: React.RefObject<HTMLVideoElement |
     (async () => {
       try {
         setState({ status: "loading", done: 0, total: 1 });
-        const r = await createRuntime(mode, (done, total) => { if (alive && !ac.signal.aborted) setState({ status: "loading", done, total }); }, ac.signal);
+        const r = await createRuntime(mode, (done, total) => { if (alive && !ac.signal.aborted) setState({ status: "loading", done, total }); }, ac.signal, { lanes: mode === "words" ? wordTuning().lanes : 1 });
         if (!alive) { r.close(); return; }
         rt.current = r;
         off = r.meter.on(setTele) as () => void;

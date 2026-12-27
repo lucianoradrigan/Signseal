@@ -49,10 +49,10 @@ export class WordFeed {
   }
 
   /** El motor cerró la seña. Devuelve si contó: la de otro intento, no. */
-  result(r: Pick<WordResultEv, "attemptId" | "decision">): boolean {
+  result(r: Pick<WordResultEv, "attemptId" | "decision" | "cause">): boolean {
     const s = this.actor.getSnapshot();
     if (!s.matches("attempting") || r.attemptId !== s.context.attemptId) return false;
-    this.said.set(r.attemptId, r.decision);
+    this.said.set(r.attemptId, { ...r.decision, cause: r.cause });
     this.actor.send({ type: "RESULT", attemptId: r.attemptId, ok: r.decision.resultado === "correcto" });
     return true;
   }

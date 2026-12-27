@@ -1585,6 +1585,19 @@ Los datos, las mitades, las medidas y la regla de adopción son los de D-PN-13 (
 
 **Interruptor.** `?palabras=antes` devuelve todo a como estaba; se recuerda en la pestaña, igual que `?activos=antes`.
 
+**Elegido con la mitad que elige (2026-12-26, escrito antes de correr la mitad que comprueba)**
+
+Diferencias en puntos de acierto a 15 cuadros por segundo, 7 722 intentos, 2 personas. Lo de antes acierta el 62,9 %.
+
+15. **Rejilla:** sirve, +4,6 [4,4 a 4,8]. **Fin de la seña:** solo la parte (c), con 3 cuadros o más: +1,8 [1,1 a 2,5] sola y +2,6 encima de la rejilla. Con 5 cuadros da lo mismo. La parte (a) no cambia nada (0,0).
+    La (b) suma 0,4 encima de las demás con 15 cuadros de espera y 0,2 con 9. **Queda fuera aunque el punto 10 la dejaría entrar:** retrasa cada respuesta entre 0,3 y 0,5 s, un costo que este procedimiento no contaba. **Huecos:** no sirve (−0,1 a 0,0).
+16. **Regla de verificación:** vale también la seña pedida con p ≥ 0,15. Era "entre las 5 primeras y p ≥ 0,15", pero con esa probabilidad siempre queda entre las 5. Suma 2,3 sola y 2,8 encima de lo demás. Otra opción daba 0,2 más y aceptaba más señas equivocadas: gana la simple (punto 10).
+    Se añade una condición que quita y no da: si M2 cree más que no fue ninguna seña (NADA), no vale. Los datos no traen gestos que no sean señas, así que ese riesgo no se puede medir. En esta mitad afecta a 1 intento.
+17. **Juntas:** de 62,9 a 72,7 %, +9,8 [8,1 a 11,6], y +7,6 en los intentos de 0,5 s o más. Aceptación equivocada: +0,57 con parecidas y +0,06 con cualquiera. A 30, +7,8; a 8, +12,1.
+18. **Un cambio sobre lo escrito en 2(c):** la lectura no espera a que se agote el tiempo. Si la mano pasó y lleva 20 cuadros (0,7 s) sin verse, se lee ya, y solo cuenta si la respuesta es "correcto"; si no, se sigue escuchando. Da las mismas respuestas y evita esperar 8 s.
+19. **Perder menos la mano:** `minHandLandmarksConfidence` en 0,3 y 0,1 da los mismos puntos, bit a bit, en los 157 videos. Solo algo cambia al subirla a 0,99. **Descartada.**
+20. **Avisos de encuadre:** salen si el hombro queda a menos de 0,2 anchos de hombros del borde, o si debajo de los hombros quedan menos de 0,45, en más de 20 de los últimos 30 cuadros. En esta mitad avisan en 98 % y 100 % de los videos mal encuadrados y en 0 % de los que están bien.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
