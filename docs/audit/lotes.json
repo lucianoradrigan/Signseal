@@ -4969,6 +4969,12 @@
  {"glosa":"ninety nine","resultado":"activada","desde":"otro video","sha256":"813362694182","pasos":"soft+depth+face","forma":{"hoy":[0.2,0.411],"nuevo":[0.055,0.14]},"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
  {"glosa":"one thousand","resultado":"activada","desde":"otro video","sha256":"27cc108c32ce","pasos":"soft+depth+face+skin+entry+high","parte":1,"contacto":{"glide":5,"tope":1},"salto":[0.1,0.11],"lugar":{"hoy":[0.066,0.109],"nuevo":[0.049,0.093]},"recorrido":{"hoy":[1.326,1.251],"nuevo":[1.202,0.87]},"forma":{"hoy":[0.33,0.795],"nuevo":[0.087,0.205]},"gana":["contacto_cara (W)","yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]},
  {"glosa":"one million","resultado":"activada","desde":"otro video","sha256":"f04bf8132a4e","pasos":"soft+depth+face","forma":{"hoy":[0.365,0.89],"nuevo":[0.059,0.137]},"gana":["yemas (W)","yemas_p90 (W)","yemas (M)","yemas_p90 (M)"]}
+]},
+{ "lote": 243, "causa": "números desde otro video (N07, D-PN-18, punto 20)", "fecha": "2026-12-27", "ajuste": 4, "activadas": 4, "sin_fallas": 4, "palabras": [
+ {"glosa":"twenty two","resultado":"activada","desde":"otro video","sha256":"deefd8537454","pasos":"soft","forma":{"hoy":[0.075,0.213],"nuevo":[0.106,0.207]}},
+ {"glosa":"twenty six","resultado":"activada","desde":"otro video","sha256":"6ea8eb659dea","pasos":"soft+depth+face","forma":{"hoy":[0.058,0.29],"nuevo":[0.046,0.102]}},
+ {"glosa":"seventy","resultado":"activada","desde":"otro video","sha256":"640cd158ca24","pasos":"soft+depth","forma":{"hoy":[0.049,0.129],"nuevo":[0.062,0.285]}},
+ {"glosa":"ninety","resultado":"activada","desde":"otro video","sha256":"ce8793a75ddf","pasos":"soft+depth+face","forma":{"hoy":[0.047,0.119],"nuevo":[0.074,0.123]}}
 ]}
 ]
 }

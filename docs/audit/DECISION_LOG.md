@@ -1729,6 +1729,37 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
     Este resultado es el que vale, y no hay más lecturas. Un número nuevo que en el avatar se lee como otro y en el video se lee bien no se activa. Los demás fallos se anotan.
 19. **Una excepción a "no hay más lecturas"** (escrito después de la tercera y antes de medir). En la tercera se leen bien 16 a 19, 66 (AASD), 77, 88, 99, 7 y 8. No se activan `thirty three` (leído 13) ni `forty four` (14) con el clip de Learn How to Sign. `seventy two` se lee 2 también en el video: mi corte empezaba tarde y dejaba fuera casi todo el 7. `one hundred` se leyó 100, 51 y 15: el clip de hoy muestra 1, C y otra vez 1.
     Se prueban clips **distintos**: 33 y 44 de AASD, como los demás dobles; 72 con el 7 entero; y 100 sin la repetición, con la condición del punto 15. Los lee un subagente nuevo, mezclados con otros. No se repite la lectura de ningún clip ya leído para conseguir otro resultado. El que se lea como otro número no se activa y consta que falta; en 100 queda el de hoy.
+20. **Repaso de los 17 que no cambian** (escrito después de activar los 86 y antes de cortar ni medir nada de esto). Al mirar otra vez sus tiras con una sola pregunta, si el clip enseña algo más que el número, salen cuatro.
+    En 22, 26, 70 y 90, el clip empieza con el final de una repetición anterior: se ve la mano ya abajo y luego 22, 6 y luego 26, 0 y luego 70, 0 y luego 90. 23, 24, 30 y 40 repiten el número entero y se quedan.
+    Se cortan otra vez, por este orden: un tramo del mismo clip sin lo que sobra; otro video de Learn How to Sign; AASD. Se activan con la condición del punto 15: ningún motivo de ROJA, lámina al menos tan clara y bien leído por un lector nuevo. El lector los recibe mezclados con otros, con 20 cuadros por seña, una sola vez. El que no cumpla se queda con el clip de hoy y se anota.
+
+### Resultado de N07 (2026-12-27)
+
+21. **Los 103 números quedan con seña y sin "Low accuracy".** Se midieron 191 cortes, casi todos con varios ajustes: 875 medidas. Cambian 86: 68 nuevos y 18 con otro video, 19 de Learn How to Sign y 67 de AASD. Los 86 tienen 0 motivos de ROJA. Lotes 237 a 242; la tabla está en `pn/NUMEROS.md`.
+    Con el banco completo (2 047 señas), las palabras ROJA pasan de 1 029 a 1 015 y las AMARILLA, de 858 a 940. `lotes.mjs comprobar`: cambian las 18, ninguna ajena, y nada falla más que antes. Ningún umbral cambió.
+22. **Los 14 que fallaban** ya no fallan. En 27, 28 y 29 la mano de AASD va al lado de la cara, no delante. El `fifty five` de antes incluía CHILDREN (punto 7) y ahora es solo el número.
+23. **Lecturas a ciegas,** con subagentes. Aciertos por ronda:
+
+    | Ronda | Cuadros por seña | Avatar | Video | Fallos en el avatar |
+    |---|---|---|---|---|
+    | 1 | 10 | 95 de 103 | 103 de 103 | 55, 66, 77, 88, 1 000, 7, 8 y 1 000 000 |
+    | 2 | 10 | 18 de 25 | 21 de 25 | 66, 77, 88 y 99 (leídos 16, 17, 18 y 19), 17 (77), 72 y 100 |
+    | 3 | 20 | 13 de 19 | 18 de 19 | 22, 33, 44, 72, 100 y el 66 de Lifeprint |
+    | 4 | 20 | 11 de 12 | 12 de 12 | 13, leído 15 |
+
+    Los clips que fallaron en la ronda 1 o en la 3 se cambiaron, salvo 22. Con el clip activo, cada uno de los 86 que cambian se leyó bien en su última lectura.
+    **13 y 22 son los únicos con el último intento fallido** (15 y 12). Son AMARILLA, no cambian (punto 7) y otros dos lectores los leyeron bien. Quedan anotados.
+24. **Lo que limita esas lecturas.** Son imágenes sueltas, no movimiento, y las lee un modelo que puede equivocarse igual que yo. Hubo cuatro rondas: con varios intentos es más fácil acertar, y por eso la tabla dice cuántas de cuántas.
+    En la ronda 3 la pista que di tenía un error: decía que los dobles se desplazan una sola vez, y los de 22 a 55 rebotan con la palma hacia abajo. Pudo influir en el fallo de 22 y en los de 33 y 44. La corregí en la ronda 4. A 33 y 44 se les cambió el clip igualmente; 22 no se volvió a leer.
+25. **Variantes que no se usan.** 66, 77 y 88 de Learn How to Sign llevan la palma hacia abajo y rebotan, y en el avatar no se leen; se usan los de AASD, con la palma al frente. 33 y 44, igual. De 16 a 19, AASD pasa por el 10 y Learn How to Sign repite un giro: manda Learn How to Sign (punto 2).
+26. **`one hundred`** muestra ahora 1 y C una sola vez. El clip anterior era AMARILLA y repetía el 1, y se leyó 51 y 15. Es la tercera excepción al punto 7, con `seven` y `eight`.
+27. **Corregido por el camino:** `lotes.ts` pasaba a un clip de otro video el ajuste del clip anterior, y `lotes.mjs` rechazaba por eso los números que ya estaban ajustados.
+28. **Volver atrás, en detalle** (precisa el punto 12). En `palabras` de `private/i8/activos.json`:
+    - 0, 31 a 39 y los demás nuevos: quitar la línea. Salen de Words y se deletrean.
+    - `six`, `eight`, `nine`, `ten`, `fifteen`, `seventeen` y `twenty`: quitar la línea. Vuelve el clip de antes.
+    - `one`, `seven`, `fourteen`, `eighteen`, `twenty one`, `twenty five`, `twenty seven`, `twenty eight`, `twenty nine`, `fifty five` y `one hundred`: poner `"palabras/ajustadas_antes.json"` en vez de `"palabras/ajustadas.json"`.
+
+    Después: `node tools/audit/fidelidad.mjs --todo --json docs/audit/fidelidad_medida.json`, `node tools/audit/inventario.mjs --json docs/audit/inventario_visible.json` y `pnpm audit:states`.
 
 ## Umbrales
 
