@@ -4975,6 +4975,14 @@
  {"glosa":"twenty six","resultado":"activada","desde":"otro video","sha256":"6ea8eb659dea","pasos":"soft+depth+face","forma":{"hoy":[0.058,0.29],"nuevo":[0.046,0.102]}},
  {"glosa":"seventy","resultado":"activada","desde":"otro video","sha256":"640cd158ca24","pasos":"soft+depth","forma":{"hoy":[0.049,0.129],"nuevo":[0.062,0.285]}},
  {"glosa":"ninety","resultado":"activada","desde":"otro video","sha256":"ce8793a75ddf","pasos":"soft+depth+face","forma":{"hoy":[0.047,0.119],"nuevo":[0.074,0.123]}}
+]},
+{ "lote": 244, "causa": "preguntas desde los videos que eligió la persona (D-WH-01)", "fecha": "2026-12-27", "activadas": 3, "sin_fallas": 3, "palabras": [
+ {"glosa":"who","resultado":"activada","desde":"otro video","sha256":"a2da393696bd","pasos":"soft+depth+face","forma":{"hoy":[0.051,0.134],"nuevo":[0.03,0.063]}},
+ {"glosa":"what","resultado":"activada","desde":"otro video","sha256":"a46fac86f4bc","pasos":"soft+depth+face","forma":{"hoy":[0.097,0.194],"nuevo":[0.088,0.181]}},
+ {"glosa":"where","resultado":"activada","desde":"otro video","sha256":"a5c7a6c42452","pasos":"soft+depth+face","forma":{"hoy":[0.056,0.128],"nuevo":[0.039,0.095]}}
+]},
+{ "lote": 245, "causa": "WHEN desde los videos que eligió la persona (D-WH-01)", "fecha": "2026-12-27", "ajuste": 7, "activadas": 1, "sin_fallas": 1, "palabras": [
+ {"glosa":"when","resultado":"activada","desde":"otro video","sha256":"2a5c8a2ba9ba","pasos":"soft+depth+face+hands+high","lugar":{"hoy":[0.06,0.114],"nuevo":[0.081,0.096]},"recorrido":{"hoy":[null,null],"nuevo":[1.027,1.008]},"forma":{"hoy":[0.192,0.447],"nuevo":[0.056,0.234]},"gana":["contacto_manos (W)","yemas (W)","yemas_p90 (W)","contacto_manos (M)","yemas (M)","yemas_p90 (M)"]}
 ]}
 ]
 }

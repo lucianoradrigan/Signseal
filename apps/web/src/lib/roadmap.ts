@@ -35,7 +35,6 @@ export const ROADMAP: readonly RoadmapItem[] = [
   { id: "word-recognition", state: "in_progress", nc: true, name: "Better word recognition", text: "So the camera understands more of the words you sign." },
   { id: "sign-accuracy", state: "in_progress", name: "More accurate signs", text: "Many words still carry a “Low accuracy” label. We are correcting them in batches." },
 
-  { id: "question-signs", state: "planned", name: "Clearer question words", text: "WHO, WHAT, WHERE and the others again, from new reference videos." },
   { id: "signer-review", state: "planned", name: "Review by fluent signers", text: "A person who is fluent in ASL checks each sign." },
   { id: "sentences", state: "planned", name: "Sentences", text: "ASL grammar, word order and facial expression." },
   { id: "more-number-practice", state: "planned", name: "More numbers with your camera", text: "The 1, and numbers that move, from 10 on." },

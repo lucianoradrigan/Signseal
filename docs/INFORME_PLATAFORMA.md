@@ -88,7 +88,7 @@ El primer motivo es, por lejos, el mayor. Antes de corregir cientos de clips, co
 
 **Avance desde el 23 de diciembre:** las letras sin fallas pasaron de 4 a 26, y las palabras sin fallas en las mediciones principales, en Woman, de 443 a 1 526. Esa cuenta no incluye la comprobación aparte, más exigente, que explica buena parte de los avisos.
 
-**Preguntas y números:** de las nueve preguntas, solo WHEN lleva aviso; ningún número lo lleva. Eso no dice que se vean bien: la persona pidió rehacer las siete preguntas principales con otros videos, y está pendiente. Las cejas del avatar casi no bajan al preguntar.
+**Preguntas y números:** ninguna de las nueve preguntas lleva aviso, ni ningún número. Eso no dice que se vean bien: nadie que domine ASL las ha revisado. WHO, WHAT, WHERE y WHEN se rehicieron con un video que eligió la persona (D-WH-01). Las cejas bajan al preguntar, pero poco.
 
 ## 5. Diseño y facilidad de uso
 

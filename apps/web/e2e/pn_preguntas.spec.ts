@@ -23,9 +23,9 @@ test("cada pregunta muestra su clip nuevo y el mismo aviso en la tarjeta y en el
   expect(vistos.size, "nueve clips distintos").toBe(QUESTIONS.length);
 });
 
-test("WHO, HOW MANY y HOW MUCH traen su video de referencia", async ({ page, request }) => {
+test("las preguntas rehechas y HOW MANY y HOW MUCH traen su video de referencia", async ({ page, request }) => {
   test.skip(!(await hayVideos(request)), "sin videos de referencia en esta máquina"); test.setTimeout(120_000);
-  for (const word of ["who", "how many", "how much"]) {
+  for (const word of ["who", "what", "where", "when", "how many", "how much"]) {
     await page.goto("/words"); await page.getByTestId(`question-${word}`).click(); await expect(page.getByTestId("word-title")).toHaveText(word);
     await page.getByTestId("compare").click(); await expect(page.getByTestId("reference-video"), word).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   }

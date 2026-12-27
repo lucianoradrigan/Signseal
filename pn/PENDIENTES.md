@@ -6,7 +6,7 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 
 - **15 minutos con tu cámara, lo que más ayuda** (N01). `pn/uso/` está vacío. Enciende el registro de uso en Settings, con la casilla de los puntos; haz 4 o 5 sesiones de Word practice y deja el zip en `pn/uso/`. Sin eso, nadie sabrá si las palabras mejoran contigo: para medir solo hay 4 personas, y ya se usaron al ajustar el modelo. **N02 añade dos motivos:** no se sabe con qué frecuencia tus manos salen del cuadro (cuando pasa, se pierden hasta 28 puntos de acierto) ni a cuántos cuadros por segundo va tu computador (de 30 a 8 se pierden 12).
 - **Un video de WHOSE** (N01). N06 volvió a buscar en Lifeprint y Learn How to Sign y no hay ninguno; sin él, esa pregunta no aparece.
-- **Mirar las siete preguntas nuevas** (N06). Ninguna medida dice si una seña está bien, y las miré yo, que no domino ASL. Ábrelas en Words y pulsa "Reference video", que está en "More controls"; o pídeselo a alguien que domine ASL.
+- **Mirar las siete preguntas** (N06 y D-WH-01). WHO, WHAT, WHERE y WHEN salen de uno de tus ocho videos; WHAT ahora es la seña de dos manos. Ninguna medida dice si una seña está bien, y las miré yo, que no domino ASL. Ábrelas en Words y pulsa "Reference video", que está en "More controls"; o pídeselo a alguien que domine ASL.
 - **Mirar los números, empezando por 13, 66, 77, 88, 99 y 0** (N07). Son los más dudosos: el 13 lo confundió uno de tres lectores, y los cuatro dobles se parecen a 16, 17, 18 y 19. La tabla completa está en `pn/NUMEROS.md`. Como con las preguntas, lo ideal es alguien que domine ASL.
 
 - **Mirar las indicaciones de Numbers** (N08). Cada número dice en qué fijarse ("Turn the palm out and touch your thumb to your ring finger"). Las escribí mirando los clips activos, y no domino ASL. Se corrigen en `HINTS` y `hintOf`, en `apps/web/src/lib/numbers.ts`.
@@ -54,14 +54,12 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 
 ## Por resolver
 
-- **Las cejas del avatar no bajan en las preguntas** (N06). En los videos sí bajan, sobre todo en HOW MANY. El programa toma como reposo la expresión media de cada clip, y en una pregunta esa expresión ya es el ceño bajo. Está en `faceBaseline()`, de `packages/asl-core`, que esta serie no puede tocar.
-  **Propuesta:** usar un reposo por persona, sacado de varios videos suyos, y medir de nuevo las 2 021 palabras, porque puede cambiar la cara en todas. Dime si lo autorizas. Mientras tanto, Words avisa de que las cejas casi no se mueven.
-- **WHEN conserva "Low accuracy"** (N06). Los índices ya se tocan, y antes quedaban a 4 cm. Lo que falla es el tamaño del recorrido de la mano: un 31 % más grande que en el video en Woman y un 41 % más chico en Man. Probé 17 variantes y ninguna cumple las dos cosas. En Woman, las que dejan bien el recorrido separan las manos; en Man, ninguna lo deja bien. No sé todavía qué lo corregiría.
-- **Cuando se actualice `https://localhost`, 68 números no tendrán "Reference video"** (N07). La seña sí se verá; falta el video al lado, porque Docker no monta la carpeta del video de AASD. Se arregla en `infra/`, que esta serie no puede tocar. Con `pnpm dev` funciona. Dime si autorizas ese cambio.
+- **Las cejas del avatar bajan poco en las preguntas** (D-WH-01). En las siete principales ya bajan todo lo que el avatar permite: se nota en Woman y casi nada en Man. HOW MANY y HOW MUCH siguen igual. Para más hay que cambiar los modelos 3D, y eso no está autorizado.
+- **Cuando se actualice `https://localhost`, 68 números y WHO, WHAT, WHERE y WHEN no tendrán "Reference video"** (N07 y D-WH-01). La seña sí se verá; falta el video al lado, porque Docker no monta las carpetas de esos videos. Se arregla en `infra/`, que esta serie no puede tocar. Con `pnpm dev` funciona. Dime si autorizas ese cambio.
 
 ## Para tener en cuenta
 
-- **Rehacer las siete preguntas con tus ocho videos** va después de esta serie, como pediste (N11). El inicio ya lo anuncia en "Planned".
+- **Las siete preguntas, rehechas con tus videos** (D-WH-01, rama `preguntas-wh`). Cambiaron WHO, WHAT, WHERE y WHEN. WHY, WHICH y HOW se veían mejor con el clip que ya tenían y solo cambiaron las cejas.
 
 - **Para que Word practice te entienda mejor** (N02): deja los dos hombros y espacio debajo de las manos dentro del cuadro. Desde N03 la app avisa si no es así. Estar algo lejos importa mucho menos.
 - **Otro proyecto ocupaba el procesador durante las medidas de rendimiento** (N01). Las letras dieron 13 cuadros por segundo; el informe anterior dio 24. El código es el mismo y la carga es la causa probable, sin comprobar. Si la máquina está libre, las cifras de N03 y N11 serán más fiables.

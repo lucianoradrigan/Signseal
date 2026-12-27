@@ -63,7 +63,7 @@ cd /home/seven/asl/signseal && git switch palabras-y-numeros && pnpm dev      # 
 
 ## Qué sigue mal
 
-- **Las preguntas.** Pediste rehacer WHO, WHAT, WHERE, WHEN, WHY, WHICH y HOW con los ocho videos que elegiste. Están guardados y con los tramos anotados; ese trabajo va después de esta serie. Hoy, además, las cejas del avatar casi no bajan, HOW MUCH se ve igual que HOW MANY, y WHOSE no aparece porque no hay video.
+- **Las preguntas, en parte.** *(Actualizado el 27, después de la serie.)* WHO, WHAT, WHERE y WHEN ya salen de uno de tus ocho videos, y ninguna de las siete lleva "Low accuracy"; están en la rama `preguntas-wh`. Las cejas bajan lo que permite el avatar, que es poco, sobre todo en Man. HOW MUCH se ve igual que HOW MANY, y WHOSE no aparece porque no hay video.
 - **La mitad de las palabras lleva "Low accuracy".** Esta serie solo tocó preguntas y números.
 - **Números dudosos:** 13, 66, 77, 88, 99 y 0. Son los primeros que debería mirar alguien que domine ASL.
 - **La cámara falla con el 1** si dejas el pulgar al lado del índice. Y pide todos los números con la palma hacia ella, aunque al contar del 1 al 5 la palma va hacia ti.

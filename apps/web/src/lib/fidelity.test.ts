@@ -51,7 +51,7 @@ describe("fidelidad de lo que muestra el avatar (H5)", () => {
 describe("fidelity.json", () => {
   const inv = JSON.parse(readFileSync(path.join(docs, "inventario_visible.json"), "utf8")) as { palabras: { glosa: string; id: string; fuente: string }[] };
   // id del clip que se reproduce: el del video si lo hay, si no el del diccionario. BEFORE usa el video de PAST
-  const ids = new Set(inv.palabras.map((p) => (/^(lifeprint|lhts|aasd)$/.test(p.fuente) ? (p.glosa === "before" ? "LP:past" : `LP:${p.glosa}`) : p.id)));
+  const ids = new Set(inv.palabras.map((p) => (/^(lifeprint|lhts|aasd|deafining)$/.test(p.fuente) ? (p.glosa === "before" ? "LP:past" : `LP:${p.glosa}`) : p.id)));
   const letras = Object.entries(tabla.letters as Record<string, string>), nuevas = Object.entries((tabla as FidelityTable).letters_i8 ?? {}), senas = Object.entries(tabla.signs as Record<string, string>), senasI8 = Object.entries((tabla as FidelityTable).signs_i8 ?? {});
   it("estados válidos y claves que existen", () => {
     for (const [k, e] of [...letras, ...nuevas]) { expect(k).toMatch(/^[A-Z]$/); expect(ESTADOS).toContain(e); }

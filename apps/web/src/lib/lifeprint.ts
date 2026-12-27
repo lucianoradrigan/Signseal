@@ -4,7 +4,7 @@
  * los .f16 viven en /avatars/private/lifeprint/ (fuera de git) y solo se usan si están en esta máquina.
  * 2026-12-21: se suman, con el mismo trato, palabras nuevas de un segundo canal de referencia (/avatars/private/lhts/,
  * fuente "lhts"); una palabra que ya tiene video de Lifeprint conserva el de Lifeprint.
- * 2026-12-27 (N07): parte de los números sale de un tercer canal, "aasd" (Atlanta Area School for the Deaf); solo entra por `i8/activos.json`.
+ * 2026-12-27 (N07): parte de los números sale de un tercer canal, "aasd" (Atlanta Area School for the Deaf); solo entra por `i8/activos.json`. Lo mismo "deafining" (DEAFining ASL), de donde salen las preguntas (D-WH-01).
  */
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -13,7 +13,7 @@ import { type Sign, useSigns } from "@/lib/signs";
 
 export interface LpEntry {
   glosa: string; file: string; n: number; fps: number; aspect: number; sign_id: string | null; titulo: string; video_id: string;
-  fuente?: "lifeprint" | "lhts" | "aasd"; variantes?: string[];
+  fuente?: "lifeprint" | "lhts" | "aasd" | "deafining"; variantes?: string[];
   /** es la versión nueva que elige `private/i8/activos.json`: su estado de fidelidad es otro */
   i8?: boolean;
   /** contacto pulgar–dedo por cuadro de un clip con la mano ajustada al video (T11) */
@@ -24,7 +24,13 @@ export interface LpEntry {
   skin?: { left?: SkinSpan[]; right?: SkinSpan[] };
   /** contacto entre las manos (T12): tramos desde `t`, con el landmark de cada mano que toca y, por cuadro, [X, Y, peso] de `HandTouch` */
   hands?: HandSpan[];
+  /** cuánto bajan las cejas en cada cuadro, de 0 a 1, contra el reposo de quien seña; solo lo traen las preguntas (D-WH-01) */
+  brows?: number[];
+  /** dedos que el video muestra cerrados contra la palma, y entre qué cuadros del clip; solo lo traen las preguntas (D-WH-01) */
+  folds?: Fold[];
 }
+/** `fingers`: I, M, R y L (índice, medio, anular y meñique) */
+export interface Fold { side: "left" | "right"; fingers: string; from: number; to: number }
 export interface HandSpan { t: number; l: number; r: number; at: [number, number, number][] }
 export interface SkinSpan { t: number; tips: number[]; at: [number, number, number][] }
 export const LP_PREFIX = "LP:";
@@ -66,7 +72,7 @@ export function useLifeprint() {
 }
 
 /** de qué video sale el movimiento (para la nota de la referencia) */
-export const lpSource = (e?: LpEntry) => (e?.fuente === "lhts" ? "a Learn How to Sign video" : e?.fuente === "aasd" ? "an Atlanta Area School for the Deaf video" : "a Lifeprint video (Dr. Bill Vicars)");
+export const lpSource = (e?: LpEntry) => (e?.fuente === "lhts" ? "a Learn How to Sign video" : e?.fuente === "aasd" ? "an Atlanta Area School for the Deaf video" : e?.fuente === "deafining" ? "a DEAFining ASL video" : "a Lifeprint video (Dr. Bill Vicars)");
 /** la entrada de un clip de referencia (id LP:<glosa>) */
 export const lpOfClip = (byId: Map<string, LpEntry> | undefined, clipId?: string) =>
   clipId && isLp(clipId) ? [...(byId?.values() ?? [])].find((e) => LP_PREFIX + e.glosa === clipId) : undefined;

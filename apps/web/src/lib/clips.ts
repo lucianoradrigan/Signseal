@@ -53,7 +53,7 @@ export async function signClip(sign: Sign, lp: LpEntry | undefined, pkg: string,
     const r = await fetch(`/avatars/private/${lp.file}`);
     if (!r.ok) throw new Error(`no reference clip for ${sign.glosa}`);
     const b = await r.arrayBuffer(); got?.(b);
-    return { label: sign.glosa, kind: "sign", frames: decodeF16(b), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps, file: lp.file, ...(lp.i8 ? { i8: true } : {}), ...(lp.touch ? { touch: lp.touch } : {}), ...(lp.steps ? { steps: lp.steps } : {}), ...(lp.skin ? { skin: skinTracks(lp.skin, lp.n) } : {}), ...(lp.hands ? { hands: handTracks(lp.hands, lp.n) } : {}) };
+    return { label: sign.glosa, kind: "sign", frames: decodeF16(b), id: LP_PREFIX + lp.glosa, aspect: lp.aspect, fps: lp.fps, file: lp.file, ...(lp.i8 ? { i8: true } : {}), ...(lp.touch ? { touch: lp.touch } : {}), ...(lp.steps ? { steps: lp.steps } : {}), ...(lp.skin ? { skin: skinTracks(lp.skin, lp.n) } : {}), ...(lp.hands ? { hands: handTracks(lp.hands, lp.n) } : {}), ...(lp.brows ? { brows: lp.brows } : {}), ...(lp.folds ? { folds: lp.folds } : {}) };
   }
   return { label: sign.glosa, kind: "sign", frames: await template(sign, pkg, got), id: sign.sign_id };
 }
@@ -95,5 +95,5 @@ export function atPlayerSpeed(c: PlayerClip): PlayerClip {
   if (frames === c.frames) return c;
   const n = nFrames(frames), m = nFrames(c.frames), en = (s?: string) => s && Array.from({ length: n }, (_, i) => s[Math.min(m - 1, Math.round((i * (c.fps ?? PLAYER_FPS)) / PLAYER_FPS))] ?? "-").join("");
   const k = (c.fps ?? PLAYER_FPS) / PLAYER_FPS, entre = <X,>(s: (X | null)[] | undefined, mix: (a: X | undefined, b: X | undefined, t: number) => X | undefined) => s && Array.from({ length: n }, (_, i) => { const x = Math.min(m - 1, i * k), a = Math.floor(x); return mix(s[a] ?? undefined, s[Math.min(m - 1, a + 1)] ?? undefined, x - a) ?? null; });
-  return { ...c, frames, fps: PLAYER_FPS, ...(c.skin ? { skin: { left: entre(c.skin.left, mixTouch), right: entre(c.skin.right, mixTouch) } } : {}), ...(c.hands ? { hands: entre(c.hands, mixHands) } : {}), ...(c.touch ? { touch: { left: en(c.touch.left), right: en(c.touch.right) } } : {}) };
+  return { ...c, frames, fps: PLAYER_FPS, ...(c.skin ? { skin: { left: entre(c.skin.left, mixTouch), right: entre(c.skin.right, mixTouch) } } : {}), ...(c.hands ? { hands: entre(c.hands, mixHands) } : {}), ...(c.touch ? { touch: { left: en(c.touch.left), right: en(c.touch.right) } } : {}), ...(c.brows ? { brows: Array.from({ length: n }, (_, i) => c.brows![Math.min(m - 1, Math.round(i * k))] ?? 0) } : {}), ...(c.folds ? { folds: c.folds.map((f) => ({ ...f, from: Math.round(f.from / k), to: Math.round(f.to / k) })) } : {}) };
 }

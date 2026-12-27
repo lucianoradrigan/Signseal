@@ -3,10 +3,11 @@
  * apps/web/audit) mida exactamente lo que se ve y no una copia de esta lógica.
  */
 import {
-  BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipData, type ClipFile, decodeClip, FR, type Frames, fk, type Handshape, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose,
+  applyHandshape, BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipData, type ClipFile, decodeClip, type FingerAngles, FR, type Frames, fk, type Handshape, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose,
   type HandTouch, type SkinTracks, slerpPose, solveLetter, TEMPLATE_ASPECT, type TimelineSegment, VIDEO_STEPS, videoPoses, type VideoSteps,
 } from "@signseal/asl-core";
 import { atPlayerSpeed } from "@/lib/clips";
+import type { Fold } from "@/lib/lifeprint";
 import { MOTION_LETTERS } from "@/lib/letters";
 
 export interface PlayerClip {
@@ -25,6 +26,10 @@ export interface PlayerClip {
   i8?: boolean;
   /** contacto pulgar–dedo de cada cuadro de `frames` (letras de `ClipData`), si el clip lo trae (T11) */
   touch?: ClipData["touch"];
+  /** cuánto bajan las cejas en cada cuadro, de 0 a 1 (preguntas, D-WH-01); sin él, lo que da la mediana del clip */
+  brows?: number[];
+  /** dedos cerrados contra la palma, por tramos de cuadros (preguntas, D-WH-01) */
+  folds?: Fold[];
   /** pasos de limpieza que esta palabra tiene encendidos (T11); sin ellos, los de la app */
   steps?: Partial<VideoSteps>;
   /** contacto con la cara de cada cuadro de `frames`, si el clip lo trae (T12) */
@@ -120,6 +125,24 @@ export function signRest(clips: PlayerClip[]): number {
   return Math.min(7, Math.floor(Math.min(...[clips[0], clips[clips.length - 1]].filter((c) => c?.kind === "sign").map((c) => nFrames(c.frames))) / 4));
 }
 
+/** puño de la letra A (`handshapes.json`): MCP, abducción, PIP y DIP, en grados */
+const CLOSED: FingerAngles = [86, 0, 100, 45], FINGER = { I: "Index", M: "Middle", R: "Ring", L: "Little" } as const, FOLD_EASE = 5;
+const FIST: Handshape = { fingers: { Index: CLOSED, Middle: CLOSED, Ring: CLOSED, Little: CLOSED }, thumb: [0, 0, 0, 0, 0] };
+/** cierra del todo los dedos que el video muestra cerrados; no toca el pulgar, la muñeca ni los demás (D-WH-01) */
+export function foldFingers(p: RigPose, folds: Fold[], t: number): RigPose {
+  let q = p;
+  for (const f of folds) {
+    const w = ease(Math.max(0, Math.min(1, (t - f.from + 1) / FOLD_EASE, (f.to + 1 - t) / FOLD_EASE))); if (w <= 0) continue;
+    const fist: RigPose = { ...p, rot: p.rot.slice() }; applyHandshape(fist, f.side, FIST);
+    const mixed = slerpPose(p, fist, w); if (q === p) q = { ...p, rot: p.rot.slice() };
+    for (const k of f.fingers) for (const s of ["Metacarpal", "Proximal", "Intermediate", "Distal"]) { const i = BONE_INDEX[`${f.side}${FINGER[k as keyof typeof FINGER]}${s}`]; if (i !== undefined) q.rot[i] = mixed.rot[i]; }
+  }
+  return q;
+}
+
+/** cejas de una pregunta: bajan `w` (0 a 1) y no suben; el resto de la cara no cambia (D-WH-01) */
+export const lowerBrows = (p: RigPose, w: number): RigPose => ({ ...p, face: { ...p.face, browDown_L: w, browDown_R: w, browInnerUp: 0, browOuterUp_L: 0, browOuterUp_R: 0 } });
+
 /** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
 export function buildPoses(clips: PlayerClip[], lib: ClipLib | null, trans = TRANS, rest: { in: number; out: number } = { in: 0, out: 0 }): RigPose[] {
   return sequencePoses(clips, lib, trans, rest).poses;
@@ -130,7 +153,9 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
     const clean = lib?.clips[clipKey(c)];
     if (clean) return resamplePoses(decodeClip(clean), n);
     if (c.kind === "letter" && c.hand) { const p = solveLetter(c.hand.pts, c.hand.aspect, "right"); return Array.from({ length: n }, () => p); }
-    return videoPoses(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT), c.steps && { ...VIDEO_STEPS, ...c.steps }, lib?.shapes?.[c.id ?? ""], c.touch, c.skin, c.hands);
+    const ps = videoPoses(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT), c.steps && { ...VIDEO_STEPS, ...c.steps }, lib?.shapes?.[c.id ?? ""], c.touch, c.skin, c.hands);
+    const ds = c.folds ? ps.map((p, t) => foldFingers(p, c.folds!, t)) : ps;
+    return c.brows ? ds.map((p, t) => lowerBrows(p, c.brows![Math.min(t, c.brows!.length - 1)] ?? 0)) : ds;
   });
   // I4: entrada y salida desde/hacia el reposo (los clips empiezan y terminan en "idle"). Solo las señas la toman de sus propios
   // cuadros; en un deletreo rápido, eso dejaba al brazo un solo cuadro para subir: las letras usan los de `rest` (I8, T09)

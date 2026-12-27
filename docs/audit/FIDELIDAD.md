@@ -40,9 +40,9 @@ salen de la ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA | Deletreadas |
 |---|---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — | — |
-| Palabras | 1 986 | 0 | 1 015 | 940 | — | — | 31 |
+| Palabras | 1 986 | 0 | 1 014 | 941 | — | — | 31 |
 
-Medido el 2026-12-27 en el commit `dc42893`, con umbrales congelados (D-I8-13). Woman `a546ead93226` · Man `7e718d22a882` ·
+Medido el 2026-12-27 en el commit `01b31ea+cambios`, con umbrales congelados (D-I8-13). Woman `a546ead93226` · Man `7e718d22a882` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -99,7 +99,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Cambia de zona según el video, sin dato de ASL-LEX (provisional) | 41 |
 | Contacto con el cuello o el pecho perdido | 3 |
 | El video no sirve de referencia | 24 |
-| Comprobación independiente: tamaño del recorrido | 616 |
+| Comprobación independiente: tamaño del recorrido | 615 |
 | Comprobación independiente: temblor | 74 |
 | Comprobación independiente: se ve distinta a ciegas | 87 |
 | No pasó la comprobación de 60 AMARILLA al azar (D-I8-57) | 58 |
@@ -114,13 +114,13 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Solver | 181 | 214 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 118 | 155 | La pose cumple y el avatar no: proporciones, retarget o piel |
 | Contacto | 69 | 112 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
-| Comprobación independiente | 604 | 776 | Pasaba el banco y falló en alguna señal que el ajuste no persigue (D-I8-57 y D-I8-60) |
+| Comprobación independiente | 603 | 775 | Pasaba el banco y falló en alguna señal que el ajuste no persigue (D-I8-57 y D-I8-60) |
 
-- 1 577 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 774 ROJA y 803 AMARILLA. Sin `activos.json` vuelven las de antes; EIGHTY, EIGHTY EIGHT, EIGHTY FIVE, EIGHTY FOUR, EIGHTY NINE, EIGHTY ONE, EIGHTY SEVEN, EIGHTY SIX, EIGHTY THREE, EIGHTY TWO, FIFTY, FIFTY EIGHT, FIFTY FOUR, FIFTY NINE, FIFTY ONE, FIFTY SEVEN, FIFTY SIX, FIFTY THREE, FIFTY TWO, FORTY EIGHT, FORTY FIVE, FORTY FOUR, FORTY NINE, FORTY ONE, FORTY SEVEN, FORTY SIX, FORTY THREE, FORTY TWO, HOW MANY, HOW MUCH, NINETY EIGHT, NINETY FIVE, NINETY FOUR, NINETY NINE, NINETY ONE, NINETY SEVEN, NINETY SIX, NINETY THREE, NINETY TWO, ONE MILLION, ONE THOUSAND, SEVENTY EIGHT, SEVENTY FIVE, SEVENTY FOUR, SEVENTY NINE, SEVENTY ONE, SEVENTY SEVEN, SEVENTY SIX, SEVENTY THREE, SEVENTY TWO, SIXTY, SIXTY EIGHT, SIXTY FIVE, SIXTY FOUR, SIXTY NINE, SIXTY ONE, SIXTY SEVEN, SIXTY SIX, SIXTY THREE, SIXTY TWO, THANK YOU, THIRTY EIGHT, THIRTY FIVE, THIRTY FOUR, THIRTY NINE, THIRTY ONE, THIRTY SEVEN, THIRTY SIX, THIRTY THREE, THIRTY TWO, ZERO se deletrean.
+- 1 577 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 773 ROJA y 804 AMARILLA. Sin `activos.json` vuelven las de antes; EIGHTY, EIGHTY EIGHT, EIGHTY FIVE, EIGHTY FOUR, EIGHTY NINE, EIGHTY ONE, EIGHTY SEVEN, EIGHTY SIX, EIGHTY THREE, EIGHTY TWO, FIFTY, FIFTY EIGHT, FIFTY FOUR, FIFTY NINE, FIFTY ONE, FIFTY SEVEN, FIFTY SIX, FIFTY THREE, FIFTY TWO, FORTY EIGHT, FORTY FIVE, FORTY FOUR, FORTY NINE, FORTY ONE, FORTY SEVEN, FORTY SIX, FORTY THREE, FORTY TWO, HOW MANY, HOW MUCH, NINETY EIGHT, NINETY FIVE, NINETY FOUR, NINETY NINE, NINETY ONE, NINETY SEVEN, NINETY SIX, NINETY THREE, NINETY TWO, ONE MILLION, ONE THOUSAND, SEVENTY EIGHT, SEVENTY FIVE, SEVENTY FOUR, SEVENTY NINE, SEVENTY ONE, SEVENTY SEVEN, SEVENTY SIX, SEVENTY THREE, SEVENTY TWO, SIXTY, SIXTY EIGHT, SIXTY FIVE, SIXTY FOUR, SIXTY NINE, SIXTY ONE, SIXTY SEVEN, SIXTY SIX, SIXTY THREE, SIXTY TWO, THANK YOU, THIRTY EIGHT, THIRTY FIVE, THIRTY FOUR, THIRTY NINE, THIRTY ONE, THIRTY SEVEN, THIRTY SIX, THIRTY THREE, THIRTY TWO, ZERO se deletrean.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, en T11 y T12 se abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 527 palabras.
 - **De 60 AMARILLA al azar, 2 pasan la comprobación independiente: 3,3 %** (IC 95 %: 0,9 a 11,4 %). Las que no, son ROJA (`comprobacion_60.json`, D-I8-57). Buena parte de esa cifra es error de MediaPipe al leer una mano dibujada, así que ya no decide estados. A todas las AMARILLA se les aplican las otras señales: contactos, recorrido, temblor y la imagen a ciegas (D-I8-60).
-- **AMARILLA no significa correcta:** ninguna medida automática falló. 177 palabras tienen alguna parte sin medir.
-- M2 reconoce 78 de 168 palabras de su vocabulario en Woman y 77 de 168 en Man. No decide el estado.
+- **AMARILLA no significa correcta:** ninguna medida automática falló. 178 palabras tienen alguna parte sin medir.
+- M2 reconoce 80 de 168 palabras de su vocabulario en Woman y 79 de 168 en Man. No decide el estado.
 
 ### Se deletrean (31)
 
@@ -2058,15 +2058,15 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | werewolf | lhts, nuevo | AMARILLA |  | — |  |  |
 | wet | lifeprint | ROJA | Malla o retarget | forma |  |  |
 | whale | lhts, nuevo | AMARILLA |  | — |  |  |
-| what | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| what | deafining, nuevo | AMARILLA |  | — |  |  |
 | whatever | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | whats up | lhts, nuevo | AMARILLA |  | — |  |  |
 | wheelchair | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
-| when | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| where | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| when | deafining, nuevo | AMARILLA |  | — |  |  |
+| where | deafining, nuevo | AMARILLA |  | — |  |  |
 | which | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | white | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
-| who | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| who | deafining, nuevo | AMARILLA |  | — |  | recorrido |
 | whole foods | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara; señal independiente: tamaño del recorrido |  |  |
 | why | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | wife | lhts, nuevo | AMARILLA |  | — |  |  |

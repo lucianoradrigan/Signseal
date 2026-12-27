@@ -1,12 +1,12 @@
 """Prepara clips candidatos para una palabra que no tiene (T10, THANK YOU) desde videos que ya están en esta máquina. SOLO uso local:
 escribe en apps/web/public/avatars/private/i8/palabras/, que git ignora. No activa nada; se miden con `cargador.mjs candidatos.ts`.
 Mismo camino que los demás clips: Holistic (Lifeprint) o los landmarks ya extraídos del video largo (Learn How to Sign y, en los números, AASD), refinado de manos y reposo().
-Uso: /home/seven/asl/.venv/bin/python -I tools/audit/palabra_nueva.py <salida.json> <glosa> <sign_id, o - si no está en el diccionario> <lifeprint:ID[@inicio_s-fin_s] | lhts:CLIP@inicio_s[-fin_s] | aasd:CLIP@inicio_s-fin_s> …
+Uso: /home/seven/asl/.venv/bin/python -I tools/audit/palabra_nueva.py <salida.json> <glosa> <sign_id, o - si no está en el diccionario> <lifeprint:ID[@inicio_s-fin_s] | lhts:CLIP@inicio_s[-fin_s] | aasd:CLIP@inicio_s-fin_s | deafining:CLIP@inicio_s-fin_s> …
 En Lifeprint el tramo solo hace falta si la seña está dentro de una oración (HOW, N06); sin él se recorta donde se levantan las manos."""
 import json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]; SAL = RAIZ / "apps/web/public/avatars/private/i8/palabras"; DER = Path("/mnt/datos/asl-datset/derived"); LH = DER / "learnhowtosign"
-LARGOS = {"lhts": (LH / "landmarks", LH / "clips"), "aasd": (DER / "numeros/landmarks", DER / "numeros/video")}        # puntos y videos de donde sale un tramo (aasd: N07, D-PN-18)
+LARGOS = {"lhts": (LH / "landmarks", LH / "clips"), "aasd": (DER / "numeros/landmarks", DER / "numeros/video"), "deafining": (DER / "preguntas_wh/landmarks", DER / "preguntas_wh/video")}        # puntos y videos de donde sale un tramo (aasd: N07, D-PN-18; deafining: D-WH-01)
 VID = Path("/mnt/datos/asl-datset/videos/Signs"); TMP = Path(os.environ.get("TRABAJO_T10", tempfile.gettempdir() + "/t10")) / "nueva"
 P = 42
 
@@ -47,5 +47,5 @@ def main():
         out.append({"glosa": glosa, "origen": q, "clip": vid if fuente == "lifeprint" else clip, "file": f"i8/palabras/{clave}.f16", "n": len(z), "fps": fps, "aspect": m["w"] / m["h"], "i0": i0, "sign_id": None if sid == "-" else sid, "titulo": tit, "video_id": vid, "fuente": fuente,
                     "archivo": str(video) if fuente == "lifeprint" else archivo, "t0": round(i0 / fps, 3), "t1": round((i0 + len(z)) / fps, 3)})
         print(q, "cuadros", i0, i1, "de", len(a), "fps", round(fps, 2))
-    json.dump({"fuente": "Lifeprint, Learn How to Sign y AASD (derechos reservados): solo uso local", "senas": out}, open(SAL / sal, "w"), indent=0)
+    json.dump({"fuente": "Lifeprint, Learn How to Sign, AASD y DEAFining ASL (derechos reservados): solo uso local", "senas": out}, open(SAL / sal, "w"), indent=0)
 if __name__ == "__main__": main()

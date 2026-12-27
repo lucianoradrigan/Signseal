@@ -1278,3 +1278,12 @@
 - **Trampas:** la primera E2E en una copia nueva del repo puede fallar porque Vite aún prepara las dependencias. Vite tampoco deja correr dos builds a la vez.
 - **No cubierto:** ninguna persona frente a su webcam, ni un celular o un lector de pantalla reales. No se midió con tarjeta gráfica ni en otro equipo. No se actualizó Docker: `https://localhost` sigue con la versión anterior. Los workers caídos se probaron con workers simulados.
 - **Siguiente paso exacto:** la persona prueba la lista de `pn/INFORME.md` y decide sus tres puntos. Después, rehacer las siete preguntas con los ocho videos que eligió.
+
+## Preguntas WHO, WHAT, WHERE, WHEN, WHY, WHICH y HOW desde los videos de la persona (2026-12-27, sobre `01b31ea`, rama `preguntas-wh`)
+
+- **Resultado:** WHO, WHAT, WHERE y WHEN tienen clip nuevo, sacado de `ymSQb4Lrq58`. WHY, WHICH y HOW conservan el suyo, porque a la vista era mejor. Las cejas bajan en las siete. WHEN ya no lleva "Low accuracy". Criterios y cifras en D-WH-01.
+- **Cambios:** `brows` y `folds` en `lib/{lifeprint,playerPoses,clips}.ts`; fuente `deafining` en `palabra_nueva.py`, `inventario.mjs` y `referencia.ts`; nuevo `tools/audit/preguntas.mjs`; aviso de las cejas en `WordsHome.tsx`; `roadmap.ts` sin "Clearer question words". Lotes 244 y 245.
+- **Fuera de git:** clips `nueva_ymSQb4Lrq58_*`, `ajustadas.json` y `activos.json`. Copia de los índices anteriores en `tools/audit/out/wh/`.
+- **Límites:** nadie que domine ASL las ha revisado. En Man las cejas casi no se mueven. WHAT cambió de seña, de una mano a dos. Docker no monta la carpeta del video: en `https://localhost` faltará "Reference video" en esas cuatro.
+- **Evidencia:** `pnpm typecheck` pasa. `pnpm -r test` → 293 + 75 + 1 079, y las mismas 3 omitidas; API, 131; analizador, 5; `pnpm contrast`, 58 de 58. E2E sin `perf*` → 505 pasan, 0 fallas, 3 omitidas (23,3 min); `perf*`, 11 de 11. `pnpm build` y `pnpm build:public` pasan, y el público no tiene archivos privados. Banco completo: cambian 4 de 2 047, ninguna ajena. `puertas.mjs`, 474 de 474. `comparador.mjs` con 60 palabras, 0 mal; las cuatro nuevas, además, abiertas en la app junto a su video.
+- **Siguiente paso exacto:** la persona mira las siete en Words y decide si pasan a `main` y a `https://localhost`.

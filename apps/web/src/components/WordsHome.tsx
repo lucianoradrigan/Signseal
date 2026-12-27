@@ -32,9 +32,9 @@ export function WordsHome({ words, byId }: { words: Sign[]; byId: Map<string, Lp
             </li>
           ))}
         </ul>
-        {/* medido en N05 y otra vez en N06, con los clips nuevos: las cejas del avatar bajan entre 0,01 y 0,12 de media, sobre 1 (D-PN-17) */}
+        {/* en las siete preguntas principales las cejas bajan al máximo del avatar, que aun así es poco, sobre todo en Man (D-WH-01) */}
         <p className="hl flex gap-3 rounded-lg px-4 py-3" data-testid="eyebrow-tip"><Eye aria-hidden className="mt-0.5 h-5 w-5 shrink-0" />
-          <span><strong>Lower your eyebrows</strong> while you ask. In ASL, these questions usually go with lowered eyebrows. The 3D signer barely moves its own, so add that part yourself.</span></p>
+          <span><strong>Lower your eyebrows</strong> while you ask. In ASL, these questions usually go with lowered eyebrows. The 3D signer lowers its own only a little, so make yours easy to see.</span></p>
       </Card>
       <section aria-labelledby="categories" className="space-y-4">
         <h2 id="categories" className="text-heading">Categories</h2>

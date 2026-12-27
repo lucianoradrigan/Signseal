@@ -52,7 +52,7 @@ for (const e of lp) {
 const visibles = [...(lp.length ? signs.filter((s) => byId.has(s.sign_id) || WH.has(s.glosa.toLowerCase())) : signs), ...extra];
 /** resolución del video de referencia, si sus metadatos están en la máquina */
 function resolucion(e) {
-  const m = json(e.fuente === "lhts" ? path.join(DATOS, "derived/learnhowtosign/landmarks", `${e.clip}.json`) : e.fuente === "aasd" ? path.join(DATOS, "derived/numeros/landmarks", `${e.clip}.json`) : path.join(DATOS, "derived/lifeprint_signs", `${e.video_id}.json`));
+  const m = json(e.fuente === "lhts" ? path.join(DATOS, "derived/learnhowtosign/landmarks", `${e.clip}.json`) : e.fuente === "aasd" || e.fuente === "deafining" ? path.join(DATOS, "derived", e.fuente === "aasd" ? "numeros" : "preguntas_wh", "landmarks", `${e.clip}.json`) : path.join(DATOS, "derived/lifeprint_signs", `${e.video_id}.json`));
   return m?.w ? `${m.w}x${m.h}` : null;
 }
 /** P-21: la app no muestra el clip de estas; DELETREADA se deletrea y TITULO no sale en Words. Misma regla que `notShown` (lib/fidelity.ts) */
