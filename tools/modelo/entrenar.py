@@ -14,6 +14,7 @@ import time
 
 import torch
 
+import evaluar
 import tarea as T
 from trainer import EXP, train
 
@@ -42,9 +43,10 @@ def corre(nombre, semilla):
         return print(nombre, semilla, "ya está")
     t0 = time.time()
     # la época, para todos igual: la de más acierto por el camino de la app en la mitad que elige (D-PN-21.8)
-    t, red, cfg = T.montar({**EXPERIMENTOS[nombre], "seed": semilla, "name": nombre, "select_metric": "val_app15"})
+    t, red, cfg = T.montar({**EXPERIMENTOS[nombre], "seed": semilla, "name": nombre, "select_metric": "val_app15"}, conds=evaluar.CONDS)
     red, s = train(red, t, cfg, GRUPO, d.name)
     m = json.loads((d / "summary.json").read_text())
+    evaluar.guardar(d.name, t, red)
     anotar({"experimento": nombre, "semilla": semilla, "minutos": (time.time() - t0) / 60, **m})
     print(f"== {nombre} s{semilla}: {(time.time() - t0) / 60:.1f} min", flush=True)
     del t, red

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
 N10 (D-PN-21.8 a .10): mide las corridas en la mitad que elige, por el camino de la app, y las compara con `m2` semilla a semilla.
-  /home/seven/asl/.venv/bin/python tools/modelo/evaluar.py medir [corridas…]     sin nombres, las que falten; usa la tarjeta (~1 min)
+  /home/seven/asl/.venv/bin/python tools/modelo/evaluar.py medir [corridas…]     sin nombres, las que falten; en el procesador (~2 min cada una); `entrenar.py` ya lo hace al terminar
   /home/seven/asl/.venv/bin/python tools/modelo/evaluar.py tabla                 lo que dice la regla del plan; escribe tools/audit/out/n10/elige.json
 Guarda, por intento, la seña que gana (tools/audit/out/n10/<corrida>.npz): ni puntos ni imágenes.
 """
@@ -33,27 +33,45 @@ def parecidas(mitad):
     return np.argsort(-S, 1)[:, :3]
 
 
+def guardar(nombre, t, red):
+    """Al terminar de entrenar, con los pesos elegidos y las lecturas ya en la tarjeta (`entrenar.py`)."""
+    SAL.mkdir(parents=True, exist_ok=True)
+    out = {}
+    red.eval()
+    for c in CONDS:
+        d, (_, z, lee) = t.st.lecturas[c], t.app(red, c)
+        g = np.full(len(d), -1)
+        g[lee] = z.argmax(1)
+        o = np.argsort(d.i.to_numpy())
+        out[f"g{c}"] = g[o]
+    np.savez(SAL / f"{nombre}.npz", i=d.i.to_numpy()[o], persona=np.array(list(d.persona), 'U')[o], y=d.y.to_numpy()[o], T=d["T"].to_numpy()[o], **out)
+    print(nombre, {c: round(float((out[f"g{c}"] == d.y.to_numpy()[o]).mean()) * 100, 2) for c in CONDS}, flush=True)
+
+
 def medir(nombres):
     import torch
-    import tarea as T
+    import exportar as E
+    torch.set_num_threads(4)
     SAL.mkdir(parents=True, exist_ok=True)
     nombres = nombres or [d.parent.name for d in sorted(CORRIDAS.glob("*/summary.json")) if not (SAL / f"{d.parent.name}.npz").exists()]
-    if not nombres:
-        return
-    t, red, _ = T.montar({"seed": 0}, conds=CONDS)
-    red = red.cuda().eval()
+    lec = E.T.lecturas("elige", CONDS) if nombres else {}
     for n in nombres:
-        red.load_state_dict(torch.load(CORRIDAS / n / "best.pt", map_location="cuda", weights_only=False)["model"])
+        full = E.SeqFull(E.red(CORRIDAS / n / "best.pt"), 1., True, False, [], False).eval()
         out = {}
-        with torch.no_grad():
-            for c in CONDS:
-                d = t.st.lecturas[c]
-                ok, z, lee = t.app(red, c)
-                g = np.full(len(d), -1)
-                g[lee] = z.argmax(1)
-                out[f"g{c}"] = g[np.argsort(d.i.to_numpy())]
-        d = d.sort_values("i")
-        np.savez(SAL / f"{n}.npz", i=d.i, persona=d.persona.astype(str), y=d.y, T=d["T"], **out)
+        for c in CONDS:
+            fr, d = lec[c]
+            d = d.sort_values("i")
+            g, hay = np.full(len(d), -1), np.flatnonzero(d.length > 0)                          # sin lectura, fallo
+            hay = hay[np.argsort(d.length.to_numpy()[hay])]
+            for j in range(0, len(hay), 128):
+                k = hay[j:j + 128]
+                x, v = np.full((len(k), 96, 174, 3), np.nan, np.float32), np.zeros((len(k), 96), bool)
+                for r, (o, m) in enumerate(zip(d.start.to_numpy()[k], d.length.to_numpy()[k])):
+                    x[r, :m], v[r, :m] = fr[o:o + m], True
+                with torch.inference_mode():
+                    g[k] = full(torch.from_numpy(x), torch.from_numpy(v))[0].argmax(1).numpy()
+            out[f"g{c}"] = g
+        np.savez(SAL / f"{n}.npz", i=d.i, persona=np.array(list(d.persona), 'U'), y=d.y, T=d["T"], **out)
         print(n, {c: round(float((out[f"g{c}"] == d.y.to_numpy()).mean()) * 100, 2) for c in CONDS}, flush=True)
 
 
