@@ -21,10 +21,10 @@ export const pc = (v: Valor) => `${(v.v * 100).toFixed(1)} [${v.ic.map((x) => (x
 const n1 = (x: number) => (x * 100).toFixed(2).padStart(6);
 
 /** Las parecidas de cada mitad salen de la otra, como en N02 y con la app de N02: son las mismas para todas las condiciones. */
-let cache: number[][] | null = null;
+const cache: Record<string, number[][]> = {};
 export function lasParecidas(mitad: string): (f: Fila) => number[] {
-  cache ??= parecidas(leer(path.join(OUT, "completo"), "asl_signs", "m15").filter((f) => f.mitad !== mitad));
-  return (f) => cache![f.y];
+  cache[mitad] ??= parecidas(leer(path.join(OUT, "completo"), "asl_signs", "m15").filter((f) => f.mitad !== mitad));
+  return (f) => cache[mitad][f.y];
 }
 
 export interface Comparada { acierto: Valor; largos: Valor; parecidas: Valor; cualquiera: Valor; peor: { y: number; n: number; dif: number }; v: number; sin_sena: number }
@@ -107,6 +107,9 @@ function informe(salida: string, fps?: string) {
   // opciones descartadas al elegir: se midieron con el motor de `38c210a^`, antes de quitarlas
   const dir = path.join(OUT, "n03_elige"), par = lasParecidas("elige"), sueltas = readdirSync(dir).filter((f) => /^asl_signs\.15-.*\.0\.json$/.test(f)).map((f) => f.slice("asl_signs.".length, -".0.json".length)).filter((c) => /short|wait|fill|rescue5/.test(c));
   R.descartadas_al_elegir = Object.fromEntries(sueltas.map((c) => { const base = c.replace(/\+?(short|wait\d+|fill\d+|rescue5)/, "").replace("15-+", "15-").replace(/-$/, "-antes"); return [c, { contra: base, ...comparar(leer(dir, "asl_signs", base), leer(dir, "asl_signs", c), par, "asl_signs") }]; }));
+  // dos procesos de visión: de los cuadros por segundo medidos antes a los medidos después, con y sin tarjeta gráfica
+  const dc = path.join(OUT, "n03_comprueba"), pc2 = lasParecidas("comprueba");
+  R.de_antes_a_despues = Object.fromEntries([[17, 25], [8, 12]].map(([a, b]) => [`${a} → ${b}`, comparar(leer(dc, "asl_signs", `${a}-keep+rescue3`), leer(dc, "asl_signs", `${b}-keep+rescue3`), pc2, "asl_signs")]));
   if (fps) R.cuadros_por_segundo = readFileSync(fps, "utf8").trim().split("\n").map((l) => JSON.parse(l));
   writeFileSync(salida, JSON.stringify(R, red, 1) + "\n");
 }

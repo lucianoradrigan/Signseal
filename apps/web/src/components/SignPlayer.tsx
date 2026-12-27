@@ -87,7 +87,7 @@ export function useAslAvatars(): boolean {
  * ajusta al alto de la ventana.
  * `onSeen`: avisa cada vez que cambia lo que se ve (modo supervisión). `flags`: false quita los avisos de fidelidad, que ahí condicionarían el juicio.
  */
-export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, onBusy, quiet = false }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void; /** mientras es true, si a este equipo le cuesta dibujar, el avatar se queda como está: esos cuadros le tocan a la cámara */ quiet?: boolean }) {
+export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, onBusy }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -203,8 +203,8 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   }, [tl, lib, handZoom, handOnly, fono, aslMode]); // eslint-disable-line react-hooks/exhaustive-deps
   const handsRef = useRef(handsOf); handsRef.current = handsOf;
   // estado compartido con el bucle de render (sin re-render por frame)
-  const st = useRef({ t: 0, playing, speed, step, loop, quiet, view: effView, mirror, seek: null as number | null, hand: handView, focus: "body" as "body" | "hands" | "face", lap: null as null | (() => void), orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
-  Object.assign(st.current, { playing, speed, step, loop, quiet, mirror, hand: handView });
+  const st = useRef({ t: 0, playing, speed, step, loop, view: effView, mirror, seek: null as number | null, hand: handView, focus: "body" as "body" | "hands" | "face", lap: null as null | (() => void), orbit: null as null | ((d: string) => void), setView: null as null | ((v: AvatarView) => void) });
+  Object.assign(st.current, { playing, speed, step, loop, mirror, hand: handView });
   // en una repetición muy corta la vista dura al menos ANGLE_MS, para que dé tiempo a mirarla
   const turned = useRef(0);
   st.current.lap = turning ? () => { const now = performance.now(); if (now - turned.current >= ANGLE_MS) { turned.current = now; nextAngle(); } } : null;
@@ -359,7 +359,6 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         // indefinida → excepción → el bucle moría y el lienzo quedaba en blanco (D-I3.1-01, diagnóstico I3.1)
         const s = st.current, wait = now - last, dt = Math.max(0, Math.min(0.1, wait / 1000)); last = now;
         raf = requestAnimationFrame(loop);
-        if (practice && s.quiet && late >= LATE.frames) return;
         try {
         if (s.playing) idleT += dt;     // respiración y parpadeo solo al reproducir: en pausa la imagen queda quieta (estudio)
         if (s.seek !== null) { s.t = s.seek; s.seek = null; }

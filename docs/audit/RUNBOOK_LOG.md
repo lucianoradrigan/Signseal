@@ -1066,3 +1066,20 @@
 - **Trampa:** al dar varios videos seguidos a MediaPipe, la hora de los cuadros no puede volver a cero. La primera comparación con Chromium salió mal por eso; era un defecto del script, y se repitió entera.
 - **No cubierto:** una persona real con su webcam, con qué frecuencia queda mal encuadrada, y por qué Chromium y Python difieren en 9 de 32 videos. No se corrieron `pnpm build`, las E2E `perf` y `people`, ni la API: la app no cambió.
 - **Siguiente paso exacto:** N03. Corregir la rejilla en `packages/vision/src/resample.ts`, con interruptor, y medirla en la mitad que comprueba una sola vez.
+
+## Palabras y números, N03 — Mejoras de las palabras sin reentrenar (2026-12-26, sobre `6825702`)
+
+- **Resultado:** a 15 cuadros por segundo, el acierto en la mitad que comprueba sube de 50,2 a 63,4 %, +13,2 [9,9 a 17,9], medido una vez. Adoptado: la rejilla que no borra la mano, la lectura de lo que el segmentador no detectó, dos procesos de visión y los avisos de encuadre. `?palabras=antes` lo apaga todo. Criterios en D-PN-14; cada candidata, en `08_PALABRAS.md`.
+- **Cambios:** `packages/vision/src/{words,resample,framing,runtime,protocol,vision.worker}.ts`; `apps/web/src/lib/{wordTuning,useWords,wordFeed,useRuntime}.ts`, `machines/practice.ts`, `components/{Feedback,WordSession,WordSummary,WordPracticeView}.tsx` e `i18n/en.ts`; el banco (`apps/web/audit/palabras*.ts`, `tools/audit/palabras.mjs`, `palabras_cerca.py`). `pnpm audit:words` mide ahora la app de hoy; `--antes`, la de N02.
+- **Orden de los commits:** `abcc667`, candidatas y procedimiento antes de medir; `38c210a`, elegido, antes de tocar la mitad que comprueba; `c1d3667`, lo comprobado.
+- **Evidencia:**
+  - `palabras_n03.ts tabla comprueba keep,rescue3` → las dos juntas cumplen: parecidas +0,57, cualquiera +0,04, la seña que más pierde −5. Con la regla nueva, parecidas +1,05 sobre un límite de 1: queda fuera.
+  - `pnpm audit:words --completo` → 66,9 % a 15 con las 4 personas (antes 56,9), 70,1 a 30 y 62,8 a 8. Casos dorados, 4 de 4.
+  - `perf_palabras.people`, 3 vueltas alternadas en dos sesiones → con tarjeta gráfica, 17,3 → 25,2 y 12,8 → 20,3 cuadros por segundo; sin ella, 7,6 → 12,1 y 7,7 → 13,2.
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 65 + 1 026, y las mismas 3 omitidas. `pnpm contrast` → 58 de 58. `pnpm build` → pasa.
+  - E2E `letters testdrive a11y routes lookup presentacion practica pn_`, 3 procesos → 230 pasan, 0 fallas (10,8 min). `words.people` y `privacy.people` → 8 de 8. `perf.people` → 3 de 3.
+  - `sha256sum -c` de los privados y de la release → sin cambios. Capturas de los avisos a 1366×768 y 390×844, miradas.
+- **Hallazgos:** `minHandLandmarksConfidence` no cambia ningún punto entre 0,1 y 0,9. Mirar de cerca (R1) empeora con la cámara de hoy.
+- **Trampas:** dos pruebas unitarias pasaron de sus 5 s con la máquina a carga 40, y pasan con ella más libre. Holistic en Python se detiene si la imagen cambia de tamaño. Al armar el JSON, las parecidas de una mitad se reutilizaban en la otra; se notó al comparar con la tabla y está corregido. No afectó a ninguna decisión.
+- **No cubierto:** una persona real con su webcam; gestos que no son señas; portátiles con 8 núcleos y poca memoria. Con dos procesos, de 17 a 25 cuadros por segundo, no consta mejora en los intentos de 0,5 s o más. No se corrieron la API, la E2E completa ni `build:public` (N11).
+- **Siguiente paso exacto:** N04. Para las palabras, lo que sigue es N10: enseñar a M2 a aguantar manos y cuadros perdidos.

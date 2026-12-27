@@ -1,8 +1,107 @@
-# 08. Reconocimiento de palabras: medición y diagnóstico (N02)
+# 08. Reconocimiento de palabras: diagnóstico (N02) y mejoras (N03)
 
-Fecha: 2026-12-26. Criterios en D-PN-13, escritos antes de medir. Cifras: `palabras_medidas.json` y `palabras_navegador.json`, en esta carpeta.
+Fecha: 2026-12-26. Criterios en D-PN-13 y D-PN-14, escritos antes de medir. Cifras, en esta carpeta: `palabras_medidas.json` y `palabras_navegador.json` (N02), `palabras_n03.json` y `palabras_hoy.json` (N03).
 
-**Todas las cifras son de validación y optimistas:** 4 personas en asl-signs, ya usadas al ajustar M2. Los intervalos son del 95 % por personas.
+**Todas las cifras son de validación y optimistas:** 4 personas en asl-signs, ya usadas al ajustar M2. Los intervalos son del 95 % por personas. **No dicen cuánto acertará una persona frente a su webcam.**
+
+# N03: qué cambió
+
+**Word practice acierta más con el mismo modelo.** Con 15 cuadros por segundo, en las 2 personas reservadas para comprobar, pasa de 50,2 a 63,4 %: **+13,2 puntos [9,9 a 17,9]**. En los intentos de 0,5 s o más, +8,5 [7,2 a 8,9]. Se midió una sola vez, con todo ya elegido.
+
+Se adoptaron cuatro cambios. `?palabras=antes` los apaga todos.
+
+1. **La rejilla ya no borra la mano** cuando falta en uno de los dos cuadros vecinos.
+2. **Se lee también una seña que el segmentador no detectó,** si se vio la mano en 3 cuadros o más.
+3. **Dos procesos de MediaPipe se turnan los cuadros** en equipos con 8 núcleos o más.
+4. **La app dice qué corregir:** borde del cuadro, poco sitio abajo, distancia, o mano que no se ve.
+
+## Antes y ahora
+
+Las 4 personas, 14 609 intentos. **Incluye a las 2 con las que se eligió,** así que es algo más optimista que la cifra de arriba.
+
+| Cuadros/s | Acierto antes | Acierto ahora | 0,5 s o más, antes | 0,5 s o más, ahora | Sin seña detectada |
+|---|---|---|---|---|---|
+| 30 | 62,0 [53,0 a 74,6] | 70,1 [60,9 a 80,4] | 69,3 | 73,9 [64,0 a 84,1] | 13 → 0,1 % |
+| **15** | **56,9 [47,0 a 70,8]** | **66,9 [58,0 a 78,1]** | **65,2** | **71,7 [61,7 a 82,6]** | 18 → 2 % |
+| 8 | 49,9 [40,2 a 64,1] | 62,8 [54,4 a 74,6] | 58,5 | 69,0 [59,8 a 81,0] | 27 → 6 % |
+
+- **El techo de M2 es 72,6 %,** el intento entero sin la app. A 30 cuadros por segundo quedan 2,5 puntos hasta él; a 15, 5,7.
+- **Aceptación equivocada a 15:** parecidas, de 1,5 a 1,8 %; cualquiera, 0,1 % igual.
+- **De las 205 señas, 202 suben, 2 quedan igual y una baja:** BROWN, 1 punto. Siguen bajo 35 %: THERE (14), HEAR (21), GO, FAST, CLOUD, AFTER y QUIET.
+
+## Cada candidata
+
+Puntos de acierto a 15 cuadros por segundo. "Elige" y "comprueba" son las dos mitades de personas; una descartada al elegir no llegó a comprobarse.
+
+| Candidata (§6 de N03) | Elige | Comprueba | Decisión |
+|---|---|---|---|
+| **Rejilla** que no borra (nueva, de N02) | +4,6 [4,4 a 4,8] | +7,8 [7,3 a 8,5] | **Adoptada** |
+| **Fin de la seña:** leer lo que no abrió ningún tramo | +1,8 [1,1 a 2,5] | +3,4 [1,7 a 5,8] | **Adoptada** |
+| Las dos juntas | +7,1 [6,3 a 8,1] | **+13,2 [9,9 a 17,9]** | |
+| Fin de la seña: un tramo muy corto no termina el intento | 0,0 | — | Descartada: no cambia nada |
+| Fin de la seña: esperar 5, 9 o 15 cuadros por si la mano vuelve | +0,1 · +0,1 · +0,3 | — | Descartada: retrasa cada respuesta hasta 0,5 s |
+| Rellenar huecos de la mano de 6, 9 o 15 cuadros | −0,1 · 0,0 · 0,0 | — | Descartada |
+| **Regla (R4):** vale la seña pedida con p ≥ 0,15 | +2,3 [1,7 a 3,0] | +2,1 [1,6 a 2,4] | **Descartada por poco** (abajo) |
+| **Mirar de cerca (R1)**, cámara de hoy | −4,2 y −16,7 | — | Descartada |
+| Mirar de cerca, cámara de 1 920 | +4,2 y −4,2 | — | Descartada |
+| Perder menos la mano: bajar la confianza de MediaPipe a 0,3 o 0,1 | 0,0 | — | Descartada: da los mismos puntos, bit a bit |
+| **Lectura especial (R2)** | +0,05 | — | Descartada en N02. El paquete tampoco la define |
+| **Dos procesos de visión** | +1,3 [0,0 a 3,9], en PopSign | +1,8 de 17 a 25 cuadros/s; +3,9 de 8 a 12 | **Adoptada** (abajo) |
+| Avatar quieto mientras se firma | +11 y +15 % de cuadros | — | Descartada: hacía falta 25 % |
+
+"Mirar de cerca" se midió con 48 videos de PopSign, con los hombros al 20 y al 13 % del ancho. El primer valor es siempre el del 20 %.
+
+**La regla de verificación.** Sola cumplía. Encima de lo demás sumaba 3,1 puntos, pero la aceptación de parecidas subía 1,05 en total y el límite, fijado antes, es 1. Sin ella sube 0,57. Quien la quiera debe decidir ese límite, no repetir la medida.
+
+**PopSign, con el video entero:** +3,2 [0,7 a 6,3]. Con los hombros al 30 % del ancho, en las mismas personas, −0,6: 76,9 y 76,3 %. La mejora no aparece en todas partes.
+
+## Qué frena a la cámara
+
+Holistic tarda unos 70 ms por cuadro, y 115 sin tarjeta gráfica, y los procesaba de uno en uno. Con dos procesos salen más por segundo, aunque cada uno tarde lo mismo.
+
+| App completa en Chromium | Antes | Con dos procesos |
+|---|---|---|
+| Con tarjeta gráfica, cuadros/s (dos sesiones) | 17,3 · 12,8 | 25,2 · 20,3 |
+| Sin tarjeta gráfica, cuadros/s | 7,6 · 7,7 | 12,1 · 13,2 |
+| Tiempo de decisión, con tarjeta gráfica | 17 · 20 ms | 15 · 17 ms |
+| Memoria de la página, con y sin tarjeta gráfica | 1 030 · 1 380 MB | 1 170 · 1 580 MB |
+
+- **Lo que da en acierto,** en la mitad que comprueba: de 8 a 12 cuadros por segundo, +3,9; de 17 a 25, +1,8.
+- **De 17 a 25 no consta que ayude en los intentos de 0,5 s o más:** +0,8 [−0,8 a 1,4]. Donde más sirve es en un equipo lento.
+- **Turnarse no estropea el seguimiento:** en PopSign, dos extractores a 30 aciertan 76,9 % y uno solo a 15, 76,3 %.
+- Sin tarjeta gráfica, la decisión ya tardaba unos 80 ms antes de N03. Sigue igual.
+
+## Decir qué corregir
+
+Antes de empezar o en pausa, si las manos se van a salir del cuadro, la app avisa y deja practicar igual. Y si una seña no sale y la imagen lo explica, dice eso en vez de "se parecía a otra".
+
+| Videos de PopSign, mitad que comprueba | Con aviso |
+|---|---|
+| Un hombro en el borde | 90 % |
+| Muy abajo en el cuadro | 100 % |
+| Bien encuadrados (hombros al 30, 20 y 13 %) | 0 % |
+| Video entero, vertical | 0 % |
+
+El último dato salió de un ajuste posterior: al principio avisaba en el 21 %, sin que esas personas acertaran menos (D-PN-14.23).
+
+La mano falta en más de la mitad de la seña en el 52 % de los fallos y en el 15 % de los aciertos: por eso el mensaje dice que la cámara la perdió, no que la seña estuviera mal.
+
+## Qué no cubre N03
+
+- **Una persona real frente a su webcam.** `pn/uso/` sigue vacío.
+- **Gestos que no son señas.** Los datos no traen ninguno. Leer lo que el segmentador no detectó podría aceptar alguno; por eso solo cuenta si M2 pone primera la seña pedida.
+- **Equipos con menos de 8 núcleos o poca memoria.** Con menos de 8 sigue un solo proceso; con 8 en un portátil no se probó.
+- **La mano perdida sigue siendo lo que más pesa:** 17,4 puntos a 8 cuadros por segundo. Ningún cambio probado logra que MediaPipe la vea más.
+- **El error a propósito "mitad de los cuadros" ya casi no baja el acierto** (−2,7, y D-PN-13 pedía 5). La app aguanta mejor los cuadros perdidos; con `--antes`, el banco lo sigue notando.
+
+## Qué conviene después
+
+1. **N10, enseñarle a M2 a aguantar manos y cuadros perdidos.** A 30 cuadros por segundo la app está a 2,5 puntos de lo que M2 puede dar.
+2. **15 minutos de uso real,** antes de tocar nada más del camino.
+
+# N02: el diagnóstico, con la app de antes
+
+Todo lo que sigue describe la app antes de N03.
 
 ## En resumen
 
@@ -156,11 +255,17 @@ NIGHT da 26 % en asl-signs y 89 % en PopSign, y BOOK, 32 % y 80 %. La fuente cam
 ```bash
 /home/seven/asl/.venv/bin/python tools/audit/palabras_datos.py            # puntos de validación, fuera de git (~10 s)
 /home/seven/asl/.venv/bin/python tools/audit/palabras_video.py            # distancia y encuadre: Holistic sobre PopSign (~10 min)
-pnpm audit:words                                                          # muestra fija de 820 intentos (~1 min)
-pnpm audit:words --completo                                               # todo; escribe palabras_medidas.json (~7 min)
+pnpm audit:words                                                          # la app de hoy: muestra fija de 820 intentos (~1 min)
+pnpm audit:words --completo                                               # todo; escribe palabras_hoy.json (~8 min)
+pnpm audit:words --completo --antes                                       # la app de N02; escribe palabras_medidas.json
+node tools/audit/palabras.mjs --n03 comprueba --solo 15-antes,15-keep+rescue3   # N03: cada ajuste por su nombre (~2 min)
+node tools/audit/cargador.mjs palabras_n03.ts tabla comprueba keep,rescue3      # la regla de adopción, con todas las combinaciones
+/home/seven/asl/.venv/bin/python tools/audit/palabras_cerca.py --mitad elige    # N03: lo que necesita imagen (~40 min)
 /home/seven/asl/.venv/bin/python tools/audit/palabras_datos.py --acuerdo tools/audit/out/palabras/completo      # contra el volcado de v4
 node tools/audit/palabras_navegador.mjs                                   # Chromium de verdad (~4 min); con --por-grupo 0, solo R5
 node tools/audit/cargador.mjs palabras_comprobar.ts navegador <carpeta>   # el banco repite lo que hizo Chromium
 ```
+
+Lo descartado al elegir se midió con el motor del commit `38c210a` y sus cambios previos, que ya no están en el código: los nombres `short`, `wait` y `fill` no se pueden repetir hoy. Las cifras quedan en `palabras_n03.json`.
 
 El uso de `fases` y `juntar` está al inicio de `apps/web/audit/palabras_comprobar.ts`.

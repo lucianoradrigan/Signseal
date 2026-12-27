@@ -1,21 +1,22 @@
 import { expect, type Page, test } from "@playwright/test";
+import { execSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 /**
- * Cuadros por segundo de Word practice con la app completa (D-PN-14, puntos 7 y 8): cámara falsa con el video de BOOK (PopSign, CC BY 4.0), avatar dibujándose y
+ * Cuadros por segundo de Word practice con la app completa (D-PN-14, punto 7): cámara falsa con el video de BOOK (PopSign, CC BY 4.0), avatar dibujándose y
  * M2 de verdad. Cada variante cambia `lib/wordTuning.ts` al servirlo; se alternan para que la carga de la máquina les toque igual. Solo números.
  *   SIGNSEAL_PERF_PALABRAS=<archivo.jsonl> VARIANTES=antes,dos VUELTAS=3 GPU=0 npx playwright test perf_palabras --project=people
  */
-const uno = { engine: "WORDS_NOW", lanes: 1, quiet: false }, VARIANTES: Record<string, typeof uno> = { antes: { ...uno, engine: "WORDS_BEFORE" }, uno, dos: { ...uno, lanes: 2 }, quieto: { ...uno, quiet: true }, ambos: { ...uno, lanes: 2, quiet: true } };
-const pedidas = (process.env.VARIANTES ?? "antes,uno,dos,quieto,ambos").split(","), vueltas = +(process.env.VUELTAS ?? 1), SEG = +(process.env.SEGUNDOS ?? 14), gpu = process.env.GPU !== "0";
+const uno = { engine: "WORDS_NOW", lanes: 1 }, VARIANTES: Record<string, typeof uno> = { antes: { ...uno, engine: "WORDS_BEFORE" }, uno, dos: { ...uno, lanes: 2 } };
+const pedidas = (process.env.VARIANTES ?? "antes,dos").split(","), vueltas = +(process.env.VUELTAS ?? 1), SEG = +(process.env.SEGUNDOS ?? 14), gpu = process.env.GPU !== "0";
 const fake = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${path.join(process.env.SIGNSEAL_E2E_TMP!, "camera.y4m")}`];
 
 async function medir(page: Page, v: string) {
-  const { engine, lanes, quiet } = VARIANTES[v];
+  const { engine, lanes } = VARIANTES[v];
   await page.route("**/src/lib/wordTuning.ts*", async (r) => {
-    const res = await r.fetch(), t = await res.text(), n = t.replace(/export const wordTuning = [\s\S]*?;\n/, `export const wordTuning = () => ({ engine: ${engine}, lanes: ${lanes}, quiet: ${quiet}, advice: true });\n`);
+    const res = await r.fetch(), t = await res.text(), n = t.replace(/export const wordTuning = [\s\S]*?;\n/, `export const wordTuning = () => ({ engine: ${engine}, lanes: ${lanes}, advice: true });\n`);
     if (n === t) throw new Error("wordTuning cambió de forma: la variante no se aplicó");
     await r.fulfill({ response: res, body: n });
   });
@@ -41,8 +42,10 @@ async function medir(page: Page, v: string) {
   });
 }
 test.use({ launchOptions: { args: [...fake, ...(gpu ? ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] : [])] } });
+/** memoria del proceso de la página, con sus workers: la de MediaPipe no está en `performance.memory` */
+const proceso = () => Math.round(Math.max(...execSync("ps -eo rss=,args=").toString().split("\n").filter((l) => /ms-playwright.*--type=renderer/.test(l)).map((l) => parseInt(l))) / 1024);
 for (let k = 0; k < vueltas; k++) for (const v of k % 2 ? [...pedidas].reverse() : pedidas) test(`${v}, vuelta ${k + 1}, ${gpu ? "con" : "sin"} tarjeta gráfica`, async ({ page }) => {
-  const r = { variante: v, gpu, vuelta: k + 1, ...(await medir(page, v)), carga: +os.loadavg()[0].toFixed(2) };
+  const r = { variante: v, gpu, vuelta: k + 1, ...(await medir(page, v)), proceso_mb: proceso(), carga: +os.loadavg()[0].toFixed(2) };
   console.log(JSON.stringify(r)); if (process.env.SIGNSEAL_PERF_PALABRAS) appendFileSync(process.env.SIGNSEAL_PERF_PALABRAS, JSON.stringify(r) + "\n");
   expect(r.fps).toBeGreaterThan(0);
 });

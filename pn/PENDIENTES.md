@@ -19,9 +19,11 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **Los tiempos de cada número no están en git** (N01, D-PN-11), porque salen de videos con derechos reservados. Para cambiarlo, copia `/mnt/datos/asl-datset/derived/numeros/fuentes.json` a `pn/`.
 - **La muestra `test` de PopSign no decide nada** (N01, D-PN-12). Para usarla también, edita D-PN-12 en `docs/audit/DECISION_LOG.md` antes de N02.
 - **Los clips de menos de 0,5 s se informan aparte** (N02, D-PN-13.21). Es una decisión tomada después de ver los resultados. La cifra principal sigue siendo con todos, y N03 debe mejorar en las dos cuentas. Para quitarla, borra el punto 21 antes de N03.
-- **Nada de la app cambió en N02.** El defecto de la rejilla (`packages/vision/src/resample.ts`) queda medido, sin corregir: le toca a N03.
+- **Word practice reconoce distinto desde N03** (D-PN-14). Para comparar, abre `/practice/words?palabras=antes`: apaga todo y se recuerda en la pestaña; con `?palabras=ahora` vuelve. Para dejarlo apagado siempre, pon `WORDS_BEFORE`, `lanes: 1` y `advice: false` en la última línea de `apps/web/src/lib/wordTuning.ts`.
+- **La regla de aceptar más quedó fuera por 0,05 puntos** (N03, D-PN-14.21). Daría 3 puntos más de acierto, y la app aceptaría una seña parecida el 2,4 % de las veces en vez del 1,9 % (antes de N03, 1,3 %). El límite era tuyo (§4.1: 1 punto) y no lo moví. Si prefieres aceptar más, dilo y se añade: es una línea.
+- **Dos procesos de visión en equipos con 8 núcleos o más** (N03). Dan entre 46 y 71 % más cuadros por segundo y usan 140 a 200 MB más. Si tu computador se calienta o va lento, cambia `lanes()` por `1` en ese mismo archivo.
 
 ## Para tener en cuenta
 
-- **Mientras tanto, para que Word practice te entienda mejor** (N02): deja los dos hombros y espacio debajo de las manos dentro del cuadro. La app todavía no avisa cuando las manos quedan fuera. Estar algo lejos importa mucho menos.
+- **Para que Word practice te entienda mejor** (N02): deja los dos hombros y espacio debajo de las manos dentro del cuadro. Desde N03 la app avisa si no es así. Estar algo lejos importa mucho menos.
 - **Otro proyecto ocupaba el procesador durante las medidas de rendimiento** (N01). Las letras dieron 13 cuadros por segundo; el informe anterior dio 24. El código es el mismo y la carga es la causa probable, sin comprobar. Si la máquina está libre, las cifras de N03 y N11 serán más fiables.

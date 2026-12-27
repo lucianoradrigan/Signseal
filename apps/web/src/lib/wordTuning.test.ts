@@ -9,7 +9,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("?palabras=antes deja todo como estaba hasta N02 y se recuerda en la pestaña; con otro valor vuelve", () => {
   expect(wordsBefore("")).toBe(false); expect(wordsBefore("?palabras=antes")).toBe(true); expect(wordsBefore("?sign=x")).toBe(true);
-  vi.stubGlobal("location", { search: "" }); expect(wordTuning()).toEqual({ engine: WORDS_BEFORE, lanes: 1, quiet: false, advice: false });
+  vi.stubGlobal("location", { search: "" }); expect(wordTuning()).toEqual({ engine: WORDS_BEFORE, lanes: 1, advice: false });
   expect(wordsBefore("?palabras=ahora")).toBe(false); expect(wordsBefore("")).toBe(false); expect(wordTuning().engine).not.toEqual(WORDS_BEFORE);
 });
 it("si el navegador no deja guardar, el parámetro vale igual para esa carga", () => {

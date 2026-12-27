@@ -45,16 +45,3 @@ test("?palabras=antes lo apaga todo y se recuerda en la pestaña; con otro valor
   await page.goto("/practice/words"); await page.waitForFunction(() => !!window.__signsealBody); await hacer(page, "reposo", { x: 0.39 }); await page.waitForTimeout(2000); await expect(consejo(page)).toHaveCount(0);
   await page.goto("/practice/words?palabras=ahora"); await page.waitForFunction(() => !!window.__signsealBody); await hacer(page, "reposo", { x: 0.39 }); await expect(consejo(page)).toBeVisible();
 });
-
-for (const antes of [false, true]) test(antes ? "con ?palabras=antes el avatar sigue moviéndose mientras se firma" : "sin tarjeta gráfica, el avatar se queda quieto mientras se firma y después sigue", async ({ page }) => {
-  await page.addInitScript(() => {
-    const V = window as unknown as { __dibujos: { firmando: number; todos: number } }, P = WebGL2RenderingContext.prototype, d = P.drawElements; V.__dibujos = { firmando: 0, todos: 0 };
-    P.drawElements = function (...x) { V.__dibujos.todos++; if (/^Watching/.test(document.querySelector("[data-testid=stage-state]")?.textContent ?? "")) V.__dibujos.firmando++; d.apply(this, x); };
-  });
-  const ver = () => page.evaluate(() => (window as unknown as { __dibujos: { firmando: number; todos: number } }).__dibujos);
-  await abrirSenas(page, { ruta: antes ? `${BOOK}&palabras=antes` : BOOK }); await expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
-  await page.getByTestId("start").click(); await buscando(page); await page.waitForTimeout(1500);                              // para que note que dibujar le cuesta
-  await hacer(page, { sena: "milk" }); await expect(devuelve(page)).toBeVisible(); const { firmando, todos } = await ver();
-  if (antes) expect(firmando).toBeGreaterThan(20); else expect(firmando).toBeLessThan(10);                                   // un cuadro son varios dibujos
-  await expect.poll(async () => (await ver()).todos, { timeout: 20_000 }).toBeGreaterThan(todos);
-});

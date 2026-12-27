@@ -1606,6 +1606,13 @@ Diferencias en puntos de acierto a 15 cuadros por segundo, 7 722 intentos, 2 per
 23. **Avisos de encuadre:** 90 % y 100 % de los mal encuadrados, 0 % de los que están bien. Cumplen.
     **Un cambio posterior a la comprobación:** también salían en el 21 % de los videos completos de esta mitad, que son verticales; la persona llena el ancho y acierta casi igual (83 y 88 %). Ahora el aviso del borde pide además más de un ancho de hombros libre al otro lado.
     El límite sale de la mitad que elige: 2,25 o más en los videos corridos, 0,54 en el único completo con aviso. Con eso baja al 0 %, y lo demás no cambia. No toca ninguna decisión de la app.
+24. **Mirar de cerca (R1): descartado.** En la mitad que elige, 48 videos. Con la cámara de hoy pierde 4,2 puntos al 20 % de ancho de hombros y 16,7 al 13 %; con una de 1 920, +4,2 y −4,2. La persona quieta no tiembla más. No llega al punto 11.
+25. **Dos procesos de visión: se adoptan,** si el equipo tiene 8 núcleos o más.
+    - (i) Con tarjeta gráfica, de 17,3 a 25,2 cuadros por segundo; sin ella, de 7,6 a 12,1. En otra sesión, con la máquina más ocupada, de 12,8 a 20,3 y de 7,7 a 13,2. Tiempo de decisión con tarjeta: mediana de 17 ms antes y 15 después.
+    - (ii) En PopSign, dos extractores a 30 aciertan 76,9 % y uno a 15, 76,3 %.
+    - (iii) En asl-signs, de 17 a 25: +1,8 [1,8 a 1,8]; de 8 a 12: +3,9 [3,9 a 4,0]. Parecidas, +0,03 y −0,01. La seña que más pierde, −13 y −14: cumple por poco.
+    - **Con tarjeta gráfica no consta que sirva en los intentos de 0,5 s o más:** +0,8 [−0,8 a 1,4]. De 8 a 12 sí: +2,9 [0,6 a 3,8]. El punto 21 de D-PN-13 pide eso a 15 cuadros por segundo; el punto 7 de aquí, escrito antes de medir, no lo pedía. Se adopta con esa salvedad.
+26. **Avatar quieto: descartado.** Sin tarjeta gráfica sumó 15 % y 11 % de cuadros en dos sesiones, y hacía falta 25. Con dos procesos no añade nada.
 
 ## Umbrales
 
