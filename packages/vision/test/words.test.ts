@@ -5,7 +5,7 @@ import { handsUp } from "../src/framing";
 import type { VisionOut } from "../src/protocol";
 import type { Runtime } from "../src/runtime";
 import { Meter } from "../src/telemetry";
-import { accepts, type WordResultEv, WORDS_BEFORE, WordsEngine, type WordsFrame, type WordsTuning } from "../src/words";
+import { type WordResultEv, WORDS_BEFORE, WordsEngine, type WordsFrame, type WordsTuning } from "../src/words";
 
 const W = 960, H = 540, L = 53, R = 54;
 /** cara y hombros quietos; `mano`: dónde está la muñeca derecha, o null si no se ve */
@@ -91,15 +91,5 @@ describe("cambios de N03 (D-PN-14)", () => {
   });
   it("lo que responde M2 después de una pausa tampoco cuenta", async () => {
     const m = motor(true, { rescue: 3 }); m.e.begin(7, 1); await m.dar(QUIETA); m.e.cancel(); await m.soltar(); expect(m.res).toEqual([]);
-  });
-  it("la seña pedida también vale con probabilidad suficiente, y la primera vale siempre", async () => {
-    const pedir = async (t: number, accept: number) => { const m = motor(false, { accept }); m.e.begin(t, 1); await m.dar([...veces(10, ABAJO), ...SENA]); return m.res[0].decision; };
-    const p = 0.1 / 205;                                                     // lo que M2 de mentira da a todas menos la 7, con 0,9
-    expect((await pedir(9, 0)).resultado).toBe("se_parecio_a_otra");
-    expect(await pedir(9, p / 2)).toMatchObject({ resultado: "correcto", parecida: null });
-    expect((await pedir(9, 2 * p)).resultado).toBe("se_parecio_a_otra");
-    expect((await pedir(7, 1)).resultado).toBe("correcto");
-    // si M2 cree más que no fue ninguna seña, no vale
-    const q = new Float32Array(206); q[3] = 0.4; q[9] = 0.2; q[205] = 0.3; expect(accepts(0.15, q, 9, 205)).toBe(false); q[205] = 0.1; expect(accepts(0.15, q, 9, 205)).toBe(true); expect(accepts(0.15, q, 4, 205)).toBe(false);
   });
 });

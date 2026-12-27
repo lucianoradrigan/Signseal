@@ -28,6 +28,20 @@ export function roomTracker() {
   };
 }
 
+/**
+ * Cuándo se queda quieto el avatar (D-PN-14): desde que la seña empieza hasta que hay respuesta, o 1 s después si no la hubo. Si volviera a dibujarse al bajar
+ * la mano, sin tarjeta gráfica le quitaría el turno a M2 justo cuando decide.
+ */
+export function useStill(attempting: boolean, signing: boolean): boolean {
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    if (signing) { setStill(true); return; }
+    const id = setTimeout(() => setStill(false), 1000);
+    return () => clearTimeout(id);
+  }, [signing]);
+  return attempting && (signing || still);
+}
+
 /** Crea el motor de palabras cuando el runtime y la cámara están listos. `frame`, para mostrar; `seen` cambia con la persona, no con cada cuadro. */
 export function useWordsEngine(r: ReturnType<typeof useRuntime>) {
   const hand = useSettings((s) => s.dominantHand);

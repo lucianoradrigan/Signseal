@@ -5,7 +5,7 @@ import path from "node:path";
 import { acierta, aceptaCualquiera, aceptaParecidas, CAUSAS, causa, diferencia, type Fila, media, medidas, parecidas, parecidasCruzadas, puesto, type Regla, type Valor } from "./palabras_medidas";
 import { CORTO } from "./palabras";
 import { framingHolistic } from "@signseal/vision";
-import { CLASES, fuente, lector, manifiesto, NADA, PAQUETE } from "./palabras_motor";
+import { APP, CLASES, fuente, lector, manifiesto, NADA, PAQUETE } from "./palabras_motor";
 
 export interface Extra extends Fila { seg: [number, number] | null; sinMano: number; alt?: Float32Array }
 const r4 = (x: number) => +x.toFixed(4);
@@ -113,7 +113,7 @@ export default async function main([dir, salida]: string[]) {
   for (const n of ["pop_d30", "pop_d20", "pop_d13", "pop_corrida", "pop_baja"].filter((x) => nombres.includes(x))) (popsign[`${n}.m30`] as Record<string, unknown>).dif_con_video_entero = dif(ref, P(n, "m30"));
   for (const n of nombres.filter((x) => popsign[`${x}.m30`])) (popsign[`${n}.m30`] as Record<string, unknown>).la_app_avisa_en = avisa(n);
 
-  const R = { fecha: new Date().toISOString().slice(0, 10), criterios: "D-PN-13", modelo_sha256: createHash("sha256").update(readFileSync(path.join(PAQUETE, "modelos/m2_palabras_v4.onnx"))).digest("hex"),
+  const R = { fecha: new Date().toISOString().slice(0, 10), criterios: "D-PN-13", cambios_n03: APP, modelo_sha256: createHash("sha256").update(readFileSync(path.join(PAQUETE, "modelos/m2_palabras_v4.onnx"))).digest("hex"),
     aviso: "En validación, con 4 personas que ya se usaron al ajustar M2: cifras optimistas. Intervalos del 95 % por personas.", intentos: m15.length,
     dorados: existsSync(path.join(dir, "dorados.json")) ? JSON.parse(readFileSync(path.join(dir, "dorados.json"), "utf8")) : null, condiciones, cortes, etapas, sensibilidad, lectura_posterior: { por_duracion: duracion, desde_medio_segundo, mano_perdida: mano }, errores, causas, puestos_con_el_intento_entero: puestos, potencial_solo_mitad_que_elige: potencial, popsign, senas };
   writeFileSync(salida, JSON.stringify(R, null, 1));

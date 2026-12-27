@@ -28,17 +28,20 @@ export function handsUp(f: Float32Array, w: number, h: number): boolean {
 }
 
 /**
- * Encuadre que deja practicar, pero por el que se pierde la mano (D-PN-14). `edge`: un hombro casi en el borde. `low`: queda poco sitio debajo de los
+ * Encuadre que deja practicar, pero por el que se pierde la mano (D-PN-14). `edge`: un hombro casi en el borde y sitio de sobra al otro lado. `low`: queda poco sitio debajo de los
  * hombros, que es donde van las manos. En PopSign, con un hombro en el borde se perdían 28 puntos de acierto y con la persona muy abajo, 15.
  * MediaPipe da los hombros aunque queden fuera: lo que se mira es dónde están, no si se ven.
  */
 export type RoomIssue = "edge" | "low";
 /** lo que tiene que quedar entre el hombro y el borde, y debajo de los hombros, en anchos de hombros */
 const SIDE = 0.2, BELOW = 0.45;
+/** Lo que hay al otro lado cuando de verdad está corrida: 2,2 o más. Quien llena un cuadro vertical, con un celular, deja menos de 1 y acierta igual. */
+const FREE = 1;
 export function roomIssue(f: Float32Array, w: number, h: number): RoomIssue | null {
   const l = (42 + 11) * 4, r = (42 + 12) * 4, a = w / h, sw = Math.hypot((f[l] - f[r]) * a, f[l + 1] - f[r + 1]);
   if (!(sw > 0)) return null;
-  if (Math.min(f[l], f[r], 1 - f[l], 1 - f[r]) * a < SIDE * sw) return "edge";
+  const left = Math.min(f[l], f[r]) * a, right = (1 - Math.max(f[l], f[r])) * a;
+  if (Math.min(left, right) < SIDE * sw && Math.max(left, right) > FREE * sw) return "edge";
   return 1 - (f[l + 1] + f[r + 1]) / 2 < BELOW * sw ? "low" : null;
 }
 

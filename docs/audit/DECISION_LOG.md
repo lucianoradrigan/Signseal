@@ -1598,6 +1598,15 @@ Diferencias en puntos de acierto a 15 cuadros por segundo, 7 722 intentos, 2 per
 19. **Perder menos la mano:** `minHandLandmarksConfidence` en 0,3 y 0,1 da los mismos puntos, bit a bit, en los 157 videos. Solo algo cambia al subirla a 0,99. **Descartada.**
 20. **Avisos de encuadre:** salen si el hombro queda a menos de 0,2 anchos de hombros del borde, o si debajo de los hombros quedan menos de 0,45, en más de 20 de los últimos 30 cuadros. En esta mitad avisan en 98 % y 100 % de los videos mal encuadrados y en 0 % de los que están bien.
 
+**Comprobado una vez (2026-12-26), sobre el commit `38c210a`**
+
+21. **La regla de verificación no se adopta.** Las tres juntas suben la aceptación de parecidas 1,05 puntos, y el límite es 1. Se quita la última, como dice el punto 12. Sola cumplía (+2,1 [1,6 a 2,4]; parecidas +0,41), y encima de las otras daba 3,1 puntos de acierto.
+22. **La rejilla y la lectura sin tramo se adoptan.** Solas: +7,8 [7,3 a 8,5] y +3,4 [1,7 a 5,8]. Juntas: **de 50,2 a 63,4 %, +13,2 [9,9 a 17,9]**; en los intentos de 0,5 s o más, +8,5 [7,2 a 8,9]. Parecidas, +0,57; cualquiera, +0,04; la seña que más pierde, −5.
+    A 30, +10,9; a 8, +16,5. En PopSign, +3,2 [0,7 a 6,3]. A 30 hay una seña que pierde 13 puntos: el límite de 15 solo rige a 15 cuadros por segundo, y tampoco se pasa.
+23. **Avisos de encuadre:** 90 % y 100 % de los mal encuadrados, 0 % de los que están bien. Cumplen.
+    **Un cambio posterior a la comprobación:** también salían en el 21 % de los videos completos de esta mitad, que son verticales; la persona llena el ancho y acierta casi igual (83 y 88 %). Ahora el aviso del borde pide además más de un ancho de hombros libre al otro lado.
+    El límite sale de la mitad que elige: 2,25 o más en los videos corridos, 0,54 en el único completo con aviso. Con eso baja al 0 %, y lo demás no cambia. No toca ninguna decisión de la app.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

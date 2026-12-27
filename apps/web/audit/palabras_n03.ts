@@ -4,14 +4,16 @@
  *   node tools/audit/cargador.mjs palabras_n03.ts reglas <elige> 15-keep                                      familias de la regla de verificación
  *   node tools/audit/cargador.mjs palabras_n03.ts imagen <mitad> c50:15-keep c30:15-keep,c10:15-keep          extracciones de palabras_cerca.py, con los mismos videos
  *   node tools/audit/cargador.mjs palabras_n03.ts tabla <mitad> keep,rescue3 [popsign]                        cada cambio solo y sus combinaciones, con y sin la regla nueva
+ *   node tools/audit/cargador.mjs palabras_n03.ts informe docs/audit/palabras_n03.json [cuadros.jsonl]       todo lo anterior en un JSON
  *   node tools/audit/cargador.mjs palabras_n03.ts avisos <mitad>                                              en cuántos videos avisa la app del encuadre
  */
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { accepts, roomIssue } from "@signseal/vision";
+import { roomIssue } from "@signseal/vision";
 import { roomTracker } from "@/lib/useWords";
 import { CORTO } from "./palabras";
 import { aceptaCualquiera, aceptaParecidas, acierta, type Fila, hoy, media, parecidas, type Regla, type Valor } from "./palabras_medidas";
-import { ACEPTA, conMano, fuente, lector, NADA } from "./palabras_motor";
+import { conMano, fuente, lector, NADA } from "./palabras_motor";
 import { type Extra, leer } from "./palabras_resumen";
 
 const OUT = path.resolve(process.env.SIGNSEAL_WEB ?? ".", "../../tools/audit/out/palabras");
@@ -45,28 +47,32 @@ function manosDe(src: string, mitad: string) {
   }
   L.cerrar(); return { sin: sin / n, abajo, falsas };
 }
-function imagen(mitad: string, base: string, lista: string) {
-  const dir = path.join(OUT, `n03_${mitad}`), de = (x: string) => { const [c, cond] = x.split(":"), src = c.includes("_") || c === "popsign" ? c : `n03_${c}_${mitad}`; return { src, f: leer(dir, src, cond), it: fuente(src).items }; };
-  const nombre = (x: string) => { const { src } = de(x), m = manosDe(src, mitad); return `sin mano ${(m.sin * 100).toFixed(1)} %  manos en reposo ${m.falsas}/${m.abajo}`; };
+function imagen(mitad: string, base: string, lista: string): Record<string, unknown> {
+  const dir = path.join(OUT, `n03_${mitad}`), de = (x: string) => { const [c, cond] = x.split(":"), src = c.startsWith("pop") ? c : `n03_${c}_${mitad}`; return { src, f: leer(dir, src, cond), it: fuente(src).items }; };
+  const nombre = (x: string) => { const { src } = de(x), m = manosDe(src, mitad); return `sin mano ${(m.sin * 100).toFixed(1)} %  manos en reposo ${m.falsas}/${m.abajo}`; }, out: Record<string, unknown> = {};
   const A = de(base), porId = new Map(A.f.map((f) => [A.it[f.i].id, f])); console.log(`${base}: ${pc(media(A.f.map((f) => ({ persona: f.persona, x: acierta(f) }))))} n = ${A.f.length}  ${nombre(base)}`);
   for (const x of lista.split(",")) {
     const B = de(x), par = B.f.map((f) => ({ f, a: porId.get(B.it[f.i].id) })).filter((q) => q.a), d = media(par.map(({ f, a }) => ({ persona: f.persona, x: acierta(f) - acierta(a!) }))), igual = media(par.map(({ a }) => ({ persona: a!.persona, x: acierta(a!) })));
     const gana = par.filter(({ f, a }) => acierta(f) > acierta(a!)).length, pierde = par.filter(({ f, a }) => acierta(f) < acierta(a!)).length;
+    out[`${base} → ${x}`] = { de: igual.v, dif: d, gana, pierde, sin_mano: [manosDe(de(base).src, mitad).sin, manosDe(B.src, mitad).sin] };
     console.log(x.padEnd(28), `de ${(igual.v * 100).toFixed(1)} a ${((igual.v + d.v) * 100).toFixed(1)}  dif ${pc(d)}  n = ${par.length}  +${gana} −${pierde}`.padEnd(70), `cualq. ${n1(media(par.map(({ f, a }) => ({ persona: f.persona, x: aceptaCualquiera(f) - aceptaCualquiera(a!) }))).v)}  ${nombre(x)}`);
   }
+  return out;
 }
 
 /** Avisos de encuadre de la app sobre videos enteros: en cuántos sale alguno (D-PN-14, "Decir qué corregir"). */
 function avisos(mitad: string) {
+  const out: Record<string, { n: number; con_aviso: number }> = {};
   for (const src of ["pop_corrida", "pop_baja", "pop_d30", "pop_d20", "pop_d13", "popsign"]) {
     const F = fuente(src), L = lector(src), n: Record<string, number> = {}; let t = 0;
     for (const it of F.items) if (it.mitad === mitad) { const ve = roomTracker(), dichos = new Set(L.leer(it).map((f) => ve({ room: roomIssue(f, F.w, F.h) }))); t++; for (const d of dichos) if (d) n[d] = (n[d] ?? 0) + 1; if (dichos.size > 1 || !dichos.has(null)) n.alguno = (n.alguno ?? 0) + 1; }
-    L.cerrar(); console.log(src.padEnd(14), `n = ${t}  con aviso ${(((n.alguno ?? 0) / t) * 100).toFixed(1)} %`, JSON.stringify(n));
+    L.cerrar(); out[src] = { n: t, con_aviso: (n.alguno ?? 0) / t }; console.log(src.padEnd(14), `n = ${t}  con aviso ${(((n.alguno ?? 0) / t) * 100).toFixed(1)} %`, JSON.stringify(n));
   }
+  return out;
 }
 
-/** La regla de hoy, o la que se eligió (D-PN-14.16), sobre las probabilidades de siempre. */
-export const conRegla: Regla = (p, o) => hoy(p, o) || accepts(ACEPTA, p, o, NADA);
+/** La regla que se eligió y no pasó la comprobación (D-PN-14.16 y .21): además de la primera, la seña pedida con p ≥ 0,15 si NADA no la supera. */
+export const conRegla: Regla = (p, o) => hoy(p, o) || (p[o] >= 0.15 && p[o] >= p[NADA]);
 /**
  * Todo junto: cada cambio solo y sus combinaciones, contra la app hasta N02, y si cumple D-PN-13.12 y .13. `cambios`: los del motor, separados por comas; la regla no cambia ningún punto,
  * así que se aplica a las mismas lecturas.
@@ -87,9 +93,28 @@ function tabla(mitad: string, cambios: string, src: string) {
   return out;
 }
 
+/** Todas las cifras de N03 en un JSON, sin puntos ni imágenes. Las corridas de cada cosa están en `tools/audit/out/palabras/n03_*`. */
+function informe(salida: string, fps?: string) {
+  const red = (_: string, v: unknown) => (typeof v === "number" ? +v.toFixed(4) : v), hay = (m: string, src: string) => existsSync(path.join(OUT, `n03_${m}`)) && readdirSync(path.join(OUT, `n03_${m}`)).some((f) => f.startsWith(`${src}.`));
+  const R: Record<string, unknown> = { criterios: "D-PN-14", aviso: "En validación, con 2 personas por mitad en asl-signs y 4 en PopSign: el intervalo del 95 % es casi el rango entre ellas. `regla` no se adoptó." };
+  for (const m of ["elige", "comprueba"]) {
+    const vistas = { "c50:15-antes": ["uno30:30-antes", "dos30:30-antes"], "c50:15-keep+rescue3": ["c30:15-keep+rescue3", "c10:15-keep+rescue3", "uno30:30-keep+rescue3", "dos30:30-keep+rescue3"],
+      "lejos20:15-keep+rescue3": ["lejos20_cerca:15-keep+rescue3", "lejos20_cerca_hd:15-keep+rescue3"], "lejos13:15-keep+rescue3": ["lejos13_cerca:15-keep+rescue3", "lejos13_cerca_hd:15-keep+rescue3"] };
+    const img = Object.assign({}, ...Object.entries(vistas).filter(([b]) => hay(m, `n03_${b.split(":")[0]}_${m}`)).map(([b, l]) => { const q = l.filter((x) => hay(m, `n03_${x.split(":")[0]}_${m}`)); return q.length ? imagen(m, b, q.join(",")) : {}; }));
+    const B = leer(path.join(OUT, `n03_${m}`), "asl_signs", "15-antes");
+    R[m] = { antes_15: media(B.map((f) => ({ persona: f.persona, x: acierta(f) }))), asl_signs: tabla(m, "keep,rescue3", "asl_signs"), popsign: tabla(m, "keep,rescue3", "popsign"), con_imagen: img, avisos: avisos(m) };
+  }
+  // opciones descartadas al elegir: se midieron con el motor de `38c210a^`, antes de quitarlas
+  const dir = path.join(OUT, "n03_elige"), par = lasParecidas("elige"), sueltas = readdirSync(dir).filter((f) => /^asl_signs\.15-.*\.0\.json$/.test(f)).map((f) => f.slice("asl_signs.".length, -".0.json".length)).filter((c) => /short|wait|fill|rescue5/.test(c));
+  R.descartadas_al_elegir = Object.fromEntries(sueltas.map((c) => { const base = c.replace(/\+?(short|wait\d+|fill\d+|rescue5)/, "").replace("15-+", "15-").replace(/-$/, "-antes"); return [c, { contra: base, ...comparar(leer(dir, "asl_signs", base), leer(dir, "asl_signs", c), par, "asl_signs") }]; }));
+  if (fps) R.cuadros_por_segundo = readFileSync(fps, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  writeFileSync(salida, JSON.stringify(R, red, 1) + "\n");
+}
+
 export default async function main([modo, mitad, lista, base = "15-antes", src = "asl_signs"]: string[]) {
-  if (modo === "imagen") return imagen(mitad, lista, base);
-  if (modo === "avisos") return avisos(mitad);
+  if (modo === "informe") return informe(mitad, lista);
+  if (modo === "imagen") return void imagen(mitad, lista, base);
+  if (modo === "avisos") return void avisos(mitad);
   if (modo === "tabla") return void tabla(mitad, lista, base === "15-antes" ? "asl_signs" : base);
   const dir = path.join(OUT, `n03_${mitad}`), de = (c: string) => leer(dir, src, c), par = lasParecidas(mitad), B = de(base);
   if (modo === "comparar") {

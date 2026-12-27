@@ -6,10 +6,10 @@ import path from "node:path";
 /**
  * Cuadros por segundo de Word practice con la app completa (D-PN-14, puntos 7 y 8): cámara falsa con el video de BOOK (PopSign, CC BY 4.0), avatar dibujándose y
  * M2 de verdad. Cada variante cambia `lib/wordTuning.ts` al servirlo; se alternan para que la carga de la máquina les toque igual. Solo números.
- *   SIGNSEAL_PERF_PALABRAS=<archivo.jsonl> VARIANTES=antes,ahora VUELTAS=3 npx playwright test perf_palabras --project=people
+ *   SIGNSEAL_PERF_PALABRAS=<archivo.jsonl> VARIANTES=antes,dos VUELTAS=3 GPU=0 npx playwright test perf_palabras --project=people
  */
 const uno = { engine: "WORDS_NOW", lanes: 1, quiet: false }, VARIANTES: Record<string, typeof uno> = { antes: { ...uno, engine: "WORDS_BEFORE" }, uno, dos: { ...uno, lanes: 2 }, quieto: { ...uno, quiet: true }, ambos: { ...uno, lanes: 2, quiet: true } };
-const pedidas = (process.env.VARIANTES ?? "antes,uno,dos,quieto,ambos").split(","), vueltas = +(process.env.VUELTAS ?? 1), SEG = +(process.env.SEGUNDOS ?? 14);
+const pedidas = (process.env.VARIANTES ?? "antes,uno,dos,quieto,ambos").split(","), vueltas = +(process.env.VUELTAS ?? 1), SEG = +(process.env.SEGUNDOS ?? 14), gpu = process.env.GPU !== "0";
 const fake = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${path.join(process.env.SIGNSEAL_E2E_TMP!, "camera.y4m")}`];
 
 async function medir(page: Page, v: string) {
@@ -40,11 +40,9 @@ async function medir(page: Page, v: string) {
       memoria_mb: Math.round(((performance as any).memory?.usedJSHeapSize ?? 0) / 1e6) };
   });
 }
-for (const gpu of [true, false]) test.describe(gpu ? "con tarjeta gráfica" : "sin tarjeta gráfica", () => {
-  test.use({ launchOptions: { args: [...fake, ...(gpu ? ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] : [])] } });
-  for (let k = 0; k < vueltas; k++) for (const v of k % 2 ? [...pedidas].reverse() : pedidas) test(`${v}, vuelta ${k + 1}`, async ({ page }) => {
-    const r = { variante: v, gpu, vuelta: k + 1, ...(await medir(page, v)), carga: +os.loadavg()[0].toFixed(2) };
-    console.log(JSON.stringify(r)); if (process.env.SIGNSEAL_PERF_PALABRAS) appendFileSync(process.env.SIGNSEAL_PERF_PALABRAS, JSON.stringify(r) + "\n");
-    expect(r.fps).toBeGreaterThan(0);
-  });
+test.use({ launchOptions: { args: [...fake, ...(gpu ? ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] : [])] } });
+for (let k = 0; k < vueltas; k++) for (const v of k % 2 ? [...pedidas].reverse() : pedidas) test(`${v}, vuelta ${k + 1}, ${gpu ? "con" : "sin"} tarjeta gráfica`, async ({ page }) => {
+  const r = { variante: v, gpu, vuelta: k + 1, ...(await medir(page, v)), carga: +os.loadavg()[0].toFixed(2) };
+  console.log(JSON.stringify(r)); if (process.env.SIGNSEAL_PERF_PALABRAS) appendFileSync(process.env.SIGNSEAL_PERF_PALABRAS, JSON.stringify(r) + "\n");
+  expect(r.fps).toBeGreaterThan(0);
 });

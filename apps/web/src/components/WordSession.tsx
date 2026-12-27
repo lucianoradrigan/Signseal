@@ -27,7 +27,7 @@ import { type Sign, templateQuery, useLimitations } from "@/lib/signs";
 import { setHold, wordStage } from "@/lib/stage";
 import { useRuntime } from "@/lib/useRuntime";
 import { isRunning, useSession } from "@/lib/useSession";
-import { useWordsEngine } from "@/lib/useWords";
+import { useStill, useWordsEngine } from "@/lib/useWords";
 import { cn } from "@/lib/utils";
 import { wordTuning } from "@/lib/wordTuning";
 import { WordFeed } from "@/lib/wordFeed";
@@ -57,7 +57,7 @@ export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]
   const listen = useRef<(item: string, id: number) => void>(() => {});
   listen.current = (item, id) => engine?.begin(classes.indexOf(item), id);
   const feed = useMemo(() => new WordFeed(actor, () => act("hand"), (item, id) => listen.current(item, id)), [actor, act]);
-  const [live, setLive] = useState({ lower: false, signing: false }), [handAlert, setHandAlert] = useState(false);
+  const [live, setLive] = useState({ lower: false, signing: false }), [handAlert, setHandAlert] = useState(false), still = useStill(trying, live.signing);
   /** el registro de cada intento, si está activado */
   const [logs, setLogs] = useState<Record<number, string | null>>({});
   useEffect(() => {
@@ -109,7 +109,7 @@ export function WordSession({ cat, signs, first }: { cat: Catalog; signs: Sign[]
       }
       reference={!summary && (
         <div className="space-y-2" data-testid="reference">
-          {clips.length > 0 ? <SignPlayer clips={clips} mirrored={mirrored} compact practice handZoom quiet={live.signing && tuning.quiet} /> : <p className="text-sm text-muted">{tpl?.isError ? t("practice.word.noReference") : "Loading the signer…"}</p>}
+          {clips.length > 0 ? <SignPlayer clips={clips} mirrored={mirrored} compact practice handZoom quiet={still && tuning.quiet} /> : <p className="text-sm text-muted">{tpl?.isError ? t("practice.word.noReference") : "Loading the signer…"}</p>}
           <Badge tone="amber">{t("practice.referenceNote")}</Badge>
         </div>
       )}

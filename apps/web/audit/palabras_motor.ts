@@ -6,7 +6,7 @@ import { closeSync, openSync, readFileSync, readSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fromJson, type Manifest, ONLINE_CONFIG, preprocess, sample96, segmentActivity } from "@signseal/asl-core";
-import { type CameraHandle, type Runtime, TimeResampler, WORDS_BEFORE, WordsEngine, type WordResultEv, type WordsTuning } from "@signseal/vision";
+import { type CameraHandle, type Runtime, TimeResampler, WORDS_BEFORE, WORDS_NOW, WordsEngine, type WordResultEv, type WordsTuning } from "@signseal/vision";
 
 export const RAIZ = process.env.ASL_DATA_ROOT ?? "/mnt/datos/asl-datset";
 export const PAQUETE = process.env.SIGNSEAL_MODELS_DIR ?? path.join(RAIZ, "release", "modelos-v1.0.1");
@@ -128,20 +128,20 @@ function sinOtraMano(f: Float32Array): Float32Array | null {
 /** Una rejilla que la app no tiene, para saber cuánto pesa la suya: cada cuadro pasa tal cual (solo a 30 por segundo). */
 class Identidad extends TimeResampler { private n = 0; override push(_: number, f: Float32Array) { this.n++; return [f.slice()]; } override get t() { return ((this.n - 1) * 1000) / 30; } }
 
-/** La regla que se eligió con la mitad que elige (D-PN-14.15). */
-export const ACEPTA = 0.15;
-/** Ajustes de N03 a partir de su nombre: `keep+rescue3+accept`. "antes", ninguno: la app hasta N02. */
+/** La app de hoy, o la de N02 con `SIGNSEAL_PALABRAS=antes` (`pnpm audit:words --antes`). */
+export const APP: WordsTuning = process.env.SIGNSEAL_PALABRAS === "antes" ? WORDS_BEFORE : WORDS_NOW;
+/** Ajustes de N03 a partir de su nombre: `keep+rescue3`. "antes", ninguno: la app hasta N02. */
 export function ajustes(nombre: string): WordsTuning {
   const t: WordsTuning = { ...WORDS_BEFORE };
   for (const x of nombre === "antes" ? [] : nombre.split("+")) {
     const [, k, n] = /^([a-z]+)(\d*)$/.exec(x)!;
     if (!(k in t)) throw new Error(`ajuste desconocido: ${x}`);
-    Object.assign(t, { [k]: k === "accept" ? ACEPTA : n ? +n : true });
+    Object.assign(t, { [k]: n ? +n : true });
   }
   return t;
 }
 
-export interface Opciones { /** sin la rejilla de la app */ identidad?: boolean; /** por defecto, la app hasta N02 */ ajustes?: WordsTuning; w: number; h: number; mano: "left" | "right"; objetivo?: number; ts?: number[]; segunda?: boolean; /** el tiempo se agota en el último cuadro, sin añadir ninguno */ corte?: boolean }
+export interface Opciones { /** sin la rejilla de la app */ identidad?: boolean; /** por defecto, los de la app: `APP` */ ajustes?: WordsTuning; w: number; h: number; mano: "left" | "right"; objetivo?: number; ts?: number[]; segunda?: boolean; /** el tiempo se agota en el último cuadro, sin añadir ninguno */ corte?: boolean }
 /** Un intento, del primer cuadro al resultado, como en la app. `ts`: hora de cada cuadro en ms; por defecto, a 30 por segundo. */
 export async function intento(man: Manifest, m2: M2, cuadros: Cuadro[], o: Opciones): Promise<Lectura> {
   let reloj = 0, alt: Float32Array | null = null;
@@ -155,7 +155,7 @@ export async function intento(man: Manifest, m2: M2, cuadros: Cuadro[], o: Opcio
         if (o.segunda) { const y = sinOtraMano(x); if (y) alt = Float32Array.from(await m2(y, v)); }
         return { ms: 0, outputs: { probs: { data: Float32Array.from(await m2(x, v)) } } };
       } } } as unknown as Runtime;
-    const e = new WordsEngine(rt, { width: o.w, height: o.h, video: {} } as CameraHandle, { dominant: o.mano, tuning: o.ajustes ?? WORDS_BEFORE });
+    const e = new WordsEngine(rt, { width: o.w, height: o.h, video: {} } as CameraHandle, { dominant: o.mano, tuning: o.ajustes ?? APP });
     if (o.identidad) (e as unknown as { res: TimeResampler }).res = new Identidad(30);
     let r: WordResultEv | null = null, oye = true, listo = nada;
     const fin = new Promise<void>((f) => { listo = f; });

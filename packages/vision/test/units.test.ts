@@ -105,6 +105,7 @@ describe("encuadre que pierde la mano (D-PN-14)", () => {
     expect([roomIssue(c(0.5, 0.65, null), W, H), roomIssue(c(0.88, 0.65, null), W, H), roomIssue(c(0.12, 0.65, null), W, H), roomIssue(c(0.5, 0.86, null), W, H)]).toEqual([null, "edge", "edge", "low"]);
     expect(roomIssue(c(1.02, 0.65, null), W, H)).toBe("edge");             // MediaPipe da el hombro aunque esté fuera
     expect(roomIssue(new Float32Array(528).fill(NaN), W, H)).toBeNull();
+    const llena = c(0.52, 0.5, null); llena[53 * 4] = 0.92; llena[54 * 4] = 0.12; expect(roomIssue(llena, 540, 960)).toBeNull();   // cuadro vertical: no hay hacia dónde moverse
   });
   it("la causa solo se dice si la mano faltó: con la mano a la vista, el fallo es de la seña", () => {
     const cerca = c(0.88, 0.65, [0.8, 0.6]), sin = c(0.88, 0.65, null);

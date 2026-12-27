@@ -27,16 +27,11 @@ export interface WordsTuning {
   keep: boolean;
   /** sin ningún tramo del segmentador, se lee desde el primer cuadro con una mano en la zona de señas hasta el último, si son estos o más; 0, nunca */
   rescue: number;
-  /** además de la primera, vale la seña pedida con esta probabilidad o más, si NADA no la supera; 0, solo la primera */
-  accept: number;
 }
 /** como estaba hasta N02 */
-export const WORDS_BEFORE: WordsTuning = { keep: false, rescue: 0, accept: 0 };
+export const WORDS_BEFORE: WordsTuning = { keep: false, rescue: 0 };
 /** lo que se adoptó: D-PN-14 */
-export const WORDS_NOW: WordsTuning = { keep: true, rescue: 3, accept: 0.15 };
-
-/** ¿Vale la seña pedida aunque no sea la primera? */
-export const accepts = (min: number, probs: Float32Array, target: number, none: number) => min > 0 && probs[target] >= min && probs[target] >= probs[none];
+export const WORDS_NOW: WordsTuning = { keep: true, rescue: 3 };
 
 const handAt = (g: Float32Array, k0: number, w: number, h: number) => (g[k0 * 4] === g[k0 * 4] ? handIso(Array.from({ length: 21 }, (_, j) => [g[(k0 + j) * 4], g[(k0 + j) * 4 + 1], g[(k0 + j) * 4 + 2]]), w, h) : null);
 const has = (f: Float32Array, a: number, b: number) => { for (let k = a; k < b; k++) if (f[k * 4] === f[k * 4]) return true; return false; };
@@ -148,8 +143,7 @@ export class WordsEngine {
     this.rt.meter.sample("modelMs", r.ms);
     const probs = r.outputs.probs.data;
     // c_ok = c_ood = −1 y c_casi = 2 en gana_el_objetivo: las cosenos no deciden; se pasan neutros (como los casos dorados)
-    const v4 = practiceDecisionV4(1.0, probs, target, this.noneIdx, 0, 0, this.th);
-    const decision: WordDecision = v4.resultado !== "correcto" && accepts(this.tune.accept, probs, target, this.noneIdx) ? { ...v4, resultado: "correcto", parecida: null, motivo: "" } : v4;
+    const decision = practiceDecisionV4(1.0, probs, target, this.noneIdx, 0, 0, this.th);
     const top = Array.from(probs, (p, idx) => ({ idx, p })).sort((x, y) => y.p - x.p).slice(0, 5);
     const lat = performance.now() - t0;
     this.rt.meter.sample("decisionMs", lat);

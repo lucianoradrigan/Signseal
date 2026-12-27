@@ -18,7 +18,7 @@ import { isPortraitCamera } from "@/lib/device";
 import { logWord } from "@/lib/logBuilders";
 import { type Sign, useLimitations, useTemplate } from "@/lib/signs";
 import { useRuntime } from "@/lib/useRuntime";
-import { useWordsEngine } from "@/lib/useWords";
+import { useStill, useWordsEngine } from "@/lib/useWords";
 import { wordTuning } from "@/lib/wordTuning";
 import { practiceMachine } from "@/machines/practice";
 import { useSettings } from "@/store/settings";
@@ -72,7 +72,7 @@ function Inner({ targets, onResult, cat, signs }: WordsProps & { cat: Catalog; s
   const res = state.context.result;
   const tpl = useTemplate(sign, cat.index.package);
   const clips = useMemo(() => (tpl.data && sign ? [{ label: sign.glosa, kind: "sign" as const, frames: tpl.data, id: sign.sign_id }] : []), [tpl.data, sign]);
-  const [slow, setSlow] = useState(0);
+  const [slow, setSlow] = useState(0), still = useStill(state.matches("attempting"), !!frame?.active);
 
   if (portrait) return <LaptopOnly />;
   const waiting = state.matches("waiting"), attempting = state.matches("attempting"), done = !!res && (state.matches("success") || state.matches("feedback"));
@@ -100,7 +100,7 @@ function Inner({ targets, onResult, cat, signs }: WordsProps & { cat: Catalog; s
       }
       reference={clips.length > 0 && (
         <div className="space-y-2" data-testid="reference">
-          <SignPlayer clips={clips} mirrored={mirrored} slow={slow} compact practice handZoom quiet={attempting && !!frame?.active && tuning.quiet} />
+          <SignPlayer clips={clips} mirrored={mirrored} slow={slow} compact practice handZoom quiet={still && tuning.quiet} />
           <Badge tone="amber">{t("practice.referenceNote")}</Badge>
         </div>
       )}>
