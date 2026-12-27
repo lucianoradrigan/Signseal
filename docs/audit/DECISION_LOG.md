@@ -1811,6 +1811,23 @@ Escrito con los cuatro videos vistos y los números de hoy tabulados, pero sin e
 20. **El dorso no se puede medir:** se ve la palma en las 28 424 lecturas con mano. Con los puntos girados por cálculo acierta 95,8 %, pero eso no habilita nada (punto 7). La práctica pide la palma en todos los números y dice "gira la mano" si ve el dorso.
 21. **Zurdos (fotos reflejadas):** las mismas conclusiones; el 7 baja a 92,3 %.
 
+### La pantalla
+
+22. **La sesión es la de Practice letters** (`LetterSession`), con otro lector y otros textos: ocho números, cada uno una vez, y los fallados vuelven al final.
+23. **El avatar enseña la mano sola,** porque el recuadro normal encuadra también la que descansa y la que seña queda chica. Del 2 al 5 la muestra girada, con la palma al frente; el cuerpo, al lado, sigue con la palma hacia él, y un aviso explica la diferencia.
+24. **Un dorso o una mano acostada explican el fallo** mejor que "muestra la mano": si la mano entró tarde y estuvo de dorso, el resultado dice que gire la palma.
+25. **Los intentos no van al registro de uso,** que solo admite los modos de su esquema (`packages/contracts`, vetado en esta serie). Los tiempos sí se guardan, aparte de los de las letras.
+
+### Que las letras midan igual (escrito antes de medir)
+
+26. **Decisiones:** la misma secuencia de manos, por el motor, `LetterFeed` y la sesión de `af471db` y por los de ahora. Tiene que salir lo mismo en cada cuadro: probabilidades, decisión, barra, aviso y estado. Una sola diferencia es un fallo.
+27. **Rendimiento:** como en D-ML-02. `perf.people.spec.ts` en `af471db` y ahora, tres veces cada uno, alternando y sin nada más mío corriendo. En las letras, la mediana de cuadros por segundo no baja más de 5 %, ni sube más de 5 % la de la latencia (`decision_ms`, p50).
+
+**Resultado.** Las dos se cumplen.
+
+28. **Decisiones: idénticas** en los 18 000 cuadros, con las dos manos, con sostén y sin él. Pasan por todos los estados: aciertos, fallos, pausas y resúmenes. La comparación sí distingue: con un solo cuadro más de sostén en la copia, dio distinto.
+29. **Rendimiento:** 22,0 → 23,9 cuadros por segundo, y 31,8 → 30,7 ms de latencia. La diferencia a favor es variación entre corridas, no una mejora: ese código no cambió.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

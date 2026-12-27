@@ -1189,3 +1189,27 @@
 - **Trampas:** el reproductor usa los primeros y los últimos cuadros de un clip para subir y bajar el brazo. Sostener el último cuadro muestra el brazo abajo: hay que parar antes (`signRest`).
 - **No cubierto:** ninguna persona que domine ASL leyó las indicaciones ni vio la sección. No se probó en un celular real ni con un lector de pantalla real. No se corrieron las E2E `perf` ni se actualizó Docker: `https://localhost` sigue con la versión anterior.
 - **Siguiente paso exacto:** N09. La pestaña Practice se añade en `NUMBER_TABS` (`components/Numbers.tsx`); si su ruta no empieza por `/numbers`, también en `NAV` (`Layout.tsx`); y `number-practice` pasa a disponible en `roadmap.ts`.
+
+## Palabras y números, N09 — Números con la cámara (2026-12-27, sobre `af471db`)
+
+- **Resultado: PARCIAL.** Numbers tiene la pestaña Practice y la cámara revisa del 2 al 9. El 1 quedó en 77,5 % (meta: 80) y no se pide, así que la E2E no completa "del 1 al 9". Criterios y medidas en D-PN-20; ficha en `09_NUMEROS_CAMARA.md`.
+- **Orden de los commits:** `3870e1f`, la regla antes de medir; `22f39db`, el primer resultado y el único cambio de receta, antes de volver a medir; `835b752`, el clasificador y la pantalla; el siguiente, documentos y estado. La regla para comparar las letras (D-PN-20.26 y 27) se escribió antes de medirlas, pero va en el mismo commit que su resultado.
+- **Cambios:**
+  - Clasificador: `packages/vision/src/numbers.ts` y `numbers.weights.json` (17 KB). `LettersEngine` acepta `read`, que lee la mano en lugar de M1, y los motivos "dorso" y "acostada".
+  - Pantalla: `components/NumberSession.tsx`, `routes/NumbersPractice.tsx` y su botón en Learn. `LetterSession` recibe qué se practica (`Subject`); con las letras hace lo mismo que antes.
+  - La mano abierta y el 5: `letterFeed.ts` y `openHand.ts`.
+  - "My progress" muestra también los tiempos de los números, y el inicio, qué revisa la cámara.
+  - Medidas: `numeros_camara.{mjs,py}` en `tools/audit/`, `apps/web/audit/numeros_camara.ts` y `docs/audit/numeros_camara.json`. `ASSETS.md` lleva la atribución.
+- **Pruebas anteriores que cambiaron:** `roadmap.test.ts` espera cuatro límites en vez de tres: se añadió el de los números. `a11y`, `routes`, `practica_movimiento` y `practica_visual` recorren también la ruta nueva. Ningún margen cambió.
+- **Evidencia:**
+  - `numeros_camara.ts` → por número, 77,5 el 1 y de 97,9 a 100 los demás; por persona, del 2 al 9, de 97,3 a 100. Otro número aceptado: 0 % en total y 0,13 % en la peor pareja.
+  - `pn_practica_numeros.spec.ts`, nueva → 11 de 11: sesión completa del 2 al 9, con el 5 sostenido 3 s sin pausar; cada número rechaza a otro; el 5 al comienzo y al final; dorso y mano acostada; zurdos; teclado; celular; sin videos. Nada salió por la red durante la sesión.
+  - Letras, `af471db` contra ahora → 18 000 cuadros con decisiones idénticas; mediana de tres corridas alternadas, 22,0 → 23,9 cuadros por segundo y 31,8 → 30,7 ms.
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 73 + 1 060, y las mismas 3 omitidas. API, 131; analizador, 5. `pnpm contrast` → 58 de 58. `pnpm build` y `pnpm build:public` → pasan; en el público no hay archivos privados.
+  - E2E completa sin `perf*`, 3 procesos → 500 pasan, 0 fallas, 3 omitidas, en tres tandas que juntas son toda la suite (23,5 min). Las omitidas son las de siempre, del grupo de avatares públicos.
+  - `sha256sum -c` de los 5 405 privados y los 297 de la release → sin cambios.
+  - Capturas en cuatro tamaños, miradas: `tools/audit/out/n09/` (fuera de git).
+- **Hallazgos al probar:** el recuadro de la mano mostraba medio cuerpo en el 6 al 9, y ahora la mano sola. Un intento entero de dorso decía "tu mano está fuera del cuadro", y ahora pide girar la palma.
+- **Trampas:** una G es un 1 acostado y la entrada endereza la mano: enseñarle la G como "ninguno" le hizo rechazar el 1. Al cerrar un Vite abierto con `npx`, el proceso hijo sigue vivo y bloquea la E2E: hay que cerrar también ese PID.
+- **No cubierto:** ninguna persona lo probó con su webcam ni en un celular real. El dorso no se midió. El modelo entregado se entrenó con las 8 personas y no quedó nadie para medirlo. No se corrió `puertas.mjs`, porque no cambió nada de lo que sirve los archivos, ni se actualizó Docker: `https://localhost` sigue con la versión anterior.
+- **Siguiente paso exacto:** N10. En N09 no hay nada más que hacer sin manos nuevas o una decisión de la persona (`pn/PENDIENTES.md`).

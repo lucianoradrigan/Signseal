@@ -8,6 +8,13 @@
 | La foca (ícono y mascota) | `apps/web/public/favicon.svg`, `apps/web/src/components/Seal.tsx` | Dibujo original del proyecto. SignSeal viene de *seal*, foca |
 | Íconos PNG | `apps/web/public/{apple-touch-icon,icon-192,icon-512}.png` | Generados desde `favicon.svg` con `node tools/icons/generar.mjs` |
 
+## Números con la cámara
+
+| Recurso | Dónde | Origen y licencia |
+|---|---|---|
+| Pesos del clasificador de números | `packages/vision/src/numbers.weights.json` | Aprendido por SignSeal de los puntos de la mano de 8 personas de **ASL-HG** (Pranto et al., 2025), DOI [10.17632/j4y5w2c8w9.1](https://doi.org/10.17632/j4y5w2c8w9.1), **CC BY 4.0**. Cambios: se extrajeron los puntos con MediaPipe y se entrenó una red; no hay ninguna foto. Ficha: `docs/audit/09_NUMEROS_CAMARA.md` |
+| Nueve manos de prueba | `packages/vision/test/numeros.json` | Los 21 puntos de una foto por número, de la misma fuente y con la misma licencia. Solo las usan las pruebas; no van en el build |
+
 ## Avatar ASL
 
 _Copiado de `avatar_pack_v5/asl_avatar_claude_pack_v5/ASSETS.md` (2026-12-18). Las imágenes están en `docs/referencia/avatar_asl/` (ignorado por git); las rutas `assets/reference/...` del paquete corresponden a esa carpeta._

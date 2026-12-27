@@ -10,6 +10,9 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **Mirar los números, empezando por 13, 66, 77, 88, 99 y 0** (N07). Son los más dudosos: el 13 lo confundió uno de tres lectores, y los cuatro dobles se parecen a 16, 17, 18 y 19. La tabla completa está en `pn/NUMEROS.md`. Como con las preguntas, lo ideal es alguien que domine ASL.
 
 - **Mirar las indicaciones de Numbers** (N08). Cada número dice en qué fijarse ("Turn the palm out and touch your thumb to your ring finger"). Las escribí mirando los clips activos, y no domino ASL. Se corrigen en `HINTS` y `hintOf`, en `apps/web/src/lib/numbers.ts`.
+- **Tu mano haciendo el 1, con el pulgar de las dos maneras** (N09). La cámara no pide el 1 porque falla con quien deja el pulgar al lado del índice, y no sobre los dedos. Con más recetas no se arregla: hacen falta manos nuevas. Sirven fotos o videos cortos tuyos y de dos o tres personas más, con su permiso.
+- **Los números del 1 al 5 con la palma hacia ti, como se cuenta de verdad** (N09). Las fotos que hay solo muestran la palma, así que no sé si la cámara reconocería el dorso y la práctica pide girar la mano. Las mismas grabaciones, hechas de los dos lados, servirían para medirlo.
+- **Probar Practice en Numbers** (N09): `/numbers/practice`, un par de sesiones. Las cifras salen de fotos de 8 personas, no de una webcam.
 
 ## Qué debes confirmar
 
@@ -36,7 +39,10 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **Count no es un metrónomo** (N08, D-PN-19.5). Cada seña dura lo suyo, de 0,8 a 4,1 s, y luego se sostiene: 1,5 s en Slow, 0,8 en Medium y 0,25 en Fast. Se cambia en `PACES`, en ese mismo archivo.
 - **Guess tiene tres tamaños: 0–10, 0–20 y todos** (N08). Empieza en 0–10. Se cambia en `LEVELS`.
 - **En Guess no hay "Reference video"** (N08): los videos llevan el número escrito. Está en Learn y en Count.
-- **La pestaña Practice no aparece todavía** (N08). La añade N09, cuando funcione.
+- **La cámara revisa del 2 al 9; el 1 quedó fuera** (N09, D-PN-20.16). Acertó el 77,5 % y la meta era 80. No la moví, ni usé otra versión del modelo que daba 80,6 %: sería escoger la cifra. Si prefieres pedirlo igual, cambia `CHECKED_NUMBERS` a `NUMBERS9` en `packages/vision/src/numbers.ts`, y los textos que dicen "2 to 9"; a algunas personas nunca se lo dará por bueno.
+- **Todos los números se piden con la palma hacia la cámara** (N09), también del 1 al 5, que al contar llevan la palma hacia quien seña. La pantalla lo explica y enseña la mano girada. Si lo ves confuso para aprender, dímelo: la alternativa es quitar del 2 al 5 hasta tener dorsos.
+- **Cuando se pide el 5, la mano abierta no pausa** (N09, D-PN-20.9 a 11): se pausa con el botón o la barra espaciadora. El 5 nunca abre la sesión, salvo que lo elijas.
+- **La práctica de números no queda en el registro de uso de Settings** (N09). Su formato no admite ese modo y está en `packages/contracts`, que esta serie no toca. Los tiempos sí se ven en "My progress".
 - **En el sitio público, Numbers dice que no está en esa versión** (N08). Todos los clips vienen de videos con derechos reservados y no se publican.
 
 ## Por resolver

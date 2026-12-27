@@ -42,6 +42,7 @@ node ml/capturas.mjs <carpeta> --rutas      # todas las rutas de a11y.spec.ts en
 node tools/icons/generar.mjs              # PNG de la foca desde apps/web/public/favicon.svg; solo si cambia ese archivo
 node ml/rendimiento.mjs a.json b.json c.json   # mediana de varias corridas de perf.people.spec.ts; línea base en ml/rendimiento.json
 node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en tools/audit/out/laminas/ (~20 s)
+node tools/audit/cargador.mjs numeros_camara.ts   # acierto de los números con la cámara por persona y por número (~10 s): escribe docs/audit/numeros_camara.json. Antes, si cambia la receta, `numeros_camara.py entrenar`; los puntos, `numeros_camara.mjs` (~22 min)
 ```
 
 ## Dónde está cada cosa
@@ -82,6 +83,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Señas de las preguntas (N06; criterios y resultado en D-PN-17): qué clip tiene cada una y por qué WHEN sigue con aviso. Las siete nuevas salen de `private/i8/activos.json` | `docs/audit/lotes.json` (lotes 233 a 236), `tools/audit/palabra_nueva.py`; E2E en `e2e/pn_preguntas.spec.ts` |
 | Señas de los números (N07; criterios y resultado en D-PN-18): de qué video sale cada uno, lecturas a ciegas y dudas, en `pn/NUMEROS.md`. 68 vienen de AASD (`fuente: "aasd"`, en `/mnt/datos/asl-datset/derived/numeros/`) | `docs/audit/lotes.json` (lotes 237 a 243), `private/i8/palabras/candidatos_numeros.json`; E2E en `e2e/pn_senas_numeros.spec.ts` |
 | Sección Numbers (N08; criterios en D-PN-19): Learn, Count y Guess. `lib/numbers.ts` tiene los grupos, los tramos, las opciones de Guess y qué mirar en cada número; el clip y el estado salen de los índices de Words. Si cambia el video de un número, vuelve a mirar su indicación. En `SignPlayer`: `hold` sostiene cada seña, `rate` fija la velocidad y `noVideo` quita "Reference video" | `apps/web/src/lib/{numbers,numbersHere}.ts`, `apps/web/src/components/{Numbers,SectionTabs}.tsx`, `apps/web/src/routes/Numbers*.tsx`; E2E en `e2e/pn_numeros.spec.ts` |
+| Números con la cámara (N09; criterios y cifras en D-PN-20 y `docs/audit/09_NUMEROS_CAMARA.md`). `CHECKED_NUMBERS` dice cuáles se piden: del 2 al 9, porque el 1 no llegó a la meta. `LettersEngine` lee con `read` en lugar de M1; `LetterFeed` sabe cuál es la mano abierta (`items.open`, el 5) | `packages/vision/src/numbers{.ts,.weights.json}`, `apps/web/src/components/NumberSession.tsx`, `apps/web/src/routes/NumbersPractice.tsx`; E2E en `e2e/pn_practica_numeros.spec.ts` |
 | Estado del proyecto en el inicio y engranaje de Settings (criterios en D-PN-15): al terminar o empezar algo, se cambia `roadmap.ts` | `apps/web/src/lib/roadmap.ts`, `apps/web/src/components/{RoadmapColumns,Layout}.tsx`; E2E en `e2e/pn_inicio.spec.ts`; capturas con `node pn/capturas.mjs <carpeta> [url] [pantallas]` |
 | Sistema visual: colores, letra, radios, movimiento y foca (D-ML-04) | `apps/web/src/styles/app.css`, `apps/web/src/components/{ui/,Seal.tsx}`; tablas en `docs/tokens_y_contraste.md` |
 | Rutina I8 y tareas | `CLAUDE_SIGNSEAL_ROUTINE.md`, `i8/` |
@@ -139,6 +141,8 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 - Para dar videos a MediaPipe uno tras otro, la hora de los cuadros debe seguir creciendo: si vuelve a 0, el worker los separa 1 ms y deforma los puntos sin avisar.
 - **Las cejas del avatar casi no bajan en las preguntas:** `faceBaseline()` (`packages/asl-core/src/rig/solve.ts`) toma como cero la mediana del propio clip y anula una expresión que dura toda la seña (D-PN-17.19).
 - `extraer.py` descarta los títulos con signos que no sean guion o apóstrofo. Si falta una palabra, busca su video en el disco antes de darla por perdida: así faltaban las preguntas (D-PN-17.1).
+- **Con los números, la mano abierta es también el 5:** mientras se pide, no pausa ni empieza nada, y la que dio la orden no vale como respuesta hasta soltarla (D-PN-20.9 y 10). Con las letras, nada cambió.
+- La red de los números solo se midió con la palma hacia la cámara: ASL-HG no tiene dorsos. Un dorso girado por cálculo no habilita nada. Antes de cambiar su receta, lee D-PN-20: el único cambio permitido ya se usó.
 - **1 000 000 es `one million`, no `million`:** la segunda es la palabra sola, sin el 1. Una lista de números toma la primera (D-PN-18.15).
 - Tras añadir o cambiar palabras: `fidelidad.mjs --todo --json docs/audit/fidelidad_medida.json`, `inventario.mjs --json docs/audit/inventario_visible.json` (sin `--json` no escribe nada) y `pnpm audit:states`.
 - Un clip cortado de un video largo no puede mostrar nada más que la seña: si quien enseña repite el gesto, o el tramo arranca con el final de la repetición anterior, el avatar parece hacer otra seña (7 se leía 77).
