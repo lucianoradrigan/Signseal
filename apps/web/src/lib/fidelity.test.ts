@@ -60,8 +60,8 @@ describe("fidelity.json", () => {
   it("cada letra y cada palabra visible tiene estado (puerta de la Fase 2)", () => {
     expect(letras.map(([k]) => k).sort().join("")).toBe("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
     expect([...ids].filter((k) => !(k in tabla.signs) && !(k in ((tabla as FidelityTable).signs_i8 ?? {})))).toEqual([]);
-    // toda versión nueva reemplaza a una que también tiene estado, salvo las palabras que antes se deletreaban (T10)
-    expect(senasI8.map(([k]) => k).filter((k) => !(k in tabla.signs))).toEqual(["LP:thank you"]);
+    // toda versión nueva reemplaza a una que también tiene estado, salvo las palabras que antes se deletreaban (T10; HOW MANY y HOW MUCH, N06) y WHO, que era una plantilla con otro id
+    expect(senasI8.map(([k]) => k).filter((k) => !(k in tabla.signs)).sort()).toEqual(["LP:how many", "LP:how much", "LP:thank you", "LP:who"]); expect(tabla.signs).toHaveProperty(["ASLLEX:C_01_041"], "ROJA");
   });
   it("estados, tabla y avisos salen de las medidas guardadas", () => {
     expect(() => execFileSync("node", [path.resolve(docs, "../../tools/audit/estados.mjs"), "--comprobar"], { stdio: "pipe" })).not.toThrow();

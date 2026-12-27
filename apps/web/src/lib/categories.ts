@@ -56,6 +56,9 @@ export const QUESTIONS = [
   { word: "why", meaning: "For what reason", example: "Why are you late?" },
   { word: "which", meaning: "One or the other", example: "Which one do you want?" },
   { word: "how", meaning: "In what way", example: "How do you spell it?" },
+  // N06: en el video de Lifeprint, HOW MUCH con las dos manos es la misma seña que HOW MANY; se dice para que no parezca un error
+  { word: "how many", meaning: "What number", example: "How many people are there?" },
+  { word: "how much", meaning: "What amount or price. Same sign as HOW MANY.", example: "How much is it?" },
 ] as const;
 const ORDER = new Map<string, number>(QUESTIONS.map((q, i) => [q.word, i]));
 

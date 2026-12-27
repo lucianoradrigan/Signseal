@@ -20,7 +20,7 @@ export function WordsHome({ words, byId }: { words: Sign[]; byId: Map<string, Lp
           <h2 className="flex items-center gap-2 text-heading text-brand-900"><Icon aria-hidden className="h-6 w-6 text-brand-700" /> Question words</h2>
           <p className="text-muted">Start here. They help you keep a conversation going.</p>
         </div>
-        <ul className="grid gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-3 min-[360px]:grid-cols-2 lg:grid-cols-3">
           {questions.map((q) => (
             <li key={q.word}>
               <Link to="/words" search={{ c: "question-words", w: q.sign.sign_id }} data-testid={`question-${q.word}`} className="flex h-full flex-col items-start gap-1 rounded-xl bg-brand-100 p-3 hover:bg-brand-200 sm:p-4">
@@ -32,7 +32,7 @@ export function WordsHome({ words, byId }: { words: Sign[]; byId: Map<string, Lp
             </li>
           ))}
         </ul>
-        {/* medido en N05 en las siete: las cejas del avatar bajan entre 0,01 y 0,12 de media, sobre 1 */}
+        {/* medido en N05 y otra vez en N06, con los clips nuevos: las cejas del avatar bajan entre 0,01 y 0,12 de media, sobre 1 (D-PN-17) */}
         <p className="hl flex gap-3 rounded-lg px-4 py-3" data-testid="eyebrow-tip"><Eye aria-hidden className="mt-0.5 h-5 w-5 shrink-0" />
           <span><strong>Lower your eyebrows</strong> while you ask. In ASL, these questions usually go with lowered eyebrows. The 3D signer barely moves its own, so add that part yourself.</span></p>
       </Card>

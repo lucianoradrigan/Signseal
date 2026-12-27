@@ -1659,6 +1659,41 @@ Los puntos 1 a 9 se escribieron con los 13 candidatos ya extraídos y vistos en 
 8. **Excepción a dos reglas de los lotes.** WHEN es del conjunto fijo de D-I8-21; WHICH, HOW y WHY volvieron a su clip por P-25 (D-I8-47). N06 pide rehacerlas y aquí cambia el video, no solo el ajuste, así que pueden entrar en un lote de otro video. El ajuste descartado en P-25 no vuelve. `lotes.mjs comprobar` sigue exigiendo que las otras 19 del conjunto fijo y todo lo ajeno al lote den los mismos valores.
 9. **Volver atrás:** quitar la palabra de `palabras` en `private/i8/activos.json`. Los clips anteriores no se tocan.
 
+**Después de la primera ronda (13 candidatos, 39 pruebas y 7 más), antes de la segunda mirada**
+
+10. **Primera mirada,** guardada antes de abrir las medidas: WHY, WHICH (la del video a 24 cuadros por segundo), HOW (dos de tres), HOW MANY (los tres) y HOW MUCH (los dos), 1; WHO, WHEN, la otra WHICH y la otra HOW, 2. Los controles recibieron un 2 en 3 de 8 ROJA y en 1 de 8 AMARILLA.
+11. **WHO.** El video dobla el índice sobre el mentón. Los puntos de la mano lo traen (unos 80°), pero el ajuste lo endereza a unos 40. Se prueban las partes del ajuste de D-I8-42 (75 y 50 %) junto con el contacto con la cara.
+12. **WHEN.** Sin juntar las manos, los índices quedan a 4 cm. Con la séptima vuelta se tocan (0,8 cm), pero el recorrido de Woman pasa de 0,66 a 1,58 porque la mano izquierda también se corre. Se añade el paso de altura de la duodécima (`alta`, en `lotes.ts`): son dos vueltas que ya existen, en una sola pasada.
+    Da 1,312 en Woman, dentro de la regla por poco: 0,312 de distancia al video contra 0,34 sin ajustar. Se llegó ahí tras unas 20 variantes, y la señal de D-I8-60 sigue fallando (0,81 a 1,21), así que **WHEN conserva su aviso** aunque se active.
+13. **HOW** se prueba también con las manos juntas, y WHICH, HOW MANY, HOW MUCH y WHY, con partes del ajuste, porque algún puño se veía flojo.
+14. **Segunda mirada:** las variantes nuevas que cumplen la regla, con 8 controles nuevos (los siguientes por hash) y orden `N06-orden2`. Ya vi las tiras y las medidas de varias, así que vale menos que la primera. Si dos variantes de la misma palabra empatan en motivos y en juicio, decide el p90, como en el punto 7.
+
+**Resultado, medido con el banco completo (1 953 clips) después de activar**
+
+15. **Lo activado.** Yemas y p90, en palmas; el primer número es Woman y el segundo, Man.
+
+    | Pregunta | Antes | Ahora | Lote y variante | Estado |
+    |---|---|---|---|---|
+    | WHO | Plantilla: mano caída, no llega al mentón | Yemas 0,051 y 0,049; p90 0,134 y 0,144; a 1,2 y 0,1 cm de la cara | 233: contacto con la cara, 50 % del ajuste | ROJA → AMARILLA |
+    | WHEN | Manos a 4 cm; yemas 0,192 y 0,181; p90 0,447 y 0,422 | Manos a 0,8 y 0,9 cm; yemas 0,066 y 0,069; p90 0,196 y 0,187 | 234: manos juntas y altura | **Sigue ROJA:** amplitud 1,312 y 0,593 |
+    | WHY | Distinta a ciegas: no empieza en la frente | Yemas 0,057; p90 0,224 y 0,223 | 236: muñeca quieta | ROJA → AMARILLA |
+    | WHICH | Amplitud 0,738 en Man; puños como manos abiertas | Yemas 0,091 y 0,088; amplitud 0,967 y 0,834 | 236: 50 % del ajuste | ROJA → AMARILLA |
+    | HOW | Distinta a ciegas: manos separadas | Yemas 0,040 y 0,035; p90 0,115 y 0,117 | 234: manos juntas | ROJA → AMARILLA |
+    | HOW MANY | No existía | Yemas 0,118 y 0,092; p90 0,188 y 0,199 | 235: ajuste 1 | AMARILLA |
+    | HOW MUCH | No existía | Yemas 0,144 y 0,119; p90 0,247 y 0,258 | 236: 50 % del ajuste | AMARILLA |
+
+    El hash de cada clip está en `fidelidad_medida.json`. WHAT y WHERE no cambian. En total: 1 918 palabras visibles, 1 029 ROJA, 858 AMARILLA y 31 deletreadas.
+16. **Segunda mirada:** las siete variantes activadas recibieron un 1. Los controles recibieron un 2 en 2 de 4 ROJA y en 0 de 4 AMARILLA. La mirada deja pasar cerca de la mitad de las ROJA: un 1 no prueba que la seña esté bien.
+17. **HOW MUCH** usa la versión de dos manos del video, igual a HOW MANY. La de una mano se distinguía mejor, pero sumaba 3 motivos de ROJA.
+18. **Límites que se ven en las láminas.** En WHO toca el mentón la yema del índice, no el pulgar, y la mano queda algo más baja que en el video. Los puños con que empiezan WHICH, HOW MANY y HOW MUCH quedan algo flojos.
+    **Límites de las medidas.** En HOW no se midieron el recorrido ni el contacto entre manos, y el 29 % de lo demás tampoco: las manos se tapan una a la otra. Que se juntan se vio solo en la lámina.
+    En WHEN, de las 17 variantes medidas con este video, las de Woman con el recorrido entre 0,81 y 1,21 dejan las manos a 4 cm; con las manos juntas va de 0,53 a 0,59 o de 1,31 a 1,62. En Man nunca pasa de 0,66.
+    M2 no reconoce WHO en el avatar (puesto 6 en Woman y 15 en Man); con la plantilla tampoco (puesto 4). WHY sí, en los dos; antes, solo en Man. M2 no decide el estado.
+19. **Cejas: el avatar casi no las baja, aunque el video sí.** De 0 a 1, contra el reposo de la misma persona, el video baja HOW MANY 0,94, WHO 0,32, HOW MUCH 0,27, WHEN 0,16, HOW 0,14, WHICH 0,11 y WHY 0,08. Al avatar le llega entre 0,03 y 0,08.
+    La causa está en `faceBaseline()` (`packages/asl-core/src/rig/solve.ts`): toma como cero la mediana del mismo clip, y en una pregunta las cejas van bajas casi todo el clip. Ese paquete no se toca en N06: queda en `pn/PENDIENTES.md`, y el consejo de las cejas sigue en Words.
+20. **Herramientas.** `lotes.mjs` acepta en un lote de otro video las cuatro del punto 8 (`PREGUNTAS`) y solo esas, y `comprobar` admite palabras nuevas y una plantilla que cambia de id. WHO pasa de `ASLLEX:C_01_041` a `LP:who`; la plantilla conserva su ROJA para quien no tenga los videos.
+21. **Volver atrás, en detalle.** Al quitarlas de `activos.json`, WHEN, WHY, WHICH y HOW recuperan su clip anterior y WHO, su plantilla; HOW MANY y HOW MUCH salen de Words y Look up las deletrea. Después: `node tools/audit/fidelidad.mjs --todo --json docs/audit/fidelidad_medida.json` y `pnpm audit:states`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

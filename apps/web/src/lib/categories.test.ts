@@ -39,9 +39,10 @@ describe("categorías de Words (D-PN-16)", () => {
   it("dos sentidos: vale el del video", () => {
     for (const [word, id] of [["fall", "nature-weather"], ["orange", "colors-shapes"], ["watch", "clothing-looks"], ["wave", "nature-weather"], ["second", "time-calendar"], ["cast", "body-health"], ["bat", "animals"]]) expect(categoriesOf(word)[0].id, word).toBe(id);
   });
-  it("las preguntas son las siete, en su orden", () => {
-    expect(new Set(QUESTIONS.map((q) => q.word))).toEqual(WH); expect(Object.keys(T).filter((k) => T[k].includes("question-words")).sort()).toEqual([...WH].sort());
-    expect(wordsIn("question-words", ["how", "what", "apple", "which", "who"].map((x) => w(x))).map((x) => x.glosa)).toEqual(["who", "what", "which", "how"]);
+  it("las preguntas son las siete WH, HOW MANY y HOW MUCH (N06), en su orden", () => {
+    const all = QUESTIONS.map((q) => q.word as string); expect(all).toEqual(["who", "what", "where", "when", "why", "which", "how", "how many", "how much"]); expect(new Set(all.slice(0, 7))).toEqual(WH);
+    expect(Object.keys(T).filter((k) => T[k].includes("question-words")).sort()).toEqual([...all].sort()); for (const x of all) expect(T[x][0], x).toBe("question-words");
+    expect(wordsIn("question-words", ["how much", "how", "what", "apple", "which", "who", "how many"].map((x) => w(x))).map((x) => x.glosa)).toEqual(["who", "what", "which", "how", "how many", "how much"]);
   });
   it("la búsqueda mira en todas: primero la igual, después las que empiezan así", () => {
     const words = [w("a good day"), w("again"), w("good"), w("good night"), w("feelgood"), w("nice", ["nice", "good"])];

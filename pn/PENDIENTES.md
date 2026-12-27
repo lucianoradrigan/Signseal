@@ -8,7 +8,8 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **Dos videos que YouTube no dejó descargar** (N01): respondió 403 y 429, y no se insistió. **No hacen falta:** los otros cubren del 0 al 100, 1 000 y 1 000 000. Si quieres sumarlos, ponlos en `/mnt/datos/asl-datset/videos/Numbers/` con estos nombres:
   - `20131111 - Numbers_1_to_30_ASL_-_American_Sign_Language [hFCXyB6q2nU].mp4`
   - `20180403 - ASL_Numbers_1-100_Sign_Language_Numbers [jjvzIgFNY9Q].mp4`
-- **Un video de WHOSE** (N01). No hay ninguno en el disco; sin él, esa pregunta no aparece.
+- **Un video de WHOSE** (N01). N06 volvió a buscar en Lifeprint y Learn How to Sign y no hay ninguno; sin él, esa pregunta no aparece.
+- **Mirar las siete preguntas nuevas** (N06). Ninguna medida dice si una seña está bien, y las miré yo, que no domino ASL. Ábrelas en Words y pulsa "Reference video", que está en "More controls"; o pídeselo a alguien que domine ASL.
 
 ## Qué debes confirmar
 
@@ -25,6 +26,14 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 - **El inicio ya no tiene la tarjeta con My progress, Test drive y Labs** (N04, D-PN-15). Las tres están en "Available now". Lo que dice cada columna se cambia en `apps/web/src/lib/roadmap.ts`.
 - **En qué categoría está cada palabra** (N05, D-PN-16). Si buscas una donde no está, cámbiala en `apps/web/src/lib/categories.json`: la primera categoría es la principal y puede llevar tres.
 - **Words ya no se abre en WHAT ni muestra las 1 916 palabras seguidas** (N05). Se llega por una pregunta, una categoría o la búsqueda. No hay botón para verlas todas; si lo quieres, dilo.
+- **Cuatro preguntas cambiaron de video aunque una regla anterior las dejaba fijas** (N06, D-PN-17.8). WHEN era de un grupo de control; WHICH, HOW y WHY habían vuelto a su clip anterior por P-25. Para deshacer cualquiera, quítala de `palabras` en `apps/web/public/avatars/private/i8/activos.json`; los clips anteriores siguen ahí. Los pasos completos están en D-PN-17.21.
+- **HOW MUCH se ve igual que HOW MANY** (N06). La tarjeta lo dice. Hay otra versión, de una mano, que se distingue mejor, pero el avatar la hace mal: suma 3 fallas.
+
+## Por resolver
+
+- **Las cejas del avatar no bajan en las preguntas** (N06). En los videos sí bajan, sobre todo en HOW MANY. El programa toma como reposo la expresión media de cada clip, y en una pregunta esa expresión ya es el ceño bajo. Está en `faceBaseline()`, de `packages/asl-core`, que esta serie no puede tocar.
+  **Propuesta:** usar un reposo por persona, sacado de varios videos suyos, y medir de nuevo las 1 953 palabras, porque puede cambiar la cara en todas. Dime si lo autorizas. Mientras tanto, Words avisa de que las cejas casi no se mueven.
+- **WHEN conserva "Low accuracy"** (N06). Los índices ya se tocan, y antes quedaban a 4 cm. Lo que falla es el tamaño del recorrido de la mano: un 31 % más grande que en el video en Woman y un 41 % más chico en Man. Probé 17 variantes y ninguna cumple las dos cosas. En Woman, las que dejan bien el recorrido separan las manos; en Man, ninguna lo deja bien. No sé todavía qué lo corregiría.
 
 ## Para tener en cuenta
 

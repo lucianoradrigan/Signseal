@@ -515,7 +515,7 @@ def test_los_hashes_son_los_del_banco(client):
     have = rv.assets.items()
     for kind, rows in (("letter", bank["letras"]), ("sign", bank["palabras"])):
         ids = [x["glosa"] if kind == "letter" else x["id"] for x in rows]
-        assert len(ids) == {"letter": 26, "sign": 1951}[kind]
+        assert len(ids) == {"letter": 26, "sign": 1953}[kind]
         assert [i for i, x in zip(ids, rows) if have[(kind, i)]["clip_sha256"][:12] != x["sha256"]] == []
     assert {q: x["sha256"] for q, x in rv.assets.avatars().items()} == {q: x["sha256"] for q, x in bank["banco"]["avatares"].items()}
 

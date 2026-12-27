@@ -1120,3 +1120,29 @@
 - **Herramientas, probadas:** `memoria.mjs --senas 6` → recorre la categoría, 2 lienzos. `fluidez.mjs` contra el build → 60 cuadros por segundo en los 6 casos, cumple. Fallaba en el primer caso, que no depende de Words: "Compare" está en "More controls" desde D-ML-17. Corregido. `memoria.mjs --comparador` busca el mismo botón y puede tener el mismo problema; no se probó.
 - **No cubierto:** `memoria.mjs` abre ahora 30 señas de "Food & drink" y no de toda la lista: sus cifras no se comparan una a una con las anteriores. No se corrieron `perf`, la API, `build:public` ni el resto de los avatares públicos (N11). El inicio y Words no se probaron con un lector de pantalla real.
 - **Siguiente paso exacto:** N06. Si mejora una pregunta, su "Low accuracy" se quita solo en la tarjeta; si cambian las cejas, hay que corregir el consejo en `WordsHome.tsx`.
+
+## Palabras y números, N06 — Señas de las preguntas (2026-12-27, sobre `e48ca6a`)
+
+- **Resultado:** WHO, WHY, WHICH y HOW ya no llevan "Low accuracy"; WHEN mejora y lo conserva. HOW MANY y HOW MUCH son nuevas. WHOSE no tiene video y no aparece. Criterios y medidas en D-PN-17.
+- **Causa de fondo:** `extraer.py` descartaba los títulos con signo de interrogación. Por eso las preguntas salían de trozos de oraciones y WHO, de una plantilla sin video.
+- **Orden de los commits:** `72c5c21`, la regla antes de medir; el siguiente, lo activado y medido.
+- **Cambios:**
+  - Herramientas: `palabra_nueva.py` (videos por tramos), `lotes.mjs` y `apps/web/audit/lotes.ts` (lotes de otro video, manos juntas con altura), `estados.mjs` y `fidelidad.mjs` (una plantilla que pasa a tener video).
+  - App: `lib/categories.{ts,json}` y `components/WordsHome.tsx`, con nueve preguntas en tres columnas.
+  - Medidas: `lotes.json` (233 a 236), `fidelidad_medida.json`, `FIDELIDAD.md`, `fidelity.json`, `inventario_visible.json`.
+  - Fuera de git: los clips nuevos y sus índices en `private/i8/palabras/`, y `activos.json`.
+- **Pruebas anteriores que cambiaron,** porque hay dos palabras más y WHO tiene otro id: `categories.test.ts`, `fidelity.test.ts` y `test_review.py` (1 951 → 1 953). Ningún límite cambió.
+- **Evidencia:**
+  - `fidelidad.mjs --todo` y `pnpm audit:states` → 1 918 palabras visibles (antes 1 916); ROJA, 1 033 → 1 029; AMARILLA, 852 → 858; 31 deletreadas.
+  - `lotes.mjs comprobar` → cambian 4 de 1 979, las del lote; 3 nuevas; ninguna falla más que antes, y el grupo de control sigue igual.
+  - Láminas de antes y después de las cinco preguntas, y las de HOW MANY y HOW MUCH, miradas lado a lado: `tools/audit/out/n06/` (fuera de git).
+  - Mirada con número: las siete variantes activadas, 1. De los controles ROJA de esa ronda, 2 de 4 recibieron un 2.
+  - `pnpm typecheck` → pasa. `pnpm -r test` → 293 + 65 + 1 040, y las mismas 3 omitidas. API, 131; analizador, 5. `pnpm contrast` → 58 de 58. `pnpm build` → pasa.
+  - E2E completa sin `perf*`, 3 procesos → 443 pasan, 0 fallas, 3 omitidas (28,5 min). Las omitidas son de los avatares activos y no aplican al grupo público. Incluye `pn_preguntas.spec.ts`, nueva, 4 de 4.
+  - `encuadre.mjs` → ninguna mano fuera del zoom, en las 2 005 señas y letras que recorre.
+  - Comparador con el video → las siete preguntas, 35 de 35 cuadros correctos, con una copia temporal de `comparador.mjs` que las elige; la muestra normal, 149 palabras y ninguna mal.
+  - `sha256sum -c` de los 4 999 privados y los 297 archivos de la release → sin cambios.
+- **Hallazgos:** las cejas del video bajan entre 0,08 y 0,94 sobre 1 y al avatar le llega entre 0,03 y 0,08. La causa es `faceBaseline()`, en `packages/asl-core`, que esta serie no toca.
+- **Trampas:** el lote 232 ya existía; los de N06 empiezan en 233. Tras añadir una palabra hay que regenerar también `inventario_visible.json`, o falla `fidelity.test.ts`.
+- **No cubierto:** ninguna persona que domine ASL vio estas señas, y las láminas las miró Claude. En HOW no se midieron el recorrido ni el contacto entre manos. No se corrieron las E2E `perf`, `build:public` ni Docker: `https://localhost` sigue con la versión anterior.
+- **Siguiente paso exacto:** N07. Cada número nuevo necesita su línea en `categories.json`, y `palabra_nueva.py` ya corta tramos de un video.

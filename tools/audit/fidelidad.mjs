@@ -124,7 +124,7 @@ try {
     if (senas.length <= 8) senas.forEach(detalle); else resumen(senas);
     const faltan = partes.flatMap((x) => x.faltan); if (faltan.length) { console.error(`\nNo están en el diccionario visible: ${faltan.join(", ")}`); codigo = 1; }
     const f = path.resolve(o.json ?? (o.todo ? ANTES ? path.join(OUT, "t15/fidelidad.json") : path.join(RAIZ, "docs/audit/fidelidad_medida.json") : path.join(OUT, "ultima.json")));
-    if (antes.length <= 40) for (const x of antes) { const y = senas.find((z) => z.id === x.id), k = (s) => AVATAR.map((q) => [...s.avatares[q].s1, ...s.avatares[q].s2].filter((r) => r.ok === false).map((r) => r.id).join(" ") || "ninguna").join(" / "); console.log(`${x.glosa} fallas (woman / man): antes ${k(x)} → ahora ${k(y)}`); }
+    if (antes.length <= 40) for (const x of antes) { const y = senas.find((z) => z.id === x.id) ?? senas.find((z) => z.glosa === x.glosa), k = (s) => AVATAR.map((q) => [...s.avatares[q].s1, ...s.avatares[q].s2].filter((r) => r.ok === false).map((r) => r.id).join(" ") || "ninguna").join(" / "); console.log(`${x.glosa} fallas (woman / man): antes ${k(x)} → ahora ${k(y)}`); }
     if (senas.length) { guardar(f, senas, antes); console.log(`\n${senas.length} señas en ${segundos()} · ${ruta(f)}${laminas ? ` · láminas en ${ruta(path.join(OUT, "laminas"))}` : ""}`); }
   }
 } catch (e) { console.error(e.message); codigo = 1; } finally { rmSync(tmp, { recursive: true, force: true }); }

@@ -860,6 +860,8 @@
  "hour": ["time-calendar"],
  "house": ["home-objects","places-travel"],
  "how": ["question-words"],
+ "how many": ["question-words", "numbers-money"],
+ "how much": ["question-words", "numbers-money"],
  "hug": ["feelings","actions"],
  "human resources": ["work-jobs"],
  "humble": ["describing"],

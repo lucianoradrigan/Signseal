@@ -30,8 +30,8 @@ Una palabra también queda **ROJA** si su video no sirve de referencia, aunque p
 
 La clave es el id del clip que se reproduce: `LP:<glosa>` si sale de un video y `ASLLEX:…` si sale del diccionario. Una misma
 palabra puede tener las dos, porque `/practice/words` usa el diccionario y Words el video. La fila "Palabras" cuenta las que se ven en
-Words: 1 950 con video, incluida THANK YOU desde T10, y WHO, que sale del diccionario. Las demás animaciones del diccionario no tienen estado aquí; sus avisos salen de la
-ida y vuelta (`avatarFlags.json`).
+Words: 1 953 con video, incluidas THANK YOU desde T10 y WHO, HOW MANY y HOW MUCH desde N06. Las animaciones del diccionario no tienen estado aquí, salvo la anterior de WHO; sus avisos
+salen de la ida y vuelta (`avatarFlags.json`).
 
 ## Resultado
 
@@ -40,9 +40,9 @@ ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA | Deletreadas |
 |---|---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — | — |
-| Palabras | 1 916 | 0 | 1 033 | 852 | — | — | 31 |
+| Palabras | 1 918 | 0 | 1 029 | 858 | — | — | 31 |
 
-Medido el 2026-12-25 en el commit `a47e9f6+cambios`, con umbrales congelados (D-I8-13). Woman `a546ead93226` · Man `7e718d22a882` ·
+Medido el 2026-12-27 en el commit `72c5c21+cambios`, con umbrales congelados (D-I8-13). Woman `a546ead93226` · Man `7e718d22a882` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -86,9 +86,9 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 
 | Motivo de las ROJA (una palabra puede tener varios) | Palabras |
 |---|---|
-| Forma de la mano o dedos | 163 |
+| Forma de la mano o dedos | 161 |
 | Contacto con la cara perdido | 84 |
-| Contacto entre manos perdido | 22 |
+| Contacto entre manos perdido | 21 |
 | Lugar de la mano | 10 |
 | Mano dentro del cuerpo | 11 |
 | Tamaño del recorrido | 22 |
@@ -101,7 +101,7 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | El video no sirve de referencia | 24 |
 | Comprobación independiente: tamaño del recorrido | 625 |
 | Comprobación independiente: temblor | 76 |
-| Comprobación independiente: se ve distinta a ciegas | 89 |
+| Comprobación independiente: se ve distinta a ciegas | 87 |
 | No pasó la comprobación de 60 AMARILLA al azar (D-I8-57) | 58 |
 | Solo a ojo: el banco no la detectó | 0 |
 
@@ -110,17 +110,17 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 | Causa | Es la primera | Aparece | Qué quiere decir |
 |---|---|---|---|
 | Referencia | 24 | 24 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
-| Extracción | 20 | 20 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
+| Extracción | 19 | 19 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
 | Solver | 181 | 214 | Los landmarks cumplen y la pose calculada no |
-| Malla o retarget | 119 | 156 | La pose cumple y el avatar no: proporciones, retarget o piel |
-| Contacto | 72 | 116 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
-| Comprobación independiente | 617 | 789 | Pasaba el banco y falló en alguna señal que el ajuste no persigue (D-I8-57 y D-I8-60) |
+| Malla o retarget | 118 | 155 | La pose cumple y el avatar no: proporciones, retarget o piel |
+| Contacto | 72 | 115 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
+| Comprobación independiente | 615 | 787 | Pasaba el banco y falló en alguna señal que el ajuste no persigue (D-I8-57 y D-I8-60) |
 
-- 1 495 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 781 ROJA y 714 AMARILLA. Sin `activos.json` vuelven las de antes; THANK YOU se deletrea.
-- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, en T11 y T12 se abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 445 palabras.
+- 1 502 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 782 ROJA y 720 AMARILLA. Sin `activos.json` vuelven las de antes; HOW MANY, HOW MUCH, THANK YOU se deletrean.
+- Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, en T11 y T12 se abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 452 palabras.
 - **De 60 AMARILLA al azar, 2 pasan la comprobación independiente: 3,3 %** (IC 95 %: 0,9 a 11,4 %). Las que no, son ROJA (`comprobacion_60.json`, D-I8-57). Buena parte de esa cifra es error de MediaPipe al leer una mano dibujada, así que ya no decide estados. A todas las AMARILLA se les aplican las otras señales: contactos, recorrido, temblor y la imagen a ciegas (D-I8-60).
-- **AMARILLA no significa correcta:** ninguna medida automática falló. 103 palabras tienen alguna parte sin medir.
-- M2 reconoce 77 de 168 palabras de su vocabulario en Woman y 77 de 168 en Man. No decide el estado.
+- **AMARILLA no significa correcta:** ninguna medida automática falló. 101 palabras tienen alguna parte sin medir.
+- M2 reconoce 78 de 168 palabras de su vocabulario en Woman y 77 de 168 en Man. No decide el estado.
 
 ### Se deletrean (31)
 
@@ -999,7 +999,9 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | hotel | lhts, nuevo | ROJA | Comprobación independiente | comprobación independiente: MediaPipe lee otra forma, MediaPipe no ve la mano |  | recorrido |
 | hour | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | house | lifeprint, nuevo | ROJA | Contacto, Comprobación independiente | contacto entre manos; señal independiente: tamaño del recorrido |  |  |
-| how | lifeprint | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  | recorrido |
+| how | lifeprint, nuevo | AMARILLA |  | — |  | recorrido |
+| how many | lifeprint, nuevo | AMARILLA |  | — |  |  |
+| how much | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | hug | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
 | human resources | lhts, nuevo | AMARILLA |  | — |  |  |
 | humble | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
@@ -1993,13 +1995,13 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | whatever | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | whats up | lhts, nuevo | AMARILLA |  | — |  |  |
 | wheelchair | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
-| when | lifeprint | ROJA | Malla o retarget, Contacto | contacto entre manos, forma, forma en algunos tramos |  | recorrido |
+| when | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | where | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| which | lifeprint | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
+| which | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | white | lhts, nuevo | ROJA | Solver | salto de la mano o del codo |  |  |
-| who | plantilla | ROJA | Extracción | dedos abiertos o cerrados |  | forma y recorrido |
+| who | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | whole foods | lhts, nuevo | ROJA | Contacto, Comprobación independiente | contacto con la cara; señal independiente: tamaño del recorrido |  |  |
-| why | lifeprint | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
+| why | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | wife | lhts, nuevo | AMARILLA |  | — |  |  |
 | wifi | lhts, nuevo | AMARILLA |  | — |  |  |
 | will | lhts, nuevo | AMARILLA |  | — |  |  |

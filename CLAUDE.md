@@ -79,6 +79,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 | Distribución de las prácticas (criterios en D-ML-06): columnas, barra de sesión y "Show me how"; controles plegados con `practice` en `SignPlayer` | `apps/web/src/components/{PracticeLayout,CameraStage,SignPlayer}.tsx`; E2E en `e2e/practica_distribucion.spec.ts`, que mide posiciones |
 | Presentación (criterios en D-ML-17): portada, "More controls" fuera de la práctica (`controls`) y aviso de versión nueva | `apps/web/src/routes/Home.tsx`, `apps/web/src/components/{SignPlayer,NewVersion}.tsx`; E2E en `e2e/presentacion.spec.ts` |
 | Words por categorías (criterios en D-PN-16): orden e íconos, palabra → categorías, portada y búsqueda. Una palabra nueva se añade a `categories.json`; si falta, cae en "Other" y la prueba avisa | `apps/web/src/lib/categories.{ts,json}`, `apps/web/src/components/WordsHome.tsx`, `apps/web/src/routes/Words.tsx`; E2E en `e2e/pn_categorias.spec.ts` |
+| Señas de las preguntas (N06; criterios y resultado en D-PN-17): qué clip tiene cada una y por qué WHEN sigue con aviso. Las siete nuevas salen de `private/i8/activos.json` | `docs/audit/lotes.json` (lotes 233 a 236), `tools/audit/palabra_nueva.py`; E2E en `e2e/pn_preguntas.spec.ts` |
 | Estado del proyecto en el inicio y engranaje de Settings (criterios en D-PN-15): al terminar o empezar algo, se cambia `roadmap.ts` | `apps/web/src/lib/roadmap.ts`, `apps/web/src/components/{RoadmapColumns,Layout}.tsx`; E2E en `e2e/pn_inicio.spec.ts`; capturas con `node pn/capturas.mjs <carpeta>` |
 | Sistema visual: colores, letra, radios, movimiento y foca (D-ML-04) | `apps/web/src/styles/app.css`, `apps/web/src/components/{ui/,Seal.tsx}`; tablas en `docs/tokens_y_contraste.md` |
 | Rutina I8 y tareas | `CLAUDE_SIGNSEAL_ROUTINE.md`, `i8/` |
@@ -89,7 +90,7 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 - **Lo versionado no es lo que se ve.** Los archivos privados reemplazan a los públicos. Indica siempre qué archivo
   mediste y su SHA-256. `?avatar=legacy` muestra los avatares públicos y se recuerda en la pestaña.
 - **En `fidelity.json`, `DELETREADA` y `TITULO` no son estados de calidad:** la app deletrea esas 31 palabras con un aviso y saca de Words 35 títulos (D-I8-55). Salen de
-  `docs/audit/referencias.json`. El banco mide los 1 951 clips; la app muestra 1 916 palabras.
+  `docs/audit/referencias.json`. El banco mide los 1 953 clips; la app muestra 1 918 palabras.
 - **`comprobacion_60.json` e `imagen_ciega.json` (en `docs/audit/`) dejan en ROJA palabras que el banco da por buenas**, mientras su clip sea el mismo; el recorrido y el temblor también, en `independientes` de `estados.mjs`
   (D-I8-57 y D-I8-60). MediaPipe lee mal las manos dibujadas (`mediapipe_avatar.json`): solo informa, no decide. `zona_video` es provisional hasta que una persona anote la zona (D-I8-59).
 - **Las letras privadas también incluyen J y Z.** Cambiar solo `avatars/clips.json` no cambia ninguna letra en pantalla.
@@ -134,6 +135,8 @@ node tools/audit/cargador.mjs alfabeto.ts   # láminas A–Z de lo que se ve, en
 - **`?palabras=antes` apaga todos los cambios de N03 en Word practice** y se recuerda en la pestaña; con otro valor vuelven. El motor sin `tuning` es el de antes (`WORDS_BEFORE`): lo que se practica usa `WORDS_NOW`, desde `lib/wordTuning.ts`.
 - Holistic en Python se detiene si la imagen cambia de tamaño a mitad del video (`RET_CHECK`); en Chromium, no.
 - Para dar videos a MediaPipe uno tras otro, la hora de los cuadros debe seguir creciendo: si vuelve a 0, el worker los separa 1 ms y deforma los puntos sin avisar.
+- **Las cejas del avatar casi no bajan en las preguntas:** `faceBaseline()` (`packages/asl-core/src/rig/solve.ts`) toma como cero la mediana del propio clip y anula una expresión que dura toda la seña (D-PN-17.19).
+- `extraer.py` descarta los títulos con signos que no sean guion o apóstrofo. Si falta una palabra, busca su video en el disco antes de darla por perdida: así faltaban las preguntas (D-PN-17.1).
 - `review_assets.py` repite en Python cómo la app elige cada clip (`conI8`). Si cambias esa regla, cambia las dos: una prueba compara los hashes con los del banco, y falla también si `fidelidad_medida.json` quedó atrasada.
 
 ## Reglas

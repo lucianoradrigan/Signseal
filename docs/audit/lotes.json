@@ -4856,6 +4856,21 @@
 ]},
 { "lote": 232, "causa": "PHARMACIST sola: las manos se tocan; medida con los avatares candidatos (P-47, D-I8-68)", "fecha": "2026-12-25", "ajuste": 7, "activadas": 1, "sin_fallas": 1, "palabras": [
  {"glosa":"pharmacist","resultado":"activada","desde":"el de hoy","sha256":"8aea06110705","pasos":"soft+depth+face+skin+hands","independiente":{"mediapipe":1,"deteccion":1,"contactos":1,"amplitud":0,"temblor":0,"imagen":1},"forma":{"hoy":[0.137,0.339],"nuevo":[0.137,0.339]},"gana":["contacto_manos (W)"]}
+]},
+{ "lote": 233, "causa": "preguntas desde otro video (N06, D-PN-17)", "fecha": "2026-12-27", "ajuste": 6, "activadas": 1, "sin_fallas": 1, "palabras": [
+ {"glosa":"who","resultado":"activada","desde":"otro video","sha256":"64165cc55838","pasos":"soft+depth+face+skin","parte":0.5,"forma":{"hoy":[0.102,0.198],"nuevo":[0.051,0.134]},"gana":["contacto_cara (W)","contacto_cara (M)","amplitud (M)","posicion (M)"]}
+]},
+{ "lote": 234, "causa": "preguntas desde otro video (N06, D-PN-17)", "fecha": "2026-12-27", "ajuste": 7, "activadas": 2, "sin_fallas": 2, "palabras": [
+ {"glosa":"when","resultado":"activada","desde":"otro video","sha256":"60483f21f123","pasos":"soft+depth+face+hands+high","lugar":{"hoy":[0.06,0.114],"nuevo":[0.072,0.08]},"recorrido":{"hoy":[null,null],"nuevo":[1.312,0.593]},"forma":{"hoy":[0.192,0.447],"nuevo":[0.066,0.196]},"gana":["contacto_manos (W)","yemas (W)","yemas_p90 (W)","contacto_manos (M)","yemas (M)","yemas_p90 (M)"]},
+ {"glosa":"how","resultado":"activada","desde":"otro video","sha256":"2d1b3ba62234","pasos":"soft+depth+face+hands","forma":{"hoy":[0.179,0.303],"nuevo":[0.04,0.115]}}
+]},
+{ "lote": 235, "causa": "preguntas desde otro video (N06, D-PN-17)", "fecha": "2026-12-27", "activadas": 1, "sin_fallas": 1, "palabras": [
+ {"glosa":"how many","resultado":"activada","desde":"otro video","sha256":"090da03c4ab7","pasos":"soft+depth+face","forma":{"hoy":[0.153,0.259],"nuevo":[0.118,0.188]}}
+]},
+{ "lote": 236, "causa": "preguntas desde otro video (N06, D-PN-17)", "fecha": "2026-12-27", "ajuste": 4, "activadas": 3, "sin_fallas": 3, "palabras": [
+ {"glosa":"why","resultado":"activada","desde":"otro video","sha256":"6973d1d4d104","pasos":"soft+depth+face","forma":{"hoy":[0.151,0.273],"nuevo":[0.057,0.224]}},
+ {"glosa":"which","resultado":"activada","desde":"otro video","sha256":"8e1f25f89a43","pasos":"soft+depth+face","parte":0.5,"forma":{"hoy":[0.179,0.335],"nuevo":[0.091,0.218]}},
+ {"glosa":"how much","resultado":"activada","desde":"otro video","sha256":"dd6d2411d257","pasos":"soft+depth+face","parte":0.5,"forma":{"hoy":[0.176,0.296],"nuevo":[0.144,0.247]},"gana":["yemas (M)"]}
 ]}
 ]
 }
