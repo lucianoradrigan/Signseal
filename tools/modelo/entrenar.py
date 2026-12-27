@@ -18,7 +18,7 @@ import evaluar
 import tarea as T
 from trainer import EXP, train
 
-CAM, MANO, JUNTAS = ["cam1", "cam2"], ["mano1", "mano2"], ["juntas1", "juntas2"]
+CAM, MANO = ["cam1", "cam2"], ["mano1", "mano2"]
 EXPERIMENTOS = {
     "m2": {},
     "cuadros": {"versiones": CAM},
@@ -27,6 +27,8 @@ EXPERIMENTOS = {
     "velocidad": {"velocidad": True, "aug": {**T.base()["aug"], "speed": 0.0}},
     "dificiles": {"dificiles": True},
     "declarada": {"declarada": True},
+    # D-PN-21.10: los que sirvieron, a la vez. Solo `cuadros` y `velocidad` llegaron aquí; las versiones `juntas` (con la mano perdida) no hicieron falta
+    "juntas": {"versiones": CAM, "velocidad": True, "aug": {**T.base()["aug"], "speed": 0.0}},
 }
 GRUPO = "n10"
 
