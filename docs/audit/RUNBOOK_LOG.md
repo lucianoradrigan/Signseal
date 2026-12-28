@@ -1287,3 +1287,11 @@
 - **Límites:** nadie que domine ASL las ha revisado. En Man las cejas casi no se mueven. WHAT cambió de seña, de una mano a dos. Docker no monta la carpeta del video: en `https://localhost` faltará "Reference video" en esas cuatro.
 - **Evidencia:** `pnpm typecheck` pasa. `pnpm -r test` → 293 + 75 + 1 079, y las mismas 3 omitidas; API, 131; analizador, 5; `pnpm contrast`, 58 de 58. E2E sin `perf*` → 505 pasan, 0 fallas, 3 omitidas (23,3 min); `perf*`, 11 de 11. `pnpm build` y `pnpm build:public` pasan, y el público no tiene archivos privados. Banco completo: cambian 4 de 2 047, ninguna ajena. `puertas.mjs`, 474 de 474. `comparador.mjs` con 60 palabras, 0 mal; las cuatro nuevas, además, abiertas en la app junto a su video.
 - **Siguiente paso exacto:** la persona mira las siete en Words y decide si pasan a `main` y a `https://localhost`.
+
+## `https://localhost` al día, con los videos de números y preguntas (2026-12-27, sobre `2ed6f0b`, rama `preguntas-wh`)
+
+- **Resultado:** `https://localhost` sirve esta rama (build `DSATDrUp`). Los 72 clips de AASD y DEAFining ASL ya tienen "Reference video". Punto 15 de D-WH-01.
+- **Cambios:** `apps/web/localReference.ts`, `infra/{compose,build-site}.mjs`; nuevo `infra/docker-compose.video-nuevos.yml`. Solo se recreó el contenedor de Caddy; la API no cambió.
+- **Evidencia:** `pnpm typecheck` y `pnpm -r test` pasan (293 + 75 + 1 079). `puertas.mjs`, 474 de 474. `pnpm smoke` pasa. Los 1 985 videos responden 200. En Chromium, contra `https://localhost`, el video carga en las siete preguntas y en 7, 21, 42 y 85. No se repitió la E2E completa: el código de la página no cambió desde `2ed6f0b`.
+- **Volver atrás:** el sitio anterior está en `/mnt/datos/signseal_sitio_antes_20261227` (privado, no se comparte).
+- **Siguiente paso exacto:** la persona las mira en `https://localhost` y decide si pasan a `main`.

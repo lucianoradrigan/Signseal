@@ -14,7 +14,7 @@
 cd /home/seven/asl/signseal && git switch palabras-y-numeros && pnpm dev      # http://localhost:5173
 ```
 
-`https://localhost` sigue con la versión anterior.
+`https://localhost` ya tiene esta versión, con las preguntas rehechas, desde el 2026-12-27.
 
 ## Tus cinco puntos
 
@@ -76,7 +76,7 @@ cd /home/seven/asl/signseal && git switch palabras-y-numeros && pnpm dev      # 
 |---|---|---|
 | **¿Pasar esto a `main`?** El repositorio es público | No se pasó | Después de tu prueba. Antes del push, decide si `pn/INVENTARIO.md` puede llevar los minutos en que sale cada tema en los videos con derechos reservados. No hay imágenes ni puntos |
 | **¿Aceptar más señas a cambio de más errores?** | La regla que daba 3 puntos más de acierto quedó fuera por 0,05: la app aceptaría una parecida el 2,4 % de las veces, y no el 1,9 % | Dejarla fuera hasta que pruebes. Si la app te rechaza señas que sí hiciste bien, actívala |
-| **¿Tocar dos carpetas que esta serie tenía vetadas?** | `packages/asl-core`, para que bajen las cejas, e `infra/`, para que 68 números tengan su video al lado en `https://localhost` | Sí a las dos. Las cejas, solo en las preguntas |
+| **¿Tocar `packages/asl-core`?** (lo de `infra/` y las cejas de las preguntas ya se hizo) | Para que bajen las cejas en más señas | No por ahora |
 
 **Lo que más ayudaría:** 15 minutos tuyos de Word practice con el registro de uso encendido (Settings, con la casilla de los puntos). Es la única forma de saber si mejora contigo.
 

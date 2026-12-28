@@ -55,7 +55,7 @@ Nada de esto detiene la serie. Entre paréntesis, la tarea que lo anotó.
 ## Por resolver
 
 - **Las cejas del avatar bajan poco en las preguntas** (D-WH-01). En las siete principales ya bajan todo lo que el avatar permite: se nota en Woman y casi nada en Man. HOW MANY y HOW MUCH siguen igual. Para más hay que cambiar los modelos 3D, y eso no está autorizado.
-- **Cuando se actualice `https://localhost`, 68 números y WHO, WHAT, WHERE y WHEN no tendrán "Reference video"** (N07 y D-WH-01). La seña sí se verá; falta el video al lado, porque Docker no monta las carpetas de esos videos. Se arregla en `infra/`, que esta serie no puede tocar. Con `pnpm dev` funciona. Dime si autorizas ese cambio.
+- **Hecho el 2026-12-27, con tu visto bueno:** `https://localhost` ya tiene esta versión, y los 68 números y WHO, WHAT, WHERE y WHEN muestran ahí su "Reference video".
 
 ## Para tener en cuenta
 

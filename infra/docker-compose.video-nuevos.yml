@@ -1,0 +1,8 @@
+# Como docker-compose.video.yml, para los videos de los números (N07) y de las preguntas (D-WH-01). Va aparte para que, si faltan estas dos carpetas,
+# sigan los demás videos. Solo lectura y solo para https://localhost: la puerta de la red local no los sirve.
+x-ro: &ro { type: bind, read_only: true }
+services:
+  caddy:
+    volumes:
+      - { <<: *ro, source: "${SIGNSEAL_VIDEO_NUMBERS}", target: "${SIGNSEAL_VIDEO_NUMBERS}" }
+      - { <<: *ro, source: "${SIGNSEAL_VIDEO_QUESTIONS}", target: "${SIGNSEAL_VIDEO_QUESTIONS}" }

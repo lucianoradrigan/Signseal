@@ -12,7 +12,7 @@ import path from "node:path";
 
 const DATA = process.env.ASL_DATA_ROOT ?? "/mnt/datos/asl-datset", PRIVATE = "/avatars/private/", VIDEO = `${PRIVATE}video/`;
 /** carpetas con los videos; infra/compose.mjs las monta en Caddy, solo lectura */
-export const videoDirs = (data = DATA) => ({ lhts: path.join(data, "derived/learnhowtosign/clips"), lifeprint: path.join(data, "videos/Signs"), alphabet: path.join(data, "referencias/alfabeto_ourberglife") });
+export const videoDirs = (data = DATA) => ({ lhts: path.join(data, "derived/learnhowtosign/clips"), lifeprint: path.join(data, "videos/Signs"), alphabet: path.join(data, "referencias/alfabeto_ourberglife"), numbers: path.join(data, "derived/numeros/video"), questions: path.join(data, "videos/Questions") });
 
 interface Entry { file: string; n: number; fps: number; fuente?: string; clip?: string; archivo?: string; video_id?: string; t0?: number; i0?: number; ajustado_de?: { file: string; i8?: boolean }; i8?: boolean }
 /** `clips`: por archivo de clip, su primer cuadro en el video (por orden de presentación) y cuántos son. `letters`: por cuadro del clip de la letra, el del video */

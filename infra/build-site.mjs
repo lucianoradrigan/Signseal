@@ -60,7 +60,9 @@ for (const e of fs.readdirSync(DIST, { recursive: true, withFileTypes: true })) 
   const dir = path.join(SITE, "avatars/private/video"), mounted = Object.values(videoDirs());
   fs.rmSync(dir, { recursive: true, force: true });
   const { index, files } = fs.existsSync(path.join(SITE, "avatars/private")) ? referenceVideos(path.join(ROOT, "apps/web/public")) : { index: null, files: new Map() };
-  for (const [name, f] of files) if (!mounted.some((d) => f.startsWith(d + path.sep))) files.delete(name);
+  const inside = (f) => mounted.some((d) => f.startsWith(d + path.sep));
+  // los videos de las preguntas son enlaces a otra carpeta: dentro del contenedor solo vale la ruta real
+  for (const [name, f] of files) if (!inside(f)) { const real = fs.realpathSync(f); if (inside(real)) files.set(name, real); else files.delete(name); }
   if (files.size) {
     fs.mkdirSync(dir, { recursive: true }); for (const [name, f] of files) fs.symlinkSync(f, path.join(dir, name));
     for (const k of ["clips", "letters"]) for (const [c, e] of Object.entries(index[k])) if (!files.has(e.v)) delete index[k][c];
