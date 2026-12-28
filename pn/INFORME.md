@@ -1,6 +1,6 @@
 # Informe: palabras, números y categorías
 
-27 de diciembre de 2026 · rama `palabras-y-numeros`, 11 tareas sobre `main` (`eb33d76`) · sin publicar
+27 de diciembre de 2026 · rama `palabras-y-numeros`, 11 tareas sobre `main` (`eb33d76`) · en `main` desde el 2026-12-27
 
 ## En resumen
 
@@ -8,10 +8,10 @@
 - **La cámara acierta más palabras: de 50 a 63 de cada 100,** medido con grabaciones de 2 personas y no contigo. Nadie lo ha probado con una webcam.
 - **Ninguna persona que domine ASL ha revisado** los números, las preguntas ni los textos que explican en qué fijarse. Los miré yo, que no domino ASL.
 
-**Qué necesito de ti:** probar la lista del final (unos 40 minutos) y decidir los tres puntos de "Qué debes decidir". Recomiendo no pasar esto a `main` antes de probarlo.
+**Qué necesito de ti:** probar la lista del final (unos 40 minutos) y decidir lo que queda en "Qué debes decidir".
 
 ```bash
-cd /home/seven/asl/signseal && git switch palabras-y-numeros && pnpm dev      # http://localhost:5173
+cd /home/seven/asl/signseal && git switch main && pnpm dev      # http://localhost:5173
 ```
 
 `https://localhost` ya tiene esta versión, con las preguntas rehechas, desde el 2026-12-27.
@@ -74,7 +74,7 @@ cd /home/seven/asl/signseal && git switch palabras-y-numeros && pnpm dev      # 
 
 | | Hoy | Recomiendo |
 |---|---|---|
-| **¿Pasar esto a `main`?** El repositorio es público | No se pasó | Después de tu prueba. Antes del push, decide si `pn/INVENTARIO.md` puede llevar los minutos en que sale cada tema en los videos con derechos reservados. No hay imágenes ni puntos |
+| **¿Pasar esto a `main`?** | Hecho el 2026-12-27, a pedido de la persona, antes de la prueba con la cámara | — |
 | **¿Aceptar más señas a cambio de más errores?** | La regla que daba 3 puntos más de acierto quedó fuera por 0,05: la app aceptaría una parecida el 2,4 % de las veces, y no el 1,9 % | Dejarla fuera hasta que pruebes. Si la app te rechaza señas que sí hiciste bien, actívala |
 | **¿Tocar `packages/asl-core`?** (lo de `infra/` y las cejas de las preguntas ya se hizo) | Para que bajen las cejas en más señas | No por ahora |
 
@@ -86,10 +86,10 @@ Las decisiones menores que tomé en tu lugar, cada una con cómo cambiarla, est�
 
 | Para deshacer | Cómo |
 |---|---|
-| **Todo** | `git switch main`, y copiar `pn/registro/indices/N01/` sobre `apps/web/public/avatars/private/i8/`. Lo segundo devuelve las señas de antes, que están fuera de git. `main` no se tocó |
+| **Todo** | `git switch --detach eb33d76`, y copiar `pn/registro/indices/N01/` sobre `apps/web/public/avatars/private/i8/`. Lo segundo devuelve las señas de antes, que están fuera de git. `eb33d76` es el `main` de antes |
 | **El reconocimiento de palabras** | Abre `/practice/words?palabras=antes`; con `?palabras=ahora` vuelve |
 | **Una pregunta o un número** | D-PN-17.21 y D-PN-18.28, en `docs/audit/DECISION_LOG.md` |
-| **Una tarea** | `git log --oneline main..` las muestra por su ID. Deshaz desde la última hacia atrás, con `git revert` |
+| **Una tarea** | `git log --oneline eb33d76..` las muestra por su ID. Deshaz desde la última hacia atrás, con `git revert` |
 
 ## Validación
 
