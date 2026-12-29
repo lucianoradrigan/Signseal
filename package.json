@@ -36,6 +36,7 @@
     "audit:spelling": "node tools/audit/deletreo.mjs",
     "audit:words": "node tools/audit/palabras.mjs",
     "audit:states": "node tools/audit/estados.mjs",
+    "audit:videos": "node tools/audit/rutina.mjs",
     "review": "node tools/review.mjs",
     "review:pending": "node tools/review.mjs pending"
   },

@@ -7,6 +7,7 @@ import {
   type HandTouch, type SkinTracks, slerpPose, solveLetter, TEMPLATE_ASPECT, type TimelineSegment, VIDEO_STEPS, videoPoses, type VideoSteps,
 } from "@signseal/asl-core";
 import { atPlayerSpeed } from "@/lib/clips";
+import { FOLD_SHAPES } from "@/lib/foldShapes";
 import type { Fold } from "@/lib/lifeprint";
 import { MOTION_LETTERS } from "@/lib/letters";
 
@@ -126,16 +127,16 @@ export function signRest(clips: PlayerClip[]): number {
 }
 
 /** puño de la letra A (`handshapes.json`): MCP, abducción, PIP y DIP, en grados */
-const CLOSED: FingerAngles = [86, 0, 100, 45], FINGER = { I: "Index", M: "Middle", R: "Ring", L: "Little" } as const, FOLD_EASE = 5;
+const CLOSED: FingerAngles = [86, 0, 100, 45], FINGER = { I: "Index", M: "Middle", R: "Ring", L: "Little", T: "Thumb" } as const, FOLD_EASE = 5;
 const FIST: Handshape = { fingers: { Index: CLOSED, Middle: CLOSED, Ring: CLOSED, Little: CLOSED }, thumb: [0, 0, 0, 0, 0] };
-/** cierra del todo los dedos que el video muestra cerrados; no toca el pulgar, la muñeca ni los demás (D-WH-01) */
+/** cierra del todo los dedos que el video muestra cerrados, o les da la forma `shape`; no toca la muñeca ni los demás dedos (D-WH-01 y D-DIC-06) */
 export function foldFingers(p: RigPose, folds: Fold[], t: number): RigPose {
   let q = p;
   for (const f of folds) {
     const w = ease(Math.max(0, Math.min(1, (t - f.from + 1) / FOLD_EASE, (f.to + 1 - t) / FOLD_EASE))); if (w <= 0) continue;
-    const fist: RigPose = { ...p, rot: p.rot.slice() }; applyHandshape(fist, f.side, FIST);
+    const fist: RigPose = { ...p, rot: p.rot.slice() }; applyHandshape(fist, f.side, (f.shape && FOLD_SHAPES[f.shape]) || FIST);
     const mixed = slerpPose(p, fist, w); if (q === p) q = { ...p, rot: p.rot.slice() };
-    for (const k of f.fingers) for (const s of ["Metacarpal", "Proximal", "Intermediate", "Distal"]) { const i = BONE_INDEX[`${f.side}${FINGER[k as keyof typeof FINGER]}${s}`]; if (i !== undefined) q.rot[i] = mixed.rot[i]; }
+    for (const k of f.fingers) if (k !== "T" || f.shape) for (const s of ["Metacarpal", "Proximal", "Intermediate", "Distal"]) { const i = BONE_INDEX[`${f.side}${FINGER[k as keyof typeof FINGER]}${s}`]; if (i !== undefined) q.rot[i] = mixed.rot[i]; }
   }
   return q;
 }
