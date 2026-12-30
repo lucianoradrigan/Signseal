@@ -9,7 +9,7 @@ import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-const AQUI = import.meta.dirname, R = path.resolve(AQUI, "../.."), OUT = path.join(AQUI, "out/rutina"), REG = path.join(R, "docs/audit/revision_videos.json"), correr = promisify(execFile);
+const AQUI = import.meta.dirname, R = path.resolve(AQUI, "../.."), OUT = process.env.SIGNSEAL_RUTINA_OUT ?? path.join(AQUI, "out/rutina"), REG = path.join(R, "docs/audit/revision_videos.json"), correr = promisify(execFile);
 const json = (f, si) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : si), sale = (m) => { console.error(m); process.exit(1); };
 export const ASPECTOS = ["forma", "palma", "lugar", "movimiento", "contacto"];
 /** medidas del banco que hablan de cada aspecto: se comparan con lo mirado, después de mirar */
