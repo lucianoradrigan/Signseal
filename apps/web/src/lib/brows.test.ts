@@ -1,4 +1,4 @@
-import { BONE_INDEX, restPose } from "@signseal/asl-core";
+import { fk, BONE_INDEX, restPose, solveArm } from "@signseal/asl-core";
 import { describe, expect, it } from "vitest";
 import letras from "../../../../tools/avatars/letras_i8.json";
 import { atPlayerSpeed } from "./clips";
@@ -52,6 +52,15 @@ describe("formas de mano de una palabra (D-DIC-06)", () => {
     for (const k of ["rightIndexIntermediate", "rightThumbProximal"]) expect(igual(p, q, k), k).toBe(false);
     for (const k of ["rightHand", "leftIndexIntermediate", "leftThumbProximal"]) expect(igual(p, q, k), k).toBe(true);
     expect(igual(con("IMRL"), con("IMRL", "C"), "rightIndexIntermediate")).toBe(false);
+  });
+  it("con `tilt` la mano se echa atrás y las yemas quedan donde estaban; sin él, la muñeca no cambia (D-DIC-08)", () => {
+    // con el brazo doblado, como al señar: en reposo cuelga casi estirado y no tiene cómo alargarse
+    const r = restPose(), S = fk(r).pos[BONE_INDEX.rightUpperArm]; solveArm(r, "right", [S[0] + 0.05, S[1], S[2] + 0.3], [-0.3, -1, -0.3]);
+    const forma = (tilt?: number) => foldFingers(r, [{ side: "right", fingers: "IMRLT", from: 0, to: 19, shape: "O2", ...(tilt ? { tilt } : {}) }], 10), sin = forma(), con30 = forma(30);
+    const yema = (x: typeof p) => { const f = fk(x).pos, a = f[BONE_INDEX.rightIndexTip], b = f[BONE_INDEX.rightMiddleTip]; return a.map((v, k) => (v + b[k]) / 2); };
+    const lejos = (x: typeof p) => Math.hypot(...yema(x).map((v, k) => v - yema(r)[k]));
+    expect(igual(r, sin, "rightHand")).toBe(true); expect(igual(r, con30, "rightHand")).toBe(false); expect(igual(r, con30, "leftUpperArm")).toBe(true);
+    expect(lejos(sin)).toBeGreaterThan(0.03); expect(lejos(con30)).toBeLessThan(0.005);
   });
   it("las letras son las del archivo revisado", () => {
     const L = letras.letters as unknown as Record<string, { shape: unknown }>;

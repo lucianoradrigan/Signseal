@@ -2159,6 +2159,16 @@ La persona pidió recorrer todas las palabras sin detenerse y verificar juntos a
 113. **Corrección del registro:** desde el grupo `2026-12-29_49` hasta `2026-12-30_34` (55 grupos) los juicios se anotaron con la escala al revés (2 como "igual" y 0 como "mal"). Las notas eran correctas. Se invirtieron 987 entradas de `revision_videos.json`; ninguna nota, huella ni fecha cambió. Ningún lote usó esos números: se eligió por las medidas del banco y mirando las láminas, y a esa escala solo la lee `rutina.mjs`.
 114. **Fin del ciclo:** 1 955 de 1 955 palabras miradas y al día. Lotes 267 a 374: 699 palabras distintas cambiadas. Según la mirada de Claude, que no domina ASL: 942 bien, 888 con diferencias menores y 125 mal. Estados sin cambio: 967 ROJA y 988 AMARILLA. La E2E completa no se corrió en el ciclo, solo la parte habitual.
 
+## D-DIC-08 — Todas las pendientes, preparadas para elegir juntos (2026-12-30)
+
+La persona pidió preparar todas las palabras de `pendientes_ciclo.md` y verificarlas al final. **Nada de esto está activo.**
+
+1. **Qué hay:** 736 palabras en una página local, `/mnt/datos/signseal_verificacion/revisar/index.html` (fuera de git; tiene fotogramas con derechos reservados: no se publica). Cada una muestra el video, el avatar de hoy y las versiones nuevas, si las hay.
+2. **Sugerencias de Claude, que no domina ASL:** 337 con versión nueva (114 protegidas), 375 dejar la de hoy, 18 buscar otro video y 6 preguntar a quien sepa ASL. Se eligió mirando láminas de seis cuadros, no el movimiento.
+3. **Medidas:** de las 337, 119 no empeoran ninguna y 218 empeoran al menos una; la página lo dice en cada caso. Esas 218 no cumplen la regla de D-DIC-04 y solo pueden entrar si la persona las elige. Ningún umbral cambió.
+4. **Formas nuevas** en `foldShapes.ts`, e inclinación de la muñeca (`tilt` en `folds`): la mano se inclina y el brazo se corrige para dejar las yemas en su sitio. Ninguna palabra activa las usa.
+5. **Comprobado:** tipos y pruebas rápidas de los paquetes. Sin correr: E2E, API y `smoke`.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

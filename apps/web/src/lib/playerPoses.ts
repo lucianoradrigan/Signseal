@@ -3,7 +3,7 @@
  * apps/web/audit) mida exactamente lo que se ve y no una copia de esta lógica.
  */
 import {
-  applyHandshape, BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipData, type ClipFile, decodeClip, type FingerAngles, FR, type Frames, fk, type Handshape, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose,
+  applyHandshape, BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipData, type ClipFile, decodeClip, elbowTurn, type FingerAngles, FR, type Frames, fk, type Handshape, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose, solveArm,
   type HandTouch, type SkinTracks, slerpPose, solveLetter, TEMPLATE_ASPECT, type TimelineSegment, VIDEO_STEPS, videoPoses, type VideoSteps,
 } from "@signseal/asl-core";
 import { atPlayerSpeed } from "@/lib/clips";
@@ -129,7 +129,18 @@ export function signRest(clips: PlayerClip[]): number {
 /** puño de la letra A (`handshapes.json`): MCP, abducción, PIP y DIP, en grados */
 const CLOSED: FingerAngles = [86, 0, 100, 45], FINGER = { I: "Index", M: "Middle", R: "Ring", L: "Little", T: "Thumb" } as const, FOLD_EASE = 5;
 const FIST: Handshape = { fingers: { Index: CLOSED, Middle: CLOSED, Ring: CLOSED, Little: CLOSED }, thumb: [0, 0, 0, 0, 0] };
-/** cierra del todo los dedos que el video muestra cerrados, o les da la forma `shape`; no toca la muñeca ni los demás dedos (D-WH-01 y D-DIC-06) */
+/** eje con que el dedo medio se dobla hacia la palma, en la mano: el mismo de `applyHandshape` */
+const palmHinge = (side: Fold["side"]) => rigMath.norm(rigMath.cross(rigMath.norm(RIG_BONES[BONE_INDEX[`${side}MiddleProximal`] + 1].offset), [0, -1, 0]));
+/** echa atrás la mano `ang` y mueve el brazo para que las yemas del índice y del medio sigan donde estaban en `antes` (D-DIC-08) */
+function tiltBack(q: RigPose, antes: RigPose, side: Fold["side"], ang: number): void {
+  const at = (n: string) => BONE_INDEX[`${side}${n}`], hd = at("Hand"), tips = [at("IndexTip"), at("MiddleTip")];
+  q.rot[hd] = rigMath.qmul(q.rot[hd], rigMath.qaxis(palmHinge(side), -ang));
+  const A = fk(antes), B = fk(q), S = B.pos[at("UpperArm")], w0 = rigMath.sub(B.pos[hd], S);
+  const w1 = w0.map((x, k) => x + tips.reduce((m, i) => m + (A.pos[i][k] - B.pos[i][k]) / tips.length, 0)) as [number, number, number];
+  solveArm(q, side, rigMath.add(S, w1), elbowTurn(w0, w1, rigMath.sub(B.pos[at("LowerArm")], S)));
+  q.rot[hd] = rigMath.qmul(rigMath.qinv(fk(q).wq[RIG_BONES[hd].parent]), B.wq[hd]);
+}
+/** cierra del todo los dedos que el video muestra cerrados, o les da la forma `shape`; no toca los demás dedos, ni la muñeca si no hay `tilt` (D-WH-01, D-DIC-06 y D-DIC-08) */
 export function foldFingers(p: RigPose, folds: Fold[], t: number): RigPose {
   let q = p;
   for (const f of folds) {
@@ -137,6 +148,7 @@ export function foldFingers(p: RigPose, folds: Fold[], t: number): RigPose {
     const fist: RigPose = { ...p, rot: p.rot.slice() }; applyHandshape(fist, f.side, (f.shape && FOLD_SHAPES[f.shape]) || FIST);
     const mixed = slerpPose(p, fist, w); if (q === p) q = { ...p, rot: p.rot.slice() };
     for (const k of f.fingers) if (k !== "T" || f.shape) for (const s of ["Metacarpal", "Proximal", "Intermediate", "Distal"]) { const i = BONE_INDEX[`${f.side}${FINGER[k as keyof typeof FINGER]}${s}`]; if (i !== undefined) q.rot[i] = mixed.rot[i]; }
+    if (f.tilt) tiltBack(q, p, f.side, f.tilt * w * rigMath.DEG);
   }
   return q;
 }

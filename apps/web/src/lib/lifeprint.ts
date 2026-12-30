@@ -29,8 +29,8 @@ export interface LpEntry {
   /** dedos que el video muestra cerrados contra la palma, y entre qué cuadros del clip; solo lo traen las preguntas (D-WH-01) */
   folds?: Fold[];
 }
-/** `fingers`: I, M, R y L (índice, medio, anular y meñique); con `shape` (una de `FOLD_SHAPES`), también T, el pulgar. Sin `shape`, el puño (D-DIC-06) */
-export interface Fold { side: "left" | "right"; fingers: string; from: number; to: number; shape?: string }
+/** `fingers`: I, M, R y L (índice, medio, anular y meñique); con `shape` (una de `FOLD_SHAPES`), también T, el pulgar. Sin `shape`, el puño (D-DIC-06). `tilt`: grados que la muñeca se echa atrás, para que las yemas sigan donde apuntaban al doblar los nudillos (D-DIC-08) */
+export interface Fold { side: "left" | "right"; fingers: string; from: number; to: number; shape?: string; tilt?: number }
 export interface HandSpan { t: number; l: number; r: number; at: [number, number, number][] }
 export interface SkinSpan { t: number; tips: number[]; at: [number, number, number][] }
 export const LP_PREFIX = "LP:";

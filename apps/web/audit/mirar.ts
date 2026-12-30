@@ -32,10 +32,12 @@ export default async function ([lista, dir, parte = "0", de = "1"]: string[]) {
       const ref = a.ref, r = reloj(a, ref), tr = tramoDe(a), vista = v.vista ?? "mano", tomas: { f: string; t: Toma }[] = [], video: Promise<unknown>[] = [];
       const plan = Array.from({ length: N }, (_, k) => {
         const i = Math.round(tr.a + ((tr.b - 1 - tr.a) * (k + 0.5)) / N), c = ref.cuadros[Math.min(ref.cuadros.length - 1, Math.round(r(i)))], M = (["right", "left"] as const).flatMap((h) => (c.mano[h] ? [medio(c.mano[h]!.p as P2[])] : []));
-        for (const q of QUIENES) for (const w of [vista, "cuerpo"] as const) tomas.push({ f: `${n}_${k}_${q}_${w === "cuerpo" ? "c" : "m"}.png`, t: { url: ASL_MODELS[q], poses: a.poses.slice(Math.max(0, i - 8), i + 1), vista: w, lado: "right", W: LADO, H: LADO } });
+        // si en ese momento el video solo muestra una mano, la otra cuelga: el recorte sigue a la que se ve (D-DIC-08)
+        const z = Math.round(r(i)), hay = (h: "right" | "left") => ref.cuadros.slice(Math.max(0, z - 2), z + 3).some((y) => y.mano[h]), sola = vista === "manos" && hay("right") !== hay("left"), lado = sola && !hay("right") ? "left" : "right";
+        for (const q of QUIENES) for (const w of [sola ? "mano" : vista, "cuerpo"] as const) tomas.push({ f: `${n}_${k}_${q}_${w === "cuerpo" ? "c" : "m"}.png`, t: { url: ASL_MODELS[q], poses: a.poses.slice(Math.max(0, i - 8), i + 1), vista: w, lado, W: LADO, H: LADO } });
         if (ref.video) video.push(correr(FFMPEG, ["-v", "error", "-y", "-ss", (ref.video.t0 + r(i) / ref.fps).toFixed(4), "-i", ref.video.archivo, "-frames:v", "1", "-threads", "1", path.join(dir, `${n}_${k}_v.png`)]).catch(() => null));
         const j = ref.cuadros.map((y, x) => ({ c: y.centro, d: Math.abs(x - r(i)) })).filter((y) => Number.isFinite(y.c[0])).sort((y, z) => y.d - z.d)[0];
-        return { i, clip: +r(i).toFixed(1), mano: M.length ? (vista === "mano" ? M[0] : [0, 1].map((x) => M.reduce((t, p) => t + p[x], 0) / M.length)) : null, palma: ref.palma * (vista === "manos" ? 1.4 : 1), cuerpo: j ? { centro: j.c, hombros: ref.hombros } : null };
+        return { i, clip: +r(i).toFixed(1), mano: M.length ? (vista === "mano" ? M[0] : [0, 1].map((x) => M.reduce((t, p) => t + p[x], 0) / M.length)) : null, palma: ref.palma * (vista === "manos" && !sola ? 1.4 : 1), cuerpo: j ? { centro: j.c, hombros: ref.hombros } : null };
       });
       const { serie } = serieDe(a, ref), traza = (x: typeof serie) => (["right", "left"] as const).map((h) => x.mano[h].slice(tr.a, tr.b).map((c, i) => (c && serie.mano[h][tr.a + i]?.ok[0] ? c.w.slice(0, 2).map((y) => +y.toFixed(3)) : null)));
       const recorrido = { video: traza(serie), ...Object.fromEntries(QUIENES.map((q) => [q, traza(serieAvatar(recorrer(av[q], a)))])) };
