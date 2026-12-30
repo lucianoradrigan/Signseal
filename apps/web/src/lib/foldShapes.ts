@@ -5,7 +5,8 @@ import type { Handshape } from "@signseal/asl-core";
  * Las letras son las de `tools/avatars/letras_i8.json` (una prueba lo comprueba); `1` es la forma de la Z. Escritas a mano, no medidas de ningún video:
  * `C` (mano en curva), `V2` (dos dedos doblados), `O2` (yemas juntas en punta; los ángulos salen de `audit/yemas_juntas.ts`), `5` (mano abierta), `3`, `garra` y `medio` (el dedo medio doblado hacia la palma, como en FEEL).
  * Las letras A, D, E, K, M, N, P, Q, R y T, y las tres últimas, se agregaron el 2026-12-30 para preparar candidatas (D-DIC-08), igual que `F2`, `6`, `7`, `8` y `O3`,
- * que juntan las yemas de verdad: sus ángulos salen de `audit/pinzas.ts`.
+ * que juntan las yemas de verdad: sus ángulos salen de `audit/pinzas.ts`. `2` y `4` son dos y cuatro dedos pegados y estirados, y `2b` y `4b`, los mismos doblados desde la palma,
+ * como en 13, 14 y 15 (D-DIC-09).
  */
 export const FOLD_SHAPES: Record<string, Handshape> = {
   B: {fingers: {Index: [0, -18.5, 14.5, 3.5], Middle: [0, -3.5, 8, 14.5], Ring: [2, 7.5, 7, 3], Little: [-3.5, 19, 2, 1.5]}, thumb: [6, -41, 35, 35.5, 34]},
@@ -44,4 +45,8 @@ export const FOLD_SHAPES: Record<string, Handshape> = {
   7: {fingers: {Index: [3, 12, 4, 2], Middle: [3, 2, 4, 2], Ring: [63, -4, 58, 31.5], Little: [3, -18, 4, 2]}, thumb: [39.5, 2, 36, 34.5, 1.5]},
   8: {fingers: {Index: [3, 12, 4, 2], Middle: [59.5, 0, 60, 32], Ring: [3, -8, 4, 2], Little: [3, -18, 4, 2]}, thumb: [28.5, 10.5, 31.5, 31, 0.5]},
   O3: {fingers: {Index: [88, 20.5, 56.5, 28], Middle: [68, 3.5, 63.5, 31], Ring: [55.5, -1, 55.5, 30.5], Little: [62.5, -7, 47.5, 28]}, thumb: [24.5, 1, 31, 62, 13.5]},
+  2: {fingers: {Index: [8, -2, 2, 2], Middle: [8, 6, 4, 3], Ring: [86, 0, 100, 45], Little: [86, 0, 100, 45]}, thumb: [-20, 35.5, 0.5, -1.5, -5.5]},
+  '2b': {fingers: {Index: [68, -3, 8, 4], Middle: [68, 7, 10, 6], Ring: [86, 0, 100, 45], Little: [86, 0, 100, 45]}, thumb: [-20, 35.5, 0.5, -1.5, -5.5]},
+  4: {fingers: {Index: [4, -10, 5, 2], Middle: [4, -2, 6, 4], Ring: [5, 4, 6, 3], Little: [2, 12, 6, 2]}, thumb: [-20, 35.5, 0.5, -1.5, -5.5]},
+  '4b': {fingers: {Index: [66, -12, 10, 4], Middle: [66, -3, 10, 4], Ring: [66, 5, 10, 3], Little: [62, 13, 10, 3]}, thumb: [-20, 35.5, 0.5, -1.5, -5.5]},
 };

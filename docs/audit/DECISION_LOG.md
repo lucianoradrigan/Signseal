@@ -2169,6 +2169,15 @@ La persona pidió preparar todas las palabras de `pendientes_ciclo.md` y verific
 4. **Formas nuevas** en `foldShapes.ts`, e inclinación de la muñeca (`tilt` en `folds`): la mano se inclina y el brazo se corrige para dejar las yemas en su sitio. Ninguna palabra activa las usa.
 5. **Comprobado:** tipos y pruebas rápidas de los paquetes. Sin correr: E2E, API y `smoke`.
 
+## D-DIC-09 — 12 y 13, 14 y 15: que no se confundan (2026-12-30)
+
+La persona avisó que en Numbers el 12 se parece al 13 y el 14 al 15. Vio una comparación y aprobó cambiar 12, 13 y 15.
+
+1. **Causa:** en 12 el puño quedaba medio abierto; en 13 el índice y el medio se separaban, como en la V del 12; en 15 el doblez casi no se veía. 14 y 15 solo difieren en el pulgar, también en ASL. 14 no cambió: las pruebas se veían peor.
+2. **Lote 375:** 12, índice y medio en puño dos veces; 13, índice y medio pegados cuando están estirados; 15, pulgar más abierto y dedos más doblados. Los momentos salen de mirar cada video. Sin excepciones y sin bajar de estado.
+3. **Primer intento, descartado antes de publicar:** la versión que vio la persona dejaba 12 y 13 en ROJA (perdían `yemas`, y 12 también `dedos`). Se deshizo con el respaldo y se activó una más suave.
+4. **Código:** formas `2`, `2b`, `4` y `4b`, y `over` en `folds`, que hace partir una forma de la anterior y no del video. `over` y `2b` no los usa todavía ninguna palabra activa.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

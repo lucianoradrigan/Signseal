@@ -42,7 +42,7 @@ salen de la ida y vuelta (`avatarFlags.json`).
 | Letras | 26 | 0 | 0 | 26 | — | — | — |
 | Palabras | 1 986 | 0 | 967 | 988 | — | — | 31 |
 
-Medido el 2026-12-30 en el commit `d0dc57e+cambios`, con umbrales congelados (D-I8-13). Woman `a546ead93226` · Man `7e718d22a882` ·
+Medido el 2026-12-30 en el commit `7fd0dae+cambios`, con umbrales congelados (D-I8-13). Woman `a546ead93226` · Man `7e718d22a882` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.

@@ -140,13 +140,13 @@ function tiltBack(q: RigPose, antes: RigPose, side: Fold["side"], ang: number): 
   solveArm(q, side, rigMath.add(S, w1), elbowTurn(w0, w1, rigMath.sub(B.pos[at("LowerArm")], S)));
   q.rot[hd] = rigMath.qmul(rigMath.qinv(fk(q).wq[RIG_BONES[hd].parent]), B.wq[hd]);
 }
-/** cierra del todo los dedos que el video muestra cerrados, o les da la forma `shape`; no toca los demás dedos, ni la muñeca si no hay `tilt` (D-WH-01, D-DIC-06 y D-DIC-08) */
+/** cierra del todo los dedos que el video muestra cerrados, o les da la forma `shape`; no toca los demás dedos, ni la muñeca si no hay `tilt` (D-WH-01, D-DIC-06 y D-DIC-08). Con `over` parte de lo que dejaron los anteriores, no del video (D-DIC-09) */
 export function foldFingers(p: RigPose, folds: Fold[], t: number): RigPose {
   let q = p;
   for (const f of folds) {
     const w = ease(Math.max(0, Math.min(1, (t - f.from + 1) / FOLD_EASE, (f.to + 1 - t) / FOLD_EASE))); if (w <= 0) continue;
-    const fist: RigPose = { ...p, rot: p.rot.slice() }; applyHandshape(fist, f.side, (f.shape && FOLD_SHAPES[f.shape]) || FIST);
-    const mixed = slerpPose(p, fist, w); if (q === p) q = { ...p, rot: p.rot.slice() };
+    const de = f.over ? q : p, fist: RigPose = { ...de, rot: de.rot.slice() }; applyHandshape(fist, f.side, (f.shape && FOLD_SHAPES[f.shape]) || FIST);
+    const mixed = slerpPose(de, fist, w); if (q === p) q = { ...p, rot: p.rot.slice() };
     for (const k of f.fingers) if (k !== "T" || f.shape) for (const s of ["Metacarpal", "Proximal", "Intermediate", "Distal"]) { const i = BONE_INDEX[`${f.side}${FINGER[k as keyof typeof FINGER]}${s}`]; if (i !== undefined) q.rot[i] = mixed.rot[i]; }
     if (f.tilt) tiltBack(q, p, f.side, f.tilt * w * rigMath.DEG);
   }

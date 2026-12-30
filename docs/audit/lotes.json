@@ -6071,6 +6071,11 @@
  {"glosa":"xylophone","resultado":"activada","desde":"el de hoy","sha256":"a60b5436b4c8","pasos":"soft+depth+face","dedos":[{"side":"right","fingers":"IMRLT","from":0,"to":54},{"side":"left","fingers":"IMRLT","from":0,"to":54}],"forma":{"hoy":[0.08,0.21],"nuevo":[0.148,0.322]}},
  {"glosa":"yes i understand","resultado":"activada","desde":"el de hoy","sha256":"e436af8ab9ea","pasos":"soft+depth+face","dedos":[{"side":"right","fingers":"IMRL","from":33,"to":42},{"side":"right","fingers":"MRL","from":44,"to":52},{"side":"right","fingers":"IMRL","from":57,"to":87}],"forma":{"hoy":[0.062,0.13],"nuevo":[0.07,0.189]}},
  {"glosa":"zipper","resultado":"activada","desde":"el de hoy","sha256":"5321c6b944a0","pasos":"soft+depth+face","dedos":[{"side":"right","fingers":"IMRL","from":0,"to":95},{"side":"left","fingers":"IMRL","from":0,"to":95}],"forma":{"hoy":[0.142,0.28],"nuevo":[0.143,0.284]}}
+]},
+{ "lote": 375, "causa": "12 y 13, y 14 y 15, se confundían: puño del 12, dedos pegados del 13 y doblez del 15 (D-DIC-09)", "fecha": "2026-12-30", "activadas": 3, "sin_fallas": 3, "palabras": [
+ {"glosa":"twelve","resultado":"activada","desde":"el de hoy","sha256":"e910d485c811","pasos":"soft+depth+face+high","dedos":[{"side":"right","fingers":"IM","from":43,"to":53,"shape":"S"},{"side":"right","fingers":"IM","from":58,"to":65,"shape":"S"}],"forma":{"hoy":[0.173,0.261],"nuevo":[0.175,0.293]}},
+ {"glosa":"thirteen","resultado":"activada","desde":"el de hoy","sha256":"bbdaa464e09f","pasos":"ninguno","dedos":[{"side":"right","fingers":"RL","from":0,"to":84},{"side":"right","fingers":"IM","from":0,"to":6,"shape":"2"},{"side":"right","fingers":"IM","from":9,"to":18,"shape":"2"},{"side":"right","fingers":"IM","from":39,"to":52,"shape":"2"},{"side":"right","fingers":"IM","from":54,"to":64,"shape":"2"}],"forma":{"hoy":[0.152,0.238],"nuevo":[0.167,0.287]}},
+ {"glosa":"fifteen","resultado":"activada","desde":"el de hoy","sha256":"d2ee37e6b3fd","pasos":"soft+depth+face","dedos":[{"side":"right","fingers":"T","from":0,"to":29,"shape":"4"},{"side":"right","fingers":"IMRL","from":8,"to":16,"shape":"4b"},{"side":"right","fingers":"IMRL","from":19,"to":29,"shape":"4b"}],"forma":{"hoy":[0.062,0.111],"nuevo":[0.063,0.197]}}
 ]}
 ]
 }

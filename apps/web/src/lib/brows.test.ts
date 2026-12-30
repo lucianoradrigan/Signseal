@@ -62,6 +62,12 @@ describe("formas de mano de una palabra (D-DIC-06)", () => {
     expect(igual(r, sin, "rightHand")).toBe(true); expect(igual(r, con30, "rightHand")).toBe(false); expect(igual(r, con30, "leftUpperArm")).toBe(true);
     expect(lejos(sin)).toBeGreaterThan(0.03); expect(lejos(con30)).toBeLessThan(0.005);
   });
+  it("con `over` una forma parte de la anterior y no del video (D-DIC-09)", () => {
+    const base = { side: "right", fingers: "IMRL", from: 0, to: 39, shape: "2" } as const, luego = { side: "right", fingers: "IM", from: 20, to: 39, shape: "2b" } as const;
+    const sola = foldFingers(p, [base], 20), sin = foldFingers(p, [base, luego], 20), con = foldFingers(p, [base, { ...luego, over: true }], 20), k = BONE_INDEX.rightMiddleIntermediate;
+    const lejos = (x: typeof p) => Math.hypot(...x.rot[k].map((v, i) => v - sola.rot[k][i]));
+    expect(lejos(con)).toBeGreaterThan(0); expect(lejos(con)).toBeLessThan(lejos(sin)); expect(igual(sola, con, "rightRingIntermediate")).toBe(true);
+  });
   it("las letras son las del archivo revisado", () => {
     const L = letras.letters as unknown as Record<string, { shape: unknown }>;
     for (const [k, h] of Object.entries(FOLD_SHAPES)) if (/^[A-Z]$/.test(k) && L[k]) expect(h, k).toEqual(L[k].shape);
