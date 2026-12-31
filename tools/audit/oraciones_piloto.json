@@ -54,6 +54,12 @@
   {"id": "ia_answer", "tipo": "sena", "glosa": "answer", "video": "answerrespondcomebackASL", "t0": 0.6, "t1": 1.53},
   {"id": "ia_other", "tipo": "sena", "glosa": "other", "video": "otherASL", "t0": 0.97, "t1": 2.8, "espejo": true},
   {"id": "ia_another", "tipo": "sena", "glosa": "another", "video": "anotherASL", "t0": 5.1, "t1": 6.1},
-  {"id": "ia_meeting", "tipo": "sena", "glosa": "meeting", "video": "meetingconfabconventionASL", "t0": 0.1, "t1": 1.23}
+  {"id": "ia_meeting", "tipo": "sena", "glosa": "meeting", "video": "meetingconfabconventionASL", "t0": 0.1, "t1": 1.23},
+  {"id": "lp_here", "tipo": "sena", "glosa": "here", "video": "2dALbgMQWmk", "t0": 0.9, "t1": 3.9, "cut": [11, 56], "folds": [{"side": "right", "fingers": "IMRL", "shape": "B", "from": 0, "to": 95}, {"side": "left", "fingers": "IMRL", "shape": "B", "from": 0, "to": 95}]},
+  {"id": "lp_his", "tipo": "sena", "glosa": "his/her", "video": "Kd_V8gE5-LY", "t0": 0.5, "t1": 2.2, "cut": [7, 42]},
+  {"id": "lp_tonight", "tipo": "sena", "glosa": "tonight", "video": "oT0GJQFajVs", "t0": 0.25, "t1": 2.3},
+  {"id": "lp_morning", "tipo": "sena", "glosa": "this morning", "video": "xYqmU3kubvQ", "t0": 0.3, "t1": 2.2},
+  {"id": "lp_wont", "tipo": "sena", "glosa": "won't", "video": "u2W72GqhsaM", "t0": 0.65, "t1": 2.55, "folds": [{"side": "right", "fingers": "IMRL", "from": 0, "to": 90}], "cut": [4, 50]},
+  {"id": "lp_this", "tipo": "sena", "glosa": "this", "video": "RYYgGWqfkU8", "t0": 0.8, "t1": 1.4, "folds": [{"side": "right", "fingers": "IMRL", "shape": "G", "from": 0, "to": 90}]}
  ]
 }

@@ -51,11 +51,23 @@ Segunda fuente: ASL-LEX 2.0 (forma de la mano, lugar y movimiento), salvo donde 
 | another (distinto) | `anotherASL` | la misma idea que OTHER; en ASL-LEX es la misma seña. Se cortó el deletreo |
 | meeting (reunión) | `meetingconfabconventionASL` | los dedos de las dos manos se juntan dos veces |
 
+## Seis más, de Lifeprint (D-SEN-04)
+
+Con derechos reservados: solo en este equipo, nunca en git ni en un build público. Cada una sale de un video de Lifeprint cuyo título la nombra.
+
+| Seña | Video | Nota |
+|---|---|---|
+| this | `RYYgGWqfkU8` | señala hacia abajo; el índice lleva la forma de la G, porque los puntos lo mostraban cerrado |
+| here | `2dALbgMQWmk` | palmas arriba, en círculos; dedos estirados con la forma de la B |
+| his, her, hers, its | `Kd_V8gE5-LY` | palma hacia la persona; siempre al mismo lado |
+| tonight, this evening | `oT0GJQFajVs` | NOW y NIGHT, grabadas de una vez |
+| this morning | `xYqmU3kubvQ` | NOW y MORNING, grabadas de una vez |
+| won't, wouldn't | `u2W72GqhsaM` | solo si una persona se niega |
+
 ## No se muestran
 
 | Palabra | Por qué |
 |---|---|
-| this | El video toca la palma con el índice; ASL-LEX y Lifeprint describen señalar, con una mano. Por confirmar. |
 | these | A mitad de la seña la mano se pierde. |
 | because | Es clara y coincide, pero la regla G33 ya usa WHY, que las glosas reales también prefieren. No hace falta. |
 | bed | En el avatar las manos tapan la cara: la cabeza no se inclina como en el video. |
@@ -67,13 +79,13 @@ Segunda fuente: ASL-LEX 2.0 (forma de la mano, lugar y movimiento), salvo donde 
 | open (puerta) y close (puerta) | Mueven una sola mano; ASL-LEX describe las dos. Por confirmar. |
 | hard (sólido) y leave (dejar algo) | Ninguna segunda fuente describe esa misma seña. Por confirmar. |
 | watch (mirar) | La mano casi no se mueve; ASL-LEX describe que sale desde los ojos. Por confirmar. |
-| her, could, would, tonight, sign, very, patient, present, letter | El video deletrea la palabra o parte de ella. |
+| sign, very, patient, present, letter | El video deletrea la palabra o parte de ella. |
 | speak, sure, fix, word, put, beautiful, problem | En el avatar no se distingue la forma o el lugar de la mano. |
 | only, usually, airport, grandparents, computer | Ninguna segunda fuente a mano describe esa misma seña (Lifeprint dejó de responder a las 10:22). Por confirmar. |
 | best | La mano sale del cuadro. |
 | hear, apartment, let's, little (poco) | El video deletrea la palabra o muestra varias señas seguidas. |
 | yet, pick up | YET ("hasta ahora") es la misma que SINCE; "pick up" no se preparó. |
-| here, his, when (sin pregunta) | No hay un video de esa palabra en la colección. |
+| when (sin pregunta) | No hay un video de esa palabra en la colección. |
 | second (2.º), short (altura), pool, right (lado), date (día), miss, like (parecido), lost, possible, out, there, full, close, during | Varias señas seguidas, varias versiones, una seña que ya existe o sin segunda fuente clara. No se prepararon. |
 
 ## Cómo se rehace

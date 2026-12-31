@@ -32,6 +32,8 @@ De las 12 que no coinciden:
 
 ## Qué sigue mal
 
+Actualizado el mismo día (D-SEN-04): ya se muestran this, here, his, her y tonight; could es CAN; "I've never…" y "for two weeks" ya no llevan FINISH. Lo de abajo es como terminó el ciclo.
+
 - Se deletrean todavía THIS, HERE, HIS, HER, "when" sin pregunta, tonight, could, would, people y bed.
 - "I've never…" y "for two weeks" muestran FINISH, que quizá sobra.
 - "He" y "she" señalan siempre al mismo lado.
@@ -39,7 +41,7 @@ De las 12 que no coinciden:
 
 ## Qué debes decidir
 
-1. Quién responde las 38 preguntas de `PREGUNTAS_ASL.md`, de más a menos importante.
+1. Quién responde las 40 preguntas de `PREGUNTAS_ASL.md`, de más a menos importante.
 2. Si las cejas nuevas se entienden: responde la prueba a ciegas de 10 clips en la página.
 3. Si esta rama se guarda en `main` cuando la revises. No se subió nada.
 

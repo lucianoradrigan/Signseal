@@ -47,6 +47,13 @@ const CASOS: [sign: string, yes: string, no: string][] = [
   ["other", "I want the other book.", "I saw her the other day."],
   ["another", "I want to live in another city.", "I want another cookie."],
   ["meeting", "The meeting is at three.", "I'm meeting my friend at three."],
+  // de Lifeprint, solo en este equipo (D-SEN-04)
+  ["this", "I like this book.", "It isn't this big."],
+  ["here", "She lives here.", "Here is your book."],
+  ["his/her", "His name is Tom.", "I saw her."],
+  ["tonight", "Are you busy tonight?", "I work at night."],
+  ["this morning", "I ate this morning.", "I ate in the morning."],
+  ["won't", "He won't eat.", "It won't rain."],
 ];
 describe("señas nuevas del piloto", () => {
   it.each(CASOS)("%s: solo en su sentido", (sign, yes, no) => { expect(signs(yes), yes).toContain(sign); expect(signs(no), no).not.toContain(sign); });

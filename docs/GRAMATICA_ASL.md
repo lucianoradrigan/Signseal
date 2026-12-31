@@ -55,18 +55,18 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G40 | have been to | "Have you been there?": FINISH TOUCH. | LFinish; S 1 | Sí, dos autores | No |
 | G41 | will, 'll | Se usa FUTURE: la mano plana avanza junto a la cara. | [LWill](https://www.lifeprint.com/asl101/pages-signs/w/will.htm); S 5; H145 | Sí, tres autores | No |
 | G42 | will be, can be… | Ese "be" no se seña: basta FUTURE o CAN. | S 5; LNotes | Sí, dos autores | No |
-| G43 | can, could | can tiene su seña y puede ir también al final. De could, ninguna fuente dice qué seña usar. | [LCan](https://www.lifeprint.com/asl101/pages-signs/c/can.htm); [LModal](https://www.lifeprint.com/asl101/topics/modal-verbs-asl.htm); S 5 | Sí para can | No para can; could sale como faltante |
+| G43 | can, could | can tiene su seña y puede ir también al final. could usa la misma seña para pedir algo o decir que alguien podía. Para adivinar ("it could rain") no hay fuente. | [LCan](https://www.lifeprint.com/asl101/pages-signs/c/can.htm); [LModal](https://www.lifeprint.com/asl101/topics/modal-verbs-asl.htm); S 5; could: `cEYNUekCC58` (Lifeprint); F: CAN en 8 de 19 | Sí para can | No; "it could" y "could be" salen como faltantes |
 | G44 | may, might | Se usa MAYBE. El clip de "may" es el mes, que se deletrea. | [LMaybe](https://www.lifeprint.com/asl101/pages-signs/m/maybe.htm); [LMay](https://www.lifeprint.com/asl101/pages-signs/m/may.htm) | Un solo autor | Sí |
-| G45 | would | No hay una seña: "would like" es WANT. En otros casos hay que decirlo de otra forma. | [LWould](https://www.lifeprint.com/asl101/pages-signs/w/would.htm); S 5 lo nombra entre los auxiliares | **No** | Sí |
+| G45 | would | No hay una seña: "would like" es WANT. En otros casos se dice de otra forma; el piloto la deja fuera y lo avisa. | [LWould](https://www.lifeprint.com/asl101/pages-signs/w/would.htm); S 5 lo nombra entre los auxiliares; F: 0 de 51 usan WOULD | **No** | Sí |
 | G46 | was / were | El pasado se dice con una seña de tiempo. Si la oración ya trae una, was va dentro de ella; si no, PAST. | S 5; L1; LTrue | Casi: L dice "seña de tiempo o contexto"; solo S propone PAST | Sí |
 | G47 | -s de tercera persona | "She wants": el verbo no cambia. | S 5 | Un solo autor | Sí |
 | G48 | Plural con número o cantidad | Con un número o "many", la palabra queda en singular y no se repite. | S 4 | Un solo autor | Sí |
 | G49 | 's de posesión | Se puede poner un posesivo después de la persona, o deletrear 's. El avatar no lo hace: "simplificado". | S 10; [H28](https://www.handspeak.com/topic/28/) | Casi: H28 describe los posesivos, no el 's | Sí |
 | G50 | mine, yours | Son MY y YOUR, con dos toques. | H28 | Un solo autor | Sí |
-| G51 | his, her, its, our, their | ASL los seña con la mano plana hacia la persona. El piloto tiene our y their (D-SEN-03); his, her e its, no. | H28; LNotes | Sí, dos autores | No |
+| G51 | his, her, its, our, their | ASL los seña con la mano plana hacia la persona. his, her, hers e its son la misma seña. El piloto las tiene desde el 2026-12-31. | H28; LNotes; `Kd_V8gE5-LY` (Lifeprint) | Sí, dos autores | No |
 | G52 | don't, isn't, doesn't… | Se seña NOT. "do" no se seña. | S 3; LNot | Casi: L usa NOT con la cabeza; que valga para las contracciones lo dice S | Sí |
 | G53 | don't want / know / like | Son una sola seña: la del verbo con la palma girada. El avatar hace NOT y el verbo: "simplificado". | [LDontWant](https://www.lifeprint.com/asl101/pages-signs/d/dont-want.htm), LDontKnow, LDontLike | Un solo autor | Sí |
-| G54 | can't, won't | Tienen su propia seña; won't es la misma que REFUSE. SignSeal tiene la de can't, no la de won't. | [LCant](https://www.lifeprint.com/asl101/pages-signs/c/cant.htm); S 3 | Sí, dos autores | No |
+| G54 | can't, won't | Tienen su propia seña; won't es la misma que REFUSE. SignSeal tiene las dos; WON'T solo se muestra si una persona se niega. | [LCant](https://www.lifeprint.com/asl101/pages-signs/c/cant.htm); S 3; couldn't = CAN'T: `HCmRf_3JdQ4`; WON'T: `u2W72GqhsaM`; "I would never go" = WON'T: [LWould](https://www.lifeprint.com/asl101/pages-signs/w/would.htm) | Sí, dos autores | No |
 | G55 | do, does, did, is, are en una pregunta WH; do en una negación | No se señan: la seña WH o NOT ya hacen ese trabajo. | S 1 y 3 (en sus ejemplos); LDo | Sí | No |
 | G56 | do con énfasis | "I did go": did se deletrea. "I do like it": va en la fuerza y el asentimiento, que el avatar no hace. | S 5; LDo | Sí para did. Para do, solo L1 habla de afirmar con la cabeza | Sí |
 | G57 | do como verbo principal | "I do my homework": ASL tiene una seña general para hacer algo. El piloto la usa solo con tareas y trabajos (D-SEN-03). | LDo; S 11 | Sí, dos autores | No |
@@ -87,6 +87,9 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G73 | Pedir u ordenar | Puede empezar por el verbo, como en inglés. | S 4 y 6 (en sus ejemplos) | Un solo autor | Sí |
 | G74 | no delante de algo | "I have no time": NO o NONE, con la cabeza que niega. | S 3 | Un solo autor | Sí |
 | G75 | have … since (sigue pasando) | "I have been tired since Monday": SINCE ya dice "desde entonces hasta ahora"; sin FINISH. | [LSince](https://www.lifeprint.com/asl101/pages-signs/s/since.htm), que la da también como HAVE-BEEN; F: 3 de 3 oraciones con "have … since/for" sin FINISH | Sí, dos fuentes, con pocos casos | No |
+| G76 | have + never | "I've never heard of that" es NEVER HEAR THAT, sin FINISH. | L: `wb2JvEIYNew` y `ReiZg1mbzEc`; F: FINISH en 0 de 8 oraciones con never | Sí, dos fuentes | No |
+| G77 | have … for + tiempo (sigue pasando) | "For seven years" es SINCE (UP-TO-NOW) SEVEN YEAR, sin FINISH. | L: `hsS7B1gLhQ0`; `1bafo22GHbI` usa ALTOGETHER; F: SINCE en 3 de 5 | Casi: hay más de una forma | Sí |
+| G78 | this morning, tonight, this evening | NOW con la parte del día, no THIS. "This weekend" sí lleva THIS (`yCoFFrnj-EA`). | [LThis](https://www.lifeprint.com/asl101/pages-signs/t/this.htm); `oT0GJQFajVs`, `xYqmU3kubvQ`, `KTV8JXb8guQ` | Solo Lifeprint | Sí |
 | G69 | He's, that's… | Una contracción se lee como sus dos palabras: he + is, I + will. | S 3 y 7 | Un solo autor, para las negativas | Sí |
 
 ## Las reglas contra glosas reales (F: 2M-Flores ASL, `dev`)

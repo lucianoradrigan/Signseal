@@ -2241,3 +2241,13 @@ Resultado:
 11. **Respuestas del banco que cambian con fuente:** "have … since" sin FINISH (G75), "right now" es NOW y el semáforo no es LIGHT (x835). El resto de los cambios son señas que ahora existen.
 12. **Cuándo paró.** Doce rondas de 20 oraciones escritas por agentes que no vieron el código. Las rondas 11 y 12 no dieron fallos nuevos y quedaban 2 descargas de 100, así que el cierre empezó a la 1:01.
 13. **Medición final, una vez y con el código congelado:** 48 de 60 oraciones y 389 de 402 palabras. Nada se corrigió después. `devtest` también se contó una sola vez.
+
+## D-SEN-04 — this, here, his/her, tonight, could, would y FINISH (2026-12-31)
+
+1. **Seis señas de Lifeprint** en el piloto: this, here, his/her, tonight, this morning y won't. Los videos ya estaban en el disco; no se descargó nada. Words y Look up no cambian.
+2. **could** es CAN (`cEYNUekCC58`; CAN en 8 de 19 glosas) para pedir o decir que alguien podía. "It could rain", "could be" y "could have" siguen deletreados. **couldn't** es CAN'T.
+3. **would** no tiene seña: 0 de 51 glosas y Lifeprint lo dice. Se deja fuera y el aviso lo explica; antes se deletreaba. Pierde matiz: queda en `PREGUNTAS_ASL.md`. Con rather o have sigue deletreado.
+4. **won't y wouldn't** son WON'T solo si el sujeto es una persona; "I won't forget" y "it won't rain" se deletrean.
+5. **FINISH** ya no sale con never (G76) ni con un tiempo que sigue: "for ten years", "how long have you" (G77). G77 queda por confirmar.
+6. **"Here is your book" y "this big"** no usan HERE ni THIS: es otro sentido.
+7. **Banco de trabajo:** 128 oraciones cambian de respuesta, cada una con su fuente en la nota. Que ahora pase entero no mide calidad: se ajustó a las reglas nuevas. `reserva.json` y `medicion_ciclo.json` no se volvieron a correr.

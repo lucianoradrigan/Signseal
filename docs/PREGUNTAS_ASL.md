@@ -1,6 +1,6 @@
 # Preguntas para quien domina ASL (Draft)
 
-Son 38, de más a menos importante. Cada una tiene una oración, dos respuestas posibles y la regla de `docs/GRAMATICA_ASL.md` que depende de ella. Si ninguna de las dos es buena, vale escribir otra.
+Son 40, de más a menos importante. Cada una tiene una oración, dos respuestas posibles y la regla de `docs/GRAMATICA_ASL.md` que depende de ella. Si ninguna de las dos es buena, vale escribir otra.
 Las señas van en mayúsculas. Para ver cualquiera de estas oraciones: `pnpm dev` y http://localhost:5173/dev/sentences.
 
 | N.º | Oración en inglés | A | B | Qué cambia |
@@ -16,12 +16,12 @@ Las señas van en mayúsculas. Para ver cualquiera de estas oraciones: `pnpm dev
 | 9 | He is sad because his dog is lost. | Cejas arriba en WHY, cuando uno mismo contesta | Cejas abajo, o sin gesto fijo | G33: en los videos reales se ven las dos |
 | 10 | I was sick. | PAST I SICK, o I PAST SICK | I SICK, y que el contexto diga cuándo | G46: si PAST puede hacer de "was" |
 | 11 | I ate pizza. | I EAT PIZZA | I FINISH EAT PIZZA | G05: qué hacer con el pasado si no hay una palabra de tiempo |
-| 12 | I've never seen snow. | I FINISH NEVER SEE SNOW | I NEVER SEE SNOW, sin FINISH | G39: "have" con never |
-| 13 | She has been sick for two weeks. | SHE FINISH SICK FOR TWO WEEK | SHE SICK TWO WEEK, o con SINCE: sigue enferma, y FINISH puede decir que ya terminó | G39 y G75: "have" con un tiempo que sigue |
+| 12 | I've never seen snow. | I NEVER SEE SNOW | Con FINISH | G76: cambiada el 2026-12-31 con dos videos de Lifeprint |
+| 13 | She has been sick for two weeks. | SHE SICK UP-TO-NOW TWO WEEK | SHE SICK TWO WEEK, o con ALTOGETHER | G77: cambiada el 2026-12-31; Lifeprint muestra dos formas |
 | 14 | I'm going to the store. | I GO STORE | STORE I GO | G17 y G18: qué orden enseñar primero |
 | 15 | How many brothers do you have? | HOW-MANY BROTHER YOU HAVE | BROTHER YOU HAVE HOW-MANY | G20: si el grupo se queda junto |
 | 16 | I may go tomorrow. | TOMORROW I MAYBE GO | TOMORROW I POSSIBLE GO, o CAN | G44 |
-| 17 | This is my book. | Señalar el libro con una mano | Tocar la palma con el índice, como en el video de The ASL Dictionary | G21: THIS todavía se deletrea |
+| 17 | This is my book. | Señalar hacia abajo con una mano, como en Lifeprint | Tocar la palma con el índice, como en el video de The ASL Dictionary | G21 |
 | 18 | I will help you tomorrow. | TOMORROW I FUTURE HELP YOU | TOMORROW I HELP YOU, sin FUTURE | G41, con G08: si el tiempo ya dice que es futuro |
 | 19 | I have to work. | I NEED WORK | I MUST WORK, distinta de NEED | G38: si el clip de NEED sirve para "have to" |
 | 20 | You must wash your hands. | MUST, un golpe con el índice doblado | NEED, con dos golpes | G38: si son dos señas distintas |
@@ -43,5 +43,7 @@ Las señas van en mayúsculas. Para ver cualquiera de estas oraciones: `pnpm dev
 | 36 | I like the present (en Look up y Words). | La seña con las dos manos en Y es "ahora" | También se entiende como regalo | G67: PRESENT muestra "ahora" |
 | 37 | I want to live in another city. | ANOTHER es la misma seña que OTHER | Son dos señas | G67 |
 | 38 | I need a break. | BREAK (REST), la seña nueva | REST, u otra seña | G67 |
+| 39 | She would help you. | SHE HELP YOU, sin nada por "would" | WILL u otra forma de mostrar que es solo una idea | G45: ninguna fuente da una seña |
+| 40 | He won't eat. | WON'T, la misma seña que negarse | NOT o FUTURE NOT si solo es algo que no va a pasar | G54 |
 
 Además, conviene que mire las 42 señas nuevas de `docs/SENAS_PILOTO.md` en la página: si cada una es la seña de esa palabra **en ese sentido**.

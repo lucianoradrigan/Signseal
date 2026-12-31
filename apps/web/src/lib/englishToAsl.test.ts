@@ -66,7 +66,10 @@ describe("texto", () => {
 describe("la secuencia de señas", () => {
   it.each([
     ["Where do you live?", "WHERE YOU LIVE"], ["I will help you tomorrow.", "TOMORROW I / ME FUTURE HELP YOU"], ["I need a new bed.", "I / ME NEED NEW B-E-D"], ["I am a bit tired.", "I / ME B-I-T TIRED"],
-    ["Turn left at the light.", "T-U-R-N L-E-F-T L-I-G-H-T"], ["Is she five?", "HE/SHE/IT OLD FIVE"], ["You must be tired.", "YOU M-U-S-T TIRED"], ["You must not smoke here.", "YOU M-U-S-T NOT S-M-O-K-E H-E-R-E"],
+    ["I've never seen that.", "I / ME NEVER SEE THAT"], ["I have lived here for ten years.", "I / ME LIVE HERE UP TO NOW TEN YEAR"], ["I studied for two hours.", "I / ME STUDY FOR TWO HOUR"], ["Has the bus never left?", "BUS NEVER LEAVE"],
+    ["How long have you lived here?", "YOU LIVE HERE HOW LONG (TIME)"], ["This morning I ate.", "THIS MORNING I / ME EAT"], ["This evening I work.", "TONIGHT I / ME WORK"], ["Could you help me?", "YOU CAN HELP I / ME"], ["Could I have some water?", "I / ME CAN HAVE SOME WATER"], ["He could be sick.", "HE/SHE/IT C-O-U-L-D SICK"], ["It could rain.", "C-O-U-L-D RAIN"],
+    ["I couldn't sleep.", "I / ME CAN'T SLEEP"], ["Would you help me?", "YOU HELP I / ME"], ["I wouldn't go.", "I / ME WON'T GO"], ["It won't rain.", "W-O-N-T RAIN"], ["I won't forget.", "I / ME W-O-N-T FORGET"], ["Here is your book.", "H-E-R-E YOUR BOOK"],
+    ["Turn left at the light.", "T-U-R-N L-E-F-T L-I-G-H-T"], ["Is she five?", "HE/SHE/IT OLD FIVE"], ["You must be tired.", "YOU M-U-S-T TIRED"], ["You must not smoke here.", "YOU M-U-S-T NOT S-M-O-K-E HERE"],
     ["I've got to go.", "I / ME NEED GO"], ["Has the bus left?", "BUS FINISH LEAVE"], ["I wasn't hungry.", "I / ME PAST NOT HUNGRY"], ["The food was eaten by the dog.", "FOOD PAST EAT B-Y DOG"],
     ["I'm hungry, do you want pizza?", "I / ME HUNGRY YOU WANT PIZZA YOU"], ["Can you help me, I'm lost.", "YOU CAN HELP I / ME I / ME LOST"], ["If it rains, do you want to stay home?", "IF RAIN YOU WANT STAY HOME"],
     ["My train leaves at 8.", "MY TRAIN LEAVE EIGHT"], ["Is the party on Friday or Saturday?", "PARTY FRIDAY O-R SATURDAY"], ["We're about to leave.", "WE A-B-O-U-T LEAVE"],
