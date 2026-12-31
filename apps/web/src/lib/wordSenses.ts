@@ -17,7 +17,7 @@ const THINGS = set("it phone computer laptop tv television car light lights mach
 const MUSIC = set("piano guitar violin drums music flute trumpet song cello");
 /** el sentido que sí tiene SignSeal, si aquí es otro; null si puede ser el mismo */
 export function otherSense(i: number, W: string[], cap: boolean[]): string | null {
-  const w = W[i], base = SENSES[w] ? w : verbOf(w)?.base && SENSES[verbOf(w)!.base] ? verbOf(w)!.base : SENSES[w.replace(/s$/, "")] ? w.replace(/s$/, "") : null; const own = ["look", "die", "make"].includes(verbOf(w)?.base ?? "") ? verbOf(w)!.base : w; if (!base && !["can", "pretty", "one", "time", "look", "before", "times", "die", "make"].includes(own)) return null;
+  const w = W[i], base = SENSES[w] ? w : verbOf(w)?.base && SENSES[verbOf(w)!.base] ? verbOf(w)!.base : SENSES[w.replace(/s$/, "")] ? w.replace(/s$/, "") : null; const own = ["look", "die", "make", "go"].includes(verbOf(w)?.base ?? "") ? verbOf(w)!.base : w; if (!base && !["can", "pretty", "one", "time", "look", "before", "times", "die", "make", "go", "past"].includes(own)) return null;
   const at = (k: number, ...s: (Set<string> | string)[]) => k >= 0 && k < W.length && s.some((x) => (typeof x === "string" ? x === W[k] : x.has(W[k]))), p = i - 1, x = i + 1, end = i === W.length - 1, det = at(p, ARTICLE, POSSESSIVE, DEMO) || (at(p, ADJ) && at(p - 1, ARTICLE, POSSESSIVE)), be = at(p, BE, WAS, "'s", "very", "so", "too", "really", "not");
   /** detrás de un sujeto, un auxiliar o "to": es un verbo */
   const verb = !det && (at(p, SUBJECT, DO, NEGATIVE, "to", "can", "will", "'ll", "can't", "please", "must", "should", "always", "never", "not", "and") || (i === 0 && !cap[0]) || w !== base && /(ed|ing)$/.test(w) || (i === 0 && at(x, ARTICLE, POSSESSIVE, "me", "him", "her", "them", "us", "it"))), s = SENSES[base ?? ""];
@@ -26,9 +26,11 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
     case "pretty": return at(x, ADJ) && !at(x, "red", "blue", "green", "white", "black", "pink", "yellow", "little", "young") ? "beautiful" : null;
     case "times": return at(p, NUMBER, "many", "few", "some", "several") || /^\d+$/.test(W[p] ?? "") ? "the time on a clock" : null;
     case "die": return W.slice(0, i).some((y) => THINGS.has(y) && y !== "it") ? "the end of a life" : null;
+    case "go": return at(x, "bad", "crazy", "wrong", "blind", "viral", "bankrupt") ? "moving to a place" : null;
+    case "past": return at(p, "half", "quarter") || (at(p, NUMBER) && at(x, NUMBER)) ? "a time before now" : null;
     case "make": { const k = at(x, "me", "you", "him", "her", "us", "them", "it") ? i + 2 : at(x, POSSESSIVE, ARTICLE) ? i + 3 : -1; return k > 0 && at(k, ADJ, "feel", "want", "laugh", "cry", "clean", "do", "go", "wait", "eat", "think", "study", "work", "sleep", "smile", "stop", "so", "very") ? "to create something" : null; }
     case "before": return end || at(x, "today", "now", "and", "but") ? null : "in the past";
-    case "one": return at(p, "which") || (p >= 0 && !!degree(W[p])) || at(p, "this", "that", "the", "last", "next", "new", "another", ADJ) && (end || at(x, BE, WAS, "'s", "and", "but", "for", "in", "on", "with", "please", "too")) ? "the number 1" : null;
+    case "one": return at(p, "which") || (p >= 0 && !!degree(W[p])) || at(p, "this", "that", "the", "last", "next", "new", "another", ADJ) && (end || at(x, BE, WAS, "'s", "not", "or", "and", "but", "for", "in", "on", "with", "please", "too")) ? "the number 1" : null;
     case "time": return at(p, "no", "have", "enough", "more", "any", "free", "much", "first", "last", "next", "every", "each", "good", "great", "long", "hard", "some", "a") && !at(x, "is") || at(x, "to") && at(p, "it", "'s", "is", "was") ? "the time on a clock" : null;
     case "look": return at(x, ADJ, "like") || (at(x, "so", "very", "really", "too") && at(i + 2, ADJ)) ? "looking with the eyes" : null;
     case "can": return at(p, ARTICLE, "trash", "garbage", "soda") || (at(x, "of") && !at(p, SUBJECT)) ? "being able to" : null;
@@ -61,7 +63,7 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
     case "second": other = at(p, "the", "my", "your", "his", "her", "a") && at(x, "time", "floor", "day", "one", "grade", "place", "language", "child", "week"); break;
     case "trip": other = verb || w === "tripped"; break;
     case "work": other = !det && W.slice(0, i).some((y, k) => THINGS.has(y) && !W.slice(k + 1, i).some((z) => SUBJECT.has(z) && z !== "it")) && (w !== "work" || [i - 1, i - 2, i - 3].some((k) => at(k, THINGS))); break;
-    case "get": other = at(x, "up", "to", "home", "there", "here", "out", "in", "on", "off", "along", "married", "better", "ready", "dressed", "lost", "back", "sick", "tired", "it", "a") && !at(x, "a", "it") || at(x, ADJ); break;
+    case "get": other = at(x, "up", "to", "home", "there", "here", "out", "in", "on", "off", "along", "married", "better", "ready", "dressed", "lost", "back", "sick", "tired", "it", "a") && !at(x, "a", "it") || at(x, ADJ) || at(x, "so", "too", "very", "really", "pretty", "a") && (at(i + 2, ADJ) && (!at(x, "a") || end) || at(i + 2, "bit", "little") && at(i + 3, ADJ) && i + 4 >= W.length) && !at(i + 3, "one"); break;
     case "bat": other = at(p, "baseball"); break;
     case "fly": other = at(p, "a") ; break;
   }

@@ -29,6 +29,7 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 | 12 | 2, 5, 11, 12, 13 y 15 (wasn't, why don't we, relativos, tratamientos, take off) | 466 de 466; ronda 9A: 18 de 20 y 9B: 17 de 20, con 2 tipos nuevos | 506 de 506 | Dos rondas seguidas sin un tipo nuevo |
 | 13 | 6, 8, 9, 13 y 16 (should have, when dentro de otra parte, fiestas, who made it) | 506 de 506; ronda 10A: 15 de 20, sin tipos nuevos; 10B: 12 de 20, con 1 tipo nuevo | 547 de 547 | Dos rondas seguidas sin un tipo nuevo |
 | 14 | 5, 7, 9, 10, 13 y 14 (duraciones, Monday through Friday, permiso con you may, comparativos sin seña, avisos de at/on/in) | 547 de 547; 76 oraciones propias: 2 fallos; ronda 11A: 17 de 20 y 11B: 13 de 20, con 2 tipos nuevos | 589 de 589 | Dos rondas seguidas sin un tipo nuevo |
+| 15 | 2, 7, 13 y 16 (it dentro de otra pregunta, get, fechas al preguntar, the day after tomorrow, horas) | 589 de 589; ronda 12A: 16 de 20, con 1 tipo nuevo; 12B: 18 de 20, sin tipos nuevos; 72 oraciones propias: 6 detalles | 634 de 634 | Dos rondas seguidas sin un tipo nuevo |
 
 **Reserva:** SHA-256 `2f5ebdd4a105a2440106113507883ca04d79aa93faecfa6ea8374247f44dd220`, tal como la entregó el subagente. No se abre ni se ejecuta hasta el final.
 
