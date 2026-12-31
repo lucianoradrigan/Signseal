@@ -194,21 +194,21 @@ No cambia ninguna regla: son pocos videos y no dicen lo mismo. Las dudas pasan a
 
 1 016 oraciones que no se miraron al hacer las reglas. Leídas y contadas **una sola vez**, el 2026-12-31, al cerrar el ciclo y con el código congelado. El mismo programa y los mismos patrones que en `dev`. No se cambió ninguna regla después.
 
-| Regla | Inglés → glosa | `dev` | `devtest` | Qué dice |
+| Inglés → glosa | Regla | `dev` | `devtest` | Qué dice |
 |---|---|---|---|---|
-| G27 | on/in/at + fecha → sin preposición | 46 de 55 | 38 de 45 | Igual: coincide |
-| G45 | would → WOULD | 0 de 28 | 0 de 23 | Igual: no hay esa seña |
-| G62 | when, sin pregunta → WHEN | 7 de 52 | 4 de 27 | Igual: casi nunca es WHEN |
-| G36 | there is/are → HAVE; THERE | 19 y 0 de 35 | 17 y 0 de 37 | Igual: HAVE a veces, THERE nunca |
-| G74 | no + cosa → NO o NONE | 6 de 7 | 9 de 12 | Coincide, ahora con más casos |
-| G33 | because → WHY | 5 de 11 | 7 de 14 | Igual: la mitad |
-| G19 | not → NOT | 43 de 83 | 47 de 106 | Parecido |
-| G39 | have + participio → FINISH; SINCE | 31 y 16 de 93 | 31 y 14 de 115 | FINISH, menos de un tercio: a veces |
-| G72 | comparativo → MORE | 6 de 31 | 9 de 25 | Sube, pero sigue siendo minoría |
-| G38 | must → MUST; should → SHOULD | 10 de 12; 9 de 16 | 4 de 7; 7 de 20 | Bajan los dos |
-| G32 | but → BUT; UNDERSTAND | 12 y 20 de 56 | 20 y 22 de 68 | **En duda**: casi empatan |
-| G44 | may/might → MAYBE; POSSIBLE o CAN | 6 y 15 de 37 | 13 y 17 de 51 | **En duda**, más cerca |
-| G08 | un tiempo en medio → al principio | 14 de 48 | 15 de 49 | **No coincide** con ponerlo siempre primero |
-| G61 | una condición en medio → al principio | 5 de 17 | 2 de 19 | **No coincide** con ponerla siempre primero |
+| on/in/at + fecha → sin preposición | G27 | 46 de 55 | 38 de 45 | Igual: coincide |
+| would → WOULD | G45 | 0 de 28 | 0 de 23 | Igual: no hay esa seña |
+| when, sin pregunta → WHEN | G62 | 7 de 52 | 4 de 27 | Igual: casi nunca es WHEN |
+| there is/are → HAVE; THERE | G36 | 19 y 0 de 35 | 17 y 0 de 37 | Igual: HAVE a veces, THERE nunca |
+| no + cosa → NO o NONE | G74 | 6 de 7 | 9 de 12 | Coincide, ahora con más casos |
+| because → WHY | G33 | 5 de 11 | 7 de 14 | Igual: la mitad |
+| not → NOT | G19 | 43 de 83 | 47 de 106 | Parecido |
+| have + participio → FINISH; SINCE | G39 | 31 y 16 de 93 | 31 y 14 de 115 | FINISH, menos de un tercio: a veces |
+| comparativo → MORE | G72 | 6 de 31 | 9 de 25 | Sube, pero sigue siendo minoría |
+| must → MUST; should → SHOULD | G38 | 10 de 12; 9 de 16 | 4 de 7; 7 de 20 | Bajan los dos |
+| but → BUT; UNDERSTAND | G32 | 12 y 20 de 56 | 20 y 22 de 68 | **En duda**: casi empatan |
+| may/might → MAYBE; POSSIBLE o CAN | G44 | 6 y 15 de 37 | 13 y 17 de 51 | **En duda**, más cerca |
+| un tiempo en medio → al principio | G08 | 14 de 48 | 15 de 49 | **No coincide** con ponerlo siempre primero |
+| una condición en medio → al principio | G61 | 5 de 17 | 2 de 19 | **No coincide** con ponerla siempre primero |
 
 Lo dudoso en `dev` sigue dudoso en `devtest`: G08, G32, G44 y G61 necesitan a una persona que domine ASL.
