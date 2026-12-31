@@ -2,6 +2,7 @@
 // Fluidez del reproductor con la tarjeta gráfica (I8, P-35; criterio en D-I8-65): cuerpo, zoom y video a la vez.
 //   node tools/audit/fluidez.mjs [url] [--tomas 3] [--ms 5000] [--ancho 1280 --alto 900] [--desglose] [--freno 80] [--json <salida>]
 // La url es un servidor ya abierto del build (`pnpm --filter @signseal/web preview`, por defecto http://localhost:4173). Tarda ~2 min: los casos van de uno en uno para no estorbarse.
+// --realismo: los avatares de ?realismo=1 (D-I8-72).
 // Un cuadro cuenta como dibujado si en él dibujaron los dos lienzos 3D. --desglose: además, cuánto tarda cada parte en el procesador y en la tarjeta
 // (en una pasada aparte, porque medirlo estorba). --freno: retrasa a propósito uno de cada 10 cuadros, para ver que la medida lo nota. Se detiene si el navegador dibuja por software o si otro programa ocupa la tarjeta.
 import { execFileSync } from "node:child_process";
@@ -59,7 +60,7 @@ try {
     for (const v of ["woman", "man"]) for (const [nombre, ruta, clip] of CASOS) {
       const p = await (await nav.newContext({ viewport: { width: Number(val("ancho", 1280)), height: Number(val("alto", 900)) } })).newPage(); await p.addInitScript(() => localStorage.setItem("signseal.settings.v1", JSON.stringify({ state: { onboarded: true, controls: true }, version: 0 })));   // el comparador está en "More controls" (D-ML-17)
       await p.addInitScript(vigilar, { desglose, freno: Number(val("freno", 0)) });
-      await p.goto(BASE + ruta); const visor = p.getByTestId("sign-player").first(); await visor.waitFor(); if (clip === "letter_J") { await p.getByTestId("spell-word").fill("J"); await p.keyboard.press("Enter"); }
+      await p.goto(BASE + ruta + (A.includes("--realismo") ? `${ruta.includes("?") ? "&" : "?"}realismo=1` : "")); const visor = p.getByTestId("sign-player").first(); await visor.waitFor(); if (clip === "letter_J") { await p.getByTestId("spell-word").fill("J"); await p.keyboard.press("Enter"); }
       else await p.evaluate((w) => document.querySelector(`[data-testid=words-list] [data-word="${w}"]`).closest("button").click(), clip.split(":")[1]);
       await p.locator(`[data-testid=sign-player][data-clip-key="${clip}"]`).waitFor({ timeout: 8000 });
       await p.getByTestId("view-select").first().selectOption(v); await p.waitForFunction(() => document.querySelector("[data-testid=sign-player]")?.dataset.avatar === "ready", null, { timeout: 60_000 });
