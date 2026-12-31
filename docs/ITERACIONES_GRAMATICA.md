@@ -27,6 +27,7 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 | 10 | 4, 7, 9, 15 y 16 (must para suponer, it takes, about to, frases hechas) | 375 de 375; ronda 7A: 13 de 20, con 1 tipo nuevo; 7B: 18 de 20, sin tipos nuevos; 80 oraciones propias: 7 detalles | 421 de 421 | Dos rondas seguidas sin un tipo nuevo |
 | 11 | 6, 8, 13, 15 y 16 (have got to, perfecto al preguntar, in ten minutes, listas de días, pregunta y afirmación) | 421 de 421; ronda 8A: 18 de 20, con 1 tipo nuevo; 8B: 14 de 20, con 4; 66 oraciones propias: 7 fallos | 466 de 466 | Dos rondas seguidas sin un tipo nuevo |
 | 12 | 2, 5, 11, 12, 13 y 15 (wasn't, why don't we, relativos, tratamientos, take off) | 466 de 466; ronda 9A: 18 de 20 y 9B: 17 de 20, con 2 tipos nuevos | 506 de 506 | Dos rondas seguidas sin un tipo nuevo |
+| 13 | 6, 8, 9, 13 y 16 (should have, when dentro de otra parte, fiestas, who made it) | 506 de 506; ronda 10A: 15 de 20, sin tipos nuevos; 10B: 12 de 20, con 1 tipo nuevo | 547 de 547 | Dos rondas seguidas sin un tipo nuevo |
 
 **Reserva:** SHA-256 `2f5ebdd4a105a2440106113507883ca04d79aa93faecfa6ea8374247f44dd220`, tal como la entregó el subagente. No se abre ni se ejecuta hasta el final.
 
@@ -56,3 +57,4 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 - **Corrección tras la ronda 6B.** x622 ("…by Friday?"): lo primero es "by", no "Friday", porque el grupo de tiempo se mueve entero (LEEME).
 - **G08 y las costumbres (iteración 11):** "at night" y "in the morning" solo van primero si la oración habla del pasado o del futuro, que es lo que dice G08. En "My dog sleeps at night" se quedan en su lugar.
 - **Lo que el banco no ve:** solo compara estados y caras. Desde la iteración 12 hay además una prueba con la secuencia exacta de 18 oraciones (`englishToAsl.test.ts`), porque "bed" → B-E y FOOD EAT DOG pasaban sin aviso.
+- **Corrección tras la ronda 10A.** xa16 ("We should have left earlier"): `have` pasa de `replaced` a `missing`, igual que xb20. FINISH diría que ya pasó, y en inglés no pasó; ninguna fila cubre "should have".
