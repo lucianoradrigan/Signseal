@@ -12,4 +12,11 @@ describe("oraciones nuevas", () => {
     expect(gloss("I have eaten lunch.")).toContain("FINISH"); expect(word("I've had a cold since Monday.", "'ve").states).toEqual(["inside"]);
   });
   it("“meeting” es reunión o encontrarse, según la oración", () => { for (const t of ["How was the meeting?", "She can't come to the meeting.", "Meetings are long."]) expect(gloss(t), t).toContain("MEETING"); for (const t of ["I am meeting my friend at three.", "Nice meeting you."]) { expect(gloss(t), t).toContain("MEET"); expect(gloss(t), t).not.toContain("MEETING"); } });
+  it("el semáforo no es una lámpara", () => { for (const t of ["Turn left at the light and walk two blocks.", "The traffic light is red.", "Stop at the light."]) expect(word(t, "light").states, t).toEqual(["missing"]); expect(word("Turn off the light.", "light").states).toEqual(["signed"]); });
+  it("rondas 5 y 6", () => {
+    expect(gloss("He still feels broke.")).toContain("B-R-O-K-E"); expect(gloss("She broke her phone.")).toContain("BREAK");
+    expect(gloss("We're going to adopt a puppy next month.")).toContain("FUTURE ADOPT"); expect(gloss("We're going to the park.")).not.toContain("FUTURE"); expect(gloss("I'm going to Paris this summer.")).not.toContain("FUTURE");
+    expect(word("It's nice to finally meet you!", "to").states).toEqual(["skipped"]);
+    expect(gloss("Can I change my appointment to next Tuesday?")).toMatch(/TUESDAY$/); expect(gloss("I will go to the bank next Tuesday.")).toMatch(/TUESDAY I/);
+  });
 });
