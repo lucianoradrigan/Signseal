@@ -7,4 +7,8 @@ const find = buscador(), word = (t: string, w: string) => englishToAsl(t, find).
 describe("oraciones nuevas", () => {
   it("“is over” quiere decir que terminó, no un lugar", () => { for (const t of ["When class is over, I will walk to the library.", "The movie is over.", "The war was over in May."]) expect(word(t, "over").states, t).toEqual(["missing"]); expect(word("The lamp is over the table.", "over").states).toEqual(["simplified"]); });
   it("“right now” es NOW: “right” no se deletrea", () => { expect(word("I am busy right now.", "right").states[0]).toBe("inside"); expect(gloss("I am busy right now.")).toBe("NOW I / ME BUSY"); expect(gloss("My answer is right.")).toContain("RIGHT"); });
+  it("“have … since” sigue pasando: SINCE lo dice y no hay FINISH", () => {
+    expect(gloss("I have been tired since Monday.")).toBe("I / ME TIRED SINCE MONDAY"); expect(gloss("My father has worked there since May.")).not.toContain("FINISH"); expect(gloss("We have not seen them since March.")).not.toContain("FINISH");
+    expect(gloss("I have eaten lunch.")).toContain("FINISH"); expect(word("I've had a cold since Monday.", "'ve").states).toEqual(["inside"]);
+  });
 });

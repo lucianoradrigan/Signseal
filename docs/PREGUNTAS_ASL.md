@@ -30,3 +30,5 @@ Las señas van en mayúsculas. Para ver cualquiera de estas oraciones: `pnpm dev
 | 23 | She is ten years old. | SHE OLD TEN | SHE AGE-TEN, en una sola seña desde el mentón | G70 |
 | 24 | I went there last week. | WEEK con el movimiento normal se entiende | Sin el movimiento hacia atrás, WEEK dice otra cosa | G65: si conviene deletrear "last" |
 | 25 | I like the present (en Look up y Words). | La seña con las dos manos en Y es "ahora" | También se entiende como regalo | G67: PRESENT muestra "ahora" |
+| 26 | She has been sick for two weeks. | SHE FINISH SICK FOR TWO WEEK | SHE SICK TWO WEEK, o con SINCE: sigue enferma, y FINISH puede decir que ya terminó | G39 y G75: "have" con un tiempo que sigue |
+| 27 | I've never seen snow. | I FINISH NEVER SEE SNOW | I NEVER SEE SNOW, sin FINISH | G39: "have" con never |

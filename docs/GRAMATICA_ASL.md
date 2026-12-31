@@ -86,6 +86,7 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G72 | Comparar (taller, the biggest) | MORE y la cualidad, o la cualidad con más fuerza. | S 11 | Un solo autor | Sí |
 | G73 | Pedir u ordenar | Puede empezar por el verbo, como en inglés. | S 4 y 6 (en sus ejemplos) | Un solo autor | Sí |
 | G74 | no delante de algo | "I have no time": NO o NONE, con la cabeza que niega. | S 3 | Un solo autor | Sí |
+| G75 | have … since (sigue pasando) | "I have been tired since Monday": SINCE ya dice "desde entonces hasta ahora"; sin FINISH. | [LSince](https://www.lifeprint.com/asl101/pages-signs/s/since.htm), que la da también como HAVE-BEEN; F: 3 de 3 oraciones con "have … since/for" sin FINISH | Sí, dos fuentes, con pocos casos | No |
 | G69 | He's, that's… | Una contracción se lee como sus dos palabras: he + is, I + will. | S 3 y 7 | Un solo autor, para las negativas | Sí |
 
 ## Las reglas contra glosas reales (F: 2M-Flores ASL, `dev`)
