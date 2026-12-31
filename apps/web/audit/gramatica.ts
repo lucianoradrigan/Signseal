@@ -27,7 +27,7 @@ export function fallos(c: Caso, find: FindSign): string[] {
 }
 /** ninguna palabra se pierde, y todo lo que no se seña tal cual dice por qué */
 export function sinPerder(text: string, s: AslSentence): string[] {
-  const out: string[] = []; if (s.words.length !== tokens(text).length || s.words.map((w) => w.text).join("").toLowerCase() !== text.replace(/[’‘]/g, "'").replace(/[^\p{L}\p{N}']/gu, "").replace(/(^|[^\p{L}\p{N}])'|'(?=$)/gu, "$1").toLowerCase()) out.push("se pierde una palabra");
+  const out: string[] = []; if (s.words.length !== tokens(text).length || s.words.map((w) => w.text).join("").toLowerCase() !== text.replace(/[’‘]/g, "'").replace(/'+(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])'+/gu, "").replace(/[^\p{L}\p{N}']/gu, "").toLowerCase()) out.push("se pierde una palabra");
   for (const w of s.words) {
     if (!w.states.length) out.push(`${w.text}: sin estado`);
     if (w.states[0] !== "signed" && !w.tip) out.push(`${w.text}: sin aviso`); if (w.states[0] !== "signed" && !w.rules.length) out.push(`${w.text}: sin regla`);

@@ -38,7 +38,7 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
     case "call": other = !(at(x, "over") || at(i + 2, "over")); break;
     case "play": other = at(p, ARTICLE) || at(x, MUSIC) || at(x, ARTICLE, POSSESSIVE) && at(i + 2, MUSIC); break;
     case "break": other = det || at(p, "lunch", "spring", "coffee", "winter", "take"); break;
-    case "leave": other = /^(leave|left|leaving)$/.test(w) && at(x, "my", "your", "his", "her", "the", "it", "me", "them", "a") && (W.slice(x).some((y) => ["at", "in", "on", "alone", "there", "here", "open"].includes(y))) || (w === "left" && (at(p, "turn", "the", "my", "your", "on", "go") || at(x, "hand", "side", "foot", "arm"))) || w === "leaves" && !at(p, "he", "she", "it") && !at(x, "at", "for", "in", "early", "tomorrow"); break;
+    case "leave": other = /^(leave|left|leaving)$/.test(w) && at(x, "my", "your", "his", "her", "the", "it", "me", "them", "a") && (W.slice(x).some((y) => ["at", "in", "on", "alone", "there", "here", "open"].includes(y))) || (w === "left" && (at(p, "turn", "the", "my", "your", "on", "go") || at(x, "hand", "side", "foot", "arm"))) || w === "leaves" && (at(p, ARTICLE, POSSESSIVE, "many", "some", "of", "the", ADJ) || end && !at(p, SUBJECT)); break;
     case "cold": other = at(p, ARTICLE) && (end || at(x, "and", "today", "so", "because", "this", "last")); break;
     case "book": other = verb && !at(p, "and") && at(x, ARTICLE, POSSESSIVE) || w === "booked" || w === "booking"; break;
     case "fine": other = at(p, ARTICLE, "parking", "library"); break;
