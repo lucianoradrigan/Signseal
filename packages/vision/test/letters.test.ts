@@ -64,6 +64,12 @@ describe("recuadro", () => {
     await m.dar(mano(0.2));
     expect(ultima(m.vistos)?.resultado).toBe("correcto");
   });
+  it("un cuadro sin mano falta él solo, sin llevarse al siguiente (D-ML-19)", async () => {
+    const m = motor(); m.e.attempt(B);
+    await m.dar(...veces(4, mano(0.2)), nada(), ...veces(5, mano(0.2)));
+    expect(m.vistos.map((f) => f.present)).toEqual([true, true, true, true, false, true, true, true, true, true]);
+    expect(ultima(m.vistos)?.resultado).toBe("correcto");
+  });
   it("el registro del intento conserva la mano original", async () => {
     const m = motor(); m.e.setBox(izquierda); m.e.attempt(B);
     await m.dar(...veces(3, mano(0.7)));

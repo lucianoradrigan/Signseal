@@ -2272,3 +2272,22 @@ Resultado:
 6. **Encendido por defecto** en el controlador. Las 26 letras no cambian. `SIGNSEAL_ANTEBRAZOS=no` mide sin él.
 7. **Prueba cambiada:** `errores.test.ts` mete la mano en el cuerpo para comprobar que el medidor lo nota. Ahora lo hace con el arreglo apagado, con el mismo límite, y además exige que con él encendido la mano salga.
 8. **Ya fallaba antes, igual con el arreglo apagado:** la autoprueba en "mano que salta un cuadro" (18 de 21 en Woman) y el reflejo zurdo del deletreo.
+
+## D-ML-19 — G, H y P con la cámara: cuadros perdidos (2026-12-31)
+
+**Criterio, escrito antes de medir.** `TimeResampler` con `keep` en las letras (como en palabras, D-PN-14) se activa si, en los videos de cámara de IEEE (168 videos, 24 letras, 7 personas; sin la persona de `test`), a tres distancias:
+(a) G, H y P juntas se aceptan igual o más, y más rápido o igual; (b) ninguna letra baja más de 2 puntos; (c) las letras equivocadas aceptadas no suben más de 0,2 puntos. Sin tocar el modelo ni los umbrales.
+
+**Resultado: cumple, y se activa solo en las letras** (los números siguen como se midieron). Motor de la app, sostén de 0,4 s, 3 s como mucho:
+
+| Cámara | G, H y P antes | Ahora | Todas antes | Ahora | Equivocadas |
+|---|---|---|---|---|---|
+| 30 o 20 cuadros por segundo, tal cual | 96,8 % | 96,8 % | 96,2 % | 96,2 % | igual |
+| 10 % de cuadros perdidos (quitados al azar) | 88,9 % | 96,8 % | 94,2 % | 96,0 % | 0,13 → 0,15 % |
+| 20 % perdidos | 60,3 % | 93,7 % | 64,5 % | 91,3 % | 0,09 → 0,11 % |
+
+1. En esos videos, las letras que el detector pierde a ratos son P (84 %), Q (86 %) y G (95 %).
+2. **Es optimista:** IEEE sirvió para calibrar el filtro, y ahí la P está hecha de lado.
+3. **Fotos de Surrey** (4 personas, sin la de `test`): G 86 % y H 98 % aceptadas; **P 19 %, y en 38 % ni se ve la mano**. En ellas el índice apunta a la cámara. Eso no lo arregla este cambio: hay que girar la mano (D-ML-16).
+4. **Descartado:** la mano dominante al revés no cambia G, H ni P. Leer la mano varias veces girada por cálculo no mejora.
+5. **Sin saber:** cuántos cuadros pierde la cámara de la persona. Lo dice su registro de práctica (Settings).

@@ -60,7 +60,7 @@ export type HandReader = (hand: number[][], left: boolean) => Float32Array | str
 export interface LettersOptions { dominant: "left" | "right"; th?: LetterTh; read?: HandReader }
 
 export class LettersEngine {
-  readonly pump: FramePump; private res = new TimeResampler(30); private chain: Promise<void> = Promise.resolve();
+  readonly pump: FramePump; private res: TimeResampler; private chain: Promise<void> = Promise.resolve();
   private listeners = new Set<(f: LetterFrame) => void>();
   private win: LetterWindow; private wrists = new CausalWrists(); private target = -1; private n = 0;
   private following = false;
@@ -83,6 +83,8 @@ export class LettersEngine {
   constructor(private rt: Runtime, private cam: CameraHandle, private opts: LettersOptions, onLadder?: (s: number) => void) {
     this.th = opts.th ?? (rt.manifest.modos.letras as any).umbrales_filtro ?? LETTER_TH_V4;
     this.win = new LetterWindow(this.th);
+    // con las letras, un cuadro sin mano ya no borra también los vecinos (D-ML-19); los números siguen como se midieron (D-PN-20)
+    this.res = new TimeResampler(30, 250, !opts.read);
     this.pump = new FramePump(cam, rt.vision, rt.meter, new Ladder("letters"), onLadder);
     this.pump.region = () => { const v = cam.video; return this.area && this.whole === false ? lookAt(this.area, v.videoWidth, v.videoHeight) : null; };
     rt.vision.onLandmarks((o) => { this.receive(this.place(o)); });
