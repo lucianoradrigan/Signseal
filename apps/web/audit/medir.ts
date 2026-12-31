@@ -14,6 +14,7 @@ const tramoDe = (a: Animacion): Tramo => ({ a: a.mezcla, b: a.poses.length - a.m
 /** recorre la seña como el reproductor; `en` permite medir la piel en los cuadros que hagan falta */
 export function recorrer(av: AvatarNode, a: Pick<Animacion, "poses" | "base">, en?: (i: number) => void): Cuadro[] {
   av.base(a.base); av.sostener(a.poses[0]);
+  av.ctl.fitTravel(a.poses);
   const C = a.poses.map((p, i) => { if (a.base) av.ctl.setBaseProgress(i / Math.max(1, a.poses.length - 1)); av.poner(p); en?.(i); return av.cuadro(); });
   av.base(null);
   return C;

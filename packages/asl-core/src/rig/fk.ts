@@ -22,7 +22,7 @@ export interface FaceTouch { tips: number[]; at: [number, number]; w: number }
  */
 export interface HandTouch { l: number; r: number; d: [number, number]; w: number }
 /** Altura de la muñeca en el video (I8, T12): 0 en el vientre (`TRUNK_LOW` anchos de hombro bajo los hombros) y 1 en el mentón de quien seña. `w`: 0 junto a la cara, donde manda la cara; 1 sobre el tronco */
-export interface WristHeight { u: number; w: number; /** solo en `tall`: parte del recorrido del video que ya perdió la pose (negativa, si le sobra) */ d?: number }
+export interface WristHeight { u: number; w: number; /** solo en `tall`: recorrido del video a lo ancho y a lo alto, en anchos de hombro: el de esta mano o, si van juntas, el de la izquierda y el de la derecha */ v?: number[]; /** solo en `tall`: este cuadro cuenta para ese recorrido */ on?: boolean }
 export const TRUNK_LOW = 0.7;
 export const restPose = (): RigPose => ({ rot: Array.from({ length: NB }, () => [...QI] as Q), root: [...BONES[0].offset] as V3, face: {} });
 export const clonePose = (p: RigPose): RigPose => ({ rot: p.rot.map((q) => [...q] as Q), root: [...p.root] as V3, face: { ...p.face }, ...(p.touch ? { touch: { ...p.touch } } : {}), ...(p.anchor ? { anchor: p.anchor } : {}), ...(p.skin ? { skin: { ...p.skin } } : {}), ...(p.shoulder ? { shoulder: p.shoulder } : {}), ...(p.high ? { high: { ...p.high } } : {}), ...(p.tall ? { tall: { ...p.tall } } : {}), ...(p.hands ? { hands: p.hands } : {}) });

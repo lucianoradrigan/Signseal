@@ -44,7 +44,7 @@ function preparar(model: AslModel): Listo {
 }
 export interface Pedido { poses: RigPose[]; base: BaseHandPlan | null; /** cuadros que se cuentan */ cuadros: number[]; giro?: number; /** devuelve además el dibujo por partes de cada cuadro, con los huecos en blanco */ dibujos?: string[] }
 export function contarVisibles(renderer: THREE.WebGLRenderer, { model, ctl, aire }: { model: AslModel; ctl: AvatarController; aire: number }, a: Pedido): Conteo[] {
-  const L = listos.get(model) ?? listos.set(model, preparar(model)).get(model)!, f = computeFraming(model, W / H, a.giro ?? 0, highestHand(model, ctl, a.poses), aire, lowestHand(model, ctl, a.poses)), cam = new THREE.PerspectiveCamera(f.fov, W / H, 0.01, 20);
+  ctl.fitTravel(a.poses); const L = listos.get(model) ?? listos.set(model, preparar(model)).get(model)!, f = computeFraming(model, W / H, a.giro ?? 0, highestHand(model, ctl, a.poses), aire, lowestHand(model, ctl, a.poses)), cam = new THREE.PerspectiveCamera(f.fov, W / H, 0.01, 20);
   cam.position.copy(f.position); cam.lookAt(f.target); cam.updateMatrixWorld(true);
   const b = a.base; ctl.setBaseHand(b && { side: "left", at: b.at, shift: b.shift, palm: b.palm, shape: b.shape, dom: b.dom });
   for (let i = 0; i < 8; i++) { ctl.setSignPose(a.poses[0]); ctl.update(1 / 30); }

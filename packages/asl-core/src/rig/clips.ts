@@ -462,7 +462,7 @@ export function wristHeights(ps: RigPose[], frames: Float32Array, aspect: number
 }
 
 /** desde qué altura cuenta (anchos de hombro bajo los hombros), parte de la seña que puede pasar junto a la cara, recorrido menor que no se toca y cuánto se suaviza el peso (D-I8-72) */
-const TRAVEL = { floor: -1.1, face: 0.1, min: 0.15, fade: 0.6, lost: 0.25 };
+const TRAVEL = { floor: -1.1, face: 0.1, min: 0.15, fade: 0.6, edge: 7 };
 /**
  * Recorrido vertical de las manos sobre el tronco (D-I8-72): cuánto está la mano por encima o por debajo de su altura media en la seña, en anchos de hombro. El controlador de los avatares de
  * realismo devuelve con esto el recorrido que su cuello corto encoge, sin mover la altura media. Con dos manos, la media y el peso son los mismos: si no, dejarían de tocarse. Las señas que
@@ -487,18 +487,16 @@ export function trunkTravel(ps: RigPose[], frames: Float32Array, aspect: number)
   // si van juntas, las dos llevan la altura del medio: así lo que hay entre ellas no cambia y se siguen tocando
   const juntas = manos.length === 2 && manos[0].y.filter((v, t) => v === v && Math.abs(v - manos[1].y[t]) < 0.6).length > 0.3 * W.reduce((a: number, b) => a + b, 0);
   const suave = (v: number[], a: number) => { for (let t = 1; t < T; t++) v[t] = v[t - 1] + a * (v[t] - v[t - 1]); for (let t = T - 2; t >= 0; t--) v[t] = v[t + 1] + a * (v[t] - v[t + 1]); };
-  // recorrido de la pose entre el del video; si a lo ancho ya se mueve de más, el total no crece
-  const perdido = (ms: typeof manos) => {
-    const V: [number, number][] = [], A: [number, number][] = [];
-    ps.forEach((p, t) => { const f = fk(p).pos, l = f[BI.leftUpperArm], r = f[BI.rightUpperArm]; for (const m of ms) if (m.y[t] === m.y[t]) { V.push([m.x[t], m.y[t]]); const h = f[BI[`${m.side}Hand`]]; A.push([(h[0] - (l[0] + r[0]) / 2) / SHOULDER_WIDTH, (h[1] - (l[1] + r[1]) / 2) / SHOULDER_WIDTH]); } });
-    const R = (P: [number, number][]) => ([0, 1] as const).map((e) => { const v = P.map((q) => q[e]).sort((a, b) => a - b); return v[Math.floor(0.95 * v.length)] - v[Math.floor(0.05 * v.length)]; }), [a, b] = [R(A), R(V)];
-    return Math.max(-TRAVEL.lost, Math.min(TRAVEL.lost, 1 - Math.max(a[1] / Math.max(1e-3, b[1]), Math.hypot(a[0], a[1]) / Math.max(1e-3, Math.hypot(b[0], b[1])))));
-  };
-  const comun = juntas ? perdido(manos) : 0;
+  // recorrido del video, para que cada avatar añada solo lo que le falta (`fitTravel`). Si van juntas llevan el de las dos, porque comparten la corrección
+  const R3 = (x: number) => Math.round(x * 1000) / 1000, rango = (v: number[]) => { const o = v.filter((x) => x === x).sort((a, b) => a - b); return o.length ? o[Math.floor(0.95 * (o.length - 1))] - o[Math.floor(0.05 * (o.length - 1))] : 0; };
+  // sin los cuadros de los bordes, que el reproductor mezcla con el reposo, ni los que no tienen mano detectada
+  const vale = manos.map((m) => m.y.map((v, t) => v === v && t >= TRAVEL.edge && t < T - TRAVEL.edge && !!P(t, m.side === "left" ? 0 : 21))), solo = (v: number[], i: number) => v.filter((_, t) => vale[i][t]);
+  // con la misma suavidad que lo que se añade: un salto del detector no cuenta como recorrido
+  const video = manos.map((m, i): [number, number] => { const [x, y] = [m.x, m.y].map((v) => { const o = v.map((q, t) => (vale[i][t] ? q : NaN)); for (let t = 1; t < T; t++) if (o[t] !== o[t]) o[t] = o[t - 1]; for (let t = T - 2; t >= 0; t--) if (o[t] !== o[t]) o[t] = o[t + 1]; suave(o, HIGH.keep); return R3(rango(solo(o, i))); }); return [x, y]; });
   for (const m of manos) {
     const v = m.y.filter((x) => x === x).sort((a, b) => a - b), c = juntas ? media : v.reduce((a, b) => a + b, 0) / v.length, q = (k: number) => v[Math.min(v.length - 1, Math.floor(k * v.length))]; if (q(0.95) - q(0.05) < TRAVEL.min) continue;
-    const d = juntas ? comun : perdido([m]), otra = manos.find((o) => o !== m), e = m.y.map((x, t) => { const o = juntas ? otra!.y[t] : NaN, y = o === o ? (x === x ? (x + o) / 2 : o) : x; return y === y ? y - c : 0; }), w: number[] = juntas ? [...W] : m.y.map((x) => (x === x ? 1 : 0)); suave(e, HIGH.keep); suave(w, TRAVEL.fade);
-    ps.forEach((p, t) => { if (w[t] > 1e-3) (p.tall ??= {})[m.side] = { u: e[t], w: w[t], d }; });
+    const lleva: number[] = juntas ? video.flat() : video[manos.indexOf(m)], otra = manos.find((o) => o !== m), e = m.y.map((x, t) => { const o = juntas ? otra!.y[t] : NaN, y = o === o ? (x === x ? (x + o) / 2 : o) : x; return y === y ? y - c : 0; }), w: number[] = juntas ? [...W] : m.y.map((x) => (x === x ? 1 : 0)); suave(e, HIGH.keep); suave(w, TRAVEL.fade);
+    ps.forEach((p, t) => { if (w[t] > 1e-3) (p.tall ??= {})[m.side] = { u: e[t], w: w[t], v: lleva, on: vale[manos.indexOf(m)][t] }; });
   }
 }
 

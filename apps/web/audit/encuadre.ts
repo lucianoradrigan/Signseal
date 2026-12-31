@@ -60,7 +60,7 @@ export async function medir(parte: number, partes: number, vieja: boolean, todo:
       if (q === QUIENES[0] && !sola) out.manos.push({ id: a.id, usa, lexico: manosDe(a.glosa) });
       // los puntos de cada pose, una sola vez: los de la cámara y los del banco
       av.base(a.base); av.sostener(ps[0]);
-      const P = ps.map((p, i) => { av.ctl.setBaseProgress(i / Math.max(1, ps.length - 1)); av.poner(p); const c = av.cuadro().mano; return { cam: { left: leer("left")!, right: leer("right")! }, banco: { left: c.left.map(V), right: c.right.map(V) } }; });
+      av.ctl.fitTravel(ps); const P = ps.map((p, i) => { av.ctl.setBaseProgress(i / Math.max(1, ps.length - 1)); av.poner(p); const c = av.cuadro().mano; return { cam: { left: leer("left")!, right: leer("right")! }, banco: { left: c.left.map(V), right: c.right.map(V) } }; });
       av.base(null);
       const orden = [guia, ...usa.filter((u) => u !== guia)], quieta = isStillLetter(a.clip);
       const vistas = vieja ? (["front"] as const) : HAND_VIEWS, v = new THREE.Vector3(), mira = new THREE.Vector3(), ejes = usa.length ? P.map((p) => handAxes({ side: guia, pts: p.banco[guia] })) : [];

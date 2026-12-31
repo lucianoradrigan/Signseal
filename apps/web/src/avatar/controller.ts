@@ -68,14 +68,14 @@ const tv = (k: Track) => k.from + (k.to - k.from) * ease(k.dur > 0 ? k.t / k.dur
 
 /**
  * Lo nuevo de D-I8-72. Solo con los GLB que llevan la marca `signseal_realismo`; con los demás, todo queda como estaba.
- * `travel`: el mentón de quien seña queda a `chin` anchos de hombro sobre los hombros (mediana de 1 653 clips, D-I8-45) y el de los avatares, más abajo: sobre el pecho la mano subía y bajaba
- * menos que en el video. Se le devuelve esta parte de lo perdido alrededor de su altura media (`pose.tall`), que no cambia; lo que falta por debajo de `spare` no se toca
+ * `travel`: sobre el pecho, la mano subía y bajaba menos que en el video, porque el cuello de los avatares es más corto. `fitTravel` mide lo que cada avatar recorre de verdad en la seña y se añade
+ * esta parte de lo que le falta para igualar al video, alrededor de su altura media, que no cambia; si le falta menos de `spare`, nada, y nunca más de `most` del recorrido
  */
 /** otros puntos de la mano que tampoco entran en la ropa */
 const SOLID = ["ThumbProximal", "ThumbDistal", "IndexIntermediate", "MiddleIntermediate", "RingIntermediate", "LittleIntermediate"];
 /** a esta distancia (m del contrato) entre dos puntos cualesquiera, las manos van juntas */
 const TOGETHER = { near: 0.12, far: 0.22, at: ["Hand", "IndexProximal", "LittleProximal", "ThumbTip", "IndexTip", "MiddleTip", "LittleTip"] };
-export const REALISM = { travel: 0.8, chin: 0.27, spare: 0.08, room: 0.04 };
+export const REALISM = { travel: 1, spare: 0.03, room: 0.04, most: 0.2 };
 
 export function createAvatarController(model: AslModel, opts: ControllerOpts = {}) {
   const log = opts.log ?? ((m: string) => console.warn(`[avatar] ${m}`));
@@ -353,12 +353,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   // el mentón respecto del hueso de la cabeza (m); los hombros suben al posar los brazos, así que su altura se toma en cada cuadro
   const chinHead = noseGlb && faceFit && B("head") ? noseGlb.y + faceFit.chin - wpos(B("head")!).y : null;
   const real = root.userData.signseal_realismo === 1;
-  // recorrido vertical sobre el tronco (D-I8-72): qué parte conserva este avatar, por su cuello más corto, y cuántos metros es un ancho de hombro del video
-  const travel = (() => {
-    const l = B("leftUpperArm"), r = B("rightUpperArm"); if (!real || !l || !r || !noseGlb || !faceFit) return null;
-    const wide = SHOULDER_WIDTH * reachScale.body, chin = (noseGlb.y + faceFit.chin - (wpos(l).y + wpos(r).y) / 2) / wide;
-    return { keeps: (TRUNK_LOW + chin) / (TRUNK_LOW + REALISM.chin), wide: wide * REALISM.travel };
-  })();
+  // recorrido vertical sobre el tronco (D-I8-72): cuánto añadir en cada seña, por el recorrido del video que lleva (`tall.v`)
+  const travel = new Map<string, number>();
   const reachOn = !!noseGlb && ["leftUpperArm", "rightUpperArm", "head"].every((n) => B(n));
   const chestBone = B("chest") ?? B("spine"), front = chestBone ? trunkFront(root, chestBone) : null;   // con el avatar en reposo
   // contacto con la cara (`pose.skin`, I8, T12): medio ancho de la cara a la altura de la nariz y la piel de esta cabeza, delante de cada punto
@@ -541,9 +537,9 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const sk = pose.skin?.[side], give = sk && B(`${side}Shoulder`) ? SKIN.give * (pose.shoulder ?? 0) : 0, ds = sk && sk.w > 1e-3 && faceSkin ? toSkin(side, sk, noseNow, S, dMin + SKIN.room - give) : null, turnW = Math.max(pose.anchor ?? 0, ds ? sk!.w : 0);
       // sobre el tronco, a la misma altura que en el video entre el vientre y el mentón (`pose.high`, I8, T12)
       const hg = chinHead === null ? undefined : pose.high?.[side], low = gSh.y - TRUNK_LOW * SHOULDER_WIDTH * reachScale.body; if (hg && hg.w > 1e-3) delta.y += (low + hg.u * (wpos(hb).y + chinHead! - low) - W.y - delta.y) * hg.w;
-      const tl = travel && pose.tall?.[side];
-      if (tl) {
-        let dy = tl.u * tl.w * (1 - Math.max(hg?.w ?? 0, sk?.w ?? 0)) * Math.max(0, 1 - REALISM.spare - travel.keeps * (1 - (tl.d ?? 0))) * travel.wide;
+      const tl = pose.tall?.[side], more = real && tl?.v ? travel.get(`${tl.v}`) ?? 0 : 0;
+      if (tl && more) {
+        let dy = tl.u * tl.w * (1 - Math.max(hg?.w ?? 0, sk?.w ?? 0)) * more * SHOULDER_WIDTH * reachScale.body;
         // si al bajar o subir la mano se metería en la ropa, no se mueve de más
         const palm = B(`${side}MiddleProximal`); if (front && palm && dy) { const q = wpos(palm).add(delta), a = front(q.clone()), b = front(q.setY(q.y + dy)); if (b > a) dy *= 1 - clamp((b + REALISM.room) / REALISM.room, 0, 1); }
         delta.y += dy;
@@ -734,6 +730,29 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     /** pose del rig de este frame (el reproductor de Look up la entrega ya interpolada); null: sin seña */
     setSignPose(p: RigPose | null) { extPose = p; },
     setIdle(on: boolean) { idleOn = on; },
+    /** mide el recorrido de estas poses y ajusta el que se añade (D-I8-72). Una vez por seña o lista de señas; sin la marca del GLB no hace nada */
+    fitTravel(poses: RigPose[]) {
+      travel.clear(); if (!real || !poses.some((p) => p.tall)) return;
+      const l = B("leftUpperArm")!, r = B("rightUpperArm")!, rango = (v: number[]) => { v.sort((a, b) => a - b); return v[Math.floor(0.95 * (v.length - 1))] - v[Math.floor(0.05 * (v.length - 1))]; };
+      /** recorrido de cada mano, a lo ancho y a lo alto, en anchos de hombro, junto al del video */
+      const recorre = () => {
+        const R = new Map<string, Record<Side, [number, number][]>>();
+        for (const p of poses) {
+          if (!p.tall?.left?.on && !p.tall?.right?.on) continue; extPose = p; api.update(0); root.updateMatrixWorld(true); const L = wpos(l), D = wpos(r), W = L.distanceTo(D), c = L.add(D).multiplyScalar(0.5);
+          for (const s of ["left", "right"] as Side[]) { const t = p.tall[s]; if (!t?.v || !t.on) continue; const k = `${t.v}`, h = wpos(B(`${s}Hand`)!); if (!R.has(k)) R.set(k, { left: [], right: [] }); R.get(k)![s].push([(h.x - c.x) / W, (h.y - c.y) / W]); }
+        }
+        return new Map([...R].map(([k, m]) => {
+          const v = k.split(",").map(Number);
+          return [k, (["left", "right"] as Side[]).flatMap((s, i) => { const x = m[s], o = v.length > 2 ? 2 * i : 0; return x.length > 5 ? [{ ax: rango(x.map((q) => q[0])), ay: rango(x.map((q) => q[1])), V: Math.hypot(v[o], v[o + 1]), vy: Math.max(v[o + 1], 0.05) }] : []; })] as const;
+        }));
+      };
+      const antes = recorre();
+      // solo la altura que falta: el ancho perdido no se compensa con altura. Si van juntas, la corrección es la misma para las dos: la menor, para que ninguna se pase
+      for (const [k, H] of antes) { const g = Math.min(...H.map(({ ax, ay, V, vy }) => (Math.hypot(ax, ay) < (1 - REALISM.spare) * V ? clamp((Math.min(vy, Math.sqrt(Math.max(0, V * V - ax * ax))) - ay) / vy, 0, REALISM.most) : 0))); if (H.length && g > 0) travel.set(k, g * REALISM.travel); }
+      // se vuelve a medir: si con lo añadido alguna se pasa del video, se añade menos
+      if (travel.size) for (const [k, H] of recorre()) { const g = travel.get(k); if (!g) continue; travel.set(k, g * Math.min(1, ...H.map((h, i) => { const h0 = Math.hypot(antes.get(k)![i].ax, antes.get(k)![i].ay), h1 = Math.hypot(h.ax, h.ay); return h1 > h.V ? clamp((h.V - h0) / Math.max(1e-6, h1 - h0), 0, 1) : 1; }))); }
+      extPose = null;
+    },
     /** los antebrazos pasan por delante de la ropa (D-I8-70) */
     setForearms(on: boolean) { forearms = on; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 }); },
     get forearmSize() { return armR; },

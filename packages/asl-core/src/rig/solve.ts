@@ -418,7 +418,7 @@ export const mixHands = (a: HandTouch | undefined, b: HandTouch | undefined, t: 
 };
 /** igual, para la altura de la muñeca */
 const mixHigh = (a: WristHeight | undefined, b: WristHeight | undefined, t: number): WristHeight | undefined =>
-  (a && b ? { u: a.u + (b.u - a.u) * t, w: a.w * (1 - t) + b.w * t, ...(a.d !== undefined && b.d !== undefined ? { d: a.d + (b.d - a.d) * t } : {}) } : a ? { ...a, w: a.w * (1 - t) } : b && { ...b, w: b.w * t });
+  (a && b ? { u: a.u + (b.u - a.u) * t, w: a.w * (1 - t) + b.w * t, ...(a.v && b.v ? { v: t < 0.5 ? a.v : b.v, on: !!(a.on && b.on) } : {}) } : a ? { ...a, w: a.w * (1 - t) } : b && { ...b, w: b.w * t });
 export function slerpPose(a: RigPose, b: RigPose, t: number): RigPose {
   const face: Record<string, number> = {};
   for (const k of new Set([...Object.keys(a.face), ...Object.keys(b.face)])) face[k] = (a.face[k] ?? 0) * (1 - t) + (b.face[k] ?? 0) * t;

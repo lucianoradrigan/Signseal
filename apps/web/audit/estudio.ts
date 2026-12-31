@@ -71,7 +71,7 @@ async function foto(t: Toma): Promise<string> {
 }
 /** la seña entera, un cuadro de cada `cada`, para la página de revisión (P-22) */
 async function pelicula(url: string, poses: RigPose[], cada: number, W: number, H: number): Promise<string[]> {
-  const { scene, model, ctl } = await avatar(url), v = new THREE.Vector3(), out: string[] = []; let alto = -Infinity;
+  const { scene, model, ctl } = await avatar(url), v = new THREE.Vector3(), out: string[] = []; let alto = -Infinity; ctl.fitTravel(poses);
   for (const p of poses) { ctl.setSignPose(p); ctl.update(1 / 30); for (const n of ["leftMiddleDistal", "rightMiddleDistal"]) alto = Math.max(alto, model.bones.get(n)!.getWorldPosition(v).y); }
   const f = computeFraming(model, W / H, 0, alto + 0.03, HAIR_AIR[url.includes("hombre") ? "man" : "woman"]), cam = new THREE.PerspectiveCamera(f.fov, W / H, 0.01, 20); cam.position.copy(f.position); cam.lookAt(f.target);
   renderer.setSize(W, H, false);
@@ -84,7 +84,7 @@ async function luz(url: string, poses: RigPose[], W: number, H: number): Promise
   const { scene, model, ctl } = await avatar(url), f = computeFraming(model, W / H, 0, -Infinity, HAIR_AIR[url.includes("hombre") ? "man" : "woman"]), cam = new THREE.PerspectiveCamera(f.fov, W / H, 0.01, 20); cam.position.copy(f.position); cam.lookAt(f.target);
   const M: [THREE.Mesh, THREE.Material | THREE.Material[]][] = []; model.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) M.push([m, m.material]); });
   const plano = (c: number) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, toneMapped: false }), si = plano(0xffffff), no = plano(0), gl = renderer.getContext(), px = new Uint8Array(W * H * 4), leer = () => { renderer.render(scene, cam); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); };
-  renderer.setSize(W, H, false); for (let i = 0; i < 8; i++) { ctl.setSignPose(poses[0]); ctl.update(1 / 30); }
+  ctl.fitTravel(poses); renderer.setSize(W, H, false); for (let i = 0; i < 8; i++) { ctl.setSignPose(poses[0]); ctl.update(1 / 30); }
   let mano = 0, con = 0, n = 0, cambio = 0, parp = 0, a: Float32Array | null = null, b: Float32Array | null = null;
   for (const p of poses) {
     ctl.setSignPose(p); ctl.update(1 / 30); model.root.updateMatrixWorld(true); leer(); const L = new Float32Array(W * H); for (let i = 0; i < L.length; i++) L[i] = 0.2126 * px[4 * i] + 0.7152 * px[4 * i + 1] + 0.0722 * px[4 * i + 2];

@@ -187,7 +187,7 @@ def ojos(g):
     for e in ("leftEye", "rightEye"):
         c0 = g.cabeza[e]; X = Q[np.abs(Q - c0).max(1) < 0.034]; c = (X.min(0) + X.max(0)) / 2; r = np.percentile(np.linalg.norm(X - c, axis=1), 90)
         L = [uno[z] for z in lazos(s[F]) if len(z) > 60 and np.median(np.linalg.norm(P[uno[z]] - c, axis=1)) < 0.06]; z = max(L, key=len); n = len(z); b = len(P) + sum(len(x[0]) for x in rep)
-        d = P[z] - c; dentro = c + d / np.linalg.norm(d, axis=1)[:, None] * (r - 0.0008); rep.append((np.r_[z, z], np.r_[P[z], dentro])); i = np.arange(n); j = (i + 1) % n; T += [np.c_[b + i, b + j, b + n + i], np.c_[b + j, b + n + j, b + n + i]]
+        d = P[z] - c; dentro = c + d / np.linalg.norm(d, axis=1)[:, None] * (r - 0.0008); rep.append((np.r_[z, z], np.r_[P[z], dentro])); i = np.arange(n); j = (i + 1) % n; T += [np.c_[b + i, b + n + i, b + j], np.c_[b + j, b + n + i, b + n + j]]
         print(f"  ojos: {e}, {n} puntos del borde, de {1000 * (np.linalg.norm(d, axis=1).min() - r):.1f} a {1000 * (np.linalg.norm(d, axis=1).max() - r):.1f} mm del globo")
     de, X = np.concatenate([x[0] for x in rep]), np.concatenate([x[1] for x in rep]); borde = np.concatenate([np.r_[np.ones(len(x[0]) // 2), np.zeros(len(x[0]) // 2)] for x in rep])[:, None]
     for t in p["targets"]:
