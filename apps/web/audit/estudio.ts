@@ -17,7 +17,7 @@ export interface Toma {
   vista: "cuerpo" | "mano" | "cara" | "manos"; lado: "left" | "right";
   /** solo la mano, como en Spelling */ sola?: boolean;
   giro?: number; W: number; H: number;
-  /** antebrazos delante de la ropa (D-I8-70) */ brazos?: boolean;
+  /** false: sin el arreglo de los antebrazos (D-I8-71) */ brazos?: boolean;
   /** alto que abarca la vista de la mano, en largos de palma */ palmas?: number;
 }
 const FONDO = 0xf1f1ee, canvas = document.getElementById("c") as HTMLCanvasElement;
@@ -36,7 +36,7 @@ const avatar = (q: string) => {
 
 async function foto(t: Toma): Promise<string> {
   const { scene, model, ctl } = await avatar(t.url), P = (n: string) => model.bones.get(n)!.getWorldPosition(new THREE.Vector3());
-  ctl.setForearms(!!t.brazos);
+  ctl.setForearms(t.brazos !== false);
   for (const p of [...Array(8).fill(t.poses[0]), ...t.poses]) { ctl.setSignPose(p); ctl.update(1 / 30); }
   model.root.updateMatrixWorld(true);
   renderer.setSize(t.W, t.H, false);

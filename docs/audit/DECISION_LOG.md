@@ -2261,3 +2261,14 @@ Resultado:
 5. **Solo está encendido en Text to ASL (Draft)**, con `setForearms`. En Words, Numbers y Look up nada cambia.
 6. **Antes de llevarlo a Words** (banco con `SIGNSEAL_ANTEBRAZOS=1`): dejan de fallar `en_tronco` 12 en Woman y 11 en Man; empiezan a fallar `salto` 3 y 6 (construction worker, lamb, movie theater, sightseeing…), `contacto_cara` 2 y `contacto_manos` 1 en Woman. Hay que resolver esas primero.
 7. **Queda:** al final de SON en Man, el antebrazo derecho tapa en parte la mano izquierda.
+
+## D-I8-71 — El arreglo del antebrazo, sin saltos y en toda la página (2026-12-31)
+
+1. **Pedido de la persona:** corregir las señas que saltaban con D-I8-70 y llevar el arreglo a Words, Numbers y Look up.
+2. **Causa de los saltos:** en el borde de arriba del tronco la ropa terminaba de golpe, y la corrección pasaba de 7–11 cm a nada en un cuadro.
+3. **Cambios:** en los últimos 4,5 cm bajo ese borde la ropa retrocede poco a poco (`trunkFrontSoft`); la corrección cambia a 240°/s y 0,75 m/s como mucho, y no cambia mientras el codo ya va a más de 3 m/s (LAMB). Suavizar también los costados no cambió nada: no se dejó.
+4. **Banco completo:** en las versiones que se ven, ninguna seña empieza a fallar. Dejan de fallar `en_tronco` 11 en cada avatar, y `salto` 2 y `contacto_manos` 1 en Woman. SANTA y SOUP pierden un contacto solo en su versión 1, que no se muestra. CHEAP, TIME, FREEDOM y UNIFIED pasan de ROJA a AMARILLA.
+5. **Antebrazo tapado en más de 5 % de los cuadros:** de 493 a 47 en Woman y de 274 a 6 en Man. Son más que las 23 y 1 de D-I8-70: es el precio de no saltar.
+6. **Encendido por defecto** en el controlador. Las 26 letras no cambian. `SIGNSEAL_ANTEBRAZOS=no` mide sin él.
+7. **Prueba cambiada:** `errores.test.ts` mete la mano en el cuerpo para comprobar que el medidor lo nota. Ahora lo hace con el arreglo apagado, con el mismo límite, y además exige que con él encendido la mano salga.
+8. **Ya fallaba antes, igual con el arreglo apagado:** la autoprueba en "mano que salta un cuadro" (18 de 21 en Woman) y el reflejo zurdo del deletreo.

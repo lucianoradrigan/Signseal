@@ -320,7 +320,6 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
               const model = await loadAslModel(renderer, asl.models[v === "man" ? "man" : "woman"], (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
               if (disposed || mine !== asked) { releaseModel(model.root); return; }
               const ctl = createAvatarController(model);
-              if (signers) ctl.setForearms(true);   // solo Text to ASL (Draft) por ahora (D-I8-70)
               if (dbg) (window as unknown as { __aslCtl?: unknown }).__aslCtl = ctl;   // diagnóstico (?debug=1)
               releaseModel(glbRoot.children[0]); glbRoot.add(model.root); if (lights) aslScene.tuneAslLights(lights, model.root);
               const f = aslScene.computeFraming(model, w / h, 0, aslScene.highestHand(model, ctl, poses), aslScene.HAIR_AIR[v === "man" ? "man" : "woman"]);

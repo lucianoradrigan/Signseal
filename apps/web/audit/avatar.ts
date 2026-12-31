@@ -51,7 +51,7 @@ export async function cargarAvatar(file: string) {
   const model: AslModel = modelFromScene(root);
   if (model.missingBones.some((b) => /Hand|Arm|Thumb|Index|Middle|Ring|Little/.test(b))) throw new Error(`${file}: faltan huesos de brazos o manos (${model.missingBones.join(", ")})`);
   const ctl = createAvatarController(model, { log: () => {}, random: () => 0.5 });
-  if (process.env.SIGNSEAL_ANTEBRAZOS) ctl.setForearms(true);   // D-I8-70: mide el catálogo con el arreglo encendido
+  if (process.env.SIGNSEAL_ANTEBRAZOS === "no") ctl.setForearms(false);   // D-I8-71: mide como antes del arreglo
   ctl.setIdle(false);                              // quieto: sin respiración, parpadeo ni mirada, como el reproductor en pausa
   for (let i = 0; i < 15; i++) ctl.update(1 / 30);  // la respiración tarda 0,4 s en apagarse: sin esto cambia la primera medición
   root.updateMatrixWorld(true);

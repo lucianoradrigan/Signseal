@@ -40,9 +40,9 @@ salen de la ida y vuelta (`avatarFlags.json`).
 | Conjunto | Total | Sin medir | ROJA | AMARILLA | VERDE | VALIDADA | Deletreadas |
 |---|---|---|---|---|---|---|---|
 | Letras | 26 | 0 | 0 | 26 | — | — | — |
-| Palabras | 1 986 | 0 | 967 | 988 | — | — | 31 |
+| Palabras | 1 986 | 0 | 965 | 990 | — | — | 31 |
 
-Medido el 2026-12-30 en el commit `7fd0dae+cambios`, con umbrales congelados (D-I8-13). Woman `a546ead93226` · Man `7e718d22a882` ·
+Medido el 2026-12-31 en el commit `449b733+cambios`, con umbrales congelados (D-I8-13). Woman `a546ead93226` · Man `7e718d22a882` ·
 letras privadas `31e3dc99fe03`. El hash de cada palabra está en `fidelidad_medida.json`.
 La tabla cuenta lo que se ve en esta máquina: A B D E F G H I J K L M N O P Q R S T U V W X Y Z usan la versión nueva de `private/i8` (`letras/clips_i8.json` `9750baa2a87d`). Si se borra
 `private/i8/activos.json`, vuelven las de antes y sus avisos: A AMARILLA, B ROJA, D ROJA, E ROJA, F ROJA, G ROJA, H ROJA, I ROJA, J ROJA, K ROJA, L AMARILLA, M ROJA, N ROJA, O ROJA, P ROJA, Q ROJA, R ROJA, S ROJA, T ROJA, U ROJA, V ROJA, W ROJA, X ROJA, Y ROJA, Z ROJA.
@@ -88,12 +88,12 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 |---|---|
 | Forma de la mano o dedos | 254 |
 | Contacto con la cara perdido | 77 |
-| Contacto entre manos perdido | 21 |
+| Contacto entre manos perdido | 20 |
 | Lugar de la mano | 6 |
-| Mano dentro del cuerpo | 9 |
+| Mano dentro del cuerpo | 7 |
 | Tamaño del recorrido | 14 |
 | Desfase con el video | 2 |
-| Salto de la mano o del codo en un cuadro | 121 |
+| Salto de la mano o del codo en un cuadro | 120 |
 | Brazo levantado que el video no muestra | 11 |
 | La mano cambia de zona: cara, cuello o pecho | 24 |
 | Cambia de zona según el video, sin dato de ASL-LEX (provisional) | 40 |
@@ -111,12 +111,12 @@ M1 reconoce 24 de 24 letras en Woman y 24 de 24 en Man. No decide el estado.
 |---|---|---|---|
 | Referencia | 12 | 12 | El video no muestra bien la seña: clip cortado, dos personas, otra seña o una conversación |
 | Extracción | 19 | 19 | Los landmarks ya fallan, o el video deja ver menos de la mitad de las yemas |
-| Solver | 268 | 293 | Los landmarks cumplen y la pose calculada no |
+| Solver | 267 | 292 | Los landmarks cumplen y la pose calculada no |
 | Malla o retarget | 108 | 148 | La pose cumple y el avatar no: proporciones, retarget o piel |
-| Contacto | 62 | 106 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
+| Contacto | 61 | 104 | Una mano no llega a tocar la cara o la otra mano, o se mete en el cuerpo |
 | Comprobación independiente | 498 | 731 | Pasaba el banco y falló en alguna señal que el ajuste no persigue (D-I8-57 y D-I8-60) |
 
-- 1 666 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 801 ROJA y 865 AMARILLA. Sin `activos.json` vuelven las de antes; EIGHTY, EIGHTY EIGHT, EIGHTY FIVE, EIGHTY FOUR, EIGHTY NINE, EIGHTY ONE, EIGHTY SEVEN, EIGHTY SIX, EIGHTY THREE, EIGHTY TWO, FIFTY, FIFTY EIGHT, FIFTY FOUR, FIFTY NINE, FIFTY ONE, FIFTY SEVEN, FIFTY SIX, FIFTY THREE, FIFTY TWO, FORTY EIGHT, FORTY FIVE, FORTY FOUR, FORTY NINE, FORTY ONE, FORTY SEVEN, FORTY SIX, FORTY THREE, FORTY TWO, HOW MANY, HOW MUCH, NINETY EIGHT, NINETY FIVE, NINETY FOUR, NINETY NINE, NINETY ONE, NINETY SEVEN, NINETY SIX, NINETY THREE, NINETY TWO, ONE MILLION, ONE THOUSAND, SEVENTY EIGHT, SEVENTY FIVE, SEVENTY FOUR, SEVENTY NINE, SEVENTY ONE, SEVENTY SEVEN, SEVENTY SIX, SEVENTY THREE, SEVENTY TWO, SIXTY, SIXTY EIGHT, SIXTY FIVE, SIXTY FOUR, SIXTY NINE, SIXTY ONE, SIXTY SEVEN, SIXTY SIX, SIXTY THREE, SIXTY TWO, THANK YOU, THIRTY EIGHT, THIRTY FIVE, THIRTY FOUR, THIRTY NINE, THIRTY ONE, THIRTY SEVEN, THIRTY SIX, THIRTY THREE, THIRTY TWO, ZERO se deletrean.
+- 1 666 palabras usan la versión nueva de `private/i8` (marcadas "nuevo" en la fuente): 799 ROJA y 867 AMARILLA. Sin `activos.json` vuelven las de antes; EIGHTY, EIGHTY EIGHT, EIGHTY FIVE, EIGHTY FOUR, EIGHTY NINE, EIGHTY ONE, EIGHTY SEVEN, EIGHTY SIX, EIGHTY THREE, EIGHTY TWO, FIFTY, FIFTY EIGHT, FIFTY FOUR, FIFTY NINE, FIFTY ONE, FIFTY SEVEN, FIFTY SIX, FIFTY THREE, FIFTY TWO, FORTY EIGHT, FORTY FIVE, FORTY FOUR, FORTY NINE, FORTY ONE, FORTY SEVEN, FORTY SIX, FORTY THREE, FORTY TWO, HOW MANY, HOW MUCH, NINETY EIGHT, NINETY FIVE, NINETY FOUR, NINETY NINE, NINETY ONE, NINETY SEVEN, NINETY SIX, NINETY THREE, NINETY TWO, ONE MILLION, ONE THOUSAND, SEVENTY EIGHT, SEVENTY FIVE, SEVENTY FOUR, SEVENTY NINE, SEVENTY ONE, SEVENTY SEVEN, SEVENTY SIX, SEVENTY THREE, SEVENTY TWO, SIXTY, SIXTY EIGHT, SIXTY FIVE, SIXTY FOUR, SIXTY NINE, SIXTY ONE, SIXTY SEVEN, SIXTY SIX, SIXTY THREE, SIXTY TWO, THANK YOU, THIRTY EIGHT, THIRTY FIVE, THIRTY FOUR, THIRTY NINE, THIRTY ONE, THIRTY SEVEN, THIRTY SIX, THIRTY THREE, THIRTY TWO, ZERO se deletrean.
 - Se miraron a ojo 20 palabras. En las demás, el estado sale solo del banco, que coincidió con el ojo en 8 de 10 palabras nuevas (D-I8-14). Aparte, en T11 y T12 se abrió la lámina de cada palabra antes de activarla (`lotes.json`): 1 622 palabras.
 - **De 60 AMARILLA al azar, 2 pasan la comprobación independiente: 3,3 %** (IC 95 %: 0,9 a 11,4 %). Las que no, son ROJA (`comprobacion_60.json`, D-I8-57). Buena parte de esa cifra es error de MediaPipe al leer una mano dibujada, así que ya no decide estados. A todas las AMARILLA se les aplican las otras señales: contactos, recorrido, temblor y la imagen a ciegas (D-I8-60).
 - **AMARILLA no significa correcta:** ninguna medida automática falló. 179 palabras tienen alguna parte sin medir.
@@ -435,7 +435,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | character | lhts, nuevo | AMARILLA |  | — |  |  |
 | chase | lhts, nuevo | AMARILLA |  | — |  |  |
 | chat | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| cheap | lhts, nuevo | ROJA | Contacto | mano dentro del cuerpo |  |  |
+| cheap | lhts, nuevo | ROJA | Contacto | mano dentro del cuerpo (M) |  |  |
 | cheat | lifeprint, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | check | lhts, nuevo | AMARILLA |  | — |  |  |
 | check off | lifeprint | ROJA | Malla o retarget | forma |  |  |
@@ -481,7 +481,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | clouds | lhts, nuevo | AMARILLA |  | — |  |  |
 | coach | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido, temblor |  |  |
 | coast guard | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
-| coat | lhts, nuevo | ROJA | Contacto | mano dentro del cuerpo |  |  |
+| coat | lhts, nuevo | ROJA | Contacto | mano dentro del cuerpo (M) |  |  |
 | cobra | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | coffee | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | coffee shop | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: distinta a ciegas |  |  |
@@ -836,7 +836,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | freak out | lifeprint, nuevo | AMARILLA |  | — |  |  |
 | freckles | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | free | lhts | AMARILLA |  | — |  |  |
-| freedom | lhts, nuevo | ROJA | Solver | salto de la mano o del codo (W) |  |  |
+| freedom | lhts, nuevo | AMARILLA |  | — |  |  |
 | freeze | lhts | AMARILLA |  | — |  |  |
 | french food | lhts | AMARILLA |  | — |  |  |
 | french fries | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1269,7 +1269,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | montana | lifeprint, nuevo | ROJA | Solver | dedos abiertos o cerrados |  |  |
 | month | lhts, nuevo | ROJA | Contacto | contacto con la cara (W) |  |  |
 | moon | lifeprint, nuevo | AMARILLA |  | — |  |  |
-| mop | lhts, nuevo | ROJA | Solver, Contacto | dedos abiertos o cerrados, forma, forma en algunos tramos, mano dentro del cuerpo (M) |  |  |
+| mop | lhts, nuevo | ROJA | Solver | dedos abiertos o cerrados, forma, forma en algunos tramos |  |  |
 | more | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | more soup please | lhts, nuevo | AMARILLA |  | — |  |  |
 | morning | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1832,7 +1832,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | sunday | lhts, nuevo | AMARILLA |  | — |  |  |
 | sunglasses | lhts, nuevo | AMARILLA |  | — |  |  |
 | sunscreen | lhts, nuevo | AMARILLA |  | — |  |  |
-| sunset | lifeprint | ROJA | Solver, Contacto, Comprobación independiente | contacto con la cara, forma, forma en algunos tramos, salto de la mano o del codo, mano dentro del cuerpo (M); señal independiente: tamaño del recorrido |  |  |
+| sunset | lifeprint | ROJA | Solver, Contacto, Comprobación independiente | contacto con la cara, forma, forma en algunos tramos, salto de la mano o del codo; señal independiente: tamaño del recorrido |  |  |
 | super bowl | lhts | AMARILLA |  | — |  |  |
 | supervisor | lifeprint, nuevo | ROJA | Solver | forma, forma en algunos tramos |  |  |
 | supplies items things | lhts, nuevo | AMARILLA |  | — |  |  |
@@ -1995,7 +1995,7 @@ El video no muestra su seña, así que la app no la muestra: la deletrea y avisa
 | under | lifeprint | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | understand | lhts, nuevo | ROJA | Comprobación independiente | señal independiente: tamaño del recorrido |  |  |
 | underwear | lifeprint | ROJA | Malla o retarget, Comprobación independiente | otra zona que en el video (provisional); señal independiente: tamaño del recorrido |  |  |
-| unified | lhts, nuevo | ROJA | Contacto | contacto entre manos (W) |  |  |
+| unified | lhts, nuevo | AMARILLA |  | — |  |  |
 | uniform | lhts | ROJA | Referencia, Solver (clip cortado, sin pausa en 8 s) | dedos abiertos o cerrados, forma, forma en algunos tramos |  |  |
 | united states | lhts, nuevo | AMARILLA |  | — |  |  |
 | university | lhts, nuevo | AMARILLA |  | — |  |  |

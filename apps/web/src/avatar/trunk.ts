@@ -11,7 +11,10 @@ export const headFront = (root: THREE.Object3D, head: THREE.Object3D, chinY: num
 
 /** cuánto falta (m, > 0) para que un punto del mundo quede delante de la ropa; −∞ si ahí no hay tronco */
 export const trunkFront = (root: THREE.Object3D, chest: THREE.Object3D) => frontMap(root, chest, 0.015, (b) => TRUNK.test(b.name));
-function frontMap(root: THREE.Object3D, chest: THREE.Object3D, CELL: number, part: (b: THREE.Object3D) => boolean, minY = -Infinity): (p: THREE.Vector3) => number {
+interface Soft { /** arriba */ fade: number; /** cuánto retrocede en el borde mismo */ most: number }
+/** igual, pero cerca del borde de arriba la ropa retrocede poco a poco (todo, en metros): quien cruza ese borde no salta (D-I8-71) */
+export const trunkFrontSoft = (root: THREE.Object3D, chest: THREE.Object3D, soft: Soft) => frontMap(root, chest, 0.015, (b) => TRUNK.test(b.name), -Infinity, soft);
+function frontMap(root: THREE.Object3D, chest: THREE.Object3D, CELL: number, part: (b: THREE.Object3D) => boolean, minY = -Infinity, soft?: Soft): (p: THREE.Vector3) => number {
   const cell = (x: number) => Math.floor(x / CELL);
   const raw = new Map<number, number>(), v = new THREE.Vector3(), put = (x: number, y: number, z: number) => { const k = key(cell(x), cell(y)); if (z > (raw.get(k) ?? -Infinity)) raw.set(k, z); };
   root.traverse((o) => {
@@ -25,7 +28,17 @@ function frontMap(root: THREE.Object3D, chest: THREE.Object3D, CELL: number, par
     }
   });
   // lo más adelantado de la celda y sus vecinas: suaviza los pliegues de la ropa
-  const at = (i: number, j: number) => { let z = -Infinity; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) z = Math.max(z, raw.get(key(i + a, j + b)) ?? -Infinity); return z; };
+  const full = (i: number, j: number) => { let z = -Infinity; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) z = Math.max(z, raw.get(key(i + a, j + b)) ?? -Infinity); return z; };
+  const top = new Map<number, number>();
+  if (soft) for (const k of raw.keys()) {
+    const i = Math.floor(k / 1024) - 512, j = (k % 1024) - 512;
+    for (let a = -1; a <= 1; a++) { top.set(i + a, Math.max(top.get(i + a) ?? -Infinity, j + 1)); }
+  }
+  const seen = new Map<number, number>(), at = (i: number, j: number) => { const k = key(i, j); let z = seen.get(k); if (z === undefined) seen.set(k, (z = depth(i, j))); return z; };   // se consulta cientos de veces por cuadro
+  const depth = (i: number, j: number) => {
+    const z = full(i, j); if (!soft || z === -Infinity) return z;
+    return z - soft.most * (1 - Math.min(1, ((top.get(i)! - j) * CELL) / soft.fade));
+  };
   const T = new THREE.Matrix4(), q = new THREE.Vector3(), pose = new THREE.Matrix4().copy(chest.matrixWorld);
   return (p) => {
     T.copy(chest.matrixWorld).invert().premultiply(pose); q.copy(p).applyMatrix4(T);                                      // deshace lo que se movió el pecho
