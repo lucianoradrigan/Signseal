@@ -21,6 +21,7 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 | 4 | 1, 2, 4, 15 y 16 (artículos, be, to, expresiones, sentidos); de paso, 9 y 13 | 180 de 180; ronda 2B: 17 de 20, con 6 tipos nuevos | 200 de 200 | Seguir con 11 y 14, y rondas nuevas |
 | 5 | 11, 14 y 16 (pronombres, intensidad, sentidos); de paso, preguntas dentro de otra oración | 200 de 200; ronda 3A: 17 de 20 y 3B: 16 de 20, con 6 tipos nuevos | 244 de 244 | Las 16 categorías ya están revisadas; faltan dos rondas seguidas sin un tipo nuevo |
 | 6 | 2, 5, 7 y 13 (was al preguntar, lugares, it, preguntas con sujeto) | 244 de 244; ronda 4A: 13 de 20 y 4B: 16 de 20, con 7 tipos nuevos | 284 de 284 | Dos rondas seguidas sin un tipo nuevo |
+| 7 | 7, 9, 12 y 13 (that, must not, edad, when, direcciones) | 284 de 284; 170 oraciones propias miradas una por una: 12 fallos | 295 de 295 | Dos rondas seguidas sin un tipo nuevo |
 
 **Reserva:** SHA-256 `2f5ebdd4a105a2440106113507883ca04d79aa93faecfa6ea8374247f44dd220`, tal como la entregó el subagente. No se abre ni se ejecuta hasta el final.
 
@@ -44,3 +45,4 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 - **Verificador:** contaba como perdida una palabra con apóstrofo final ("My parents' house"). No se perdía nada; ahora compara bien.
 - **Sin fuente, así que queda como está:** "have + never" sigue saliendo FINISH NEVER, porque G39 lo dice así y ninguna fila habla de los dos juntos. "Too tired to cook" se muestra palabra por palabra, con un aviso de que puede parecer lo contrario.
 - **Corrección tras la ronda 4A.** x414 ("…it might get cold later"): `later` queda en su lugar, como "early" en el banco; G08 avisa que mover siempre el tiempo suena raro.
+- **Sin fuente:** la voz pasiva con "by" ("The food was eaten by the dog") se muestra palabra por palabra, y el aviso dice que puede parecer lo contrario. "must not" ya no usa NEED NOT, que diría "no hace falta".

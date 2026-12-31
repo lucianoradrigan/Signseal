@@ -56,7 +56,8 @@ function twoParts(text: string): [string, string] | null {
   for (const m of text.matchAll(/[,;]\s*|\s+(?=(?:and|but|so)\s)/gi)) {
     const a = text.slice(0, m.index), b = text.slice(m.index + m[0].length), A = tokens(a).map((t) => t.w), B = tokens(b).map((t) => t.w); let j = 0; while (has(B, j, "and", "but", "so")) j++;
     const aux = (i: number) => has(B, i, BE, WAS, DO, HAVE, MODAL, NEGATIVE, "can't", "won't"), own = A.some((x, i) => i > 0 && (has(A, i, BE, WAS, DO, HAVE, MODAL, NEGATIVE, "'s", "can't", "won't") || VERB.has(x) || !!verbOf(x)));
-    if (A.length < 3 || !own || has(A, 0, "if", "when") || B.length - j < 3) continue;
+    if (A.length < 3 || !own || has(A, 0, "if", "when") || B.length - j < 1) continue;
+    if (j > 0 && B.length - j === 1 && has(B, j, SUBJECT)) return [`${a}.`, b]; if (B.length - j < 3) continue;
     if ((has(B, j, WH) && [1, 2, 3].some((k) => aux(j + k) || has(B, j + k, "'s"))) || (aux(j) && has(B, j + 1, SUBJECT, POSSESSIVE, ARTICLE, DEMO, "there"))) return [`${a}${has(A, 0, WH, BE, DO, MODAL) ? "?" : "."}`, b];
   }
   return null;
@@ -98,7 +99,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
   if (is(qs, WH) || (is(qs, PREP) && is(qs + 1, WH) && asks)) {
     const s = is(qs, WH) ? qs : qs + 1; let e = s + 1; while (e < n && !isAux(e) && !is(e, SUBJECT, "'s") && e - s < 5) e++;
     const aux = isAux(e) || is(e, "'s"), bare = !aux && asks && !is(e, SUBJECT);
-    if ((aux && !(is(s, "when", "how") && !asks && !np(e + 1))) || bare || (asks && s === qs)) { whAt = s; whEnd = aux ? e : Math.min(e, s + 1); if (is(s, "how") && is(s + 1, "many", "much", "old") && whEnd < s + 2) whEnd = s + 2; if (bare && !is(s + 1, "time", "day", "color", "kind", "book") && !is(s, "how", "which", "whose")) whEnd = s + 1; }
+    if (!(is(s, "what") && is(s + 1, "a", "an") && !asks)) if ((aux && !(is(s, "when", "how") && !asks && !np(e + 1))) || bare || (asks && s === qs)) { whAt = s; whEnd = aux ? e : Math.min(e, s + 1); if (is(s, "how") && is(s + 1, "many", "much", "old") && whEnd < s + 2) whEnd = s + 2; if (bare && !is(s + 1, "time", "day", "color", "kind", "book") && !is(s, "how", "which", "whose")) whEnd = s + 1; }
   }
   const whAux = whEnd; if (whAt >= 0) whEnd = whAt + (is(whAt, "how") && (is(whAt + 1, "many", "much", "often", "far") || is(whAt + 1, ADJ)) && !isAux(whAt + 1) ? 2 : 1);
   const wh = whAt >= 0, invert = !wh && isAux(qs) && qs < n && (is(qs + 1, SUBJECT, "there") || (asks && np(qs + 1)) || (asks && qs + 1 < n) || (np(qs + 1) && (is(qs, "is", "are", "was", "were", "does", "did", "can", "will", "should", "isn't", "doesn't", "didn't") || (is(qs, "do") && W.slice(qs + 3).some((x) => VERB.has(x)) && !W.includes("before") && !W.includes("and"))))) && !is(qs, "'s") && !(is(qs, DO) && is(qs + 1, "it") && !asks), yesno = invert || (asks && !wh);
@@ -113,7 +114,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
   // --- la condición: "if" al principio o al final
   let ifAt = W.indexOf("if"), ifEnd = -1;
   if (ifAt >= 0 && (asVerb(ifAt - 1) && is(ifAt - 1, "know", "wonder", "ask", "see", "asked", "check", "sure") || is(ifAt - 1, "as", "even", "sure", "only") || (ifAt > 1 && ["know", "wonder", "ask", "tell"].includes(asVerb(ifAt - 2) ?? "")))) ifAt = -1;
-  const whenAt = wh ? -1 : W.findIndex((x, i) => x === "when" && i < n - 1 && !(asVerb(i - 1) && !is(i - 1, BE, WAS) && ["know", "tell", "ask", "remember", "forget", "say", "see"].includes(asVerb(i - 1)!)) && !is(i - 1, "me", "you", "us", "since")); if (ifAt < 0) ifAt = whenAt;
+  const whenAt = wh ? -1 : W.findIndex((x, i) => x === "when" && i < n - 1 && !(asVerb(i - 1) && !is(i - 1, BE, WAS) && ["know", "tell", "ask", "remember", "forget", "say", "see"].includes(asVerb(i - 1)!)) && !(is(i - 1, "me", "you", "us", "him", "her", "them") && ["know", "tell", "ask", "remember", "show", "say"].includes(asVerb(i - 2) ?? "")) && !is(i - 1, "since")); if (ifAt < 0) ifAt = whenAt;
   if (ifAt >= 0) {
     ifEnd = n;
     if (ifAt <= start) {
@@ -133,7 +134,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
     let e = i;
     if (is(i, "on", "in", "at", "this") && !is(i, "this")) {
       if (is(i, "on") && is(i + 1, DAY)) e = i + 2; else if (is(i, "in") && (is(i + 1, MONTH) || (is(i + 1, "the") && is(i + 2, PART, SEASON)) || is(i + 1, SEASON))) e = is(i + 1, "the") ? i + 3 : i + 2;
-      else if (is(i, "at") && (is(i + 1, "night", "noon", "midnight") || (is(i + 1, NUMBER) || /^\d{1,2}$/.test(W[i + 1] ?? "")) && !(singular(W[i + 2] ?? "") && find(singular(W[i + 2])!)))) e = i + 2; else return i;
+      else if (is(i, "at") && (is(i + 1, "night", "noon", "midnight") || (is(i + 1, NUMBER) || /^\d{1,2}$/.test(W[i + 1] ?? "")) && !(singular(W[i + 2] ?? "") && find(singular(W[i + 2])!)) && !(T[i + 2]?.cap && !T[i + 2].comma && !is(i + 2, DAY, "am", "pm", "i")))) e = i + 2; else return i;
       if (is(i, "at") && is(e, "in") && is(e + 1, "the") && is(e + 2, PART)) return e + 3; if (is(e, "o'clock", "am", "pm", PART) && is(e - 1, DAY, NUMBER, /^\d/.test(W[e - 1]) ? W[e - 1] : "")) e++; return e;
     }
     { const k = is(i, "a", "an") || is(i, NUMBER, "many", "few", "some") || /^\d+$/.test(W[i]) ? skip(i + 1, "few", NUMBER) : i; if (k > i && is(k + 1, "ago")) return k + 2; if (is(i, "long") && is(i + 1, "ago")) return i + 2; }
@@ -157,8 +158,8 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
   const content = (i: number) => {
     const w = W[i], V = verbOf(w), sg = singular(w), num = numberWords(w);
     const other = otherSense(i, W, T.map((t) => t.cap)); if (other) { miss(i, `This word has more than one meaning, and SignSeal only has the sign for ${other}. It's fingerspelled here.`, "G67"); return; }
-    const aged = (is(i - 1, BE, WAS, "'s") || (yesno && i === n - 1)) && !wh && !is(i - 2, "it", "there", "we", "they", "you", "that", "this") && !is(i - 2, "time", "number", "score", "answer") && (i === n - 1 || is(i + 1, "and", "but", "when", "if", "years", "today", "now") || T[i + 1]?.comma || (ifAt >= 0 && i + 1 === ifEnd)) && !(is(i + 1, "years") && is(i + 2, "old"));
-    if ((num || is(i, NUMBER)) && aged && i > 1 && find(num ?? w) && find("old") && !is(i - 2, "is")) { put([i], "old"); put([i], num ?? w); say(i, "signed", "For someone's age, ASL uses OLD with the number.", "G70"); return; }
+    const aged = (is(i - 1, BE, WAS, "'s", "be") || (invert && is(auxAt, BE, WAS) && i === n - 1 && Math.ceil(behind) === i)) && !wh && !is(i - 2, "it", "there", "we", "they", "you", "that", "this") && !is(i - 2, "time", "number", "score", "answer") && (i === n - 1 || timed(i + 1) || is(i + 1, "and", "but", "when", "if", "years", "today", "now") || T[i + 1]?.comma || (ifAt >= 0 && i + 1 === ifEnd)) && !(is(i + 1, "years") && is(i + 2, "old"));
+    if ((num || is(i, NUMBER)) && aged && i > 1 && find(num ?? w) && find("old") && !is(i - 1, "it", "there", "that", "this", "they", "we", "you")) { put([i], "old"); put([i], num ?? w); say(i, "signed", "For someone's age, ASL uses OLD with the number.", "G70"); return; }
     if (num) { if (find(num)) { put([i], num); say(i, "signed", null); } else miss(i); return; }
     const noun = is(i - 1, ARTICLE, POSSESSIVE, DEMO, QUANTITY, ADJ), changed = (b: string, how: string) => { put([i], b); if (how === "past") say(i, "changed", hasTime ? "ASL verbs don't change for the past. The time sign shows it." : "ASL verbs don't change for the past. Nothing in this sentence shows when.", "G05"); else if (how === "ing") say(i, "simplified", "ASL can repeat a sign to show it's in progress. This signer does it once.", "G06"); else say(i, "changed", "ASL verbs don't add -s.", "G47"); sensed(i, words[i]); };
     if (V && V.base !== w && find(V.base) && !(noun && !(V.how === "ing")) && !(V.how !== "s" && ADJ.has(w) && find(w)) && (V.how !== "s" || verbHere(i))) { changed(V.base, V.how); return; }
@@ -172,10 +173,12 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
     if (((T[i].cap && i > 0 && /^\p{Lu}\p{L}*\p{Ll}$/u.test(T[i].text)) || (T[i].cap && NAMES.has(w))) && !DAY.has(w) && !MONTH.has(w)) { spell(i); say(i, "spelled", "Names are usually fingerspelled.", "G11"); return; }
     miss(i);
   };
-  const phraseAt = (i: number): number => { for (let k = Math.min(4, n - i); k > 1; k--) { if (W.slice(i, i + k).some((x) => x[0] === "'" && x !== "'s")) continue; const g = W.slice(i, i + k).join(" ").replace(/ '/g, "'"), hit = find(g) ?? (g.includes("'") ? find(g.replace(/'/g, "")) : null) ?? (verbOf(W[i]) && !is(i - 1, ARTICLE, POSSESSIVE) ? find([verbOf(W[i])!.base, ...W.slice(i + 1, i + k)].join(" ")) : null); if (hit && !T.slice(i + 1, i + k).some((t) => t.comma) && !done.slice(i, i + k).some(Boolean)) { const ws = Array.from({ length: k }, (_, j) => i + j); put(ws, hit); for (const j of ws) say(j, "signed", null); if (!find(g) && !g.includes("'")) { const h = verbOf(W[i])!.how; say(i, h === "ing" ? "simplified" : "changed", h === "ing" ? "ASL can repeat a sign to show it's in progress. This signer does it once." : "ASL verbs keep the same form.", h === "ing" ? "G06" : h === "s" ? "G47" : "G05"); } return k; } } return 0; };
+  const phraseAt = (i: number): number => { for (let k = Math.min(4, n - i); k > 1; k--) { if (W.slice(i, i + k).some((x) => x[0] === "'" && x !== "'s")) continue; const g = W.slice(i, i + k).join(" ").replace(/ '/g, "'"), hit = find(g) ?? (g.includes("'") && !(W[i + 1] === "'s" && !is(i, WH) && singular(`${W[i]}s`) === W[i]) ? find(g.replace(/'/g, "")) : null) ?? (verbOf(W[i]) && !is(i - 1, ARTICLE, POSSESSIVE) ? find([verbOf(W[i])!.base, ...W.slice(i + 1, i + k)].join(" ")) : null); if (hit && !T.slice(i + 1, i + k).some((t) => t.comma) && !done.slice(i, i + k).some(Boolean)) { const ws = Array.from({ length: k }, (_, j) => i + j); put(ws, hit); for (const j of ws) say(j, "signed", null); if (!find(g) && !g.includes("'")) { const h = verbOf(W[i])!.how; say(i, h === "ing" ? "simplified" : "changed", h === "ing" ? "ASL can repeat a sign to show it's in progress. This signer does it once." : "ASL verbs keep the same form.", h === "ing" ? "G06" : h === "s" ? "G47" : "G05"); } return k; } } return 0; };
   const participle = (i: number) => { const k = skip(i, "not", "never", "already", "just", "ever", "always", "also", "you", "i", "we", "they", "he", "she", "it"), v = k < n ? verbOf(W[k]) : null; return v && v.how === "past" && !is(k, "had") ? k : is(k, "had") && k > i - 1 && isAux(i - 1) ? k : is(k, "read", "come", "run", "put", "cut", "become", "hurt", "let") && k > 0 && !is(k - 1, ARTICLE) ? k : -1; };
   const absorbed = (i: number) => { for (let k = i - 1; k >= 0 && i - k <= 5; k--) { const b = asVerb(k); if (b && !is(k - 1, ARTICLE, POSSESSIVE, "a") && (INSIDE[b] ?? "").split(" ").includes(W[i]) && (k === i - 1 || (is(i, "from", "for", "off", "on", "to", "about", "with") && !W.slice(k + 1, i).some((_, j) => is(k + 1 + j, PREP)) && ["ask", "pay", "take", "turn", "put", "talk", "care"].includes(b) && !is(i, "to")))) return b; if (b && k < i - 1 && !is(k, "to")) break; } return null; };
 
+  /** "The food was eaten by the dog": quien lo hace va después */
+  const byAt = W.findIndex((x, i) => x === "by" && i > 1 && verbOf(W[i - 1])?.how === "past" && W.slice(0, i - 1).some((y) => BE.has(y) || WAS.has(y) || ["been", "be", "'s"].includes(y)) && !timed(i) && !is(i + 1, "bus", "car", "train", "plane", "bike"));
   /** "too bright to sleep" */
   const tooTo = W.findIndex((_, i) => is(i, "too") && is(i + 1, ADJ) && is(i + 2, "to") && !!asVerb(i + 3));
 
@@ -190,7 +193,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
     if (asVerb(i) === "look" && next("for") && find("search")) { put([i, i + 1], "search"); say(i, "replaced", "“Look for” is one sign: SEARCH.", "G63"); say(i + 1, "inside", "“For” is already part of SEARCH.", "G63"); continue; }
     if (is(i, HAVE) || is(i, "'d")) {
       const b = skip(i + 1, "not", "never", "already", "ever", SUBJECT);
-      if (is(b, "been") && is(b + 1, "to", "there", "here") && !(is(b + 1, "to") && asVerb(b + 2) === W[b + 2] && VERB.has(W[b + 2]) && !np(b + 2)) && find("finish touch")) { put(is(b + 1, "to") ? [i, b, b + 1] : [i, b], "finish touch", "finish touch", b); say(i, "replaced", "“Have been” to a place is signed FINISH TOUCH.", "G40"); say(b, "inside", "“Been” is already part of FINISH TOUCH.", "G40"); if (is(b + 1, "to")) say(b + 1, "inside", "“To” is already part of FINISH TOUCH.", "G40"); continue; }
+      if (is(b, "been") && is(b + 1, "to", "there", "here") && !(is(b + 1, "to") && asVerb(b + 2) === W[b + 2] && VERB.has(W[b + 2]) && !np(b + 2)) && find("finish touch") && !(!is(b + 1, "to") && is(b + 2, "for", "since"))) { put(is(b + 1, "to") ? [i, b, b + 1] : [i, b], "finish touch", "finish touch", b); say(i, "replaced", "“Have been” to a place is signed FINISH TOUCH.", "G40"); say(b, "inside", "“Been” is already part of FINISH TOUCH.", "G40"); if (is(b + 1, "to")) say(b + 1, "inside", "“To” is already part of FINISH TOUCH.", "G40"); continue; }
     }
     if (is(i, HAVE) && !is(i, "'ve") && next("to") && find("need")) { put([i, i + 1], "need"); say(i, "replaced", "“Have to” is signed NEED or MUST: here, NEED.", "G38"); say(i + 1, "inside", "“To” is already part of NEED.", "G38"); continue; }
     if (is(i, "a") && next("lot") || is(i, "lots")) {
@@ -212,6 +215,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
     if (idiom && !find(idiom)) { idiom.split(" ").forEach((_, k) => miss(i + k, `“${idiom[0].toUpperCase()}${idiom.slice(1)}” means one thing, so ASL signs the idea. SignSeal doesn't have that sign yet, so it's fingerspelled.`, "G66")); continue; }
     if (!is(i, "not") && !(is(i, WH) && next("many", "much") && false) && !(is(i, "i", "you", "my") && next(BE)) && phraseAt(i)) continue;
 
+    if (is(i, "what") && next("a", "an") && !asks) { miss(i, "This “what” isn't a question. We don't know how ASL shows it, so it's fingerspelled."); continue; }
     if (is(i, ARTICLE)) { say(i, "skipped", `ASL usually has no separate sign for ${t}.`, "G01"); continue; }
     // 's: "is" o posesión
     if (is(i, "'s") && (is(skip(i + 1, "not", "already", "never", "just", "always"), "been", "gone", "got", "done", "finished", "eaten", "seen", "taken", "left") || (next("already", "never") && participle(i + 1) > 0))) W[i] = "has";
@@ -238,6 +242,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
     if (is(i, "ago") && find("past")) { put([i], "past"); say(i, "replaced", "“Ago” uses the sign PAST.", "G71"); continue; }
     if (is(i, "used") && next("to") && is(i - 1, SUBJECT)) { miss(i); say(i + 1, "skipped", "Before a verb, “to” has no sign.", "G25"); continue; }
     if (is(i, "who", "that", "which") && i > 0 && !(wh && i === whAt) && (asVerb(i + 1) || isAux(i + 1)) && !asVerb(i - 1) && !isAux(i - 1) && !is(i - 1, "and", "or", SUBJECT, "me", "about", "him", "her", "so")) { miss(i, `This ${t} isn't a question, and we don't know how ASL shows it here, so it's fingerspelled.`); continue; }
+    if (is(i, "that") && i > 0 && is(i + 1, SUBJECT) && !is(i - 1, SUBJECT) && !W.slice(0, i).some((_, k) => isAux(k) || is(k, "'s") || (!!asVerb(k) && !is(k - 1, ARTICLE, POSSESSIVE, ADJ)))) { miss(i, "This “that” joins two ideas, and we don't know how ASL shows it here, so it's fingerspelled."); continue; }
     if (is(i, "that") && i > 2 && (is(i + 1, SUBJECT, POSSESSIVE, ARTICLE)) && W.slice(0, i - 1).some((x, k) => x === "so" && is(k + 1, ADJ, ADVERB, "hard", "much", "many"))) { miss(i, "“So … that” gives a result here. We don't know how ASL shows it, so it's fingerspelled."); continue; }
     if (is(i, DO)) {
       if (yesno && (i === auxAt || (is(i - 1, "or") && next(SUBJECT)))) { say(i, "face", `“${w[0].toUpperCase()}${w.slice(1)}” isn't signed here. The question goes in the face and the head.`, "G03"); continue; }
@@ -246,6 +251,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
       const v = skip(i + 1, ADVERB);
       if (is(v, VERB) && !next(ARTICLE, POSSESSIVE) && !is(i - 1, "to")) { if (w === "did") { spell(i); say(i, "spelled", "“Did” adds emphasis here, so it can be fingerspelled.", "G56"); } else say(i, "simplified", `${q(w)} adds emphasis here. ASL shows it with more force and a nod, which this signer doesn't do yet.`, "G56"); continue; }
     }
+    if (is(i, DO) && is(i - 1, SUBJECT) && (i === n - 1 || T[i + 1].comma)) { miss(i, "Here this stands for a verb said before. Try saying that verb again. It's fingerspelled here."); continue; }
     if (asVerb(i) === "do" && !is(i, "'d")) { miss(i, "ASL has a sign for doing something. SignSeal doesn't have it yet, so it's fingerspelled.", "G57"); continue; }
     if (is(i, "can't", "cannot") && find("cant")) { put([i], "cant", "can't", i === auxAt && behind > 0 ? behind : i); say(i, "signed", null, "G54"); continue; }
     if (is(i, "can't", "cannot", "won't")) { miss(i, `ASL has its own sign for ${t}. SignSeal doesn't have it yet, so it's fingerspelled.`, "G54"); continue; }
@@ -266,6 +272,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
       if (is(i, "would", "'d")) { if (is(v, "like", "love") && find("want")) { put([i, v], "want", "want", at > i ? v : i); say(i, "replaced", "“Would like” is signed WANT.", "G45"); say(v, "inside", "“Would like” is signed WANT.", "G45"); if (is(v + 1, "to") && VERB.has(W[v + 2])) say(v + 1, "skipped", "Before a verb, “to” has no sign.", "G25"); } else miss(i, "ASL has no single sign for “would”. Try saying it another way.", "G45"); continue; }
       if (is(i, "will", "'ll")) { if (find("future")) { put([i], "future", "future", at); say(i, "replaced", "ASL usually shows “will” with FUTURE.", "G41"); } else miss(i); if (is(skip(i + 1, SUBJECT, "not", "always", "also"), "be")) say(skip(i + 1, SUBJECT, "not", "always", "also"), "inside", "“Be” has no sign after will.", "G42"); continue; }
       if (is(i, "may", "might") && !(is(i, "may") && (is(i - 1, "in", "last", "next", "this", "every", "of") || (i > 0 && T[i].cap) || /^\d/.test(W[i + 1] ?? "")))) { if (i === auxAt && next("i", "we") && w === "may") { miss(i, "Here “may” asks for permission. We don't know which ASL sign fits, so it's fingerspelled.", "G67"); continue; } if (find("maybe")) { put([i], "maybe", "maybe", at); say(i, "replaced", `Here ${t} means something is possible. ASL can use MAYBE.`, "G44"); } else miss(i); continue; }
+      if (is(i, "must", "should") && next("not")) { miss(i, "NEED with NOT would mean you don't have to. We don't know which ASL sign fits here, so it's fingerspelled."); continue; }
       if (is(i, "must", "should")) { if (find("need")) { put([i], "need", "need", at); say(i, "replaced", `ASL can use the sign NEED for ${t}.`, "G38"); } else miss(i); continue; }
       if (is(i, "can") && find("can") && !otherSense(i, W, T.map((x) => x.cap))) { put([i], "can", "can", at); say(i, "signed", null); if (is(v, "be")) say(v, "inside", "“Be” has no sign after can.", "G42"); continue; }
       if (is(i, "could")) { miss(i, "We haven't confirmed which ASL sign fits “could” here, so it's fingerspelled.", "G43"); continue; }
@@ -287,6 +294,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
       if (timed(i) || (is(i, "on", "in", "at") && next(DAY, MONTH, "time"))) { say(i, "skipped", `Before a time, ${t} is usually left out.`, "G27"); continue; }
       if (is(i, "of")) { say(i, "skipped", "“Of” is usually left out.", "G24"); continue; }
       if (is(i, "for", "from", "about") && find(w)) { put([i], w); say(i, "signed", null, "G29"); continue; }
+      if (i === byAt) { miss(i, "In English, “by” shows who does it here. We don't know how ASL orders this, so this can look like the opposite."); continue; }
       if (is(i, "by") && next(ARTICLE)) { say(i, "simplified", "ASL shows where something is by using space. This signer can't do that yet.", "G28"); continue; }
       if (is(i, "with", "by", "about", "for", "from")) { miss(i, null, "G29", "G68"); continue; }
       if (is(i, "outside", "inside", "around", "down", "up") && (next("and", "but", "because", "if", "when", "so", "with", "for", SUBJECT) || timed(i + 1) || T[i + 1]?.comma)) { content(i); continue; }
@@ -335,7 +343,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
 
   /** qué forma tiene, o null si no se reconoce: una sola idea, con sujeto, y sin nada que cambie el orden de una manera que no sabemos */
   function shape(): string | null {
-    if (!pieces.length || tooTo >= 0) return null;
+    if (!pieces.length || tooTo >= 0 || byAt >= 0) return null;
     const verbs = (a: number, b: number) => { let c = 0, last = -9; for (let i = a; i < b; i++) if (!isAux(i) && !is(i, ADJ, "like") && !is(i - 1, ARTICLE, POSSESSIVE, DEMO, ADJ, PREP) && VERB.has(asVerb(i) ?? "") && !(is(i - 1, "to") && last >= 0) && !timed(i)) { if (i - last > 1 || last < 0) c++; last = i; } return c; };
     const part = (a: number, b: number): boolean => {
       let s0 = a; while (is(s0, "if", "then", "please", ADVERB) && !is(s0, "there", "not")) s0++; const s = skip(s0, "hey", "hi", "hello", "yes", "no", "well", "sorry"); let first = s; for (const [x, y] of time) if (x === first) first = y;
