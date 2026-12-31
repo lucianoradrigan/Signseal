@@ -1,0 +1,17 @@
+{
+ "_": "Piloto de Sentences: qué tramo de qué video local se captura. Solo identificadores y segundos; los clips quedan en avatars/private/sentences/ (fuera de git). `neutro`: tramo de la misma toma con la cara en reposo, para medir las cejas (faceBaseline sobre el propio clip las borraría).",
+ "tomas": [
+  {"id": "s1_son_hungry", "tipo": "oracion", "glosa": "MY SON HUNGRY", "video": "fDV9Al8Fgjk", "t0": 121.0, "t1": 125.0, "neutro": [120.3, 121.0]},
+  {"id": "s2_name_sara", "tipo": "oracion", "glosa": "ME NAME S-A-R-A ME", "video": "TLGGDWCSe2Q", "t0": 666.3, "t1": 676.4, "neutro": [676.1, 676.5]},
+  {"id": "s3_learning_asl", "tipo": "oracion", "glosa": "YOU ASL LEARN YOU", "video": "TLGGDWCSe2Q", "t0": 294.3, "t1": 304.7, "neutro": [676.1, 676.5]},
+  {"id": "s4_want_help", "tipo": "oracion", "glosa": "YOU HELP WANT YOU", "video": "TLGGDWCSe2Q", "t0": 321.6, "t1": 328.9, "neutro": [676.1, 676.5]},
+  {"id": "s5_last_saturday", "tipo": "oracion", "glosa": "PAST SATURDAY I GO MOVIE", "video": "t0CkhnDRXzk", "t0": 0.0, "t1": 4.2, "neutro": [0.0, 0.4]},
+  {"id": "s6_tomorrow_movie", "tipo": "oracion", "glosa": "TOMORROW I GO MOVIE", "video": "USpER2RCh8g", "t0": 0.0, "t1": 3.6, "neutro": [0.0, 0.4]},
+  {"id": "you", "tipo": "sena", "glosa": "you", "video": "TLGGDWCSe2Q", "t0": 118.8, "t1": 120.3},
+  {"id": "your", "tipo": "sena", "glosa": "your", "video": "lMTsarZm9I4", "t0": 136.07, "t1": 138.0},
+  {"id": "we", "tipo": "sena", "glosa": "we", "video": "TLGGDWCSe2Q", "t0": 408.7, "t1": 411.3},
+  {"id": "he_she_it", "tipo": "sena", "glosa": "he/she/it", "video": "TLGGDWCSe2Q", "t0": 404.5, "t1": 405.4},
+  {"id": "my", "tipo": "sena", "glosa": "my", "video": "lMTsarZm9I4", "t0": 127.2, "t1": 129.05},
+  {"id": "not", "tipo": "sena", "glosa": "not", "video": "2Cq74Tna0z4", "t0": 142.0, "t1": 144.1}
+ ]
+}
