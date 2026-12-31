@@ -36,7 +36,7 @@ function Signer({ url, who, clock, label }: { url: string; who: Who; clock: Reac
       const cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 20), P = (n: string) => model.bones.get(n)!.getWorldPosition(new THREE.Vector3()), aim = new THREE.Vector3(), eye = new THREE.Vector3(); let seq: Sequence | null = null, frame: ReturnType<typeof A.computeFraming> | null = null, raf = 0, last = performance.now(), was: Look | "" = "";
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop); const s = clock.current, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; if (!s.seq?.poses.length) return;
-        if (s.seq !== seq) { seq = s.seq; frame = A.computeFraming(model, w / h, 0, A.highestHand(model, ctl, seq.poses), A.HAIR_AIR[who]); was = ""; }
+        if (s.seq !== seq) { seq = s.seq; frame = A.computeFraming(model, w / h, 0, A.highestHand(model, ctl, seq.poses), A.HAIR_AIR[who], A.lowestHand(model, ctl, seq.poses)); was = ""; }
         const i = Math.min(seq.poses.length - 1, Math.floor(s.t)), j = Math.min(seq.poses.length - 1, i + 1); ctl.setSignPose(slerpPose(seq.poses[i], seq.poses[j], s.t - i)); ctl.update(dt); model.root.updateMatrixWorld(true);
         const to = new THREE.Vector3(); let d: number;
         if (s.look === "body") { to.copy(frame!.target); d = frame!.position.distanceTo(frame!.target); cam.fov = frame!.fov; }

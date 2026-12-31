@@ -137,10 +137,10 @@ def hombros(g, m, quien):
     for _ in range(ITER_FORMA if quien == "mujer" else 0):
         for k in (0.5, -0.52): P += k * zp[:, None] * (A @ P - P)
     zp = np.maximum(zp, np.linalg.norm(P - P0, axis=1) > 1e-4); m.P = m.P + (P - P0)[s]; w = zona[s] > 0; m.W[w] = W[s][w]; print(f"  hombros: {(zona > 0).sum()} puntos; la malla se mueve hasta {np.linalg.norm(P - P0, axis=1).max()*1000:.0f} mm"); m.normales(np.flatnonzero(zp[s] > 0))
-    # lo que estaba plegado queda del revés sobre la misma superficie: se le da la vuelta y se ilumina como lo de al lado
+    # lo que estaba plegado queda del revés sobre la misma superficie: se ilumina como lo de al lado. Darle la vuelta abría un hueco en la manga en casi todas las señas (lo vio visibles.ts)
     for w, d in radial.values():
-        T = s[m.F]; f = np.cross(m.P[m.F[:, 1]] - m.P[m.F[:, 0]], m.P[m.F[:, 2]] - m.P[m.F[:, 0]]); rev = (w[T].min(1) > 0.4) & ((f * d[T].mean(1)).sum(1) < 0); m.F[rev] = m.F[rev][:, ::-1]
-        k = (0.8 * suave(w / 0.6))[s][:, None]; m.N = unit_(m.N * (1 - k) + d[s] * k); print(f"  hombros: {rev.sum()} triángulos plegados dados la vuelta")
+        T = s[m.F]; f = np.cross(m.P[m.F[:, 1]] - m.P[m.F[:, 0]], m.P[m.F[:, 2]] - m.P[m.F[:, 0]]); rev = (w[T].min(1) > 0.4) & ((f * d[T].mean(1)).sum(1) < 0)
+        k = (0.8 * suave(w / 0.6))[s][:, None]; m.N = unit_(m.N * (1 - k) + d[s] * k); print(f"  hombros: {rev.sum()} triángulos plegados, iluminados como lo de al lado")
 
 
 ITER_PESOS, ITER_FORMA = 12, 25

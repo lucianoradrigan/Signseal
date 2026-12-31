@@ -68,9 +68,10 @@ export interface Framing { position: THREE.Vector3; target: THREE.Vector3; fov: 
 /**
  * Desde la cintura (hips) hasta `air` por encima del pelo (12 %), ancho para los codos extendidos, fov 32°. `yawDeg`: vista ¾.
  * Arriba del pelo: la caja de la malla si hay; si no, la cabeza + 1,3 × (cabeza − cuello).
+ * `handLow`: hasta dónde bajan las que señan (`lowestHand`); el cuadro baja con ellas, como mucho 20 cm bajo la cadera.
  * `handTop`: altura máxima de las manos en lo que se va a mostrar; si pasa del pelo, el cuadro se abre para no cortarlas.
  */
-export function computeFraming(model: AslModel, aspect: number, yawDeg = 0, handTop = -Infinity, air: number = HAIR_AIR.woman): Framing {
+export function computeFraming(model: AslModel, aspect: number, yawDeg = 0, handTop = -Infinity, air: number = HAIR_AIR.woman, handLow = Infinity): Framing {
   const { root, bones } = model;
   root.updateMatrixWorld(true);
   const P = (n: string) => bones.get(n)?.getWorldPosition(new THREE.Vector3());
@@ -88,7 +89,7 @@ export function computeFraming(model: AslModel, aspect: number, yawDeg = 0, hand
     box.union(own.boundingBox!.clone().applyMatrix4(m.matrixWorld)); any = true;
   });
   if (any && box.max.y > headP.y && box.max.y < headP.y + 0.6) top = box.max.y;
-  const bottom = hips.y + 0.02;
+  const bottom = Math.min(hips.y + 0.02, Math.max(handLow, hips.y - 0.2));
   const l = P("leftUpperArm"), r = P("rightUpperArm"), le = P("leftLowerArm"), lh = P("leftHand");
   const shoulderHalf = l && r ? l.distanceTo(r) / 2 : 0.18;
   const reach = le && l && lh ? l.distanceTo(le) + 0.55 * le.distanceTo(lh) : 0.42;
@@ -116,4 +117,17 @@ export function highestHand(model: AslModel, ctl: Pick<AvatarController, "setSig
     for (const b of tips) top = Math.max(top, b.getWorldPosition(v).y);
   }
   return top + 0.03;                                           // del último hueso a la punta del dedo
+}
+
+/**
+ * Hasta dónde bajan las manos que señan, solo en los avatares de realismo (D-I8-72): con la mano junto a la cadera, el borde de abajo la cortaba. La que cuelga con el brazo estirado no cuenta
+ */
+export function lowestHand(model: AslModel, ctl: Pick<AvatarController, "setSignPose" | "update">, poses: RigPose[]): number {
+  if (model.root.userData.signseal_realismo !== 1) return Infinity;
+  const v = new THREE.Vector3(), P = (n: string) => model.bones.get(n)!.getWorldPosition(v).clone(); let low = Infinity;
+  for (let i = 0; i < poses.length; i += 3) {
+    ctl.setSignPose(poses[i]); ctl.update(0);
+    for (const s of ["left", "right"]) { const S = P(`${s}UpperArm`), E = P(`${s}LowerArm`), W = P(`${s}Hand`); if (S.distanceTo(W) < 0.93 * (S.distanceTo(E) + E.distanceTo(W))) for (const f of ["Hand", "ThumbDistal", "MiddleDistal", "LittleDistal"]) low = Math.min(low, P(`${s}${f}`).y); }
+  }
+  return low - 0.045;
 }

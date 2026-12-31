@@ -322,7 +322,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
               const ctl = createAvatarController(model);
               if (dbg) (window as unknown as { __aslCtl?: unknown }).__aslCtl = ctl;   // diagnóstico (?debug=1)
               releaseModel(glbRoot.children[0]); glbRoot.add(model.root); if (lights) { aslScene.tuneAslLights(lights, model.root); aslScene.applyRealism([renderer, handR], lights, model.root); }
-              const f = aslScene.computeFraming(model, w / h, 0, aslScene.highestHand(model, ctl, poses), aslScene.HAIR_AIR[v === "man" ? "man" : "woman"]);
+              const f = aslScene.computeFraming(model, w / h, 0, aslScene.highestHand(model, ctl, poses), aslScene.HAIR_AIR[v === "man" ? "man" : "woman"], aslScene.lowestHand(model, ctl, poses));
               camera.fov = f.fov; camera.updateProjectionMatrix(); camera.position.copy(f.position); controls.target.copy(f.target);
               presets.rig = { pos: f.position.clone(), target: f.target.clone() }; if (turned) respin(turned);
               glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), idle: (on) => ctl.setIdle(on), id: v,
