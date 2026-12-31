@@ -25,7 +25,7 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
   switch (base ?? own) {
     case "pretty": return at(x, ADJ) && !at(x, "red", "blue", "green", "white", "black", "pink", "yellow", "little", "young") ? "beautiful" : null;
     case "before": return end || at(x, "today", "now", "and", "but") ? null : "in the past";
-    case "one": return at(p, "this", "that", "the", "last", "next", "new", "another", ADJ) && (end || at(x, BE, WAS, "'s", "and", "but", "for", "in", "on", "with", "please", "too")) ? "the number 1" : null;
+    case "one": return at(p, "which") || at(p, "this", "that", "the", "last", "next", "new", "another", ADJ) && (end || at(x, BE, WAS, "'s", "and", "but", "for", "in", "on", "with", "please", "too")) ? "the number 1" : null;
     case "time": return at(p, "no", "have", "enough", "more", "any", "free", "much", "first", "last", "next", "every", "each", "good", "great", "long", "hard", "some", "a") && !at(x, "is") || at(x, "to") && at(p, "it", "'s", "is", "was") ? "the time on a clock" : null;
     case "look": return at(x, ADJ, "like") || (at(x, "so", "very", "really", "too") && at(i + 2, ADJ)) ? "looking with the eyes" : null;
     case "can": return at(p, ARTICLE, "trash", "garbage", "soda") || (at(x, "of") && !at(p, SUBJECT)) ? "being able to" : null;
@@ -44,7 +44,7 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
     case "hard": other = p >= 0 && !be && (VERB.has(W[p]) || !!verbOf(W[p])) && !at(p, "be", "become", "look", "looks", "get", "gets", "got", "find", "found", "feel", "feels") || at(p, "so", "too", "very", "really") && i > 1 && (VERB.has(W[p - 1]) || !!verbOf(W[p - 1])) && !at(p - 1, BE, WAS, "'s"); break;
     case "play": other = at(p, ARTICLE) || at(x, MUSIC) || at(x, ARTICLE, POSSESSIVE) && at(i + 2, MUSIC); break;
     case "break": other = det || at(p, "lunch", "spring", "coffee", "winter", "take"); break;
-    case "leave": other = /^(leave|left|leaving)$/.test(w) && at(x, "my", "your", "his", "her", "their", "our", "the", "it", "me", "them", "a") && (W.slice(x).some((y) => ["at", "in", "on", "alone", "there", "here", "open"].includes(y))) || (w === "left" && (at(p, "turn", "the", "my", "your", "on", "go") || at(x, "hand", "side", "foot", "arm"))) || w === "left" && !at(p, SUBJECT, "have", "has", "already", "just") && (end || at(x, "until", "till", "before", "in", "on", "for")) && W.slice(0, p).some((y) => NUMBER.has(y) || /^\d+$/.test(y) || ["there", "have", "has", "any", "no", "some", "much", "many"].includes(y)) || w === "leaves" && (at(p, ARTICLE, POSSESSIVE, "many", "some", "of", "the", ADJ) || end && !at(p, SUBJECT)); break;
+    case "leave": other = /^(leave|left|leaving)$/.test(w) && at(x, "my", "your", "his", "her", "their", "our", "the", "it", "me", "them", "a") && (W.slice(x).some((y) => ["at", "in", "on", "alone", "there", "here", "open", "outside", "inside", "behind", "home"].includes(y))) || (w === "left" && (at(p, "turn", "the", "my", "your", "on", "go") || at(x, "hand", "side", "foot", "arm"))) || w === "left" && !at(p, SUBJECT, "have", "has", "already", "just") && (end || at(x, "until", "till", "before", "in", "on", "for")) && W.slice(0, p).some((y) => NUMBER.has(y) || /^\d+$/.test(y) || ["there", "have", "has", "any", "no", "some", "much", "many"].includes(y)) || w === "leaves" && (at(p, ARTICLE, POSSESSIVE, "many", "some", "of", "the", ADJ) || end && !at(p, SUBJECT)); break;
     case "cold": other = at(p, ARTICLE) && (end || at(x, "and", "today", "so", "because", "this", "last")); break;
     case "book": other = verb && !at(p, "and") && at(x, ARTICLE, POSSESSIVE) || w === "booked" || w === "booking"; break;
     case "fine": other = at(p, ARTICLE, "parking", "library"); break;
@@ -57,7 +57,7 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
     case "match": other = at(p, "a", "the", "tennis", "soccer", "football", "boxing"); break;
     case "second": other = at(p, "the", "my", "your", "his", "her", "a") && at(x, "time", "floor", "day", "one", "grade", "place", "language", "child", "week"); break;
     case "trip": other = verb || w === "tripped"; break;
-    case "work": other = !det && [i - 1, i - 2, i - 3].some((k) => at(k, THINGS)) && !W.slice(0, i).some((y) => /^(i|my|you)$/.test(y) && false); break;
+    case "work": other = !det && W.slice(0, i).some((y, k) => THINGS.has(y) && !W.slice(k + 1, i).some((z) => SUBJECT.has(z) && z !== "it")) && (w !== "work" || [i - 1, i - 2, i - 3].some((k) => at(k, THINGS))); break;
     case "get": other = at(x, "up", "to", "home", "there", "here", "out", "in", "on", "off", "along", "married", "better", "ready", "dressed", "lost", "back", "sick", "tired", "it", "a") && !at(x, "a", "it") || at(x, ADJ); break;
     case "bat": other = at(p, "baseball"); break;
     case "fly": other = at(p, "a") ; break;
