@@ -15,7 +15,7 @@ import {
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { aslAvailable, aslParam, type AslModels, chooseModels } from "@/lib/aslModels";
-import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, signRest, TRANS } from "@/lib/playerPoses";
+import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, type Sequence, signRest, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION, SIDEWAYS } from "@/lib/letters";
 import { onScreen, reducedMotion } from "@/lib/device";
 import { fade } from "@/lib/motion";
@@ -88,9 +88,10 @@ export function useAslAvatars(): boolean {
  * `hold` (Numbers): segundos que sostiene cada seña al terminarla, con el mismo reloj, antes de pasar a la siguiente o de bajar el brazo. `rate`: la velocidad la
  * elige la página, y aquí no sale su selector. `noVideo`: sin "Reference video" (en un juego, el video dice la respuesta).
  * `palmTurn` (en la práctica): cuánto se gira la vista "Front" de la mano, en radianes, para enseñarla como tiene que verla la cámara de la persona.
+ * `sequence` (piloto de Sentences): poses ya armadas, con su cara; `clips` son los suyos. Añade repetir, lento y acercar la cara.
  * `onSeen`: avisa cada vez que cambia lo que se ve (modo supervisión). `flags`: false quita los avisos de fidelidad, que ahí condicionarían el juicio.
  */
-export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, hold = 0, rate, noVideo = false, palmTurn = 0, onBusy }: { clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; hold?: number; rate?: number; noVideo?: boolean; palmTurn?: number; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
+export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, hold = 0, rate, noVideo = false, palmTurn = 0, onBusy, sequence }: { sequence?: Sequence; clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; hold?: number; rate?: number; noVideo?: boolean; palmTurn?: number; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -116,7 +117,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   const chooseHand = useCallback((f: (v: HandView) => HandView) => { if (practice) setAngles(false); setHandView(f); }, [practice, setAngles]);
   useHandGestures(handHost, chooseHand, handMove, handZoom);
   const handHelp = useId(), moreId = useId();
-  const [more, setMore] = useState(false);
+  const [more, setMore] = useState(false), [nearFace, setNearFace] = useState(false);
   // fuera de la práctica, a la vista queda lo de siempre; lo demás, en "More controls", que se recuerda. Quien revisa (`flags` en false) lo ve todo
   const all = useSettings((x) => x.controls) || !flags, setAll = useSettings((x) => x.setControls);
   const [t, setT] = useState(0);
@@ -156,7 +157,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
     .filter((o) => !PRIVATE_VIEWS.has(o.v) || !!glbIds?.includes(o.v));
 
   // velocidad de cada video y duración de los clips limpios: ver lib/playerPoses.ts
-  const tl = useMemo(() => buildSequence(clips, lib, transFrames ?? TRANS, rest), [clips, lib, transFrames, rest]);
+  const tl = useMemo(() => sequence ?? buildSequence(clips, lib, transFrames ?? TRANS, rest), [sequence, clips, lib, transFrames, rest]);
   const { clips: eff, poses } = tl;
   const T = nFrames(tl.frames);
   const signSegs = tl.segments.filter((s) => !s.transition);
@@ -603,6 +604,13 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       </div>
     </>
   );
+  const whole = sequence && (
+    <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Sentence">
+      <Button variant="secondary" onClick={() => { seek(0); setPlaying(true); }} data-testid="sentence-replay"><RotateCcw aria-hidden className="h-5 w-5" />Repeat</Button>
+      <Button variant="ghost" className={tog(speed === 0.5)} aria-pressed={speed === 0.5} onClick={() => setSpeed(speed === 0.5 ? 1 : 0.5)} data-testid="sentence-slow">Slow</Button>
+      <Button variant="ghost" className={tog(nearFace)} aria-pressed={nearFace} onClick={() => { st.current.orbit?.(nearFace ? "reset" : "face"); setNearFace(!nearFace); }} data-testid="sentence-face"><Smile aria-hidden className="h-5 w-5" />Face</Button>
+    </div>
+  );
   return (
     <section className={cn("space-y-3", className)} aria-label="Sign player" onKeyDown={onKey} data-testid="sign-player" data-view={effView} data-avatar={avatar} data-playing={playing ? "1" : "0"}
       data-clip={cur ? (lib && hasCleanClip(lib, cur) ? "clean" : "draft") : "none"} data-clip-key={cur ? clipKey(cur) : ""} data-fidelity={fidelity ?? "none"}>
@@ -664,6 +672,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           {timeline}
         </div>
       ) : timeline}
+      {whole}
       {step && hint && (
         <aside className="hl animate-panel space-y-1 rounded-xl px-4 py-3" aria-label="What to watch" data-testid="watch-panel">
           <p className="font-semibold">What to watch{cur ? ` — ${cur.kind === "letter" ? `letter ${cur.label}` : cur.label}` : ""}</p>

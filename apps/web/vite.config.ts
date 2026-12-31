@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { CSP, CSP_DEV } from "./csp";
 import { candidateModel } from "./candidateModel";
+import { sentenceAnswers } from "./sentenceAnswers";
 import { copyPublished, privateMaterial } from "./localReference";
 
 /** COOP/COEP en todas las respuestas (E9): sin ellas no hay crossOriginIsolated ni wasm multihilo. */
@@ -67,9 +68,9 @@ function dropBundledOrtWasm(): Plugin {
 }
 
 /** Lo que solo existe en desarrollo no puede llegar al build: las manos y el cuerpo sintéticos dejarían aprobar letras y señas sin cámara */
-const DEV_ONLY = ["__signsealHands", "__signsealBody", "/dev-m2/", "candidate model"];
+const DEV_ONLY = ["__signsealHands", "__signsealBody", "/dev-m2/", "candidate model", "/dev-sentences/", "Sentences pilot"];
 /** N10: `?m2=candidato`. Sin `configurePreviewServer`: ni siquiera un build servido aquí lo ofrece */
-const candidate = (): Plugin => ({ name: "signseal-candidate", configureServer(server) { server.middlewares.use(candidateModel()); } });
+const candidate = (): Plugin => ({ name: "signseal-candidate", configureServer(server) { server.middlewares.use(candidateModel()); server.middlewares.use(sentenceAnswers()); } });
 function noDevTools(): Plugin {
   return { name: "signseal-no-dev-tools", apply: "build",
     generateBundle(_o, bundle) { for (const f of Object.values(bundle)) for (const x of DEV_ONLY) if (f.type === "chunk" && f.code.includes(x)) this.error(`${x} es solo para desarrollo y quedó en ${f.fileName}`); } };

@@ -2178,6 +2178,18 @@ La persona avisó que en Numbers el 12 se parece al 13 y el 14 al 15. Vio una co
 3. **Primer intento, descartado antes de publicar:** la versión que vio la persona dejaba 12 y 13 en ROJA (perdían `yemas`, y 12 también `dedos`). Se deshizo con el respaldo y se activó una más suave.
 4. **Código:** formas `2`, `2b`, `4` y `4b`, y `over` en `folds`, que hace partir una forma de la anterior y no del video. `over` y `2b` no los usa todavía ninguna palabra activa.
 
+## D-SEN-01 — Piloto de Text to ASL en Sentences (2026-12-30)
+
+Pedido por la persona, en la rama `sentences-piloto`. **Todo es "Draft": nadie que domine ASL lo ha revisado**, y Words, Numbers, Spelling y Look up no cambian.
+
+1. **Dónde:** `/dev/sentences`, solo con `pnpm dev` y fuera del menú. El build se detiene si sus textos llegan a él (`DEV_ONLY`).
+2. **Reglas:** `lib/englishToAsl.ts`, sin red ni modelos. Cada regla apunta a una fila de `docs/GRAMATICA_ASL.md`, y una prueba lo comprueba. Si ninguna calza, va palabra por palabra con el aviso de Look up. Una palabra que falta es `missing`, nunca `skipped`; -s, -ing y am/is/are pueden salir como `simplified`.
+3. **Avatar:** `lib/sentence.ts` recorta cada seña a un solo gesto (`CUTS`, por archivo de clip) y ajusta las transiciones a lo que viaja la mano. La cara y la cabeza quedan escritas en cada cuadro, sin temporizador y sin `faceBaseline()`.
+4. **Cabeza:** se quita el 65 % del giro propio de cada clip, porque en una oración parecía mirar a otro lado en cada seña. La mano que está en la cara va con ella: se separa 4,4 mm como mucho.
+5. **Candidatas sin activar:** YOU, YOUR, WE, HE/SHE/IT, MY y NOT, en `avatars/private/sentences/` (fuera de git). NOT usa `depth` y `face` para llegar bajo el mentón.
+6. **Lo que se ve mal:** las cejas apenas se mueven en estos GLB; LEARN no llega a la frente; en YOU el índice se ve poco estirado; TOMORROW se aparta de la mejilla; NAME y el deletreo quedan más bajos que en el video.
+7. **`SignPlayer`** acepta `sequence`, opcional: sin ella se comporta igual que antes.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).

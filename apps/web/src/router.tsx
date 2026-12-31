@@ -50,7 +50,9 @@ const review = createRoute({ ...parent, path: "/review", component: lazyRouteCom
 // I6: banco de pruebas del avatar ASL, solo en desarrollo (no existe en el build de producción)
 const devAvatar = import.meta.env.DEV ? [createRoute({ ...parent, path: "/dev/avatar", component: lazyRouteComponent(() => import("./routes/DevAvatar")) }),
   // M04: los estados de la cámara, todos a la vez y sobre un fondo dibujado
-  createRoute({ ...parent, path: "/dev/stage", component: lazyRouteComponent(() => import("./routes/DevStage")) })] : [];
+  createRoute({ ...parent, path: "/dev/stage", component: lazyRouteComponent(() => import("./routes/DevStage")) }),
+  // piloto de Sentences: texto a ASL con seis oraciones, en borrador
+  createRoute({ ...parent, path: "/dev/sentences", component: lazyRouteComponent(() => import("./routes/DevSentences")) })] : [];
 
 const routeTree = root.addChildren([home, spelling, spellingWords, numbers, numbersCount, numbersGuess, numbersPractice, words, sentences, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture,
   status, phone, welcome, lookUp, progress, testDrive, replay, review, ...devAvatar]);
