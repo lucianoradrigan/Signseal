@@ -20,11 +20,14 @@ export function sessionItems(list: readonly string[], n: number, first?: string)
 }
 export const sessionLetters = (n: number, first?: string) => sessionItems(LETTERS24, n, first);
 /** watch_pairs del manifiesto → pista según la letra pedida y la parecida */
-export type Hint = "IY" | "MN" | "DCO" | "P" | "O";
+export type Hint = "IY" | "MN" | "DCO" | Placed;
+/** Letras que dependen de cómo se ponga la mano ante la cámara: su indicación se ve también durante el intento (D-ML-16 y D-ML-18) */
+export type Placed = "G" | "H" | "O" | "P";
+export const placed = (l: string): l is Placed => /^[GHOP]$/.test(l);
 /** Letras que de frente el detector no ve bien, y cuánto hay que girar la mano hacia el centro del cuerpo, en radianes (D-ML-16) */
 export const SIDEWAYS: Record<string, number> = { P: Math.PI / 4.5, O: Math.PI / 9 };
 export function watchHint(target: string, other?: string): Hint | null {
-  if (target === "P" || target === "O") return target;
+  if (placed(target)) return target;
   const p = new Set([target, other].filter(Boolean) as string[]);
   if (p.has("I") && (p.has("Y") || target === "I" || target === "Y")) return "IY";
   if (p.has("M") || p.has("N")) return (p.has("M") && p.has("N")) || !other ? "MN" : null;
@@ -38,5 +41,5 @@ export const SPELL_WORDS = ["CAT", "DOG", "SUN", "BOOK", "HELLO", "WATER", "FRIE
   "MOTHER", "FATHER", "SCHOOL", "APPLE", "HAPPY", "COFFEE", "PIANO", "TEACHER"];
 /** Aviso previo (I2.3) cuando la letra pedida es de un watch_pair del manifiesto: I/Y, M/N, D (vs C/O). */
 export function watchPairFor(target: string): Hint | null {
-  return target === "P" || target === "O" ? target : target === "I" || target === "Y" ? "IY" : target === "M" || target === "N" ? "MN" : target === "D" ? "DCO" : null;
+  return placed(target) ? target : target === "I" || target === "Y" ? "IY" : target === "M" || target === "N" ? "MN" : target === "D" ? "DCO" : null;
 }

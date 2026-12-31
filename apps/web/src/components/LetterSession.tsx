@@ -22,7 +22,7 @@ import { Badge, Notice } from "@/components/ui/card";
 import { onScreen } from "@/lib/device";
 import { bestMark, change, type Hit, improvement, standing, type Timing } from "@/lib/improvement";
 import { type FeedItems, LetterFeed, RELEASE, SHORT } from "@/lib/letterFeed";
-import { letterIndex, sessionLetters, SIDEWAYS, watchHint, watchPairFor } from "@/lib/letters";
+import { letterIndex, placed, sessionLetters, watchHint, watchPairFor } from "@/lib/letters";
 import { logLetter } from "@/lib/logBuilders";
 import { sessionStage, setHold } from "@/lib/stage";
 import { useTimingLog } from "@/lib/timings";
@@ -68,7 +68,7 @@ const LETTERS: Subject = {
   log: (e, rt, mode, target, d, seconds, alert) => logLetter(e, rt, mode as "letters" | "speed", target, d, seconds, alert),
   tip: (item, t) => {
     const pair = watchPairFor(item);
-    return { watch: pair && t(`practice.hint.${pair}`), live: SIDEWAYS[item] ? t(`practice.hint.${item}`) : null, missed: (other) => { const h = watchHint(item, other); return h && t(`practice.hint.${h}`); } };
+    return { watch: pair && t(`practice.hint.${pair}`), live: placed(item) ? t(`practice.hint.${item}`) : null, missed: (other) => { const h = watchHint(item, other); return h && t(`practice.hint.${h}`); } };
   },
 };
 interface Mode {

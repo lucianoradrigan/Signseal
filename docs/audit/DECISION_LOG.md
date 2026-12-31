@@ -1481,6 +1481,17 @@ La persona dijo que la interfaz "no se ve muy bien" y no había visto cambios. S
 5. **Aviso de versión nueva** (`NewVersion`). Una pestaña abierta no se actualiza sola. Al volver a ella, y como mucho una vez por minuto, se pide `/` al mismo servidor y se compara el archivo principal. Nunca recarga sola.
 6. **No cambian** los modelos, los umbrales, los avatares ni las señas. En las E2E, `conVista` abre todos los controles; lo de fábrica lo prueba `presentacion.spec.ts`.
 
+## D-ML-18 — G, H y O: cómo poner la mano, también al deletrear (2026-12-31)
+
+La persona avisó que en Spelling la cámara reconoce mal la H, la G y la O. No se cambió el modelo ni ningún umbral.
+
+1. **Fotos de ASL-HG por el camino de la app** (8 personas, 200 px): G 100 %, H 97 %, O 100 %. Son optimistas: M1 aprendió con ese conjunto.
+2. **Cuatro personas que enseñan ASL**, en clips locales, con el detector y la regla de la app (Python). Cuántas aceptan la letra en algún momento: H 4 de 4, O 4 de 4 y **G 3 de 4**. En dos de esas tres, la G se lee a ratos como S o L.
+3. **Causa de la G:** se acepta con el índice de lado y el pulgar junto a él. Con el índice hacia la cámara se lee S o L. Con el pulgar separado, en una persona se rechaza siempre; acercarlo con un cálculo sube de 0 a 54 %, así que no es la única causa.
+4. **Al girar los puntos con un cálculo**, apuntar a la cámara (90°) baja la G a 25–34 %, la H a 61–90 % y la O a 30–88 %. Una inclinación de 45° o más hacia un lado también las baja.
+5. **Cambio:** G y H tienen indicación, como P y O. Las cuatro salen ahora en **Practice words**, que no daba ninguna. Con metrónomo no salen.
+6. **Sin saber:** por qué le fallan a la persona la H y la O. Falta que lo pruebe con su cámara. Si la G con el pulgar separado es correcta, M1 debería aprenderla, y eso es reentrenar.
+
 ## D-PN-01 a D-PN-12 — Palabras y números: valores por defecto (2026-12-26)
 
 Salen de §3 de `CLAUDE_SIGNSEAL_PALABRAS_Y_NUMEROS.md`, salvo las dos últimas, tomadas en N01. La persona puede cambiar cualquiera.

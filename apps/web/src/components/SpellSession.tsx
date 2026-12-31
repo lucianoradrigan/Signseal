@@ -16,7 +16,7 @@ import { Notice } from "@/components/ui/card";
 import { COUNT_IN, type Tempo, TEMPO } from "@/lib/beats";
 import { Clicks } from "@/lib/clicks";
 import { onScreen } from "@/lib/device";
-import { canSpell, letterIndex, sessionItems, SPELL_WORDS } from "@/lib/letters";
+import { canSpell, letterIndex, placed, sessionItems, SPELL_WORDS } from "@/lib/letters";
 import { logHeld } from "@/lib/logBuilders";
 import { type Spelled, SpellFeed } from "@/lib/speller";
 import { setHold, spellStage } from "@/lib/stage";
@@ -87,6 +87,8 @@ export function SpellSession({ words = SPELL_WORDS, onDone }: { words?: string[]
   const turn = useRef(0), seek = useMemo(() => (before || summary ? undefined : { i: k, n: ++turn.current }), [before || summary, word, k]); // eslint-disable-line react-hooks/exhaustive-deps
   const pulse = phase === "countdown" ? (tempo ? v.beat >= 0 && { beat: v.beat, count: ctx.count } : { beat: COUNT_IN - ctx.count, count: ctx.count }) : trying && tempo && { beat: v.beat, count: null };
   const own = custom.toUpperCase();
+  /** cómo poner la mano en G, H, O y P; con metrónomo no, porque no da tiempo a leerla. Si la palabra tiene alguna, su sitio queda reservado y nada salta */
+  const tips = running && !tempo && [...word].some(placed), tip = trying && placed(word[k]) ? word[k] : null;
   return (
     <PracticeLayout title={<h1 className="text-title">{t("practice.spell")}</h1>} gate={<RuntimeGate state={rt.state} retry={rt.retry} />}
       stage={
@@ -106,6 +108,7 @@ export function SpellSession({ words = SPELL_WORDS, onDone }: { words?: string[]
       reference={!one && !summary && <div ref={help} data-testid="avatar-help"><LetterAvatar text={word} rate={tempo ? TEMPO[tempo] / 60 : 1} zoom seekClip={seek} /></div>}>
       {summary && !one && <SpellSummary words={v.words} />}
       {summary && one && <p role="status" className="text-heading tabular-nums" data-testid="session-score">{t("practice.spelling.letters", { n: signed, total: word.length })}</p>}
+      {tips && <Notice data-testid="spell-tip" data-letter={tip ?? ""} className={cn("min-h-18", !tip && "invisible")}>{tip && <><strong>{tip}:</strong> {t(`practice.hint.${tip}`)}</>}</Notice>}
       {rt.muted && <Notice tone="coral">{t("practice.cameraMuted")}</Notice>}
       {phase === "paused" && ctx.pausedBy === "hidden" && <Notice>{t("practice.session.hidden")}</Notice>}
       <fieldset disabled={!(before || summary)} className="flex flex-wrap gap-x-6 gap-y-3">

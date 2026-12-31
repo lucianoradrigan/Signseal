@@ -75,7 +75,9 @@ export const en = {
     watch: "Watch out: {{hint}}",
     hint: { IY: "I and Y look alike to the camera. Turn your hand so the thumb is visible.", MN: "M and N look alike to the camera. Show your palm to the camera.", DCO: "D can look like C or O from the side. Show your palm to the camera, not your profile.",
       P: "Turn your hand sideways: index finger pointing across your body, middle finger down. If your index points at the camera, it can't see it.",
-      O: "Turn your hand a little toward the center of your body, so the camera sees the hole of the O." },
+      O: "Turn your hand a little toward the center of your body, so the camera sees the hole of the O.",
+      G: "Point your index finger across your body, not at the camera, and keep your thumb close to it.",
+      H: "Point your index and middle fingers across your body, level and together, not at the camera." },
     speedBest: "Best time", speedTime: "Time", speedNew: "New best!",
     /** Practice numbers: lo que no se dice igual que en las letras */
     numbers: { target: "Sign this number", hold: "Hold the number steady", watch: "{{hint}}",
