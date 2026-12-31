@@ -6,7 +6,7 @@ import * as THREE from "three";
 import type { RigPose } from "@signseal/asl-core";
 import { createAvatarController } from "@/avatar/controller";
 import { loadAslModel } from "@/avatar/load";
-import { addAslLights, computeFraming, HAIR_AIR, setupRenderer, tuneAslLights } from "@/avatar/scene";
+import { addAslLights, applyRealism, computeFraming, HAIR_AIR, setupRenderer, tuneAslLights } from "@/avatar/scene";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
 import { contarVisibles } from "./visibles_dibujo";
 
@@ -30,7 +30,7 @@ const listos = new Map<string, Promise<{ scene: THREE.Scene; model: Awaited<Retu
 const avatar = (q: string) => {
   if (!listos.has(q)) listos.set(q, (async () => {
     const model = await loadAslModel(renderer, q), scene = new THREE.Scene(), ctl = createAvatarController(model, { log: () => {}, random: () => 0.5 });
-    ctl.setIdle(false); tuneAslLights(addAslLights(scene), model.root); scene.add(model.root);
+    const luces = addAslLights(scene); ctl.setIdle(false); tuneAslLights(luces, model.root); if (model.root.userData.signseal_realismo === 1) applyRealism([renderer], luces, model.root); scene.add(model.root);
     return { scene, model, ctl };
   })());
   return listos.get(q)!;

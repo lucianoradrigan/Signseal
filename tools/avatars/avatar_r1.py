@@ -148,24 +148,32 @@ ITER_PESOS, ITER_FORMA = 12, 25
 
 # ------------------------------------------------------------------ gafas y cejas pintadas en la piel
 def cara(g, quien):
-    p = next(m for m in g.j["meshes"] if m["primitives"][0].get("targets"))["primitives"][0]; a = p["attributes"]; P, U, F = g.leer(a["POSITION"]).astype(float), g.leer(a["TEXCOORD_0"]).astype(float), g.leer(p["indices"]).reshape(-1, 3).astype(int); N = g.leer(a["NORMAL"]).astype(float)
-    k = g.j["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorTexture"]["index"]; img = g.imagen(k); alto, ancho = img.shape[:2]
-    # hay trozos de textura que usan dos sitios de la cabeza: aquí manda la cara
-    c = P[F].mean(1); F = F[(c[:, 1] > 1.46) & (c[:, 1] < 1.67) & (c[:, 2] > 0.02) & (np.abs(c[:, 0]) < 0.14)]; cual, bar = raster(U * [ancho, alto], F, ancho, alto); lleno = cual >= 0; yy, xx = np.nonzero(lleno); T = F[cual[lleno]]; q = (P[T] * bar[lleno][:, :, None]).sum(1); n = (N[T] * bar[lleno][:, :, None]).sum(1); C = img[yy, xx]
     if quien == "mujer": return
-    from scipy.spatial import cKDTree
-    lum = C.mean(1); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; azul = C[:, 0] - C[:, 2]; ref = np.median(C[(y > 1.60) & (y < 1.63) & (x < 0.05) & (z > 0.08)], 0)
-    ojo = np.min([np.linalg.norm(q - o, axis=1) for o in OJOS], 0) < np.where(q[:, 1] < 1.51, 0.0375, 0.041)
-    # medidas sobre la malla: la montura está por delante de z = 0,121 y las patillas, por encima de y = 1,527 a más de 10 cm del centro
-    cejas = (y > 1.553) & (y < 1.622) & (x < 0.104) & (z > 0.05); lentes = (y > 1.474) & (y < 1.553) & (x < 0.13) & (z > 0.03) & (z < 0.121) & ((y < 1.527) | (x < 0.098)); piel = cejas | lentes
-    mal = ~ojo & ((cejas & (lum < 0.93 * ref.mean())) | (lentes & ((lum < 0.66 * ref.mean()) & (azul < 48) | (azul < 30))))
-    # el borde difuminado de cada trazo también
-    M = np.zeros((alto, ancho), bool); M[yy, xx] = mal; from scipy import ndimage; M = ndimage.binary_dilation(M, iterations=5) & lleno; mal = M[yy, xx] & piel & ~ojo
-    bien = (piel | ((y > 1.553) & (y < 1.66) & (x < 0.1) & (z > 0.05))) & ~mal & ~ojo & (lum > 0.72 * ref.mean()) & (azul > 30); A = cKDTree(q[bien][::3]); d, i = A.query(q[mal], k=60, workers=-1); w = np.exp(-((d - d[:, :1]) / 0.006) ** 2); col = (C[bien][::3][i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
-    img[yy[mal], xx[mal]] = col
-    # la montura traía manchas de piel: toda del mismo negro, con su propio brillo
-    m = ((y > 1.462) & (y < 1.557) & (z > 0.121) & ((x > 0.066) | (y > 1.532) | (x > 0.03) & (lum < 95)) | (y > 1.525) & (y < 1.557) & (x > 0.104) & (z > 0.02) & (azul < 200)) & ~ojo; oscuro = np.median(C[m & (lum < 80)], 0); img[yy[m], xx[m]] = oscuro * (0.75 + 0.5 * np.clip(lum[m] / 255, 0, 1))[:, None]
-    poner_imagen(g, k, img, 94); print(f"  cara: {mal.sum()} píxeles de gafas y cejas pintadas pasan a piel")
+    from scipy import ndimage
+    p = next(m for m in g.j["meshes"] if m["primitives"][0].get("targets"))["primitives"][0]; a = p["attributes"]; P, U, F = g.leer(a["POSITION"]).astype(float), g.leer(a["TEXCOORD_0"]).astype(float), g.leer(p["indices"]).reshape(-1, 3).astype(int)
+    k = g.j["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorTexture"]["index"]; img = g.imagen(k); alto, ancho = img.shape[:2]; c = P[F].mean(1); x, y, z = np.abs(c[:, 0]), c[:, 1], c[:, 2]
+    # medido sobre la malla: la montura va de z = 0,139 a 0,155 y la piel de detrás no pasa de 0,135, salvo la nariz (|x| < 3 cm), que ya estaba bien pintada
+    montura = (z > 0.137) & (x > 0.03) & (y > 1.455) & (y < 1.5535) | (x > 0.1) & (z > 0.10) & (y > 1.52) & (y < 1.5535)
+    # un lado de la montura usaba el mismo trozo de textura que la piel de detrás, y traía manchas: toda pasa a tomar su color de un solo punto negro, el del puente
+    M = np.flatnonzero((np.abs(P[:, 0]) < 0.018) & (np.abs(P[:, 1] - 1.537) < 0.006) & (P[:, 2] > 0.146)); px = np.clip((U[M] * [ancho, alto]).astype(int), 4, ancho - 5); lum = np.array([img[j - 2:j + 3, i - 2:i + 3].max() for i, j in px]); punto = (px[lum.argmin()] + 0.5) / [ancho, alto]
+    ajena = np.zeros(len(P), bool); ajena[F[~montura]] = True; de = np.unique(F[montura]); de = de[ajena[de]]; nuevo = np.arange(len(P)); nuevo[de] = len(P) + np.arange(len(de)); Fm = nuevo[F[montura]]
+    for t in p["targets"]:
+        for i in t.values(): d = g.leer(i); g.poner_disperso(i, np.r_[d, d[de]])
+    for i in a.values():
+        if i != a["TEXCOORD_0"]: d = g.leer(i); g.poner(i, np.r_[d, d[de]])
+    U2 = np.r_[U, U[de]]; U2[np.unique(Fm)] = punto; g.poner(a["TEXCOORD_0"], U2); F2 = F.copy(); F2[montura] = Fm; g.poner(p["indices"], F2.reshape(-1, 1))
+    # la piel detrás de los lentes y bajo las cejas: un color suave, ajustado sin contar lo que se aparta de él (gafas, cejas y brillos pintados)
+    todo = raster(U * [ancho, alto], F, ancho, alto)[0] >= 0; hechos = 0; base = ~montura & (x < 0.112) & (z > 0.04)
+    # primero lo de detrás de los lentes y luego la frente: comparten trozos de textura con el borde del ojo
+    for zona in (base & (y > 1.468) & (y < 1.556) & (z < 0.137) & (x > 0.026), base & (y > 1.548) & (y < 1.632) & (z < 0.15)):
+        Fz = F[zona]; cual, bar = raster(U * [ancho, alto], Fz, ancho, alto); lleno = cual >= 0; yy, xx = np.nonzero(lleno); q = (P[Fz[cual[lleno]]] * bar[lleno][:, :, None]).sum(1); C = img[yy, xx]; qx, qy = np.abs(q[:, 0]), q[:, 1]
+        r = np.min([np.linalg.norm(q - o, axis=1) for o in OJOS], 0) - np.where(qx > 0.079, 0.031, np.where(qy < 1.51, 0.0355, 0.0385)); piel = r > 0
+        X = np.c_[np.ones(len(q)), q[:, 0] * 10, qx * 10, qy * 10 - 15.5, (qx * 10) ** 2, (qy * 10 - 15.5) ** 2, qx * 10 * (qy * 10 - 15.5)]; ref = np.array([226, 172, 140.0]); bien = piel & (np.abs(C - ref).max(1) < 45)
+        for _ in range(8): K = np.linalg.lstsq(X[bien], C[bien], rcond=None)[0]; dif = np.abs(C - X @ K).max(1); bien = piel & (dif < 22)
+        M = np.zeros((alto, ancho), bool); M[yy, xx] = piel & (dif > 20); M = ndimage.binary_dilation(M, iterations=6); w = np.where(M, 1.0, 0); w = np.maximum(w, 2 * ndimage.gaussian_filter(w, 5) * ~M)[yy, xx].clip(0, 1) * suave(r / 0.002) * suave((1.63 - qy) / 0.012); img[yy, xx] = C * (1 - w[:, None]) + (X @ K) * w[:, None]; hechos += (w > 0.5).sum()
+        # el borde de cada trozo se extiende hacia el fondo: si no, se ven rayas oscuras en las uniones
+        pintado = np.zeros((alto, ancho), bool); pintado[yy, xx] = True; d, (iy, ix) = ndimage.distance_transform_edt(~todo, return_indices=True); borde = (d > 0) & (d < 6) & pintado[iy, ix]; img[borde] = img[iy[borde], ix[borde]]
+    poner_imagen(g, k, img, 94); print(f"  cara: {hechos} píxeles de gafas y cejas pintadas pasan a piel; {montura.sum()} triángulos de montura, {len(de)} vértices repetidos")
 
 
 OJOS = np.array([[-0.0545, 1.5225, 0.0735], [0.0575, 1.522, 0.072]])
@@ -191,6 +199,7 @@ def nuca(g):
 
 
 # ------------------------------------------------------------------ la ropa vista de lado
+TIRA = 4000   # píxeles: por debajo, un trozo de la manga es una tira de costura
 DOBLEZ = np.radians(56)   # hasta este ángulo desde el frente (o la espalda) el tejido se ve bien; desde ahí se repite doblado
 
 
@@ -199,7 +208,7 @@ def costados(g, cuerpo, quien):
     F = cuerpo.F; W = cuerpo.W; C = cuerpo.P[F].mean(1); peso = lambda hs: sum(W[:, g.idx[h]] for h in hs if h in g.idx)[F].mean(1)
     zonas = [(f"brazo {l}", [f"{l}UpperArm", f"{l}LowerArm"], [H[f"{l}UpperArm"], H[f"{l}LowerArm"], H[f"{l}Hand"]]) for l in LADOS]
     # los triángulos que cierran la manga por dentro cruzan media textura: ni se pintan ni pintan
-    a2 = lambda q: np.abs((q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1]) - (q[:, 1, 1] - q[:, 0, 1]) * (q[:, 2, 0] - q[:, 0, 0])); T3 = cuerpo.P[F]; liso = np.unique(np.round(cuerpo.U[F[a2(cuerpo.U[F] * [ancho, alto]) < 1e-3]].reshape(-1, 2) * [ancho, alto]).astype(int), axis=0); dens = a2(cuerpo.U[F] * [ancho, alto]) / np.maximum(np.linalg.norm(np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]), axis=1), 1e-12); F = F[dens < 12 * np.median(dens)]; C = cuerpo.P[F].mean(1)
+    a2 = lambda q: np.abs((q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1]) - (q[:, 1, 1] - q[:, 0, 1]) * (q[:, 2, 0] - q[:, 0, 0])); T3 = cuerpo.P[F]; puno = np.min([np.linalg.norm(C - H[f'{l}Hand'], axis=1) for l in LADOS], 0) < 0.075; liso = np.unique(np.round(cuerpo.U[F[puno & (a2(cuerpo.U[F] * [ancho, alto]) < 1e-3)]].reshape(-1, 2) * [ancho, alto]).astype(int), axis=0); dens = a2(cuerpo.U[F] * [ancho, alto]) / np.maximum(np.linalg.norm(np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]), axis=1), 1e-12); lado = lambda q: np.linalg.norm(q - np.roll(q, 1, 1), axis=2).max(1); largo = lado(cuerpo.U[F] * [ancho, alto]) / np.maximum(lado(T3), 1e-9); F = F[(dens < 12 * np.median(dens)) & (largo < 3 * np.median(largo))]; C = cuerpo.P[F].mean(1)
     brazos = peso(["leftUpperArm", "leftLowerArm", "rightUpperArm", "rightLowerArm"]); cual, bar = raster(cuerpo.U * [ancho, alto], F, ancho, alto); lleno = cual >= 0; nuevo = img.copy(); hechos = 0
     zonas.append(("tronco", None, None))
     for nombre, hs, eje in zonas:
@@ -226,6 +235,10 @@ def costados(g, cuerpo, quien):
         m = suave((0.66 - np.abs(n[:, 2])) / 0.14) * vale; m *= suave((np.minimum(np.abs(th), np.pi - np.abs(th)) - np.radians(30)) / np.radians(12)); yy, xx = np.nonzero(en); nuevo[yy, xx] = nuevo[yy, xx] * (1 - m[:, None]) + col * m[:, None]; hechos += (m > 0.5).sum()
         print(f"  costados, {nombre}: {en.sum()} píxeles, {(m > 0.5).sum()} rehechos, {((np.abs(n[:, 2]) < 0.5) & ~vale).sum()} sin tejido que copiar")
     if DEPURAR: Image.fromarray(np.r_[vista(cuerpo, img, F, 1)[0], vista(cuerpo, nuevo, F, 1)[0]].astype(np.uint8)[::-1]).save(f'{DEPURAR}/{quien}_vista.png')
+    # las tiras de la costura son trozos muy finos, aparte en la textura: con su propio color se veía una línea clara a lo largo de la manga. Toman el del tejido que tienen al lado
+    from scipy.spatial import cKDTree
+    isla = piezas(F, len(cuerpo.P))[F[:, 0]]; yy, xx = np.nonzero(lleno); f = cual[lleno]; dentro = brazos[f] > 0.5; yy, xx, f = yy[dentro], xx[dentro], f[dentro]; p = (cuerpo.P[F[f]] * bar[lleno][dentro][:, :, None]).sum(1); ancha = np.bincount(isla[f], minlength=isla.max() + 1)[isla[f]] > TIRA
+    d, i = cKDTree(p[ancha]).query(p[~ancha], k=6, workers=-1); cerca = d[:, 0] < 0.02; nuevo[yy[~ancha][cerca], xx[~ancha][cerca]] = np.median(nuevo[yy[ancha], xx[ancha]][i[cerca]], axis=1); print(f"  costados: {cerca.sum()} píxeles de costura")
     # el borde de cada pieza se extiende hacia el fondo, para que la textura reducida no traiga el negro de alrededor
     from scipy import ndimage
     d, (iy, ix) = ndimage.distance_transform_edt(~lleno, return_indices=True); borde = (d > 0) & (d < 12); nuevo[borde] = nuevo[iy[borde], ix[borde]]

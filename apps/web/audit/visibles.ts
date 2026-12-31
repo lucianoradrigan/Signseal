@@ -3,7 +3,7 @@
  * Uso: node tools/audit/cargador.mjs visibles.ts <salida.json> [palabra,palabra… | n repartidas | 0 = todas] [?parámetros del GLB, p. ej. realismo]
  */
 import { writeFileSync } from "node:fs";
-import { ASL_MODELS } from "@/lib/playerPoses";
+import { ASL_MODELS, ASL_REALISM } from "@/lib/playerPoses";
 import { cargarCatalogo, palabra } from "./catalogo";
 import type { Lado } from "./geom";
 import { abrirEstudio } from "./laminas";
@@ -27,7 +27,7 @@ export default async function ([salida, cuales = "0", modo = ""]: string[]) {
         const a = await palabra(cat, s), tr = tramoDe(a); if (!a.ref) continue;
         const { serie } = serieDe(a, a.ref), cuadros = Array.from({ length: tr.b - tr.a }, (_, k) => tr.a + k).filter((_, k) => k % 2 === 0);
         for (const q of ["woman", "man"] as const) {
-          const C = await pg.evaluate(([u, x]) => window.estudio!.visibles(u as string, x as never), [ASL_MODELS[q] + modo, { poses: a.poses, base: a.base, cuadros }] as const) as Conteo[];
+          const C = await pg.evaluate(([u, x]) => window.estudio!.visibles(u as string, x as never), [(modo === "realismo" ? ASL_REALISM : ASL_MODELS)[q], { poses: a.poses, base: a.base, cuadros }] as const) as Conteo[];
           const f: Fila = { glosa: s.glosa, q, n: cuadros.length, causas: {}, racha: {}, peor: {} }, seg: Partial<Record<Causa, number>> = {}, max: Partial<Record<Causa, number>> = {};
           const ve = LADOS.map((h) => cuadros.map((t) => !!serie.mano[h][t]?.ok[0])), entre = LADOS.map((_, h) => [ve[h].indexOf(true), ve[h].lastIndexOf(true)]);
           C.forEach((c, k) => {

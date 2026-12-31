@@ -29,13 +29,35 @@ export function addAslLights(scene: THREE.Object3D) {
 }
 /**
  * Luces según el modelo que se carga (I8, T16). Los GLB con `signseal_luces: 1` en los extras de su escena piden las suaves: contraluz menos naranja y un
- * relleno por detrás, porque de lado y de espaldas los dedos quedaban casi negros. Los que no traen la marca se ven como siempre. Ninguna proyecta sombra.
+ * relleno por detrás, porque de lado y de espaldas los dedos quedaban casi negros. Los que no traen la marca se ven como siempre. Ninguna proyecta sombra, salvo con `applyRealism`.
  */
 export function tuneAslLights(g: THREE.Group, root: THREE.Object3D) {
   const [key, fill, rim, amb, back] = g.children as THREE.Light[], soft = root.userData.signseal_luces === 1;
   const I = soft ? [2.4, 0.96, 1.2, 0.45, 1] : [2.4, 2.4 * 0.4, 1.6, 0.45, 0];
   [key, fill, rim, amb, back].forEach((l, i) => { l.intensity = I[i]; });
   rim.color.set(soft ? 0xffe6cf : 0xffc89a);
+}
+
+/**
+ * Sombra y nitidez de los avatares de realismo (D-I8-72); con los demás no hace nada. Solo las manos proyectan sombra, y solo sobre la ropa, el cuello y la cara: ayuda a ver a qué
+ * distancia están y las separa de lo que tienen detrás. No la reciben, porque una sombra sobre los dedos los taparía. La luz no se mueve: no parpadea. `anisotropy` afina la ropa vista de lado
+ */
+/** la principal viene casi de frente y su sombra quedaba tapada por la propia mano: casi toda pasa a otra luz más alta (`top`), que es la que da sombra, y el relleno baja para no borrarla. En conjunto, la misma luz de antes */
+export const SHADOW = { strength: 1, top: 3.1, key: 0.3, fill: 0.55, from: [0.35, 1.9, 1.9], map: 1024, radius: 5, half: 0.75 } as const;
+export function applyRealism(renderers: (THREE.WebGLRenderer | null)[], g: THREE.Group, root: THREE.Object3D) {
+  if (root.userData.signseal_realismo !== 1) return;
+  const key = g.children[0] as THREE.DirectionalLight, fine = Math.min(8, ...renderers.flatMap((r) => (r ? [r.capabilities.getMaxAnisotropy()] : [])));
+  for (const r of renderers) if (r) { r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap; }
+  let top = g.getObjectByName("asl-shadow") as THREE.DirectionalLight | undefined;
+  if (!top) { top = new THREE.DirectionalLight(key.color); top.name = "asl-shadow"; top.target.position.set(0, 1.2, 0); g.add(top, top.target); }
+  top.intensity = SHADOW.top; key.intensity = SHADOW.key; (g.children[1] as THREE.Light).intensity = SHADOW.fill; top.position.set(SHADOW.from[0], SHADOW.from[1] + 1.2, SHADOW.from[2]); top.castShadow = true;
+  const s = top.shadow, c = s.camera; s.mapSize.set(SHADOW.map, SHADOW.map); s.radius = SHADOW.radius; s.intensity = SHADOW.strength; s.blurSamples = 12;
+  c.left = c.bottom = -SHADOW.half; c.right = c.top = SHADOW.half; c.near = 1; c.far = 5; c.updateProjectionMatrix();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    const hand = /^hand_(left|right)/.test(m.name) || /^hand_(left|right)/.test(m.parent?.name ?? ""); m.castShadow = hand; m.receiveShadow = !hand;
+    for (const x of [m.material].flat() as THREE.MeshStandardMaterial[]) for (const t of [x.map, x.normalMap, x.roughnessMap]) if (t && t.anisotropy !== fine) { t.anisotropy = fine; t.needsUpdate = true; }
+  });
 }
 
 /** aire sobre el pelo, en fracción del alto del cuadro. Man lleva menos: con 12 % ocupaba el 25,1 % del lienzo y D-I8-08 pide más de 25 % (P-29, T14) */
