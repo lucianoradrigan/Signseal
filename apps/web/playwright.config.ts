@@ -10,6 +10,7 @@ import type { Avatars } from "./e2e/avatars";
 const TMP = process.env.SIGNSEAL_E2E_TMP ?? path.join(os.tmpdir(), "signseal-e2e");      // nombre fijo: teardown siempre lo encuentra
 process.env.SIGNSEAL_E2E_TMP = TMP;
 const Y4M = path.join(TMP, "camera.y4m");
+process.env.SIGNSEAL_AVATAR_VOTES ??= path.join(TMP, "votos_avatares.jsonl");      // los votos de prueba nunca van al archivo de la persona
 const API_DATA = path.join(TMP, "api");
 export const CAPTURE_KEY = "e2e-capture-key";
 export const REVIEW_KEY = "e2e-review-key";

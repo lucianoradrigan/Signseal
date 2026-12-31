@@ -157,7 +157,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
     .filter((o) => !PRIVATE_VIEWS.has(o.v) || !!glbIds?.includes(o.v));
 
   // velocidad de cada video y duración de los clips limpios: ver lib/playerPoses.ts
-  const tl = useMemo(() => sequence ?? buildSequence(clips, lib, transFrames ?? TRANS, rest), [sequence, clips, lib, transFrames, rest]);
+  const tl = useMemo(() => sequence ?? buildSequence(clips, lib, transFrames ?? TRANS, rest, aslParam("realismo") === "1"), [sequence, clips, lib, transFrames, rest]);
   const { clips: eff, poses } = tl;
   const T = nFrames(tl.frames);
   const signSegs = tl.segments.filter((s) => !s.transition);

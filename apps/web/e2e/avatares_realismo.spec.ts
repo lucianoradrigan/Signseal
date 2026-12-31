@@ -1,0 +1,23 @@
+import { readFileSync, rmSync } from "node:fs";
+import type { APIRequestContext } from "@playwright/test";
+import { expect, test } from "./avatars";
+
+const nuevos = async (r: APIRequestContext) => !/text\/html/.test((await r.head("/models/avatar_asl_mujer_r1.glb")).headers()["content-type"] ?? "text/html");
+/** D-I8-72: /dev/avatares compara a ciegas los avatares de hoy y los de realismo. El voto va a un archivo local, no a la red */
+test("los dos avatares, un solo reloj, sin decir cuál es cuál, y el voto se guarda", async ({ page, request }) => {
+  test.skip(!(await nuevos(request)), "sin los GLB de realismo en esta máquina"); test.setTimeout(150_000); const votos = process.env.SIGNSEAL_AVATAR_VOTES!;
+  rmSync(votos, { force: true }); await page.goto("/dev/avatares"); const hoja = page.getByTestId("dev-avatars");
+  for (const l of ["A", "B"]) await expect(page.getByTestId(`signer-${l}`)).toHaveAttribute("data-state", "ready", { timeout: 90_000 });
+  const palabra = await hoja.getAttribute("data-word");
+  // nada en la página dice qué versión es cada una
+  expect(await hoja.innerHTML()).not.toMatch(/realismo|_r1|before|after/i);
+  await page.getByRole("button", { name: "0.25×" }).click(); await page.getByRole("button", { name: "Hands", exact: true }).click(); await page.getByRole("button", { name: "45°", exact: true }).click();
+  await page.getByLabel(/What did you notice/).fill("clearer fingers"); await page.getByRole("button", { name: "B is better" }).click();
+  await expect(page.getByRole("status")).toContainText("1 votes in this visit"); await expect(hoja).not.toHaveAttribute("data-word", palabra!);
+  const v = JSON.parse(readFileSync(votos, "utf8")); expect(v).toMatchObject({ word: palabra, choice: "right", note: "clearer fingers" }); expect(v.better).toBe(v.left === "after" ? "before" : "after");
+});
+test("?realismo=1 enseña los nuevos y se recuerda; sin él, los de hoy", async ({ page, request }) => {
+  test.skip(!(await nuevos(request)), "sin los GLB de realismo en esta máquina"); test.setTimeout(120_000); const glb: string[] = []; page.on("request", (r) => { if (/avatar_asl_\w+\.glb/.test(r.url()) && r.method() === "GET") glb.push(r.url()); });
+  await page.goto("/look-up?q=mother"); await expect.poll(() => glb.length, { timeout: 60_000 }).toBeGreaterThan(0); expect(glb.every((u) => u.includes("_i8"))).toBe(true);
+  glb.length = 0; await page.goto("/look-up?q=mother&realismo=1"); await expect.poll(() => glb.some((u) => u.includes("_r1")), { timeout: 60_000 }).toBe(true); expect(glb.every((u) => u.includes("_r1"))).toBe(true);
+});

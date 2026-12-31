@@ -17,10 +17,10 @@ import { findReference } from "@/lib/referenceVideo";
 type Who = "woman" | "man"; type Version = "before" | "after"; type Look = "body" | "hands" | "face";
 const WORDS = Object.values(sample.palabras).flat(), FPS = 30, SPEEDS = [0.25, 0.5, 1], ANGLES = [-45, 0, 45];
 const coin = () => crypto.getRandomValues(new Uint8Array(1))[0] < 128;
-interface Shared { t: number; playing: boolean; speed: number; look: Look; angle: number; seq: Sequence | null }
+interface Shared { t: number; playing: boolean; speed: number; look: Look; angle: number; seq: Sequence | null; soft: Sequence | null }
 
 /** un avatar en su lienzo. Solo dibuja: el reloj es de la página */
-function Signer({ url, who, clock, label }: { url: string; who: Who; clock: React.RefObject<Shared>; label: string }) {
+function Signer({ after, url, who, clock, label }: { after: boolean; url: string; who: Who; clock: React.RefObject<Shared>; label: string }) {
   const host = useRef<HTMLDivElement>(null), [state, setState] = useState("loading");
   useEffect(() => {
     let off = false, clean = () => {};
@@ -35,8 +35,8 @@ function Signer({ url, who, clock, label }: { url: string; who: Who; clock: Reac
       const scene = new THREE.Scene(), lights = A.addAslLights(scene), ctl = createAvatarController(model); A.tuneAslLights(lights, model.root); A.applyRealism([r], lights, model.root); scene.add(model.root); ctl.setIdle(false);
       const cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 20), P = (n: string) => model.bones.get(n)!.getWorldPosition(new THREE.Vector3()), aim = new THREE.Vector3(), eye = new THREE.Vector3(); let seq: Sequence | null = null, frame: ReturnType<typeof A.computeFraming> | null = null, raf = 0, last = performance.now(), was: Look | "" = "";
       const loop = (now: number) => {
-        raf = requestAnimationFrame(loop); const s = clock.current, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; if (!s.seq?.poses.length) return;
-        if (s.seq !== seq) { seq = s.seq; frame = A.computeFraming(model, w / h, 0, A.highestHand(model, ctl, seq.poses), A.HAIR_AIR[who], A.lowestHand(model, ctl, seq.poses)); was = ""; }
+        raf = requestAnimationFrame(loop); const s = clock.current, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; const mine = after ? s.soft : s.seq; if (!mine?.poses.length) return;
+        if (mine !== seq) { seq = mine; frame = A.computeFraming(model, w / h, 0, A.highestHand(model, ctl, seq.poses), A.HAIR_AIR[who], A.lowestHand(model, ctl, seq.poses)); was = ""; }
         const i = Math.min(seq.poses.length - 1, Math.floor(s.t)), j = Math.min(seq.poses.length - 1, i + 1); ctl.setSignPose(slerpPose(seq.poses[i], seq.poses[j], s.t - i)); ctl.update(dt); model.root.updateMatrixWorld(true);
         const to = new THREE.Vector3(); let d: number;
         if (s.look === "body") { to.copy(frame!.target); d = frame!.position.distanceTo(frame!.target); cam.fov = frame!.fov; }
@@ -47,7 +47,7 @@ function Signer({ url, who, clock, label }: { url: string; who: Who; clock: Reac
       clean = () => { cancelAnimationFrame(raf); releaseModel(model.root); releaseRenderer(r); };
     })().catch((e) => { if (!off) setState(`error: ${e instanceof Error ? e.message : String(e)}`); });
     return () => { off = true; clean(); };
-  }, [url, who, clock]);
+  }, [after, url, who, clock]);
   return <figure><div ref={host} role="img" aria-label={`3D signer, version ${label}`} data-testid={`signer-${label}`} data-state={state} className="aspect-[1/0.95] w-full overflow-hidden rounded-2xl border border-line bg-white" /><figcaption className="mt-1 text-center font-semibold text-brand-950">{label}{state !== "ready" && <span className="font-normal text-muted"> · {state}</span>}</figcaption></figure>;
 }
 
@@ -57,13 +57,13 @@ export default function DevAvatars() {
   const deal = (n: number) => ({ n, who: (coin() ? "woman" : "man") as Who, left: (coin() ? "before" : "after") as Version });
   const order = useMemo(() => WORDS.map((w) => ({ w, k: crypto.getRandomValues(new Uint32Array(1))[0] })).sort((a, b) => a.k - b.k).map((x) => x.w), []);
   const [round, setRound] = useState(() => deal(0)), [speed, setSpeed] = useState(1), [playing, setPlaying] = useState(true), [look, setLook] = useState<Look>("body"), [angle, setAngle] = useState(0), [note, setNote] = useState(""), [saved, setSaved] = useState(""), [votes, setVotes] = useState(0);
-  const word = order[round.n % order.length], clock = useRef<Shared>({ t: 0, playing: true, speed: 1, look: "body", angle: 0, seq: null }), draw = useRef<DrawVideo | null>(null), bar = useRef<HTMLInputElement>(null);
+  const word = order[round.n % order.length], clock = useRef<Shared>({ t: 0, playing: true, speed: 1, look: "body", angle: 0, seq: null, soft: null }), draw = useRef<DrawVideo | null>(null), bar = useRef<HTMLInputElement>(null);
   const data = useQuery({ queryKey: ["dev-avatares", word], enabled: !!plat && !!lib, staleTime: Infinity, retry: false, queryFn: async () => {
     const sign = plat!.all.find((s) => s.glosa.toLowerCase() === word); if (!sign) throw new Error(`"${word}" is not in the dictionary`);
-    const clips = [await signClip(sign, plat!.byId.get(sign.sign_id), "")], seq = buildSequence(clips, lib!); return { seq, reference: await findReference(seq, clips, lib!) };
+    const clips = [await signClip(sign, plat!.byId.get(sign.sign_id), "")], seq = buildSequence(clips, lib!); return { seq, soft: buildSequence(clips, lib!, undefined, undefined, true), reference: await findReference(seq, clips, lib!) };
   } });
   Object.assign(clock.current, { playing, speed, look, angle });
-  useEffect(() => { clock.current.seq = data.data?.seq ?? null; clock.current.t = 0; }, [data.data]);
+  useEffect(() => { clock.current.seq = data.data?.seq ?? null; clock.current.soft = data.data?.soft ?? null; clock.current.t = 0; }, [data.data]);
   useEffect(() => {
     let raf = 0, last = performance.now();
     const tick = (now: number) => { raf = requestAnimationFrame(tick); const s = clock.current, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)), n = s.seq?.poses.length ?? 0; last = now; if (!n) return; if (s.playing) s.t = (s.t + dt * FPS * s.speed) % Math.max(1, n - 1); draw.current?.(s.t, false); if (bar.current) bar.current.value = String(s.t / Math.max(1, n - 1)); };
@@ -83,8 +83,8 @@ export default function DevAvatars() {
       <p className="text-muted">Same sign, same moment, two versions in random order. Vote for the one that is clearer and closer to the video. Sign: <strong className="text-ink">{word}</strong></p>
       {data.error && <Notice tone="amber">{data.error instanceof Error ? data.error.message : "This sign could not load."}</Notice>}
       <div className="grid gap-4 md:grid-cols-2 2xl:-mx-40 2xl:grid-cols-3">
-        <Signer key={`A${round.n}`} url={url(round.left)} who={round.who} clock={clock} label="A" />
-        <Signer key={`B${round.n}`} url={url(right)} who={round.who} clock={clock} label="B" />
+        <Signer key={`A${round.n}`} after={round.left === "after"} url={url(round.left)} who={round.who} clock={clock} label="A" />
+        <Signer key={`B${round.n}`} after={right === "after"} url={url(right)} who={round.who} clock={clock} label="B" />
         <div className="flex flex-col gap-2">{data.data?.reference ? <ReferenceVideo reference={data.data.reference} draw={draw} /> : data.data && <Notice tone="amber">There is no reference video for this sign on this computer.</Notice>}</div>
       </div>
       <Card className="flex flex-wrap items-center gap-3">

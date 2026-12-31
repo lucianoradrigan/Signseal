@@ -70,7 +70,7 @@ export interface Animacion { id: string; /** id del diccionario, el que conoce M
 const corto = (d: string | NodeJS.ArrayBufferView) => createHash("sha256").update(d).digest("hex").slice(0, 12);
 
 function animar(cat: Catalogo, c: PlayerClip) {
-  const clips = effectiveClips([c], cat.lib), poses = buildPoses(clips, cat.lib);
+  const clips = effectiveClips([c], cat.lib), poses = buildPoses(clips, cat.lib, undefined, undefined, process.env.SIGNSEAL_AVATARES === "r1");
   const limpio = hasCleanClip(cat.lib, c) && cat.lib.clips[clipKey(c)].n > 1;
   return { clip: clips[0], poses, mezcla: limpio || c.kind === "letter" ? 0 : Math.min(7, Math.floor(poses.length / 4)), base: c.kind === "sign" ? armadaPlan(c.label, poses) : null };
 }

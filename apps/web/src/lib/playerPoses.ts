@@ -158,11 +158,24 @@ export function foldFingers(p: RigPose, folds: Fold[], t: number): RigPose {
 /** cejas de una pregunta: bajan `w` (0 a 1) y no suben; el resto de la cara no cambia (D-WH-01) */
 export const lowerBrows = (p: RigPose, w: number): RigPose => ({ ...p, face: { ...p.face, browDown_L: w, browDown_R: w, browInnerUp: 0, browOuterUp_L: 0, browOuterUp_R: 0 } });
 
-/** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
-export function buildPoses(clips: PlayerClip[], lib: ClipLib | null, trans = TRANS, rest: { in: number; out: number } = { in: 0, out: 0 }): RigPose[] {
-  return sequencePoses(clips, lib, trans, rest).poses;
+/** lo que se mueven los brazos y las manos de una pose a otra (radianes, el giro más grande) */
+const stir = (a: RigPose, b: RigPose) => a.rot.reduce((m, q, i) => Math.max(m, 2 * Math.acos(Math.min(1, Math.abs(q[0] * b.rot[i][0] + q[1] * b.rot[i][1] + q[2] * b.rot[i][2] + q[3] * b.rot[i][3])))), 0);
+/**
+ * Paso entre dos clips en `trans` cuadros sin cambios bruscos de velocidad (D-I8-72, solo con los avatares de realismo): sale con la velocidad a la que venía la
+ * primera y llega con la de la segunda; si están quietas, arranca y frena suave. Los cuadros de las señas no cambian. Entre letras no se usa: a 4/s dejaba a la A de
+ * FATHER con un cuadro bueno menos.
+ */
+export function softJoin(a: RigPose[], b: RigPose[], trans: number): (t: number) => number {
+  const D = stir(a[a.length - 1], b[0]) / (trans + 1), v = (x?: RigPose, y?: RigPose) => (x && y && D > 1e-4 ? Math.min(1.5, stir(x, y) / D) : 0), v0 = v(a.at(-2), a.at(-1)), v1 = v(b[0], b[1]);
+  return (t) => { const u = 1 - t; return Math.min(1, Math.max(0, v0 * t * u * u + t * t * (3 - 2 * t) - v1 * t * t * u)); };
 }
-function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, rest: { in: number; out: number }) {
+
+/** poses del rig alineadas con buildTimeline (mismos tramos y transiciones) */
+export function buildPoses(clips: PlayerClip[], lib: ClipLib | null, trans = TRANS, rest: { in: number; out: number } = { in: 0, out: 0 }, soft = false): RigPose[] {
+  return sequencePoses(clips, lib, trans, rest, soft).poses;
+}
+function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, rest: { in: number; out: number }, soft = false) {
+  const ramp = soft ? ease : (t: number) => t;
   const per = clips.map((c) => {
     const n = nFrames(c.frames);
     const clean = lib?.clips[clipKey(c)];
@@ -179,8 +192,8 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
     const cleanFirst = !!lib?.clips[clipKey(clips[0])] && (lib?.clips[clipKey(clips[0])]?.n ?? 0) > 1;
     const cleanLast = !!lib?.clips[clipKey(clips[clips.length - 1])] && (lib?.clips[clipKey(clips[clips.length - 1])]?.n ?? 0) > 1;
     const first = per[0], last = per[per.length - 1], K = signRest(clips);
-    if (!cleanFirst && clips[0].kind === "sign") for (let k = 0; k < Math.min(K, first.length); k++) first[k] = slerpPose(idle, first[k], (k + 1) / (K + 1));
-    if (!cleanLast && clips[clips.length - 1].kind === "sign") for (let k = 0; k < Math.min(K, last.length); k++) { const i = last.length - 1 - k; last[i] = slerpPose(idle, last[i], (k + 1) / (K + 1)); }
+    if (!cleanFirst && clips[0].kind === "sign") for (let k = 0; k < Math.min(K, first.length); k++) first[k] = slerpPose(idle, first[k], ramp((k + 1) / (K + 1)));
+    if (!cleanLast && clips[clips.length - 1].kind === "sign") for (let k = 0; k < Math.min(K, last.length); k++) { const i = last.length - 1 - k; last[i] = slerpPose(idle, last[i], ramp((k + 1) / (K + 1))); }
   }
   // letras dobles (LL, ZZ…): la segunda se desliza un poco hacia afuera (como en el deletreo real), y una tercera (WWW), otro
   // poco; la transición entre las dos hace el movimiento. Se gira el brazo en el hombro alrededor de la vertical y se
@@ -200,8 +213,8 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
   if (first) for (let k = 1; k <= rest.in; k++) { out.push(idle ? slerpPose(idle, first, ease(k / (rest.in + 1))) : first); slide.push(slides[0]); }
   per.forEach((ps, i) => {
     if (i > 0 && clips.length > 1) {
-      const a = per[i - 1][per[i - 1].length - 1], b = ps[0];
-      for (let k = 1; k <= trans; k++) { const w = k / (trans + 1); out.push(slerpPose(a, b, w)); slide.push(slides[i].map((x, j) => slides[i - 1][j] + (x - slides[i - 1][j]) * w) as [number, number, number]); }
+      const a = per[i - 1][per[i - 1].length - 1], b = ps[0], join = soft && (clips[i].kind === "sign" || clips[i - 1].kind === "sign") ? softJoin(per[i - 1], ps, trans) : (t: number) => t;
+      for (let k = 1; k <= trans; k++) { const w = join(k / (trans + 1)); out.push(slerpPose(a, b, w)); slide.push(slides[i].map((x, j) => slides[i - 1][j] + (x - slides[i - 1][j]) * w) as [number, number, number]); }
     }
     for (const p of ps) { out.push(p); slide.push(slides[i]); }
   });
@@ -212,12 +225,12 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
 /**
  * Todo lo que el reproductor necesita de una lista de clips, con los mismos tramos en los cuadros y en las poses. `slide`: por
  * cuadro, cuánto se corrió la mano por ser una letra repetida (metros del contrato). `rest`: subir y bajar el brazo en cuadros
- * aparte si el primer o el último clip es una letra.
+ * aparte si el primer o el último clip es una letra. `soft`: arranque, freno y paso entre clips sin saltos de velocidad (`softJoin`).
  */
 export interface Sequence { clips: PlayerClip[]; frames: Frames; segments: TimelineSegment[]; poses: RigPose[]; slide: [number, number, number][]; /** por clip: lo que se corre la última letra de su serie repetida */ room: [number, number, number][] }
-export function buildSequence(clips: PlayerClip[], lib: ClipLib | null, trans = TRANS, rest = true): Sequence {
+export function buildSequence(clips: PlayerClip[], lib: ClipLib | null, trans = TRANS, rest = true, soft = false): Sequence {
   const eff = effectiveClips(clips, lib), n = (c?: PlayerClip) => (rest && c?.kind === "letter" ? REST : 0), r = { in: n(eff[0]), out: n(eff.at(-1)) };
-  return { clips: eff, ...buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? trans : 0, r), ...sequencePoses(eff, lib, trans, r) };
+  return { clips: eff, ...buildTimeline(eff.map((c) => c.frames), eff.length > 1 ? trans : 0, r), ...sequencePoses(eff, lib, trans, r, soft) };
 }
 
 /**
