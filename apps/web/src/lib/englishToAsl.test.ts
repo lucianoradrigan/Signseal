@@ -57,7 +57,7 @@ describe("texto", () => {
   it("una regla sin “por confirmar” tiene dos autores distintos", () => {
     for (const l of readFileSync(new URL("../../../../docs/GRAMATICA_ASL.md", import.meta.url), "utf8").split("\n").filter((x) => /^\| G\d\d /.test(x))) {
       const c = l.split("|").map((x) => x.trim()); if (!/^No/.test(c[6])) continue;
-      const autores = [/\bL\w*\d*\b/.test(c[4].replace(/`[^`]*`/g, "").replace(/\(https[^)]*\)/g, "")), /\bS \d/.test(c[4]), /\bH\d+/.test(c[4]), /`[\w-]{11}`/.test(c[4])].filter(Boolean).length; expect(autores, c[1]).toBeGreaterThanOrEqual(2);
+      const autores = [/\bL\w*\d*\b/.test(c[4].replace(/`[^`]*`/g, "").replace(/\(https[^)]*\)/g, "")), /\bS \d/.test(c[4]), /\bH\d+/.test(c[4]), /`[\w-]{11}`/.test(c[4]), /\bF\b/.test(c[4])].filter(Boolean).length; expect(autores, c[1]).toBeGreaterThanOrEqual(2);
     }
   });
 });

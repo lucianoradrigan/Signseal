@@ -8,7 +8,7 @@ Nadie que domine ASL ha revisado esta tabla. Está escrita con palabras propias:
 [sujeto, verbo y objeto](https://www.lifeprint.com/asl101/topics/subject-verb-object-asl-sentence-structure.htm) (LS),
 [cara y cabeza](https://www.lifeprint.com/asl101//pages-layout/nonmanualmarkers.htm) (LN) y las subpáginas numeradas (L3 a L26; enlaces al final). Videos de Learn How to Sign,
 por código y segundo. **Otros autores**, leídos el 2026-12-31: S, reglas de gramática de Kevin Struxness (enero de 2008; el número es la página del
-[PDF](https://media.asldeafined.com/wp-content/uploads/2017/08/26113538/ASL-Grammar-Rules-1-08.pdf)), y H, páginas de Handspeak, de Jolanta Lapiak. Los códigos que empiezan por L son
+[PDF](https://media.asldeafined.com/wp-content/uploads/2017/08/26113538/ASL-Grammar-Rules-1-08.pdf)), y H, páginas de Handspeak, de Jolanta Lapiak. F, glosas de intérpretes en [2M-Flores ASL](https://huggingface.co/datasets/facebook/2M-Flores-ASL) (sección propia, abajo). Los códigos que empiezan por L son
 siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos oraciones cortas grabadas: `t0CkhnDRXzk` y `USpER2RCh8g`.
 
 | Código | Regla | Explicación | Fuente | ¿Coinciden? | ¿Por confirmar? |
@@ -39,12 +39,12 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G24 | of | Casi siempre se deja fuera; a veces se deletrea o se seña, según la frase. | [L20](https://www.lifeprint.com/asl101/topics/grammar20.htm); S 12 | Sí en que se puede dejar fuera | Sí: qué frases lo llevan |
 | G25 | to antes de un verbo | "want to go", "need to go": ese "to" no se seña. | [LNotes](https://www.lifeprint.com/asl101/topics/signingnotes.htm); LPrep; S 6 | Sí, dos autores | No |
 | G26 | Preposición dentro del verbo | "look at", "listen to", "wait for", "talk to": la preposición va en el verbo. | LPrep; [H34](https://www.handspeak.com/learn/34/); S 12 | Sí, tres autores | No |
-| G27 | on, in, at con el tiempo | Con un día, una fecha o una hora, la preposición se deja fuera. | S 7 y 12 | Un solo autor | Sí |
+| G27 | on, in, at con el tiempo | Con un día, una fecha o una hora, la preposición se deja fuera. | S 7 y 12; F: 46 de 55 sin preposición | Sí, dos autores | No |
 | G28 | in, on, at, under… con un lugar | El sitio se muestra con el espacio, señalando o con la forma de la mano. El avatar no lo hace: "simplificado". | LPrep; H34; S 12 | Sí, tres autores | No |
 | G29 | for, from, about, with, by | ASL tiene señas para for, from, about y with, y las usa menos que el inglés. | [LFor](https://www.lifeprint.com/asl101/pages-signs/f/for.htm), LFrom, LAbout, [LWith](https://www.lifeprint.com/asl101/pages-signs/w/with.htm); S 1, 3 y 12 (en sus ejemplos) | Sí para for y from. "by" solo aparece en S | Sí: cuándo se dejan fuera |
 | G30 | and | Se usa poco: se cambia por una pausa, un giro de hombros o una lista en los dedos. El avatar no lo hace: "simplificado". | [LAnd](https://www.lifeprint.com/asl101/pages-signs/a/and.htm); S 9; [H471](https://www.handspeak.com/topic/471/) | Sí en que se usa poco. Las tres aceptan también la seña AND | Sí: cuándo se seña |
 | G31 | or | Se puede deletrear O-R; también se muestra girando los hombros. | [LOr](https://www.lifeprint.com/asl101/pages-signs/o/or.htm); S 11 | Sí, dos autores | No |
-| G32 | but | Se seña (parecida a DIFFERENT, más chica) o se deletrea. SignSeal no tiene esa seña. | [LBut](https://www.lifeprint.com/asl101/pages-signs/b/but.htm); S 5 y H471 (la usan) | Sí en que se seña | No |
+| G32 | but | Se seña (parecida a DIFFERENT, más chica) o se deletrea. SignSeal no tiene esa seña. | [LBut](https://www.lifeprint.com/asl101/pages-signs/b/but.htm); S 5 y H471 (la usan); F | **No del todo:** F usa BUT en 12 de 56 y una seña glosada UNDERSTAND en 20 | Sí: cuándo es BUT y cuándo UNDERSTAND |
 | G33 | because | Se usa WHY con las cejas arriba, como una pregunta que uno mismo contesta. | [LBecause](https://www.lifeprint.com/asl101/pages-signs/b/because.htm); S 2 y 13; H471 | Sí, tres autores. L acepta también las cejas neutras | No |
 | G34 | so entre dos ideas | A veces no se seña y basta el contexto; a veces sí. | L4 (no se seña); S 14 (se seña) | **No** | Sí |
 | G35 | it sin referencia | "It is cold", "it is Friday": ese "it" no señala nada y se deja fuera. | [LIt](https://www.lifeprint.com/asl101/pages-signs/i/it.htm); S 12 | Sí, dos autores. A veces se deletrea | No |
@@ -73,7 +73,7 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G58 | very, so, too, really | La intensidad va en la fuerza de la seña y en la cara, que el avatar no cambia: "simplificado". really puede ser TRUE. | [LVery](https://www.lifeprint.com/asl101/pages-signs/v/very.htm), [LReally](https://www.lifeprint.com/asl101/pages-signs/r/really.htm); S 10 | Sí, dos autores. L tiene además una seña VERY | No |
 | G59 | too con el sentido de "también" | Se usa SAME. | [LToo](https://www.lifeprint.com/asl101/pages-signs/t/too.htm) | Un solo autor | Sí |
 | G60 | a lot of, lots of | Con cosas que se cuentan, MANY. Con lo que no se cuenta, MUCH, que SignSeal no tiene. | [LMany](https://www.lifeprint.com/asl101/pages-signs/m/many.htm), LMuch; S 4 (cantidades) | Un solo autor para cada seña | Sí |
-| G61 | La condición primero | La parte con "if" va primero, con las cejas arriba. | LT; [LIf](https://www.lifeprint.com/asl101/pages-signs/i/if.htm); S 9; [H87](https://www.handspeak.com/topic/87/) | Sí, tres autores | No |
+| G61 | La condición primero | La parte con "if" va primero, con las cejas arriba. | LT; [LIf](https://www.lifeprint.com/asl101/pages-signs/i/if.htm); S 9; [H87](https://www.handspeak.com/topic/87/); F | Tres autores dicen que va primero. **F, no siempre:** en unas 5 de 17 oraciones con "if" en medio, la condición pasó al principio | Sí: si va siempre primero |
 | G62 | when que no pregunta | "When I was seven…": va primero y no usa la seña WHEN de las preguntas. SignSeal no tiene la otra. | S 9 | Un solo autor | Sí |
 | G63 | look for | Es una sola seña, SEARCH. | [LSearch](https://www.lifeprint.com/asl101/pages-signs/s/search.htm); LPrep | Un solo autor | Sí |
 | G64 | how old | Es OLD con la cara de pregunta WH. | [LOld](https://www.lifeprint.com/asl101/pages-signs/o/old.htm); S 8 (OLD o AGE para la edad) | Casi: S no muestra la pregunta | Sí |
@@ -87,6 +87,55 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G73 | Pedir u ordenar | Puede empezar por el verbo, como en inglés. | S 4 y 6 (en sus ejemplos) | Un solo autor | Sí |
 | G74 | no delante de algo | "I have no time": NO o NONE, con la cabeza que niega. | S 3 | Un solo autor | Sí |
 | G69 | He's, that's… | Una contracción se lee como sus dos palabras: he + is, I + will. | S 3 y 7 | Un solo autor, para las negativas | Sí |
+
+## Las reglas contra glosas reales (F: 2M-Flores ASL, `dev`)
+
+999 oraciones de noticias, viajes y enciclopedia, con su glosa. Leídas el 2026-12-31. Licencia CC BY-SA 4.0; atribución: 2M-Belebele, arXiv 2412.08274. Aquí solo hay cifras.
+
+**Cómo leerlo.** Son intérpretes traduciendo del inglés escrito, con frases largas: es un indicio, no la verdad. En estos datos, 997 de las 999 oraciones llevan el mismo número de intérprete, así que casi todo es una sola persona.
+La cifra dice en cuántas oraciones con la palabra inglesa aparece la seña en la glosa, no que sea su traducción. Se miraron a mano 15 oraciones por categoría y las de las reglas en duda. "Coincide" y "a veces" siguen los límites de D-SEN-03.
+
+**Formato.** `IX` es señalar; `cl:` o `CL:`, un clasificador; `#PALABRA` o `P-A-L-A-B-R-A`, deletreo; `++`, repetición; `//WHY\\` o `WHY?`, una pregunta que uno mismo contesta; `!PALABRA!`, énfasis. No queda claro qué es BING, qué distingue `#` de los guiones
+ni si WILL y FUTURE son la misma seña. Algunas glosas no corresponden a su oración (683 y 684, por ejemplo).
+
+| Categoría | Inglés → glosa | Cifra | Regla | Resultado |
+|---|---|---|---|---|
+| 1. Artículos | the → THE; a → A; an → AN | 14 de 728; 33 de 368; 0 de 72 | G01 | Coincide |
+| 2. be | is/are → IS, ARE; was/were → WAS, WERE; is → TRUE | 1 de 403; 1 de 178; 6 de 256 | G02, G46 | Coincide: no hay verbo. TRUE casi no sale |
+| 3. do | do/does/did → DO | 3 de 38, casi todos `#DO` deletreado | G55, G56, G57 | Coincide |
+| 4. to | to → TO | 80 de 430 | G04, G25 | Coincide |
+| 5. Preposiciones | of; in; on; at | 66 de 452; 93 de 386; 28 de 141; 16 de 93 | G24, G28 | Coincide. "of" también sale deletreado |
+| 5. Preposiciones | for; from; about; with; by | 50 de 156; 32 de 112; 11 de 36; 30 de 137; 10 de 98 | G29 | A veces: se señan menos que en inglés |
+| 5. Con tiempo | on/in + día, mes o año → sin preposición | 46 de 55 | G27 | Coincide: segundo autor |
+| 6. and | and → AND; AND, PLUS o una lista | 39 de 417; 90 de 417 | G30 | Coincide |
+| 6. or | or → OR, casi siempre deletreado | 55 de 125 | G31 | A veces |
+| 6. but | but → BUT; UNDERSTAND | 12 de 56; 20 de 56 | G32 | **No coincide** |
+| 6. because | because → BECAUSE; WHY | 2 de 19; 5 de 11 sin "because of" | G33 | A veces |
+| 6. so | so, con un resultado → SO; MEAN o WHY | 0 de 11; 5 de 11 | G34 | No se seña SO |
+| 7. it | it → IT; IX | 5 de 97; 53 de 97 | G21, G35 | A veces se señala |
+| 7. there is | there is/are → THERE; HAVE | 0 de 35; 19 de 35 | G36 | Coincide en que no se señala; HAVE, a veces |
+| 8. have | have + cosa → HAVE | 24 de 42 | G37 | A veces |
+| 8. have | have + participio → FINISH | 31 de 93 | G39 | A veces |
+| 8. have to | have to → HAVE-TO, MUST o NEED | 5 de 8 | G38 | Pocos casos |
+| 9. Modales | must → MUST; should → SHOULD | 10 de 12; 9 de 16 | G38 | "must" coincide. "should" tiene su propia glosa |
+| 9. Modales | will → WILL o FUTURE; can → CAN | 30 de 49; 43 de 82 | G41, G43 | A veces |
+| 9. Modales | may/might → MAYBE; POSSIBLE o CAN | 6 de 37; 15 de 37 | G44 | **No coincide** |
+| 9. Modales | would → WOULD; WILL o WANT | 0 de 28; 12 de 28 | G45 | Coincide en que no hay una seña |
+| 10. Formas | -ing → repetición; plural → repetición | 11 de 44; 55 de 199 | G06, G07 | A veces |
+| 10. Formas | 's → HIS, THEIR, ITS… | 46 de 102 | G49 | A veces |
+| 10. Tiempo | last + semana, mes o año → LAST | 5 de 6 | G65 | Pocos casos; la glosa no dice el movimiento |
+| 10. Tiempo | un tiempo en medio → al principio | 14 de 48 | G08 | **No coincide** con ponerlo siempre primero |
+| 11. Pronombres | he → HE o IX; they → THEY o IX | 37 de 49; 50 de 78 | G21 | Coincide en "he" |
+| 11. Posesivos | his; their | 16 de 29; 21 de 51 | G51 | A veces |
+| 12. Negación | not → NOT; negación al final de su parte | 43 de 83; 12 de 83 | G19, G52 | A veces, y el lugar cambia |
+| 12. Negación | no + cosa → NO o NONE | 6 de 7 | G74 | Pocos casos |
+| 12. Negación | don't know, want o like | 1 caso | G53 | Sin cifra: casi no aparecen |
+| 13. Preguntas | — | 4 preguntas | G03, G20 | Sin cifra: son noticias. Las que uno mismo contesta (WHAT?, WHY?) sí son muy comunes |
+| 13. Condición | if → IF; SUPPOSE; en medio → al principio | 21 de 43; 4 de 43; unas 5 de 17 | G61 | **No coincide** con ponerla siempre primero |
+| 13. when | when, sin pregunta → WHEN | 7 de 52 | G62 | Coincide en que no es WHEN |
+| 14. Intensidad | very → VERY; WOW o énfasis; much → MUCH | 3 de 23; 6 de 23; 0 de 13 | G58 | Coincide |
+| 15. Expresiones | look at, listen to, wait for → preposición aparte | 1 de 6 | G26 | Pocos casos |
+| 16. Sentidos | — | — | G67 | Sin cifra: la glosa es una palabra inglesa y no dice qué seña es |
 
 ## Avisos de las propias fuentes
 
