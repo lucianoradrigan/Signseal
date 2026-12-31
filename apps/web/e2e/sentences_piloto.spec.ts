@@ -12,7 +12,14 @@ async function abrir(page: Page) {
 const estados = (page: Page) => page.getByTestId("english").locator("li").evaluateAll((l) => l.map((x) => `${(x as HTMLElement).dataset.word}:${(x as HTMLElement).dataset.status}`).join(" "));
 const listo = (page: Page) => expect(page.getByTestId("sign-player").first()).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });
 
-test.beforeEach(async ({ request, avatars }) => { test.skip(avatars === "legacy" || !(await hay(request)), "necesita los clips y los avatares de esta máquina"); });
+let glb = new Set<string>();
+test.beforeEach(async ({ page, request, avatars }) => {
+  test.skip(avatars === "legacy" || !(await hay(request)), "necesita los clips y los avatares de esta máquina");
+  // el piloto usa copias propias de los avatares: el guardia común no las conoce y aquí se comprueba que no cargue ningún otro
+  test.info().annotations.push({ type: "glb-ajeno", description: "copias con más recorrido de cejas, solo del piloto" });
+  glb = new Set(); page.on("request", (r) => { const u = new URL(r.url()).pathname; if (r.method() === "GET" && u.endsWith(".glb")) glb.add(u); });
+});
+test.afterEach(() => { expect([...glb].filter((u) => !/^\/avatars\/private\/sentences\/avatar_asl_(mujer|hombre)_piloto\.glb$/.test(u))).toEqual([]); });
 
 test("las seis oraciones: estados, glosa y palabra en curso según el cuadro", async ({ page }) => {
   test.slow(); const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));
@@ -60,4 +67,12 @@ test("accesible y fuera del menú", async ({ page }) => {
   await abrir(page); const r = await new AxeBuilder({ page }).include('[data-testid="dev-sentences"]').analyze(); expect(r.violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
   await expect(page.locator('a[href="/dev/sentences"]')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 }); await page.reload(); await expect(page.getByTestId("sign-player").locator("canvas")).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("prueba a ciegas de las cejas: diez clips sin texto que las delate, con los avatares del piloto", async ({ page }) => {
+  test.slow(); const sent: string[] = []; page.on("request", (r) => { if (r.url().endsWith("/answers")) sent.push(r.postData() ?? ""); });
+  await abrir(page); const b = page.getByTestId("blind"); await page.getByTestId("blind-start").click();
+  await expect(b.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 }); await expect(b).toContainText("Clip 1 of 10"); await expect(b).not.toContainText(/hungry|Question|Topic/i);
+  for (let i = 0; i < 10; i++) { await expect(b).toContainText(`Clip ${i + 1} of 10`); await page.getByTestId("blind-up").click(); }
+  await expect(page.getByTestId("blind-result")).toContainText("4 of 10 right"); expect(sent).toHaveLength(10); expect(JSON.parse(sent[1])).toMatchObject({ gloss: "still", wrong: "up", understood: "no" });
 });

@@ -91,7 +91,7 @@ export function useAslAvatars(): boolean {
  * `sequence` (piloto de Sentences): poses ya armadas, con su cara; `clips` son los suyos. Añade repetir, lento y acercar la cara.
  * `onSeen`: avisa cada vez que cambia lo que se ve (modo supervisión). `flags`: false quita los avisos de fidelidad, que ahí condicionarían el juicio.
  */
-export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, hold = 0, rate, noVideo = false, palmTurn = 0, onBusy, sequence }: { sequence?: Sequence; clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; hold?: number; rate?: number; noVideo?: boolean; palmTurn?: number; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
+export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, hold = 0, rate, noVideo = false, palmTurn = 0, onBusy, sequence, signers }: { sequence?: Sequence; /** otros GLB, solo para el piloto de Text to ASL */ signers?: AslModels; clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; hold?: number; rate?: number; noVideo?: boolean; palmTurn?: number; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -137,8 +137,8 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   const aslWanted = useMemo(() => aslParam("avatar") !== "legacy", []);
   const [aslOk, setAslOk] = useState<boolean | null>(aslWanted ? null : false);
   // I8 (D-I8-69): `?activos=antes` enseña los avatares anteriores; sin él, los activos
-  const [asl, setAsl] = useState<{ models: AslModels; preview: null | "shown" | "missing" }>({ models: ASL_MODELS, preview: null });
-  useEffect(() => { if (aslWanted) void aslAvailable().then(async (ok) => { if (ok) setAsl(await chooseModels()); setAslOk(ok); }); }, [aslWanted]);
+  const [asl, setAsl] = useState<{ models: AslModels; preview: null | "shown" | "missing" }>({ models: signers ?? ASL_MODELS, preview: null });
+  useEffect(() => { if (aslWanted) void aslAvailable().then(async (ok) => { if (ok && !signers) setAsl(await chooseModels()); setAslOk(ok); }); }, [aslWanted, signers]);
   const aslMode = aslOk === true;
   // I7: mano base en las señas sobre la otra mano: experimental (&manobase=1); por defecto el clip tal cual, como el likeness
   const baseMode = aslMode && aslParam("manobase") === "1";

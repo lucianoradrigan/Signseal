@@ -121,6 +121,13 @@ export function applyMarks(poses: RigPose[], spans: { preset: string; a: number;
   });
 }
 
+/** la misma oración con las cejas arriba, abajo o quietas de principio a fin, y la cabeza sin tocar: para la prueba a ciegas */
+export function browsOnly(plan: SentencePlan, brows: "up" | "down" | "still"): Sequence {
+  const preset = { up: "nmm_yes_no_question", down: "nmm_wh_question", still: "" }[brows], body = plan.sequence.segments.filter((g) => !g.transition);
+  const marked = applyMarks(plan.bare, preset && body.length ? [{ preset, a: body[0].start, b: body.at(-1)!.end }] : []);
+  return { ...plan.sequence, poses: plan.bare.map((p, t) => ({ ...p, face: marked[t].face })) };
+}
+
 /** la oración capturada entera de un video: la cara se mide contra `neutral`, la misma persona en reposo, y no contra el propio clip */
 export function capturedSentence(clip: PlayerClip, neutral: Float32Array | null, lib: ClipLib | null): Sequence {
   const [c] = effectiveClips([clip], lib), base = neutral && faceBaseline(neutral), n = nFrames(c.frames), poses = buildPoses([c], lib).map((p, t) => (base ? { ...p, face: { ...p.face, ...faceWeights(c.frames.subarray(t * FR, (t + 1) * FR), base) } } : p));

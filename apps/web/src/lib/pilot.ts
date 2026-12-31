@@ -13,6 +13,14 @@ export const PILOT = [
 ] as const;
 export interface Take { id: string; tipo: "oracion" | "sena"; glosa: string; file: string; neutro?: string; n: number; fps: number; aspect: number; video_id: string; t0: number; t1: number }
 type Platform = ReturnType<typeof withLifeprint>;
+/** copias de Woman y Man con más recorrido de cejas, solo para esta prueba (D-SEN-03; las escribe `tools/avatars/cejas_piloto.py`) */
+export const PILOT_SIGNERS = { woman: "/avatars/private/sentences/avatar_asl_mujer_piloto.glb", man: "/avatars/private/sentences/avatar_asl_hombre_piloto.glb" } as const;
+/** la prueba a ciegas: la misma oración con las cejas arriba, abajo o quietas. Solo cambian las cejas y los ojos: la cabeza daría la respuesta */
+export type Brows = "up" | "down" | "still";
+export const BLIND: { text: string; brows: Brows }[] = [
+  { text: "I am hungry.", brows: "up" }, { text: "My son is tired.", brows: "still" }, { text: "I want water.", brows: "down" }, { text: "I like coffee.", brows: "still" }, { text: "My son is tired.", brows: "up" },
+  { text: "I like coffee.", brows: "down" }, { text: "I am hungry.", brows: "still" }, { text: "I want water.", brows: "up" }, { text: "My son is tired.", brows: "down" }, { text: "I like coffee.", brows: "up" },
+];
 const URL_OF = (f: string) => `/avatars/private/${f}`;
 
 export async function loadTakes(): Promise<Take[]> {

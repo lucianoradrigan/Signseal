@@ -1,6 +1,6 @@
 import { BONE_INDEX, BONES, fk, FR, type Frames, idlePose, rigMath, type RigPose, solveArm } from "@signseal/asl-core";
 import { describe, expect, it } from "vitest";
-import { applyMarks, buildSentence, calmHead, markWeight, RHYTHM, strokeOf, turnHead } from "./sentence";
+import { applyMarks, browsOnly, buildSentence, calmHead, markWeight, RHYTHM, strokeOf, turnHead } from "./sentence";
 import type { PlayerClip } from "./playerPoses";
 
 const at = (p: RigPose, n: string) => fk(p).pos[BONE_INDEX[n]], dist = (a: number[], b: number[]) => Math.hypot(...a.map((x, i) => x - b[i]));
@@ -40,5 +40,10 @@ describe("unir señas", () => {
     expect(unit).toEqual([0, 1]); expect(s.segments[0].start).toBe(0); for (let i = 1; i < s.segments.length; i++) expect(s.segments[i].start).toBe(s.segments[i - 1].end);
     expect(s.segments.at(-1)!.end).toBe(s.poses.length); expect(s.frames.length / FR).toBe(s.poses.length); expect(s.slide).toHaveLength(s.poses.length);
     expect(s.poses.length - q(false).sequence.poses.length).toBe(RHYTHM.hold - 4); expect(marks[0]).toMatchObject({ a: RHYTHM.rest, b: s.poses.length - RHYTHM.rest });
+  });
+  it("la prueba a ciegas solo cambia la cara: ni la cabeza ni las manos dan la respuesta", () => {
+    const plan = buildSentence([{ clips: [clip("a")], cut: [5, 25] }], null, []), mid = Math.floor(plan.bare.length / 2), [up, down, still] = (["up", "down", "still"] as const).map((b) => browsOnly(plan, b).poses);
+    for (const p of [up, down, still]) p.forEach((x, t) => expect(x.rot).toBe(plan.bare[t].rot));
+    expect(up[mid].face.browInnerUp).toBeGreaterThan(0.5); expect(down[mid].face.browDown_L).toBeGreaterThan(0.5); expect(still[mid].face.browInnerUp).toBe(0); expect(still[mid].face.browDown_L).toBe(0);
   });
 });
