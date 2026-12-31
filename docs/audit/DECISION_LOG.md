@@ -2202,6 +2202,16 @@ Pedido por la persona, en la rama `sentences-piloto`. **Todo es "Draft": nadie q
 7. **`SignPlayer`** acepta `sequence`, opcional: sin ella se comporta igual que antes.
 8. **STORE salía como SHOP (2026-12-31):** la persona vio que "store" parecía BUY. El léxico tiene "store" como variante de SHOP y tapaba la seña propia. En el piloto, la seña que se llama como la palabra va primero (`signIndex`, en `lib/lifeprint.ts`). Son 14 palabras: dad, food, mom, grandpa, grandma, store, alligator, present, goodbye, repeat, broken, debit card, spirit y vaccine. **También en Look up**, con el visto bueno de la persona el mismo día.
 
+## D-SEN-02 — Gramática y mensajes de Text to ASL (2026-12-31)
+
+Tarea: `docs/TAREA_GRAMATICA.md`; 20 iteraciones en `docs/ITERACIONES_GRAMATICA.md`; resultado en `docs/INFORME_GRAMATICA.md`. **Sigue siendo "Draft".**
+
+1. **Empezó sin la ronda de cejas y señas**, por decisión de la persona. Por eso `face` solo se usa donde el avatar hace el gesto en ese momento.
+2. **Una regla necesita dos autores distintos** o lleva "por confirmar". Sin fuente no hay regla: la palabra se muestra con su aviso.
+3. **Lo que falta se deletrea** en su forma base, y nunca sale como `skipped`. Una palabra con otro sentido que el del clip también se deletrea.
+4. **El banco usa la lista de señas de la página** (`senas.json`, 2 018). Hasta la iteración 17 traía 63 de más, porque `catalogo.ts` incluye a propósito lo que la app ya no muestra. `gramatica_pagina.mjs` compara los dos.
+5. **La reserva se ejecutó una vez (54 de 60), con la lista equivocada.** No se repitió. Para volver a medir hace falta otra.
+
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
