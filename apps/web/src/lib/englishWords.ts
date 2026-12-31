@@ -32,7 +32,7 @@ export const TOWARD = set("go come give send talk listen speak drive fly walk ru
 /** lugares que en inglés llevan varias palabras */
 export const PLACES = ["in front of", "on top of", "next to", "close to", "in the middle of", "across from", "in back of"];
 /** preposición que va dentro del verbo */
-export const INSIDE: Record<string, string> = { look: "at", listen: "to", wait: "for", talk: "to with about", ask: "for", pay: "for", laugh: "at", yell: "at", point: "at", stare: "at", search: "for", chat: "with", stay: "at", arrive: "at in", get: "on off in out", put: "on in", take: "off", turn: "on off", think: "of about", dream: "of about", smile: "at", care: "about for", apply: "for", call: "from", fly: "from" };
+export const INSIDE: Record<string, string> = { look: "at", listen: "to", wait: "for", talk: "to with", ask: "for", pay: "for", laugh: "at", yell: "at", point: "at", stare: "at", search: "for", chat: "with", stay: "at", arrive: "at in", get: "on off in out", put: "on in", take: "off", turn: "on off", think: "of about", dream: "of about", smile: "at", care: "about for", apply: "for", call: "from", fly: "from" };
 
 const VERBS = `accept add agree allow apologize apply argue arrive ask bake be become begin believe belong bike bite blow borrow break bring brush build burn buy call camp cancel care carry catch celebrate change chat check choose clean climb close
  come communicate compare complain continue cook copy cost cough count cry cut dance decide deliver depend describe die disappear disagree discuss dive do draw dream drink drive drop earn eat email end enjoy enter exercise explain fail fall feed feel
@@ -79,7 +79,7 @@ export function numberWords(w: string): string | null {
   return n < 20 ? one[n] : n < 100 ? tens[Math.floor(n / 10)] + (n % 10 ? ` ${one[n % 10]}` : "") : n === 100 ? "one hundred" : n === 1000 ? "one thousand" : n === 1000000 ? "one million" : null;
 }
 /** expresiones que no se entienden palabra por palabra y de las que no hay seña */
-export const IDIOMS = ["give up", "find out", "pick up", "turn on", "turn off", "look up", "grow up", "hurry up", "work out", "make up", "break up", "show up", "run out of", "as soon as", "at least", "of course", "take a break", "get along", "right away", "take care of", "come on", "how come", "go ahead", "each other", "never mind", "by the way", "look forward to"];
+export const IDIOMS = ["no one", "give up", "find out", "pick up", "turn on", "turn off", "look up", "grow up", "hurry up", "work out", "make up", "break up", "show up", "run out of", "as soon as", "at least", "of course", "take a break", "get along", "right away", "take care of", "come on", "how come", "go ahead", "each other", "never mind", "by the way", "look forward to"];
 /** nombres propios frecuentes: solo hacen falta al principio de la oración, donde toda palabra lleva mayúscula */
 export const NAMES = set(`sara sarah maria anna ana emma olivia sophia mia lucy laura linda karen lisa nancy julia julie kate katie jane mary emily grace hannah chloe zoe amy rachel susan carol diana elena rosa carmen sofia isabel john james michael mike david
  daniel dan robert bob william bill tom thomas joe joseph jack peter paul mark luke matt matthew andrew andy alex ben sam samuel chris kevin brian eric steve steven jose juan carlos luis pedro pablo miguel jorge ryan jason adam noah liam ethan leo max henry george

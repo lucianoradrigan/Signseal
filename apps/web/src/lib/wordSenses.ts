@@ -17,12 +17,16 @@ const THINGS = set("it phone computer laptop tv television car light lights mach
 const MUSIC = set("piano guitar violin drums music flute trumpet song cello");
 /** el sentido que sí tiene SignSeal, si aquí es otro; null si puede ser el mismo */
 export function otherSense(i: number, W: string[], cap: boolean[]): string | null {
-  const w = W[i], base = SENSES[w] ? w : verbOf(w)?.base && SENSES[verbOf(w)!.base] ? verbOf(w)!.base : SENSES[w.replace(/s$/, "")] ? w.replace(/s$/, "") : null; if (!base && w !== "can") return null;
+  const w = W[i], base = SENSES[w] ? w : verbOf(w)?.base && SENSES[verbOf(w)!.base] ? verbOf(w)!.base : SENSES[w.replace(/s$/, "")] ? w.replace(/s$/, "") : null; const own = verbOf(w)?.base === "look" ? "look" : w; if (!base && !["can", "pretty", "one", "time", "look"].includes(own)) return null;
   const at = (k: number, ...s: (Set<string> | string)[]) => k >= 0 && k < W.length && s.some((x) => (typeof x === "string" ? x === W[k] : x.has(W[k]))), p = i - 1, x = i + 1, end = i === W.length - 1, det = at(p, ARTICLE, POSSESSIVE, DEMO) || (at(p, ADJ) && at(p - 1, ARTICLE, POSSESSIVE)), be = at(p, BE, WAS, "'s", "very", "so", "too", "really", "not");
   /** detrás de un sujeto, un auxiliar o "to": es un verbo */
   const verb = !det && (at(p, SUBJECT, DO, NEGATIVE, "to", "can", "will", "'ll", "can't", "please", "must", "should", "always", "never", "not", "and") || (i === 0 && !cap[0]) || w !== base && /(ed|ing)$/.test(w) || (i === 0 && at(x, ARTICLE, POSSESSIVE, "me", "him", "her", "them", "us", "it"))), s = SENSES[base ?? ""];
   let other = false;
-  switch (base ?? w) {
+  switch (base ?? own) {
+    case "pretty": return at(x, ADJ) && !at(x, "red", "blue", "green", "white", "black", "pink", "yellow", "little", "young") ? "beautiful" : null;
+    case "one": return at(p, "this", "that", "the", "last", "next", "new", "another", ADJ) && (end || at(x, BE, WAS, "'s", "and", "but", "for", "in", "on", "with", "please", "too")) ? "the number 1" : null;
+    case "time": return at(p, "no", "have", "enough", "more", "any", "free", "much", "first", "last", "next", "every", "each", "good", "great", "long", "hard", "some", "a") && !at(x, "is") ? "the time on a clock" : null;
+    case "look": return at(x, ADJ, "like") || (at(x, "so", "very", "really", "too") && at(i + 2, ADJ)) ? "looking with the eyes" : null;
     case "can": return at(p, ARTICLE, "trash", "garbage", "soda") || (at(x, "of") && !at(p, SUBJECT)) ? "being able to" : null;
     case "like": other = be && !at(p, "not", "really") || at(p, "look", "looks", "looked", "sound", "sounds", "feel", "feels", "smell", "smells", "taste", "tastes", "something", "just", "more", "acts") || (p > 0 && !at(p, SUBJECT, DO, NEGATIVE, BE, WAS, "to") && !!verbOf(W[p]) && verbOf(W[p])!.how !== "ing" && at(x, ARTICLE, POSSESSIVE, "this", "that", "me", "him")); break;
     case "right": other = at(x, "now", "here", "there", "side", "hand", "after", "before", "away", "turn", "foot", "arm", "leg", "eye") || at(p, "turn", "the", "your", "my", "on", "go") && !at(x, "answer", "word", "way", "one", "sign", "time") || w === "rights"; break;
