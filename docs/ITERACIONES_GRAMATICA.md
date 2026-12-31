@@ -25,6 +25,7 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 | 8 | 5, 7, 12, 13 y 16 (fechas, hasta dónde niega la cabeza, deletreo, before) | 295 de 295; ronda 5A: 16 de 20 y 5B: 15 de 20, con 7 tipos nuevos | 335 de 335 | Dos rondas seguidas sin un tipo nuevo |
 | 9 | 5, 7, 13 y 16 (by con fecha, it, sentidos de leave, work y one) | 335 de 335; 80 oraciones propias: 1 fallo; ronda 6A: 19 de 20, sin tipos nuevos; 6B: 14 de 20, con 1 tipo nuevo | 375 de 375 | Dos rondas seguidas sin un tipo nuevo |
 | 10 | 4, 7, 9, 15 y 16 (must para suponer, it takes, about to, frases hechas) | 375 de 375; ronda 7A: 13 de 20, con 1 tipo nuevo; 7B: 18 de 20, sin tipos nuevos; 80 oraciones propias: 7 detalles | 421 de 421 | Dos rondas seguidas sin un tipo nuevo |
+| 11 | 6, 8, 13, 15 y 16 (have got to, perfecto al preguntar, in ten minutes, listas de días, pregunta y afirmación) | 421 de 421; ronda 8A: 18 de 20, con 1 tipo nuevo; 8B: 14 de 20, con 4; 66 oraciones propias: 7 fallos | 466 de 466 | Dos rondas seguidas sin un tipo nuevo |
 
 **Reserva:** SHA-256 `2f5ebdd4a105a2440106113507883ca04d79aa93faecfa6ea8374247f44dd220`, tal como la entregó el subagente. No se abre ni se ejecuta hasta el final.
 
@@ -52,3 +53,4 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 - **Corrección tras la ronda 5A.** x512 ("…before dinner"): `before` pasa de `signed` a `missing`. Su clip es el de PAST (título del video: "PAST, was, were, ago, before"; D-DIC, P-07) y aquí diría "pasado".
 - Un número sin seña ("1950") se muestra cifra por cifra, con un aviso; antes desaparecía de la secuencia.
 - **Corrección tras la ronda 6B.** x622 ("…by Friday?"): lo primero es "by", no "Friday", porque el grupo de tiempo se mueve entero (LEEME).
+- **G08 y las costumbres (iteración 11):** "at night" y "in the morning" solo van primero si la oración habla del pasado o del futuro, que es lo que dice G08. En "My dog sleeps at night" se quedan en su lugar.
