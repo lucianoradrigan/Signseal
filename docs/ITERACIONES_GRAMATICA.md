@@ -30,6 +30,7 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 | 13 | 6, 8, 9, 13 y 16 (should have, when dentro de otra parte, fiestas, who made it) | 506 de 506; ronda 10A: 15 de 20, sin tipos nuevos; 10B: 12 de 20, con 1 tipo nuevo | 547 de 547 | Dos rondas seguidas sin un tipo nuevo |
 | 14 | 5, 7, 9, 10, 13 y 14 (duraciones, Monday through Friday, permiso con you may, comparativos sin seña, avisos de at/on/in) | 547 de 547; 76 oraciones propias: 2 fallos; ronda 11A: 17 de 20 y 11B: 13 de 20, con 2 tipos nuevos | 589 de 589 | Dos rondas seguidas sin un tipo nuevo |
 | 15 | 2, 7, 13 y 16 (it dentro de otra pregunta, get, fechas al preguntar, the day after tomorrow, horas) | 589 de 589; ronda 12A: 16 de 20, con 1 tipo nuevo; 12B: 18 de 20, sin tipos nuevos; 72 oraciones propias: 6 detalles | 634 de 634 | Dos rondas seguidas sin un tipo nuevo |
+| 16 | 2, 3, 5, 7, 9 y 16 (if I were you, sujeto de dos personas al preguntar, it vacío, leaves y fall, leave X on, unless) | 634 de 634; ronda 13A: 15 de 20, sin tipos nuevos; 13B: 17 de 20, con 2 tipos nuevos | 677 de 677 | Dos rondas seguidas sin un tipo nuevo |
 
 **Reserva:** SHA-256 `2f5ebdd4a105a2440106113507883ca04d79aa93faecfa6ea8374247f44dd220`, tal como la entregó el subagente. No se abre ni se ejecuta hasta el final.
 
@@ -58,6 +59,6 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 - Un número sin seña ("1950") se muestra cifra por cifra, con un aviso; antes desaparecía de la secuencia.
 - **Corrección tras la ronda 6B.** x622 ("…by Friday?"): lo primero es "by", no "Friday", porque el grupo de tiempo se mueve entero (LEEME).
 - **G08 y las costumbres (iteración 11):** "at night" y "in the morning" solo van primero si la oración habla del pasado o del futuro, que es lo que dice G08. En "My dog sleeps at night" se quedan en su lugar.
-- **Lo que el banco no ve:** solo compara estados y caras. Desde la iteración 12 hay además una prueba con la secuencia exacta de 18 oraciones (`englishToAsl.test.ts`), porque "bed" → B-E y FOOD EAT DOG pasaban sin aviso.
+- **Lo que el banco no ve:** solo compara estados y caras. Desde la iteración 12 hay además una prueba con la secuencia exacta de 21 oraciones (18 al principio) (`englishToAsl.test.ts`), porque "bed" → B-E y FOOD EAT DOG pasaban sin aviso.
 - **Corrección tras la ronda 10A.** xa16 ("We should have left earlier"): `have` pasa de `replaced` a `missing`, igual que xb20. FINISH diría que ya pasó, y en inglés no pasó; ninguna fila cubre "should have".
 - **Avisos corregidos (iteración 14):** "at" en "good at math" u "on" en "on vacation" decían que ASL muestra el lugar con el espacio. No hay ningún lugar: ahora el aviso lo dice.

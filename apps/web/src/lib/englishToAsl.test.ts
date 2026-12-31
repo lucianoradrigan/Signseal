@@ -70,5 +70,6 @@ describe("la secuencia de señas", () => {
     ["I've got to go.", "I / ME NEED GO"], ["Has the bus left?", "BUS FINISH LEAVE"], ["I wasn't hungry.", "I / ME PAST NOT HUNGRY"], ["The food was eaten by the dog.", "FOOD PAST EAT B-Y DOG"],
     ["I'm hungry, do you want pizza?", "I / ME HUNGRY YOU WANT PIZZA YOU"], ["Can you help me, I'm lost.", "YOU CAN HELP I / ME I / ME LOST"], ["If it rains, do you want to stay home?", "IF RAIN YOU WANT STAY HOME"],
     ["My train leaves at 8.", "MY TRAIN LEAVE EIGHT"], ["Is the party on Friday or Saturday?", "PARTY FRIDAY O-R SATURDAY"], ["We're about to leave.", "WE A-B-O-U-T LEAVE"],
+    ["Can you and your sister come to dinner?", "YOU YOUR SISTER CAN COME DINNER"], ["When will you and your wife visit us?", "YOU YOUR WIFE FUTURE VISIT WE WHEN"], ["I'll see you the day after tomorrow.", "DAY A-F-T-E-R TOMORROW I / ME FUTURE SEE YOU"],
   ])("%s", (text, gloss) => { expect(englishToAsl(text, find).gloss.map((g) => g.label).join(" ")).toBe(gloss); });
 });
