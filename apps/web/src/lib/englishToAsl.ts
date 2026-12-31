@@ -348,6 +348,8 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
       miss(i); continue;
     }
     if (is(i, "going") && next("to") && i + 2 < n && VERB.has(W[i + 2]) && !(is(i + 2, "work", "park", "camp", "dance") && !is(i + 3, ARTICLE, POSSESSIVE)) && (is(skipBack(i), BE, WAS, "'s", SUBJECT) || (auxAt >= 0 && is(auxAt, BE, WAS, "'s") && skip(Math.ceil(behind), "not", ADVERB) === i)) && find("future")) { put([i, i + 1], "future"); say(i, "replaced", "“Going to” before a verb talks about the future. ASL uses FUTURE.", "G41"); continue; }
+    if (is(i, "over") && is(skipBack(i), BE, WAS, "'s", "be") && (i === n - 1 || T[i + 1].comma || is(i + 1, "in", "at", "on", "now", "and", "but", "so", "when", "before") || timed(i + 1))) { miss(i, "Here “over” means it has ended, not a place. We don't know which ASL sign fits, so it's fingerspelled.", "G67"); continue; }
+    if (is(i, "right") && next("now")) { say(i, "inside", "ASL can sign NOW twice for “right now”. This signer signs it once.", "G08"); continue; }
     if (is(i, "on") && next("sale")) { miss(i, "“On sale” isn't about a place, so “on” is fingerspelled.", "G66"); continue; }
     if (is(i, PREP)) {
       const b = absorbed(i);

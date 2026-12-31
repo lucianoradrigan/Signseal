@@ -1,0 +1,10 @@
+import { describe, expect, it } from "vitest";
+import { buscador } from "../../audit/gramatica";
+import { englishToAsl } from "./englishToAsl";
+
+/** Fallos que aparecieron con oraciones escritas por alguien que no vio el código (bloque 5 de docs/CICLO_RECURSOS.md). */
+const find = buscador(), word = (t: string, w: string) => englishToAsl(t, find).words.find((x) => x.text.toLowerCase() === w)!, gloss = (t: string) => englishToAsl(t, find).gloss.map((g) => g.label).join(" ");
+describe("oraciones nuevas", () => {
+  it("“is over” quiere decir que terminó, no un lugar", () => { for (const t of ["When class is over, I will walk to the library.", "The movie is over.", "The war was over in May."]) expect(word(t, "over").states, t).toEqual(["missing"]); expect(word("The lamp is over the table.", "over").states).toEqual(["simplified"]); });
+  it("“right now” es NOW: “right” no se deletrea", () => { expect(word("I am busy right now.", "right").states[0]).toBe("inside"); expect(gloss("I am busy right now.")).toBe("NOW I / ME BUSY"); expect(gloss("My answer is right.")).toContain("RIGHT"); });
+});
