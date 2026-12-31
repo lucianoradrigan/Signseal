@@ -44,11 +44,16 @@ export function resumen(casos: Caso[], find: FindSign, todo = true) {
   if (todo) for (const { c, f } of mal) console.log(`${c.id} [${c.cats}] ${c.text}\n     ${f.join(" · ")}  (${c.note ?? ""})`);
   console.log(`Oraciones: ${casos.length - mal.length} de ${casos.length} · palabras: ${bien} de ${palabras}\nPor categoría: ${[...cat].sort((a, b) => a[0] - b[0]).map(([k, [a, b]]) => `${k}: ${a}/${b}`).join(" · ")}`); return mal.length;
 }
+/** las señas que la página puede mostrar hoy en esta máquina, con la misma lista y el mismo buscador que ella */
+export async function senasHoy(): Promise<string[]> {
+  const { cargarCatalogo } = await import("./catalogo"), { finder, loadTakes } = await import("@/lib/pilot"), { loadLifeprint, signIndex, withLifeprint } = await import("@/lib/lifeprint");
+  // la misma lista que la página: `cat.signs` trae además las palabras que la app deletrea porque su video no muestra la seña
+  const cat = await cargarCatalogo(), lp = await loadLifeprint(), takes = await loadTakes(), p = withLifeprint(cat.signs.filter((x) => !x.sign_id.startsWith("LP:")), lp), find = finder(p, takes), v = [...new Set([...signIndex(p).keys(), ...takes.filter((t) => t.tipo === "sena").map((t) => t.glosa)])].filter((k) => find(k)).sort();
+  return v;
+}
 export default async function ([que = "trabajo", ...resto]: string[]) {
   if (que === "senas") {
-    const { cargarCatalogo } = await import("./catalogo"), { finder, loadTakes } = await import("@/lib/pilot"), { loadLifeprint, signIndex, withLifeprint } = await import("@/lib/lifeprint");
-    // la misma lista que la página: `cat.signs` trae además las palabras que la app deletrea porque su video no muestra la seña
-    const cat = await cargarCatalogo(), lp = await loadLifeprint(), takes = await loadTakes(), p = withLifeprint(cat.signs.filter((x) => !x.sign_id.startsWith("LP:")), lp), find = finder(p, takes), v = [...new Set([...signIndex(p).keys(), ...takes.filter((t) => t.tipo === "sena").map((t) => t.glosa)])].filter((k) => find(k)).sort();
+    const v = await senasHoy();
     writeFileSync(path.join(DIR, "senas.json"), `[\n${v.map((x) => JSON.stringify(x)).join(",\n")}\n]\n`); console.log(`${v.length} señas`); return;
   }
   const find = buscador();

@@ -2227,3 +2227,11 @@ Tarea: `docs/CICLO_RECURSOS.md`. Lo que sigue se fijó antes de medir el cierre.
    cuando dice que no. Entre 30 % y 70 %, "a veces". `devtest` se mira una sola vez, en el cierre, con las mismas cuentas.
 4. **Señas nuevas.** Una candidata se usa solo en `/dev/sentences`, y solo si coincide con otra fuente en forma de la mano, lugar y movimiento.
 5. **Cierre.** Typecheck, pruebas, E2E completa (0 fallos) y build público sin nada privado ni páginas de prueba. No se amplía ningún margen.
+
+Resultado:
+
+6. **Cejas (bloque 4).** Medidas en píxeles sobre la cara (1 px = 1 mm), en Woman y Man, para sí/no, tema y WH. En Woman hoy se mueven +3,5, +2,6 y −1,1; en las copias del piloto, +6,0, +4,4 y −3,0. En Man, +1,7,
+   +1,2 y −0,3; en las copias, +2,9, +2,5 y −2,3. En Man casi no bajaban: el GLB solo las movía 1 mm. Las copias (`avatar_asl_{mujer,hombre}_piloto.glb`) las escribe `tools/avatars/cejas_piloto.py`, son privadas y solo las usa
+   `/dev/sentences`. Los avatares activos no cambian. Si el movimiento se entiende lo dice la prueba a ciegas, que responde una persona.
+7. **Señas (bloque 3).** 31 entran como borrador y las demás quedan fuera; una por una, en `docs/SENAS_PILOTO.md`. Todas van solo en el sentido de su video. "Must" pasa de NEED a MUST (F: 10 de 12; ASL-LEX); "have to" y "should" siguen con NEED.
+8. **Banco.** 196 estados de 166 oraciones cambiaron de "faltante" a "con seña" porque la seña ahora existe; se revisaron uno por uno. No cambió ninguna otra respuesta.

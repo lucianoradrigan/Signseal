@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { buscador } from "../../audit/gramatica";
 import { englishToAsl } from "./englishToAsl";
-import { SENSE_RULES } from "./senseRules";
+import { OWN_SENSES, SENSE_RULES } from "./senseRules";
 import { SENSES } from "./wordSenses";
 
 const T = `watch|My watch is new.|Let's watch a movie.|They watch TV every night.
@@ -165,10 +165,28 @@ time|What time is it?|I had a good time.
 point||What is the point?|Don't point at me.
 cricket||I saw a cricket.|They play cricket.
 pretty|She is pretty.|I am pretty tired.
-one|I want one dog.|Which one do you like?`.split("\n").map((l) => l.split("|"));
+one|I want one dog.|Which one do you like?
+but|I like coffee but I don't like tea.|I ate nothing but bread.
+with|I live with my family.|I eat soup with a spoon.
+new|I have a new car.|I live in New York.
+still|I still live here.|Please sit still.
+do|I do my homework at night.|
+some|I want some bread.|Some day I will go.
+much|I don't have much money.|Thank you very much.
+after|I go home after school.|I look after my sister.
+turn|It's my turn.|Turn left here.
+wash|I need to wash my clothes.|I wash my hands.
+since|I have lived here since last year.|Since you are here, help me.
+open|The store is open.|Open your book.
+until|Wait until tomorrow.|Don't go until I call.
+take|Take your umbrella.|I take the bus.
+kid|The kid is happy.|I'm just kidding.
+happen|What happened?|I happen to like it.
+while|I read while he sleeps.|I waited for a while.`.split("\n").map((l) => l.split("|"));
 
 const find = buscador(), word = (s: string, w: string) => { const x = englishToAsl(s, find), re = new RegExp(`^(?:${w}|${IRR[w] ?? w}|${w.replace(/e$/, "").replace(/y$/, "")}\\w{0,4}|${w}${w.at(-1)}\\w+)$`, "i"); return x.words.filter((y) => re.test(y.text)); };
 const IRR: Record<string, string> = { run: "ran", break: "broke", leave: "left", fly: "flew", get: "got", left: "left", catch: "caught", lie: "lies" };
+/** las palabras con otra toma para ese otro sentido (D-SEN-03) pueden mostrarla: se comprueba que sea esa */
 /** de verdad se muestra la seña del diccionario: ni deletreada ni omitida */
 const shown = (y: { states: string[] }) => ["signed", "changed", "simplified", "replaced"].includes(y.states[0]);
 
@@ -176,7 +194,7 @@ describe("palabras con varios sentidos", () => {
   it.each(T.map((x) => [x[0], x] as const))("%s", (w, [, bien, ...mal]) => {
     const other = mal.filter(Boolean);
     if (bien) { const y = word(bien, w); expect(y.length, bien).toBeGreaterThan(0); expect(y.some(shown), bien).toBe(true); }
-    for (const s of other) { const y = word(s, w); expect(y.length, s).toBeGreaterThan(0); expect(y.filter((z) => shown(z) && z.rules.every((r) => r !== "G44")).map((z) => z.text), s).toEqual([]); for (const z of y) if (z.states[0] === "missing") expect(z.tip, s).toBeTruthy(); }
+    for (const s of other) { const y = word(s, w); expect(y.length, s).toBeGreaterThan(0); expect(y.filter((z) => shown(z) && z.rules.every((r) => r !== "G44") && !(OWN_SENSES[w] && z.sense === OWN_SENSES[w].sense)).map((z) => z.text), s).toEqual([]); for (const z of y) if (z.states[0] === "missing") expect(z.tip, s).toBeTruthy(); }
   });
   it("cada palabra con regla tiene su prueba", () => { const con = new Set(T.map((x) => x[0])); expect([...Object.keys(SENSE_RULES), ...Object.keys(SENSES)].filter((w) => !con.has(w) && find(w))).toEqual([]); });
 });

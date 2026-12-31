@@ -158,6 +158,51 @@ export const SENSE_RULES: Record<string, SenseRule> = {
 };
 const BASE: Record<string, string> = { ran: "run", ate: "eat" };
 /** el sentido que sí tiene SignSeal, si la oración no deja claro que es ese; null si se puede mostrar */
+/**
+ * Señas de The ASL Dictionary que entraron el 2026-12-31 (D-SEN-03, docs/SENAS_PILOTO.md): solo se muestran en el sentido de su video. Van aparte para que se vea qué se
+ * añadió; `unsureSense` las lee junto con las demás.
+ */
+const OBJECTS = "(?:books?|bags?|box|boxes|keys?|umbrella|phone|chairs?|plates?|cups?|cookies?|pens?|pencils?|papers?|ball|toys?|jacket|coat|hat|apples?|sandwich|laptop|wallet|ring|passport|ticket|tickets|glasses|homework|gloves?|purse|backpack|remote|charger|watch|card|money)", JOB = "(?:homework|work|job|jobs|project|projects|chores|exercises?|assignments?|report|activity|activities)";
+Object.assign(SENSE_RULES, {
+  new: { sense: "not old", not: r(`\\[new\\] (?:york|jersey|mexico|zealand|england|orleans|hampshire|delhi|years?)\\b`) },
+  but: { sense: "the word that joins two ideas", not: r(`\\b(?:nothing|anything|everything|everyone|all|no one) \\[but\\]`) },
+  with: { sense: "together with someone or something", not: r(`\\[with\\] (?:(?:a|an|the|my|your|his|her|our|their|two|some) )?(?:\\w+ )?(?:forks?|spoons?|knife|knives|pens?|pencils?|scissors|keys?|hammer|hands?|chopsticks|soap|credit card|card|cash|eyes|hair|beard|glasses|pain|love|bedrooms?)\\b|\\b(?:wrong|matter|happened|happening|up|agree|agrees|okay|ok|fine|bored|busy|done|finished|problem|angry|mad|upset|happy|careful|start|begin|end|filled|covered) \\[with\\]|\\[with\\]$`) },
+  still: { sense: "it goes on until now", not: r(`\\b(?:stand|stands|standing|stood|sit|sits|sitting|sat|hold|holding|stay|stays|staying|stayed|keep|keeps|be|lie|lying|very|perfectly|completely) \\[still\\]|\\[still\\] (?:life|water)`) },
+  do: { sense: "to do an activity", only: r(`\\[(?:do|does|did|doing|done)\\] (?:not )?(?:(?:the|my|your|his|her|our|their|a|an|some|this|that|more|any|all) )*(?!(?:for|at|with|to|in|after|before) )(?:\\w+ )?${JOB}\\b`) },
+  some: { sense: "part of an amount", not: r(`\\[some\\] (?:day|time|one|thing|how|kind|sort)\\b`) },
+  much: { sense: "a large amount", only: r(`\\b(?:don't|doesn't|didn't|not|isn't|wasn't) (?:\\w+ )?\\[much\\] (?!to\\b|more\\b|better\\b)\\w`) },
+  after: { sense: "later than something", not: r(`\\bturn\\b.*\\[after\\]|\\b(?:look|looks|looked|looking|take|takes|named|day|right|run|ran|running|ask|asked|soon) \\[after\\]|\\[after\\] (?:all|you)\\b`) },
+  turn: { sense: "when it's someone's time to act", only: r(`\\b(?:my|your|his|her|our|their|whose|'s) \\[turn\\]`) },
+  wash: { sense: "to wash something like clothes", only: r(`\\[wash(?:es|ed|ing)?\\] (?:(?:the|my|your|his|her|our|their|some|these|those|this|that|all|dirty|new|red|white|black|blue) )*(?:clothes|shirts?|pants|dress|dresses|socks|towels?|sheets|jeans|jackets?|sweaters?|blankets?|laundry|uniforms?|coats?)\\b`) },
+  since: { sense: "from a time in the past until now", only: r(`\\[since\\] (?:last|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|noon|midnight|lunch|breakfast|christmas|easter|thanksgiving|halloween|childhood|birth|then|this|early|\\d+|(?:i|you|he|she|we|they) (?:was|were)\\b)`) },
+  open: { sense: "to open, like a door or a shop", only: r(`\\[open(?:s|ed|ing)?\\] (?:the|that|this|your|my|our) (?:\\w+ )?(?:doors?|gates?)\\b|\\b(?:doors?|gates?|store|stores|shop|restaurant|library|bank|school|office|museum|pharmacy|market|cafe|gym|park|post office|place)\\b (?:\\w+ ){0,3}\\[open(?:s|ed)?\\]|\\b(?:is|are) (?:the|this|that|your) (?:\\w+ )?(?:store|shop|restaurant|library|bank|school|office|museum|pharmacy|market|cafe|gym|park|door) \\[open\\]`), not: r(`\\[opened\\] (?:a|an|his|her|their|my|our) (?:own|account|business|store|new)`) },
+  until: { sense: "up to that time", not: r(`\\b(?:not|n't|don't|didn't|won't|can't|doesn't|isn't|wasn't|never)\\b.*\\[until\\]`) },
+  take: { sense: "to pick something up and take it", only: r(`\\[(?:take|takes|took|taking|taken)\\] (?:the|my|your|his|her|our|their|this|that|these|those|an?|one|some|two|three|another) (?:(?:\\w+) )?${OBJECTS}\\b(?! (?:off|out|back|apart|down))`) },
+  kid: { sense: "a child", not: r(`\\[kidding\\]|\\b(?:to|no|don't|not) \\[kid`) },
+  happen: { sense: "to take place", not: r(`\\[happen\\w*\\] to (?!(?:you|me|him|her|them|us|it|my|your|his|our|their|the|that|this)\\b)`) },
+  while: { sense: "during the same time", not: r(`\\b(?:a|little|once in a|long) \\[while\\]|\\[while\\](?:$|,)`) },
+} satisfies Record<string, SenseRule>);
+/** otras señas de una palabra que ya tenía una, o que solo se muestra en este sentido: la glosa entre paréntesis es el nombre de la toma */
+export interface OwnSense { sign: string; sense: string; when: RegExp; rule: "G67" | "G29" }
+const T = "(?:$|,| (?:today|tomorrow|tonight|later|now|back|again|when|if|after|before|at|on|please|every|and|or|but|soon|this|next|last|yesterday|because|so|for|about|from)\\b)", PEOPLE = "(?:mom|dad|mother|father|sister|brother|friend|friends|doctor|dentist|boss|teacher|wife|husband|son|daughter|grandma|grandpa|grandmother|grandfather|aunt|uncle|cousin|family|parents|neighbor|office|school|police|bank|store|hospital|restaurant|hotel|company|plumber|nurse|manager)";
+export const OWN_SENSES: Record<string, OwnSense> = {
+  just: { sign: "just (recently)", sense: "a very short time ago", rule: "G67", when: r(`\\[just\\] (?:got|came|ate|left|finished|woke|saw|bought|started|went|arrived|moved|had|made|told|heard|met|called|landed|ended|graduated|cleaned|cooked|closed|opened|lost|found|sent|read|talked|washed|learned|paid)\\b`) },
+  before: { sign: "before (an event)", sense: "earlier than something", rule: "G67", when: r(`(?<!the day |the night |never |ever |like )\\[before\\] (?!(?:and|but|now|today|long|so|because|or|noon)\\b)\\w`) },
+  lose: { sign: "lose (an object)", sense: "to not know where a thing is", rule: "G67", when: r(`\\[(?:lose|loses|losing)\\] (?:the|my|your|his|her|our|their|a|an|this|that|it|things) ?(?:\\w+ )?(?:${OBJECTS}\\b|$)`) },
+  light: { sign: "light (weight)", sense: "it doesn't weigh much", rule: "G67", when: r(`\\b(?:bags?|box|boxes|backpack|suitcase|jacket|laptop|package|feather|chair|table|coat|shoes|bike|basket|tent|it)\\b (?:\\w+ )?(?:is|are|was|were|'s|feels) (?:very |so |really |too |pretty )?\\[light\\](?:$|,| (?:and|but|so|because|to carry)\\b)`) },
+  call: { sign: "call (phone)", sense: "to phone someone", rule: "G67", when: r(`\\[call(?:s|ed|ing)?\\] (?:(?:me|you|him|her|us|them|911|${PEOPLE})${T}|(?:the|my|your|his|her|our|their|a) (?:\\w+ )?${PEOPLE}\\b(?! over))|\\b(?:phone|video) \\[calls?\\]`) },
+  park: { sign: "park (a car)", sense: "to leave a car somewhere", rule: "G67", when: r(`\\[park(?:s|ed|ing)?\\] (?:the|my|your|his|her|our|their|a|this|that) (?:\\w+ )?(?:car|truck|van|bike|motorcycle|cars)\\b|\\b(?:i|you|we|they|he|she|to|can|can't|could|should|don't|didn't) \\[park(?:s|ed)?\\](?:$| (?:here|there|in|on|near|by|behind|outside|at|next)\\b)`) },
+  mean: { sign: "mean (meaning)", sense: "what something says or stands for", rule: "G67", when: r(`\\bwhat (?:does|do|did)\\b.*\\[mean\\]$|\\b(?:it|that|this|word|sign|which|what) \\[(?:means|meant)\\](?! to\\b)|\\b(?:it|that|this|word|sign) (?:doesn't|does not|can|could) \\[mean\\](?! to\\b)`) },
+  break: { sign: "break (rest)", sense: "a time to rest", rule: "G67", when: r(`(?<!\\b(?:spring|summer|winter|christmas|fall) )(?<=\\b(?:a|your|my|our|his|her|their|the|lunch|coffee|short|quick|long|little|another|need|take|on) )\\[breaks?\\](?! (?:up|in|down|the|of|it))`) },
+  train: { sign: "train (practice)", sense: "to practice", rule: "G67", when: r(`\\b(?:to|i|we|they|you|he|she|will|can|must|should|and|'m|'re|'s|am|is|are) \\[(?:train|trains|training|trained)\\](?:$| (?:for|every|hard|at|with (?:my|a|the|our) (?:team|coach|friends?)|together|daily|today|tomorrow|on|in the morning)\\b)`) },
+  order: { sign: "order (sequence)", sense: "one after another", rule: "G67", when: r(`\\bin (?:the |a )?(?:right |correct |wrong |alphabetical |different |same |good )?\\[order\\](?! to\\b)|\\b(?:right|correct|wrong|alphabetical) \\[order\\]`) },
+  long: { sign: "long (time)", sense: "a lot of time", rule: "G67", when: r(`\\[long\\] time\\b|\\bhow \\[long\\] (?:have|has|did|do|does|will|is the (?:movie|class|flight|trip|drive|meeting|show|game|wait|lesson)|are you)\\b|\\b(?:movie|class|flight|trip|drive|meeting|show|game|wait|lesson|day|week|night)\\b (?:is|was|are|were|'s) (?:very |so |too |really )?\\[long\\]`) },
+};
+/** la toma que muestra la palabra en este sentido, si la oración lo deja claro */
+export function ownSense(i: number, W: string[], bases: (string | null | undefined)[], comma: boolean[] = []): OwnSense | null {
+  const key = [W[i], BASE[W[i]], ...bases].find((x) => x && Object.hasOwn(OWN_SENSES, x)); if (!key) return null;
+  const c = W.map((w, k) => `${comma[k] ? "," : ""} ${k === i ? `[${w}]` : w}`).join("").trim(), s = W.map((w, k) => (k === i ? `[${w}]` : w)).join(" "), o = OWN_SENSES[key]; return o.when.test(s) || o.when.test(c) ? o : null;
+}
 export function unsureSense(i: number, W: string[], bases: (string | null | undefined)[], comma: boolean[] = []): string | null {
   const key = [W[i], BASE[W[i]], ...bases].find((x) => x && Object.hasOwn(SENSE_RULES, x)); if (!key) return null;
   const R = SENSE_RULES[key], s = W.map((w, k) => (k === i ? `[${w}]` : w)).join(" "), c = W.map((w, k) => `${comma[k] ? "," : ""} ${k === i ? `[${w}]` : w}`).join("").trim();
