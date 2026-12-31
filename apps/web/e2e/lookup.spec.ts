@@ -106,6 +106,17 @@ test("Words y Look up: sin una seña válida, la palabra se deletrea con un avis
 });
 
 /** I8 (P-05): el diccionario local tiene "palabras" de una letra (c a z), pero buscar una letra muestra la de Spelling. */
+test("Texto → Seña: cada palabra usa la seña que lleva su nombre, no la de otra que la tiene como variante", async ({ page, request }) => {
+  test.skip(!/json/.test((await request.get("/avatars/private/lhts/index.json")).headers()["content-type"] ?? ""), "sin videos de referencia en esta máquina");
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/look-up");
+  for (const w of ["store", "dad", "mom", "grandpa", "grandma", "food", "alligator", "present", "goodbye", "repeat", "broken", "debit card", "spirit", "vaccine", "shop"]) {
+    await page.getByTestId("lookup-input").fill(w); await page.getByTestId("lookup-go").click();
+    const chips = page.getByTestId("chips").locator("li"); await expect(chips).toHaveCount(1); await expect(chips.first()).toContainText(w); await expect(page.getByTestId("player-label")).toContainText(w, { ignoreCase: true });
+  }
+  const store = page.waitForRequest(/gqLwL33hXKg_03220/); await page.reload(); await page.getByTestId("lookup-input").fill("i need to go to the store"); await page.getByTestId("lookup-go").click(); await store;
+  await expect(page.getByTestId("chips").locator("li").last()).toContainText("store");
+});
+
 test("Texto → Seña: una sola letra muestra la letra de Spelling, no el video del diccionario", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const chips = page.getByTestId("chips").locator("li"), player = page.getByTestId("sign-player");

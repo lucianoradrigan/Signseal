@@ -6,6 +6,7 @@
  * fuente "lhts"); una palabra que ya tiene video de Lifeprint conserva el de Lifeprint.
  * 2026-12-27 (N07): parte de los números sale de un tercer canal, "aasd" (Atlanta Area School for the Deaf); solo entra por `i8/activos.json`. Lo mismo "deafining" (DEAFining ASL), de donde salen las preguntas (D-WH-01).
  */
+import { lexIndex, tokenize } from "@signseal/asl-core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { type NotShown, notShown } from "@/lib/fidelity";
@@ -103,6 +104,16 @@ export function withLifeprint(signs: Sign[], lp: LpEntry[], hidden: (e: LpEntry)
   }
   const dict = lp.length ? signs.filter((x) => byId.has(x.sign_id) || spelled.has(x.sign_id) || WH.has(x.glosa.toLowerCase())) : signs;
   return { all: [...dict, ...extra], byId, spelled };
+}
+
+/**
+ * Palabra → seña, para Look up y Sentences. La seña que se llama como la palabra va antes que otra que la tenga como variante: "store" es variante de SHOP en el
+ * léxico, y sin esto salía SHOP, que se parece a BUY (D-SEN-01.8). Lo que no tiene seña se sigue deletreando.
+ */
+export function signIndex(p: ReturnType<typeof withLifeprint>) {
+  const idx = lexIndex(p.all.map((s) => (p.spelled.has(s.sign_id) ? { ...s, spell: true } : s))), key = (s: string) => tokenize(s.replace(/_/g, " ")).join(" "), named = new Set<string>();
+  for (const e of p.all) { const k = key(e.glosa); if (k.length > 1 && !named.has(k) && !p.spelled.has(e.sign_id) && p.byId.has(e.sign_id)) { named.add(k); if (!idx.get(k)?.spell) idx.set(k, e); } }
+  return idx;
 }
 
 /** léxico de la plataforma (ver withLifeprint); undefined mientras carga */
