@@ -79,7 +79,24 @@ async function pelicula(url: string, poses: RigPose[], cada: number, W: number, 
   poses.forEach((p, i) => { ctl.setSignPose(p); ctl.update(1 / 30); if (i % cada) return; model.root.updateMatrixWorld(true); renderer.render(scene, cam); out.push(canvas.toDataURL("image/jpeg", 0.88)); });
   return out;
 }
+/** brillo de las manos, contraste con lo que tienen alrededor y cambio de brillo de un cuadro al siguiente (D-I8-72, 6) */
+async function luz(url: string, poses: RigPose[], W: number, H: number): Promise<{ mano: number; contraste: number; cambio: number; parpadeo: number }> {
+  const { scene, model, ctl } = await avatar(url), f = computeFraming(model, W / H, 0, -Infinity, HAIR_AIR[url.includes("hombre") ? "man" : "woman"]), cam = new THREE.PerspectiveCamera(f.fov, W / H, 0.01, 20); cam.position.copy(f.position); cam.lookAt(f.target);
+  const M: [THREE.Mesh, THREE.Material | THREE.Material[]][] = []; model.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) M.push([m, m.material]); });
+  const plano = (c: number) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, toneMapped: false }), si = plano(0xffffff), no = plano(0), gl = renderer.getContext(), px = new Uint8Array(W * H * 4), leer = () => { renderer.render(scene, cam); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+  renderer.setSize(W, H, false); for (let i = 0; i < 8; i++) { ctl.setSignPose(poses[0]); ctl.update(1 / 30); }
+  let mano = 0, con = 0, n = 0, cambio = 0, parp = 0, a: Float32Array | null = null, b: Float32Array | null = null;
+  for (const p of poses) {
+    ctl.setSignPose(p); ctl.update(1 / 30); model.root.updateMatrixWorld(true); leer(); const L = new Float32Array(W * H); for (let i = 0; i < L.length; i++) L[i] = 0.2126 * px[4 * i] + 0.7152 * px[4 * i + 1] + 0.0722 * px[4 * i + 2];
+    for (const [m] of M) m.material = /^hand/.test(m.name) || /^hand/.test(m.parent?.name ?? "") ? si : no; renderer.setClearColor(0, 1); leer(); renderer.setClearColor(FONDO, 1); for (const [m, x] of M) m.material = x;
+    const dentro = (i: number) => px[4 * i] > 128; let s = 0, k = 0, d = 0, e = 0;
+    for (let y = 6; y < H - 6; y++) for (let x = 6; x < W - 6; x++) { const i = y * W + x; if (!dentro(i)) continue; s += L[i]; k++; for (const j of [i + 6, i - 6, i + 6 * W, i - 6 * W]) if (!dentro(j)) { d += Math.abs(L[i] - L[j]); e++; } }
+    if (k) { mano += s / k; con += d / Math.max(1, e); n++; }
+    if (a) { let c = 0; for (let i = 0; i < L.length; i++) c += Math.abs(L[i] - a[i]); cambio += c / L.length; } if (a && b) { let c = 0; for (let i = 0; i < L.length; i++) c += Math.abs(L[i] - 2 * a[i] + b[i]); parp += c / L.length; } b = a; a = L;
+  }
+  return { mano: mano / n, contraste: con / n, cambio: cambio / (poses.length - 1), parpadeo: parp / (poses.length - 2) };
+}
 /** qué se ve de cada mano y dedo en cada cuadro (D-I8-72) */
 async function visibles(url: string, a: Parameters<typeof contarVisibles>[2]): Promise<unknown> { const { model, ctl } = await avatar(url); const C = contarVisibles(renderer, { model, ctl, aire: HAIR_AIR[url.includes("hombre") ? "man" : "woman"] }, a); return a.dibujos ? a.dibujos : C; }
-declare global { interface Window { estudio?: { visibles: typeof visibles; foto: typeof foto; pelicula: typeof pelicula; preparar: (urls: string[]) => Promise<void> } } }
-window.estudio = { visibles, foto, pelicula, preparar: async (urls) => { await Promise.all(urls.map(avatar)); } };
+declare global { interface Window { estudio?: { luz: typeof luz; visibles: typeof visibles; foto: typeof foto; pelicula: typeof pelicula; preparar: (urls: string[]) => Promise<void> } } }
+window.estudio = { luz, visibles, foto, pelicula, preparar: async (urls) => { await Promise.all(urls.map(avatar)); } };

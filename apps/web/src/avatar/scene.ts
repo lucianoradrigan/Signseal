@@ -43,7 +43,7 @@ export function tuneAslLights(g: THREE.Group, root: THREE.Object3D) {
  * distancia están y las separa de lo que tienen detrás. No la reciben, porque una sombra sobre los dedos los taparía. La luz no se mueve: no parpadea. `anisotropy` afina la ropa vista de lado
  */
 /** la principal viene casi de frente y su sombra quedaba tapada por la propia mano: casi toda pasa a otra luz más alta (`top`), que es la que da sombra, y el relleno baja para no borrarla. En conjunto, la misma luz de antes */
-export const SHADOW = { strength: 1, top: 3.1, key: 0.3, fill: 0.55, from: [0.35, 1.9, 1.9], map: 1024, radius: 5, half: 0.75 } as const;
+export const SHADOW = { strength: 0.65, top: 3.1, key: 0.3, fill: 0.55, from: [0.35, 1.9, 1.9], map: 1024, radius: 5, half: 0.75 } as const;
 export function applyRealism(renderers: (THREE.WebGLRenderer | null)[], g: THREE.Group, root: THREE.Object3D) {
   if (root.userData.signseal_realismo !== 1) return;
   const key = g.children[0] as THREE.DirectionalLight, fine = Math.min(8, ...renderers.flatMap((r) => (r ? [r.capabilities.getMaxAnisotropy()] : [])));
