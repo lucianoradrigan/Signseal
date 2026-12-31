@@ -7,7 +7,7 @@ import { ADJ, ARTICLE, BE, degree, DEMO, DO, NEGATIVE, NUMBER, POSSESSIVE, SUBJE
 export const SENSES: Record<string, string> = {
   like: "to enjoy something", right: "correct", light: "light from a lamp", kind: "caring", mean: "cruel", watch: "a wristwatch", run: "to move fast on foot", park: "the place with trees", present: "now", fall: "the season",
   may: "the month", call: "to get someone's attention", hard: "difficult", play: "to have fun", break: "to break something", leave: "to go away", cold: "low temperature", book: "something to read", fine: "okay", free: "not controlled by anyone",
-  rock: "a stone", spring: "the season", train: "the vehicle", date: "a romantic date", save: "to keep something", order: "to ask for something", match: "to go together", second: "a unit of time", bat: "the animal", fly: "to travel by air", trip: "travel", get: "to receive something", work: "to do a job",
+  check: "to look something over", rock: "a stone", spring: "the season", train: "the vehicle", date: "a romantic date", save: "to keep something", order: "to ask for something", match: "to go together", second: "a unit of time", bat: "the animal", fly: "to travel by air", trip: "travel", get: "to receive something", work: "to do a job",
 };
 /** palabras y frases del diccionario que aquí no valen: Look up las lleva a la seña de otra (saw → CUT, flat → APARTMENT) o su clip es un ejemplo ("years old" dice "2 years old") */
 export const BLOCKED = new Set(["saw", "flat", "electric", "stuffed", "retreat", "point", "years old", "ix this", "i need help", "i need water", "i am excited", "i love pineapple", "i workout sometimes", "learning asl structure", "one day"]);
@@ -41,7 +41,7 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
     case "kind": other = at(x, "of") && !(at(i + 2, "you", "him", "her", "them") && at(p, BE, WAS, "very", "so", "really", "'s")) || w === "kinds" || at(p, "what", "which", "any", "some", "this") ; break;
     case "mean": other = !(be && !at(p - 1, "what")) && (verb || w === "means" || w === "meant" || (end && !be) || !at(p, ARTICLE, "so", "very", "really", "too")); if (at(p, ARTICLE, "so", "very", "really", "too") || (be && !verb)) other = false; if (at(p, "not") && !at(p - 1, BE, WAS, "'s")) other = true; break;
     case "watch": other = verb || w === "watched" || w === "watching" || (i === 0 && !at(x, BE)); break;
-    case "run": other = W.slice(0, i).some((y, k) => /^(bus|buses|train|trains|car|engine|machine|motor|water|nose)$/.test(y) && !W.slice(k + 1, i).some((z) => SUBJECT.has(z) && z !== "it")) || at(x, "out", "late") || at(x, "a") && at(i + 2, "business", "company", "store", "school", "restaurant", "small", "big") || at(x, "into", "the") && at(i + 2, "company", "business", "store", "office", "program"); break;
+    case "run": other = W.slice(0, i).some((y, k) => /^(bus|buses|train|trains|car|engine|machine|motor|water|nose)$/.test(y) && !W.slice(k + 1, i).some((z) => SUBJECT.has(z) && z !== "it")) || at(x, "out", "late") || (at(x, "into") && at(i + 2, POSSESSIVE, "him", "her", "them", "you", "someone", "an", "a") || at(x, "into") && !!cap[i + 2]) && !W.slice(i + 3, i + 6).some((y) => /^(house|room|store|school|wall|street|kitchen|car|tree)$/.test(y)) || at(x, "a") && at(i + 2, "business", "company", "store", "school", "restaurant", "small", "big") || at(x, "into", "the") && at(i + 2, "company", "business", "store", "office", "program"); break;
     case "park": other = verb || w === "parked" || w === "parking" && !at(x, "lot"); break;
     case "present": other = det && !at(x, "time", "moment") && !(at(p, "the") && W.some((y) => y === "past" || y === "future")) || w === "presents" || w === "presented" || at(p, "birthday", "christmas", "nice", "wedding") || verb; break;
     case "fall": other = at(x, "from", "off", "down", "on") && !at(p, "last", "next", "this", "the", "every", "in") || at(p, "leaves", "prices", "things") || verb && !at(p, "and") || w === "fell" || w === "falling" || w === "fallen" || w === "falls" || at(x, "down", "asleep", "off", "in", "over") && !at(p, "last", "next", "this", "the", "every"); break;
@@ -60,11 +60,12 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
     case "train": other = verb || w === "trained" || w === "training"; break;
     case "date": other = at(p, "the", "what", "due", "today's", "birth", "'s") || at(x, "of"); break;
     case "order": other = at(p, "in", "alphabetical", "out"); break;
+    case "check": other = at(p, "the", "a") && W.some((y) => /^(have|get|bring|pay|cash|write|split|deposit)$/.test(y)); break;
     case "match": other = at(p, "a", "the", "tennis", "soccer", "football", "boxing"); break;
     case "second": other = at(p, "the", "my", "your", "his", "her", "a") && at(x, "time", "floor", "day", "one", "grade", "place", "language", "child", "week"); break;
     case "trip": other = verb || w === "tripped"; break;
     case "work": other = !det && W.slice(0, i).some((y, k) => THINGS.has(y) && !W.slice(k + 1, i).some((z) => SUBJECT.has(z) && z !== "it")) && (w !== "work" || [i - 1, i - 2, i - 3].some((k) => at(k, THINGS))); break;
-    case "get": other = at(x, "up", "to", "home", "there", "here", "out", "in", "on", "off", "along", "married", "better", "ready", "dressed", "lost", "back", "sick", "tired", "it", "a") && !at(x, "a", "it") || at(x, ADJ) || at(x, "so", "too", "very", "really", "pretty", "a") && (at(i + 2, ADJ) && (!at(x, "a") || end) || at(i + 2, "bit", "little") && at(i + 3, ADJ) && i + 4 >= W.length) && !at(i + 3, "one"); break;
+    case "get": other = at(x, "a") && at(i + 2, "divorce", "divorced", "haircut") || at(x, POSSESSIVE) && i + 3 < W.length && W.slice(i + 3, i + 5).some((y) => verbOf(y)?.how === "past") || at(x, "up", "to", "home", "there", "here", "out", "in", "on", "off", "along", "married", "better", "ready", "dressed", "lost", "back", "sick", "tired", "it", "a") && !at(x, "a", "it") || at(x, ADJ) || at(x, "so", "too", "very", "really", "pretty", "a") && (at(i + 2, ADJ) && (!at(x, "a") || end) || at(i + 2, "bit", "little") && at(i + 3, ADJ) && i + 4 >= W.length) && !at(i + 3, "one"); break;
     case "bat": other = at(p, "baseball"); break;
     case "fly": other = at(p, "a") ; break;
   }
