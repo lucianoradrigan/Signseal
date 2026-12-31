@@ -9,7 +9,7 @@ import { type HandLib, nFrames, type RigPose, TEMPLATE_ASPECT, VIDEO_STEPS, type
 import { armadaPlan, type BaseHandPlan } from "@/avatar/baseHand";
 import { type AlphaEntry, atPlayerSpeed, letterClip, signClip } from "@/lib/clips";
 import { loadLifeprint, LP_PREFIX, type LpEntry, withLifeprint } from "@/lib/lifeprint";
-import { ASL_MODELS, ASL_PREVIOUS, buildPoses, clipKey, type ClipLib, effectiveClips, hasCleanClip, isI8, loadClipLib, type PlayerClip } from "@/lib/playerPoses";
+import { ASL_MODELS, ASL_PREVIOUS, ASL_REALISM, buildPoses, clipKey, type ClipLib, effectiveClips, hasCleanClip, isI8, loadClipLib, type PlayerClip } from "@/lib/playerPoses";
 import { decodeF16, type Sign } from "@/lib/signs";
 import { DATOS, type Entrada, original, type Referencia, refPalabra, refPlantilla } from "./referencia";
 
@@ -20,6 +20,8 @@ export const RELEASE = process.env.SIGNSEAL_MODELS_DIR ?? path.join(DATOS, "rele
 /** SIGNSEAL_AVATARES=antes: el banco mide y dibuja los avatares anteriores a D-I8-69, sin cambiar los que usa la app */
 export const ANTERIORES = process.env.SIGNSEAL_AVATARES === "antes";
 if (ANTERIORES) Object.assign(ASL_MODELS, ASL_PREVIOUS);
+/** SIGNSEAL_AVATARES=r1: los de realismo (D-I8-72) */
+if (process.env.SIGNSEAL_AVATARES === "r1") Object.assign(ASL_MODELS, ASL_REALISM);
 export type Quien = keyof typeof ASL_MODELS;
 export const QUIENES = Object.keys(ASL_MODELS) as Quien[];
 export const glb = (q: Quien) => path.join(PUBLICO, ASL_MODELS[q]);

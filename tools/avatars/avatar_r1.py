@@ -6,9 +6,11 @@ La página solo los pide con `?realismo=1`.
 
 Pasos, en este orden (--sin los apaga):
   huecos    Woman: agujeros pequeños de la ropa, por los que se veía el interior
+  pelo      Woman: los mechones sobre los hombros y el escote acababan en un borde abierto y dentado: el borde entra en el pelo y en el cuello
   hombros   el escalón de la manga y la axila: la malla se alisa ahí y los pesos pasan del tronco al brazo poco a poco, para que el brazo no arrastre el costado
   costados  la ropa vista de lado: donde solo había un promedio liso, el tejido de verdad se dobla hacia el costado y se cierra en una costura, como una prenda
   cara      las gafas y las cejas pintadas en la piel, que se veían dobles: las de verdad ya son malla
+  nuca      Man: la tira de camisa que flotaba detrás del cuello y la piel en mosaico
   marca     `signseal_realismo`: la app usa con estos GLB la luz y el movimiento de D-I8-72
 """
 import argparse
@@ -25,10 +27,11 @@ from glb_edit import Glb, Malla, lazos, piezas  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[2]
 MODELOS = RAIZ / "apps/web/public/models"
-PASOS = ["huecos", "hombros", "costados", "cara", "marca"]
+PASOS = ["huecos", "pelo", "hombros", "costados", "cara", "nuca", "marca"]
 LADOS = ("left", "right")
 DEPURAR = os.environ.get("R1_DEPURAR")   # carpeta donde dejar vistas de comprobación
 unit = lambda v: v / np.linalg.norm(v)
+unit_ = lambda v: v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-12)
 suave = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
 
 
@@ -93,29 +96,98 @@ def huecos(g, m):
     print(f"  huecos: {n} cerrados")
 
 
+# ------------------------------------------------------------------ mechones y escote de Woman
+def pelo(g, m):
+    """el pelo que cae sobre los hombros es del cuerpo y acababa en un borde abierto, en serrucho; el escote, en picos. Ese borde se lleva hasta la cabeza (pelo o cuello) y lo de cerca lo acompaña"""
+    from scipy.spatial import cKDTree
+    q = next(x for x in g.j["meshes"] if x["primitives"][0].get("targets"))["primitives"][0]; a = q["attributes"]; X, N, T = g.leer(a["POSITION"]).astype(float), g.leer(a["NORMAL"]).astype(float), g.leer(q["indices"]).reshape(-1, 3).astype(int)
+    X, N = np.r_[X, X[T].mean(1)], np.r_[N, N[T].mean(1)]; s = m.soldar(); P = por_punto(s, m.P); A = vecinos(s, m.F); fijo = np.zeros(len(P), bool)
+    for z in lazos(s[m.F]):
+        if len(z) >= 6 and P[z][:, 1].mean() > 1.335: fijo[z] = True
+    d, i = cKDTree(X).query(P[fijo]); mueve = X[i] - 0.004 * N[i] - P[fijo]; k = np.minimum(1, LLEGA / np.maximum(np.linalg.norm(mueve, axis=1), 1e-9)); D = np.zeros_like(P); D[fijo] = mueve * k[:, None]; F0 = D[fijo].copy()
+    for _ in range(14): D = 0.97 * (A @ D); D[fijo] = F0
+    # el borde mismo, sin dientes: cada punto se acerca a la media de sus vecinos del borde
+    m.P = m.P + D[s]; cerca = np.linalg.norm(D, axis=1) > 2e-4; m.normales(np.flatnonzero(cerca[s])); print(f"  pelo: {fijo.sum()} puntos del borde; se mueven {np.median(np.linalg.norm(F0, axis=1))*1000:.0f} mm (hasta {np.linalg.norm(F0, axis=1).max()*1000:.0f})")
+
+
+LLEGA = 0.05
+
+
 # ------------------------------------------------------------------ hombro y axila
 def hombros(g, m, quien):
     H = g.cabeza; s = m.soldar(); A = vecinos(s, m.F); P, W = por_punto(s, m.P), por_punto(s, m.W); zona = np.zeros(len(P)); zp = np.zeros(len(P))
     for l in LADOS:
-        S, E = H[f"{l}UpperArm"], H[f"{l}LowerArm"]; d = np.linalg.norm(P - (S + 0.15 * (E - S)), axis=1); zona = np.maximum(zona, suave((0.17 - d) / 0.06)); zp = np.maximum(zp, suave((0.12 - d) / 0.05))
+        S, E = H[f"{l}UpperArm"], H[f"{l}LowerArm"]; d = np.linalg.norm(P - (S + 0.15 * (E - S)), axis=1); zona = np.maximum(zona, suave((0.17 - d) / 0.06)); d2 = np.linalg.norm(P - (S + 0.28 * (E - S)), axis=1); zp = np.maximum(zp, suave((0.135 - d2) / 0.045))
     # la manga y el puño ya están resueltos (D-I8-67), y del cuello para arriba manda la cabeza
     zp *= suave((H["neck"][1] + 0.01 - P[:, 1]) / 0.03) if quien == "mujer" else 0
     for _ in range(ITER_PESOS): W += zona[:, None] * 0.6 * (A @ W - W)
+    P0 = P.copy(); radial = {}
+    # el pliegue de la manga se metía bajo el hombro y se abría al bajar el brazo: la zona se lleva a una superficie redonda alrededor del brazo, con el radio que ya tenía por fuera
+    for l in LADOS if quien == "mujer" else ():
+        from scipy.ndimage import gaussian_filter
+        S, E = H[f"{l}UpperArm"], H[f"{l}LowerArm"]; u = unit(E - S); e = unit(np.array([-u[1], u[0], 0]) * (1 if u[0] > 0 else -1)); f = np.cross(u, e); q = P - S; t, a_, b_ = q @ u, q @ e, q @ f; r = np.hypot(a_, b_); th = np.arctan2(b_, a_)   # θ = 0: hacia arriba y afuera
+        en = (t > -0.03) & (t < 0.16) & (r < 0.13) & (W[:, [g.idx[f"{l}UpperArm"], g.idx[f"{l}Shoulder"]]].sum(1) > 0.15); nt, na = 19, 28; it, ia = np.clip(((t + 0.03) / 0.01).astype(int), 0, nt - 1), ((th + np.pi) / (2 * np.pi) * na).astype(int) % na
+        R, C_ = np.zeros((nt, na)), np.zeros((nt, na))
+        for i, j in {*zip(it[en], ia[en])}: R[i, j] = np.percentile(r[en & (it == i) & (ia == j)], 75); C_[i, j] = 1
+        G = lambda x: gaussian_filter(x, (1.6, 1.3), mode=("nearest", "wrap")); R = G(R * C_) / np.maximum(G(C_), 1e-6)
+        from scipy.ndimage import map_coordinates
+        re = map_coordinates(np.c_[R, R[:, :1]], [np.clip((t + 0.03) / 0.01 - 0.5, 0, nt - 1), ((th + np.pi) / (2 * np.pi) * na - 0.5) % na], order=1, mode="nearest"); w = en * suave((t + 0.01) / 0.03) * suave((0.15 - t) / 0.05) * suave((np.radians(125) - np.abs(th)) / np.radians(35)); k = 1 + w * (re / np.maximum(r, 1e-4) - 1)
+        P += (k - 1)[:, None] * (a_[:, None] * e + b_[:, None] * f); radial[l] = (w, unit_(a_[:, None] * e + b_[:, None] * f))
     # alisado sin encoger (Taubin)
-    P0 = P.copy()
     for _ in range(ITER_FORMA if quien == "mujer" else 0):
         for k in (0.5, -0.52): P += k * zp[:, None] * (A @ P - P)
-    m.P = m.P + (P - P0)[s]; w = zona[s] > 0; m.W[w] = W[s][w]; print(f"  hombros: {(zona > 0).sum()} puntos; la malla se mueve hasta {np.linalg.norm(P - P0, axis=1).max()*1000:.0f} mm"); m.normales(np.flatnonzero(zp[s] > 0))
+    zp = np.maximum(zp, np.linalg.norm(P - P0, axis=1) > 1e-4); m.P = m.P + (P - P0)[s]; w = zona[s] > 0; m.W[w] = W[s][w]; print(f"  hombros: {(zona > 0).sum()} puntos; la malla se mueve hasta {np.linalg.norm(P - P0, axis=1).max()*1000:.0f} mm"); m.normales(np.flatnonzero(zp[s] > 0))
+    # lo que estaba plegado queda del revés sobre la misma superficie: se le da la vuelta y se ilumina como lo de al lado
+    for w, d in radial.values():
+        T = s[m.F]; f = np.cross(m.P[m.F[:, 1]] - m.P[m.F[:, 0]], m.P[m.F[:, 2]] - m.P[m.F[:, 0]]); rev = (w[T].min(1) > 0.4) & ((f * d[T].mean(1)).sum(1) < 0); m.F[rev] = m.F[rev][:, ::-1]
+        k = (0.8 * suave(w / 0.6))[s][:, None]; m.N = unit_(m.N * (1 - k) + d[s] * k); print(f"  hombros: {rev.sum()} triángulos plegados dados la vuelta")
 
 
-ITER_PESOS, ITER_FORMA = 12, 20
+ITER_PESOS, ITER_FORMA = 12, 25
 
 
 # ------------------------------------------------------------------ gafas y cejas pintadas en la piel
 def cara(g, quien):
     p = next(m for m in g.j["meshes"] if m["primitives"][0].get("targets"))["primitives"][0]; a = p["attributes"]; P, U, F = g.leer(a["POSITION"]).astype(float), g.leer(a["TEXCOORD_0"]).astype(float), g.leer(p["indices"]).reshape(-1, 3).astype(int); N = g.leer(a["NORMAL"]).astype(float)
-    k = g.j["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorTexture"]["index"]; img = g.imagen(k); alto, ancho = img.shape[:2]; cual, bar = raster(U * [ancho, alto], F, ancho, alto); lleno = cual >= 0; yy, xx = np.nonzero(lleno); T = F[cual[lleno]]; q = (P[T] * bar[lleno][:, :, None]).sum(1); n = (N[T] * bar[lleno][:, :, None]).sum(1); C = img[yy, xx]
-    return p, P, N, F, q, n, C, yy, xx, img, k
+    k = g.j["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorTexture"]["index"]; img = g.imagen(k); alto, ancho = img.shape[:2]
+    # hay trozos de textura que usan dos sitios de la cabeza: aquí manda la cara
+    c = P[F].mean(1); F = F[(c[:, 1] > 1.46) & (c[:, 1] < 1.67) & (c[:, 2] > 0.02) & (np.abs(c[:, 0]) < 0.14)]; cual, bar = raster(U * [ancho, alto], F, ancho, alto); lleno = cual >= 0; yy, xx = np.nonzero(lleno); T = F[cual[lleno]]; q = (P[T] * bar[lleno][:, :, None]).sum(1); n = (N[T] * bar[lleno][:, :, None]).sum(1); C = img[yy, xx]
+    if quien == "mujer": return
+    from scipy.spatial import cKDTree
+    lum = C.mean(1); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; azul = C[:, 0] - C[:, 2]; ref = np.median(C[(y > 1.60) & (y < 1.63) & (x < 0.05) & (z > 0.08)], 0)
+    ojo = np.min([np.linalg.norm(q - o, axis=1) for o in OJOS], 0) < np.where(q[:, 1] < 1.51, 0.0375, 0.041)
+    # medidas sobre la malla: la montura está por delante de z = 0,121 y las patillas, por encima de y = 1,527 a más de 10 cm del centro
+    cejas = (y > 1.553) & (y < 1.622) & (x < 0.104) & (z > 0.05); lentes = (y > 1.474) & (y < 1.553) & (x < 0.13) & (z > 0.03) & (z < 0.121) & ((y < 1.527) | (x < 0.098)); piel = cejas | lentes
+    mal = ~ojo & ((cejas & (lum < 0.93 * ref.mean())) | (lentes & ((lum < 0.66 * ref.mean()) & (azul < 48) | (azul < 30))))
+    # el borde difuminado de cada trazo también
+    M = np.zeros((alto, ancho), bool); M[yy, xx] = mal; from scipy import ndimage; M = ndimage.binary_dilation(M, iterations=5) & lleno; mal = M[yy, xx] & piel & ~ojo
+    bien = (piel | ((y > 1.553) & (y < 1.66) & (x < 0.1) & (z > 0.05))) & ~mal & ~ojo & (lum > 0.72 * ref.mean()) & (azul > 30); A = cKDTree(q[bien][::3]); d, i = A.query(q[mal], k=60, workers=-1); w = np.exp(-((d - d[:, :1]) / 0.006) ** 2); col = (C[bien][::3][i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
+    img[yy[mal], xx[mal]] = col
+    # la montura traía manchas de piel: toda del mismo negro, con su propio brillo
+    m = ((y > 1.462) & (y < 1.557) & (z > 0.121) & ((x > 0.066) | (y > 1.532) | (x > 0.03) & (lum < 95)) | (y > 1.525) & (y < 1.557) & (x > 0.104) & (z > 0.02) & (azul < 200)) & ~ojo; oscuro = np.median(C[m & (lum < 80)], 0); img[yy[m], xx[m]] = oscuro * (0.75 + 0.5 * np.clip(lum[m] / 255, 0, 1))[:, None]
+    poner_imagen(g, k, img, 94); print(f"  cara: {mal.sum()} píxeles de gafas y cejas pintadas pasan a piel")
+
+
+OJOS = np.array([[-0.0545, 1.5225, 0.0735], [0.0575, 1.522, 0.072]])
+
+
+# ------------------------------------------------------------------ nuca de Man
+def nuca(g):
+    """una tira del cuello de la camisa vieja flotaba detrás de la nuca, y la piel de ahí era un mosaico marrón: la tira se pega al cuello y todo toma el color de la piel"""
+    p = next(m for m in g.j["meshes"] if m["primitives"][0].get("targets"))["primitives"][0]; a = p["attributes"]; P, U, F, N = g.leer(a["POSITION"]).astype(float), g.leer(a["TEXCOORD_0"]).astype(float), g.leer(p["indices"]).reshape(-1, 3).astype(int), g.leer(a["NORMAL"]).astype(float)
+    s = np.unique(np.round(P / 1e-5).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); pz = piezas(s[F], s.max() + 1)[s]; nu = next(pz == z for z in np.unique(pz) if 250 < (pz == z).sum() < 500 and P[pz == z, 1].max() < 1.42)
+    # radio del cuello por altura y dirección, por detrás
+    c0 = np.array([0, -0.03]); an = lambda x: np.arctan2(x[:, 0], -(x[:, 2] - c0[1])); r = lambda x: np.hypot(x[:, 0], x[:, 2] - c0[1]); T = P[F[nu[F[:, 0]]]]; M = np.concatenate([(T * np.array(w)[None, :, None]).sum(1) for w in ((1, 0, 0), (0, 1, 0), (0, 0, 1), (.34, .33, .33), (.5, .5, 0), (0, .5, .5), (.5, 0, .5))]); aM, rM, yM = an(M), r(M), M[:, 1]
+    tira = ~nu & (P[:, 1] < 1.408) & (P[:, 2] < -0.045) & (np.abs(P[:, 0]) < 0.13); Q = P.copy()
+    for i in np.flatnonzero(tira):
+        d = ((aM - an(P[i:i + 1])) * 0.09) ** 2 + (yM - min(P[i, 1], 1.398)) ** 2; k = np.argsort(d)[:4]; m = rM[k].mean() - 0.003; ri = r(P[i:i + 1])[0]
+        if ri > m: Q[i, 0] *= m / ri; Q[i, 2] = c0[1] + (P[i, 2] - c0[1]) * m / ri
+    g.poner(a["POSITION"], Q); n = np.zeros((s.max() + 1, 3)); nf = np.cross(Q[F[:, 1]] - Q[F[:, 0]], Q[F[:, 2]] - Q[F[:, 0]])
+    for k in range(3): np.add.at(n, s[F[:, k]], nf)
+    N[tira] = (n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-15))[s][tira]; g.poner(a["NORMAL"], N)
+    k = g.j["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorTexture"]["index"]; img = g.imagen(k); alto, ancho = img.shape[:2]; u = U[np.flatnonzero(nu)[0]]; tono = img[int(u[1] * alto), int(u[0] * ancho)].copy(); c = Q[F].mean(1)
+    zona = ~nu[F[:, 0]] & (c[:, 1] < 1.452) & (c[:, 2] < 0.012) & (np.abs(c[:, 0]) < 0.115) & (r(c) < 0.112); cual, bar = raster(U * [ancho, alto], F[zona], ancho, alto); m = cual >= 0; y = (Q[F[zona]][cual[m]][:, :, 1] * bar[m]).sum(1)
+    w = suave((1.452 - y) / 0.012)[:, None]; img[m] = img[m] * (1 - w) + tono * w; poner_imagen(g, k, img, 94); print(f"  nuca: {tira.sum()} vértices pegados al cuello, {m.sum()} píxeles de piel")
 
 
 # ------------------------------------------------------------------ la ropa vista de lado
@@ -170,8 +242,11 @@ def construir(quien, salida, sin=()):
     g = Glb(MODELOS / f"avatar_asl_{quien}_i8.glb"); hace = lambda p: p not in sin
     print(f"{quien} → {salida}"); cuerpo = Malla(g, "body")
     if hace("huecos") and quien == "mujer": huecos(g, cuerpo)
+    if hace("pelo") and quien == "mujer": pelo(g, cuerpo)
     if hace("hombros"): hombros(g, cuerpo, quien)
     if hace("costados"): costados(g, cuerpo, quien)
+    if hace("cara"): cara(g, quien)
+    if hace("nuca") and quien == "hombre": nuca(g)
     if hace("marca"): g.j["scenes"][g.j.get("scene", 0)].setdefault("extras", {})["signseal_realismo"] = 1
     cuerpo.guardar(); g.guardar(salida); print("  triángulos", sum(g.j["accessors"][p["indices"]]["count"] // 3 for m in g.j["meshes"] for p in m["primitives"]), "·", round(Path(salida).stat().st_size / 1e6, 2), "MB")
 

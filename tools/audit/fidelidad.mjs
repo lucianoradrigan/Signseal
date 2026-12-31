@@ -13,6 +13,7 @@
 //   --laminas      con --todo, también S3 (tarda y ocupa ~0,5 MB por seña)      --sin-laminas  con --letra o --palabra
 //   --tira <n>     lámina larga de una palabra: n instantes seguidos, en dos archivos (cuerpo y mano)
 //   SIGNSEAL_AVATARES=antes  mide los avatares anteriores a D-I8-69; escribe en tools/audit/out/t15, nunca en docs/audit
+//   SIGNSEAL_AVATARES=r1  mide los de realismo (D-I8-72); solo con --json
 //   SIGNSEAL_ACTIVOS=<ruta>  mide con otro manifiesto, sin tocar el que usa la app (T10)
 //   --json <ruta>  dónde escribir el resultado                                  --procesos <n> por defecto 6
 //
@@ -25,12 +26,12 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 
 const RAIZ = path.resolve(import.meta.dirname, "../.."), OUT = path.join(import.meta.dirname, "out"), PUB = path.join(RAIZ, "apps/web/public");
-const ANTES = process.env.SIGNSEAL_AVATARES === "antes", GLB = Object.fromEntries([["woman", "mujer"], ["man", "hombre"]].map(([q, n]) => [q, `models/avatar_asl_${n}${ANTES ? "" : "_i8"}.glb`]));
+const ANTES = process.env.SIGNSEAL_AVATARES === "antes", GLB = Object.fromEntries([["woman", "mujer"], ["man", "hombre"]].map(([q, n]) => [q, `models/avatar_asl_${n}${ANTES ? "" : process.env.SIGNSEAL_AVATARES === "r1" ? "_r1" : "_i8"}.glb`]));
 const AVATAR = ["woman", "man"], LETRAS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 const { values: o } = parseArgs({ args: process.argv.slice(2).filter((x) => x !== "--"), options: { letra: { type: "string" }, palabra: { type: "string" }, todo: { type: "boolean" }, nuevas: { type: "boolean" }, autoprueba: { type: "boolean" }, contraste: { type: "boolean" },
   geometria: { type: "boolean" }, laminas: { type: "boolean" }, "sin-laminas": { type: "boolean" }, json: { type: "string" }, tira: { type: "string", default: "0" }, procesos: { type: "string", default: "6" } } });
 const sale = (m) => { console.error(m); process.exit(2); };
-if (!(o.letra || o.palabra || o.todo || o.nuevas || o.autoprueba || o.contraste || o.geometria)) sale(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 21).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+if (!(o.letra || o.palabra || o.todo || o.nuevas || o.autoprueba || o.contraste || o.geometria)) sale(readFileSync(import.meta.filename, "utf8").split("\n").slice(1, 22).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
 for (const f of [GLB.woman, GLB.man, "avatars/private/letras/clips.json"]) if (!existsSync(path.join(PUB, f))) sale(`Falta apps/web/public/${f}: el banco mide los avatares y las letras privados, y no están en esta máquina.`);
 
 const tmp = path.join(OUT, `proc_${process.pid}`), t0 = Date.now(), ruta = (f) => path.relative(process.cwd(), f);
