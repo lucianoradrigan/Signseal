@@ -37,6 +37,7 @@ node tools/audit/fluidez.mjs --desglose   # fps con la tarjeta gráfica, con el 
 node tools/audit/cargador.mjs auditoria_malla.ts matriz    # malla de los avatares (T15); también extremas, medidas, defectos, giro… (~1,5 min todo); el uso está al inicio del archivo
 node tools/audit/cargador.mjs candidato.ts comparar   # avatar anterior contra activo en todo el catálogo (~2 min); con `mirar salida.jpg "man@antes S en:rightHand:0.2:45"`, imágenes sueltas; con `manos pharmacist`, si las dos manos se tocan o se atraviesan (~1 min)
 node tools/audit/cargador.mjs antebrazo.ts <salida.json> 0   # antebrazos metidos en el cuerpo, sin y con el arreglo (D-I8-70 y D-I8-71, ~50 s); `antebrazo_lamina.ts <carpeta> man son` los dibuja. Encendido en toda la página; `SIGNSEAL_ANTEBRAZOS=no` mide el banco sin él
+node tools/audit/cargador.mjs visibles.ts <salida.json> 0 [realismo]   # ¿qué manos y dedos no se ven, y por qué? Todo el diccionario (~5 min) o `palabra,palabra`; `movimiento.ts <salida.json> 0` compara recorrido, velocidad y pausas con el video (~35 s) y `luz.ts <salida.json>`, la sombra (~20 s)
 node tools/audit/validar_glb.mjs          # validador de Khronos sobre los GLB activos, o los que se le pasen
 node ml/capturas.mjs despues              # pantallas de práctica en cuatro tamaños, con cámara sintética y `pnpm dev` abierto (~1,5 min); en ml/registro/capturas/ (fuera de git)
 node ml/capturas.mjs <carpeta> --estados    # los estados de la cámara (/dev/stage) sobre blanco, negro y detalle (~15 s)
@@ -66,6 +67,7 @@ node tools/audit/cargador.mjs numeros_camara.ts   # acierto de los números con 
 | Avatares activos (fuera de git), desde D-I8-69; los escribe `tools/avatars/avatar_i8.py` desde los anteriores (criterios en D-I8-67) | `apps/web/public/models/avatar_asl_{mujer,hombre}_i8.glb`; elección en `apps/web/src/lib/aslModels.ts` |
 | Letras y palabras activas (fuera de git) | `apps/web/public/avatars/private/{letras,lifeprint,lhts}/` |
 | Letras y palabras nuevas de I8 (fuera de git); ángulos de las letras (en git) | `apps/web/public/avatars/private/i8/{letras,palabras}/`; `tools/avatars/letras_i8.json` |
+| Avatares de realismo (`?realismo=1`; criterios en D-I8-72, resultado en `docs/INFORME_AVATARES.md`): **sin activar**. `avatar_r1.py` los hace desde los activos; la marca `signseal_realismo` del GLB enciende la sombra (`applyRealism`), el encuadre de manos bajas (`lowestHand`) y el recorrido (`fitTravel`, una vez por seña). Comparación a ciegas con votos: `/dev/avatares`, solo con `pnpm dev` | `tools/avatars/avatar_r1.py`, `apps/web/src/avatar/{scene,controller}.ts`, `apps/web/src/routes/DevAvatars.tsx`, `apps/web/avatarVotes.ts`; E2E en `e2e/avatares_realismo.spec.ts` |
 | Generadores de lo privado (fuera de git) | `/mnt/datos/asl-datset/derived/*/scripts`, `assets_src/avatar_asl/scripts` |
 | Línea base, decisiones, estados | `docs/audit/` |
 | Defectos de los avatares, causas y presupuesto (T15) | `docs/audit/05_AVATARES.md`; números en `avatares_t15.json` |
@@ -116,6 +118,7 @@ node tools/audit/cargador.mjs numeros_camara.ts   # acierto de los números con 
 - `videoPoses` tiene pasos de limpieza **apagados a propósito** (`VIDEO_STEPS`, D-I8-25); solo los encienden, una por una, las palabras de los lotes (`steps` en
   `private/i8/palabras/ajustadas.json`). `SIGNSEAL_CAMINO=suave,profundidad` los enciende solo en el banco.
 - `SIGNSEAL_AVATARES=antes` hace que el banco (`fidelidad.mjs`, `deletreo.mjs`, `encuadre.mjs`, `auditoria_malla.ts`) mida los avatares anteriores a D-I8-69 y escriba en `tools/audit/out/t15/`, no en `docs/audit/`.
+- `SIGNSEAL_AVATARES=r1` mide los avatares de realismo: `fidelidad.mjs` exige `--json` fuera de `docs/audit`; `deletreo.mjs` y `encuadre.mjs` escriben en `tools/audit/out/r1/`. `SIGNSEAL_REAL='{"travel":0}'` prueba otros valores de `REALISM`.
 - El controlador mide la nariz, el mentón y la piel de la cara en el GLB, y con eso coloca las manos: 2 mm en la barba cambian señas. Tras tocar una malla, `candidato.ts comparar`.
 - `apps/web/.artifacts` tiene enlaces de directorio a la release: escribir ahí modifica la release.
 - `pnpm build` copia `avatars/private/` y los GLB privados a `dist`: ese build no se publica ni se comparte. Lo privado nuevo va siempre bajo `/avatars/private/`: es lo único que se bloquea en la red.
