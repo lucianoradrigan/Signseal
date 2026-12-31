@@ -302,7 +302,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
       if (is(first, WH)) return verbs(first, b) <= 1;
       if (!(is(first, SUBJECT, POSSESSIVE, ARTICLE, DEMO, QUANTITY, NUMBER, "there") || isAux(first) || (VERB.has(W[first]) && !asks) || is(first, "don't") || is(first + 1, BE, WAS, "'s", HAVE, MODAL, NEGATIVE) || (first + 1 < b && verbOf(W[first + 1])?.how !== undefined && !VERB.has(W[first])))) return false;
       if (isAux(first) && !(first === auxAt) && !is(first, "don't") && !VERB.has(W[first])) return false;
-      const and = W.indexOf("and", first); if (and > 0 && and < b && (is(and + 1, SUBJECT) && verbs(first, and) > 0 || (VERB.has(asVerb(and + 1) ?? "") && VERB.has(asVerb(and - 1) ?? "")))) return false;
+      const and = W.indexOf("and", first); if (and > 0 && and < b && (is(and + 1, SUBJECT) && (verbs(first, and) > 0 || W.slice(first, and).some((_, k) => isAux(first + k) || is(first + k, "'s"))) || (VERB.has(asVerb(and + 1) ?? "") && VERB.has(asVerb(and - 1) ?? "")))) return false;
       return verbs(first, b) <= 1 && (verbs(first, b) === 1 || W.slice(first, b).some((_, k) => isAux(first + k) || is(first + k, "'s", "is", "like")));
     };
     const ok = ifAt < 0 ? part(0, n) : ifAt > start ? part(0, ifAt) && part(ifAt, ifEnd) : ifEnd < n && part(ifAt, ifEnd) && part(ifEnd, n);
