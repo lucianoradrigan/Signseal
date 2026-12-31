@@ -11,4 +11,5 @@ describe("oraciones nuevas", () => {
     expect(gloss("I have been tired since Monday.")).toBe("I / ME TIRED SINCE MONDAY"); expect(gloss("My father has worked there since May.")).not.toContain("FINISH"); expect(gloss("We have not seen them since March.")).not.toContain("FINISH");
     expect(gloss("I have eaten lunch.")).toContain("FINISH"); expect(word("I've had a cold since Monday.", "'ve").states).toEqual(["inside"]);
   });
+  it("“meeting” es reunión o encontrarse, según la oración", () => { for (const t of ["How was the meeting?", "She can't come to the meeting.", "Meetings are long."]) expect(gloss(t), t).toContain("MEETING"); for (const t of ["I am meeting my friend at three.", "Nice meeting you."]) { expect(gloss(t), t).toContain("MEET"); expect(gloss(t), t).not.toContain("MEETING"); } });
 });

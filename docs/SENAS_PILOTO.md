@@ -4,7 +4,7 @@ Origen de todas: [The ASL Dictionary](https://archive.org/details/asl-dictionary
 
 Segunda fuente: ASL-LEX 2.0 (forma de la mano, lugar y movimiento), salvo donde se dice otra. Ni Claude ni la persona dominan ASL: **coincidir con una segunda fuente no es una aprobación**. Solo se ven en `/dev/sentences`, y solo en el sentido de su video (`lib/senseRules.ts`).
 
-## Se muestran como borrador: 31
+## Se muestran como borrador: 42
 
 | Palabra | Ítem | Qué se ve |
 |---|---|---|
@@ -39,6 +39,17 @@ Segunda fuente: ASL-LEX 2.0 (forma de la mano, lugar y movimiento), salvo donde 
 | train (practicar) | `train-practiceASL` | puño que frota el índice |
 | order (secuencia) | `ordersequenceASL` | manos que avanzan por pasos |
 | long (tiempo) | `longlengthy-timeASL` | índice que sube por el brazo; dado vuelta |
+| wedding | `wedweddinggetmarriedmatrimonyASL` | las dos manos se juntan; hubo que acercarlas (`joined`) |
+| wear (ropa) | `wearhaveonhasonhadonASL` | manos abiertas que bajan por el pecho. Se cortó el deletreo |
+| afraid (de algo) | `afraidyellowchickenASL` | manos abiertas que se cruzan sobre el pecho; en ASL-LEX, SCARED |
+| use | `useutilizeemployASL` | mano en U que gira sobre la otra; se cerraron dos dedos (`folds`) |
+| appointment | `appointmentASL` | una mano gira y se posa en la muñeca |
+| teach | `teacheducateinstructASL` | dos manos que salen desde la frente |
+| big (tamaño) | `biglargegreatASL` | dos manos que se separan |
+| answer (a una pregunta) | `answerrespondcomebackASL` | dos índices que bajan desde la boca |
+| other | `otherASL` | pulgar que gira hacia afuera; video dado vuelta |
+| another (distinto) | `anotherASL` | la misma idea que OTHER; en ASL-LEX es la misma seña. Se cortó el deletreo |
+| meeting (reunión) | `meetingconfabconventionASL` | los dedos de las dos manos se juntan dos veces |
 
 ## No se muestran
 
@@ -57,6 +68,11 @@ Segunda fuente: ASL-LEX 2.0 (forma de la mano, lugar y movimiento), salvo donde 
 | hard (sólido) y leave (dejar algo) | Ninguna segunda fuente describe esa misma seña. Por confirmar. |
 | watch (mirar) | La mano casi no se mueve; ASL-LEX describe que sale desde los ojos. Por confirmar. |
 | her, could, would, tonight, sign, very, patient, present, letter | El video deletrea la palabra o parte de ella. |
+| speak, sure, fix, word, put, beautiful, problem | En el avatar no se distingue la forma o el lugar de la mano. |
+| only, usually, airport, grandparents, computer | Ninguna segunda fuente a mano describe esa misma seña (Lifeprint dejó de responder a las 10:22). Por confirmar. |
+| best | La mano sale del cuadro. |
+| hear, apartment, let's, little (poco) | El video deletrea la palabra o muestra varias señas seguidas. |
+| yet, pick up | YET ("hasta ahora") es la misma que SINCE; "pick up" no se preparó. |
 | here, his, when (sin pregunta) | No hay un video de esa palabra en la colección. |
 | second (2.º), short (altura), pool, right (lado), date (día), miss, like (parecido), lost, possible, out, there, full, close, during | Varias señas seguidas, varias versiones, una seña que ya existe o sin segunda fuente clara. No se prepararon. |
 

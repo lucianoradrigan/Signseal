@@ -182,7 +182,16 @@ until|Wait until tomorrow.|Don't go until I call.
 take|Take your umbrella.|I take the bus.
 kid|The kid is happy.|I'm just kidding.
 happen|What happened?|I happen to like it.
-while|I read while he sleeps.|I waited for a while.`.split("\n").map((l) => l.split("|"));
+while|I read while he sleeps.|I waited for a while.
+wear|I wear a coat in winter.|My shoes wear out fast.|He wears glasses.
+afraid|I am afraid of dogs.|I'm afraid not.|I'm afraid the store is closed.
+use|Can I use your phone?|I used to live in Texas.|It's no use.
+teach|My mother teaches math.|That will teach him a lesson.
+big|They have a big house.|He is my big brother.|It's not a big deal.
+answer|The answer is wrong.|Please answer the door.
+other|I want the other book.|I saw her the other day.|They love each other.
+another|I want to live in another city.|I want another cookie.
+meeting|The meeting is at three.`.split("\n").map((l) => l.split("|"));
 
 const find = buscador(), word = (s: string, w: string) => { const x = englishToAsl(s, find), re = new RegExp(`^(?:${w}|${IRR[w] ?? w}|${w.replace(/e$/, "").replace(/y$/, "")}\\w{0,4}|${w}${w.at(-1)}\\w+)$`, "i"); return x.words.filter((y) => re.test(y.text)); };
 const IRR: Record<string, string> = { run: "ran", break: "broke", leave: "left", fly: "flew", get: "got", left: "left", catch: "caught", lie: "lies" };

@@ -43,6 +43,17 @@
   {"id": "ia_order_sequence", "tipo": "sena", "glosa": "order (sequence)", "video": "ordersequenceASL", "t0": 0.73, "t1": 2.03},
   {"id": "ia_long_time", "tipo": "sena", "glosa": "long (time)", "video": "longlengthy-timeASL", "t0": 1.0, "t1": 2.33, "espejo": true, "cut": [4, 30]},
   {"id": "ia_happen", "tipo": "sena", "glosa": "happen", "video": "happenonceuponhappentogooncomeaboutASL", "t0": 1.33, "t1": 2.4, "folds": [{"side": "right", "fingers": "MRL", "from": 0, "to": 90}, {"side": "left", "fingers": "MRL", "from": 0, "to": 90}]},
-  {"id": "ia_while", "tipo": "sena", "glosa": "while", "video": "whileASL", "t0": 0.83, "t1": 1.87, "folds": [{"side": "right", "fingers": "MRL", "from": 0, "to": 90}, {"side": "left", "fingers": "MRL", "from": 0, "to": 90}]}
+  {"id": "ia_while", "tipo": "sena", "glosa": "while", "video": "whileASL", "t0": 0.83, "t1": 1.87, "folds": [{"side": "right", "fingers": "MRL", "from": 0, "to": 90}, {"side": "left", "fingers": "MRL", "from": 0, "to": 90}]},
+  {"id": "ia_wedding", "tipo": "sena", "glosa": "wedding", "video": "wedweddinggetmarriedmatrimonyASL", "t0": 0.7, "t1": 1.9, "joined": {"l": 11, "r": 11, "d": [0, 0], "from": 16, "to": 33}, "steps": {"depth": true, "hands": true}},
+  {"id": "ia_wear", "tipo": "sena", "glosa": "wear", "video": "wearhaveonhasonhadonASL", "t0": 0.8, "t1": 1.67, "cut": [0, 24]},
+  {"id": "ia_afraid", "tipo": "sena", "glosa": "afraid", "video": "afraidyellowchickenASL", "t0": 0.77, "t1": 1.9},
+  {"id": "ia_use", "tipo": "sena", "glosa": "use", "video": "useutilizeemployASL", "t0": 0.63, "t1": 1.7, "folds": [{"side": "right", "fingers": "RL", "from": 0, "to": 90}], "cut": [0, 29]},
+  {"id": "ia_appointment", "tipo": "sena", "glosa": "appointment", "video": "appointmentASL", "t0": 0.83, "t1": 1.97},
+  {"id": "ia_teach", "tipo": "sena", "glosa": "teach", "video": "teacheducateinstructASL", "t0": 0.73, "t1": 1.8},
+  {"id": "ia_big", "tipo": "sena", "glosa": "big", "video": "biglargegreatASL", "t0": 1.3, "t1": 2.57},
+  {"id": "ia_answer", "tipo": "sena", "glosa": "answer", "video": "answerrespondcomebackASL", "t0": 0.6, "t1": 1.53},
+  {"id": "ia_other", "tipo": "sena", "glosa": "other", "video": "otherASL", "t0": 0.97, "t1": 2.8, "espejo": true},
+  {"id": "ia_another", "tipo": "sena", "glosa": "another", "video": "anotherASL", "t0": 5.1, "t1": 6.1},
+  {"id": "ia_meeting", "tipo": "sena", "glosa": "meeting", "video": "meetingconfabconventionASL", "t0": 0.1, "t1": 1.23}
  ]
 }

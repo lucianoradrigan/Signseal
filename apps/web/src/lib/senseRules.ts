@@ -181,6 +181,14 @@ Object.assign(SENSE_RULES, {
   kid: { sense: "a child", not: r(`\\[kidding\\]|\\b(?:to|no|don't|not) \\[kid`) },
   happen: { sense: "to take place", not: r(`\\[happen\\w*\\] to (?!(?:you|me|him|her|them|us|it|my|your|his|our|their|the|that|this)\\b)`) },
   while: { sense: "during the same time", not: r(`\\b(?:a|little|once in a|long) \\[while\\]|\\[while\\](?:$|,)`) },
+  wear: { sense: "to have clothes on", not: r(`\\[(?:wear|wears|wearing|wore|worn)\\] (?:\\w+ ){0,3}(?:out|off|down|thin|glasses|sunglasses|hats?|cap|makeup|perfume|rings?|masks?|gloves|earrings|watch|seat belt)\\b`) },
+  afraid: { sense: "scared of something", not: r(`\\[afraid\\] (?:so|not|that|this|i|we|you|it|he|she|they|there|the|my|your|our|his|her|their|no)\\b`) },
+  use: { sense: "to do something with a thing", not: r(`\\[(?:used|using|use|uses)\\] (?:to|up)\\b|\\b(?:no|of|any|the|in|what's the) \\[use\\]`) },
+  teach: { sense: "to help someone learn", not: r(`\\[(?:teach|teaches|taught|teaching)\\] .*\\ba lesson\\b`) },
+  big: { sense: "large in size", not: r(`\\[big\\] (?:deal|brothers?|sisters?|mouth|fan|day|time|name|break|apple|mistake|problem)\\b`) },
+  answer: { sense: "a reply to a question", not: r(`\\[answer\\w*\\] (?:the |my |your |his |her |a )?(?:phone|door|cell|call|calls|bell)\\b`) },
+  other: { sense: "a different one", not: r(`\\b(?:each|every|one|some|among) \\[other\\]|\\[other\\] (?:day|night|week|than|hand|half)\\b`) },
+  another: { sense: "a different one", only: r(`\\[another\\] (?:city|country|state|school|place|town|room|store|language|person|way|job|house|name|color|size|doctor|teacher|class)\\b`) },
 } satisfies Record<string, SenseRule>);
 /** otras señas de una palabra que ya tenía una, o que solo se muestra en este sentido: la glosa entre paréntesis es el nombre de la toma */
 export interface OwnSense { sign: string; sense: string; when: RegExp; rule: "G67" | "G29" }

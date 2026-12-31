@@ -36,6 +36,17 @@ const CASOS: [sign: string, yes: string, no: string][] = [
   ["train (practice)", "I train every day.", "The train is late."],
   ["order (sequence)", "Put the numbers in the right order.", "I want to order a pizza."],
   ["long (time)", "I waited a long time.", "She has long hair."],
+  ["wedding", "The wedding is on Saturday.", "They got married on Saturday."],
+  ["wear", "I wear a coat in winter.", "My shoes wear out fast."],
+  ["afraid", "I am afraid of dogs.", "I'm afraid not."],
+  ["use", "Can I use your phone?", "I used to live in Texas."],
+  ["appointment", "I have an appointment tomorrow.", "I have a class tomorrow."],
+  ["teach", "My mother teaches math.", "That will teach him a lesson."],
+  ["big", "They have a big house.", "He is my big brother."],
+  ["answer", "The answer is wrong.", "Please answer the door."],
+  ["other", "I want the other book.", "I saw her the other day."],
+  ["another", "I want to live in another city.", "I want another cookie."],
+  ["meeting", "The meeting is at three.", "I'm meeting my friend at three."],
 ];
 describe("señas nuevas del piloto", () => {
   it.each(CASOS)("%s: solo en su sentido", (sign, yes, no) => { expect(signs(yes), yes).toContain(sign); expect(signs(no), no).not.toContain(sign); });
