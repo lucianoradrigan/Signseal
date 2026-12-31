@@ -27,7 +27,7 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
     case "times": return at(p, NUMBER, "many", "few", "some", "several") || /^\d+$/.test(W[p] ?? "") ? "the time on a clock" : null;
     case "die": return W.slice(0, i).some((y) => THINGS.has(y) && y !== "it") ? "the end of a life" : null;
     case "come": return at(x, "in") && (at(i + 2, "a", "different", "other", "many", "two", "three", "several") && W.slice(i + 2).some((y) => /^(colors?|sizes?|styles?|flavors?)$/.test(y)) || at(i + 2, "blue", "red", "black", "green", "white", "pink", "brown", "yellow", "small", "large", "medium")) ? "moving toward here" : null;
-    case "go": return at(x, "bad", "crazy", "wrong", "blind", "viral", "bankrupt") ? "moving to a place" : null;
+    case "go": return at(x, "out") && /^(lights?|fire|candles?|power|electricity|lamp)$/.test(W[p] ?? "") || at(x, "bad", "crazy", "wrong", "blind", "viral", "bankrupt") ? "moving to a place" : null;
     case "past": return at(p, "half", "quarter") || (at(p, NUMBER) && at(x, NUMBER)) ? "a time before now" : null;
     case "make": { const k = at(x, "me", "you", "him", "her", "us", "them", "it") ? i + 2 : at(x, POSSESSIVE, ARTICLE) ? i + 3 : -1; return k > 0 && at(k, ADJ, "feel", "want", "laugh", "cry", "clean", "do", "go", "wait", "eat", "think", "study", "work", "sleep", "smile", "stop", "so", "very") ? "to create something" : null; }
     case "before": return end || at(x, "today", "now", "and", "but") ? null : "in the past";

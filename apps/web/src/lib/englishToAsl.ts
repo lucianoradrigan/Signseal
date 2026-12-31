@@ -334,7 +334,7 @@ export function englishToAsl(text: string, signs: FindSign): AslSentence {
       if (is(i - 1, "next", "close")) { say(i, "simplified", "ASL shows where something is by using space. This signer can't do that yet.", "G28"); continue; }
       miss(i); continue;
     }
-    if (is(i, "going") && next("to") && i + 2 < n && VERB.has(W[i + 2]) && !(is(i + 2, "work", "park", "camp", "dance") && !is(i + 3, ARTICLE, POSSESSIVE)) && is(skipBack(i), BE, WAS, "'s", SUBJECT) && find("future")) { put([i, i + 1], "future"); say(i, "replaced", "“Going to” before a verb talks about the future. ASL uses FUTURE.", "G41"); continue; }
+    if (is(i, "going") && next("to") && i + 2 < n && VERB.has(W[i + 2]) && !(is(i + 2, "work", "park", "camp", "dance") && !is(i + 3, ARTICLE, POSSESSIVE)) && (is(skipBack(i), BE, WAS, "'s", SUBJECT) || (auxAt >= 0 && is(auxAt, BE, WAS, "'s") && skip(Math.ceil(behind), "not", ADVERB) === i)) && find("future")) { put([i, i + 1], "future"); say(i, "replaced", "“Going to” before a verb talks about the future. ASL uses FUTURE.", "G41"); continue; }
     if (is(i, "on") && next("sale")) { miss(i, "“On sale” isn't about a place, so “on” is fingerspelled.", "G66"); continue; }
     if (is(i, PREP)) {
       const b = absorbed(i);
