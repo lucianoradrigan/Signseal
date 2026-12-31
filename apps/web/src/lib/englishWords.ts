@@ -66,14 +66,19 @@ export function singular(w: string): string | null {
   if (/(ch|sh|x|ss|zz)es$/.test(w) || w === "potatoes" || w === "tomatoes") return w.slice(0, -2);
   return w.slice(0, -1);
 }
+/** escritas sin apóstrofo, como en un mensaje de teléfono. "ill", "well", "were" y "its" son otras palabras y no se tocan */
+export const BARE: Record<string, string> = Object.fromEntries("dont cant wont didnt doesnt isnt arent wasnt werent havent hasnt couldnt shouldnt wouldnt".split(" ").map((x) => [x, x.replace(/t$/, "'t")]));
+export const JOINED: Record<string, [string, string]> = { im: ["i", "'m"], ive: ["i", "'ve"], youre: ["you", "'re"], theyre: ["they", "'re"], hes: ["he", "'s"], shes: ["she", "'s"], thats: ["that", "'s"], whats: ["what", "'s"], wheres: ["where", "'s"], theres: ["there", "'s"], youve: ["you", "'ve"], theyll: ["they", "'ll"], youll: ["you", "'ll"] };
+/** la base de un comparativo o superlativo: taller → tall */
+export function degree(w: string): { base: string; most: boolean } | null { const m = /^(.*?)(er|est)$/.exec(w); if (!m) return null; const r = m[1], b = [r, `${r}e`, r.replace(/i$/, "y"), r.replace(/(.)\1$/, "$1")].find((x) => ADJ.has(x)); return b && b !== w ? { base: b, most: m[2] === "est" } : null; }
 /** 25 → "twenty five" */
 export function numberWords(w: string): string | null {
   if (!/^\d{1,7}$/.test(w)) return null; const n = +w, one = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), tens = "- - twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
   return n < 20 ? one[n] : n < 100 ? tens[Math.floor(n / 10)] + (n % 10 ? ` ${one[n % 10]}` : "") : n === 100 ? "one hundred" : n === 1000 ? "one thousand" : n === 1000000 ? "one million" : null;
 }
 /** expresiones que no se entienden palabra por palabra y de las que no hay seña */
-export const IDIOMS = ["give up", "find out", "pick up", "turn on", "turn off", "look up", "grow up", "hurry up", "work out", "make up", "break up", "show up", "run out of", "as soon as", "at least", "of course", "take a break", "get along", "right away", "take care of", "come on", "how come", "used to", "go ahead", "each other", "never mind", "by the way", "look forward to"];
+export const IDIOMS = ["give up", "find out", "pick up", "turn on", "turn off", "look up", "grow up", "hurry up", "work out", "make up", "break up", "show up", "run out of", "as soon as", "at least", "of course", "take a break", "get along", "right away", "take care of", "come on", "how come", "go ahead", "each other", "never mind", "by the way", "look forward to"];
 /** nombres propios frecuentes: solo hacen falta al principio de la oración, donde toda palabra lleva mayúscula */
 export const NAMES = set(`sara sarah maria anna ana emma olivia sophia mia lucy laura linda karen lisa nancy julia julie kate katie jane mary emily grace hannah chloe zoe amy rachel susan carol diana elena rosa carmen sofia isabel john james michael mike david
  daniel dan robert bob william bill tom thomas joe joseph jack peter paul mark luke matt matthew andrew andy alex ben sam samuel chris kevin brian eric steve steven jose juan carlos luis pedro pablo miguel jorge ryan jason adam noah liam ethan leo max henry george
- charlie oscar tony nick kim lee jenny jessica megan ashley nicole amanda betty helen alice ruth texas california mexico chile canada london paris boston chicago`);
+ charlie oscar tony nick kim lee jenny jessica megan ashley nicole amanda betty helen alice ruth`);

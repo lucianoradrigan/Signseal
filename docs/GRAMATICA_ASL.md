@@ -32,7 +32,7 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G17 | Orden básico | Con verbo y objeto, lo más común es sujeto, verbo y objeto, como en inglés. Poner el objeto primero sirve para presentar un tema, destacar o ahorrar. | L1; LS; L8; S 1; [H115](https://www.handspeak.com/topic/115/) | Tres autores lo aceptan. Learn How to Sign (`TSJihTL7flc` 136–182) enseña el tema primero como regla | Sí |
 | G18 | STORE I GO o I GO STORE | Los dos valen. Lifeprint dice que el segundo es más usado; sus dos videos ponen el lugar al final y así lo hace el piloto. | L2; `t0CkhnDRXzk`; `USpER2RCh8g` | **No:** `eTCYpOGGQOw` 356–371 pone el lugar antes | Sí |
 | G19 | Negación | Se niega con la cabeza y las cejas abajo. NOT va antes del verbo; también puede ir al final. | L2; LT; [LNot](https://www.lifeprint.com/asl101/pages-signs/n/not.htm); S 3; `i520LPUkpYc` 160–257 | En la cabeza, sí. En el lugar, no: el video enseña el final | Sí: el lugar |
-| G20 | Preguntas con WH | Cejas abajo. Si la pregunta es larga (más de tres señas), la seña WH suele ir al final; en una corta puede abrir. | LT; LS; L8; S 1; [H73](https://www.handspeak.com/topic/73/); `fDV9Al8Fgjk` 504–566 | Cejas, sí: tres autores. El lugar es opcional | Sí: el lugar |
+| G20 | Preguntas con WH | Cejas abajo. Si la pregunta es larga (más de tres señas), la seña WH suele ir al final; en una corta puede abrir. Un grupo como "how many brothers" se queda junto, delante (S 4). | LT; LS; L8; S 1; [H73](https://www.handspeak.com/topic/73/); `fDV9Al8Fgjk` 504–566 | Cejas, sí: tres autores. El lugar es opcional | Sí: el lugar |
 | G21 | he / she / it / him / her | Se señala a quien está o al sitio donde se dejó a la persona. Sirve igual como sujeto y como objeto, y no distingue género. | L1; L2; S 11; [H27](https://www.handspeak.com/topic/27/) | Sí, tres autores | No |
 | G22 | Afirmar | Un asentimiento acompaña lo que se afirma; una frase neutra no lo lleva. | LT; LN; `i520LPUkpYc` 160–196 | Sí | Sí. Sin usar |
 | G23 | Repetir el pronombre al final | También pasa al cerrar una afirmación. | `fDV9Al8Fgjk` 186–230; `rDR3TCT-gzY` 64–108; [L13](https://www.lifeprint.com/asl101/topics/grammar-13.htm); L5 | Casi: L5 dice que con contexto se quita | Sí. Solo con NAME, como en el video |
@@ -82,6 +82,9 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G67 | Palabras con varios sentidos | Cada sentido suele tener su propia seña. | [LLike](https://www.lifeprint.com/asl101/pages-signs/l/like.htm), LMean, LWatch, LRun; `kmpV_-TFMNQ` | Sí, dos autores | No |
 | G68 | Palabras sin seña | Lo que no tiene seña se deletrea. Aquí también lo que SignSeal todavía no tiene, y el aviso lo dice. | S 9; L1 | Sí, dos autores | No |
 | G70 | Edad | "ten years old": OLD o AGE con el número, sin YEARS. | LOld; S 8 | Sí, dos autores | No |
+| G71 | ago | La seña PAST vale también para "ago". El grupo de tiempo va primero (G08). | Título del video de PAST de Lifeprint, en el disco: "PAST, was, were, ago, before" (L) | Un solo autor | Sí |
+| G72 | Comparar (taller, the biggest) | MORE y la cualidad, o la cualidad con más fuerza. | S 11 | Un solo autor | Sí |
+| G73 | Pedir u ordenar | Puede empezar por el verbo, como en inglés. | S 4 y 6 (en sus ejemplos) | Un solo autor | Sí |
 | G69 | He's, that's… | Una contracción se lee como sus dos palabras: he + is, I + will. | S 3 y 7 | Un solo autor, para las negativas | Sí |
 
 ## Avisos de las propias fuentes

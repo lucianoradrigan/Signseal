@@ -15,7 +15,8 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 
 | N.º | Categorías | Banco antes | Banco después | Qué falta |
 |---|---|---|---|---|
-| 1 | 13, 8 y 9 (preguntas y tiempo, have, auxiliares); de paso, la base de todas | El programa anterior no tenía estos estados: no se podía medir | Primera medida del programa nuevo: 107 de 140. Al cerrar: 140 de 140 | Oraciones que nadie haya visto; mirar las caras nuevas en el avatar |
+| 1 | 13, 8 y 9 (preguntas y tiempo, have, auxiliares); de paso, la base de todas | El programa anterior no tenía estos estados: no se podía medir | Primera medida del programa nuevo: 107 de 140. Al cerrar: 140 de 140 | Oraciones que nadie haya visto |
+| 2 | 3, 10 y 12 (do, terminaciones, negación) | 140 de 140; ronda 1: 11 de 20, con 9 tipos de fallo nuevos | 160 de 160 | Seguir con las demás categorías |
 
 **Reserva:** SHA-256 `2f5ebdd4a105a2440106113507883ca04d79aa93faecfa6ea8374247f44dd220`, tal como la entregó el subagente. No se abre ni se ejecuta hasta el final.
 
@@ -28,3 +29,7 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 - **Pruebas del piloto que cambiaron de respuesta** porque la tarea define estados nuevos: "to" en "go to" pasa de omitida a `inside`; "Do" y "Are" al preguntar, a `face`; "Last" y "My" en NAME, a
   `replaced`; y lo que falta ahora se deletrea.
 - **Para Look up, sin tocar nada:** "saw" muestra CUT; "flat", APARTMENT; "electric", BATTERY; "stuffed", FULL. Aquí están bloqueadas.
+- **Correcciones tras la ronda 1.** x102 ("You're hungry, aren't you?"): `aren't` pasa de `replaced` a `face`; con NOT, el avatar diría lo contrario, y S 3 y G03 cierran la pregunta con YOU. x120: "ago" pasa
+  de `missing` a `replaced`, porque el título del video de PAST de Lifeprint incluye "ago" (G71). t011 y t121 ("what kind of music", "how many brothers"): el grupo ya no se mueve al final; el único ejemplo de las
+  fuentes con un grupo así (S 4) lo deja delante. La reserva puede esperar lo de antes: no se mira y se publicará lo que salga.
+- **Caras miradas en el avatar (iteración 2):** la negación mueve la cabeza; en la condición y la pregunta WH casi no se nota nada, así que ningún aviso dice que ese gesto se vea.
