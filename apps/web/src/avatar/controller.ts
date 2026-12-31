@@ -439,6 +439,49 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     if (front) { let z = 0; for (const s of ["left", "right"] as Side[]) for (const j of [0, 5, 9, 17, 8, 12, 16, 20]) { const p = P[s][j]; if (p && D[s].z < 0) z = Math.max(z, Math.min(-D[s].z, front(p.clone().add(D[s])) + 0.01)); } D.left.z += z; D.right.z += z; }
     for (const s of ["left", "right"] as Side[]) if (D[s].lengthSq() > 1e-8) moveHand(s, D[s], wquat(B(`${s}Hand`)!), 1);
   };
+  /**
+   * El antebrazo queda delante de la ropa (D-I8-70). En un avatar más ancho que quien seña, la mano sale delante del vientre y el antebrazo lo atraviesa. Primero se abre el codo,
+   * alrededor de la recta hombro–muñeca, y la muñeca avanza solo lo que falte; si las manos están juntas avanzan las dos, para no romper el contacto. Apagado, nada cambia.
+   */
+  const FOREARM = { swing: 50 * DEG, step: 10 * DEG, most: 0.14, cost: 0.05, soft: 0.006, near: 0.1, far: 0.2, show: -0.3 };
+  let forearms = false;
+  const thick = (side: Side): number => {
+    const la = B(`${side}LowerArm`), hd = B(`${side}Hand`); if (!la || !hd) return 0;
+    const a = wpos(la), ax = wpos(hd).sub(a), L = ax.length(), d: number[] = [], v = new THREE.Vector3(), tr = /^(hips|spine|chest|upperChest)$/; ax.normalize();
+    root.traverse((m) => {
+      const sm = m as THREE.SkinnedMesh; if (!sm.isSkinnedMesh) return; const bs = sm.skeleton.bones, si = sm.geometry.getAttribute("skinIndex"), sw = sm.geometry.getAttribute("skinWeight"); if (!si || !sw) return;
+      for (let i = 0; i < si.count; i++) { let w = 0; for (let j = 0; j < 4; j++) if (tr.test(bs[si.getComponent(i, j)]?.name ?? "")) w += sw.getComponent(i, j); if (w > 0.1) continue; sm.getVertexPosition(i, v).applyMatrix4(sm.matrixWorld).sub(a); const u = v.dot(ax), r = v.addScaledVector(ax, -u).length(); if (u > 0.3 * L && u < 0.9 * L && r < 0.09) d.push(r); }
+    });
+    return d.length ? d.sort((x, y) => x - y)[Math.floor(d.length * 0.7)] : 0.035;
+  };
+  const armR: Record<Side, number> = { left: thick("left"), right: thick("right") };
+  const clearForearms = (pose: RigPose) => {
+    if (!front) return; const f = fk(pose), y = f.pos[CBI.hips][1], q = new THREE.Vector3(), plan: Partial<Record<Side, { dz: number; phi: number; w: number }>> = {};
+    for (const s of ["left", "right"] as Side[]) {
+      const ua = B(`${s}UpperArm`), la = B(`${s}LowerArm`), hd = B(`${s}Hand`); if (!ua || !la || !hd) return;
+      const w = clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1) * (1 - (pose.skin?.[s]?.w ?? 0)); plan[s] = { dz: 0, phi: 0, w }; if (w < 1e-3) continue;
+      const S = wpos(ua), E = wpos(la), W = wpos(hd), a = E.distanceTo(S), b = W.distanceTo(E), e = new THREE.Vector3(), T = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3();
+      // cuánto falta para que el eje pase por delante, con el codo girado `phi` y la muñeca adelantada `dz`; en metros de muñeca
+      const need = (phi: number, dz: number) => {
+        T.copy(W); T.z += dz; u.copy(T).sub(S); const d = clamp(u.length(), Math.abs(a - b) + 1e-4, a + b - 1e-4); u.normalize();
+        v.copy(E).sub(S); v.addScaledVector(u, -v.dot(u)); if (v.lengthSq() < 1e-8) return 0; v.normalize().applyAxisAngle(u, phi);
+        const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1); e.copy(S).addScaledVector(u, a * ca).addScaledVector(v, a * Math.sqrt(1 - ca * ca));
+        let m = 0; for (let t = 0.2; t <= 1.001; t += 0.1) m = Math.max(m, (front(q.lerpVectors(e, T, t)) + armR[s] * FOREARM.show * (1.05 - 0.35 * t)) / Math.max(t, 0.45)); return m;
+      };
+      const push = (phi: number) => { let dz = 0; for (let k = 0; k < 4; k++) { const n = need(phi, dz); if (n < 5e-4) break; dz = Math.min(dz + n, FOREARM.most); if (dz === FOREARM.most) { dz += need(phi, dz); break; } } return dz; };
+      const z0 = push(0); if (z0 < 5e-4) continue;
+      // el codo que menos obliga a mover la mano; el promedio suave evita que salte de una solución a otra entre cuadros
+      let sum = 0, phi = 0; for (let g = -FOREARM.swing; g <= FOREARM.swing + 1e-6; g += FOREARM.step) { const k = Math.exp(-(push(g) + FOREARM.cost * Math.abs(g) - z0) / FOREARM.soft); sum += k; phi += k * g; }
+      phi *= clamp(z0 / 0.02, 0, 1) / sum; plan[s] = { dz: Math.min(push(phi), FOREARM.most), phi, w };
+    }
+    const L = plan.left!, R = plan.right!, mid = (s: Side) => wpos(B(`${s}MiddleProximal`) ?? B(`${s}Hand`)!), near = clamp((FOREARM.far - mid("left").distanceTo(mid("right"))) / (FOREARM.far - FOREARM.near), 0, 1);
+    // juntas, avanzan lo mismo; una que toca la cara o cuelga no se arrastra
+    const zl = L.dz * L.w, zr = R.dz * R.w, both = Math.max(zl, zr); L.dz = zl + (both - zl) * near * (L.w > 0 ? 1 : 0); R.dz = zr + (both - zr) * near * (R.w > 0 ? 1 : 0);
+    for (const s of ["left", "right"] as Side[]) {
+      const x = plan[s]!; if (x.dz < 5e-4 && Math.abs(x.phi) < 1e-3) continue; const ua = B(`${s}UpperArm`)!, hd = B(`${s}Hand`)!, hq = wquat(hd);
+      moveHand(s, new THREE.Vector3(0, 0, x.dz), hq, 0); const ax = wpos(hd).sub(wpos(ua)).normalize(); rotW(ua, new THREE.Quaternion().setFromAxisAngle(ax, x.phi * x.w)); setWorldQ(hd, hq);
+    }
+  };
   const reachDbg: Record<Side, { dx: number; cTip?: number[]; gTip?: number[] | null; lift?: number } | null> = { left: null, right: null };
   const reach = (pose: RigPose) => {
     if (!reachOn) return;
@@ -493,6 +536,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       moveHand(side, delta, hq, turnW);
     }
     if (pose.hands && pose.hands.w > 1e-3 && !base) joinHands(pose, pose.hands);
+    if (forearms) clearForearms(pose);
   };
 
   // ---------------------------------------------------------------- mano base (I7)
@@ -657,6 +701,9 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     /** pose del rig de este frame (el reproductor de Look up la entrega ya interpolada); null: sin seña */
     setSignPose(p: RigPose | null) { extPose = p; },
     setIdle(on: boolean) { idleOn = on; },
+    /** los antebrazos pasan por delante de la ropa (D-I8-70) */
+    setForearms(on: boolean) { forearms = on; },
+    get forearmSize() { return armR; },
     get idleWeight() { return idleW; },
     /** avanza `dt` segundos y escribe huesos y blendshapes */
     update(dt: number) {

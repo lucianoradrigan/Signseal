@@ -36,6 +36,7 @@ node tools/audit/revision.mjs lista       # qué señas debe revisar una persona
 node tools/audit/fluidez.mjs --desglose   # fps con la tarjeta gráfica, con el build abierto en 4173 (~2 min); se detiene si otro programa la ocupa
 node tools/audit/cargador.mjs auditoria_malla.ts matriz    # malla de los avatares (T15); también extremas, medidas, defectos, giro… (~1,5 min todo); el uso está al inicio del archivo
 node tools/audit/cargador.mjs candidato.ts comparar   # avatar anterior contra activo en todo el catálogo (~2 min); con `mirar salida.jpg "man@antes S en:rightHand:0.2:45"`, imágenes sueltas; con `manos pharmacist`, si las dos manos se tocan o se atraviesan (~1 min)
+node tools/audit/cargador.mjs antebrazo.ts <salida.json> 0   # antebrazos metidos en el cuerpo, sin y con el arreglo (D-I8-70, ~50 s); `antebrazo_lamina.ts <carpeta> man son` los dibuja. Encendido solo en Text to ASL
 node tools/audit/validar_glb.mjs          # validador de Khronos sobre los GLB activos, o los que se le pasen
 node ml/capturas.mjs despues              # pantallas de práctica en cuatro tamaños, con cámara sintética y `pnpm dev` abierto (~1,5 min); en ml/registro/capturas/ (fuera de git)
 node ml/capturas.mjs <carpeta> --estados    # los estados de la cámara (/dev/stage) sobre blanco, negro y detalle (~15 s)

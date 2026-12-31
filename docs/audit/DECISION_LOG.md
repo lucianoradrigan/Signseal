@@ -2251,3 +2251,13 @@ Resultado:
 5. **FINISH** ya no sale con never (G76) ni con un tiempo que sigue: "for ten years", "how long have you" (G77). G77 queda por confirmar.
 6. **"Here is your book" y "this big"** no usan HERE ni THIS: es otro sentido.
 7. **Banco de trabajo:** 128 oraciones cambian de respuesta, cada una con su fuente en la nota. Que ahora pase entero no mide calidad: se ajustó a las reglas nuevas. `reserva.json` y `medicion_ciclo.json` no se volvieron a correr.
+
+## D-I8-70 — El antebrazo no desaparece dentro del cuerpo (2026-12-31)
+
+1. **Qué se vio.** En SON, el antebrazo izquierdo de Man se metía en la camisa y solo salía la mano. El controlador aparta de la ropa la mano, y solo con ciertos pasos; el antebrazo no lo revisaba nadie.
+2. **Cuánto pasa** (`antebrazo.ts`, 2 021 clips; tapado = un quinto del antebrazo entero bajo la ropa en más de 5 % de los cuadros): 493 palabras en Woman y 274 en Man.
+3. **Arreglo** (`clearForearms`, en `controller.ts`): se abre el codo hasta 50° alrededor de la recta hombro–muñeca y la muñeca avanza lo que falte, 14 cm como mucho. Manos juntas avanzan juntas; la que toca la cara o cuelga no se mueve.
+4. **Resultado:** quedan 23 en Woman y 1 en Man; ninguna empeora. Con más margen se abrían codos en señas que ya se veían bien (CREDIT CARD, PAPER).
+5. **Solo está encendido en Text to ASL (Draft)**, con `setForearms`. En Words, Numbers y Look up nada cambia.
+6. **Antes de llevarlo a Words** (banco con `SIGNSEAL_ANTEBRAZOS=1`): dejan de fallar `en_tronco` 12 en Woman y 11 en Man; empiezan a fallar `salto` 3 y 6 (construction worker, lamb, movie theater, sightseeing…), `contacto_cara` 2 y `contacto_manos` 1 en Woman. Hay que resolver esas primero.
+7. **Queda:** al final de SON en Man, el antebrazo derecho tapa en parte la mano izquierda.

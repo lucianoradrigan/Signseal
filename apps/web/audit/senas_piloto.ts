@@ -25,7 +25,7 @@ export default async function (pide: string[]) {
       console.log(`${t.id}: ${largo} cuadros de seña, desde ${a}; manos ${dos.map((x) => x.toFixed(2)).join(" ")}`);
       for (let k = 0; k < N; k++) {
         const i = seg.start + Math.round(((largo - 1) * (k + 0.3)) / (N - 0.4)), poses = plan.sequence.poses.slice(Math.max(0, i - 8), i + 1), lado = dos[1] >= dos[0] ? "right" as const : "left" as const;
-        for (const [n, q, v] of [["1", "woman", "cuerpo"], ["2", "man", "cuerpo"], ["3", "woman", vista]] as const) tomas.push({ f: `${t.id}.${n}.${k}.png`, t: { url: PILOT_SIGNERS[q], poses, vista: v, lado, W, H } });
+        for (const [n, q, v] of [["1", "woman", "cuerpo"], ["2", "man", "cuerpo"], ["3", "woman", vista]] as const) tomas.push({ f: `${t.id}.${n}.${k}.png`, t: { brazos: true, url: PILOT_SIGNERS[q], poses, vista: v, lado, W, H } });
         video.push(() => correr(FF, ["-v", "error", "-y", "-ss", (Math.min(a + i - seg.start, t.n - 2) / fps).toFixed(3), "-i", path.join(TMP, `${t.id}.mp4`), "-frames:v", "1", "-vf", `scale=-2:${H},crop=${W}:${H}`, "-threads", "1", path.join(dir, `${t.id}.0.${k}.png`)]));
       }
     }
