@@ -34,6 +34,7 @@ test("texto libre: palabra por palabra, faltantes y límites", async ({ page }) 
   await abrir(page); const escribe = async (t: string) => { await page.getByTestId("sentence-input").fill(t); await page.getByTestId("sentence-go").click(); };
   await escribe("The spaceship eats"); await expect(page.getByTestId("word-by-word")).toContainText("not ASL grammar");
   await expect(page.locator('[data-word="spaceship"]')).toContainText("No sign in SignSeal yet");
+  const store = page.waitForRequest(/gqLwL33hXKg_03220/); await escribe("I need to go to the store"); await store; await expect(page.getByTestId("gloss")).toContainText("STORE");      // su propia seña, no la de SHOP
   await escribe("My son is hungry. Do you want help? My name is Sara. I am tired."); await expect(page.getByTestId("cut")).toBeVisible();
   await page.getByTestId("pick-1").click(); await expect(page.getByTestId("gloss")).toContainText("HELP");
   await expect(page.getByTestId("sentence-input")).toHaveAttribute("maxlength", "200");

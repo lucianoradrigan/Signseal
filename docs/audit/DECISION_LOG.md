@@ -2189,6 +2189,7 @@ Pedido por la persona, en la rama `sentences-piloto`. **Todo es "Draft": nadie q
 5. **Candidatas sin activar:** YOU, YOUR, WE, HE/SHE/IT, MY y NOT, en `avatars/private/sentences/` (fuera de git). NOT usa `depth` y `face` para llegar bajo el mentón.
 6. **Lo que se ve mal:** las cejas apenas se mueven en estos GLB; LEARN no llega a la frente; en YOU el índice se ve poco estirado; TOMORROW se aparta de la mejilla; NAME y el deletreo quedan más bajos que en el video.
 7. **`SignPlayer`** acepta `sequence`, opcional: sin ella se comporta igual que antes.
+8. **STORE salía como SHOP (2026-12-31):** la persona vio que "store" parecía BUY. El léxico tiene "store" como variante de SHOP y tapaba la seña propia. En el piloto, la seña que se llama como la palabra va primero (`pilotIndex`). Son 14 palabras: dad, food, mom, grandpa, grandma, store, alligator, present, goodbye, repeat, broken, debit card, spirit y vaccine. **Look up sigue igual:** cambiarlo es decisión de la persona.
 
 ## Umbrales
 
