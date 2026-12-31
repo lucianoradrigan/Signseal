@@ -2,7 +2,7 @@
  * Draft (Text to ASL): palabras inglesas con varios sentidos (G67). `SENSES`: el que muestra el clip de SignSeal, mirado en su video. `otherSense`: por las palabras
  * de al lado, ¿aquí es otro? Si lo es, la seña no se muestra como correcta. Lo que no se puede saber por el contexto lleva un aviso.
  */
-import { ADJ, ARTICLE, BE, DEMO, DO, NEGATIVE, POSSESSIVE, SUBJECT, verbOf, WAS } from "@/lib/englishWords";
+import { ADJ, ARTICLE, BE, DEMO, DO, NEGATIVE, NUMBER, POSSESSIVE, SUBJECT, VERB, verbOf, WAS } from "@/lib/englishWords";
 
 export const SENSES: Record<string, string> = {
   like: "to enjoy something", right: "correct", light: "light from a lamp", kind: "caring", mean: "cruel", watch: "a wristwatch", run: "to move fast on foot", park: "the place with trees", present: "now", fall: "the season",
@@ -28,21 +28,22 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
     case "time": return at(p, "no", "have", "enough", "more", "any", "free", "much", "first", "last", "next", "every", "each", "good", "great", "long", "hard", "some", "a") && !at(x, "is") ? "the time on a clock" : null;
     case "look": return at(x, ADJ, "like") || (at(x, "so", "very", "really", "too") && at(i + 2, ADJ)) ? "looking with the eyes" : null;
     case "can": return at(p, ARTICLE, "trash", "garbage", "soda") || (at(x, "of") && !at(p, SUBJECT)) ? "being able to" : null;
-    case "like": other = be && !at(p, "not", "really") || at(p, "look", "looks", "looked", "sound", "sounds", "feel", "feels", "smell", "smells", "taste", "tastes", "something", "just", "more", "acts") || (p > 0 && !at(p, SUBJECT, DO, NEGATIVE, BE, WAS, "to") && !!verbOf(W[p]) && verbOf(W[p])!.how !== "ing" && at(x, ARTICLE, POSSESSIVE, "this", "that", "me", "him")); break;
+    case "like": other = be && !at(p, "not", "really") || at(p, "look", "looks", "looked", "sound", "sounds", "feel", "feels", "smell", "smells", "taste", "tastes", "something", "just", "more", "acts") || (at(0, "what") && (end || at(x, "today", "now", "tomorrow", "in", "at")) && !W.some((y) => DO.has(y) || y === "would")) || (p > 0 && !at(p, SUBJECT, DO, NEGATIVE, BE, WAS, "to") && !!verbOf(W[p]) && verbOf(W[p])!.how !== "ing" && at(x, ARTICLE, POSSESSIVE, "this", "that", "me", "him")); break;
     case "right": other = at(x, "now", "here", "there", "side", "hand", "after", "before", "away", "turn", "foot", "arm", "leg", "eye") || at(p, "turn", "the", "your", "my", "on", "go") && !at(x, "answer", "word", "way", "one", "sign", "time") || w === "rights"; break;
     case "light": other = at(x, "blue", "green", "brown", "pink", "gray", "grey", "red", "yellow", "purple", "lunch", "breakfast", "dinner", "meal", "rain", "bag", "box", "jacket") || at(p, "very", "so", "too", "really", "not") || (at(p, BE, WAS, "'s") && end) || (verb && w !== "lights"); break;
     case "kind": other = at(x, "of") || w === "kinds" || at(p, "what", "which", "any", "some", "this") ; break;
     case "mean": other = !(be && !at(p - 1, "what")) && (verb || w === "means" || w === "meant" || (end && !be) || !at(p, ARTICLE, "so", "very", "really", "too")); if (at(p, ARTICLE, "so", "very", "really", "too") || (be && !verb)) other = false; if (at(p, "not") && !at(p - 1, BE, WAS, "'s")) other = true; break;
     case "watch": other = verb || w === "watched" || w === "watching" || (i === 0 && !at(x, BE)); break;
-    case "run": other = at(x, "out", "a") && at(i + 2, "of", "business", "company", "store", "school", "restaurant", "small", "big") || at(x, "into", "the") && at(i + 2, "company", "business", "store", "office", "program"); break;
+    case "run": other = at(x, "out") || at(x, "a") && at(i + 2, "business", "company", "store", "school", "restaurant", "small", "big") || at(x, "into", "the") && at(i + 2, "company", "business", "store", "office", "program"); break;
     case "park": other = verb || w === "parked" || w === "parking" && !at(x, "lot"); break;
     case "present": other = det && !at(x, "time", "moment") && !(at(p, "the") && W.some((y) => y === "past" || y === "future")) || w === "presents" || w === "presented" || at(p, "birthday", "christmas", "nice", "wedding") || verb; break;
     case "fall": other = verb && !at(p, "and") || w === "fell" || w === "falling" || w === "fallen" || w === "falls" || at(x, "down", "asleep", "off", "in", "over") && !at(p, "last", "next", "this", "the", "every"); break;
     case "may": return null;
     case "call": other = !(at(x, "over") || at(i + 2, "over")); break;
+    case "hard": other = p >= 0 && !be && (VERB.has(W[p]) || !!verbOf(W[p])) && !at(p, "be", "become", "look", "looks", "get", "gets", "got", "find", "found", "feel", "feels") || at(p, "so", "too", "very", "really") && i > 1 && (VERB.has(W[p - 1]) || !!verbOf(W[p - 1])) && !at(p - 1, BE, WAS, "'s"); break;
     case "play": other = at(p, ARTICLE) || at(x, MUSIC) || at(x, ARTICLE, POSSESSIVE) && at(i + 2, MUSIC); break;
     case "break": other = det || at(p, "lunch", "spring", "coffee", "winter", "take"); break;
-    case "leave": other = /^(leave|left|leaving)$/.test(w) && at(x, "my", "your", "his", "her", "the", "it", "me", "them", "a") && (W.slice(x).some((y) => ["at", "in", "on", "alone", "there", "here", "open"].includes(y))) || (w === "left" && (at(p, "turn", "the", "my", "your", "on", "go") || at(x, "hand", "side", "foot", "arm"))) || w === "leaves" && (at(p, ARTICLE, POSSESSIVE, "many", "some", "of", "the", ADJ) || end && !at(p, SUBJECT)); break;
+    case "leave": other = /^(leave|left|leaving)$/.test(w) && at(x, "my", "your", "his", "her", "their", "our", "the", "it", "me", "them", "a") && (W.slice(x).some((y) => ["at", "in", "on", "alone", "there", "here", "open"].includes(y))) || (w === "left" && (at(p, "turn", "the", "my", "your", "on", "go") || at(x, "hand", "side", "foot", "arm"))) || w === "left" && !at(p, SUBJECT, "have", "has", "already", "just") && (end || at(x, "until", "till", "before", "in", "on", "for")) && W.slice(0, p).some((y) => NUMBER.has(y) || /^\d+$/.test(y) || ["there", "have", "has", "any", "no", "some", "much", "many"].includes(y)) || w === "leaves" && (at(p, ARTICLE, POSSESSIVE, "many", "some", "of", "the", ADJ) || end && !at(p, SUBJECT)); break;
     case "cold": other = at(p, ARTICLE) && (end || at(x, "and", "today", "so", "because", "this", "last")); break;
     case "book": other = verb && !at(p, "and") && at(x, ARTICLE, POSSESSIVE) || w === "booked" || w === "booking"; break;
     case "fine": other = at(p, ARTICLE, "parking", "library"); break;

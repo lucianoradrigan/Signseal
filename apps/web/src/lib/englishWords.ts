@@ -32,7 +32,7 @@ export const TOWARD = set("go come give send talk listen speak drive fly walk ru
 /** lugares que en inglés llevan varias palabras */
 export const PLACES = ["in front of", "on top of", "next to", "close to", "in the middle of", "across from", "in back of"];
 /** preposición que va dentro del verbo */
-export const INSIDE: Record<string, string> = { look: "at", listen: "to", wait: "for", talk: "to with", ask: "for", pay: "for", laugh: "at", yell: "at", point: "at", stare: "at", search: "for", chat: "with", stay: "at", arrive: "at in", get: "on off in out", put: "on in", take: "off", turn: "on off", think: "of about", dream: "of about", smile: "at", care: "about for", apply: "for", call: "from", fly: "from" };
+export const INSIDE: Record<string, string> = { look: "at", listen: "to", wait: "for", talk: "to with", ask: "for", pay: "for", laugh: "at", yell: "at", point: "at", stare: "at", search: "for", chat: "with", arrive: "at in", get: "on off in out", put: "on in", take: "off", turn: "on off", think: "of about", dream: "of about", smile: "at", care: "about for", apply: "for", call: "from", fly: "from" };
 
 const VERBS = `accept add agree allow apologize apply argue arrive ask bake be become begin believe belong bike bite blow borrow break bring brush build burn buy call camp cancel care carry catch celebrate change chat check choose clean climb close
  come communicate compare complain continue cook copy cost cough count cry cut dance decide deliver depend describe die disappear disagree discuss dive do draw dream drink drive drop earn eat email end enjoy enter exercise explain fail fall feed feel
@@ -57,7 +57,7 @@ export function verbOf(w: string): { base: string; how: "past" | "ing" | "s" } |
   const pick = (c: string[]) => c.find((x) => VERB.has(x));
   if (/ing$/.test(w)) { const r = w.slice(0, -3), b = pick([r, `${r}e`, r.replace(/(.)\1$/, "$1")]); return b ? { base: b, how: "ing" } : null; }
   if (/ed$/.test(w)) { const r = w.slice(0, -2), b = pick([r, `${r}e`, r.replace(/i$/, "y"), r.replace(/(.)\1$/, "$1")]); return b ? { base: b, how: "past" } : null; }
-  if (/s$/.test(w) && !ALWAYS_S.has(w)) { const b = pick([w.slice(0, -1), w.slice(0, -2), w.replace(/ies$/, "y")]); return b ? { base: b, how: "s" } : null; }
+  if (/s$/.test(w) && !ALWAYS_S.has(w)) { const b = pick([w.slice(0, -1), ...(/(s|x|z|ch|sh|o)es$/.test(w) ? [w.slice(0, -2)] : []), w.replace(/ies$/, "y")]); return b ? { base: b, how: "s" } : null; }
   return null;
 }
 /** el singular de un plural, o null */
