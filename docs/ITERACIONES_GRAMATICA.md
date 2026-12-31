@@ -24,6 +24,7 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 | 7 | 7, 9, 12 y 13 (that, must not, edad, when, direcciones) | 284 de 284; 170 oraciones propias miradas una por una: 12 fallos | 295 de 295 | Dos rondas seguidas sin un tipo nuevo |
 | 8 | 5, 7, 12, 13 y 16 (fechas, hasta dónde niega la cabeza, deletreo, before) | 295 de 295; ronda 5A: 16 de 20 y 5B: 15 de 20, con 7 tipos nuevos | 335 de 335 | Dos rondas seguidas sin un tipo nuevo |
 | 9 | 5, 7, 13 y 16 (by con fecha, it, sentidos de leave, work y one) | 335 de 335; 80 oraciones propias: 1 fallo; ronda 6A: 19 de 20, sin tipos nuevos; 6B: 14 de 20, con 1 tipo nuevo | 375 de 375 | Dos rondas seguidas sin un tipo nuevo |
+| 10 | 4, 7, 9, 15 y 16 (must para suponer, it takes, about to, frases hechas) | 375 de 375; ronda 7A: 13 de 20, con 1 tipo nuevo; 7B: 18 de 20, sin tipos nuevos; 80 oraciones propias: 7 detalles | 421 de 421 | Dos rondas seguidas sin un tipo nuevo |
 
 **Reserva:** SHA-256 `2f5ebdd4a105a2440106113507883ca04d79aa93faecfa6ea8374247f44dd220`, tal como la entregó el subagente. No se abre ni se ejecuta hasta el final.
 
