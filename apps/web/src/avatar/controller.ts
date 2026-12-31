@@ -75,7 +75,7 @@ const tv = (k: Track) => k.from + (k.to - k.from) * ease(k.dur > 0 ? k.t / k.dur
 const SOLID = ["ThumbProximal", "ThumbDistal", "IndexIntermediate", "MiddleIntermediate", "RingIntermediate", "LittleIntermediate"];
 /** a esta distancia (m del contrato) entre dos puntos cualesquiera, las manos van juntas */
 const TOGETHER = { near: 0.12, far: 0.22, at: ["Hand", "IndexProximal", "LittleProximal", "ThumbTip", "IndexTip", "MiddleTip", "LittleTip"] };
-export const REALISM = { travel: 1, spare: 0.03, room: 0.04, most: 0.2 };
+export const REALISM = { travel: 1, spare: 0.03, room: 0.04, most: 0.2, aim: 0.96 };
 
 export function createAvatarController(model: AslModel, opts: ControllerOpts = {}) {
   const log = opts.log ?? ((m: string) => console.warn(`[avatar] ${m}`));
@@ -748,9 +748,9 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       };
       const antes = recorre();
       // solo la altura que falta: el ancho perdido no se compensa con altura. Si van juntas, la corrección es la misma para las dos: la menor, para que ninguna se pase
-      for (const [k, H] of antes) { const g = Math.min(...H.map(({ ax, ay, V, vy }) => (Math.hypot(ax, ay) < (1 - REALISM.spare) * V ? clamp((Math.min(vy, Math.sqrt(Math.max(0, V * V - ax * ax))) - ay) / vy, 0, REALISM.most) : 0))); if (H.length && g > 0) travel.set(k, g * REALISM.travel); }
+      for (const [k, H] of antes) { const g = Math.min(...H.map(({ ax, ay, V, vy }) => (Math.hypot(ax, ay) < (REALISM.aim - REALISM.spare) * V ? clamp((Math.min(vy, Math.sqrt(Math.max(0, (REALISM.aim * V) ** 2 - ax * ax))) - ay) / vy, 0, REALISM.most) : 0))); if (H.length && g > 0) travel.set(k, g * REALISM.travel); }
       // se vuelve a medir: si con lo añadido alguna se pasa del video, se añade menos
-      if (travel.size) for (const [k, H] of recorre()) { const g = travel.get(k); if (!g) continue; travel.set(k, g * Math.min(1, ...H.map((h, i) => { const h0 = Math.hypot(antes.get(k)![i].ax, antes.get(k)![i].ay), h1 = Math.hypot(h.ax, h.ay); return h1 > h.V ? clamp((h.V - h0) / Math.max(1e-6, h1 - h0), 0, 1) : 1; }))); }
+      if (travel.size) for (const [k, H] of recorre()) { const g = travel.get(k); if (!g) continue; travel.set(k, g * Math.min(1, ...H.map((h, i) => { const h0 = Math.hypot(antes.get(k)![i].ax, antes.get(k)![i].ay), h1 = Math.hypot(h.ax, h.ay); return h1 > REALISM.aim * h.V ? clamp((REALISM.aim * h.V - h0) / Math.max(1e-6, h1 - h0), 0, 1) : 1; }))); }
       extPose = null;
     },
     /** los antebrazos pasan por delante de la ropa (D-I8-70) */

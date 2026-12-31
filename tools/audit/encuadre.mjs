@@ -31,6 +31,6 @@ const lex = manos.filter((m) => m.lexico), res = {
   eje_grados: r4(Math.max(...R.map((r) => r.eje))), trazo: Object.fromEntries(Object.entries(Object.assign({}, ...R.map((r) => r.trazo))).map(([k, v]) => [k, r4(v)])), alto_que_ocupa: r4(R.reduce((a, r) => a + r.ocupa, 0) / N),
   manos: { una: manos.filter((m) => m.usa.length === 1).length, dos: manos.filter((m) => m.usa.length === 2).length, en_asllex: lex.length, coinciden: lex.filter((m) => m.usa.length === m.lexico).length, una_aqui_dos_alli: lex.filter((m) => m.usa.length < m.lexico).map((m) => m.id), dos_aqui_una_alli: lex.filter((m) => m.usa.length > m.lexico).length },
 };
-if (todo && !antes) writeFileSync(path.join(RAIZ, process.env.SIGNSEAL_AVATARES === "r1" ? "tools/audit/out/r1/encuadre.json" : process.env.SIGNSEAL_AVATARES === "antes" ? "tools/audit/out/t15/encuadre.json" : "docs/audit/encuadre_zoom.json"), `${JSON.stringify(res, null, 1)}\n`);
+if (todo && !antes) writeFileSync(path.join(RAIZ, process.env.SIGNSEAL_AVATARES === "r2" ? "tools/audit/out/r2/encuadre.json" : process.env.SIGNSEAL_AVATARES === "antes" ? "tools/audit/out/t15/encuadre.json" : "docs/audit/encuadre_zoom.json"), `${JSON.stringify(res, null, 1)}\n`);
 console.log(JSON.stringify({ ...res, manos: { ...res.manos, una_aqui_dos_alli: `${res.manos.una_aqui_dos_alli.length}: ${res.manos.una_aqui_dos_alli.slice(0, 12).join(", ")}` } }, null, 1));
 if (!antes && (res.fuera || res.eje_grados > 2)) process.exitCode = 1;

@@ -12,12 +12,13 @@ import { useDatos } from "@/lib/catalog";
 import type { AlphaEntry } from "@/lib/clips";
 import { type AslSentence, type EnglishWord, MAX_CHARS, MAX_SENTENCES, type Preset, RULES, type Status, translate } from "@/lib/englishToAsl";
 import { usePlatformSigns } from "@/lib/lifeprint";
-import { BLIND, type Brows, finder, loadFrames, loadTakes, PILOT, PILOT_SIGNERS, type Take, takeClip, unitsOf } from "@/lib/pilot";
+import { BLIND, type Brows, finder, loadFrames, loadTakes, PILOT, pilotSigners, type Take, takeClip, unitsOf } from "@/lib/pilot";
 import { loadClipLib } from "@/lib/playerPoses";
 import { browsOnly, buildSentence, capturedSentence } from "@/lib/sentence";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 
+const SIGNERS = pilotSigners();
 /** cada estado con su nombre y su ícono: no se distinguen solo por el color */
 const LOOK: Record<Status, { label: string; icon: LucideIcon; tone: string }> = {
   signed: { label: "Signed", icon: Check, tone: "text-success-ink" }, changed: { label: "Basic form", icon: Shuffle, tone: "text-brand-900" }, moved: { label: "Moved", icon: ArrowLeftRight, tone: "text-brand-900" },
@@ -76,8 +77,8 @@ export default function DevSentences() {
           <p className="min-h-8" data-testid="face-now">{face ? <Badge>{FACE[face.preset]}</Badge> : <span className="text-sm text-muted">Neutral face</span>}{!!s.marks.length && <span className="ml-2 text-sm text-muted">On Man the eyebrows are hard to see, so this text says what they do.</span>}</p>
           {/* `key`: el lienzo del reproductor toma su ancho al crearse */}
           <div className={cn("grid gap-6", compare && "lg:grid-cols-2")}>
-            <div className="min-w-0 space-y-2">{compare && <h2 className="text-heading">Built from the dictionary</h2>}<SignPlayer key={compare ? "half" : "full"} clips={plan.data.sequence.clips} sequence={plan.data.sequence} mirrored={mirrored} onClip={setClip} noVideo signers={PILOT_SIGNERS} /></div>
-            {compare && captured.data && <div className="min-w-0 space-y-2" data-testid="captured"><h2 className="text-heading">Captured from the video</h2><SignPlayer clips={captured.data.clips} sequence={captured.data} mirrored={mirrored} noVideo signers={PILOT_SIGNERS} /></div>}
+            <div className="min-w-0 space-y-2">{compare && <h2 className="text-heading">Built from the dictionary</h2>}<SignPlayer key={compare ? "half" : "full"} clips={plan.data.sequence.clips} sequence={plan.data.sequence} mirrored={mirrored} onClip={setClip} noVideo signers={SIGNERS} /></div>
+            {compare && captured.data && <div className="min-w-0 space-y-2" data-testid="captured"><h2 className="text-heading">Captured from the video</h2><SignPlayer clips={captured.data.clips} sequence={captured.data} mirrored={mirrored} noVideo signers={SIGNERS} /></div>}
           </div>
           {compare && captured.isError && <Notice role="alert" tone="rose">Couldn't load the captured sentence.</Notice>}
           {take && <Button variant="outline" aria-pressed={compare} onClick={() => setCompare((c) => !c)} data-testid="compare-sentence">{compare ? "Stop comparing" : "Compare with the video"}</Button>}
@@ -184,7 +185,7 @@ function BlindTest() {
         <div className="space-y-3">
           <p role="status">Clip {n + 1} of {BLIND.length}</p>
           {seq.isError && <Notice role="alert" tone="rose">Couldn't load this clip.</Notice>}
-          {seq.data && <SignPlayer key={n} clips={seq.data.clips} sequence={seq.data} mirrored={mirrored} noVideo signers={PILOT_SIGNERS} />}
+          {seq.data && <SignPlayer key={n} clips={seq.data.clips} sequence={seq.data} mirrored={mirrored} noVideo signers={SIGNERS} />}
           <div className="flex flex-wrap gap-2">{(Object.keys(BROWS) as Brows[]).map((b) => <Button key={b} variant="outline" disabled={!seq.data} onClick={() => void say(b)} data-testid={`blind-${b}`}>{BROWS[b]}</Button>)}</div>
         </div>
       )}

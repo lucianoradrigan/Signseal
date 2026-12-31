@@ -2311,3 +2311,13 @@ Escrito a las 14:21, antes de medir ningún cambio (ya se había dibujado una pr
 7. **Presupuesto.** Hasta 60 000 triángulos por avatar, 6 MB por archivo y no más de 10 % menos cuadros por segundo.
 8. **A la vista.** Cada cambio se mira antes y después en los dos avatares, de frente y a 45°. Si no mejora a la vista, se quita aunque los números suban, y se anota en `docs/AVATARES_ITERACIONES.md`.
 9. **Muestra fija.** 40 palabras, las 26 letras y las 6 oraciones del piloto. Las palabras, en `tools/audit/realismo_muestra.json`.
+
+## D-I8-73 · Cierre de los avatares de realismo: un solo par, límite del recorrido, barba y voto (2026-12-31, 19:32)
+
+Escrito antes del sorteo y del voto.
+
+1. **Un solo par.** `avatar_asl_{mujer,hombre}_r2.glb` son los `_r1` más las cejas de las copias de las oraciones (D-SEN-03) y la barba de Man retirada. Con `?realismo=1` los usan todas las páginas, también `/dev/sentences`. Vale si las 52 expresiones son iguales a las de las copias (menos de 0,001 mm) y manos, ropa y texturas son iguales byte a byte a las de `_r1`.
+2. **Recorrido.** Ninguna seña que estaba en 1,21 o menos puede pasarlo, sin excepciones por palabra y sin mover el límite. Causa: el video se medía respecto de los hombros de cada cuadro y, si el tronco se mueve, sale un recorrido que la mano no hizo. Ahora vale la menor de dos medidas (hombros de cada cuadro y sitio habitual) y la corrección se detiene en el 96 % del video.
+3. **Barba.** Se conserva solo si ninguna seña que se ve empieza a fallar, ninguna que toca la cara deja de tocarla y a la vista la cara no empeora.
+4. **Voto.** 20 comparaciones, 10 por avatar. Entran las palabras que se ven, con video en esta máquina, en las que cambió el movimiento: el recorrido total o el vertical cambia 0,02 o más respecto de los avatares de hoy. Se toman las 10 con menor SHA-256 de `voto1:<avatar>:<palabra>`, sin repetir palabra entre los dos. Ninguna se cambia por otra por cómo se ve.
+5. **Regla del voto.** Se propone activar si la persona prefiere la nueva en 12 o más y la anterior en 4 o menos. «Iguales» no suma a ninguna. La primera respuesta de cada comparación es la que cuenta.

@@ -1,0 +1,90 @@
+{
+ "_": "Tanda del voto a ciegas (D-I8-73). La escribe sorteo_voto.py; no cambiarla a mano",
+ "id": "voto1",
+ "regla": {
+  "nueva_al_menos": 12,
+  "anterior_como_mucho": 4
+ },
+ "pares": [
+  {
+   "word": "country",
+   "avatar": "woman"
+  },
+  {
+   "word": "throw up",
+   "avatar": "woman"
+  },
+  {
+   "word": "broken",
+   "avatar": "woman"
+  },
+  {
+   "word": "magazine",
+   "avatar": "woman"
+  },
+  {
+   "word": "many",
+   "avatar": "woman"
+  },
+  {
+   "word": "give",
+   "avatar": "woman"
+  },
+  {
+   "word": "scissors",
+   "avatar": "woman"
+  },
+  {
+   "word": "tie",
+   "avatar": "woman"
+  },
+  {
+   "word": "contractor",
+   "avatar": "woman"
+  },
+  {
+   "word": "cross country skiing",
+   "avatar": "woman"
+  },
+  {
+   "word": "dishes",
+   "avatar": "man"
+  },
+  {
+   "word": "disgusted",
+   "avatar": "man"
+  },
+  {
+   "word": "fun facts",
+   "avatar": "man"
+  },
+  {
+   "word": "administrator",
+   "avatar": "man"
+  },
+  {
+   "word": "knit",
+   "avatar": "man"
+  },
+  {
+   "word": "oregon",
+   "avatar": "man"
+  },
+  {
+   "word": "tea",
+   "avatar": "man"
+  },
+  {
+   "word": "best friend",
+   "avatar": "man"
+  },
+  {
+   "word": "japan",
+   "avatar": "man"
+  },
+  {
+   "word": "student",
+   "avatar": "man"
+  }
+ ]
+}

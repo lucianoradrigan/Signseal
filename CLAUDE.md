@@ -118,7 +118,7 @@ node tools/audit/cargador.mjs numeros_camara.ts   # acierto de los números con 
 - `videoPoses` tiene pasos de limpieza **apagados a propósito** (`VIDEO_STEPS`, D-I8-25); solo los encienden, una por una, las palabras de los lotes (`steps` en
   `private/i8/palabras/ajustadas.json`). `SIGNSEAL_CAMINO=suave,profundidad` los enciende solo en el banco.
 - `SIGNSEAL_AVATARES=antes` hace que el banco (`fidelidad.mjs`, `deletreo.mjs`, `encuadre.mjs`, `auditoria_malla.ts`) mida los avatares anteriores a D-I8-69 y escriba en `tools/audit/out/t15/`, no en `docs/audit/`.
-- `SIGNSEAL_AVATARES=r1` mide los avatares de realismo: `fidelidad.mjs` exige `--json` fuera de `docs/audit`; `deletreo.mjs` y `encuadre.mjs` escriben en `tools/audit/out/r1/`. `SIGNSEAL_REAL='{"travel":0}'` prueba otros valores de `REALISM`.
+- `SIGNSEAL_AVATARES=r2` mide los avatares de realismo: `fidelidad.mjs` exige `--json` fuera de `docs/audit`; `deletreo.mjs` y `encuadre.mjs` escriben en `tools/audit/out/r2/`. `SIGNSEAL_REAL='{"travel":0}'` prueba otros valores de `REALISM`.
 - El controlador mide la nariz, el mentón y la piel de la cara en el GLB, y con eso coloca las manos: 2 mm en la barba cambian señas. Tras tocar una malla, `candidato.ts comparar`.
 - `apps/web/.artifacts` tiene enlaces de directorio a la release: escribir ahí modifica la release.
 - `pnpm build` copia `avatars/private/` y los GLB privados a `dist`: ese build no se publica ni se comparte. Lo privado nuevo va siempre bajo `/avatars/private/`: es lo único que se bloquea en la red.

@@ -14,7 +14,7 @@ import type { Conteo } from "./visibles_dibujo";
 export const UV = { mano: 0.5, dedo: 0.25, anchoDedo: 0.17, fuera: 5, cuadros: 0.1, seguidos: 3, hueco: 30, minimo: 40 } as const;
 export type Causa = "tronco" | "cabeza" | "brazo" | "otra_mano" | "dedo_propio" | "dedo_tapado" | "fuera" | "cuelga" | "sin_dato" | "hueco_tronco" | "hueco_cabeza" | "hueco_brazo" | "hueco_manga";
 const LADOS: Lado[] = ["left", "right"], n2 = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-export interface Fila { glosa: string; q: string; n: number; /** cuadros por causa */ causas: Partial<Record<Causa, number>>; /** la racha más larga por causa */ racha: Partial<Record<Causa, number>>; peor: Partial<Record<Causa, number>> }
+export interface Fila { glosa: string; q: string; n: number; /** cuadros por causa */ causas: Partial<Record<Causa, number>>; /** la racha más larga por causa */ racha: Partial<Record<Causa, number>>; peor: Partial<Record<Causa, number>>; /** píxeles de mano que tapa la cabeza (la barba que asoma por la muñeca), en todos los cuadros, y el peor cuadro */ cabeza: [number, number] }
 /** palabras y causa que cuentan: más de un décimo de los cuadros o al menos `seguidos` seguidos */
 export const cuenta = (f: Fila, c: Causa) => (f.causas[c] ?? 0) > UV.cuadros * f.n && (f.racha[c] ?? 0) >= UV.seguidos;
 
@@ -28,8 +28,9 @@ export default async function ([salida, cuales = "0", modo = ""]: string[]) {
         const { serie } = serieDe(a, a.ref), cuadros = Array.from({ length: tr.b - tr.a }, (_, k) => tr.a + k).filter((_, k) => k % 2 === 0);
         for (const q of ["woman", "man"] as const) {
           const C = await pg.evaluate(([u, x]) => window.estudio!.visibles(u as string, x as never), [(modo === "realismo" ? ASL_REALISM : ASL_MODELS)[q], { poses: a.poses, base: a.base, cuadros }] as const) as Conteo[];
-          const f: Fila = { glosa: s.glosa, q, n: cuadros.length, causas: {}, racha: {}, peor: {} }, seg: Partial<Record<Causa, number>> = {}, max: Partial<Record<Causa, number>> = {};
+          const f: Fila = { glosa: s.glosa, q, n: cuadros.length, causas: {}, racha: {}, peor: {}, cabeza: [0, 0] }, seg: Partial<Record<Causa, number>> = {}, max: Partial<Record<Causa, number>> = {};
           const ve = LADOS.map((h) => cuadros.map((t) => !!serie.mano[h][t]?.ok[0])), entre = LADOS.map((_, h) => [ve[h].indexOf(true), ve[h].lastIndexOf(true)]);
+          let mas = 0; C.forEach((c, k) => { const x = c.tapa[0][1] + c.tapa[1][1]; f.cabeza[0] += x; if (x > mas) { mas = x; f.cabeza[1] = cuadros[k]; } });
           C.forEach((c, k) => {
             const hoy = new Set<Causa>(), falta = (x: Causa, v: number) => { hoy.add(x); if (v > (max[x] ?? 0)) { max[x] = v; f.peor[x] = cuadros[k]; } };
             c.hueco.forEach((x, i) => { if (x > UV.hueco) falta((["hueco_tronco", "hueco_cabeza", "hueco_brazo", "hueco_manga"] as const)[i], x); });

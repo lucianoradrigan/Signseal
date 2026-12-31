@@ -1,4 +1,4 @@
-"""Avatares de realismo (D-I8-72): parte de los GLB activos `avatar_asl_{mujer,hombre}_i8.glb` y escribe `avatar_asl_{mujer,hombre}_r1.glb`. No toca ninguno de los anteriores.
+"""Avatares de realismo (D-I8-72): parte de los GLB activos `avatar_asl_{mujer,hombre}_i8.glb` y escribe `avatar_asl_{mujer,hombre}_r2.glb` (los `_r1` son la primera versión, sin barba ni cejas: `--sin barba,cejas`). No toca ninguno de los anteriores.
 La página solo los pide con `?realismo=1`.
 
   /home/seven/asl/.venv/bin/python tools/avatars/avatar_r1.py                 los dos
@@ -11,6 +11,8 @@ Pasos, en este orden (--sin los apaga):
   costados  la ropa vista de lado: donde solo había un promedio liso, el tejido de verdad se dobla hacia el costado y se cierra en una costura, como una prenda
   cara      las gafas y las cejas pintadas en la piel, que se veían dobles: las de verdad ya son malla
   nuca      Man: la tira de camisa que flotaba detrás del cuello y la piel en mosaico
+  barba     Man: la barba sobresalía por delante y asomaba a través de la muñeca (GRASS). Se retira hacia el mentón; el punto más bajo no cambia
+  cejas     más recorrido de cejas, el mismo de las copias del piloto de oraciones (D-SEN-03, `cejas_piloto.py`): así hay un solo par de avatares
   marca     `signseal_realismo`: la app usa con estos GLB la luz y el movimiento de D-I8-72
 """
 import argparse
@@ -27,7 +29,7 @@ from glb_edit import Glb, Malla, lazos, piezas  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[2]
 MODELOS = RAIZ / "apps/web/public/models"
-PASOS = ["huecos", "pelo", "hombros", "costados", "cara", "ojos", "nuca", "marca"]
+PASOS = ["huecos", "pelo", "hombros", "costados", "cara", "ojos", "nuca", "barba", "cejas", "marca"]
 LADOS = ("left", "right")
 DEPURAR = os.environ.get("R1_DEPURAR")   # carpeta donde dejar vistas de comprobación
 unit = lambda v: v / np.linalg.norm(v)
@@ -278,6 +280,39 @@ def costados(g, cuerpo, quien):
     poner_imagen(g, k_img, nuevo)
 
 
+# ------------------------------------------------------------------ barba de Man y cejas de los dos
+BARBA = 0.006   # m que se retira por delante. Con 8 mm LIGHT deja de tocar la cara y con 20, diez señas; retirar más los costados que el centro no mejoraba (D-I8-73)
+
+
+def barba(g):
+    p = next(m for m in g.j["meshes"] if m["primitives"][0].get("targets"))["primitives"][0]; a = p["attributes"]; P, F = g.leer(a["POSITION"]).astype(float), g.leer(p["indices"]).reshape(-1, 3).astype(int); s = np.unique(np.round(P / 1e-5).astype(np.int64), axis=0, return_inverse=True)[1].ravel()
+    k = suave((1.392 - P[:, 1]) / 0.03) * suave((P[:, 2] - 0.09) / 0.045) * suave((0.112 - np.abs(P[:, 0])) / 0.05); Q = P.copy(); Q[:, 2] -= BARBA * k
+    def normales(X):
+        n = np.zeros((s.max() + 1, 3)); nf = np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]])
+        for j in range(3): np.add.at(n, s[F[:, j]], nf)
+        return unit_(n)[s]
+    m = k > 0; N = g.leer(a["NORMAL"]).astype(float); N[m] = unit_(N[m] + normales(Q)[m] - normales(P)[m]); g.poner(a["POSITION"], Q); g.poner(a["NORMAL"], N); print(f"  barba: {m.sum()} puntos, hasta {1000 * (P - Q)[:, 2].max():.1f} mm hacia atrás")
+
+
+CEJAS = {"mujer": (1.6, 2.6), "hombre": (2.1, 1.7)}   # cuánto suben y cuánto bajan (D-SEN-03)
+
+
+def cejas(g, quien):
+    """las mismas cuentas que `cejas_piloto.py`. A Man las cejas le bajan solo 1 mm: bajar se arma con el recorrido de subir, al revés"""
+    m = next(m for m in g.j["meshes"] if m["primitives"][0].get("targets")); nombres = m["extras"]["targetNames"]; sube, baja = CEJAS[quien]
+    for p in m["primitives"]:
+        P = g.leer(p["attributes"]["POSITION"]).astype(float); i = {k: p["targets"][nombres.index(k)]["POSITION"] for k in nombres if k.startswith("brow")}; T = {k: g.leer(x).astype(float) for k, x in i.items()}
+        for k in ("browInnerUp", "browOuterUpLeft", "browOuterUpRight"): g.poner_disperso(i[k], T[k] * sube)
+        for l in ("Left", "Right"):
+            d = T[f"browDown{l}"]
+            if quien == "hombre":
+                sg = np.sign((P[:, 0] * np.linalg.norm(T[f"browOuterUp{l}"], axis=1)).sum()); w = np.clip(0.5 + sg * P[:, 0] / 0.012, 0, 1)[:, None]; dos = T["browInnerUp"] * w + T[f"browOuterUp{l}"]
+                d = d - dos * np.minimum(1, 0.0085 / np.maximum(np.linalg.norm(dos, axis=1, keepdims=True), 1e-9)) * baja
+            else: d = d * baja
+            g.poner_disperso(i[f"browDown{l}"], d)
+    print(f"  cejas: suben {sube} y bajan {baja}")
+
+
 def poner_imagen(g, k, x, calidad=92):
     b = io.BytesIO(); Image.fromarray(np.clip(np.round(x), 0, 255).astype(np.uint8)).save(b, "JPEG", quality=calidad, subsampling=0); i = g.j["images"][g.j["textures"][k]["source"]]; i["mimeType"] = "image/jpeg"; g.trozos[i["bufferView"]] = b.getvalue()
 
@@ -292,6 +327,8 @@ def construir(quien, salida, sin=()):
     if hace("cara"): cara(g, quien)
     if hace("ojos") and quien == "mujer": ojos(g)
     if hace("nuca") and quien == "hombre": nuca(g)
+    if hace("barba") and quien == "hombre": barba(g)
+    if hace("cejas"): cejas(g, quien)
     if hace("marca"): g.j["scenes"][g.j.get("scene", 0)].setdefault("extras", {})["signseal_realismo"] = 1
     cuerpo.guardar(); g.guardar(salida); print("  triángulos", sum(g.j["accessors"][p["indices"]]["count"] // 3 for m in g.j["meshes"] for p in m["primitives"]), "·", round(Path(salida).stat().st_size / 1e6, 2), "MB")
 
@@ -301,5 +338,5 @@ if __name__ == "__main__":
     ap.add_argument("quien", nargs="?", choices=["mujer", "hombre"]); ap.add_argument("--sin", default=""); ap.add_argument("--salida")
     A = ap.parse_args(); sin = [x for x in A.sin.split(",") if x]; assert set(sin) <= set(PASOS), f"pasos: {PASOS}"
     for q in [A.quien] if A.quien else ["mujer", "hombre"]:
-        s = Path(A.salida) if A.salida else MODELOS / f"avatar_asl_{q}_r1.glb"; assert s.name.endswith("_r1.glb") or MODELOS not in s.resolve().parents, "en models/ solo se escriben los *_r1.glb"
+        s = Path(A.salida) if A.salida else MODELOS / f"avatar_asl_{q}_r2.glb"; assert s.name.endswith("_r2.glb") or MODELOS not in s.resolve().parents, "en models/ solo se escriben los *_r2.glb"
         construir(q, s, sin)

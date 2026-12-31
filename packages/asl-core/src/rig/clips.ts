@@ -472,15 +472,16 @@ export function trunkTravel(ps: RigPose[], frames: Float32Array, aspect: number)
   const T = ps.length, P = (t: number, k: number): [number, number] | null => { const i = t * FR_ + k * 4; return frames[i] === frames[i] ? [(frames[i] - 0.5) * aspect, 0.5 - frames[i + 1]] : null; };
   // una mano que toca a la otra no se mueve sola, si esa otra no lleva recorrido
   const cerca = () => { let n = 0, c = 0; for (let t = 0; t < T; t++) { const a = P(t, 0) ?? P(t, 57), b = P(t, 21) ?? P(t, 58), l = P(t, 53), r = P(t, 54); if (!a || !b || !l || !r) continue; const S = Math.hypot(l[0] - r[0], l[1] - r[1]) || 1; if (Math.min((a[1] - l[1]) / S, (b[1] - l[1]) / S) < TRAVEL.floor) continue; n++; if (Math.hypot(a[0] - b[0], a[1] - b[1]) / S < 0.6) c++; } return c > 0.2 * n; };
+  const anchos = Array.from({ length: T }, (_, t) => { const l = P(t, 53), r = P(t, 54); return l && r ? Math.hypot(l[0] - r[0], l[1] - r[1]) : 0; }).filter((x) => x > 0).sort((a, b) => a - b), ancho = anchos[anchos.length >> 1] || 1;
   const manos = ([["left", 0, 57], ["right", 21, 58]] as const).flatMap(([side, h0, pw]) => {
-    const x: number[] = Array(T).fill(NaN), y: number[] = Array(T).fill(NaN), cara: number[] = [];
+    const x: number[] = Array(T).fill(NaN), y: number[] = Array(T).fill(NaN), fx: number[] = Array(T).fill(NaN), fy: number[] = Array(T).fill(NaN), cara: number[] = [];
     for (let t = 0; t < T; t++) {
       const l = P(t, 53), r = P(t, 54), n = P(t, 128), o = P(t, 42), m = P(t, h0) ?? P(t, pw); if (!l || !r || !m) continue;
-      const S = Math.hypot(l[0] - r[0], l[1] - r[1]) || 1, h = (m[1] - (l[1] + r[1]) / 2) / S; if (h < TRAVEL.floor) continue; y[t] = h; x[t] = (m[0] - (l[0] + r[0]) / 2) / S;
+      const S = Math.hypot(l[0] - r[0], l[1] - r[1]) || 1, h = (m[1] - (l[1] + r[1]) / 2) / S; if (h < TRAVEL.floor) continue; y[t] = h; x[t] = (m[0] - (l[0] + r[0]) / 2) / S; fx[t] = m[0] / ancho; fy[t] = m[1] / ancho;
       const d = o ? Math.min(...[m, ...Array.from({ length: 21 }, (_, j) => P(t, h0 + j))].flatMap((q) => (q ? [Math.hypot(q[0] - o[0], q[1] - o[1]) / S] : []))) : 9;
       cara.push(d < HIGH.near || (n && m[1] > n[1]) ? 1 : 0);
     }
-    return cara.length > 5 && cara.reduce((a, b) => a + b, 0) <= TRAVEL.face * cara.length ? [{ side, x, y }] : [];
+    return cara.length > 5 && cara.reduce((a, b) => a + b, 0) <= TRAVEL.face * cara.length ? [{ side, x, y, fx, fy }] : [];
   });
   if (!manos.length || (manos.length === 1 && cerca())) return;
   const todas = manos.flatMap((m) => m.y.filter((v) => v === v)), media = todas.reduce((a, b) => a + b, 0) / todas.length, W = Array.from({ length: T }, (_, t) => (manos.some((m) => m.y[t] === m.y[t]) ? 1 : 0));
@@ -492,7 +493,9 @@ export function trunkTravel(ps: RigPose[], frames: Float32Array, aspect: number)
   // sin los cuadros de los bordes, que el reproductor mezcla con el reposo, ni los que no tienen mano detectada
   const vale = manos.map((m) => m.y.map((v, t) => v === v && t >= TRAVEL.edge && t < T - TRAVEL.edge && !!P(t, m.side === "left" ? 0 : 21))), solo = (v: number[], i: number) => v.filter((_, t) => vale[i][t]);
   // con la misma suavidad que lo que se añade: un salto del detector no cuenta como recorrido
-  const video = manos.map((m, i): [number, number] => { const [x, y] = [m.x, m.y].map((v) => { const o = v.map((q, t) => (vale[i][t] ? q : NaN)); for (let t = 1; t < T; t++) if (o[t] !== o[t]) o[t] = o[t - 1]; for (let t = T - 2; t >= 0; t--) if (o[t] !== o[t]) o[t] = o[t + 1]; suave(o, HIGH.keep); return R3(rango(solo(o, i))); }); return [x, y]; });
+  const medir = (i: number, vs: number[][]) => vs.map((v) => { const o = v.map((q, t) => (vale[i][t] ? q : NaN)); for (let t = 1; t < T; t++) if (o[t] !== o[t]) o[t] = o[t - 1]; for (let t = T - 2; t >= 0; t--) if (o[t] !== o[t]) o[t] = o[t + 1]; suave(o, HIGH.keep); return R3(rango(solo(o, i))); });
+  // dos medidas del video: respecto de los hombros de cada cuadro y respecto de su sitio habitual. Si no coinciden, el tronco se mueve o el detector duda: vale la menor
+  const video = manos.map((m, i): [number, number] => { const a = medir(i, [m.x, m.y]), b = medir(i, [m.fx, m.fy]); return [Math.min(a[0], b[0]), Math.min(a[1], b[1])]; });
   for (const m of manos) {
     const v = m.y.filter((x) => x === x).sort((a, b) => a - b), c = juntas ? media : v.reduce((a, b) => a + b, 0) / v.length, q = (k: number) => v[Math.min(v.length - 1, Math.floor(k * v.length))]; if (q(0.95) - q(0.05) < TRAVEL.min) continue;
     const lleva: number[] = juntas ? video.flat() : video[manos.indexOf(m)], otra = manos.find((o) => o !== m), e = m.y.map((x, t) => { const o = juntas ? otra!.y[t] : NaN, y = o === o ? (x === x ? (x + o) / 2 : o) : x; return y === y ? y - c : 0; }), w: number[] = juntas ? [...W] : m.y.map((x) => (x === x ? 1 : 0)); suave(e, HIGH.keep); suave(w, TRAVEL.fade);

@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { trunkTravel, type RigPose } from "@signseal/asl-core";
 import { addAslLights, applyRealism, lowestHand } from "@/avatar/scene";
-import { avatarVotes } from "../../avatarVotes";
+import { avatarVotes, tally } from "../../avatarVotes";
 import { ASL_MODELS, ASL_REALISM, softJoin } from "./playerPoses";
 
 const giro = (g: number): RigPose => { const a = (g * Math.PI) / 360; return { rot: [[Math.sin(a), 0, 0, Math.cos(a)], [0, 0, 0, 1]], root: [0, 0, 0], face: {} } as unknown as RigPose; };
@@ -14,9 +14,12 @@ const raiz = (extras: object) => { const r = new THREE.Group(); Object.assign(r.
 
 describe("avatares de realismo: solo con ?realismo=1 (D-I8-72)", () => {
   afterEach(() => vi.unstubAllGlobals());
+  it("las oraciones usan el mismo par con el parámetro, y sus copias sin él", async () => {
+    for (const [url, par] of [["/dev/sentences?realismo=1", "_r2"], ["/dev/sentences", "_piloto"]]) { const m = new Map<string, string>(); vi.resetModules(); vi.stubGlobal("location", new URL(url, "http://localhost")); vi.stubGlobal("sessionStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }); expect(Object.values((await import("./pilot")).pilotSigners()).every((u) => u.includes(par))).toBe(true); }
+  });
   const elegir = async (url: string, hay = true) => {
     const m = new Map<string, string>(); vi.resetModules(); vi.stubGlobal("location", new URL(url, "http://localhost")); vi.stubGlobal("sessionStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
-    vi.stubGlobal("fetch", vi.fn((u: string) => Promise.resolve(new Response("", { headers: { "content-type": hay || !u.includes("_r1") ? "model/gltf-binary" : "text/html" } }))));
+    vi.stubGlobal("fetch", vi.fn((u: string) => Promise.resolve(new Response("", { headers: { "content-type": hay || !u.includes("_r2") ? "model/gltf-binary" : "text/html" } }))));
     return (await import("./aslModels")).chooseModels();
   };
   it("sin parámetro siguen los activos; con él, los nuevos; si faltan, los activos y se dice", async () => {
@@ -55,6 +58,16 @@ describe("votos de /dev/avatares", () => {
   };
   const voto = { word: "tree", avatar: "man", left: "after", choice: "right", note: "" };
   it("guarda qué versión ganó", async () => { const r = await pedir(voto); expect(r.code).toBe(200); expect(JSON.parse(r.texto)).toMatchObject({ word: "tree", better: "before" }); });
+  it("el recuento: solo esta tanda, la primera respuesta, y el resultado únicamente con todas", () => {
+    const r = { id: "t", regla: { nueva_al_menos: 2, anterior_como_mucho: 1 }, pares: ["a", "b", "c"].map((word) => ({ word, avatar: "man" })) }, v = (word: string, better: string, round = "t") => JSON.stringify({ round, word, avatar: "man", better });
+    const dos = [v("a", "after"), v("a", "before"), v("b", "after"), v("c", "after", "otra"), v("z", "after"), "roto"].join("\n");
+    expect(tally(dos, r)).toEqual({ done: ["man a", "man b"] });
+    expect(tally(`${dos}\n${v("c", "same")}`, r)).toEqual({ done: ["man a", "man b", "man c"], result: { after: 2, before: 0, same: 1 }, propose: true });
+    expect(tally([v("a", "after"), v("b", "same"), v("c", "same")].join("\n"), r).propose).toBe(false);
+  });
+  it("la tanda tiene 20 comparaciones distintas, 10 por avatar", async () => {
+    const t = (await import("../../../../tools/audit/voto_avatares.json")).default; expect(new Set(t.pares.map((p) => p.word)).size).toBe(20); for (const q of ["woman", "man"]) expect(t.pares.filter((p) => p.avatar === q)).toHaveLength(10); expect(t.regla).toEqual({ nueva_al_menos: 12, anterior_como_mucho: 4 });
+  });
   it("rechaza lo incompleto, otro origen y otra máquina, y deja pasar las demás rutas", async () => {
     expect(await pedir({ ...voto, choice: "x" })).toMatchObject({ code: 400, texto: "" });
     expect((await pedir(voto, { headers: { host: "localhost:5173", origin: "http://otro.example", "content-type": "application/json" } })).code).toBe(404);

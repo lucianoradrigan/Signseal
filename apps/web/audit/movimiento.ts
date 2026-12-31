@@ -1,6 +1,6 @@
 /**
  * Cómo se mueve la muñeca del avatar comparada con la del video (D-I8-72): recorrido total, a lo ancho y a lo alto, velocidad y aceleración (p95), pausas y lugar.
- * Uso: [SIGNSEAL_AVATARES=r1] [SIGNSEAL_REAL='{"clave":valor}'] node tools/audit/cargador.mjs movimiento.ts <salida.json> [n repartidas | 0 = todas | palabra,palabra…]
+ * Uso: [SIGNSEAL_AVATARES=r2] [SIGNSEAL_REAL='{"clave":valor}'] node tools/audit/cargador.mjs movimiento.ts <salida.json> [n repartidas | 0 = todas | palabra,palabra…]
  */
 import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";

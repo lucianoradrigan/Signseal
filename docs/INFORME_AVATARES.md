@@ -10,6 +10,16 @@ Ciclo del 2026-12-31, 14:12 en adelante, en la rama local `avatares-realismo` (s
 2. Cada voto se añade a `/mnt/datos/signseal_verificacion/avatares_realismo/votos.jsonl`, en este equipo; ahí sí queda escrito qué lado era cada versión.
 3. Para usarlos en cualquier página: `?realismo=1`. Se recuerda en la pestaña; con `?realismo=0` vuelven los de hoy.
 
+## La regla del voto
+
+Escrita el 2026-12-31 a las 19:32, antes de que votes. Son 20 comparaciones a ciegas, 10 por avatar.
+
+- **Se propone activar** si prefieres la nueva en **12 o más** y la anterior en **4 o menos**.
+- Si no se cumple, siguen los avatares de hoy.
+- «Same» (iguales) no suma a ninguna. Activar lo decides tú en cualquier caso.
+
+Las 20 salen por sorteo entre las palabras en las que cambió el movimiento, no entre las que mejor se ven. La ropa, la luz y la cara cambian en todas.
+
 ## Qué mejoró
 
 | Qué | Antes | Después |

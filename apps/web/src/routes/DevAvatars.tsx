@@ -2,10 +2,10 @@
  * /dev/avatares (solo en desarrollo y fuera del menú; D-I8-72): los avatares de hoy y los de realismo, lado a lado, al azar y sin decir cuál es cuál, con el video de la
  * seña. Un solo reloj para los tres. El voto se añade a un archivo local; ahí sí queda escrito qué lado era cada uno.
  */
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import type * as THREE_T from "three";
-import sample from "../../../../tools/audit/realismo_muestra.json";
+import vote20 from "../../../../tools/audit/voto_avatares.json";
 import { type DrawVideo, ReferenceVideo } from "@/components/ReferenceVideo";
 import { Button, CHOSEN, GROUP, segment } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
@@ -15,8 +15,9 @@ import { ASL_MODELS, ASL_REALISM, buildSequence, loadClipLib, type Sequence } fr
 import { findReference } from "@/lib/referenceVideo";
 
 type Who = "woman" | "man"; type Version = "before" | "after"; type Look = "body" | "hands" | "face";
-const WORDS = Object.values(sample.palabras).flat(), FPS = 30, SPEEDS = [0.25, 0.5, 1], ANGLES = [-45, 0, 45];
+const PAIRS = vote20.pares as { word: string; avatar: Who }[], keyOf = (p: { word: string; avatar: string }) => `${p.avatar} ${p.word}`, FPS = 30, SPEEDS = [0.25, 0.5, 1], ANGLES = [-45, 0, 45];
 const coin = () => crypto.getRandomValues(new Uint8Array(1))[0] < 128;
+interface Tally { done: string[]; result?: { after: number; before: number; same: number }; propose?: boolean }
 interface Shared { t: number; playing: boolean; speed: number; look: Look; angle: number; seq: Sequence | null; soft: Sequence | null }
 
 /** un avatar en su lienzo. Solo dibuja: el reloj es de la página */
@@ -53,12 +54,13 @@ function Signer({ after, url, who, clock, label }: { after: boolean; url: string
 
 export default function DevAvatars() {
   const plat = usePlatformSigns(), lib = useQuery({ queryKey: ["clip-lib"], queryFn: loadClipLib, staleTime: Infinity }).data;
-  // cada ronda, una palabra, un avatar y qué versión va a la izquierda
-  const deal = (n: number) => ({ n, who: (coin() ? "woman" : "man") as Who, left: (coin() ? "before" : "after") as Version });
-  const order = useMemo(() => WORDS.map((w) => ({ w, k: crypto.getRandomValues(new Uint32Array(1))[0] })).sort((a, b) => a.k - b.k).map((x) => x.w), []);
-  const [round, setRound] = useState(() => deal(0)), [speed, setSpeed] = useState(1), [playing, setPlaying] = useState(true), [look, setLook] = useState<Look>("body"), [angle, setAngle] = useState(0), [note, setNote] = useState(""), [saved, setSaved] = useState(""), [votes, setVotes] = useState(0);
-  const word = order[round.n % order.length], clock = useRef<Shared>({ t: 0, playing: true, speed: 1, look: "body", angle: 0, seq: null, soft: null }), draw = useRef<DrawVideo | null>(null), bar = useRef<HTMLInputElement>(null);
-  const data = useQuery({ queryKey: ["dev-avatares", word], enabled: !!plat && !!lib, staleTime: Infinity, retry: false, queryFn: async () => {
+  // las 20 comparaciones de la tanda, en orden al azar; cada vez se sortea qué versión va a la izquierda. Las ya votadas no vuelven a salir; las saltadas, al final
+  const deal = (n: number) => ({ n, left: (coin() ? "before" : "after") as Version });
+  const past = useQuery({ queryKey: ["dev-avatares-votes"], staleTime: Infinity, retry: false, queryFn: async () => { const r = await fetch("/dev-avatares/votes"); if (!r.ok) throw new Error("The saved votes could not be read."); return (await r.json()) as Tally; } });
+  const [order, setOrder] = useState(() => PAIRS.map((p) => ({ p, k: crypto.getRandomValues(new Uint32Array(1))[0] })).sort((a, b) => a.k - b.k).map((x) => x.p));
+  const qc = useQueryClient(), [round, setRound] = useState(() => deal(0)), [speed, setSpeed] = useState(1), [playing, setPlaying] = useState(true), [look, setLook] = useState<Look>("body"), [angle, setAngle] = useState(0), [note, setNote] = useState(""), [saved, setSaved] = useState(""), busy = useRef(false);
+  const done = past.data?.done ?? [], now = past.data ? order.find((p) => !done.includes(keyOf(p))) : undefined, word = now?.word ?? "", who = now?.avatar ?? "woman", clock = useRef<Shared>({ t: 0, playing: true, speed: 1, look: "body", angle: 0, seq: null, soft: null }), draw = useRef<DrawVideo | null>(null), bar = useRef<HTMLInputElement>(null);
+  const data = useQuery({ queryKey: ["dev-avatares", word], enabled: !!plat && !!lib && !!word, staleTime: Infinity, retry: false, queryFn: async () => {
     const sign = plat!.all.find((s) => s.glosa.toLowerCase() === word); if (!sign) throw new Error(`"${word}" is not in the dictionary`);
     const clips = [await signClip(sign, plat!.byId.get(sign.sign_id), "")], seq = buildSequence(clips, lib!); return { seq, soft: buildSequence(clips, lib!, undefined, undefined, true), reference: await findReference(seq, clips, lib!) };
   } });
@@ -70,21 +72,23 @@ export default function DevAvatars() {
     raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
   }, []);
   const vote = async (choice: "left" | "right" | "same") => {
-    setSaved("");
-    const r = await fetch("/dev-avatares/votes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word, avatar: round.who, left: round.left, choice, note }) }).catch(() => null);
-    if (!r?.ok) { setSaved("The vote could not be saved. Try again."); return; }
-    setVotes((v) => v + 1); setNote(""); setSaved(`Saved in ${((await r.json()) as { file: string }).file}`); setRound((x) => deal(x.n + 1));
+    if (!now || busy.current) return; busy.current = true; setSaved("");
+    const r = await fetch("/dev-avatares/votes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word, avatar: who, left: round.left, choice, note }) }).catch(() => null);
+    busy.current = false; if (!r?.ok) { setSaved("The vote could not be saved. Try again."); return; }
+    setNote(""); setSaved(`Saved in ${((await r.json()) as { file: string }).file}`); await qc.invalidateQueries({ queryKey: ["dev-avatares-votes"] }); setRound((x) => deal(x.n + 1));
   };
-  const url = (v: Version) => (v === "after" ? ASL_REALISM : ASL_MODELS)[round.who], right: Version = round.left === "after" ? "before" : "after";
+  const url = (v: Version) => (v === "after" ? ASL_REALISM : ASL_MODELS)[who], right: Version = round.left === "after" ? "before" : "after";
   const pick = <T,>(name: string, all: readonly T[], now: T, set: (x: T) => void, text: (x: T) => string) => <div className={GROUP} role="group" aria-label={name}>{all.map((x) => <button key={String(x)} type="button" className={segment(x === now)} aria-pressed={x === now} onClick={() => set(x)}>{text(x)}</button>)}</div>;
+  if (past.error) return <Notice tone="amber">{past.error.message}</Notice>;
+  if (past.data && !now) { const r = past.data.result!; return <Card className="space-y-2" data-testid="vote-result"><h1 className="text-2xl font-bold text-brand-950">All {PAIRS.length} comparisons are done. Thank you!</h1><p>New signer preferred: <strong>{r.after}</strong>. Current signer preferred: <strong>{r.before}</strong>. Same: <strong>{r.same}</strong>.</p><p>{past.data.propose ? "The rule is met: the new signers can be proposed. Nothing changes until you decide." : "The rule is not met: the current signers stay."} Rule: new preferred in at least {vote20.regla.nueva_al_menos}, and current preferred in at most {vote20.regla.anterior_como_mucho}.</p></Card>; }
   return (
-    <div className="space-y-4" data-testid="dev-avatars" data-word={word}>
+    <div className="space-y-4" data-testid="dev-avatars" data-word={word} data-pair={now ? keyOf(now) : ""}>
       <h1 className="text-2xl font-bold text-brand-950">Which signer looks better?</h1>
-      <p className="text-muted">Same sign, same moment, two versions in random order. Vote for the one that is clearer and closer to the video. Sign: <strong className="text-ink">{word}</strong></p>
+      <p className="text-muted">Same sign, same moment, two versions in random order. Vote for the one that is clearer and closer to the video, or Same if you see no difference. Sign: <strong className="text-ink">{word}</strong></p>
       {data.error && <Notice tone="amber">{data.error instanceof Error ? data.error.message : "This sign could not load."}</Notice>}
       <div className="grid gap-4 md:grid-cols-2 2xl:-mx-40 2xl:grid-cols-3">
-        <Signer key={`A${round.n}`} after={round.left === "after"} url={url(round.left)} who={round.who} clock={clock} label="A" />
-        <Signer key={`B${round.n}`} after={right === "after"} url={url(right)} who={round.who} clock={clock} label="B" />
+        <Signer key={`A${round.n}`} after={round.left === "after"} url={url(round.left)} who={who} clock={clock} label="A" />
+        <Signer key={`B${round.n}`} after={right === "after"} url={url(right)} who={who} clock={clock} label="B" />
         <div className="flex flex-col gap-2">{data.data?.reference ? <ReferenceVideo reference={data.data.reference} draw={draw} /> : data.data && <Notice tone="amber">There is no reference video for this sign on this computer.</Notice>}</div>
       </div>
       <Card className="flex flex-wrap items-center gap-3">
@@ -94,8 +98,8 @@ export default function DevAvatars() {
       </Card>
       <Card className="space-y-3">
         <label className="block text-sm font-semibold text-ink">What did you notice? (optional)<input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 font-normal" /></label>
-        <div className="flex flex-wrap gap-3"><Button onClick={() => void vote("left")}>A is better</Button><Button onClick={() => void vote("same")} variant="ghost">No difference</Button><Button onClick={() => void vote("right")}>B is better</Button><Button variant="ghost" onClick={() => setRound((x) => deal(x.n + 1))}>Skip</Button></div>
-        <p role="status" className="text-sm text-muted">{votes} votes in this visit. {saved}</p>
+        <div className="flex flex-wrap gap-3"><Button onClick={() => void vote("left")}>A is better</Button><Button onClick={() => void vote("same")} variant="ghost">Same</Button><Button onClick={() => void vote("right")}>B is better</Button><Button variant="ghost" onClick={() => { if (now) setOrder((o) => [...o.filter((p) => p !== now), now]); setRound((x) => deal(x.n + 1)); }}>Skip</Button></div>
+        <p role="status" className="text-sm text-muted">{done.length} of {PAIRS.length} voted. {saved}</p>
       </Card>
     </div>
   );
