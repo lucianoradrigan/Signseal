@@ -8,6 +8,7 @@ import { createAvatarController } from "@/avatar/controller";
 import { loadAslModel } from "@/avatar/load";
 import { addAslLights, computeFraming, HAIR_AIR, setupRenderer, tuneAslLights } from "@/avatar/scene";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
+import { contarVisibles } from "./visibles_dibujo";
 
 export interface Toma {
   /** dirección del GLB */ url: string;
@@ -18,6 +19,7 @@ export interface Toma {
   /** solo la mano, como en Spelling */ sola?: boolean;
   giro?: number; W: number; H: number;
   /** false: sin el arreglo de los antebrazos (D-I8-71) */ brazos?: boolean;
+  /** lo nuevo de `?realismo=1` (D-I8-72) */ realismo?: boolean;
   /** alto que abarca la vista de la mano, en largos de palma */ palmas?: number;
 }
 const FONDO = 0xf1f1ee, canvas = document.getElementById("c") as HTMLCanvasElement;
@@ -43,7 +45,7 @@ async function foto(t: Toma): Promise<string> {
   const cam = new THREE.PerspectiveCamera(30, t.W / t.H, 0.01, 20), ocultas: THREE.Object3D[] = [];
   let zoom: THREE.SkinnedMesh[] = [];
   if (t.vista === "cuerpo") {
-    const f = computeFraming(model, t.W / t.H, 0, Math.max(P("leftMiddleDistal").y, P("rightMiddleDistal").y) + 0.03, HAIR_AIR[t.url.includes("hombre") ? "man" : "woman"]);
+    const f = computeFraming(model, t.W / t.H, t.giro ?? 0, Math.max(P("leftMiddleDistal").y, P("rightMiddleDistal").y) + 0.03, HAIR_AIR[t.url.includes("hombre") ? "man" : "woman"]);
     cam.fov = f.fov; cam.position.copy(f.position); cam.lookAt(f.target);
   } else if (t.vista === "cara") {
     const c = P("head").add(new THREE.Vector3(0, -0.02, 0.06)), g = ((t.giro ?? 0) * Math.PI) / 180, d = 0.3 / Math.tan((15 * Math.PI) / 180);
@@ -77,5 +79,7 @@ async function pelicula(url: string, poses: RigPose[], cada: number, W: number, 
   poses.forEach((p, i) => { ctl.setSignPose(p); ctl.update(1 / 30); if (i % cada) return; model.root.updateMatrixWorld(true); renderer.render(scene, cam); out.push(canvas.toDataURL("image/jpeg", 0.88)); });
   return out;
 }
-declare global { interface Window { estudio?: { foto: typeof foto; pelicula: typeof pelicula; preparar: (urls: string[]) => Promise<void> } } }
-window.estudio = { foto, pelicula, preparar: async (urls) => { await Promise.all(urls.map(avatar)); } };
+/** qué se ve de cada mano y dedo en cada cuadro (D-I8-72) */
+async function visibles(url: string, a: Parameters<typeof contarVisibles>[2]): Promise<unknown> { const { model, ctl } = await avatar(url); const C = contarVisibles(renderer, { model, ctl, aire: HAIR_AIR[url.includes("hombre") ? "man" : "woman"] }, a); return a.dibujos ? a.dibujos : C; }
+declare global { interface Window { estudio?: { visibles: typeof visibles; foto: typeof foto; pelicula: typeof pelicula; preparar: (urls: string[]) => Promise<void> } } }
+window.estudio = { visibles, foto, pelicula, preparar: async (urls) => { await Promise.all(urls.map(avatar)); } };

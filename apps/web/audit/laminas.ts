@@ -52,7 +52,7 @@ export function pedidoPalabra(a: Animacion & { ref: Referencia | null }, tira = 
 }
 
 /** abre un servidor propio en un puerto propio (no 5173) y un navegador sin ventana, sin GPU */
-export async function abrirEstudio(paginas = 2) {
+export async function abrirEstudio(paginas = 2, /** con la tarjeta gráfica */ gpu = false) {
   const req = createRequire(path.join(WEB, "package.json"));
   // con require: el cargador de Vite intentaría transformar estos paquetes
   const { createServer } = req("vite") as typeof import("vite");
@@ -60,7 +60,7 @@ export async function abrirEstudio(paginas = 2) {
   const srv = await createServer({ configFile: false, root: WEB, logLevel: "error", cacheDir: path.join(WEB, "node_modules/.vite-estudio"), resolve: { alias: { "@": path.join(WEB, "src") } },
     define: { __NC_DEFAULT__: "true", __APP_VERSION__: '"audit"' }, optimizeDeps: { noDiscovery: true, include: ["three", ...["loaders/GLTFLoader", "loaders/DRACOLoader", "loaders/KTX2Loader", "libs/meshopt_decoder.module"].map((x) => `three/examples/jsm/${x}.js`)] }, server: { host: "127.0.0.1", port: Number(process.env.SIGNSEAL_AUDIT_PORT ?? 5183), strictPort: false, hmr: false, watch: null } });
   await srv.listen();
-  const url = `${srv.resolvedUrls!.local[0]}audit/estudio.html`, br = await chromium.launch();
+  const url = `${srv.resolvedUrls!.local[0]}audit/estudio.html`, br = await chromium.launch(gpu ? { args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] } : {});
   const abrir = async () => { const p = await br.newPage(); p.on("pageerror", (e) => console.error("estudio:", e.message)); await p.goto(url); await p.waitForFunction(() => !!window.estudio, null, { timeout: 120_000 }); await p.evaluate((u) => window.estudio!.preparar(u), Object.values(ASL_MODELS) as string[]); return p; };
   const ps = [await abrir()]; ps.push(...(await Promise.all(Array.from({ length: paginas - 1 }, abrir))));
   return { ps, cerrar: async () => { await br.close(); await srv.close(); } };

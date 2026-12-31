@@ -42,6 +42,8 @@ export interface PlayerClip {
 export const ASL_MODELS = { woman: "/models/avatar_asl_mujer_i8.glb", man: "/models/avatar_asl_hombre_i8.glb" } as const;
 /** los activos hasta D-I8-69: se ven con `?activos=antes`, para comparar o volver atrás */
 export const ASL_PREVIOUS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
+/** avatares de realismo (D-I8-72): solo con `?realismo=1`. Activarlos lo decide la persona */
+export const ASL_REALISM = { woman: "/models/avatar_asl_mujer_r1.glb", man: "/models/avatar_asl_hombre_r1.glb" } as const;
 /** cuadros de transición entre clips, si el reproductor no recibe otros */
 export const TRANS = 8;
 

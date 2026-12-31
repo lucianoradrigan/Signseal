@@ -14,7 +14,7 @@ import {
   BONE_INDEX, BONES, decodeClip, RIG_CFG, rigMath, describeSign, fk, FR, keyframes, lerpFrame, mirrorPose, nFrames, PLAYER_FPS, type RigPose, slerpPose,
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
-import { aslAvailable, aslParam, type AslModels, chooseModels } from "@/lib/aslModels";
+import { aslAvailable, aslParam, type AslModels, chooseModels, type Preview } from "@/lib/aslModels";
 import { ASL_MODELS, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, type Sequence, signRest, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION, SIDEWAYS } from "@/lib/letters";
 import { onScreen, reducedMotion } from "@/lib/device";
@@ -137,7 +137,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
   const aslWanted = useMemo(() => aslParam("avatar") !== "legacy", []);
   const [aslOk, setAslOk] = useState<boolean | null>(aslWanted ? null : false);
   // I8 (D-I8-69): `?activos=antes` enseña los avatares anteriores; sin él, los activos
-  const [asl, setAsl] = useState<{ models: AslModels; preview: null | "shown" | "missing" }>({ models: signers ?? ASL_MODELS, preview: null });
+  const [asl, setAsl] = useState<{ models: AslModels; preview: Preview }>({ models: signers ?? ASL_MODELS, preview: null });
   useEffect(() => { if (aslWanted) void aslAvailable().then(async (ok) => { if (ok && !signers) setAsl(await chooseModels()); setAslOk(ok); }); }, [aslWanted, signers]);
   const aslMode = aslOk === true;
   // I7: mano base en las señas sobre la otra mano: experimental (&manobase=1); por defecto el clip tal cual, como el likeness
@@ -559,7 +559,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
         {flags && fidelity === "unreviewed" && <Badge tone="amber" data-testid="fidelity-unreviewed">Not reviewed yet</Badge>}
         {flags && fidelity === "low" && <Badge tone="coral" className="font-semibold" data-testid="fidelity-low">Low accuracy</Badge>}
-        {asl.preview && <Badge tone="amber" data-testid="avatar-preview">{asl.preview === "shown" ? "Previous signer" : "Previous signer not found"}</Badge>}
+        {asl.preview && <Badge tone="amber" data-testid="avatar-preview">{asl.preview === "realism" ? "Signer draft" : asl.preview === "shown" ? "Previous signer" : "Previous signer not found"}</Badge>}
         {!compact && loading}
       </div>
       {!practice && signer}

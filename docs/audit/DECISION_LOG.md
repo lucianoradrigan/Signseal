@@ -2291,3 +2291,23 @@ Resultado:
 3. **Fotos de Surrey** (4 personas, sin la de `test`): G 86 % y H 98 % aceptadas; **P 19 %, y en 38 % ni se ve la mano**. En ellas el índice apunta a la cámara. Eso no lo arregla este cambio: hay que girar la mano (D-ML-16).
 4. **Descartado:** la mano dominante al revés no cambia G, H ni P. Leer la mano varias veces girada por cálculo no mejora.
 5. **Sin saber:** cuántos cuadros pierde la cámara de la persona. Lo dice su registro de práctica (Settings).
+
+## D-I8-72 — Realismo y nitidez de los avatares: qué se mide y cuándo se queda un cambio (2026-12-31)
+
+Escrito a las 14:21, antes de medir ningún cambio (ya se había dibujado una primera prueba de la ropa vista de lado, sin medirla). Pedido de la persona: que se note más por ser más fiel al video, nunca por exagerar. Rama `avatares-realismo`, sin subir.
+
+1. **Nada cambia por defecto.** Los GLB nuevos son `avatar_asl_{mujer,hombre}_r1.glb`, hechos con `tools/avatars/avatar_r1.py` desde los activos. Se ven con `?realismo=1`, que se recuerda en la pestaña.
+   La luz y el movimiento nuevos los pide una marca que viaja dentro del GLB (`signseal_realismo`), como la de las luces (D-I8-67). Activarlos lo decide la persona.
+2. **Partes que desaparecen** (`visibles.ts`). Se dibuja cada parte con un color liso, en el encuadre de la página, en uno de cada dos cuadros. Cuenta solo donde el video muestra la mano (las dos detecciones coinciden, D-I8-10):
+   - una **mano** falta si se ve menos de la mitad de lo que se vería sola; la causa es lo que más la tapa: tronco, cabeza, brazo u otra mano;
+   - un **dedo** falta si el video lo muestra estirado y del avatar se ve menos de un cuarto de lo que ocuparía; `dedo_propio` si lo esconde su misma mano, `dedo_tapado` si es otra cosa;
+   - `fuera` y `cuelga`: cinco puntos o más de la mano salen del cuadro; `sin_dato`: el video perdió la mano a mitad de la seña. Eso se lista y no se inventa;
+   - `hueco_*`: más de 30 píxeles de 166 080 en que se ve la cara de dentro de la malla. El de la cabeza incluye la boca abierta, que es correcta: solo informa.
+   Una palabra cuenta si pasa en más de un décimo de los cuadros y en tres seguidos o más.
+3. **Fidelidad.** Ningún umbral se toca. Con los GLB nuevos, ninguna letra ni palabra puede empezar a fallar en el banco (`fidelidad.mjs --todo`). La mediana de `yemas`, `posicion` y `amplitud` no puede alejarse del video.
+4. **Recorrido.** Man debe acercarse a 1,0 del video. Ninguna corrección puede llevar una seña por encima de 1,21 si hoy no lo está.
+5. **Movimiento.** Se comparan con el video la velocidad (p95), la aceleración (p95) y las pausas de la muñeca. Un cambio se queda si acerca las tres o deja alguna igual; los golpes (velocidad máxima) no pueden bajar más de 2 %.
+6. **Luz.** Una sombra no puede oscurecer los dedos: el contraste entre la mano y lo que tiene detrás debe subir o quedar igual, y el cambio de brillo de un cuadro al siguiente no puede subir más de 10 %.
+7. **Presupuesto.** Hasta 60 000 triángulos por avatar, 6 MB por archivo y no más de 10 % menos cuadros por segundo.
+8. **A la vista.** Cada cambio se mira antes y después en los dos avatares, de frente y a 45°. Si no mejora a la vista, se quita aunque los números suban, y se anota en `docs/AVATARES_ITERACIONES.md`.
+9. **Muestra fija.** 40 palabras, las 26 letras y las 6 oraciones del piloto. Las palabras, en `tools/audit/realismo_muestra.json`.
