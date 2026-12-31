@@ -27,7 +27,7 @@ from glb_edit import Glb, Malla, lazos, piezas  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[2]
 MODELOS = RAIZ / "apps/web/public/models"
-PASOS = ["huecos", "pelo", "hombros", "costados", "cara", "nuca", "marca"]
+PASOS = ["huecos", "pelo", "hombros", "costados", "cara", "ojos", "nuca", "marca"]
 LADOS = ("left", "right")
 DEPURAR = os.environ.get("R1_DEPURAR")   # carpeta donde dejar vistas de comprobación
 unit = lambda v: v / np.linalg.norm(v)
@@ -179,6 +179,30 @@ def cara(g, quien):
 OJOS = np.array([[-0.0545, 1.5225, 0.0735], [0.0575, 1.522, 0.072]])
 
 
+# ------------------------------------------------------------------ hueco entre el párpado y el globo (defecto 08)
+def ojos(g):
+    """el borde de la cuenca queda 2 a 10 mm por delante del globo y a 45° se veía el interior de la cabeza: una tira de piel lo une al globo. El borde sigue a las expresiones; la parte del globo, no"""
+    m = next(m for m in g.j["meshes"] if m["primitives"][0].get("targets")); p, partes = m["primitives"]; a = p["attributes"]; P, F = g.leer(a["POSITION"]).astype(float), g.leer(p["indices"]).reshape(-1, 3).astype(int); Q = g.leer(partes["attributes"]["POSITION"]).astype(float)
+    _, uno, s = np.unique(np.round(P, 5), axis=0, return_index=True, return_inverse=True); s = s.ravel(); rep, T = [], []
+    for e in ("leftEye", "rightEye"):
+        c0 = g.cabeza[e]; X = Q[np.abs(Q - c0).max(1) < 0.034]; c = (X.min(0) + X.max(0)) / 2; r = np.percentile(np.linalg.norm(X - c, axis=1), 90)
+        L = [uno[z] for z in lazos(s[F]) if len(z) > 60 and np.median(np.linalg.norm(P[uno[z]] - c, axis=1)) < 0.06]; z = max(L, key=len); n = len(z); b = len(P) + sum(len(x[0]) for x in rep)
+        d = P[z] - c; dentro = c + d / np.linalg.norm(d, axis=1)[:, None] * (r - 0.0008); rep.append((np.r_[z, z], np.r_[P[z], dentro])); i = np.arange(n); j = (i + 1) % n; T += [np.c_[b + i, b + j, b + n + i], np.c_[b + j, b + n + j, b + n + i]]
+        print(f"  ojos: {e}, {n} puntos del borde, de {1000 * (np.linalg.norm(d, axis=1).min() - r):.1f} a {1000 * (np.linalg.norm(d, axis=1).max() - r):.1f} mm del globo")
+    de, X = np.concatenate([x[0] for x in rep]), np.concatenate([x[1] for x in rep]); borde = np.concatenate([np.r_[np.ones(len(x[0]) // 2), np.zeros(len(x[0]) // 2)] for x in rep])[:, None]
+    for t in p["targets"]:
+        for i in t.values(): d = g.leer(i); g.poner_disperso(i, np.r_[d, d[de] * borde])
+    # un solo tono, el de la piel en sombra: con el color de cada punto del borde (pestañas, brillos) salía a rayas
+    from scipy import ndimage
+    U = g.leer(a["TEXCOORD_0"]).astype(float); img = g.imagen(g.j["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorTexture"]["index"]); alto, ancho = img.shape[:2]; cerca = np.unique(F[np.min([np.linalg.norm(P[F].mean(1) - g.cabeza[e], axis=1) for e in ("leftEye", "rightEye")], 0) < 0.075]); px = np.clip((U[cerca] * [ancho, alto]).astype(int), 6, [ancho - 7, alto - 7])
+    err = [np.abs(img[y - 5:y + 6, x - 5:x + 6].reshape(-1, 3).astype(float) - TONO_OJO).max() for x, y in px]; k = int(np.argmin(err)); punto = (px[k] + 0.5) / [ancho, alto]; print(f"  ojos: tono {img[px[k][1], px[k][0]].tolist()}")
+    for i in a.values(): d = g.leer(i); g.poner(i, np.r_[d, X.astype(d.dtype) if i == a["POSITION"] else np.tile(punto, (len(de), 1)).astype(d.dtype) if i == a["TEXCOORD_0"] else d[de]])
+    g.poner(p["indices"], np.r_[F, *T].reshape(-1, 1))
+
+
+TONO_OJO = np.array([150, 100, 78.0])
+
+
 # ------------------------------------------------------------------ nuca de Man
 def nuca(g):
     """una tira del cuello de la camisa vieja flotaba detrás de la nuca, y la piel de ahí era un mosaico marrón: la tira se pega al cuello y todo toma el color de la piel"""
@@ -234,6 +258,13 @@ def costados(g, cuerpo, quien):
         # solo donde la vista de frente y la de espalda no llegaban: lo bien pintado se queda como está
         m = suave((0.66 - np.abs(n[:, 2])) / 0.14) * vale; m *= suave((np.minimum(np.abs(th), np.pi - np.abs(th)) - np.radians(30)) / np.radians(12)); yy, xx = np.nonzero(en); nuevo[yy, xx] = nuevo[yy, xx] * (1 - m[:, None]) + col * m[:, None]; hechos += (m > 0.5).sum()
         print(f"  costados, {nombre}: {en.sum()} píxeles, {(m > 0.5).sum()} rehechos, {((np.abs(n[:, 2]) < 0.5) & ~vale).sum()} sin tejido que copiar")
+    # Man: lo alto del hombro no lo cubre ni la vista de frente ni la de lado y era una mancha clara, sin cuadros. Los del pecho siguen por encima, doblados en el borde
+    if quien == "hombre":
+        yh = H["leftUpperArm"][1]; en = lleno & ((np.abs(C[:, 0]) > 0.07) & (np.abs(C[:, 0]) < 0.27) & (C[:, 1] > yh - 0.07))[np.where(lleno, cual, 0)]; T = F[cual[en]]; b = bar[en][:, :, None]; p = (cuerpo.P[T] * b).sum(1); n = unit_((cuerpo.N[T] * b).sum(1)); I, Bv, o = vista(cuerpo, img, F, 1)
+        for sg in (1, -1):
+            x = p[:, 0] * sg; canto = (n[:, 2] > 0.62) & (n[:, 2] < 0.78) & (n[:, 1] > 0.3) & (x > 0); q = np.polyfit(x[canto], p[canto, 1], 3), np.polyfit(x[canto], p[canto, 2], 3); yb, zb = np.polyval(q[0], x), np.polyval(q[1], x)
+            m = (x > 0) * suave((0.7 - n[:, 2]) / 0.12) * suave((n[:, 1] - 0.15) / 0.2) * suave((x - 0.075) / 0.02) * suave((0.265 - x) / 0.03); baja = np.hypot(p[:, 1] - yb, np.minimum(0, p[:, 2] - zb)); X, Y = (p[:, 0] - o[0]) * PPM, (yb - 0.004 - baja - o[1]) * PPM
+            i, j = np.clip(X.astype(int), 0, I.shape[1] - 1), np.clip(Y.astype(int), 0, I.shape[0] - 1); m = m * (Bv[j, i] > 0); yy, xx = np.nonzero(en); nuevo[yy, xx] = nuevo[yy, xx] * (1 - m[:, None]) + leer(I, X, Y) * m[:, None]; print(f"  costados, hombro: {(m > 0.5).sum()} píxeles")
     if DEPURAR: Image.fromarray(np.r_[vista(cuerpo, img, F, 1)[0], vista(cuerpo, nuevo, F, 1)[0]].astype(np.uint8)[::-1]).save(f'{DEPURAR}/{quien}_vista.png')
     # las tiras de la costura son trozos muy finos, aparte en la textura: con su propio color se veía una línea clara a lo largo de la manga. Toman el del tejido que tienen al lado
     from scipy.spatial import cKDTree
@@ -259,6 +290,7 @@ def construir(quien, salida, sin=()):
     if hace("hombros"): hombros(g, cuerpo, quien)
     if hace("costados"): costados(g, cuerpo, quien)
     if hace("cara"): cara(g, quien)
+    if hace("ojos") and quien == "mujer": ojos(g)
     if hace("nuca") and quien == "hombre": nuca(g)
     if hace("marca"): g.j["scenes"][g.j.get("scene", 0)].setdefault("extras", {})["signseal_realismo"] = 1
     cuerpo.guardar(); g.guardar(salida); print("  triángulos", sum(g.j["accessors"][p["indices"]]["count"] // 3 for m in g.j["meshes"] for p in m["primitives"]), "·", round(Path(salida).stat().st_size / 1e6, 2), "MB")
