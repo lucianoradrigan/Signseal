@@ -34,7 +34,7 @@ export const PLACES = ["in front of", "on top of", "next to", "close to", "in th
 /** preposición que va dentro del verbo */
 export const INSIDE: Record<string, string> = { look: "at", listen: "to", wait: "for", talk: "to with", ask: "for", pay: "for", laugh: "at", yell: "at", point: "at", stare: "at", search: "for", chat: "with", arrive: "at in", get: "on off in out", put: "on in", take: "off", turn: "on off", think: "of about", dream: "of about", smile: "at", care: "about for", apply: "for", call: "from", fly: "from" };
 
-const VERBS = `happen matter accept add agree allow apologize apply argue arrive ask bake be become begin believe belong bike bite blow borrow break bring brush build burn buy call camp cancel care carry catch celebrate change chat check choose clean climb close
+const VERBS = `exchange attend avoid collect connect dress fill fold greet heat include lift lock measure mix offer pack pour protect prove raise reach realize recognize refuse remove repair scare scream sign solve steal stretch succeed sweep teach thank touch translate trust try use vote wake wash wear weigh whisper win wipe wish wonder worry wrap happen matter accept add agree allow apologize apply argue arrive ask bake be become begin believe belong bike bite blow borrow break bring brush build burn buy call camp cancel care carry catch celebrate change chat check choose clean climb close
  come communicate compare complain continue cook copy cost cough count cry cut dance decide deliver depend describe die disappear disagree discuss dive do draw dream drink drive drop earn eat email end enjoy enter exercise explain fail fall feed feel
  fight find finish fish fix fly follow forget forgive get give go graduate grow guess hate have hear help hide hike hit hold hope hug hunt hurry hurt ignore improve interpret introduce invite jog join jump keep kick kill kiss knock know laugh lead learn
  leave lend let lie like listen live look lose love mail make marry mean meet miss move need notice open order paint park pass pay pick plan play point practice pray prefer prepare promise pull push put quit rain read receive relax remember rent repeat
@@ -66,7 +66,7 @@ export function singular(w: string): string | null {
   if (PEOPLE[w]) return PEOPLE[w] === w ? null : PEOPLE[w];
   if (ALWAYS_S.has(w) || !/[^su'i]s$/.test(w) || w.length < 4) return null;
   if (/ies$/.test(w)) return w === "movies" || w === "cookies" || w === "pies" || w === "ties" ? w.slice(0, -1) : w.replace(/ies$/, "y");
-  if (/(ch|sh|x|ss|zz)es$/.test(w) || w === "potatoes" || w === "tomatoes") return w.slice(0, -2);
+  if (/(ch|sh|x|ss|zz)es$/.test(w) || ["potatoes", "tomatoes", "buses", "heroes"].includes(w)) return w.slice(0, -2);
   return w.slice(0, -1);
 }
 /** escritas sin apóstrofo, como en un mensaje de teléfono. "ill", "well", "were" y "its" son otras palabras y no se tocan */
