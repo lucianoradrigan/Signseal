@@ -69,6 +69,7 @@ export const RULES = {
   G71: rule(false, "The sign PAST also covers “ago”.", w("p/past")),
   G72: rule(false, "ASL can compare with MORE and the description, or with a bigger sign.", S),
   G73: rule(false, "To ask someone to do something, ASL can start with the verb, as English does.", S),
+  G74: rule(false, "Before a thing, “no” means none. ASL can use NONE, with a head shake.", S),
   G65: rule(true, "ASL puts last and next into the movement of the time sign. This signer doesn't do that yet.", w("n/next")),
   G66: rule(true, "These words mean one thing together, so ASL signs the idea and not each word. SignSeal doesn't have that sign yet.", t("grammar9")),
   G67: rule(true, "One English word can have several meanings, and ASL usually has a different sign for each.", w("l/like")),

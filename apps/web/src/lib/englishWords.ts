@@ -14,7 +14,7 @@ export const NUMBER = set("one two three four five six seven eight nine ten elev
 export const MODAL = set("will 'll would 'd can could should must may might");
 export const NEGATIVE = set("don't doesn't didn't isn't aren't wasn't weren't haven't hasn't hadn't wouldn't shouldn't couldn't mustn't ain't");
 export const PREP = set("of in on at for with from about by to into onto under over behind near between through without against around inside outside above below after before during until since off across along");
-export const PLACE_PREP = set("in on at into onto under over behind near between inside outside above below through around across along by");
+export const PLACE_PREP = set("in on at into onto under over behind near between inside outside above below through around across along by off down up out");
 /** lo que no se puede contar: no lleva MANY */
 export const MASS = set("water milk coffee tea money time work homework food bread rice sugar salt snow rain music help fun love traffic information news energy cheese butter juice soup meat furniture luggage advice space noise sleep");
 /** lugares a los que se llega con in/at/on; una lengua o una clase no lo son */
@@ -29,6 +29,8 @@ export const INTENSE = set("very really so too quite extremely super");
 export const WEATHER = set("cold hot warm cool raining snowing sunny cloudy windy rainy snowy dark late early monday tuesday wednesday thursday friday saturday sunday time today tomorrow noon midnight summer winter spring fall okay ok fine easy hard difficult important possible impossible nice fun great good bad true far close expensive one two three four five six seven eight nine ten eleven twelve");
 /** verbos que llevan "to" dentro de su movimiento: dirección o persona a quien va la acción */
 export const TOWARD = set("go come give send talk listen speak drive fly walk run move write tell explain show return travel bring take ride belong introduce sing read respond reply point get throw pass deliver sell pay jog bike swim teach say apologize lie lend mail email");
+/** lugares que en inglés llevan varias palabras */
+export const PLACES = ["in front of", "on top of", "next to", "close to", "in the middle of", "across from", "in back of"];
 /** preposición que va dentro del verbo */
 export const INSIDE: Record<string, string> = { look: "at", listen: "to", wait: "for", talk: "to with about", ask: "for", pay: "for", laugh: "at", yell: "at", point: "at", stare: "at", search: "for", chat: "with", stay: "at", arrive: "at in", get: "on off in out", put: "on in", take: "off", turn: "on off", think: "of about", dream: "of about", smile: "at", care: "about for", apply: "for", call: "from", fly: "from" };
 

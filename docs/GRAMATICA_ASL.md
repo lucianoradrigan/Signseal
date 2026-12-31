@@ -85,6 +85,7 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G71 | ago | La seña PAST vale también para "ago". El grupo de tiempo va primero (G08). | Título del video de PAST de Lifeprint, en el disco: "PAST, was, were, ago, before" (L) | Un solo autor | Sí |
 | G72 | Comparar (taller, the biggest) | MORE y la cualidad, o la cualidad con más fuerza. | S 11 | Un solo autor | Sí |
 | G73 | Pedir u ordenar | Puede empezar por el verbo, como en inglés. | S 4 y 6 (en sus ejemplos) | Un solo autor | Sí |
+| G74 | no delante de algo | "I have no time": NO o NONE, con la cabeza que niega. | S 3 | Un solo autor | Sí |
 | G69 | He's, that's… | Una contracción se lee como sus dos palabras: he + is, I + will. | S 3 y 7 | Un solo autor, para las negativas | Sí |
 
 ## Avisos de las propias fuentes

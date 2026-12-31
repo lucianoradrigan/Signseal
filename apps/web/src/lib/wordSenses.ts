@@ -7,11 +7,13 @@ import { ADJ, ARTICLE, BE, DEMO, DO, NEGATIVE, POSSESSIVE, SUBJECT, verbOf, WAS 
 export const SENSES: Record<string, string> = {
   like: "to enjoy something", right: "correct", light: "light from a lamp", kind: "caring", mean: "cruel", watch: "a wristwatch", run: "to move fast on foot", park: "the place with trees", present: "now", fall: "the season",
   may: "the month", call: "to get someone's attention", hard: "difficult", play: "to have fun", break: "to break something", leave: "to go away", cold: "low temperature", book: "something to read", fine: "okay", free: "not controlled by anyone",
-  rock: "a stone", spring: "the season", train: "the vehicle", date: "a romantic date", save: "to keep something", order: "to ask for something", match: "to go together", second: "a unit of time", bat: "the animal", fly: "to travel by air", trip: "travel", get: "to receive something",
+  rock: "a stone", spring: "the season", train: "the vehicle", date: "a romantic date", save: "to keep something", order: "to ask for something", match: "to go together", second: "a unit of time", bat: "the animal", fly: "to travel by air", trip: "travel", get: "to receive something", work: "to do a job",
 };
 /** palabras y frases del diccionario que aquí no valen: Look up las lleva a la seña de otra (saw → CUT, flat → APARTMENT) o su clip es un ejemplo ("years old" dice "2 years old") */
 export const BLOCKED = new Set(["saw", "flat", "electric", "stuffed", "retreat", "point", "years old", "ix this", "i need help", "i need water", "i am excited", "i love pineapple", "i workout sometimes", "learning asl structure", "one day"]);
 const set = (s: string) => new Set(s.split(" "));
+/** cosas que "funcionan", no que trabajan */
+const THINGS = set("it phone computer laptop tv television car light lights machine app internet wifi website camera battery clock printer remote key fridge oven microwave heater fan door elevator");
 const MUSIC = set("piano guitar violin drums music flute trumpet song cello");
 /** el sentido que sí tiene SignSeal, si aquí es otro; null si puede ser el mismo */
 export function otherSense(i: number, W: string[], cap: boolean[]): string | null {
@@ -49,6 +51,7 @@ export function otherSense(i: number, W: string[], cap: boolean[]): string | nul
     case "match": other = at(p, "a", "the", "tennis", "soccer", "football", "boxing"); break;
     case "second": other = at(p, "the", "my", "your", "his", "her", "a") && at(x, "time", "floor", "day", "one", "grade", "place", "language", "child", "week"); break;
     case "trip": other = verb || w === "tripped"; break;
+    case "work": other = !det && [i - 1, i - 2, i - 3].some((k) => at(k, THINGS)) && !W.slice(0, i).some((y) => /^(i|my|you)$/.test(y) && false); break;
     case "get": other = at(x, "up", "to", "home", "there", "here", "out", "in", "on", "off", "along", "married", "better", "ready", "dressed", "lost", "back", "sick", "tired", "it", "a") && !at(x, "a", "it") || at(x, ADJ); break;
     case "bat": other = at(p, "baseball"); break;
     case "fly": other = at(p, "a") ; break;
