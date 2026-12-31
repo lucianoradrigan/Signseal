@@ -94,7 +94,8 @@ El brazo cuelga: complain, god bless america, legs, mischievous, pantry, possess
 ## Pruebas
 
 - `pnpm typecheck`, `pnpm test`, `pnpm build` y `pnpm build:public`: bien. El build público no lleva nada privado ni la página de votos.
-E2E
+- E2E completa, repetida al final: 518 bien, 3 omitidas y 0 fallos. En la primera pasada falló una, la página de voto: el sorteo incluía FUN FACTS, que la app no muestra. Se corrigió la lista, no la prueba.
+- E2E de rendimiento, aparte y antes de cambiar esa lista: 11 de 11.
 - Deletreo: lo mismo que hoy (95 de 95 letras a todas las velocidades). Los dos GLB pasan el validador de Khronos sin errores.
 
 ## Cómo volver atrás
