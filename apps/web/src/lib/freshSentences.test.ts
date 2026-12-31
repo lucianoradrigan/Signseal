@@ -19,4 +19,10 @@ describe("oraciones nuevas", () => {
     expect(word("It's nice to finally meet you!", "to").states).toEqual(["skipped"]);
     expect(gloss("Can I change my appointment to next Tuesday?")).toMatch(/TUESDAY$/); expect(gloss("I will go to the bank next Tuesday.")).toMatch(/TUESDAY I/);
   });
+  it("rondas 7 y 8", () => {
+    expect(word("Who left the milk out last night?", "left").states[0]).toBe("missing"); expect(gloss("They left the party.")).toContain("LEAVE");
+    expect(word("She can't exercise today because her back hurts.", "her").states).toEqual(["missing"]); expect(word("Call her back tomorrow.", "her").states).toEqual(["signed"]);
+    for (const t of ["How long should I cook the eggs?", "I need a long break."]) expect(gloss(t), t).toContain("LONG (TIME)"); expect(gloss("Her hair is long.")).not.toContain("(TIME)");
+    for (const w of ["next", "door"]) expect(word("The man next door fixed our fence.", w).states[0]).toBe("missing"); expect(word("Close the door.", "door").states).toEqual(["signed"]);
+  });
 });
