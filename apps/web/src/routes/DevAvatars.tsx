@@ -1,0 +1,102 @@
+/**
+ * /dev/avatares (solo en desarrollo y fuera del menú; D-I8-72): los avatares de hoy y los de realismo, lado a lado, al azar y sin decir cuál es cuál, con el video de la
+ * seña. Un solo reloj para los tres. El voto se añade a un archivo local; ahí sí queda escrito qué lado era cada uno.
+ */
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type * as THREE_T from "three";
+import sample from "../../../../tools/audit/realismo_muestra.json";
+import { type DrawVideo, ReferenceVideo } from "@/components/ReferenceVideo";
+import { Button, CHOSEN, GROUP, segment } from "@/components/ui/button";
+import { Card, Notice } from "@/components/ui/card";
+import { signClip } from "@/lib/clips";
+import { usePlatformSigns } from "@/lib/lifeprint";
+import { ASL_MODELS, ASL_REALISM, buildSequence, loadClipLib, type Sequence } from "@/lib/playerPoses";
+import { findReference } from "@/lib/referenceVideo";
+
+type Who = "woman" | "man"; type Version = "before" | "after"; type Look = "body" | "hands" | "face";
+const WORDS = Object.values(sample.palabras).flat(), FPS = 30, SPEEDS = [0.25, 0.5, 1], ANGLES = [-45, 0, 45];
+const coin = () => crypto.getRandomValues(new Uint8Array(1))[0] < 128;
+interface Shared { t: number; playing: boolean; speed: number; look: Look; angle: number; seq: Sequence | null }
+
+/** un avatar en su lienzo. Solo dibuja: el reloj es de la página */
+function Signer({ url, who, clock, label }: { url: string; who: Who; clock: React.RefObject<Shared>; label: string }) {
+  const host = useRef<HTMLDivElement>(null), [state, setState] = useState("loading");
+  useEffect(() => {
+    let off = false, clean = () => {};
+    setState("loading");
+    (async () => {
+      const THREE = await import("three"), A = await import("@/avatar/scene"), { loadAslModel } = await import("@/avatar/load"), { createAvatarController } = await import("@/avatar/controller"), { releaseModel, releaseRenderer } = await import("@/avatar/release"), { slerpPose } = await import("@signseal/asl-core");
+      if (off || !host.current) return;
+      const el = host.current, r = new THREE.WebGLRenderer({ antialias: true, alpha: true }), w = el.clientWidth, h = Math.round(w * 0.95);
+      A.setupRenderer(r); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(w, h); r.domElement.setAttribute("aria-hidden", "true"); el.appendChild(r.domElement);
+      clean = () => { releaseRenderer(r); };
+      const model = await loadAslModel(r, url); if (off) { releaseModel(model.root); return; }
+      const scene = new THREE.Scene(), lights = A.addAslLights(scene), ctl = createAvatarController(model); A.tuneAslLights(lights, model.root); A.applyRealism([r], lights, model.root); scene.add(model.root); ctl.setIdle(false);
+      const cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 20), P = (n: string) => model.bones.get(n)!.getWorldPosition(new THREE.Vector3()), aim = new THREE.Vector3(), eye = new THREE.Vector3(); let seq: Sequence | null = null, frame: ReturnType<typeof A.computeFraming> | null = null, raf = 0, last = performance.now(), was: Look | "" = "";
+      const loop = (now: number) => {
+        raf = requestAnimationFrame(loop); const s = clock.current, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; if (!s.seq?.poses.length) return;
+        if (s.seq !== seq) { seq = s.seq; frame = A.computeFraming(model, w / h, 0, A.highestHand(model, ctl, seq.poses), A.HAIR_AIR[who]); was = ""; }
+        const i = Math.min(seq.poses.length - 1, Math.floor(s.t)), j = Math.min(seq.poses.length - 1, i + 1); ctl.setSignPose(slerpPose(seq.poses[i], seq.poses[j], s.t - i)); ctl.update(dt); model.root.updateMatrixWorld(true);
+        const to = new THREE.Vector3(); let d: number;
+        if (s.look === "body") { to.copy(frame!.target); d = frame!.position.distanceTo(frame!.target); cam.fov = frame!.fov; }
+        else { cam.fov = 30; if (s.look === "face") { to.copy(P("head")); to.y += 0.02; d = 0.9; } else { const L = P("leftMiddleProximal"), R = P("rightMiddleProximal"), up = [L, R].filter((p) => p.y > P("hips").y + 0.08); (up.length ? up : [L, R]).forEach((p) => to.add(p)); to.divideScalar(up.length || 2); d = up.length === 2 ? Math.max(0.75, L.distanceTo(R) * 2.6) : 0.7; } }
+        const k = was === s.look ? 1 - Math.exp(-dt * 6) : 1; was = s.look; aim.lerp(to, k); const g = (s.angle * Math.PI) / 180, dir: THREE_T.Vector3 = new THREE.Vector3(Math.sin(g), 0, Math.cos(g)); eye.copy(aim).addScaledVector(dir, d); cam.position.copy(eye); cam.lookAt(aim); cam.updateProjectionMatrix(); r.render(scene, cam);
+      };
+      raf = requestAnimationFrame(loop); setState("ready");
+      clean = () => { cancelAnimationFrame(raf); releaseModel(model.root); releaseRenderer(r); };
+    })().catch((e) => { if (!off) setState(`error: ${e instanceof Error ? e.message : String(e)}`); });
+    return () => { off = true; clean(); };
+  }, [url, who, clock]);
+  return <figure><div ref={host} role="img" aria-label={`3D signer, version ${label}`} data-testid={`signer-${label}`} data-state={state} className="aspect-[1/0.95] w-full overflow-hidden rounded-2xl border border-line bg-white" /><figcaption className="mt-1 text-center font-semibold text-brand-950">{label}{state !== "ready" && <span className="font-normal text-muted"> · {state}</span>}</figcaption></figure>;
+}
+
+export default function DevAvatars() {
+  const plat = usePlatformSigns(), lib = useQuery({ queryKey: ["clip-lib"], queryFn: loadClipLib, staleTime: Infinity }).data;
+  // cada ronda, una palabra, un avatar y qué versión va a la izquierda
+  const deal = (n: number) => ({ n, who: (coin() ? "woman" : "man") as Who, left: (coin() ? "before" : "after") as Version });
+  const order = useMemo(() => WORDS.map((w) => ({ w, k: crypto.getRandomValues(new Uint32Array(1))[0] })).sort((a, b) => a.k - b.k).map((x) => x.w), []);
+  const [round, setRound] = useState(() => deal(0)), [speed, setSpeed] = useState(1), [playing, setPlaying] = useState(true), [look, setLook] = useState<Look>("body"), [angle, setAngle] = useState(0), [note, setNote] = useState(""), [saved, setSaved] = useState(""), [votes, setVotes] = useState(0);
+  const word = order[round.n % order.length], clock = useRef<Shared>({ t: 0, playing: true, speed: 1, look: "body", angle: 0, seq: null }), draw = useRef<DrawVideo | null>(null), bar = useRef<HTMLInputElement>(null);
+  const data = useQuery({ queryKey: ["dev-avatares", word], enabled: !!plat && !!lib, staleTime: Infinity, retry: false, queryFn: async () => {
+    const sign = plat!.all.find((s) => s.glosa.toLowerCase() === word); if (!sign) throw new Error(`"${word}" is not in the dictionary`);
+    const clips = [await signClip(sign, plat!.byId.get(sign.sign_id), "")], seq = buildSequence(clips, lib!); return { seq, reference: await findReference(seq, clips, lib!) };
+  } });
+  Object.assign(clock.current, { playing, speed, look, angle });
+  useEffect(() => { clock.current.seq = data.data?.seq ?? null; clock.current.t = 0; }, [data.data]);
+  useEffect(() => {
+    let raf = 0, last = performance.now();
+    const tick = (now: number) => { raf = requestAnimationFrame(tick); const s = clock.current, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)), n = s.seq?.poses.length ?? 0; last = now; if (!n) return; if (s.playing) s.t = (s.t + dt * FPS * s.speed) % Math.max(1, n - 1); draw.current?.(s.t, false); if (bar.current) bar.current.value = String(s.t / Math.max(1, n - 1)); };
+    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+  }, []);
+  const vote = async (choice: "left" | "right" | "same") => {
+    setSaved("");
+    const r = await fetch("/dev-avatares/votes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word, avatar: round.who, left: round.left, choice, note }) }).catch(() => null);
+    if (!r?.ok) { setSaved("The vote could not be saved. Try again."); return; }
+    setVotes((v) => v + 1); setNote(""); setSaved(`Saved in ${((await r.json()) as { file: string }).file}`); setRound((x) => deal(x.n + 1));
+  };
+  const url = (v: Version) => (v === "after" ? ASL_REALISM : ASL_MODELS)[round.who], right: Version = round.left === "after" ? "before" : "after";
+  const pick = <T,>(name: string, all: readonly T[], now: T, set: (x: T) => void, text: (x: T) => string) => <div className={GROUP} role="group" aria-label={name}>{all.map((x) => <button key={String(x)} type="button" className={segment(x === now)} aria-pressed={x === now} onClick={() => set(x)}>{text(x)}</button>)}</div>;
+  return (
+    <div className="space-y-4" data-testid="dev-avatars" data-word={word}>
+      <h1 className="text-2xl font-bold text-brand-950">Which signer looks better?</h1>
+      <p className="text-muted">Same sign, same moment, two versions in random order. Vote for the one that is clearer and closer to the video. Sign: <strong className="text-ink">{word}</strong></p>
+      {data.error && <Notice tone="amber">{data.error instanceof Error ? data.error.message : "This sign could not load."}</Notice>}
+      <div className="grid gap-4 md:grid-cols-2 2xl:-mx-40 2xl:grid-cols-3">
+        <Signer key={`A${round.n}`} url={url(round.left)} who={round.who} clock={clock} label="A" />
+        <Signer key={`B${round.n}`} url={url(right)} who={round.who} clock={clock} label="B" />
+        <div className="flex flex-col gap-2">{data.data?.reference ? <ReferenceVideo reference={data.data.reference} draw={draw} /> : data.data && <Notice tone="amber">There is no reference video for this sign on this computer.</Notice>}</div>
+      </div>
+      <Card className="flex flex-wrap items-center gap-3">
+        <Button variant="ghost" className={playing ? "" : CHOSEN} onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</Button>
+        {pick("Speed", SPEEDS, speed, setSpeed, (x) => `${x}×`)}{pick("Zoom", ["body", "hands", "face"] as const, look, setLook, (x) => x[0].toUpperCase() + x.slice(1))}{pick("Angle", ANGLES, angle, setAngle, (x) => (x ? `${x}°` : "Front"))}
+        <input ref={bar} type="range" min={0} max={1} step={0.001} defaultValue={0} aria-label="Moment of the sign" className="min-w-40 flex-1" onInput={(e) => { setPlaying(false); clock.current.t = +e.currentTarget.value * Math.max(1, (clock.current.seq?.poses.length ?? 1) - 1); }} />
+      </Card>
+      <Card className="space-y-3">
+        <label className="block text-sm font-semibold text-ink">What did you notice? (optional)<input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 font-normal" /></label>
+        <div className="flex flex-wrap gap-3"><Button onClick={() => void vote("left")}>A is better</Button><Button onClick={() => void vote("same")} variant="ghost">No difference</Button><Button onClick={() => void vote("right")}>B is better</Button><Button variant="ghost" onClick={() => setRound((x) => deal(x.n + 1))}>Skip</Button></div>
+        <p role="status" className="text-sm text-muted">{votes} votes in this visit. {saved}</p>
+      </Card>
+    </div>
+  );
+}

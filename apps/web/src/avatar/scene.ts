@@ -51,7 +51,7 @@ export function applyRealism(renderers: (THREE.WebGLRenderer | null)[], g: THREE
   let top = g.getObjectByName("asl-shadow") as THREE.DirectionalLight | undefined;
   if (!top) { top = new THREE.DirectionalLight(key.color); top.name = "asl-shadow"; top.target.position.set(0, 1.2, 0); g.add(top, top.target); }
   top.intensity = SHADOW.top; key.intensity = SHADOW.key; (g.children[1] as THREE.Light).intensity = SHADOW.fill; top.position.set(SHADOW.from[0], SHADOW.from[1] + 1.2, SHADOW.from[2]); top.castShadow = true;
-  const s = top.shadow, c = s.camera; s.mapSize.set(SHADOW.map, SHADOW.map); s.radius = SHADOW.radius; s.intensity = SHADOW.strength; s.blurSamples = 12;
+  const s = top.shadow, c = s.camera; s.mapSize.set(SHADOW.map, SHADOW.map); s.radius = SHADOW.radius; s.intensity = SHADOW.strength; s.blurSamples = 12; s.bias = -0.004; s.normalBias = 0.012;
   c.left = c.bottom = -SHADOW.half; c.right = c.top = SHADOW.half; c.near = 1; c.far = 5; c.updateProjectionMatrix();
   root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return;

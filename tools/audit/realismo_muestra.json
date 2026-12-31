@@ -1,0 +1,13 @@
+{
+  "que": "Muestra de D-I8-72: 40 palabras variadas, por lo que prueban. Las 26 letras y las 6 oraciones del piloto se miran aparte",
+  "palabras": {
+    "manos_juntas": ["book", "friend", "school", "paper", "work"],
+    "cara": ["mother", "father", "eat", "water", "home", "deaf", "think", "know"],
+    "brazo_alto": ["tree", "sun", "tall", "rain"],
+    "giro": ["bathroom", "blue", "yellow", "finish", "what", "where"],
+    "chico": ["red", "color", "candy"],
+    "grande": ["dance", "swim", "always"],
+    "pares": ["please", "sorry", "summer", "dry", "apple", "onion", "short", "train"],
+    "pecho": ["happy", "love", "like"]
+  }
+}

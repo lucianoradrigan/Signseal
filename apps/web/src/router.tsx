@@ -52,6 +52,8 @@ const devAvatar = import.meta.env.DEV ? [createRoute({ ...parent, path: "/dev/av
   // M04: los estados de la cámara, todos a la vez y sobre un fondo dibujado
   createRoute({ ...parent, path: "/dev/stage", component: lazyRouteComponent(() => import("./routes/DevStage")) }),
   // piloto de Sentences: texto a ASL con seis oraciones, en borrador
+  // avatares de realismo (D-I8-72): antes y después, al azar y sin decir cuál es
+  createRoute({ ...parent, path: "/dev/avatares", component: lazyRouteComponent(() => import("./routes/DevAvatars")) }),
   createRoute({ ...parent, path: "/dev/sentences", component: lazyRouteComponent(() => import("./routes/DevSentences")) })] : [];
 
 const routeTree = root.addChildren([home, spelling, spellingWords, numbers, numbersCount, numbersGuess, numbersPractice, words, sentences, learn, learnOne, pLetters, pSpeed, pSpell, pWords, dict, dictOne, settings, labs, capture,
