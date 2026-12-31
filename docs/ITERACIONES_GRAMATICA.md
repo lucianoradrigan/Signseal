@@ -15,3 +15,5 @@ La tarea está en `docs/TAREA_GRAMATICA.md`. Todo es un borrador: nadie que domi
 
 | N.º | Categorías | Banco antes | Banco después | Qué falta |
 |---|---|---|---|---|
+
+**Reserva:** SHA-256 `2f5ebdd4a105a2440106113507883ca04d79aa93faecfa6ea8374247f44dd220`, tal como la entregó el subagente. No se abre ni se ejecuta hasta el final.
