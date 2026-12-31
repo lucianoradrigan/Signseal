@@ -6,7 +6,7 @@
  * `i` índice, `m` medio, `-` sin contacto; solo aparece si hay alguno, así que los clips anteriores se leen igual.
  * Nombres: `idle`, `letter_<X>`, `sign_<id>`.
  */
-import { BONE_INDEX as BI, BONES, HEAD_NOSE, NB, type Side } from "./skeleton";
+import { BONE_INDEX as BI, BONES, HEAD_NOSE, NB, SHOULDER_WIDTH, type Side } from "./skeleton";
 import { clonePose, type FaceTouch, fk, type HandTouch, restPose, type RigPose, TRUNK_LOW } from "./fk";
 import { add, type Q, qmul, qrot, slerp, sub, type V3 } from "./math";
 import { K as K_ } from "../layout";
@@ -461,6 +461,47 @@ export function wristHeights(ps: RigPose[], frames: Float32Array, aspect: number
   }
 }
 
+/** desde qué altura cuenta (anchos de hombro bajo los hombros), parte de la seña que puede pasar junto a la cara, recorrido menor que no se toca y cuánto se suaviza el peso (D-I8-72) */
+const TRAVEL = { floor: -1.1, face: 0.1, min: 0.15, fade: 0.6, lost: 0.25 };
+/**
+ * Recorrido vertical de las manos sobre el tronco (D-I8-72): cuánto está la mano por encima o por debajo de su altura media en la seña, en anchos de hombro. El controlador de los avatares de
+ * realismo devuelve con esto el recorrido que su cuello corto encoge, sin mover la altura media. Con dos manos, la media y el peso son los mismos: si no, dejarían de tocarse. Las señas que
+ * llegan a la cara no lo llevan
+ */
+export function trunkTravel(ps: RigPose[], frames: Float32Array, aspect: number): void {
+  const T = ps.length, P = (t: number, k: number): [number, number] | null => { const i = t * FR_ + k * 4; return frames[i] === frames[i] ? [(frames[i] - 0.5) * aspect, 0.5 - frames[i + 1]] : null; };
+  // una mano que toca a la otra no se mueve sola, si esa otra no lleva recorrido
+  const cerca = () => { let n = 0, c = 0; for (let t = 0; t < T; t++) { const a = P(t, 0) ?? P(t, 57), b = P(t, 21) ?? P(t, 58), l = P(t, 53), r = P(t, 54); if (!a || !b || !l || !r) continue; const S = Math.hypot(l[0] - r[0], l[1] - r[1]) || 1; if (Math.min((a[1] - l[1]) / S, (b[1] - l[1]) / S) < TRAVEL.floor) continue; n++; if (Math.hypot(a[0] - b[0], a[1] - b[1]) / S < 0.6) c++; } return c > 0.2 * n; };
+  const manos = ([["left", 0, 57], ["right", 21, 58]] as const).flatMap(([side, h0, pw]) => {
+    const x: number[] = Array(T).fill(NaN), y: number[] = Array(T).fill(NaN), cara: number[] = [];
+    for (let t = 0; t < T; t++) {
+      const l = P(t, 53), r = P(t, 54), n = P(t, 128), o = P(t, 42), m = P(t, h0) ?? P(t, pw); if (!l || !r || !m) continue;
+      const S = Math.hypot(l[0] - r[0], l[1] - r[1]) || 1, h = (m[1] - (l[1] + r[1]) / 2) / S; if (h < TRAVEL.floor) continue; y[t] = h; x[t] = (m[0] - (l[0] + r[0]) / 2) / S;
+      const d = o ? Math.min(...[m, ...Array.from({ length: 21 }, (_, j) => P(t, h0 + j))].flatMap((q) => (q ? [Math.hypot(q[0] - o[0], q[1] - o[1]) / S] : []))) : 9;
+      cara.push(d < HIGH.near || (n && m[1] > n[1]) ? 1 : 0);
+    }
+    return cara.length > 5 && cara.reduce((a, b) => a + b, 0) <= TRAVEL.face * cara.length ? [{ side, x, y }] : [];
+  });
+  if (!manos.length || (manos.length === 1 && cerca())) return;
+  const todas = manos.flatMap((m) => m.y.filter((v) => v === v)), media = todas.reduce((a, b) => a + b, 0) / todas.length, W = Array.from({ length: T }, (_, t) => (manos.some((m) => m.y[t] === m.y[t]) ? 1 : 0));
+  // si van juntas, las dos llevan la altura del medio: así lo que hay entre ellas no cambia y se siguen tocando
+  const juntas = manos.length === 2 && manos[0].y.filter((v, t) => v === v && Math.abs(v - manos[1].y[t]) < 0.6).length > 0.3 * W.reduce((a: number, b) => a + b, 0);
+  const suave = (v: number[], a: number) => { for (let t = 1; t < T; t++) v[t] = v[t - 1] + a * (v[t] - v[t - 1]); for (let t = T - 2; t >= 0; t--) v[t] = v[t + 1] + a * (v[t] - v[t + 1]); };
+  // recorrido de la pose entre el del video; si a lo ancho ya se mueve de más, el total no crece
+  const perdido = (ms: typeof manos) => {
+    const V: [number, number][] = [], A: [number, number][] = [];
+    ps.forEach((p, t) => { const f = fk(p).pos, l = f[BI.leftUpperArm], r = f[BI.rightUpperArm]; for (const m of ms) if (m.y[t] === m.y[t]) { V.push([m.x[t], m.y[t]]); const h = f[BI[`${m.side}Hand`]]; A.push([(h[0] - (l[0] + r[0]) / 2) / SHOULDER_WIDTH, (h[1] - (l[1] + r[1]) / 2) / SHOULDER_WIDTH]); } });
+    const R = (P: [number, number][]) => ([0, 1] as const).map((e) => { const v = P.map((q) => q[e]).sort((a, b) => a - b); return v[Math.floor(0.95 * v.length)] - v[Math.floor(0.05 * v.length)]; }), [a, b] = [R(A), R(V)];
+    return Math.max(-TRAVEL.lost, Math.min(TRAVEL.lost, 1 - Math.max(a[1] / Math.max(1e-3, b[1]), Math.hypot(a[0], a[1]) / Math.max(1e-3, Math.hypot(b[0], b[1])))));
+  };
+  const comun = juntas ? perdido(manos) : 0;
+  for (const m of manos) {
+    const v = m.y.filter((x) => x === x).sort((a, b) => a - b), c = juntas ? media : v.reduce((a, b) => a + b, 0) / v.length, q = (k: number) => v[Math.min(v.length - 1, Math.floor(k * v.length))]; if (q(0.95) - q(0.05) < TRAVEL.min) continue;
+    const d = juntas ? comun : perdido([m]), otra = manos.find((o) => o !== m), e = m.y.map((x, t) => { const o = juntas ? otra!.y[t] : NaN, y = o === o ? (x === x ? (x + o) / 2 : o) : x; return y === y ? y - c : 0; }), w: number[] = juntas ? [...W] : m.y.map((x) => (x === x ? 1 : 0)); suave(e, HIGH.keep); suave(w, TRAVEL.fade);
+    ps.forEach((p, t) => { if (w[t] > 1e-3) (p.tall ??= {})[m.side] = { u: e[t], w: w[t], d }; });
+  }
+}
+
 export interface VideoSteps { filter: boolean; contact: boolean; shapes: boolean; soft: boolean; depth: boolean; face: boolean; skin: boolean; shoulder: boolean; hands: boolean; entry: boolean; high: boolean }
 export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: false, soft: false, depth: false, face: false, skin: false, shoulder: false, hands: false, entry: false, high: false };
 
@@ -484,6 +525,7 @@ export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps
   if (steps.depth) for (const [side, from] of [["left", 0], ["right", 21]] as const) faceDepth(ps, frames, aspect, side, from, steps.face);
   if (steps.entry) smoothEntry(ps, frames);
   if (steps.high) wristHeights(ps, frames, aspect);
+  trunkTravel(ps, frames, aspect);
   if (steps.face) for (const p of ps) p.anchor = 1;
   if (steps.skin && skin) ps.forEach((p, t) => { for (const side of ["left", "right"] as const) { const c = skin[side]?.[t]; if (c) (p.skin ??= {})[side] = c; } });
   if (steps.shoulder) for (const p of ps) if (p.skin) p.shoulder = 1;

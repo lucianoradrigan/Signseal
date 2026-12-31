@@ -10,7 +10,7 @@ import { BONES, IN_HAND, NB, RIG_CFG } from "./skeleton";
  * shoulder (0–1): si con el codo al límite una yema no llega a la cara (`skin`), el hombro cede hasta unos centímetros (I8, T13)
  * hands: qué puntos de las dos manos se tocan; el avatar las junta ahí (I8, T12)
  */
-export interface RigPose { rot: Q[]; root: V3; face: Record<string, number>; touch?: { left?: "index" | "middle"; right?: "index" | "middle" }; anchor?: number; skin?: { left?: FaceTouch; right?: FaceTouch }; shoulder?: number; hands?: HandTouch; high?: { left?: WristHeight; right?: WristHeight } }
+export interface RigPose { rot: Q[]; root: V3; face: Record<string, number>; touch?: { left?: "index" | "middle"; right?: "index" | "middle" }; anchor?: number; skin?: { left?: FaceTouch; right?: FaceTouch }; shoulder?: number; hands?: HandTouch; high?: { left?: WristHeight; right?: WristHeight }; /** altura de cada mano sobre su media en la seña (`trunkTravel`, D-I8-72): solo la usan los avatares de realismo */ tall?: { left?: WristHeight; right?: WristHeight } }
 /**
  * Contacto con la cara. `tips`: yemas (landmarks 4, 8, 12, 16, 20). `at`: su punto medio en la cara de quien seña, desde la nariz: X hacia su izquierda, 1 en el borde
  * de la cara; Y hacia arriba, 1 en el nacimiento del pelo y −1 en el mentón. `w`: de 0 (la mano va por donde iba) a 1 (toca)
@@ -22,10 +22,10 @@ export interface FaceTouch { tips: number[]; at: [number, number]; w: number }
  */
 export interface HandTouch { l: number; r: number; d: [number, number]; w: number }
 /** Altura de la muñeca en el video (I8, T12): 0 en el vientre (`TRUNK_LOW` anchos de hombro bajo los hombros) y 1 en el mentón de quien seña. `w`: 0 junto a la cara, donde manda la cara; 1 sobre el tronco */
-export interface WristHeight { u: number; w: number }
+export interface WristHeight { u: number; w: number; /** solo en `tall`: parte del recorrido del video que ya perdió la pose (negativa, si le sobra) */ d?: number }
 export const TRUNK_LOW = 0.7;
 export const restPose = (): RigPose => ({ rot: Array.from({ length: NB }, () => [...QI] as Q), root: [...BONES[0].offset] as V3, face: {} });
-export const clonePose = (p: RigPose): RigPose => ({ rot: p.rot.map((q) => [...q] as Q), root: [...p.root] as V3, face: { ...p.face }, ...(p.touch ? { touch: { ...p.touch } } : {}), ...(p.anchor ? { anchor: p.anchor } : {}), ...(p.skin ? { skin: { ...p.skin } } : {}), ...(p.shoulder ? { shoulder: p.shoulder } : {}), ...(p.high ? { high: { ...p.high } } : {}), ...(p.hands ? { hands: p.hands } : {}) });
+export const clonePose = (p: RigPose): RigPose => ({ rot: p.rot.map((q) => [...q] as Q), root: [...p.root] as V3, face: { ...p.face }, ...(p.touch ? { touch: { ...p.touch } } : {}), ...(p.anchor ? { anchor: p.anchor } : {}), ...(p.skin ? { skin: { ...p.skin } } : {}), ...(p.shoulder ? { shoulder: p.shoulder } : {}), ...(p.high ? { high: { ...p.high } } : {}), ...(p.tall ? { tall: { ...p.tall } } : {}), ...(p.hands ? { hands: p.hands } : {}) });
 
 /** posiciones y rotaciones de mundo de cada articulación */
 export function fk(p: RigPose): { pos: V3[]; wq: Q[] } {

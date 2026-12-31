@@ -66,6 +66,17 @@ export function modelFromScene(root: THREE.Object3D, clips: THREE.AnimationClip[
 interface Track { from: number; to: number; t: number; dur: number }
 const tv = (k: Track) => k.from + (k.to - k.from) * ease(k.dur > 0 ? k.t / k.dur : 1);
 
+/**
+ * Lo nuevo de D-I8-72. Solo con los GLB que llevan la marca `signseal_realismo`; con los demás, todo queda como estaba.
+ * `travel`: el mentón de quien seña queda a `chin` anchos de hombro sobre los hombros (mediana de 1 653 clips, D-I8-45) y el de los avatares, más abajo: sobre el pecho la mano subía y bajaba
+ * menos que en el video. Se le devuelve esta parte de lo perdido alrededor de su altura media (`pose.tall`), que no cambia; lo que falta por debajo de `spare` no se toca
+ */
+/** otros puntos de la mano que tampoco entran en la ropa */
+const SOLID = ["ThumbProximal", "ThumbDistal", "IndexIntermediate", "MiddleIntermediate", "RingIntermediate", "LittleIntermediate"];
+/** a esta distancia (m del contrato) entre dos puntos cualesquiera, las manos van juntas */
+const TOGETHER = { near: 0.12, far: 0.22, at: ["Hand", "IndexProximal", "LittleProximal", "ThumbTip", "IndexTip", "MiddleTip", "LittleTip"] };
+export const REALISM = { travel: 0.8, chin: 0.27, spare: 0.08, room: 0.04 };
+
 export function createAvatarController(model: AslModel, opts: ControllerOpts = {}) {
   const log = opts.log ?? ((m: string) => console.warn(`[avatar] ${m}`));
   const rnd = opts.random ?? Math.random;
@@ -341,6 +352,13 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   })();
   // el mentón respecto del hueso de la cabeza (m); los hombros suben al posar los brazos, así que su altura se toma en cada cuadro
   const chinHead = noseGlb && faceFit && B("head") ? noseGlb.y + faceFit.chin - wpos(B("head")!).y : null;
+  const real = root.userData.signseal_realismo === 1;
+  // recorrido vertical sobre el tronco (D-I8-72): qué parte conserva este avatar, por su cuello más corto, y cuántos metros es un ancho de hombro del video
+  const travel = (() => {
+    const l = B("leftUpperArm"), r = B("rightUpperArm"); if (!real || !l || !r || !noseGlb || !faceFit) return null;
+    const wide = SHOULDER_WIDTH * reachScale.body, chin = (noseGlb.y + faceFit.chin - (wpos(l).y + wpos(r).y) / 2) / wide;
+    return { keeps: (TRUNK_LOW + chin) / (TRUNK_LOW + REALISM.chin), wide: wide * REALISM.travel };
+  })();
   const reachOn = !!noseGlb && ["leftUpperArm", "rightUpperArm", "head"].every((n) => B(n));
   const chestBone = B("chest") ?? B("spine"), front = chestBone ? trunkFront(root, chestBone) : null;   // con el avatar en reposo
   // contacto con la cara (`pose.skin`, I8, T12): medio ancho de la cara a la altura de la nariz y la piel de esta cabeza, delante de cada punto
@@ -496,6 +514,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     const noseNow = noseGlb!.clone().sub(rt.restP.get("head")!).applyQuaternion(rt.restW.get("head")!.clone().invert()).applyQuaternion(wquat(hb)).add(wpos(hb));
     const cn = cNose(f);
     const cSh = V3(f.pos[CBI.leftUpperArm]).add(V3(f.pos[CBI.rightUpperArm])).multiplyScalar(0.5), gSh = wpos(B("leftUpperArm")!).add(wpos(B("rightUpperArm")!)).multiplyScalar(0.5);
+    // manos juntas (0 a 1): si la ropa empuja solo a una, dejan de tocarse
+    const near = real ? clamp((TOGETHER.far - Math.min(...TOGETHER.at.flatMap((a) => TOGETHER.at.map((b) => V3(f.pos[CBI[`left${a}`]]).distanceTo(V3(f.pos[CBI[`right${b}`]])))))) / (TOGETHER.far - TOGETHER.near), 0, 1) : 0;
     for (const side of ["left", "right"] as Side[]) {
       const ua = B(`${side}UpperArm`), la = B(`${side}LowerArm`), hd = B(`${side}Hand`); if (!ua || !la || !hd) continue;
       // puntos de la mano (contrato ↔ avatar); pesan más los cercanos a la cara, donde el contacto importa
@@ -511,9 +531,9 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
         if (pose.anchor && faceFit) tFace.lerp(noseNow.clone().add(faceFit(o)), pose.anchor);
         const tBody = gSh.clone().add(c.clone().sub(cSh).multiplyScalar(reachScale.body));
         const wf = clamp(1 - (o.length() - 0.15) / 0.2, 0, 1);
-        const out = tBody.lerp(tFace, wf);
+        const at = tBody.lerp(tFace, wf);
         const w = 1 / (c.distanceToSquared(cn) + 0.03 * 0.03);
-        delta.add(out.sub(g).multiplyScalar(w)); ws += w;
+        delta.add(at.sub(g).multiplyScalar(w)); ws += w;
       }
       if (!ws) continue;
       delta.multiplyScalar(1 / ws);
@@ -521,6 +541,13 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const sk = pose.skin?.[side], give = sk && B(`${side}Shoulder`) ? SKIN.give * (pose.shoulder ?? 0) : 0, ds = sk && sk.w > 1e-3 && faceSkin ? toSkin(side, sk, noseNow, S, dMin + SKIN.room - give) : null, turnW = Math.max(pose.anchor ?? 0, ds ? sk!.w : 0);
       // sobre el tronco, a la misma altura que en el video entre el vientre y el mentón (`pose.high`, I8, T12)
       const hg = chinHead === null ? undefined : pose.high?.[side], low = gSh.y - TRUNK_LOW * SHOULDER_WIDTH * reachScale.body; if (hg && hg.w > 1e-3) delta.y += (low + hg.u * (wpos(hb).y + chinHead! - low) - W.y - delta.y) * hg.w;
+      const tl = travel && pose.tall?.[side];
+      if (tl) {
+        let dy = tl.u * tl.w * (1 - Math.max(hg?.w ?? 0, sk?.w ?? 0)) * Math.max(0, 1 - REALISM.spare - travel.keeps * (1 - (tl.d ?? 0))) * travel.wide;
+        // si al bajar o subir la mano se metería en la ropa, no se mueve de más
+        const palm = B(`${side}MiddleProximal`); if (front && palm && dy) { const q = wpos(palm).add(delta), a = front(q.clone()), b = front(q.setY(q.y + dy)); if (b > a) dy *= 1 - clamp((b + REALISM.room) / REALISM.room, 0, 1); }
+        delta.y += dy;
+      }
       if (ds) { delta.lerp(ds.d, sk!.w); hq.premultiply(new THREE.Quaternion().slerp(ds.q, sk!.w)); }
       // mano base activa: el recorrido de la mano dominante se lleva sobre ella (desplazamiento del contrato)
       if (base && base.side !== side) { const a_ = arms[base.side]; if (a_) delta.add(base.shift.clone().multiplyScalar(reachScale.body * tv(a_.on))); }
@@ -528,10 +555,11 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const lift = V3(f.pos[CBI[`${side}Hand`]]).y - V3(f.pos[CBI.hips]).y;
       const up = clamp((lift - 0.05) / 0.15, 0, 1); delta.multiplyScalar(up);
       // una mano sobre el pecho o el vientre queda delante de la ropa del avatar, no dentro (`pose.anchor`, I8, T11)
-      const topW = Math.max(turnW, hg?.w ?? 0);
+      const topW = Math.max(turnW, hg?.w ?? 0, real ? 1 - near : 0);   // con los de realismo, en todas las señas (D-I8-72)
       if (topW && front) {
         let z = 0;
         for (const p of [...["Hand", "IndexProximal", "MiddleProximal", "LittleProximal"].map((n) => B(`${side}${n}`)).map((b) => b && wpos(b)), ...(["index", "middle", "ring", "little"] as const).map((n) => tip(side, n))]) if (p) z = Math.max(z, front(p.add(delta)) + 0.01);
+        if (real && !sk) { let y = z; for (const n of SOLID) { const b = B(`${side}${n}`); if (b) y = Math.max(y, front(wpos(b).add(delta)) + 0.01); } z += (y - z) * (1 - near); }
         delta.z += Math.min(z, 0.12) * topW * up;
       }
       { const mt = tip(side, "middle"), cm = V3(f.pos[CBI[`${side}MiddleTip`]]); const r3 = (v: THREE.Vector3) => [v.x, v.y, v.z].map((x) => +x.toFixed(3));

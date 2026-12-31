@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { RigPose } from "@signseal/asl-core";
-import { type AslModel, createAvatarController, modelFromScene } from "@/avatar/controller";
+import { type AslModel, createAvatarController, modelFromScene, REALISM } from "@/avatar/controller";
 import type { BaseHandPlan } from "@/avatar/baseHand";
 import type { Lado, Malla, P3, Tri } from "./geom";
 
@@ -23,6 +23,9 @@ export async function leerGlb(file: string): Promise<THREE.Group> {
   const gltf = await loader.parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, "");
   return gltf.scene;
 }
+
+/** SIGNSEAL_REAL='{"travel":0.5}': prueba otros valores de D-I8-72 sin cambiar los de la app */
+if (process.env.SIGNSEAL_REAL) Object.assign(REALISM, JSON.parse(process.env.SIGNSEAL_REAL));
 
 const DEDOS = ["Thumb", "Index", "Middle", "Ring", "Little"] as const;
 const SEG = { Thumb: ["Metacarpal", "Proximal", "Distal"], otros: ["Proximal", "Intermediate", "Distal"] };
