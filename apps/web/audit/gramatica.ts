@@ -46,8 +46,9 @@ export function resumen(casos: Caso[], find: FindSign, todo = true) {
 }
 export default async function ([que = "trabajo", ...resto]: string[]) {
   if (que === "senas") {
-    const { cargarCatalogo } = await import("./catalogo"), { finder, loadTakes } = await import("@/lib/pilot"), { signIndex } = await import("@/lib/lifeprint");
-    const cat = await cargarCatalogo(), takes = await loadTakes(), p = { all: cat.signs, byId: cat.byId, spelled: new Set<string>() }, find = finder(p, takes), v = [...new Set([...signIndex(p).keys(), ...takes.filter((t) => t.tipo === "sena").map((t) => t.glosa)])].filter((k) => find(k)).sort();
+    const { cargarCatalogo } = await import("./catalogo"), { finder, loadTakes } = await import("@/lib/pilot"), { loadLifeprint, signIndex, withLifeprint } = await import("@/lib/lifeprint");
+    // la misma lista que la página: `cat.signs` trae además las palabras que la app deletrea porque su video no muestra la seña
+    const cat = await cargarCatalogo(), lp = await loadLifeprint(), takes = await loadTakes(), p = withLifeprint(cat.signs.filter((x) => !x.sign_id.startsWith("LP:")), lp), find = finder(p, takes), v = [...new Set([...signIndex(p).keys(), ...takes.filter((t) => t.tipo === "sena").map((t) => t.glosa)])].filter((k) => find(k)).sort();
     writeFileSync(path.join(DIR, "senas.json"), `[\n${v.map((x) => JSON.stringify(x)).join(",\n")}\n]\n`); console.log(`${v.length} señas`); return;
   }
   const find = buscador();
