@@ -67,6 +67,8 @@ describe("votos de /dev/avatares", () => {
   });
   it("la tanda tiene 20 comparaciones distintas, 10 por avatar", async () => {
     const t = (await import("../../../../tools/audit/voto_avatares.json")).default; expect(new Set(t.pares.map((p) => p.word)).size).toBe(20); for (const q of ["woman", "man"]) expect(t.pares.filter((p) => p.avatar === q)).toHaveLength(10); expect(t.regla).toEqual({ nueva_al_menos: 12, anterior_como_mucho: 4 });
+    // ninguna que la app deletree o saque de Words
+    const f = (await import("./fidelity.json")).default as { signs: Record<string, string>; signs_i8: Record<string, string> }; for (const p of t.pares) expect({ ...f.signs, ...f.signs_i8 }[`LP:${p.word}`] ?? "sin estado", p.word).toMatch(/ROJA|AMARILLA|VERDE|VALIDADA/);
   });
   it("rechaza lo incompleto, otro origen y otra máquina, y deja pasar las demás rutas", async () => {
     expect(await pedir({ ...voto, choice: "x" })).toMatchObject({ code: 400, texto: "" });

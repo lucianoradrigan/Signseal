@@ -1,5 +1,5 @@
 """Las 20 comparaciones a ciegas de /dev/avatares (D-I8-73, punto 4): 10 por avatar, por hash, entre las palabras en que cambió el movimiento.
-Uso: python tools/audit/sorteo_voto.py <movimiento_antes.json> <movimiento_despues.json> <visibles.txt: una palabra por línea>. No sobrescribe una tanda ya sorteada."""
+Uso: python tools/audit/sorteo_voto.py <movimiento_antes.json> <movimiento_despues.json> <visibles.txt: una palabra por línea, sin las que `inventario_visible.json` marca con `fuera` ni las deletreadas>. No sobrescribe una tanda ya sorteada."""
 import hashlib, json, sys
 from pathlib import Path
 SAL = Path(__file__).with_name("voto_avatares.json"); assert not SAL.exists(), "ya hay una tanda: los votos hechos son de esa"
