@@ -55,6 +55,7 @@ const ALWAYS_S = set("pants glasses clothes scissors news shorts jeans physics p
 export function verbOf(w: string): { base: string; how: "past" | "ing" | "s" } | null {
   if (PAST[w]) return { base: PAST[w], how: w === "has" || w === "does" ? "s" : w === "dying" || w === "lying" ? "ing" : "past" };
   const pick = (c: string[]) => c.find((x) => VERB.has(x));
+  if (/^.?(ing|ed)$/.test(w)) return null;
   if (/ing$/.test(w)) { const r = w.slice(0, -3), b = pick([r, `${r}e`, r.replace(/(.)\1$/, "$1")]); return b ? { base: b, how: "ing" } : null; }
   if (/ed$/.test(w)) { const r = w.slice(0, -2), b = pick([r, `${r}e`, r.replace(/i$/, "y"), r.replace(/(.)\1$/, "$1")]); return b ? { base: b, how: "past" } : null; }
   if (/s$/.test(w) && !ALWAYS_S.has(w)) { const b = pick([w.slice(0, -1), ...(/(s|x|z|ch|sh|o)es$/.test(w) ? [w.slice(0, -2)] : []), w.replace(/ies$/, "y")]); return b ? { base: b, how: "s" } : null; }
