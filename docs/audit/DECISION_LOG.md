@@ -2215,3 +2215,15 @@ Tarea: `docs/TAREA_GRAMATICA.md`; 20 iteraciones en `docs/ITERACIONES_GRAMATICA.
 ## Umbrales
 
 Congelados en D-I8-13 y validados en D-I8-14, donde las letras no llegaron a la meta. T14 añadió los de D-I8-52 y D-I8-53, por decisión de la persona. Los de D-I8-57 solo valen para las 60 de la comprobación. En el código: `U1` (`apps/web/audit/rasgos.ts`) y `U2` (`apps/web/audit/proyeccion.ts`).
+
+## D-SEN-03. Ciclo de recursos abiertos (2026-12-31)
+
+Tarea: `docs/CICLO_RECURSOS.md`. Lo que sigue se fijó antes de medir el cierre.
+
+1. **Sentidos.** Una palabra con varios sentidos solo muestra su seña si la oración deja claro que es el del video. Si no, se deletrea y se avisa. La lista y el sentido de cada una están en `senseRules.ts`.
+2. **Reserva nueva.** 60 oraciones, escritas por un subagente que no vio el código, con la lista correcta de señas. Se ejecutan una vez y se publican como salgan. No hay un mínimo para aprobar. Una oración acierta si todas sus palabras tienen
+   el estado esperado y, cuando se indica, la cara y el lugar de la primera y la última. Se cuentan aparte las señas de otro sentido: la meta es 0.
+3. **2M-Flores.** Son dos intérpretes que traducen noticias: es un indicio y no cambia una regla por sí solo. "Coincide" si la glosa lleva la seña en al menos 70 % de las oraciones cuando la regla dice que se seña, o en 30 % o menos
+   cuando dice que no. Entre 30 % y 70 %, "a veces". `devtest` se mira una sola vez, en el cierre, con las mismas cuentas.
+4. **Señas nuevas.** Una candidata se usa solo en `/dev/sentences`, y solo si coincide con otra fuente en forma de la mano, lugar y movimiento.
+5. **Cierre.** Typecheck, pruebas, E2E completa (0 fallos) y build público sin nada privado ni páginas de prueba. No se amplía ningún margen.
