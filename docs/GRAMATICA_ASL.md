@@ -173,3 +173,18 @@ ni si WILL y FUTURE son la misma seña. Algunas glosas no corresponden a su orac
 - El 2026-12-31 se leyeron además las páginas por palabra de Lifeprint. Están vacías o casi: may (solo el mes), might, should, could, must, how-old, get-up y look-for. "so" no tiene página.
 - En Handspeak no se encontraron páginas de artículos, "be", negación, intensidad ni auxiliares, y los ejemplos de condicionales son de pago.
 - El PDF de Struxness es un borrador de 2008 pensado para estudiantes. Da muchas de sus reglas como tajantes; aquí se dice "usually".
+
+## Cuándo empieza y termina cada gesto en videos reales (2M-Flores ASL, `dev`)
+
+Trece videos mirados el 2026-12-31, con el alto de las cejas y la inclinación de la cabeza medidos diez veces por segundo. Son traducciones de noticias y enciclopedias de cinco personas: orientan, no deciden.
+
+| Caso | Videos | Qué se ve | ¿Como el avatar? |
+|---|---|---|---|
+| Tiempo o hecho que va primero | 211 | Las cejas suben con la primera seña y bajan justo al empezar lo que pasó después | Sí: el gesto cubre ese tramo |
+| Condición | 173, 871, 563, 598 | En 173, arriba desde SUPPOSE hasta la última seña. En 871, solo en IF. En 563 y 598 casi no se mueven | A medias: el avatar cubre toda la condición |
+| Tema | 245, 317, 850 | Arriba en lo que se nombra primero, y bajan después | Sí |
+| Pregunta WH | 374 | Primero el tema con las cejas neutras; bajan en las dos últimas señas (el verbo y HOW), con la cabeza unos 8° hacia adelante | Casi: con la palabra WH al final, el avatar las baja solo en esa seña |
+| Pregunta que uno mismo contesta | 467, 577, 844, 850 | No hay un gesto único: a veces suben y a veces bajan | Sin regla: queda como pregunta |
+| Negación | 317, 871 | Las cejas bajan mientras dura lo negado; la cabeza no siempre gira | El avatar solo gira la cabeza |
+
+No cambia ninguna regla: son pocos videos y no dicen lo mismo. Las dudas pasan a `PREGUNTAS_ASL.md`.

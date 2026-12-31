@@ -2235,3 +2235,5 @@ Resultado:
    `/dev/sentences`. Los avatares activos no cambian. Si el movimiento se entiende lo dice la prueba a ciegas, que responde una persona.
 7. **Señas (bloque 3).** 31 entran como borrador y las demás quedan fuera; una por una, en `docs/SENAS_PILOTO.md`. Todas van solo en el sentido de su video. "Must" pasa de NEED a MUST (F: 10 de 12; ASL-LEX); "have to" y "should" siguen con NEED.
 8. **Banco.** 196 estados de 166 oraciones cambiaron de "faltante" a "con seña" porque la seña ahora existe; se revisaron uno por uno. No cambió ninguna otra respuesta.
+9. **Manos en la cara (bloque 4).** En doce oraciones con preguntas, negaciones y tema, la mano se aparta hasta 15 mm de donde estaría respecto de la cabeza, pero solo mientras llega o se va. Mirado de cerca en CANDY, APPLE y DEAF: el contacto es
+   igual con la cabeza movida y sin mover. THIRSTY marca 26 mm porque toca el cuello, que no gira. No hizo falta corregir nada (`frases.ts`).
