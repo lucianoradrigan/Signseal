@@ -3,7 +3,8 @@
 Mide si el programa sigue las reglas de `docs/GRAMATICA_ASL.md`. **No mide si el resultado es buen ASL.**
 
 - `trabajo.json`: 140 oraciones y, después, las que se agreguen al buscar fallos.
-- `reserva.json`: 60 oraciones. Se ejecuta una sola vez, al final. No se abre antes.
+- `reserva.json`: 60 oraciones. Se ejecuta una sola vez, al final. No se abre antes. Ya se usó.
+- `medicion_ciclo.json`: otras 60, escritas y ejecutadas una vez el 2026-12-31 (48 de 60; `docs/INFORME_CICLO.md`). No se corrigen.
 
 ## Formato
 
@@ -46,4 +47,4 @@ like = gustar · right = correcto · light = luz · kind = amable · mean = crue
 fall = otoño · may = el mes de mayo · can = poder · call = llamar la atención de alguien, no por teléfono · hard = difícil · play = jugar · work = trabajar o trabajo · break = romper · leave = irse ·
 cold = frío · book = libro · fine = bien · free = libre · rock = piedra o música rock · spring = primavera · train = el tren · date = cita romántica · save = guardar · order = pedir · trip = viaje · time = la hora ·
 search = buscar · on = "poner encima" (no sirve para un lugar) · there = allí.
-Con otro sentido, la palabra es `missing`.
+Con otro sentido, la palabra es `missing`. Desde el 2026-12-31 hay además señas propias para otros sentidos (call por teléfono, mean = significar, break = descanso, park un auto, long = mucho tiempo…): `docs/SENAS_PILOTO.md`.

@@ -2237,3 +2237,7 @@ Resultado:
 8. **Banco.** 196 estados de 166 oraciones cambiaron de "faltante" a "con seña" porque la seña ahora existe; se revisaron uno por uno. No cambió ninguna otra respuesta.
 9. **Manos en la cara (bloque 4).** En doce oraciones con preguntas, negaciones y tema, la mano se aparta hasta 15 mm de donde estaría respecto de la cabeza, pero solo mientras llega o se va. Mirado de cerca en CANDY, APPLE y DEAF: el contacto es
    igual con la cabeza movida y sin mover. THIRSTY marca 26 mm porque toca el cuello, que no gira. No hizo falta corregir nada (`frases.ts`).
+10. **Segunda tanda de señas.** De 30 videos más, entran 11 (van 42). Fuera las que no se distinguen en el avatar o no tienen segunda fuente a mano.
+11. **Respuestas del banco que cambian con fuente:** "have … since" sin FINISH (G75), "right now" es NOW y el semáforo no es LIGHT (x835). El resto de los cambios son señas que ahora existen.
+12. **Cuándo paró.** Doce rondas de 20 oraciones escritas por agentes que no vieron el código. Las rondas 11 y 12 no dieron fallos nuevos y quedaban 2 descargas de 100, así que el cierre empezó a la 1:01.
+13. **Medición final, una vez y con el código congelado:** 48 de 60 oraciones y 389 de 402 palabras. Nada se corrigió después. `devtest` también se contó una sola vez.
