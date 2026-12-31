@@ -58,7 +58,7 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G43 | can, could | can tiene su seña y puede ir también al final. De could, ninguna fuente dice qué seña usar. | [LCan](https://www.lifeprint.com/asl101/pages-signs/c/can.htm); [LModal](https://www.lifeprint.com/asl101/topics/modal-verbs-asl.htm); S 5 | Sí para can | No para can; could sale como faltante |
 | G44 | may, might | Se usa MAYBE. El clip de "may" es el mes, que se deletrea. | [LMaybe](https://www.lifeprint.com/asl101/pages-signs/m/maybe.htm); [LMay](https://www.lifeprint.com/asl101/pages-signs/m/may.htm) | Un solo autor | Sí |
 | G45 | would | No hay una seña: "would like" es WANT. En otros casos hay que decirlo de otra forma. | [LWould](https://www.lifeprint.com/asl101/pages-signs/w/would.htm); S 5 lo nombra entre los auxiliares | **No** | Sí |
-| G46 | was / were | El pasado se dice con una seña de tiempo. Si la oración no trae una, PAST. | S 5; L1; LTrue | Casi: L dice "seña de tiempo o contexto"; solo S propone PAST | Sí |
+| G46 | was / were | El pasado se dice con una seña de tiempo. Si la oración ya trae una, was va dentro de ella; si no, PAST. | S 5; L1; LTrue | Casi: L dice "seña de tiempo o contexto"; solo S propone PAST | Sí |
 | G47 | -s de tercera persona | "She wants": el verbo no cambia. | S 5 | Un solo autor | Sí |
 | G48 | Plural con número o cantidad | Con un número o "many", la palabra queda en singular y no se repite. | S 4 | Un solo autor | Sí |
 | G49 | 's de posesión | Se puede poner un posesivo después de la persona, o deletrear 's. El avatar no lo hace: "simplificado". | S 10; [H28](https://www.handspeak.com/topic/28/) | Casi: H28 describe los posesivos, no el 's | Sí |
@@ -66,8 +66,8 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G51 | his, her, its, our, their | ASL los seña con la mano plana hacia la persona. SignSeal no tiene esas señas. | H28; LNotes | Sí, dos autores | No |
 | G52 | don't, isn't, doesn't… | Se seña NOT. "do" no se seña. | S 3; LNot | Casi: L usa NOT con la cabeza; que valga para las contracciones lo dice S | Sí |
 | G53 | don't want / know / like | Son una sola seña: la del verbo con la palma girada. El avatar hace NOT y el verbo: "simplificado". | [LDontWant](https://www.lifeprint.com/asl101/pages-signs/d/dont-want.htm), LDontKnow, LDontLike | Un solo autor | Sí |
-| G54 | can't, won't | Tienen su propia seña; won't es la misma que REFUSE. SignSeal no las tiene. | [LCant](https://www.lifeprint.com/asl101/pages-signs/c/cant.htm); S 3 | Sí, dos autores | No |
-| G55 | do, does, did en una pregunta WH o una negación | No se señan: la seña WH o NOT ya hacen ese trabajo. | S 1 y 3 (en sus ejemplos); LDo | Sí | No |
+| G54 | can't, won't | Tienen su propia seña; won't es la misma que REFUSE. SignSeal tiene la de can't, no la de won't. | [LCant](https://www.lifeprint.com/asl101/pages-signs/c/cant.htm); S 3 | Sí, dos autores | No |
+| G55 | do, does, did, is, are en una pregunta WH; do en una negación | No se señan: la seña WH o NOT ya hacen ese trabajo. | S 1 y 3 (en sus ejemplos); LDo | Sí | No |
 | G56 | do con énfasis | "I did go": did se deletrea. "I do like it": va en la fuerza y el asentimiento, que el avatar no hace. | S 5; LDo | Sí para did. Para do, solo L1 habla de afirmar con la cabeza | Sí |
 | G57 | do como verbo principal | "I do my homework": ASL tiene una seña general para hacer algo. SignSeal no la tiene. | LDo; S 11 | Sí, dos autores | No |
 | G58 | very, so, too, really | La intensidad va en la fuerza de la seña y en la cara, que el avatar no cambia: "simplificado". really puede ser TRUE. | [LVery](https://www.lifeprint.com/asl101/pages-signs/v/very.htm), [LReally](https://www.lifeprint.com/asl101/pages-signs/r/really.htm); S 10 | Sí, dos autores. L tiene además una seña VERY | No |
@@ -81,6 +81,7 @@ siempre de Lifeprint y cuentan como un solo autor. Lifeprint además tiene dos o
 | G66 | Expresiones | Un grupo de palabras con un solo significado se seña como una idea, no palabra por palabra. | L9; S 13 | Sí, dos autores | No |
 | G67 | Palabras con varios sentidos | Cada sentido suele tener su propia seña. | [LLike](https://www.lifeprint.com/asl101/pages-signs/l/like.htm), LMean, LWatch, LRun; `kmpV_-TFMNQ` | Sí, dos autores | No |
 | G68 | Palabras sin seña | Lo que no tiene seña se deletrea. Aquí también lo que SignSeal todavía no tiene, y el aviso lo dice. | S 9; L1 | Sí, dos autores | No |
+| G70 | Edad | "ten years old": OLD o AGE con el número, sin YEARS. | LOld; S 8 | Sí, dos autores | No |
 | G69 | He's, that's… | Una contracción se lee como sus dos palabras: he + is, I + will. | S 3 y 7 | Un solo autor, para las negativas | Sí |
 
 ## Avisos de las propias fuentes

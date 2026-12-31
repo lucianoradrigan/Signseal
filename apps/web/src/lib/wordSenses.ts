@@ -1,0 +1,57 @@
+/**
+ * Draft (Text to ASL): palabras inglesas con varios sentidos (G67). `SENSES`: el que muestra el clip de SignSeal, mirado en su video. `otherSense`: por las palabras
+ * de al lado, ¿aquí es otro? Si lo es, la seña no se muestra como correcta. Lo que no se puede saber por el contexto lleva un aviso.
+ */
+import { ADJ, ARTICLE, BE, DEMO, DO, NEGATIVE, POSSESSIVE, SUBJECT, verbOf, WAS } from "@/lib/englishWords";
+
+export const SENSES: Record<string, string> = {
+  like: "to enjoy something", right: "correct", light: "light from a lamp", kind: "caring", mean: "cruel", watch: "a wristwatch", run: "to move fast on foot", park: "the place with trees", present: "now", fall: "the season",
+  may: "the month", call: "to get someone's attention", hard: "difficult", play: "to have fun", break: "to break something", leave: "to go away", cold: "low temperature", book: "something to read", fine: "okay", free: "not controlled by anyone",
+  rock: "a stone", spring: "the season", train: "the vehicle", date: "a romantic date", save: "to keep something", order: "to ask for something", match: "to go together", second: "a unit of time", bat: "the animal", fly: "to travel by air", trip: "travel", get: "to receive something",
+};
+/** palabras y frases del diccionario que aquí no valen: Look up las lleva a la seña de otra (saw → CUT, flat → APARTMENT) o su clip es un ejemplo ("years old" dice "2 years old") */
+export const BLOCKED = new Set(["saw", "flat", "electric", "stuffed", "retreat", "point", "years old", "ix this", "i need help", "i need water", "i am excited", "i love pineapple", "i workout sometimes", "learning asl structure", "one day"]);
+const set = (s: string) => new Set(s.split(" "));
+const MUSIC = set("piano guitar violin drums music flute trumpet song cello");
+/** el sentido que sí tiene SignSeal, si aquí es otro; null si puede ser el mismo */
+export function otherSense(i: number, W: string[], cap: boolean[]): string | null {
+  const w = W[i], base = SENSES[w] ? w : verbOf(w)?.base && SENSES[verbOf(w)!.base] ? verbOf(w)!.base : SENSES[w.replace(/s$/, "")] ? w.replace(/s$/, "") : null; if (!base && w !== "can") return null;
+  const at = (k: number, ...s: (Set<string> | string)[]) => k >= 0 && k < W.length && s.some((x) => (typeof x === "string" ? x === W[k] : x.has(W[k]))), p = i - 1, x = i + 1, end = i === W.length - 1, det = at(p, ARTICLE, POSSESSIVE, DEMO) || (at(p, ADJ) && at(p - 1, ARTICLE, POSSESSIVE)), be = at(p, BE, WAS, "'s", "very", "so", "too", "really", "not");
+  /** detrás de un sujeto, un auxiliar o "to": es un verbo */
+  const verb = !det && (at(p, SUBJECT, DO, NEGATIVE, "to", "can", "will", "'ll", "can't", "please", "must", "should", "always", "never", "not", "and") || (i === 0 && !cap[0]) || w !== base && /(ed|ing)$/.test(w) || (i === 0 && at(x, ARTICLE, POSSESSIVE, "me", "him", "her", "them", "us", "it"))), s = SENSES[base ?? ""];
+  let other = false;
+  switch (base ?? w) {
+    case "can": return at(p, ARTICLE, "trash", "garbage", "soda") || (at(x, "of") && !at(p, SUBJECT)) ? "being able to" : null;
+    case "like": other = be && !at(p, "not", "really") || at(p, "look", "looks", "looked", "sound", "sounds", "feel", "feels", "smell", "smells", "taste", "tastes", "something", "just", "more", "acts") || (p > 0 && !at(p, SUBJECT, DO, NEGATIVE, BE, WAS, "to") && !!verbOf(W[p]) && verbOf(W[p])!.how !== "ing" && at(x, ARTICLE, POSSESSIVE, "this", "that", "me", "him")); break;
+    case "right": other = at(x, "now", "here", "there", "side", "hand", "after", "before", "away", "turn", "foot", "arm", "leg", "eye") || at(p, "turn", "the", "your", "my", "on", "go") && !at(x, "answer", "word", "way", "one", "sign", "time") || w === "rights"; break;
+    case "light": other = at(x, "blue", "green", "brown", "pink", "gray", "grey", "red", "yellow", "purple", "lunch", "breakfast", "dinner", "meal", "rain", "bag", "box", "jacket") || at(p, "very", "so", "too", "really", "not") || (at(p, BE, WAS, "'s") && end) || (verb && w !== "lights"); break;
+    case "kind": other = at(x, "of") || w === "kinds" || at(p, "what", "which", "any", "some", "this") ; break;
+    case "mean": other = !(be && !at(p - 1, "what")) && (verb || w === "means" || w === "meant" || (end && !be) || !at(p, ARTICLE, "so", "very", "really", "too")); if (at(p, ARTICLE, "so", "very", "really", "too") || (be && !verb)) other = false; if (at(p, "not") && !at(p - 1, BE, WAS, "'s")) other = true; break;
+    case "watch": other = verb || w === "watched" || w === "watching" || (i === 0 && !at(x, BE)); break;
+    case "run": other = at(x, "out", "a") && at(i + 2, "of", "business", "company", "store", "school", "restaurant", "small", "big") || at(x, "into", "the") && at(i + 2, "company", "business", "store", "office", "program"); break;
+    case "park": other = verb || w === "parked" || w === "parking" && !at(x, "lot"); break;
+    case "present": other = det && !at(x, "time", "moment") && !(at(p, "the") && W.some((y) => y === "past" || y === "future")) || w === "presents" || w === "presented" || at(p, "birthday", "christmas", "nice", "wedding") || verb; break;
+    case "fall": other = verb && !at(p, "and") || w === "fell" || w === "falling" || w === "fallen" || w === "falls" || at(x, "down", "asleep", "off", "in", "over") && !at(p, "last", "next", "this", "the", "every"); break;
+    case "may": return null;
+    case "call": other = !(at(x, "over") || at(i + 2, "over")); break;
+    case "play": other = at(p, ARTICLE) || at(x, MUSIC) || at(x, ARTICLE, POSSESSIVE) && at(i + 2, MUSIC); break;
+    case "break": other = det || at(p, "lunch", "spring", "coffee", "winter", "take"); break;
+    case "leave": other = /^(leave|left|leaving)$/.test(w) && at(x, "my", "your", "his", "her", "the", "it", "me", "them", "a") && (W.slice(x).some((y) => ["at", "in", "on", "alone", "there", "here", "open"].includes(y))) || (w === "left" && (at(p, "turn", "the", "my", "your", "on", "go") || at(x, "hand", "side", "foot", "arm"))) || w === "leaves" && !at(p, "he", "she", "it") && !at(x, "at", "for", "in", "early", "tomorrow"); break;
+    case "cold": other = at(p, ARTICLE) && (end || at(x, "and", "today", "so", "because", "this", "last")); break;
+    case "book": other = verb && !at(p, "and") && at(x, ARTICLE, POSSESSIVE) || w === "booked" || w === "booking"; break;
+    case "fine": other = at(p, ARTICLE, "parking", "library"); break;
+    case "free": other = at(p, "for") || at(x, "food", "pizza", "coffee", "wifi", "ticket", "tickets", "parking", "class", "shipping", "lunch", "drinks", "sample", "samples", "gift", "time") || (at(p, BE, "'s") && at(p - 1, "it", "admission", "parking", "class", "coffee", "ticket", "wifi", "entry", "lunch", "food")); break;
+    case "rock": other = verb; break;
+    case "spring": other = verb; break;
+    case "train": other = verb || w === "trained" || w === "training"; break;
+    case "date": other = at(p, "the", "what", "due", "today's", "birth", "'s") || at(x, "of"); break;
+    case "order": other = at(p, "in", "alphabetical", "out"); break;
+    case "match": other = at(p, "a", "the", "tennis", "soccer", "football", "boxing"); break;
+    case "second": other = at(p, "the", "my", "your", "his", "her", "a") && at(x, "time", "floor", "day", "one", "grade", "place", "language", "child", "week"); break;
+    case "trip": other = verb || w === "tripped"; break;
+    case "get": other = at(x, "up", "to", "home", "there", "here", "out", "in", "on", "off", "along", "married", "better", "ready", "dressed", "lost", "back", "sick", "tired", "it", "a") && !at(x, "a", "it") || at(x, ADJ); break;
+    case "bat": other = at(p, "baseball"); break;
+    case "fly": other = at(p, "a") ; break;
+  }
+  return other ? s : null;
+}

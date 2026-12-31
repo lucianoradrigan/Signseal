@@ -20,7 +20,7 @@ export const RHYTHM = { rest: 14, hold: 16, topic: 5, face: 6, trans: [6, 14], r
 export const CUTS: Record<string, [number, number]> = {
   "past.f16": [12, 34], "dic_I10d1IjxGAI_02470_1b8c9cd3.f16": [28, 50], "_c--P6VRTUo_01930_aj.f16": [14, 26], "go_aj.f16": [7, 20], "-Gk6b7U96sY_01110.f16": [12, 36], "eTCYpOGGQOw_05830_aj.f16": [36, 63],
   "QoySQAHuXw4_02660_aj4.f16": [7, 46], "learn_aj4.f16": [12, 39], "dic_nueva_TLGGDWCSe2Q_01910_22_aj1_dfa002aa.f16": [18, 44], "0FcwzMq4iWg_01690_aj.f16": [54, 76], "name_aj.f16": [7, 22], "aJNVHWJ9xaE_03600_aj.f16": [44, 74],
-  "nIKi8ZfwOgI_03210_aj9.f16": [62, 90], "you.f16": [12, 30], "my.f16": [21, 38], "we.f16": [12, 58], "he_she_it.f16": [12, 20], "your.f16": [10, 32], "not.f16": [21, 44],
+  "nIKi8ZfwOgI_03210_aj9.f16": [62, 90], "you.f16": [12, 30], "my.f16": [21, 38], "we.f16": [12, 58], "he_she_it.f16": [12, 20], "your.f16": [10, 32], "not.f16": [21, 44], "can.f16": [11, 27],
 };
 export const cutOf = (c: PlayerClip): [number, number] | undefined => CUTS[c.file?.split("/").at(-1) ?? ""];
 
