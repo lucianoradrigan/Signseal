@@ -14,7 +14,7 @@ import { tramoDe } from "./medir";
 
 const correr = promisify(execFile), N = +(process.env.N ?? 12), W = +(process.env.LADO ?? 230), H = Math.round(W * 0.9);
 export default async function ([dir, versiones, quienes, giros, ...P]: string[]) {
-  mkdirSync(dir, { recursive: true }); const cat = await cargarCatalogo(), URLS = { hoy: ASL_MODELS, r2: ASL_REALISM, r3: ASL_ARMS } as const, est = await abrirEstudio(Math.min(4, P.length), true), cola = [...P];
+  mkdirSync(dir, { recursive: true }); const cat = await cargarCatalogo(), URLS = { hoy: ASL_MODELS, r2: ASL_REALISM, r3: ASL_ARMS } as const, est = await abrirEstudio(Math.min(4, P.length), !process.env.SIN_GPU), cola = [...P];
   try {
     await Promise.all(est.ps.map(async (pg) => {
       for (let x = cola.shift(); x; x = cola.shift()) {

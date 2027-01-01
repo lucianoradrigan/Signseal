@@ -12,8 +12,9 @@
 import * as THREE from "three";
 import { BONE_INDEX as CBI, FACE_MAP, type FaceTouch, fk, type HandTouch, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, TRUNK_LOW, type RigPose } from "@signseal/asl-core";
 import { makeRetarget } from "./retarget";
+import { type ArmPlan, type Crossing, planArms, type PlanFrame } from "./armPlan";
 import { headFront, trunkFront, trunkFrontSoft } from "./trunk";
-import { ARKIT_52, arkitAliases, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
+import { ARKIT_52, arkitAliases, CAMERA, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
 
 export type Side = "left" | "right";
 export interface AslModel { root: THREE.Object3D; bones: Map<string, THREE.Bone>; meshes: THREE.Mesh[]; clips: THREE.AnimationClip[]; missingBones: string[] }
@@ -352,7 +353,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   })();
   // el mentón respecto del hueso de la cabeza (m); los hombros suben al posar los brazos, así que su altura se toma en cada cuadro
   const chinHead = noseGlb && faceFit && B("head") ? noseGlb.y + faceFit.chin - wpos(B("head")!).y : null;
-  const real = root.userData.signseal_realismo === 1;
+  const real = root.userData.signseal_realismo === 1, planned = root.userData.signseal_brazos === 1;
   // recorrido vertical sobre el tronco (D-I8-72): cuánto añadir en cada seña, por el recorrido del video que lleva (`tall.v`)
   const travel = new Map<string, number>();
   const reachOn = !!noseGlb && ["leftUpperArm", "rightUpperArm", "head"].every((n) => B(n));
@@ -511,10 +512,18 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   const elbows = (["left", "right"] as Side[]).flatMap((s) => {
     const ua = B(`${s}UpperArm`), la = B(`${s}LowerArm`), h = ["UpperArmRoll", "Elbow", "LowerArmRoll"].map((n) => root.getObjectByName(`${s}${n}`)); if (!ua || !la || h.some((x) => !x)) return [];
     const axis = la.position.clone().normalize(), front = new THREE.Vector3(0, 0, 1).applyQuaternion(wquat(root)).applyQuaternion(rt.restW.get(`${s}UpperArm`)!.clone().invert());
-    front.addScaledVector(axis, -front.dot(axis)).normalize(); return [{ la, h: h as THREE.Object3D[], rest: rt.restLocal.get(`${s}LowerArm`)!.clone(), axis, front, side: axis.clone().cross(front) }];
+    front.addScaledVector(axis, -front.dot(axis)).normalize(); return [{ s, la, h: h as THREE.Object3D[], rest: rt.restLocal.get(`${s}LowerArm`)!.clone(), axis, front, side: axis.clone().cross(front) }];
   });
+  /** hacia dónde dobla el codo, en el mundo, cuando lo dice el plan */
+  const bendTo: Record<Side, THREE.Vector3 | null> = { left: null, right: null };
   const bendElbows = () => {
     for (const e of elbows) {
+      const to = bendTo[e.s];
+      if (to) {   // con plan, la tela gira siempre con el plano del codo, también con el brazo casi recto: el plan ya lo lleva sin saltos
+        const d = e.axis.clone().applyQuaternion(e.la.quaternion.clone().multiply(e.rest.clone().invert())), f = to.clone().applyQuaternion(wquat(e.la.parent!).invert());
+        const roll = new THREE.Quaternion().setFromAxisAngle(e.axis, Math.atan2(f.dot(e.side), f.dot(e.front))), fold = new THREE.Quaternion().setFromUnitVectors(e.axis, d.applyQuaternion(roll.clone().invert())); bendTo[e.s] = null;
+        e.h[0].quaternion.copy(roll); e.h[1].quaternion.copy(roll).multiply(new THREE.Quaternion().slerp(fold, 0.5)).multiply(e.rest); e.h[2].quaternion.copy(roll).multiply(fold).multiply(e.rest); continue;
+      }
       const d = e.axis.clone().applyQuaternion(e.la.quaternion.clone().multiply(e.rest.clone().invert())), bend = clamp((d.angleTo(e.axis) - ELBOW.from) / (ELBOW.full - ELBOW.from), 0, 1);
       const roll = new THREE.Quaternion().setFromAxisAngle(e.axis, Math.atan2(d.dot(e.side), d.dot(e.front)) * bend * bend * (3 - 2 * bend));
       const fold = new THREE.Quaternion().setFromUnitVectors(e.axis, d.applyQuaternion(roll.clone().invert()));
@@ -585,7 +594,27 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       moveHand(side, delta, hq, turnW);
     }
     if (pose.hands && pose.hands.w > 1e-3 && !base) joinHands(pose, pose.hands);
-    if (forearms) clearForearms(pose);
+    if (forearms && !(planned && plan && pose.plan)) clearForearms(pose);
+  };
+  // ---------------------------------------------------------------- plan de brazos (rutina R3, armPlan.ts)
+  let plan: Record<Side, ArmPlan> | null = null, crossings: Crossing[] = [];
+  /** la cámara de la página, aproximada: una mano que se acerca a ella no cambia de sitio en la pantalla */
+  const eye = (() => { const h = B("head"), p = B("hips"); if (!h || !p) return new THREE.Vector3(0, 1.3, 3); const a = wpos(p).y - 0.2, b = wpos(h).y + 0.28; return new THREE.Vector3(wpos(h).x, (a + b) / 2, (b - a) / 2 / Math.tan((CAMERA.fov_deg * DEG) / 2)); })();
+  const swing = new THREE.Vector3(), ax_ = new THREE.Vector3();
+  /** lleva cada brazo a lo que dice el plan: la muñeca avanza hacia la cámara, el codo mira adonde toca y la tela del brazo gira con él. La mano conserva su orientación */
+  const followPlan = (k: number, mirrored: boolean) => {
+    for (const s of ["left", "right"] as Side[]) {
+      const ua = B(`${s}UpperArm`), la = B(`${s}LowerArm`), hd = B(`${s}Hand`), P = plan![mirrored ? (s === "left" ? "right" : "left") : s]; if (!ua || !la || !hd) return;
+      const i = clamp(Math.floor(k), 0, P.v.length - 1), j = Math.min(i + 1, P.v.length - 1), t = clamp(k - i, 0, 1), dz = P.dz[i] + (P.dz[j] - P.dz[i]) * t, hq = wquat(hd), v = swing.lerpVectors(P.v[i], P.v[j], t).clone(); if (mirrored) v.x = -v.x;
+      const S = wpos(ua), E = wpos(la), W = wpos(hd), a = E.distanceTo(S), b = W.distanceTo(E), T = W.clone(), g = dz / Math.max(0.5, eye.z - W.z); if (dz) T.add(new THREE.Vector3((eye.x - W.x) * g, (eye.y - W.y) * g, dz));
+      const d0 = T.distanceTo(S), d = clamp(d0, Math.max(Math.abs(a - b) + 1e-4, Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow)))), a + b - 1e-4), u = T.sub(S).multiplyScalar(1 / Math.max(d0, 1e-6)); v.addScaledVector(u, -v.dot(u)); if (v.lengthSq() < 1e-8) continue; v.normalize();
+      const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), e = S.clone().addScaledVector(u, a * ca).addScaledVector(v, a * Math.sqrt(1 - ca * ca)), w = S.clone().addScaledVector(u, d);
+      // el hueso del brazo va de su reposo a su dirección por el camino más corto, sin torcerse; lo que gira la tela lo ponen los huesos de apoyo (bendElbows)
+      const chest = ua.parent!, rest = wquat(chest).multiply(rt.restLocal.get(`${s}UpperArm`)!), ax = ax_.copy(la.position).normalize().applyQuaternion(rest);
+      setWorldQ(ua, new THREE.Quaternion().setFromUnitVectors(ax, e.clone().sub(S).normalize()).multiply(rest));
+      const E2 = wpos(la), W2 = wpos(hd); rotW(la, new THREE.Quaternion().setFromUnitVectors(W2.sub(E2).normalize(), w.sub(E2).normalize())); setWorldQ(hd, hq);
+      bendTo[s] = v.negate();
+    }
   };
 
   // ---------------------------------------------------------------- mano base (I7)
@@ -645,6 +674,42 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
 
   const nmmActive = () => [...nmm.values()].some((k) => tv(k) > 1e-3 || k.to > 0) || !!motion || [head.pitch, head.yaw, head.roll].some((k) => k && (Math.abs(tv(k)) > 1e-3 || k.to !== 0));
   const signActive = () => !!seq || !!clipDone || !!extPose || (["left", "right"] as Side[]).some((s) => (arms[s] && arms[s]!.on.to > 0) || (hands[s] && hands[s]!.on.to > 0));
+
+  /** el recorrido vertical de D-I8-72: lo que cada avatar recorre de verdad en la seña y lo que se le añade */
+  const fitHeight = (poses: RigPose[]) => {
+    const l = B("leftUpperArm")!, r = B("rightUpperArm")!, rango = (v: number[]) => { v.sort((a, b) => a - b); return v[Math.floor(0.95 * (v.length - 1))] - v[Math.floor(0.05 * (v.length - 1))]; };
+    /** recorrido de cada mano, a lo ancho y a lo alto, en anchos de hombro, junto al del video */
+    const recorre = () => {
+      const R = new Map<string, Record<Side, [number, number][]>>();
+      for (const p of poses) {
+        if (!p.tall?.left?.on && !p.tall?.right?.on) continue; extPose = p; api.update(0); root.updateMatrixWorld(true); const L = wpos(l), D = wpos(r), W = L.distanceTo(D), c = L.add(D).multiplyScalar(0.5);
+        for (const s of ["left", "right"] as Side[]) { const t = p.tall[s]; if (!t?.v || !t.on) continue; const k = `${t.v}`, h = wpos(B(`${s}Hand`)!); if (!R.has(k)) R.set(k, { left: [], right: [] }); R.get(k)![s].push([(h.x - c.x) / W, (h.y - c.y) / W]); }
+      }
+      return new Map([...R].map(([k, m]) => {
+        const v = k.split(",").map(Number);
+        return [k, (["left", "right"] as Side[]).flatMap((s, i) => { const x = m[s], o = v.length > 2 ? 2 * i : 0; return x.length > 5 ? [{ ax: rango(x.map((q) => q[0])), ay: rango(x.map((q) => q[1])), V: Math.hypot(v[o], v[o + 1]), vy: Math.max(v[o + 1], 0.05) }] : []; })] as const;
+      }));
+    };
+    const antes = recorre();
+    // solo la altura que falta: el ancho perdido no se compensa con altura. Si van juntas, la corrección es la misma para las dos: la menor, para que ninguna se pase
+    for (const [k, H] of antes) { const g = Math.min(...H.map(({ ax, ay, V, vy }) => (Math.hypot(ax, ay) < (REALISM.aim - REALISM.spare) * V ? clamp((Math.min(vy, Math.sqrt(Math.max(0, (REALISM.aim * V) ** 2 - ax * ax))) - ay) / vy, 0, REALISM.most) : 0))); if (H.length && g > 0) travel.set(k, g * REALISM.travel); }
+    // se vuelve a medir: si con lo añadido alguna se pasa del video, se añade menos
+    if (travel.size) for (const [k, H] of recorre()) { const g = travel.get(k); if (!g) continue; travel.set(k, g * Math.min(1, ...H.map((h, i) => { const h0 = Math.hypot(antes.get(k)![i].ax, antes.get(k)![i].ay), h1 = Math.hypot(h.ax, h.ay); return h1 > REALISM.aim * h.V ? clamp((REALISM.aim * h.V - h0) / Math.max(1e-6, h1 - h0), 0, 1) : 1; }))); }
+  };
+  let measuring = false;
+  /** el plan de brazos de estas poses: se tocan una vez con la cuenta de siempre, se mira la seña entera y se numeran para poder seguirlo */
+  const planClip = (poses: RigPose[]) => {
+    const F: PlanFrame[] = [], chests: THREE.Matrix4[] = []; if (!chestBone) return; measuring = true; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 });
+    const one = (p: RigPose) => { extPose = p; api.update(0); root.updateMatrixWorld(true); }; for (let i = 0; i < 8; i++) one(poses[0]);
+    for (const p of poses) {
+      one(p); const f = fk(p), y = f.pos[CBI.hips][1];
+      const arm = (s: Side) => ({ S: wpos(B(`${s}UpperArm`)!), E: wpos(B(`${s}LowerArm`)!), W: wpos(B(`${s}Hand`)!), H: Array.from({ length: 21 }, (_, j) => handPoint(s, j) ?? wpos(B(`${s}Hand`)!)), dz0: arms[s] && tv(arms[s]!.on) > 0 ? 0 : eased[s].dz, up: clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1), skin: p.skin?.[s]?.w ?? 0 });
+      F.push({ left: arm("left"), right: arm("right"), hands: p.hands?.w ?? 0, front: p.front }); chests.push(chestBone.matrixWorld.clone());
+    }
+    let at = -1; const r = planArms(F, { radius: armR, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
+    plan = r.plan; crossings = r.crossings; measuring = false; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 });
+    poses.forEach((p, k) => { poses[k] = { ...p, plan: { k } }; });
+  };
 
   const api = {
     model, missingBlendshapes, missingBones: model.missingBones,
@@ -752,34 +817,18 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     setIdle(on: boolean) { idleOn = on; },
     /** mide el recorrido de estas poses y ajusta el que se añade (D-I8-72). Una vez por seña o lista de señas; sin la marca del GLB no hace nada */
     fitTravel(poses: RigPose[]) {
-      travel.clear(); if (!real || !poses.some((p) => p.tall)) return;
-      const l = B("leftUpperArm")!, r = B("rightUpperArm")!, rango = (v: number[]) => { v.sort((a, b) => a - b); return v[Math.floor(0.95 * (v.length - 1))] - v[Math.floor(0.05 * (v.length - 1))]; };
-      /** recorrido de cada mano, a lo ancho y a lo alto, en anchos de hombro, junto al del video */
-      const recorre = () => {
-        const R = new Map<string, Record<Side, [number, number][]>>();
-        for (const p of poses) {
-          if (!p.tall?.left?.on && !p.tall?.right?.on) continue; extPose = p; api.update(0); root.updateMatrixWorld(true); const L = wpos(l), D = wpos(r), W = L.distanceTo(D), c = L.add(D).multiplyScalar(0.5);
-          for (const s of ["left", "right"] as Side[]) { const t = p.tall[s]; if (!t?.v || !t.on) continue; const k = `${t.v}`, h = wpos(B(`${s}Hand`)!); if (!R.has(k)) R.set(k, { left: [], right: [] }); R.get(k)![s].push([(h.x - c.x) / W, (h.y - c.y) / W]); }
-        }
-        return new Map([...R].map(([k, m]) => {
-          const v = k.split(",").map(Number);
-          return [k, (["left", "right"] as Side[]).flatMap((s, i) => { const x = m[s], o = v.length > 2 ? 2 * i : 0; return x.length > 5 ? [{ ax: rango(x.map((q) => q[0])), ay: rango(x.map((q) => q[1])), V: Math.hypot(v[o], v[o + 1]), vy: Math.max(v[o + 1], 0.05) }] : []; })] as const;
-        }));
-      };
-      const antes = recorre();
-      // solo la altura que falta: el ancho perdido no se compensa con altura. Si van juntas, la corrección es la misma para las dos: la menor, para que ninguna se pase
-      for (const [k, H] of antes) { const g = Math.min(...H.map(({ ax, ay, V, vy }) => (Math.hypot(ax, ay) < (REALISM.aim - REALISM.spare) * V ? clamp((Math.min(vy, Math.sqrt(Math.max(0, (REALISM.aim * V) ** 2 - ax * ax))) - ay) / vy, 0, REALISM.most) : 0))); if (H.length && g > 0) travel.set(k, g * REALISM.travel); }
-      // se vuelve a medir: si con lo añadido alguna se pasa del video, se añade menos
-      if (travel.size) for (const [k, H] of recorre()) { const g = travel.get(k); if (!g) continue; travel.set(k, g * Math.min(1, ...H.map((h, i) => { const h0 = Math.hypot(antes.get(k)![i].ax, antes.get(k)![i].ay), h1 = Math.hypot(h.ax, h.ay); return h1 > REALISM.aim * h.V ? clamp((REALISM.aim * h.V - h0) / Math.max(1e-6, h1 - h0), 0, 1) : 1; }))); }
-      extPose = null;
+      travel.clear(); plan = null; crossings = []; if (!real) return;
+      const tall = poses.some((p) => p.tall), arms_ = planned && poses.length > 1; if (tall) fitHeight(poses); if (arms_) planClip(poses); if (tall || arms_) extPose = null;
     },
     /** los antebrazos pasan por delante de la ropa (D-I8-70) */
     setForearms(on: boolean) { forearms = on; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 }); },
+    /** los cruces de brazos de la seña y quién va delante (rutina R3) */
+    get crossings() { return crossings; },
     get forearmSize() { return armR; },
     get idleWeight() { return idleW; },
     /** avanza `dt` segundos y escribe huesos y blendshapes */
     update(dt: number) {
-      dt = clamp(dt, 0, 0.1); clock += dt; lapse = dt;
+      dt = clamp(dt, 0, 0.1); clock += dt; lapse = measuring ? 1 / 30 : dt;
       for (const k of [...timers]) if (clock >= k.at) { timers.splice(timers.indexOf(k), 1); k.fn(); }
       for (const k of nmm.values()) k.t += dt;
       for (const ax of ["pitch", "yaw", "roll"] as const) if (head[ax]) head[ax]!.t += dt;
@@ -832,6 +881,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       if (base?.dom) { root.updateMatrixWorld(true); const ds: Side = base.side === "left" ? "right" : "left", t_ = tip(ds, base.dom.finger), w_ = B(`${ds}Hand`); const nw = t_ && w_ ? t_.sub(wpos(w_)) : null;
         // suavizado: la muñeca se corrige con lo que midió la mano en el frame anterior; sin filtro, el lazo oscila
         domOff = nw && domOff && nw.distanceTo(domOff) < 0.25 ? domOff.lerp(nw, 0.15) : nw; } else domOff = null;
+      if (planned && plan && pose?.plan && !measuring) { root.updateMatrixWorld(true); followPlan(pose.plan.k, !!pose.plan.m); }
       bendElbows();
       // 3. marcadores no manuales: cabeza
       const hb = B("head");
