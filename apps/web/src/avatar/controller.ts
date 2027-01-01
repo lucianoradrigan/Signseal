@@ -713,7 +713,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const arm = (s: Side) => ({ S: wpos(B(`${s}UpperArm`)!), E: wpos(B(`${s}LowerArm`)!), W: wpos(B(`${s}Hand`)!), H: Array.from({ length: 21 }, (_, j) => handPoint(s, j) ?? wpos(B(`${s}Hand`)!)), off: arms[s] && tv(arms[s]!.on) > 0 ? new THREE.Vector3() : before[s].clone(), up: clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1), skin: p.skin?.[s]?.w ?? 0, seen: p.seen?.[s] });
       F.push({ left: arm("left"), right: arm("right"), hands: p.hands?.w ?? 0, front: p.front }); chests.push(chestBone.matrixWorld.clone());
     }
-    let at = -1; const r = planArms(F, { radius: armR, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
+    let at = -1; const r = planArms(F, { radius: armR, eye, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
     plan = r.plan; crossings = r.crossings; measuring = false; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 });
     poses.forEach((p, k) => { poses[k] = { ...p, plan: { k } }; });
   };
