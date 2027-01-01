@@ -6,6 +6,8 @@ La página solo los pide con `?realismo=3`.
 Pasos (--sin los apaga):
   mangas    manga nueva, centrada en el hueso. En la de antes el hueso iba de 5 a 8 cm por delante del centro de la tela: al doblar el codo, la manga giraba alrededor de un punto de fuera y hacía
             curva de manguera. Anillos regulares, apretados en el codo, con punta por fuera y pliegue por dentro (forma correctiva `elbowLeft`/`elbowRight`), y textura propia horneada de la de antes
+  tejido    la ropa del tronco tenía 0,5 (Woman) y 0,8 (Man) puntos de textura por píxel: se veía borrosa. Lleva el mismo relieve que las mangas, repetido, en un segundo juego de coordenadas
+  manos     toda la piel de la mano era un solo color. Color por vértice: palma más clara y rosada que el dorso, pliegues en las articulaciones y sombra suave entre los dedos
   marca     `signseal_brazos`: la app usa con estos GLB el plan de brazos (un codo y un orden por seña)
 """
 import argparse
@@ -21,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from glb_edit import Glb, Malla, cerca_en_malla, piezas  # noqa: E402
 
 MODELOS = Path(__file__).resolve().parents[2] / "apps/web/public/models"
-PASOS = ["mangas", "marca"]
+PASOS = ["mangas", "tejido", "manos", "marca"]
 LADOS = ("left", "right")
 unit = lambda v: v / np.linalg.norm(v)
 
@@ -226,6 +228,51 @@ def agregar_mangas(g, P, W, F, U, D_, col, rel, quien):
     padre = next((n for n in j["nodes"] if yo in n.get("children", [])), None); (padre["children"] if padre else j["scenes"][0]["nodes"]).append(i)
 
 
+def acceso(g, x, tipo, ct, **mas):
+    x = np.ascontiguousarray(x); g.trozos.append(x.tobytes()); g.j["bufferViews"].append({"buffer": 0, "byteLength": x.nbytes, "target": 34962}); g.j["accessors"].append({"bufferView": len(g.j["bufferViews"]) - 1, "componentType": ct, "count": len(x), "type": tipo, **mas}); return len(g.j["accessors"]) - 1
+
+
+ROPA = {"mujer": .965, "hombre": .765}   # m: del cinturón hacia arriba
+
+
+def tejido(g, quien):
+    """relieve de punto o de sarga en la ropa del tronco. Lo que no es ropa recibe un punto fijo de la textura, que no cambia nada"""
+    from PIL import Image
+    m = Malla(g, "body"); a = m.p["attributes"]; cu = [g.idx[h] for h in ("neck", "head") if h in g.idx]; piel = m.W[:, cu].sum(1) > .25
+    an = np.arctan2(m.P[:, 0], m.P[:, 2]); U = np.stack([an * .16, m.P[:, 1]], -1); tri = m.P[m.F]; si = (tri[:, :, 1].min(1) > ROPA[quien]) & ~piel[m.F].any(1) & (np.ptp(an[m.F], axis=1) < 2)
+    # los puntos que comparten ropa y lo demás se repiten, para que el relieve no se estire en el borde
+    usa = np.zeros(len(m.P), bool); usa[m.F[si]] = True; otros = np.unique(m.F[~si]); dobles = otros[usa[otros]]; nuevo = np.arange(len(m.P)); nuevo[dobles] = len(m.P) + np.arange(len(dobles)); m.F[~si] = nuevo[m.F[~si]]
+    for k in "PNUW": setattr(m, k, np.r_[getattr(m, k), getattr(m, k)[dobles]])
+    U = np.r_[U, U[dobles]]; fijo = np.ones(len(m.P), bool); fijo[m.F[si]] = False; h_, v_ = MANGA[quien]["punto"]; lado = (8 * h_, 8 * v_); U = U / lado; U[fijo] = 0; m.guardar(); a["TEXCOORD_1"] = acceso(g, U.astype(np.float32), "VEC2", 5126)
+    n = 256; y, x = np.meshgrid((np.arange(n) + .5) / n * lado[1], (np.arange(n) + .5) / n * lado[0], indexing="ij"); d = punto_malla(quien, x, y); dy, dx = (np.roll(d, -1, e) - np.roll(d, 1, e) for e in (0, 1)); f = (2.2 if quien == "mujer" else 1.1) * (.51 / TEX) * n / 2; N = np.stack([-dx * f / lado[0], dy * f / lado[1], np.ones_like(d)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True)
+    o = io.BytesIO(); Image.fromarray(np.clip((N + 1) * 127.5, 0, 255).astype(np.uint8)).save(o, "JPEG", quality=85, subsampling=0, optimize=True); g.trozos.append(o.getvalue()); j = g.j; j["bufferViews"].append({"buffer": 0, "byteLength": len(o.getvalue())}); j["images"].append({"bufferView": len(j["bufferViews"]) - 1, "mimeType": "image/jpeg", "name": "tejido"}); j["samplers"] = j.get("samplers", []) + [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]; j["textures"].append({"sampler": len(j["samplers"]) - 1, "source": len(j["images"]) - 1})
+    j["materials"][m.p["material"]]["normalTexture"] = {"index": len(j["textures"]) - 1, "texCoord": 1, "scale": .8}; print(f"  tejido: {si.sum()} de {len(si)} triángulos, {len(dobles)} puntos repetidos, {len(o.getvalue()) / 1e3:.0f} KB")
+
+
+def manos(g):
+    """color por vértice. La paleta sube 1,25 veces y el dorso baja lo mismo: queda igual que antes, y la palma puede ser más clara"""
+    from PIL import Image
+    from scipy.spatial import cKDTree
+    SUBE = 1.3; lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055); mat = g.prim("hand_left")["material"]; im = g.j["images"][g.j["textures"][g.j["materials"][mat]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]]
+    x = np.asarray(Image.open(io.BytesIO(bytes(g.trozos[im["bufferView"]]))).convert("RGB")) / 255.; o = io.BytesIO(); Image.fromarray((srgb(np.clip(lin(x) * SUBE, 0, 1)) * 255 + .5).astype(np.uint8)).save(o, "PNG"); g.trozos[im["bufferView"]] = o.getvalue(); im["mimeType"] = "image/png"
+    for l in LADOS:
+        m = Malla(g, f"hand_{l}"); unas = m.U[:, 0] > .4; C = np.ones((len(m.P), 3)); dedo = np.full(len(m.P), -1); D = ("Thumb", "Index", "Middle", "Ring", "Little"); cu = m.W.argmax(1); nom = np.array(g.huesos)[cu]
+        for k, d in enumerate(D): dedo[[d in n for n in nom]] = k
+        N = m.N / np.maximum(np.linalg.norm(m.N, axis=1, keepdims=True), 1e-9); dor = [unit(N[unas & (dedo == k)].mean(0)) for k in range(5)]; dorso = unit(sum(dor[1:])); Y = np.tile(dorso, (len(m.P), 1))
+        for k in range(5): Y[dedo == k] = dor[k]
+        # la palma del pulgar mira a otro lado: entre él y la mano se pasa poco a poco
+        arbol = cKDTree(m.P); _, v = arbol.query(m.P, 40); Y = Y[v].mean(1); Y /= np.linalg.norm(Y, axis=1, keepdims=True); palma = suave((-(N * Y).sum(1) + .25) / .75); C *= 1 + palma[:, None] * (np.array([1.24, 1.10, 1.12]) - 1)
+        for k, d in enumerate(D):
+            for h, ancho, fuerza in ((("Proximal", .0016, .18), ("Distal", .0013, .22)) if d == "Thumb" else (("Proximal", .0018, .16), ("Intermediate", .0014, .24), ("Distal", .0012, .22))):
+                Q = g.cabeza[f"{l}{d}{h}"]; sig = {"Proximal": "Distal" if d == "Thumb" else "Intermediate", "Intermediate": "Distal"}.get(h); e = unit(g.cabeza[f"{l}{d}{sig}"] - Q) if sig else unit(Q - g.cabeza[f"{l}{d}{'Proximal' if d == 'Thumb' else 'Intermediate'}"]); q = m.P - Q; t = q @ e; cerca = np.linalg.norm(q - np.outer(t, e), axis=1) < .016; mio = cerca & ((dedo == k) | (h == "Proximal")) & ~unas
+                C[mio] *= 1 - (fuerza * palma[mio] * np.exp(-(t[mio] / ancho) ** 2))[:, None] * [.8, 1, 1]
+                C[mio] *= 1 - (.13 * (1 - palma[mio]) * np.exp(-(t[mio] / .0045) ** 2))[:, None] * [.5, 1, 1]   # nudillos, algo más rojos
+        # sombra suave donde un dedo nace junto a otro
+        otro = np.full(len(m.P), 1.); s = m.P + N * .005
+        for k in range(1, 5): yo = dedo == k; dist, _ = cKDTree(m.P[(dedo > 0) & (dedo != k)]).query(s[yo]); otro[yo] = suave((dist - .001) / .009)
+        C *= (1 - .30 * (1 - otro))[:, None]; C[unas] = 1; C = np.clip(C / SUBE, 0, 1); m.p["attributes"]["COLOR_0"] = acceso(g, np.c_[(C * 255 + .5).astype(np.uint8), np.full(len(C), 255, np.uint8)], "VEC4", 5121, normalized=True); print(f"  mano {l}: palma en el {(palma > .5).mean():.0%} de los puntos; color de {C.min():.2f} a {C.max():.2f}")
+
+
 def heredado(quien):
     """frente del tronco y grosor del antebrazo de los `_r2`, leídos por el mismo código de la app: la mano se aparta de la ropa lo mismo que en ellos (D-I8-79)"""
     import json, shutil, subprocess, tempfile
@@ -238,6 +285,8 @@ def heredado(quien):
 def construir(quien, salida, sin=()):
     g = Glb(MODELOS / f"avatar_asl_{quien}_r2.glb"); hace = lambda p: p not in sin; print(f"{quien} → {salida}")
     if hace("mangas"): mangas(g, quien)
+    if hace("tejido"): tejido(g, quien)
+    if hace("manos"): manos(g)
     if hace("marca"): g.j["scenes"][g.j.get("scene", 0)].setdefault("extras", {}).update(signseal_brazos=1, **heredado(quien))
     g.guardar(salida); print("  triángulos", sum(g.j["accessors"][p["indices"]]["count"] // 3 for m in g.j["meshes"] for p in m["primitives"]), "·", round(Path(salida).stat().st_size / 1e6, 2), "MB")
 

@@ -53,8 +53,8 @@ describe("votos de /dev/avatares", () => {
   const pedir = async (cuerpo: unknown, extra: object = {}) => {
     const dir = mkdtempSync(path.join(tmpdir(), "votos-")), f = path.join(dir, "v.jsonl"), req = Object.assign(new PassThrough(), { method: "POST", url: "/dev-avatares/votes", headers: { host: "localhost:5173", "content-type": "application/json" }, socket: { remoteAddress: "127.0.0.1" } }, extra);
     const res = { statusCode: 0, setHeader() {}, end: () => fin() }; let fin = () => {}; const listo = new Promise<void>((r) => { fin = r; }); let paso = false;
-    avatarVotes(f)(req as never, res as never, () => { paso = true; fin(); }); req.end(JSON.stringify(cuerpo)); await listo;
-    let texto = ""; try { texto = readFileSync(f, "utf8"); } catch { /* no se escribió */ } rmSync(dir, { recursive: true }); return { code: res.statusCode, texto, paso };
+    avatarVotes(f, `${f}2`)(req as never, res as never, () => { paso = true; fin(); }); req.end(JSON.stringify(cuerpo)); await listo;
+    let texto = ""; try { texto = readFileSync(f, "utf8"); } catch { /* no se escribió */ } let otro = ""; try { otro = readFileSync(`${f}2`, "utf8"); } catch { /* ni este */ } rmSync(dir, { recursive: true }); return { code: res.statusCode, texto, otro, paso };
   };
   const voto = { word: "tree", avatar: "man", left: "after", choice: "right", note: "" };
   it("guarda qué versión ganó", async () => { const r = await pedir(voto); expect(r.code).toBe(200); expect(JSON.parse(r.texto)).toMatchObject({ word: "tree", better: "before" }); });
@@ -69,6 +69,11 @@ describe("votos de /dev/avatares", () => {
     const t = (await import("../../../../tools/audit/voto_avatares.json")).default; expect(new Set(t.pares.map((p) => p.word)).size).toBe(20); for (const q of ["woman", "man"]) expect(t.pares.filter((p) => p.avatar === q)).toHaveLength(10); expect(t.regla).toEqual({ nueva_al_menos: 12, anterior_como_mucho: 4 });
     // ninguna que la app deletree o saque de Words
     const f = (await import("./fidelity.json")).default as { signs: Record<string, string>; signs_i8: Record<string, string> }; for (const p of t.pares) expect({ ...f.signs, ...f.signs_i8 }[`LP:${p.word}`] ?? "sin estado", p.word).toMatch(/ROJA|AMARILLA|VERDE|VALIDADA/);
+  });
+  it("la tanda de R3: 20 distintas, 10 por avatar, ninguna apartada, y sus votos en otro archivo", async () => {
+    const t = (await import("../../../../tools/audit/voto_avatares_r3.json")).default, m = (await import("../../../../tools/audit/r3_muestra.json")).default; expect(new Set(t.pares.map((p) => p.word)).size).toBe(20);
+    for (const q of ["woman", "man"]) expect(t.pares.filter((p) => p.avatar === q)).toHaveLength(10); for (const p of t.pares) expect(m.apartadas).not.toContain(p.word);
+    const r = await pedir(voto, { url: "/dev-avatares/votes?round=voto_r3" }); expect(r.code).toBe(200); expect(r.texto).toBe(""); expect(JSON.parse(r.otro)).toMatchObject({ round: "voto_r3", better: "before" });
   });
   it("rechaza lo incompleto, otro origen y otra máquina, y deja pasar las demás rutas", async () => {
     expect(await pedir({ ...voto, choice: "x" })).toMatchObject({ code: 400, texto: "" });

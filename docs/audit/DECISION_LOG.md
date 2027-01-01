@@ -2421,3 +2421,10 @@ Pedido de la persona. Spelling pasa de cinco pestañas a cuatro: «Practice lett
 
 **Problema:** en HUG, BEAR, BAT, EVERY NIGHT y otras, el plan acercaba las dos manos al tope de 120 mm y se seguían atravesando: perseguía un orden imposible.
 **Qué:** (1) una mano o un antebrazo que se cruza con el **brazo** contrario va siempre por delante de él; (2) el orden leído vale para el clip entero, así que si en un cruce pide de media más de 200 mm, no habla de ese cruce y queda el de hoy; (3) donde el video no dice nada queda el de hoy, salvo que así se atraviesen y del otro modo no; (4) si acercar las dos manos no separa nada, no se acercan; (5) dentro de un cruce, el codo que se ve en el video pesa 30 veces más que fuera: con menos, el antebrazo de las equis quedaba horizontal.
+
+## D-I8-81 · La mano del regazo, las manos tapadas y la textura de las manos (2027-01-01)
+
+**Problema:** (1) en COLOR, WHITE, VIDEO GAME y otras, la mano que descansa en el regazo quedaba metida en la ropa y se veía flotando, sin antebrazo; también en los `_r2`. (2) El plan de cruces tapaba la mano derecha con la izquierda más que los `_r2` (Woman 56 palabras frente a 47; Man 56 frente a 41). (3) Las manos eran de un solo color.
+**Qué:** solo en los `_r3`. (1) La mano que descansa delante del cuerpo se acerca por la línea de mirada lo justo para quedar delante de la ropa, 120 mm como mucho: en la pantalla de frente no se mueve. Estas señas cuentan como «corregidas» a efectos de D-I8-77, aunque no haya cruce entre brazos. (2) El plan paga por cada mano que el otro brazo tapa (`cover: 0.05`). (3) Color por vértice en las manos y tejido repetido en la ropa del tronco.
+**Costo, dicho de frente:** con (2) hay más cruces en los que algo entra >5 mm (Woman 127 → 141, Man 164 → 170) y en los que el orden cambia dentro del cruce (63 → 81 y 92 → 121) que sin él; siguen muy por debajo de los `_r2` (204/219 y 151/182).
+**Descartado:** un forro por dentro de la axila. Los materiales ya pintan las dos caras; no cambiaba nada a la vista y solo perseguía la cifra `hueco_brazo`, que queda como sale.

@@ -6,9 +6,12 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import round from "../../tools/audit/voto_avatares.json" with { type: "json" };
+import arms from "../../tools/audit/voto_avatares_r3.json" with { type: "json" };
 import { isLocal, plainPath } from "./localReference";
 
 export const VOTES = process.env.SIGNSEAL_AVATAR_VOTES ?? "/mnt/datos/signseal_verificacion/avatares_realismo/votos.jsonl";
+/** los de la rutina R3 (`_r2` contra `_r3`), en su propio archivo */
+export const VOTES_ARMS = process.env.SIGNSEAL_AVATAR_VOTES ?? "/mnt/datos/signseal_verificacion/avatares_realismo/votos_r3.jsonl";
 const MAX = 4_000, SIDES = ["before", "after"], CHOICES = ["left", "right", "same"], WHO = ["woman", "man"];
 
 type Vote = { round?: string; word: string; avatar: string; better: "after" | "before" | "same" };
@@ -20,13 +23,14 @@ export function tally(lines: string, r: Omit<typeof round, "_"> = round) {
   return { done: [...seen.keys()], ...(seen.size === pairs.size ? { result, propose: result.after >= r.regla.nueva_al_menos && result.before <= r.regla.anterior_como_mucho } : {}) };
 }
 
-export function avatarVotes(file = VOTES) {
+export function avatarVotes(first = VOTES, second = VOTES_ARMS) {
   return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    const now = new URLSearchParams((req.url ?? "").split("?")[1] ?? "").get("round") === arms.id ? arms : round, file = now === arms ? second : first;
     const p = plainPath(req.url ?? "/"); if (!p || !/^\/dev-avatares\//i.test(p)) return next();
     const end = (code: number, body?: object) => { res.statusCode = code; res.setHeader("Cache-Control", "no-store"); if (body) res.setHeader("Content-Type", "application/json"); res.end(body && JSON.stringify(body)); };
     const origin = req.headers.origin;
     if (!isLocal(req) || p !== "/dev-avatares/votes" || (origin && origin !== `http://${req.headers.host}`)) return end(404);
-    if (req.method === "GET") return end(200, tally(existsSync(file) ? readFileSync(file, "utf8") : ""));
+    if (req.method === "GET") return end(200, tally(existsSync(file) ? readFileSync(file, "utf8") : "", now));
     if (req.method !== "POST" || !(req.headers["content-type"] ?? "").startsWith("application/json")) return end(405);
     let raw = "", big = false;
     req.setEncoding("utf8"); req.on("data", (c: string) => { if (raw.length + c.length > MAX) big = true; else raw += c; });
@@ -37,7 +41,7 @@ export function avatarVotes(file = VOTES) {
         if (typeof x.word !== "string" || !x.word || !WHO.includes(x.avatar as string) || !SIDES.includes(x.left as string) || !CHOICES.includes(x.choice as string)) return end(400);
         const better = x.choice === "same" ? "same" : (x.choice === "left") === (x.left === "after") ? "after" : "before";
         mkdirSync(path.dirname(file), { recursive: true });
-        appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), round: round.id, word: x.word.slice(0, 80), avatar: x.avatar, left: x.left, choice: x.choice, better, note: typeof x.note === "string" ? x.note.slice(0, 500) : "" })}\n`);
+        appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), round: now.id, word: x.word.slice(0, 80), avatar: x.avatar, left: x.left, choice: x.choice, better, note: typeof x.note === "string" ? x.note.slice(0, 500) : "" })}\n`);
         end(200, { file });
       } catch { end(400); }
     });

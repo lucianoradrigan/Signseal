@@ -1,21 +1,23 @@
 /**
  * /dev/avatares (solo en desarrollo y fuera del menú; D-I8-72): los avatares de hoy y los de realismo, lado a lado, al azar y sin decir cuál es cuál, con el video de la
- * seña. Un solo reloj para los tres. El voto se añade a un archivo local; ahí sí queda escrito qué lado era cada uno.
+ * seña. La tanda es la de la rutina R3 (los activos contra los `_r3`); con `?tanda=1`, la primera (los de T16 contra los activos). Un solo reloj para los tres. El voto se añade a un archivo local; ahí sí queda escrito qué lado era cada uno.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type * as THREE_T from "three";
-import vote20 from "../../../../tools/audit/voto_avatares.json";
+import first20 from "../../../../tools/audit/voto_avatares.json";
+import arms20 from "../../../../tools/audit/voto_avatares_r3.json";
 import { type DrawVideo, ReferenceVideo } from "@/components/ReferenceVideo";
 import { Button, CHOSEN, GROUP, segment } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
 import { signClip } from "@/lib/clips";
 import { usePlatformSigns } from "@/lib/lifeprint";
-import { ASL_MODELS, ASL_REALISM, buildSequence, loadClipLib, type Sequence } from "@/lib/playerPoses";
+import { ASL_ARMS, ASL_MODELS, ASL_REALISM, buildSequence, loadClipLib, type Sequence } from "@/lib/playerPoses";
 import { findReference } from "@/lib/referenceVideo";
 
 type Who = "woman" | "man"; type Version = "before" | "after"; type Look = "body" | "hands" | "face";
-const PAIRS = vote20.pares as { word: string; avatar: Who }[], keyOf = (p: { word: string; avatar: string }) => `${p.avatar} ${p.word}`, FPS = 30, SPEEDS = [0.25, 0.5, 1], ANGLES = [-45, 0, 45];
+const FIRST = typeof location !== "undefined" && new URLSearchParams(location.search).get("tanda") === "1", ROUND = FIRST ? first20 : arms20, MODELS = FIRST ? { before: ASL_MODELS, after: ASL_REALISM } : { before: ASL_REALISM, after: ASL_ARMS }, API = `/dev-avatares/votes?round=${ROUND.id}`;
+const PAIRS = ROUND.pares as { word: string; avatar: Who }[], keyOf = (p: { word: string; avatar: string }) => `${p.avatar} ${p.word}`, FPS = 30, SPEEDS = [0.25, 0.5, 1], ANGLES = [-45, 0, 45];
 const coin = () => crypto.getRandomValues(new Uint8Array(1))[0] < 128;
 interface Tally { done: string[]; result?: { after: number; before: number; same: number }; propose?: boolean }
 interface Shared { t: number; playing: boolean; speed: number; look: Look; angle: number; seq: Sequence | null; soft: Sequence | null }
@@ -34,10 +36,11 @@ function Signer({ after, url, who, clock, label }: { after: boolean; url: string
       clean = () => { releaseRenderer(r); };
       const model = await loadAslModel(r, url); if (off) { releaseModel(model.root); return; }
       const scene = new THREE.Scene(), lights = A.addAslLights(scene), ctl = createAvatarController(model); A.tuneAslLights(lights, model.root); A.applyRealism([r], lights, model.root); scene.add(model.root); ctl.setIdle(false);
-      const cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 20), P = (n: string) => model.bones.get(n)!.getWorldPosition(new THREE.Vector3()), aim = new THREE.Vector3(), eye = new THREE.Vector3(); let seq: Sequence | null = null, frame: ReturnType<typeof A.computeFraming> | null = null, raf = 0, last = performance.now(), was: Look | "" = "";
+      const cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 20), P = (n: string) => model.bones.get(n)!.getWorldPosition(new THREE.Vector3()), aim = new THREE.Vector3(), eye = new THREE.Vector3(); let src: Sequence | null = null, seq: Sequence = { clips: [], poses: [] } as unknown as Sequence, frame: ReturnType<typeof A.computeFraming> | null = null, raf = 0, last = performance.now(), was: Look | "" = "";
       const loop = (now: number) => {
-        raf = requestAnimationFrame(loop); const s = clock.current, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; const mine = after ? s.soft : s.seq; if (!mine?.poses.length) return;
-        if (mine !== seq) { seq = mine; ctl.fitTravel(seq.poses); frame = A.computeFraming(model, w / h, 0, A.highestHand(model, ctl, seq.poses), A.HAIR_AIR[who], A.lowestHand(model, ctl, seq.poses)); was = ""; }
+        raf = requestAnimationFrame(loop); const s = clock.current, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; const mine = after || !FIRST ? s.soft : s.seq; if (!mine?.poses.length) return;
+        if (mine !== src) { src = mine; seq = { ...mine, poses: [...mine.poses] };   // `fitTravel` numera las poses: cada avatar, las suyas
+          ctl.fitTravel(seq.poses); frame = A.computeFraming(model, w / h, 0, A.highestHand(model, ctl, seq.poses), A.HAIR_AIR[who], A.lowestHand(model, ctl, seq.poses)); was = ""; }
         const i = Math.min(seq.poses.length - 1, Math.floor(s.t)), j = Math.min(seq.poses.length - 1, i + 1); ctl.setSignPose(slerpPose(seq.poses[i], seq.poses[j], s.t - i)); ctl.update(dt); model.root.updateMatrixWorld(true);
         const to = new THREE.Vector3(); let d: number;
         if (s.look === "body") { to.copy(frame!.target); d = frame!.position.distanceTo(frame!.target); cam.fov = frame!.fov; }
@@ -56,7 +59,7 @@ export default function DevAvatars() {
   const plat = usePlatformSigns(), lib = useQuery({ queryKey: ["clip-lib"], queryFn: loadClipLib, staleTime: Infinity }).data;
   // las 20 comparaciones de la tanda, en orden al azar; cada vez se sortea qué versión va a la izquierda. Las ya votadas no vuelven a salir; las saltadas, al final
   const deal = (n: number) => ({ n, left: (coin() ? "before" : "after") as Version });
-  const past = useQuery({ queryKey: ["dev-avatares-votes"], staleTime: Infinity, retry: false, queryFn: async () => { const r = await fetch("/dev-avatares/votes"); if (!r.ok) throw new Error("The saved votes could not be read."); return (await r.json()) as Tally; } });
+  const past = useQuery({ queryKey: ["dev-avatares-votes"], staleTime: Infinity, retry: false, queryFn: async () => { const r = await fetch(API); if (!r.ok) throw new Error("The saved votes could not be read."); return (await r.json()) as Tally; } });
   const [order, setOrder] = useState(() => PAIRS.map((p) => ({ p, k: crypto.getRandomValues(new Uint32Array(1))[0] })).sort((a, b) => a.k - b.k).map((x) => x.p));
   const qc = useQueryClient(), [round, setRound] = useState(() => deal(0)), [speed, setSpeed] = useState(1), [playing, setPlaying] = useState(true), [look, setLook] = useState<Look>("body"), [angle, setAngle] = useState(0), [note, setNote] = useState(""), [saved, setSaved] = useState(""), busy = useRef(false);
   const done = past.data?.done ?? [], now = past.data ? order.find((p) => !done.includes(keyOf(p))) : undefined, word = now?.word ?? "", who = now?.avatar ?? "woman", clock = useRef<Shared>({ t: 0, playing: true, speed: 1, look: "body", angle: 0, seq: null, soft: null }), draw = useRef<DrawVideo | null>(null), bar = useRef<HTMLInputElement>(null);
@@ -73,14 +76,14 @@ export default function DevAvatars() {
   }, []);
   const vote = async (choice: "left" | "right" | "same") => {
     if (!now || busy.current) return; busy.current = true; setSaved("");
-    const r = await fetch("/dev-avatares/votes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word, avatar: who, left: round.left, choice, note }) }).catch(() => null);
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word, avatar: who, left: round.left, choice, note }) }).catch(() => null);
     busy.current = false; if (!r?.ok) { setSaved("The vote could not be saved. Try again."); return; }
     setNote(""); setSaved(`Saved in ${((await r.json()) as { file: string }).file}`); await qc.invalidateQueries({ queryKey: ["dev-avatares-votes"] }); setRound((x) => deal(x.n + 1));
   };
-  const url = (v: Version) => (v === "after" ? ASL_REALISM : ASL_MODELS)[who], right: Version = round.left === "after" ? "before" : "after";
+  const url = (v: Version) => MODELS[v][who], right: Version = round.left === "after" ? "before" : "after";
   const pick = <T,>(name: string, all: readonly T[], now: T, set: (x: T) => void, text: (x: T) => string) => <div className={GROUP} role="group" aria-label={name}>{all.map((x) => <button key={String(x)} type="button" className={segment(x === now)} aria-pressed={x === now} onClick={() => set(x)}>{text(x)}</button>)}</div>;
   if (past.error) return <Notice tone="amber">{past.error.message}</Notice>;
-  if (past.data && !now) { const r = past.data.result!; return <Card className="space-y-2" data-testid="vote-result"><h1 className="text-2xl font-bold text-brand-950">All {PAIRS.length} comparisons are done. Thank you!</h1><p>New signer preferred: <strong>{r.after}</strong>. Current signer preferred: <strong>{r.before}</strong>. Same: <strong>{r.same}</strong>.</p><p>{past.data.propose ? "The rule is met: the new signers can be proposed. Nothing changes until you decide." : "The rule is not met: the current signers stay."} Rule: new preferred in at least {vote20.regla.nueva_al_menos}, and current preferred in at most {vote20.regla.anterior_como_mucho}.</p></Card>; }
+  if (past.data && !now) { const r = past.data.result!; return <Card className="space-y-2" data-testid="vote-result"><h1 className="text-2xl font-bold text-brand-950">All {PAIRS.length} comparisons are done. Thank you!</h1><p>New signer preferred: <strong>{r.after}</strong>. Current signer preferred: <strong>{r.before}</strong>. Same: <strong>{r.same}</strong>.</p><p>{past.data.propose ? "The rule is met: the new signers can be proposed. Nothing changes until you decide." : "The rule is not met: the current signers stay."} Rule: new preferred in at least {ROUND.regla.nueva_al_menos}, and current preferred in at most {ROUND.regla.anterior_como_mucho}.</p></Card>; }
   return (
     <div className="space-y-4" data-testid="dev-avatars" data-word={word} data-pair={now ? keyOf(now) : ""}>
       <h1 className="text-2xl font-bold text-brand-950">Which signer looks better?</h1>

@@ -1,0 +1,90 @@
+{
+ "_": "Tanda del voto a ciegas de la rutina R3: `_r2` contra `_r3`, la mitad con cruce. La escribe sorteo_voto_r3.py; no cambiarla a mano",
+ "id": "voto_r3",
+ "regla": {
+  "nueva_al_menos": 12,
+  "anterior_como_mucho": 4
+ },
+ "pares": [
+  {
+   "word": "less",
+   "avatar": "woman"
+  },
+  {
+   "word": "every week",
+   "avatar": "woman"
+  },
+  {
+   "word": "loan",
+   "avatar": "woman"
+  },
+  {
+   "word": "covid",
+   "avatar": "woman"
+  },
+  {
+   "word": "dizzy",
+   "avatar": "woman"
+  },
+  {
+   "word": "clothes",
+   "avatar": "woman"
+  },
+  {
+   "word": "ski",
+   "avatar": "woman"
+  },
+  {
+   "word": "wind",
+   "avatar": "woman"
+  },
+  {
+   "word": "united states",
+   "avatar": "woman"
+  },
+  {
+   "word": "quran",
+   "avatar": "woman"
+  },
+  {
+   "word": "weekend",
+   "avatar": "man"
+  },
+  {
+   "word": "good",
+   "avatar": "man"
+  },
+  {
+   "word": "bracelet",
+   "avatar": "man"
+  },
+  {
+   "word": "alcohol",
+   "avatar": "man"
+  },
+  {
+   "word": "cricket",
+   "avatar": "man"
+  },
+  {
+   "word": "fine",
+   "avatar": "man"
+  },
+  {
+   "word": "field",
+   "avatar": "man"
+  },
+  {
+   "word": "pageant",
+   "avatar": "man"
+  },
+  {
+   "word": "theater",
+   "avatar": "man"
+  },
+  {
+   "word": "surgeon",
+   "avatar": "man"
+  }
+ ]
+}
