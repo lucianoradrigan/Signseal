@@ -2323,3 +2323,21 @@ Escrito antes del sorteo y del voto.
 5. **Regla del voto.** Se propone activar si la persona prefiere la nueva en 12 o más y la anterior en 4 o menos. «Iguales» no suma a ninguna. La primera respuesta de cada comparación es la que cuenta.
 
 **Resultado de D-I8-73 (2026-12-31).** 1: cumple (expresiones a menos de 0,001 mm; lo demás, idéntico). 2: cumple, 0 señas cruzan 1,21, también contra las cifras de `main`; Man sobre el pecho baja de 0,907 a 0,899. 3: cumple con 6 mm; 0 de las 2 021 señas que se ven empiezan a fallar. 4: sorteo hecho a las 19:47, después de escribir la regla, y repetido a las 20:29, sin ningún voto hecho: la lista incluía por error palabras que la app no muestra. Con la misma semilla solo cambió una: FUN FACTS por INSURANCE. 5: espera el voto de la persona.
+
+## D-I8-74 · El codo quiebra en la articulación (2026-12-31)
+
+La persona lo vio en HELLO: el brazo se dobla como una manguera. Este codo estaba entre lo que la ronda anterior no debía tocar; lo pidió ella después.
+
+1. **Causa.** El hueso está bien. La malla repartía el doblez en unos 20 cm de manga (de 10 cm antes a 10 cm después de la articulación).
+2. **Cambio.** Paso `codo` en `avatar_r1.py`: por detrás, que es lo que dibuja la silueta, el doblez ocurre en 10 cm; en el resto, en 28. El brazo flexiona siempre hacia el frente de la malla (desvío mediano de 3 a 5°). Solo cambian pesos entre esos dos huesos; ni los huesos, ni las manos, ni el movimiento. Va en los `_r2`, sin activar.
+3. **Condición, escrita antes de medir:** ninguna seña que se ve empieza a fallar y las partes visibles no empeoran.
+4. **Descartado.** 4, 7 y 8 cm en total: a Man le sale un pico en la manga, y alisarla no lo quita. 10 cm por todos lados: el pliegue enseñaba el revés de la tela en 569 palabras de Woman y 173 de Man. 14 cm por detrás: en Man casi no se nota la mejora. Una punta añadida en el codo: más revés a la vista.
+5. **Resultado.** Fidelidad: 0 señas que se ven empiezan a fallar. Partes visibles: la condición **no se cumple al pie de la letra en Woman**. «Mano tapada por un brazo» pasa de 25 a 30 (hoy, 28) y «revés en el brazo», de 24 a 47; en Man, «dedo tapado» pasa de 51 a 53 (hoy, 53). Miré siete de esas señas de Woman (BREAKFAST, CRACKERS, CRICKET, FLAG DAY, HAPPY MOTHER'S DAY, TREE y CLOUD): las manos se ven igual y la línea del pliegue no se distingue. Se conserva por eso; decide la persona al votar.
+
+## D-SEN-05 · Text to ASL pasa a la sección Sentences (2026-12-31)
+
+Pedido de la persona: quitar «Coming soon», porque ya hay algo más acabado. `/sentences` muestra Text to ASL (`components/TextToAsl.tsx`) con la etiqueta «Draft» y el aviso de que nadie que domine ASL lo ha revisado. Las preguntas de la prueba y la prueba a ciegas de las cejas quedan solo en `/dev/sentences`. Sin los clips de esta máquina (versión pública), lo dice y ofrece Look up. Las señas `ia_…` y `lp_…` siguen sin entrar en Words ni Look up.
+
+## D-ML-20 · Practice letters y Letter speed, en una sola pestaña (2026-12-31)
+
+Pedido de la persona. Spelling pasa de cinco pestañas a cuatro: «Practice letters» lleva dentro «Accuracy» (10 letras, sosteniéndolas) y «Speed» (5, contra el reloj). Son las mismas prácticas: no cambian las direcciones (`/practice/letters` y `/practice/speed`), los límites, los tiempos guardados ni las mejores marcas. En My progress se llaman «Letters: accuracy» y «Letters: speed».

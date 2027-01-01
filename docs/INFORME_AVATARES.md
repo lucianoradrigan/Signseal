@@ -31,6 +31,7 @@ Las 20 salen por sorteo entre las palabras en las que cambió el movimiento, no 
 | Recorrido de Man sobre el pecho (1,0 es el video) | 0,89 | 0,90 |
 | Señas de Man con recorrido corto (menos de 0,81) | 414 de 1 833 | 377 |
 | Barba de Man que asoma por la mano (GRASS, en píxeles) | 1 156 | 402 |
+| Codo | Se curvaba como una manguera | Dobla en la articulación (D-I8-74); en Man la mejora es menor |
 | Arranque y freno | De golpe | Suaves; los cuadros de la seña no cambian |
 
 ## Un solo par de avatares
@@ -55,10 +56,10 @@ Las 20 salen por sorteo entre las palabras en las que cambió el movimiento, no 
 | Causa | Woman | Man |
 |---|---|---|
 | Mano tapada por el tronco | 16 → 13 | 6 → 6 |
-| Mano tapada por un brazo | 28 → 25 | 25 → 19 |
+| Mano tapada por un brazo | 28 → **30** | 25 → 19 |
 | Mano tapada por la otra | 39 → 39 | 47 → 47 |
 | Dedo tapado por su misma mano | 238 → 237 | 222 → 220 |
-| Dedo tapado por otra cosa | 44 → 38 | 53 → 51 |
+| Dedo tapado por otra cosa | 44 → 38 | 53 → 53 |
 | Mano fuera del cuadro | 0 → 0 | 33 → 31 |
 | Brazo que cuelga | 0 → 0 | 10 → 8 |
 | El video perdió la mano | 0 → 0 | 57 → 53 |
@@ -81,7 +82,8 @@ En 31 de Man «fuera» casi siempre es la mano que no seña, colgando junto al c
 - **Dedos tapados por la propia mano** (unas 220 palabras): casi siempre es la forma de la seña vista de frente. No se tocó.
 - **Man a 45°:** quedan un hueco pequeño junto al ojo y restos oscuros en la mejilla. No le caben más triángulos.
 - **Woman muy de lado:** un mechón suelto y el hombro con bultos. El borde del cuello sigue algo dentado.
-- **Sin tocar:** los hombros, el codo y los párpados cerrados.
+- **Sin tocar:** los hombros y los párpados cerrados.
+- **Codo de Woman:** en 5 señas tapa un poco más la otra mano, y en 47 (antes 24) hay una línea de uno o dos píxeles en el pliegue. En las siete que miré no se distingue.
 - **Nadie que domine ASL lo ha visto.** Ninguna medida reemplaza esa mirada.
 
 ### Señas en las que falta el dato en el video (no se inventó nada)

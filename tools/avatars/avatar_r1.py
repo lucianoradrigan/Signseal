@@ -29,7 +29,7 @@ from glb_edit import Glb, Malla, lazos, piezas  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[2]
 MODELOS = RAIZ / "apps/web/public/models"
-PASOS = ["huecos", "pelo", "hombros", "costados", "cara", "ojos", "nuca", "barba", "cejas", "marca"]
+PASOS = ["huecos", "pelo", "hombros", "codo", "costados", "cara", "ojos", "nuca", "barba", "cejas", "marca"]
 LADOS = ("left", "right")
 DEPURAR = os.environ.get("R1_DEPURAR")   # carpeta donde dejar vistas de comprobación
 unit = lambda v: v / np.linalg.norm(v)
@@ -146,6 +146,20 @@ def hombros(g, m, quien):
 
 
 ITER_PESOS, ITER_FORMA = 12, 25
+
+
+# ------------------------------------------------------------------ codo
+CODO = (0.05, 0.14)   # m a cada lado de la articulación: por detrás, que es lo que dibuja la silueta, y en el resto. Fino también en los costados, el pliegue enseña el revés de la tela
+
+
+def codo(g, m):
+    # el doblez iba repartido en unos 20 cm de manga y el brazo se curvaba como una manguera: se concentra junto a la articulación
+    # El brazo flexiona siempre hacia el frente de la malla (+Z): medido en el catálogo, desvío mediano de 3 a 5°
+    for l in LADOS:
+        S, E, H = (g.cabeza[f"{l}{k}"] for k in ("UpperArm", "LowerArm", "Hand")); d = unit(H - S); a, f = g.idx[f"{l}UpperArm"], g.idx[f"{l}LowerArm"]
+        q = m.P - E; t = q @ d; r = np.linalg.norm(q - t[:, None] * d, axis=1); suma = m.W[:, a] + m.W[:, f]
+        k = suave((0.14 - r) / 0.02) * (suma > 0.3) * suave((0.17 - np.abs(t)) / 0.03); dentro = suave(((q - t[:, None] * d)[:, 2] / np.maximum(r, 1e-6) + 1) / 0.5); medio = CODO[0] + (CODO[1] - CODO[0]) * dentro; w = suave((t + medio) / (2 * medio))
+        antes = m.W[:, f] / np.maximum(suma, 1e-9); w = antes + k * (w - antes); m.W[:, f], m.W[:, a] = suma * w, suma * (1 - w); print(f"  codo {l}: {(np.abs(w - antes) > 0.02).sum()} puntos cambian de peso")
 
 
 # ------------------------------------------------------------------ gafas y cejas pintadas en la piel
@@ -323,6 +337,7 @@ def construir(quien, salida, sin=()):
     if hace("huecos") and quien == "mujer": huecos(g, cuerpo)
     if hace("pelo") and quien == "mujer": pelo(g, cuerpo)
     if hace("hombros"): hombros(g, cuerpo, quien)
+    if hace("codo"): codo(g, cuerpo)
     if hace("costados"): costados(g, cuerpo, quien)
     if hace("cara"): cara(g, quien)
     if hace("ojos") and quien == "mujer": ojos(g)
