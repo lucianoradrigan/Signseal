@@ -2395,6 +2395,13 @@ Escrito a las 14:01, después de medir la partida y antes de corregir nada. Ruti
 
 **Muestras:** `tools/audit/r3_muestra.json` (seis sueltas, 40 peores y 20 apartadas, sorteadas antes de elegir las peores y sin mirar hasta el cierre), la fija de `realismo_muestra.json` y las seis oraciones.
 
+## D-I8-78 · Qué brazo va delante se lee en el video (2027-01-01)
+
+Escrito antes de leer los 625 clips; se probó primero con 12. **Qué:** en cada cruce, la profundidad de cada brazo a los lados del cruce según Video Depth Anything Small (Apache-2.0, en este equipo). Dos zonas: la mano izquierda con el brazo derecho y la derecha con el izquierdo.
+**Se acepta** con al menos 6 cuadros, 75 % de acuerdo y una diferencia mediana de 0,015. Si no, queda el orden de hoy y la seña se anota como dudosa. Vale para la seña entera.
+**Comprobado a ojo** contra el video en REST, BABY, DAY, KITCHEN, SEAL y PAPER: coincide. TABLE no llega al mínimo y conserva el de hoy.
+**Dónde:** `public/avatars/private/i8/orden_brazos.json`, fuera de git porque sale de los videos. Solo lo mira el plan de brazos de los `_r3`; los `_r2` y los de T16 no cambian. No hizo falta SAM 2.1 ni RTMW.
+
 ## D-SEN-05 · Text to ASL pasa a la sección Sentences (2026-12-31)
 
 Pedido de la persona: quitar «Coming soon», porque ya hay algo más acabado. `/sentences` muestra Text to ASL (`components/TextToAsl.tsx`) con la etiqueta «Draft» y el aviso de que nadie que domine ASL lo ha revisado. Las preguntas de la prueba y la prueba a ciegas de las cejas quedan solo en `/dev/sentences`. Sin los clips de esta máquina (versión pública), lo dice y ofrece Look up. Las señas `ia_…` y `lp_…` siguen sin entrar en Words ni Look up.

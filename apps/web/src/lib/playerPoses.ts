@@ -3,7 +3,7 @@
  * apps/web/audit) mida exactamente lo que se ve y no una copia de esta lógica.
  */
 import {
-  applyHandshape, BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipData, type ClipFile, decodeClip, elbowTurn, type FingerAngles, FR, type Frames, fk, type Handshape, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose, solveArm,
+  applyHandshape, armsSeen, BONE_INDEX, BONES as RIG_BONES, buildTimeline, type ClipData, type ClipFile, decodeClip, elbowTurn, type FingerAngles, FR, type Frames, fk, type Handshape, nFrames, PLAYER_FPS, resamplePoses, rigMath, type RigPose, solveArm,
   type HandTouch, type SkinTracks, slerpPose, solveLetter, TEMPLATE_ASPECT, type TimelineSegment, VIDEO_STEPS, videoPoses, type VideoSteps,
 } from "@signseal/asl-core";
 import { atPlayerSpeed } from "@/lib/clips";
@@ -53,7 +53,7 @@ export const TRANS = 8;
 export const REST = 20;
 
 /** `i8`: letras que salen de la versión nueva elegida en el manifiesto (su estado de fidelidad es otro) */
-export interface ClipLib extends ClipFile { i8?: string[]; /** formas asignadas y revisadas, por id de clip (paso `shapes` de `videoPoses`) */ shapes?: Record<string, Handshape[]> }
+export interface ClipLib extends ClipFile { i8?: string[]; /** formas asignadas y revisadas, por id de clip (paso `shapes` de `videoPoses`) */ shapes?: Record<string, Handshape[]>; /** por archivo de clip: qué brazo va delante en el video, en cada zona del cruce (`RigPose.front`; D-I8-78). Solo lo mira el plan de los `_r3` */ arms?: Record<string, [number, number]> }
 type Leer = (u: string) => Promise<unknown>;
 /**
  * I8: `private/i8/activos.json` (solo en esta máquina) elige, letra por letra, el archivo con la versión nueva:
@@ -61,6 +61,7 @@ type Leer = (u: string) => Promise<unknown>;
  */
 async function conI8(lib: ClipFile, get: Leer): Promise<ClipLib> {
   const m = (await get("/avatars/private/i8/activos.json")) as { letras?: Record<string, unknown> } | null;
+  const o = m && ((await get("/avatars/private/i8/orden_brazos.json")) as { brazos?: ClipLib["arms"] } | null)?.brazos; if (o) lib = { ...lib, arms: o } as ClipLib;
   const elegidas = Object.entries(m?.letras ?? {}).filter((x): x is [string, string] => /^[A-Z]$/.test(x[0]) && typeof x[1] === "string" && /^letras\/[\w-]+\.json$/.test(x[1]));
   if (!elegidas.length) return lib;
   const archivos = new Map(await Promise.all([...new Set(elegidas.map(([, f]) => f))].map(async (f) => [f, (await get(`/avatars/private/i8/${f}`)) as ClipFile | null] as const)));
@@ -184,6 +185,8 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
     if (clean) return resamplePoses(decodeClip(clean), n);
     if (c.kind === "letter" && c.hand) { const p = solveLetter(c.hand.pts, c.hand.aspect, "right"); return Array.from({ length: n }, () => p); }
     const ps = videoPoses(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT), c.steps && { ...VIDEO_STEPS, ...c.steps }, lib?.shapes?.[c.id ?? ""], c.touch, c.skin, c.hands);
+    armsSeen(ps, c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT));   // solo lo mira el plan de brazos de los `_r3`
+    const front = c.file && lib?.arms?.[c.file.split("/").at(-1)!]; if (front) for (const p of ps) p.front = front;
     const ds = c.folds ? ps.map((p, t) => foldFingers(p, c.folds!, t)) : ps;
     return c.brows ? ds.map((p, t) => lowerBrows(p, c.brows![Math.min(t, c.brows!.length - 1)] ?? 0)) : ds;
   });
