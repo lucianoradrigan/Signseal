@@ -56,7 +56,7 @@ Sirvieron Video Depth Anything Small (qué brazo va delante) y el validador de K
 | `build` y `build:public` | Bien. En la pública, 0 GLB privados y 0 páginas de desarrollo |
 | Fluidez | 60 fps y ningún cuadro lento, igual que los de hoy; el procesador no trabaja más por cuadro |
 | Encuadre del zoom | 0 yemas fuera |
-| Deletreo | 95 de 95 letras alcanzan su forma a todas las velocidades. El espejo para zurdos pasa de 5 mm en 26 letras de Woman y 15 de Man (hasta 5,8 y 7,3 mm), fuera de D-I8-19. **No medí si los de hoy también** |
+| Deletreo | 95 de 95 letras alcanzan su forma a todas las velocidades. El espejo para zurdos pasa de 5 mm en 26 letras de Woman y 15 de Man (hasta 5,8 y 7,3 mm), fuera de D-I8-19; los de hoy dan exactamente lo mismo, no es nuevo |
 | Peso | 56 844 y 59 089 triángulos; 5,26 y 5,48 MB (tope: 60 000 y 6 MB) |
 | Text to ASL | Dos oraciones miradas con los dos avatares: sin saltos ni partes que falten |
 
