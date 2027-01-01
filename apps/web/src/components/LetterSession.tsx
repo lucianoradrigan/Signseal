@@ -3,6 +3,7 @@
  * se sostienen), Letter speed (5, cada una contra el reloj) y, con otro `subject`, los números (`NumberSession.tsx`). La vista letra a letra de la prueba guiada es `LetterPracticeView.tsx`, y su ronda de
  * 30 s, `SpeedRoundView.tsx`.
  */
+import { Link } from "@tanstack/react-router";
 import { Pause } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +18,7 @@ import { PracticeLayout, SessionBar } from "@/components/PracticeLayout";
 import { ReportProblem } from "@/components/ReportProblem";
 import { RuntimeGate } from "@/components/RuntimeGate";
 import { type Compared, LetterLink, SessionSummary, tally, useTexts } from "@/components/SessionSummary";
-import { Button } from "@/components/ui/button";
+import { Button, GROUP, segment } from "@/components/ui/button";
 import { Badge, Notice } from "@/components/ui/card";
 import { onScreen } from "@/lib/device";
 import { bestMark, change, type Hit, improvement, standing, type Timing } from "@/lib/improvement";
@@ -83,7 +84,7 @@ interface Mode {
 }
 const MODES: Record<"letters" | "speed" | "numbers", Mode> = {
   letters: { title: "Practice letters", length: 10, digits: 1, howLetter: "howLetter", howMissed: "howMissed" },
-  speed: { title: "Letter speed", length: 5, hold: 0, options: { retryMissed: false }, digits: 2, howLetter: "howSpeed", howMissed: "howRound" },
+  speed: { title: "Practice letters", length: 5, hold: 0, options: { retryMissed: false }, digits: 2, howLetter: "howSpeed", howMissed: "howRound" },
   numbers: { title: "Practice numbers", length: CHECKED_NUMBERS.length, digits: 1, howLetter: "howLetter", howMissed: "howMissed" },
 };
 
@@ -162,7 +163,7 @@ export function LetterSession({ mode, first, subject = LETTERS }: { mode: keyof 
   const again = ctx.index >= ctx.asked, lastVs = last && notes[last.attemptId]?.vs;
   const best_ms = bestMark(standing(history, { letter: item, mode, hand }).best_ms, mode === "speed" ? speedBest[item] : undefined);
   return (
-    <PracticeLayout tabs={subject.tabs} title={<h1 className="text-title">{title}</h1>} gate={<RuntimeGate state={rt.state} retry={rt.retry} />}
+    <PracticeLayout tabs={subject.tabs} title={mode === "numbers" ? <h1 className="text-title">{title}</h1> : <div className="flex flex-wrap items-center gap-x-4 gap-y-2"><h1 className="text-title">{title}</h1><LetterModes mode={mode} /></div>} gate={<RuntimeGate state={rt.state} retry={rt.retry} />}
       stage={
         <CameraStage video={video} stageRef={stage} box={box} seen={seen} tele={rt.tele}
           state={sessionStage({ phase, holding: s.state.matches({ attempting: "holding" }), item, release: note === RELEASE && (texts ? "number" : true), last: ctx.index + 1 >= ctx.queue.length }, seen)}
@@ -211,6 +212,17 @@ export function LetterSession({ mode, first, subject = LETTERS }: { mode: keyof 
       </p>
       {before && subject.scope}
     </PracticeLayout>
+  );
+}
+
+/** las dos maneras de practicar letras, en una sola pestaña: sosteniéndolas o contra el reloj. Son enlaces: cada una conserva su dirección y sus tiempos */
+function LetterModes({ mode }: { mode: "letters" | "speed" }) {
+  return (
+    <nav aria-label="Way to practice" className={GROUP} data-testid="letter-modes">
+      {([["letters", "/practice/letters", "Accuracy"], ["speed", "/practice/speed", "Speed"]] as const).map(([m, to, label]) => (
+        <Link key={m} to={to} className={cn(segment(m === mode), "inline-flex items-center justify-center px-3")} aria-current={m === mode ? "page" : undefined}>{label}</Link>
+      ))}
+    </nav>
   );
 }
 

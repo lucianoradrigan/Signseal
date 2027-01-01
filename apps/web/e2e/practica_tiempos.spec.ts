@@ -47,6 +47,14 @@ test("Letter speed: empieza con la mano abierta y hace sus 5 letras sin un solo 
   await poner(page, null); await page.waitForTimeout(700); await poner(page, "5"); await en(page, "count");
 });
 
+test("una sola pestaña para las letras, con Accuracy y Speed dentro", async ({ page }) => {
+  await sinAvatar(page); await page.goto("/practice/letters"); const tabs = id(page, "spelling-tabs"), modes = id(page, "letter-modes");
+  await expect(tabs.getByRole("link")).toHaveText(["Alphabet", "Words", "Practice letters", "Practice words"]); await expect(modes.locator("[aria-current=page]")).toHaveText("Accuracy");
+  await modes.getByRole("link", { name: "Speed" }).click(); await expect(page).toHaveURL(/\/practice\/speed$/); await expect(id(page, "how-it-works")).toContainText("no need to hold it");
+  await expect(modes.locator("[aria-current=page]")).toHaveText("Speed"); await expect(tabs.locator("[aria-current=page]")).toHaveText("Practice letters");
+  await tabs.getByRole("link", { name: "Practice letters" }).click(); await expect(page).toHaveURL(/\/practice\/letters$/); await expect(modes.locator("[aria-current=page]")).toHaveText("Accuracy");
+});
+
 test("Letter speed: se pausa con la mano, sigue en la misma letra y se puede terminar antes; las falladas no vuelven", async ({ page }) => {
   await sinAvatar(page); await abrirConManos(page, "/practice/speed"); await id(page, "start").click();
   await hacer(page, "1 of 5"); await expect(avance(page)).toHaveText("2 of 5"); await poner(page, null); const L = (await letra(page).textContent())!;

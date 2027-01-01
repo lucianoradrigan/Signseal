@@ -1,4 +1,4 @@
-/** Draft (piloto de Sentences): las seis oraciones, y de dónde salen los clips que solo usa esta prueba (`avatars/private/sentences/`, fuera de git). Nada de aquí entra en Words, Numbers, Spelling ni Look up */
+/** Draft (piloto de Sentences): las seis oraciones, y de dónde salen los clips que solo usa Sentences (`avatars/private/sentences/`, fuera de git). Nada de aquí entra en Words, Numbers, Spelling ni Look up */
 import { faceTrack, handTrack } from "@signseal/asl-core";
 import { type AlphaEntry, letterClip, signClip } from "@/lib/clips";
 import type { AslSentence, FindSign } from "@/lib/englishToAsl";
@@ -17,7 +17,7 @@ export interface Take { id: string; tipo: "oracion" | "sena"; glosa: string; fil
   /** pasos de limpieza, tramo y dedos cerrados de esta toma, elegidos mirando su lámina */ steps?: PlayerClip["steps"]; cut?: [number, number]; folds?: PlayerClip["folds"];
   /** manos que en el video se tocan con los puños, donde los puntos leídos quedan separados por el grosor de los dedos: qué puntos juntar, a qué distancia (en palmas) y entre qué cuadros */ joined?: { l: number; r: number; d: [number, number]; from: number; to: number } }
 type Platform = ReturnType<typeof withLifeprint>;
-/** copias de Woman y Man con más recorrido de cejas, solo para esta prueba (D-SEN-03; las escribe `tools/avatars/cejas_piloto.py`) */
+/** copias de Woman y Man con más recorrido de cejas, solo para las oraciones (D-SEN-03; las escribe `tools/avatars/cejas_piloto.py`) */
 export const PILOT_SIGNERS = { woman: "/avatars/private/sentences/avatar_asl_mujer_piloto.glb", man: "/avatars/private/sentences/avatar_asl_hombre_piloto.glb" } as const;
 /** con `?realismo=1`, el par único: los avatares de realismo, que llevan esas mismas cejas (D-I8-73) */
 export const pilotSigners = () => (aslParam("realismo") === "1" ? ASL_REALISM : PILOT_SIGNERS);

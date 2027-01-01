@@ -27,6 +27,7 @@ export const ROADMAP: readonly RoadmapItem[] = [
   { id: "number-practice", state: "available", to: "/numbers/practice", name: "Number practice", text: "Your camera checks 2 to 9, hands-free." },
   { id: "dictionary", state: "available", to: "/words", name: "Dictionary", text: "Find a word by question, category or search, and see it signed up close." },
   { id: "word-practice", state: "available", to: "/practice/words", nc: true, laptop: true, name: "Word practice", text: "Sign a word and your camera tells you how it went." },
+  { id: "sentences", state: "available", to: "/sentences", videos: true, name: "Sentences (draft)", text: "Type English and watch it in ASL order. No fluent signer has checked it." },
   { id: "look-up", state: "available", to: "/look-up", name: "Look up a phrase", text: "See a phrase signed word by word. It is not ASL grammar." },
   { id: "progress", state: "available", to: "/progress", name: "My progress", text: "Your results and times, saved only on this device." },
   { id: "test-drive", state: "available", to: "/test-drive", name: "Test drive", text: "A guided tour of everything, in about 15 minutes." },
@@ -36,7 +37,6 @@ export const ROADMAP: readonly RoadmapItem[] = [
   { id: "sign-accuracy", state: "in_progress", name: "More accurate signs", text: "Many words still carry a “Low accuracy” label. We are correcting them in batches." },
 
   { id: "signer-review", state: "planned", name: "Review by fluent signers", text: "A person who is fluent in ASL checks each sign." },
-  { id: "sentences", state: "planned", name: "Sentences", text: "ASL grammar, word order and facial expression." },
   { id: "more-number-practice", state: "planned", name: "More numbers with your camera", text: "The 1, and numbers that move, from 10 on." },
 ];
 

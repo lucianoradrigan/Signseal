@@ -9,7 +9,7 @@ import { PACKAGE } from "@/lib/config";
 import { fade } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/** secciones: Spelling (alfabeto, palabras deletreadas y práctica con cámara), Numbers (aprender a contar), Words (diccionario), Sentences (pendiente). Settings va aparte, como engranaje */
+/** secciones: Spelling (alfabeto, palabras deletreadas y práctica con cámara), Numbers (aprender a contar), Words (diccionario), Sentences (texto a ASL, en borrador). Settings va aparte, como engranaje */
 const NAV = [
   { to: "/spelling", label: "Spelling", match: /^\/(spelling|practice\/(letters|speed|spell)|learn)/ },
   { to: "/numbers", label: "Numbers", match: /^\/numbers/ },

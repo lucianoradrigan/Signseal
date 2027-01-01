@@ -9,7 +9,7 @@ import { useSettings } from "@/store/settings";
 import { GROUP, segment } from "./ui/button";
 import { Card } from "./ui/card";
 
-const MODES = [["letters", "Practice letters"], ["speed", "Letter speed"], ["spell", "Practice words"], ["numbers", "Practice numbers"]] as const;
+const MODES = [["letters", "Letters: accuracy"], ["speed", "Letters: speed"], ["spell", "Practice words"], ["numbers", "Practice numbers"]] as const;
 
 export function LetterTimes({ history }: { history: Timing[] }) {
   const { t } = useTranslation(), hand = useSettings((s) => s.dominantHand), speedBest = useSettings((s) => s.speedBest);
