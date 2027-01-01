@@ -10,6 +10,7 @@ Pasos (--sin los apaga):
 """
 import argparse
 import io
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -64,6 +65,10 @@ def pliega(a):
 def punto_malla(quien, u, v):
     """relieve del tejido, de 0 a 1, en metros a lo ancho (u) y a lo largo (v): punto de media en el cárdigan y sarga en la camisa"""
     a, h = MANGA[quien]["punto"]
+    if os.environ.get("R3_TELA"):   # prueba con una tela CC0 (docs/HERRAMIENTAS_AVATARES.md): mapa de alturas y lado de la muestra en metros
+        from PIL import Image
+        from scipy import ndimage
+        f, lado = os.environ["R3_TELA"].split(","); d = np.asarray(Image.open(f).convert("L")).astype(float); d = (d - d.min()) / np.ptp(d); return ndimage.map_coordinates(d, [(v / float(lado) * len(d)) % len(d), (u / float(lado) * len(d)) % len(d)], order=1, mode="grid-wrap")
     if quien == "hombre": return .5 + .5 * np.sin(2 * np.pi * (u / a + v / h)) * np.cos(np.pi * v / h * .5) ** 2
     x = (u / a) % 1; lado = np.abs(x - .5) * 2; y = (v / h + lado * .55) % 1; hebra = np.sin(np.pi * y) ** .8; return hebra * (.35 + .65 * np.sin(np.pi * np.clip(np.where(x < .5, x * 2, (1 - x) * 2), 0, 1)) ** .6)
 
@@ -73,6 +78,7 @@ def mangas(g, quien):
     from scipy import ndimage
     C = MANGA[quien]; m = Malla(g, "body"); img = g.imagen(0); alto, ancho = img.shape[:2]; s = m.soldar(); pz = piezas(s[m.F], s.max() + 1)[s]; grande = np.bincount(pz).argmax(); huesos = ("UpperArm", "LowerArm", "UpperArmRoll", "Elbow", "LowerArmRoll")
     col, rel = np.zeros((ALTO, TEX, 3)), np.full((ALTO, TEX), .5); P_, U_, W_, F_, D_, cortes = [], [], [], [], [], []; mitad = TEX // 2; tronco = [g.idx[h] for h in ("hips", "spine", "chest", "upperChest") if h in g.idx]
+    img = hombros(g, m, img, huesos)
     for k, l in enumerate(LADOS):
         b = Brazo(g, l); J = [g.idx[l + h] for h in huesos]; arm = m.W[:, J].sum(1); ta = np.arange(-.27, b.Lf + .001, .01); c0 = centros(b, m, arm, ta); t, y, z = b.en(m.P)
         puno = next(i for i in np.unique(pz) if i != grande and np.median(np.linalg.norm(m.P[pz == i] - b.H, axis=1)) < .09); tp = t[pz == puno]; fin = tp.min() + .6 * np.ptp(tp)
@@ -116,6 +122,20 @@ def mangas(g, quien):
 
 
 COSTADO = {"mujer": (.93, 1.29), "hombre": (.93, 1.235)}   # alturas del panel
+
+
+def hombros(g, m, img, huesos):
+    """el lado y la espalda del hombro traían manchas (pelo de la foto de donde salió la textura): ahí se repite, doblado, el tejido que se ve de frente"""
+    from avatar_r1 import raster
+    from scipy import ndimage
+    alto, ancho = img.shape[:2]; out = img.copy()
+    for l in LADOS:
+        b = Brazo(g, l); arm = m.W[:, [g.idx[l + h] for h in huesos]].sum(1); ta = np.arange(-.27, -.1, .01); c0 = centros(b, m, arm, ta); t = b.en(m.P)[0]; F = m.F[(arm[m.F].max(1) > .25) & (t[m.F].min(1) > -.36) & (t[m.F].max(1) < -.10)]; cual, w = raster(m.U * [ancho, alto], F, ancho, alto)
+        yy, xx = np.nonzero(cual >= 0); f, w = F[cual[yy, xx]], w[yy, xx]; X = (m.P[f] * w[:, :, None]).sum(1); a = (arm[f] * w).sum(1); t, y, z = b.en(X); cy, cz = (np.interp(t, ta, c0[:, j]) for j in (0, 1)); an = np.arctan2(z - cz, y - cy); g_ = np.degrees(abs(an)); q = suave((g_ - 48) / 14) * suave((a - .2) / .2) * suave((t + .345) / .03); k = np.flatnonzero(q > .01)
+        d = g_[k] % 104; d = np.radians(np.sign(an[k]) * np.where(d > 52, 104 - d, d)); tri = m.P[F]; O = b.punto(t[k], cy[k], cz[k]); i, v, r = tiro(O, np.multiply.outer(np.cos(d), b.f) + np.multiply.outer(np.sin(d), b.c), tri, .16); uv = (m.U[F[i]] * v[:, :, None]).sum(1); c = np.stack([ndimage.map_coordinates(img[:, :, h], [np.clip(uv[:, 1] * alto - .5, 0, alto - 1), np.clip(uv[:, 0] * ancho - .5, 0, ancho - 1)], order=1) for h in range(3)], -1); hay = np.isfinite(r); k, c = k[hay], c[hay]
+        out[yy[k], xx[k]] = img[yy[k], xx[k]] * (1 - q[k, None]) + c * q[k, None]; print(f"  hombro {l}: {len(k)} píxeles")
+        todo = cual >= 0; dist, (iy, ix) = ndimage.distance_transform_edt(~todo, return_indices=True); borde = (dist > 0) & (dist < 5); cambiado = np.zeros(todo.shape, bool); cambiado[yy[k], xx[k]] = True; borde &= cambiado[iy, ix]; usado = raster(m.U * [ancho, alto], m.F, ancho, alto)[0] >= 0; borde &= ~usado; out[borde] = out[iy[borde], ix[borde]]
+    return out
 
 
 def costado(g, m, l, arm, img, quien):
