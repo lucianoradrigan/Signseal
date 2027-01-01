@@ -38,11 +38,11 @@ export interface PlayerClip {
   /** contacto entre las manos de cada cuadro de `frames`, si el clip lo trae (T12) */
   hands?: (HandTouch | null)[];
 }
-/** GLB activos de cada vista: los de T16, que activó la persona (D-I8-69) */
+/** los de T16 (D-I8-69): activos hasta D-I8-76, y todavía si faltan los de realismo. Son los que miden el banco y las aprobaciones de /review */
 export const ASL_MODELS = { woman: "/models/avatar_asl_mujer_i8.glb", man: "/models/avatar_asl_hombre_i8.glb" } as const;
-/** los activos hasta D-I8-69: se ven con `?activos=antes`, para comparar o volver atrás */
+/** los de antes de D-I8-69: se ven con `?activos=antes`, para comparar o volver atrás */
 export const ASL_PREVIOUS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
-/** avatares de realismo (D-I8-72): solo con `?realismo=1`. Activarlos lo decide la persona */
+/** avatares de realismo (D-I8-72): los activos desde que la persona lo pidió (D-I8-76); `?realismo=0` vuelve a los de T16 */
 export const ASL_REALISM = { woman: "/models/avatar_asl_mujer_r2.glb", man: "/models/avatar_asl_hombre_r2.glb" } as const;
 /** cuadros de transición entre clips, si el reproductor no recibe otros */
 export const TRANS = 8;

@@ -15,11 +15,11 @@ const listo = (page: Page) => expect(page.getByTestId("sign-player").first()).to
 let glb = new Set<string>();
 test.beforeEach(async ({ page, request, avatars }) => {
   test.skip(avatars === "legacy" || !(await hay(request)), "necesita los clips y los avatares de esta máquina");
-  // el piloto usa copias propias de los avatares: el guardia común no las conoce y aquí se comprueba que no cargue ningún otro
-  test.info().annotations.push({ type: "glb-ajeno", description: "copias con más recorrido de cejas, solo del piloto" });
+  // el piloto usa los avatares activos (D-I8-76): aquí se comprueba que no cargue ningún otro
+  test.info().annotations.push({ type: "glb-ajeno", description: "lo comprueba afterEach" });
   glb = new Set(); page.on("request", (r) => { const u = new URL(r.url()).pathname; if (r.method() === "GET" && u.endsWith(".glb")) glb.add(u); });
 });
-test.afterEach(() => { expect([...glb].filter((u) => !/^\/avatars\/private\/sentences\/avatar_asl_(mujer|hombre)_piloto\.glb$/.test(u))).toEqual([]); });
+test.afterEach(() => { expect([...glb].filter((u) => !/^\/models\/avatar_asl_(mujer|hombre)_r2\.glb$/.test(u))).toEqual([]); });
 
 test("las seis oraciones: estados, glosa y palabra en curso según el cuadro", async ({ page }) => {
   test.slow(); const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));

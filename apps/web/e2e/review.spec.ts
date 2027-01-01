@@ -69,7 +69,8 @@ test("ciclo completo: corregir, exportar, preguntar, cambiar el clip, volver a m
     await page.getByTestId("correction-part").selectOption("handshape"); await page.getByTestId("correction-severity").selectOption("high"); await expect(form(page)).toHaveAttribute("data-state", "saved");
     await page.getByTestId("correction-done").click(); await expect(form(page)).toHaveCount(0); await expect(page.getByTestId("verdict-correction")).toBeFocused();
     const [r, ...others] = await reviews(request, "letter", "B"); expect(others).toEqual([]);
-    const glb = readFileSync(path.join(PUBLIC_COPY, await glbDe(request, avatars, "woman")));
+    // /review enseña los que mide el banco, los de T16 (D-I8-76)
+    const glb = readFileSync(path.join(PUBLIC_COPY, (await glbDe(request, avatars, "woman")).replace("_r2", "_i8")));
     expect(r).toMatchObject({ text: said, status: "open", part: "handshape", severity: "high", hand: null, author: "ana", current: true,
       context: { avatar: "woman", clip_sha256: sha(JSON.stringify(lib.clips.letter_B)), playback_sha256: null, glb_sha256: sha(glb), speed: 0.5, mirror: false, view: "palm", frames: { from: 0, to: 0 } } });
     await expect(page.getByTestId("verdict-correct")).toBeDisabled();                          // con una corrección abierta no se aprueba

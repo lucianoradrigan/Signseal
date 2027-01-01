@@ -2,7 +2,7 @@
 
 Dos rondas del 2026-12-31 (14:12 y 19:17), en la rama local `avatares-realismo` (sin subir). Criterios escritos antes: D-I8-72 y D-I8-73. Paso a paso, con la hora: `docs/AVATARES_ITERACIONES.md`.
 
-**Por defecto no cambió nada.** Los avatares nuevos solo se ven si la dirección lleva `?realismo=1`.
+**Activados el 2027-01-01 por decisión de la persona (D-I8-76), sin el voto a ciegas.** Salen en todas las páginas; con `?realismo=0` vuelven los anteriores. Lo que sigue se escribió antes de activarlos.
 
 ## Cómo verlo
 
@@ -104,8 +104,8 @@ El brazo cuelga: complain, god bless america, legs, mischievous, pantry, possess
 
 ## Cómo volver atrás
 
-- **Para dejar de verlo:** `?realismo=0`, o cerrar la pestaña.
-- **Para quitarlo del todo:** no unir la rama `avatares-realismo`. `sentences-piloto` y `main` están como estaban.
+- **Para ver los anteriores:** `?realismo=0`; se recuerda en la pestaña. Otro valor, o una pestaña nueva, vuelve a los activos.
+- **Para quitarlo del todo:** deshacer el cambio de D-I8-76 y volver a publicar.
 - **Los archivos nuevos** son `apps/web/public/models/avatar_asl_{mujer,hombre}_r2.glb` (fuera de git); los `_r1` son los de la primera ronda y ya no se usan. Los de hoy no se tocaron. Se rehacen con `tools/avatars/avatar_r1.py`; `--sin costados,ojos` deja fuera los pasos que se quieran.
 
-**Para activarlos** hace falta que la persona lo decida: después de votar en `/dev/avatares` y, si se puede, con alguien que domine ASL.
+Siguen pendientes la mirada de alguien que domine ASL y, si se quiere, el voto en `/dev/avatares`.

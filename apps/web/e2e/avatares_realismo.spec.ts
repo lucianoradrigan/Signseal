@@ -16,13 +16,14 @@ test("los dos avatares, un solo reloj, sin decir cuál es cuál, y el voto se gu
   await expect(page.getByRole("status")).toContainText("1 of 20 voted"); await expect(hoja).not.toHaveAttribute("data-pair", par!);
   const v = JSON.parse(readFileSync(votos, "utf8")); expect(v).toMatchObject({ word: palabra, choice: "right", note: "clearer fingers" }); expect(v.better).toBe(v.left === "after" ? "before" : "after");
 });
-test("?realismo=1 enseña los nuevos y se recuerda; sin él, los de hoy", async ({ page, request }) => {
+test("los de realismo son los de siempre; ?realismo=0 enseña los de T16, lo dice y se recuerda", async ({ page, request }) => {
   test.skip(!(await nuevos(request)), "sin los GLB de realismo en esta máquina"); test.setTimeout(120_000); const glb: string[] = []; page.on("request", (r) => { if (/avatar_asl_\w+\.glb/.test(r.url()) && r.method() === "GET") glb.push(r.url()); });
-  await page.goto("/look-up?q=mother"); await expect.poll(() => glb.length, { timeout: 60_000 }).toBeGreaterThan(0); expect(glb.every((u) => u.includes("_i8"))).toBe(true);
-  glb.length = 0; await page.goto("/look-up?q=mother&realismo=1"); await expect.poll(() => glb.some((u) => u.includes("_r2")), { timeout: 60_000 }).toBe(true); expect(glb.every((u) => u.includes("_r2"))).toBe(true);
+  await page.goto("/look-up?q=mother"); await expect.poll(() => glb.length, { timeout: 60_000 }).toBeGreaterThan(0); expect(glb.every((u) => u.includes("_r2"))).toBe(true);
+  glb.length = 0; await page.goto("/look-up?q=mother&realismo=0"); await expect(page.getByTestId("avatar-preview")).toHaveText("Previous signer", { timeout: 60_000 });
+  await page.goto("/look-up?q=father"); await expect(page.getByTestId("avatar-preview")).toBeVisible({ timeout: 60_000 }); await expect.poll(() => glb.length, { timeout: 60_000 }).toBeGreaterThan(0); expect(glb.every((u) => u.includes("_i8"))).toBe(true);
 });
-test("?realismo=1 en la portada también se recuerda al entrar en Words", async ({ page, request }) => {
+test("?realismo=0 en la portada también se recuerda al entrar en Words", async ({ page, request }) => {
   test.skip(!(await nuevos(request)), "sin los GLB de realismo en esta máquina"); test.setTimeout(120_000); const glb: string[] = []; page.on("request", (r) => { if (/avatar_asl_\w+\.glb/.test(r.url()) && r.method() === "GET") glb.push(r.url()); });
-  await page.goto("/?realismo=1"); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await page.goto("/words?c=question-words&w=LP:who");
-  await expect.poll(() => glb.length, { timeout: 60_000 }).toBeGreaterThan(0); expect(glb.every((u) => u.includes("_r2"))).toBe(true);
+  await page.goto("/?realismo=0"); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await page.goto("/words?c=question-words&w=LP:who");
+  await expect.poll(() => glb.length, { timeout: 60_000 }).toBeGreaterThan(0); expect(glb.every((u) => u.includes("_i8"))).toBe(true);
 });

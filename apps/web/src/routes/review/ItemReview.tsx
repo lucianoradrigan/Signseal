@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Badge, Notice } from "@/components/ui/card";
 import { spellTiming } from "@/lib/clips";
 import type { AlphaEntry } from "@/lib/clips";
-import { type ClipLib, isStillLetter } from "@/lib/playerPoses";
+import { wantsRealism } from "@/lib/aslModels";
+import { ASL_MODELS, type ClipLib, isStillLetter } from "@/lib/playerPoses";
 import { useSettings } from "@/store/settings";
 import { ApiError, type AvatarId, type Card, type Overview, type ReviewApi, type Session } from "./api";
 import { CorrectionForm } from "./CorrectionForm";
@@ -16,6 +17,9 @@ import { Draft, type Fields, keptFor } from "./draft";
 import { AVATAR_LABEL, keyOf, nameOf, STATE_LABEL, type Target } from "./queue";
 import { type CardActions, ReviewCard } from "./ReviewCard";
 import { avatarOf, context, glbSha, isServed, load } from "./seen";
+
+/** aquí se aprueba el avatar que mide el banco y cuya huella conoce la API: todavía los de T16 (D-I8-76) */
+const MEASURED = wantsRealism() ? ASL_MODELS : undefined;
 
 export interface ItemHandle { correct: () => void; correction: () => void; notSure: () => void; other: () => void }
 const NAME: Record<AvatarId, string> = { woman: "Woman", man: "Man" }, EMPTY = { part: null, hand: null, severity: null } as const;
@@ -122,7 +126,7 @@ export function ItemReview({ target, session, api, overview, alpha, lib, pkg, on
       </div>
       {draft && <CorrectionForm draft={draft} now={ctx} onClose={close} onDiscard={() => { const d = draft; void d.discard().then(close).catch(() => {}); }} />}
       {clip.isError ? <Notice role="alert" tone="rose">This sign could not be loaded: {String(clip.error)}</Notice>
-        : clip.data ? <SignPlayer clips={clip.data.clips} mirrored={mirrored} handZoom handOnly={target.kind === "letter"} rest={!isStillLetter(clip.data.clips[0])} transFrames={target.kind === "letter" ? spellTiming(1).trans : undefined} onSeen={setSeen} flags={false} />
+        : clip.data ? <SignPlayer clips={clip.data.clips} mirrored={mirrored} handZoom handOnly={target.kind === "letter"} rest={!isStillLetter(clip.data.clips[0])} transFrames={target.kind === "letter" ? spellTiming(1).trans : undefined} onSeen={setSeen} flags={false} signers={MEASURED} />
           : <p role="status">Loading the sign…</p>}
       {cards.isError && <Notice role="alert" tone="rose">The reviews of this sign could not be loaded. {String(cards.error.message)}</Notice>}
       {rest.length > 0 && <section aria-label="Reviews of this sign" className="space-y-3"><h3 className="text-heading">Reviews of this sign</h3>{rest.map(card)}</section>}

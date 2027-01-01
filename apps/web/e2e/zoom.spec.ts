@@ -197,9 +197,9 @@ test("cambiar de Woman a Man conserva tiempo, velocidad, pausa y vista", async (
 
 test("cambiar dos veces antes de que cargue deja el avatar pedido al final", async ({ page }) => {
   await abrir(page, PALABRA); let suelta = () => {}; const espera = new Promise<void>((r) => { suelta = r; });
-  await page.route(/(avatar_asl_hombre_i8|man_comic)\.glb/, async (r) => { if (r.request().method() === "GET") await espera; await r.continue(); });
+  await page.route(/(avatar_asl_hombre_r2|man_comic)\.glb/, async (r) => { if (r.request().method() === "GET") await espera; await r.continue(); });
   await page.getByTestId("view-select").selectOption("man"); await expect(visor(page)).toHaveAttribute("data-avatar", "loading");
   await page.getByTestId("view-select").selectOption("woman"); await listo(page);
-  const llega = page.waitForResponse(/(avatar_asl_hombre_i8|man_comic)\.glb/); suelta(); await llega; await page.waitForTimeout(1500);
+  const llega = page.waitForResponse(/(avatar_asl_hombre_r2|man_comic)\.glb/); suelta(); await llega; await page.waitForTimeout(1500);
   await expect(visor(page)).toHaveAttribute("data-view", "woman"); await expect(visor(page)).toHaveAttribute("data-avatar", "ready"); expect((await ahora(page)).peor).toBeLessThanOrEqual(1);
 });

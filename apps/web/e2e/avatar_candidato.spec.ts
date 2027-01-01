@@ -1,9 +1,9 @@
 import { conVista, expect, test } from "./avatars";
 
-/** I8, D-I8-69: la app pide los avatares de T16; los anteriores se ven solo con `?activos=antes` */
-const ACT = /\/models\/avatar_asl_(mujer|hombre)_i8\.glb$/, ANTES = /\/models\/avatar_asl_(mujer|hombre)\.glb$/;
+/** I8, D-I8-69: la app pide los avatares activos (los de realismo desde D-I8-76); los anteriores se ven solo con `?activos=antes` */
+const ACT = /\/models\/avatar_asl_(mujer|hombre)_r2\.glb$/, ANTES = /\/models\/avatar_asl_(mujer|hombre)\.glb$/;
 test.beforeEach(async ({ request }) => {
-  const hay = await Promise.all(["mujer", "hombre", "mujer_i8", "hombre_i8"].map(async (f) => (await request.head(`/models/avatar_asl_${f}.glb`)).headers()["content-type"]?.includes("gltf")));
+  const hay = await Promise.all(["mujer", "hombre", "mujer_r2", "hombre_r2"].map(async (f) => (await request.head(`/models/avatar_asl_${f}.glb`)).headers()["content-type"]?.includes("gltf")));
   test.skip(!hay.every(Boolean), "faltan los GLB privados o los anteriores en esta máquina");
 });
 const listo = (page: import("@playwright/test").Page) => expect(page.getByTestId("sign-player")).toHaveAttribute("data-avatar", "ready", { timeout: 60_000 });

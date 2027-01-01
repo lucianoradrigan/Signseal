@@ -2347,6 +2347,14 @@ La persona lo vio en WHO con los avatares de realismo: la manga se deforma. Pidi
 5. **Descartado.** Limitar el giro a 40°: con el brazo tan doblado, lo que se frena en el brazo se duplica en el antebrazo (MOUNTAIN, 170°).
 6. De paso, `/?realismo=1` en la portada no se recordaba, porque la portada no carga el visor: ahora lo lee `main.tsx` (`lib/aslParam.ts`).
 
+## D-I8-76 · Los avatares de realismo pasan a ser los activos (2027-01-01)
+
+Decisión de la persona: «deja los avatares corregidos en localhost». No hubo voto a ciegas: la regla de D-I8-73 servía para proponerlo, y activar lo decide ella.
+
+1. **Cambio.** Sin parámetros, todas las páginas piden los `_r2`. `?realismo=0` enseña los de T16 con el aviso «Previous signer» y se recuerda en la pestaña; `?activos=antes` y `?avatar=legacy` siguen igual. Si faltan los `_r2`, quedan los de T16.
+2. **Lo que sigue en los de T16.** El banco, los estados de `FIDELIDAD.md` y `/review`, que enseña esos avatares para que una aprobación sea de lo que se midió. Hoy no hay ninguna aprobación. Pasarlos a los `_r2` exige medir todo otra vez y cambiar `GLB` en `review_assets.py`.
+3. **Límites.** Los de D-I8-75: condición no cumplida entera (giro entre cuadros en unas 30 señas y pliegues de la manga). Nadie que domine ASL los ha visto.
+
 ## D-SEN-05 · Text to ASL pasa a la sección Sentences (2026-12-31)
 
 Pedido de la persona: quitar «Coming soon», porque ya hay algo más acabado. `/sentences` muestra Text to ASL (`components/TextToAsl.tsx`) con la etiqueta «Draft» y el aviso de que nadie que domine ASL lo ha revisado. Las preguntas de la prueba y la prueba a ciegas de las cejas quedan solo en `/dev/sentences`. Sin los clips de esta máquina (versión pública), lo dice y ofrece Look up. Las señas `ia_…` y `lp_…` siguen sin entrar en Words ni Look up.

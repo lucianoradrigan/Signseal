@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import { addAslLights, tuneAslLights } from "@/avatar/scene";
-import { ASL_MODELS, ASL_PREVIOUS } from "./playerPoses";
+import { ASL_REALISM, ASL_PREVIOUS } from "./playerPoses";
 
 const guardado = new Map<string, string>(), pestaña = { getItem: (k: string) => guardado.get(k) ?? null, setItem: (k: string, v: string) => void guardado.set(k, v), removeItem: (k: string) => void guardado.delete(k) };
 /** módulo recién cargado: la comprobación de archivos se recuerda. `hay`: qué GLB responde el servidor */
@@ -13,23 +13,23 @@ async function con(url: string, hay: RegExp = /./) {
 beforeEach(() => guardado.clear());
 afterEach(() => vi.unstubAllGlobals());
 
-describe("qué avatares se cargan (T16, D-I8-69)", () => {
+describe("qué avatares se cargan (D-I8-69 y D-I8-76)", () => {
   it("sin parámetro, los activos, y ni se pregunta por los anteriores", async () => {
     const { chooseModels, aslAvailable, pedidos } = await con("/look-up");
-    expect(await aslAvailable()).toBe(true); expect(await chooseModels()).toEqual({ models: ASL_MODELS, preview: null });
-    expect(pedidos.some((u) => !u.includes("_i8"))).toBe(false);
+    expect(await aslAvailable()).toBe(true); expect(await chooseModels()).toEqual({ models: ASL_REALISM, preview: null });
+    expect(pedidos.some((u) => !/_(i8|r2)\.glb/.test(u))).toBe(false);
   });
   it("?activos=antes enseña los anteriores y se recuerda en la pestaña; otro valor los quita", async () => {
     expect(await (await con("/look-up?activos=antes")).chooseModels()).toEqual({ models: ASL_PREVIOUS, preview: "shown" });
     expect((await (await con("/look-up?q=mother")).chooseModels()).preview).toBe("shown");
-    expect((await (await con("/look-up?activos=no")).chooseModels()).models).toEqual(ASL_MODELS);
+    expect((await (await con("/look-up?activos=no")).chooseModels()).models).toEqual(ASL_REALISM);
     expect((await (await con("/look-up")).chooseModels()).preview).toBeNull();
   });
   it("?activos=i8, el enlace de cuando eran candidatos, enseña los activos sin aviso", async () => {
-    expect(await (await con("/look-up?activos=i8")).chooseModels()).toEqual({ models: ASL_MODELS, preview: null });
+    expect(await (await con("/look-up?activos=i8")).chooseModels()).toEqual({ models: ASL_REALISM, preview: null });
   });
   it("si falta uno de los anteriores, quedan los activos y se dice", async () => {
-    expect(await (await con("/look-up?activos=antes", /mujer(_i8)?\.glb|hombre_i8\.glb/)).chooseModels()).toEqual({ models: ASL_MODELS, preview: "missing" });
+    expect(await (await con("/look-up?activos=antes", /mujer(_i8|_r2)?\.glb|hombre_(i8|r2)\.glb/)).chooseModels()).toEqual({ models: ASL_REALISM, preview: "missing" });
   });
   it("?avatar=legacy gana y olvida los anteriores", async () => {
     await (await con("/look-up?activos=antes")).chooseModels();

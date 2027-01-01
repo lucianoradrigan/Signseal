@@ -12,21 +12,21 @@ import { ASL_MODELS, ASL_REALISM, softJoin } from "./playerPoses";
 const giro = (g: number): RigPose => { const a = (g * Math.PI) / 360; return { rot: [[Math.sin(a), 0, 0, Math.cos(a)], [0, 0, 0, 1]], root: [0, 0, 0], face: {} } as unknown as RigPose; };
 const raiz = (extras: object) => { const r = new THREE.Group(); Object.assign(r.userData, extras); return r; };
 
-describe("avatares de realismo: solo con ?realismo=1 (D-I8-72)", () => {
+describe("avatares de realismo: los activos desde D-I8-76", () => {
   afterEach(() => vi.unstubAllGlobals());
-  it("las oraciones usan el mismo par con el parámetro, y sus copias sin él", async () => {
-    for (const [url, par] of [["/dev/sentences?realismo=1", "_r2"], ["/dev/sentences", "_piloto"]]) { const m = new Map<string, string>(); vi.resetModules(); vi.stubGlobal("location", new URL(url, "http://localhost")); vi.stubGlobal("sessionStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }); expect(Object.values((await import("./pilot")).pilotSigners()).every((u) => u.includes(par))).toBe(true); }
+  it("las oraciones usan el mismo par, y sus copias con ?realismo=0", async () => {
+    for (const [url, par] of [["/dev/sentences", "_r2"], ["/dev/sentences?realismo=0", "_piloto"]]) { const m = new Map<string, string>(); vi.resetModules(); vi.stubGlobal("location", new URL(url, "http://localhost")); vi.stubGlobal("sessionStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }); expect(Object.values((await import("./pilot")).pilotSigners()).every((u) => u.includes(par))).toBe(true); }
   });
   const elegir = async (url: string, hay = true) => {
     const m = new Map<string, string>(); vi.resetModules(); vi.stubGlobal("location", new URL(url, "http://localhost")); vi.stubGlobal("sessionStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
     vi.stubGlobal("fetch", vi.fn((u: string) => Promise.resolve(new Response("", { headers: { "content-type": hay || !u.includes("_r2") ? "model/gltf-binary" : "text/html" } }))));
     return (await import("./aslModels")).chooseModels();
   };
-  it("sin parámetro siguen los activos; con él, los nuevos; si faltan, los activos y se dice", async () => {
-    expect(await elegir("/words")).toEqual({ models: ASL_MODELS, preview: null });
-    expect(await elegir("/words?realismo=1")).toEqual({ models: ASL_REALISM, preview: "realism" });
-    expect(await elegir("/words?realismo=0")).toEqual({ models: ASL_MODELS, preview: null });
-    expect(await elegir("/words?realismo=1", false)).toEqual({ models: ASL_MODELS, preview: "missing" });
+  it("sin parámetro, los de realismo; con ?realismo=0, los de T16 y se dice; si faltan, los de T16", async () => {
+    expect(await elegir("/words")).toEqual({ models: ASL_REALISM, preview: null });
+    expect(await elegir("/words?realismo=1")).toEqual({ models: ASL_REALISM, preview: null });
+    expect(await elegir("/words?realismo=0")).toEqual({ models: ASL_MODELS, preview: "shown" });
+    expect(await elegir("/words", false)).toEqual({ models: ASL_MODELS, preview: null });
   });
   it("sin la marca del GLB no hay sombra ni cambia la luz; con ella, una sola luz la da y las manos no la reciben", () => {
     const r = { shadowMap: { enabled: false }, capabilities: { getMaxAnisotropy: () => 16 } } as unknown as THREE.WebGLRenderer, g = addAslLights(new THREE.Scene()), foto = () => g.children.map((l) => [(l as THREE.Light).intensity, l.castShadow]), antes = foto();

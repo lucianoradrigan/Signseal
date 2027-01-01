@@ -3,7 +3,7 @@ import { faceTrack, handTrack } from "@signseal/asl-core";
 import { type AlphaEntry, letterClip, signClip } from "@/lib/clips";
 import type { AslSentence, FindSign } from "@/lib/englishToAsl";
 import { signIndex, type withLifeprint } from "@/lib/lifeprint";
-import { aslParam } from "@/lib/aslModels";
+import { wantsRealism } from "@/lib/aslModels";
 import { ASL_REALISM, type PlayerClip } from "@/lib/playerPoses";
 import { cutOf, type Unit } from "@/lib/sentence";
 import { decodeF16 } from "@/lib/signs";
@@ -19,8 +19,8 @@ export interface Take { id: string; tipo: "oracion" | "sena"; glosa: string; fil
 type Platform = ReturnType<typeof withLifeprint>;
 /** copias de Woman y Man con más recorrido de cejas, solo para las oraciones (D-SEN-03; las escribe `tools/avatars/cejas_piloto.py`) */
 export const PILOT_SIGNERS = { woman: "/avatars/private/sentences/avatar_asl_mujer_piloto.glb", man: "/avatars/private/sentences/avatar_asl_hombre_piloto.glb" } as const;
-/** con `?realismo=1`, el par único: los avatares de realismo, que llevan esas mismas cejas (D-I8-73) */
-export const pilotSigners = () => (aslParam("realismo") === "1" ? ASL_REALISM : PILOT_SIGNERS);
+/** el par único: los avatares de realismo, que llevan esas mismas cejas (D-I8-73); con `?realismo=0`, las copias */
+export const pilotSigners = () => (wantsRealism() ? ASL_REALISM : PILOT_SIGNERS);
 /** la prueba a ciegas: la misma oración con las cejas arriba, abajo o quietas. Solo cambian las cejas y los ojos: la cabeza daría la respuesta */
 export type Brows = "up" | "down" | "still";
 export const BLIND: { text: string; brows: Brows }[] = [

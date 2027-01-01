@@ -7,7 +7,7 @@ import "./styles/app.css";
 import { aslParam } from "./lib/aslParam";
 import { router } from "./router";
 
-aslParam("realismo");   // la portada no carga el visor: sin esto, `/?realismo=1` se perdía al entrar en Words
+aslParam("realismo");   // la portada no carga el visor: sin esto, `/?realismo=0` se perdía al entrar en Words
 
 const qc = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
 createRoot(document.getElementById("root")!).render(
