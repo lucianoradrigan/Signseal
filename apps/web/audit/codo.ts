@@ -27,7 +27,8 @@ export default async function ([salida, cuales]: string[]) {
     const C = (n: string) => ctl.model.bones.get(n)!;
     for (const l of ["left", "right"]) R0[l] = { u: W(C(`${l}UpperArm`)), f: W(C(`${l}LowerArm`)), d: P(C(`${l}Hand`)).sub(P(C(`${l}LowerArm`))).normalize() };
     for (const s of S) {
-      const a = await palabra(cat, s), t = tramoDe(a); av.base(null); for (let i = 0; i < 6; i++) av.poner(a.poses[t.a]);
+      const a = await palabra(cat, s), t = tramoDe(a); av.ctl.fitTravel(a.poses = [...a.poses]); av.base(null);   // como el reproductor: el plan de brazos se hace al empezar la seña
+      for (let i = 0; i < 6; i++) av.poner(a.poses[t.a]);
       const antes = new Map<string, THREE.Quaternion>(), eje = new Map<string, THREE.Vector3>(); let salto = 0, propio = 0, tela = 0, cuando = 0, dir = 0;
       for (let i = t.a; i < t.b; i++) {
         av.poner(a.poses[i]);

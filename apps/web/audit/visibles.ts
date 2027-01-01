@@ -1,8 +1,9 @@
 /**
  * Partes que desaparecen (D-I8-72): en cada cuadro en que el video muestra una mano o un dedo, ¿se ve también en el avatar? Con la tarjeta gráfica, todo el diccionario en unos minutos.
  * Uso: node tools/audit/cargador.mjs visibles.ts <salida.json> [palabra,palabra… | n repartidas | 0 = todas] [?parámetros del GLB, p. ej. realismo]
+ *   PARTE=i/n reparte el diccionario entre procesos; `visibles.ts unir a.json b.json …` junta los resultados
  */
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
 import { ASL_MODELS, ASL_REALISM } from "@/lib/playerPoses";
 import { cargarCatalogo, palabra } from "./catalogo";
 import type { Lado } from "./geom";
@@ -18,8 +19,10 @@ export interface Fila { glosa: string; q: string; n: number; /** cuadros por cau
 /** palabras y causa que cuentan: más de un décimo de los cuadros o al menos `seguidos` seguidos */
 export const cuenta = (f: Fila, c: Causa) => (f.causas[c] ?? 0) > UV.cuadros * f.n && (f.racha[c] ?? 0) >= UV.seguidos;
 
-export default async function ([salida, cuales = "0", modo = ""]: string[]) {
-  const t0 = Date.now(), cat = await cargarCatalogo(), n = Number(cuales), S = Number.isNaN(n) ? cuales.split(",").map((w) => cat.signs.find((s) => s.glosa === w.replaceAll("_", " "))!).filter(Boolean) : cat.signs.filter((_, k, a) => !n || k % Math.max(1, Math.floor(a.length / n)) === 0);
+export default async function ([salida, cuales = "0", modo = "", ...mas]: string[]) {
+  if (salida === "unir") { const J = [cuales, modo, ...mas].filter(Boolean).flatMap((x) => JSON.parse(readFileSync(x, "utf8")) as Fila[]); resumen(J); console.log(`${J.length / 2} palabras`); return; }
+  const [pi, pn] = (process.env.PARTE ?? "0/1").split("/").map(Number);
+  const t0 = Date.now(), cat = await cargarCatalogo(), n = Number(cuales), S = Number.isNaN(n) ? cuales.split(",").map((w) => cat.signs.find((s) => s.glosa === w.replaceAll("_", " "))!).filter(Boolean) : cat.signs.filter((_, k, a) => !n || k % Math.max(1, Math.floor(a.length / n)) === 0).filter((_, k) => k % pn === pi);
   const est = await abrirEstudio(6, true), cola = [...S], T: Fila[] = [];
   try {
     await Promise.all(est.ps.map(async (pg) => {

@@ -2,8 +2,9 @@
  * Cruces de brazos en todo el diccionario (rutina R3): qué desaparece, cuánto entra una parte en otra y quién va delante. Con la tarjeta gráfica.
  *   [SIGNSEAL_AVATARES=r2|r3] node tools/audit/cargador.mjs cruces.ts <salida.json> [palabra,palabra… | n repartidas | 0 = todas]
  *   … cruces.ts autoprueba            errores puestos a propósito: brazos que se atraviesan, orden invertido y una manga recortada
+ *   PARTE=i/n reparte el diccionario entre procesos; `cruces.ts unir a.json b.json …` junta los resultados
  */
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
 import { sha256 } from "./avatar";
 import { cargarCatalogo, glb, palabra, QUIENES } from "./catalogo";
 import { ASL_MODELS } from "@/lib/playerPoses";
@@ -31,8 +32,10 @@ export function resumir(glosa: string, q: string, C: Cuadro[], I: number[]): Fil
 /** entra de verdad: más de 5 mm en 3 cuadros seguidos (dos dibujados), sin contar mano con mano, que puede ser contacto */
 export const entra = (f: Fila) => Math.max(...f.mm.slice(0, 5).map((x) => x[1]));
 export const faltaParte = (f: Fila, p: number) => f.falta[p].slice(1).reduce((a, b) => a + b, 0) > UC.cuadros * f.n && f.racha[p] >= UC.seguidos;
-export default async function ([salida, cuales = "0"]: string[]) {
-  const auto = salida === "autoprueba", t0 = Date.now(), cat = await cargarCatalogo(), n = Number(auto ? NaN : cuales), lista = auto ? "hey_santa,kitchen,christmas_card,ornament" : cuales, S = Number.isNaN(n) ? lista.split(",").map((w) => cat.signs.find((s) => s.glosa === w.replaceAll("_", " "))!).filter(Boolean) : cat.signs.filter((_, k, a) => !n || k % Math.max(1, Math.floor(a.length / n)) === 0);
+export default async function ([salida, cuales = "0", ...mas]: string[]) {
+  if (salida === "unir") { const J = [cuales, ...mas].filter(Boolean).flatMap((x) => JSON.parse(readFileSync(x, "utf8")) as Fila[]); informe(J); console.log(`${J.length / 2} palabras`); return; }
+  const [pi, pn] = (process.env.PARTE ?? "0/1").split("/").map(Number);
+  const auto = salida === "autoprueba", t0 = Date.now(), cat = await cargarCatalogo(), n = Number(auto ? NaN : cuales), lista = auto ? "hey_santa,kitchen,christmas_card,ornament" : cuales, S = Number.isNaN(n) ? lista.split(",").map((w) => cat.signs.find((s) => s.glosa === w.replaceAll("_", " "))!).filter(Boolean) : cat.signs.filter((_, k, a) => !n || k % Math.max(1, Math.floor(a.length / n)) === 0).filter((_, k) => k % pn === pi);
   for (const q of QUIENES) console.log(q, glb(q).split("/").at(-1), sha256(glb(q)).slice(0, 12));
   const est = await abrirEstudio(auto ? 1 : 10, true), cola = [...S], T: Fila[] = [];
   const una = async (pg: (typeof est.ps)[0], s: (typeof S)[0], romper?: Romper) => { const a = await palabra(cat, s), t = tramoDe(a), I = Array.from({ length: t.b - t.a }, (_, k) => t.a + k).filter((_, k) => k % UC.paso === 0); return Promise.all(QUIENES.map(async (q) => resumir(s.glosa, q, await pg.evaluate(([u, x]) => window.estudio!.cruces(u as string, x as never), [ASL_MODELS[q], { poses: a.poses, base: a.base, cuadros: I, romper }] as const) as Cuadro[], I))); };

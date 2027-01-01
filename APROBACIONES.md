@@ -33,3 +33,13 @@ Autorizadas por la persona en `docs/CICLO_RECURSOS.md`, sección 3. Tope: 10 GB 
 | 2026-12-31 10:32 | 2M-Flores ASL, texto y glosa de `devtest` (1 016 filas, sin videos), una sola vez al cierre | https://huggingface.co/datasets/facebook/2M-Flores-ASL, por `datasets-server` | CC BY-SA 4.0 | 673 375 B | `2m_flores/devtest_texto.json` |
 
 Total real del ciclo, medido con `du` el 2026-12-31: **1,94 GB** de 10 GB (2M-Flores, 1,90 GB; The ASL Dictionary, 98 videos y la lista, 0,04 GB).
+
+## Rutina R3 de avatares (2027-01-01)
+
+Autorizado por la persona en la petición de la rutina: herramientas de la lista A, hasta 6 GB, en `/mnt/datos/herramientas_avatares/`. Usado: 212 MB. Huellas y versiones, en `docs/licencias_herramientas.md`.
+
+| Fecha | Qué | Dirección | Licencia, vista en su página | Tamaño | Destino |
+|---|---|---|---|---|---|
+| 2027-01-01 | Video Depth Anything, código y modelo Small | https://github.com/DepthAnything/Video-Depth-Anything y https://huggingface.co/depth-anything/Video-Depth-Anything-Small | Apache-2.0 | 116 MB | `vda/` |
+| 2027-01-01 | three-mesh-bvh 0.10.1 y glTF-Transform 4.5.1, de npm | https://github.com/gkjohnson/three-mesh-bvh y https://github.com/donmccurdy/glTF-Transform | MIT | 54 MB | `js/` |
+| 2027-01-01 | Tela `knitted_fleece` 1K | https://polyhaven.com/a/knitted_fleece | CC0 | 2 MB | `telas/` |

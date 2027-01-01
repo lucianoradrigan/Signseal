@@ -81,7 +81,7 @@ def mangas(g, quien):
     img = hombros(g, m, img, huesos)
     for k, l in enumerate(LADOS):
         b = Brazo(g, l); J = [g.idx[l + h] for h in huesos]; arm = m.W[:, J].sum(1); ta = np.arange(-.27, b.Lf + .001, .01); c0 = centros(b, m, arm, ta); t, y, z = b.en(m.P)
-        puno = next(i for i in np.unique(pz) if i != grande and np.median(np.linalg.norm(m.P[pz == i] - b.H, axis=1)) < .09); tp = t[pz == puno]; fin = tp.min() + .6 * np.ptp(tp)
+        puno = next(i for i in np.unique(pz) if i != grande and np.median(np.linalg.norm(m.P[pz == i] - b.H, axis=1)) < .09); tp = t[pz == puno]; fin = tp.min() + .35 * np.ptp(tp)
         # color: desde el centro de la manga de antes hacia fuera, el punto de la tela que se ve ahí
         nt, na = TEX // 4, mitad // 4; Tt, Aa = np.meshgrid(np.linspace(-.255, fin, nt), np.linspace(-np.pi, np.pi, na, endpoint=False)); cen = np.stack([np.interp(Tt, ta, c0[:, j]) for j in (0, 1)], -1); tela = np.flatnonzero((arm[m.F].mean(1) > .5) & (pz[m.F[:, 0]] == grande)); tri = m.P[m.F[tela]]
         def toma(an):
@@ -89,7 +89,7 @@ def mangas(g, quien):
         a1, a2, q = pliega(Aa); (x1, h1), (x2, h2) = toma(a1), toma(a2); q = np.where(h1 & ~h2, 0, np.where(h2 & ~h1, 1, q)); x = x1 * (1 - q[..., None]) + x2 * q[..., None]; falta = ~(h1 | h2)
         if falta.any(): ii = ndimage.distance_transform_edt(falta, return_distances=False, return_indices=True); x = x[tuple(ii)]
         grandeX = np.stack([ndimage.zoom(np.r_[x[-4:, :, h], x[:, :, h], x[:4, :, h]], 4, order=1)[16:-16] for h in range(3)], -1); R = np.interp(np.linspace(-.255, fin, TEX), *zip(*C["radio"])); uu, vv = np.meshgrid(np.linspace(-.255, fin, TEX), np.arange(mitad) / mitad); n = np.maximum(1, np.round(2 * np.pi * np.median(R) / C["punto"][0])); r = punto_malla(quien, vv * n * C["punto"][0], uu)
-        col[k * mitad:(k + 1) * mitad] = grandeX * (1 + C["fuerza"] * (r - r.mean())[..., None] * 1.6); rel[k * mitad:(k + 1) * mitad] = r
+        col[k * mitad:(k + 1) * mitad] = grandeX * (1 + C["fuerza"] * (r - r.mean())[..., None] * 1.6); col[k * mitad:(k + 1) * mitad, -12:] = col[k * mitad:(k + 1) * mitad, -60:-20].mean((0, 1)) * .35; rel[k * mitad:(k + 1) * mitad] = r
         # geometría: anillos cada 15 mm, y cada 7 en el codo
         an = np.r_[np.arange(-.245, -.065, .015), np.arange(-.065, .0651, .0072), np.arange(.08, fin - .006, .015), fin]; th = np.linspace(-np.pi, np.pi, VUELTA + 1); Tm, A = np.meshgrid(an, th, indexing="ij"); R0 = np.interp(Tm, *zip(*C["radio"]))
         cy, cz = np.interp(an, ta, c0[:, 0]), np.interp(an, ta, c0[:, 1]); O = b.punto(Tm, np.repeat(cy[:, None], VUELTA + 1, 1), np.repeat(cz[:, None], VUELTA + 1, 1)).reshape(-1, 3); _, _, rr = tiro(O, (np.multiply.outer(np.cos(A), b.f) + np.multiply.outer(np.sin(A), b.c)).reshape(-1, 3), tri); rr = rr.reshape(A.shape); med = np.interp(Tm, ta, c0[:, 2]); rr = np.where(abs(rr / med - 1) < .35, rr, med); rr[:, :-1] = ndimage.gaussian_filter(rr[:, :-1], (1, 1.2), mode=("nearest", "wrap")); rr[:, -1] = rr[:, 0]
@@ -105,16 +105,20 @@ def mangas(g, quien):
         cerca = np.flatnonzero((arm[m.F].mean(1) > .3) & (pz[m.F[:, 0]] == grande)); i, w, _ = cerca_en_malla(X.reshape(-1, 3), m.P, m.F[cerca]); viejo = (m.W[m.F[cerca[i]]] * w[:, :, None]).sum(1).reshape(W.shape); viejo[:, :-1] = ndimage.gaussian_filter(viejo[:, :-1], (1, 1.5, 0), mode=("nearest", "wrap", "nearest")); viejo[:, -1] = viejo[:, 0]; q = suave((Tm - C["corte"]) / .05)[..., None]; W = viejo * (1 - q) + W * q
         nr, nv = Tm.shape; i, j = np.meshgrid(np.arange(nr - 1), np.arange(nv - 1), indexing="ij"); v = (i * nv + j).ravel(); F = np.r_[np.c_[v, v + nv, v + 1], np.c_[v + 1, v + nv, v + nv + 1]]
         nor = np.cross(X[1:, :-1] - X[:-1, :-1], X[:-1, 1:] - X[:-1, :-1]).reshape(-1, 3); rad = (np.multiply.outer(np.cos(A), b.f) + np.multiply.outer(np.sin(A), b.c)); F = F if (nor * rad[:-1, :-1].reshape(-1, 3)).sum() > 0 else F[:, ::-1]
-        base = sum(len(p) for p in P_); P_.append(X.reshape(-1, 3)); W_.append(W.reshape(-1, W.shape[-1])); F_.append(F + base); D_.append((k, D.reshape(-1, 3))); U_.append(np.stack([(Tm + .255) / (fin + .255), (k + (A + np.pi) / (2 * np.pi) * (1 - 2 / mitad) + 1 / mitad) * mitad / ALTO], -1).reshape(-1, 2))
+        base = sum(len(p) for p in P_); P_.append(X.reshape(-1, 3)); W_.append(W.reshape(-1, W.shape[-1])); F_.append(F + base); D_.append((k, D.reshape(-1, 3))); U_.append(np.stack([(Tm + .255) / (fin + .255) * (1 - 16 / TEX), (k + (A + np.pi) / (2 * np.pi) * (1 - 2 / mitad) + 1 / mitad) * mitad / ALTO], -1).reshape(-1, 2))
         # fuera la de antes: lo que era de la manga, más abajo del corte. Lo que queda del costado deja de seguir al brazo (eran los jirones de la axila)
-        cortes.append((l, b, J))
+        # fondo del puño: cierra la manga detrás de la muñeca, para que por la abertura no se vea el revés
+        n0 = len(P_[-1]); borde = X[-1, :-1]; w_ = np.zeros((VUELTA + 1, W.shape[-1])); w_[:, g.idx[f"{l}LowerArm"]] = 1; P_[-1] = np.r_[P_[-1], borde, borde.mean(0, keepdims=True)]; W_[-1] = np.r_[W_[-1], w_]; U_[-1] = np.r_[U_[-1], np.full((VUELTA + 1, 2), [1 - 4 / TEX, (k + .5) * mitad / ALTO])]; D_[-1] = (k, np.r_[D_[-1][1], np.zeros((VUELTA + 1, 3))])
+        a_ = np.arange(VUELTA); tapa = np.c_[n0 + a_, n0 + (a_ + 1) % VUELTA, np.full(VUELTA, n0 + VUELTA)]; q_ = P_[-1]; tapa = tapa if (np.cross(q_[tapa[0, 1]] - q_[tapa[0, 0]], q_[tapa[0, 2]] - q_[tapa[0, 0]]) @ b.d) > 0 else tapa[:, ::-1]; F_[-1] = np.r_[F_[-1], tapa + base]
+        cortes.append((l, b, J, X[:12].reshape(-1, 3), W[:12].reshape(-1, W.shape[-1])))
         print(f"  manga {l}: {nr} anillos, {len(F)} triángulos; el centro de la de antes estaba en el codo a {1000 * np.hypot(*[np.interp(0, ta, c0[:, j]) for j in (0, 1)]):.0f} mm del hueso")
-    for l, b, J in cortes:
+    for l, b, J, Xm, Wm in cortes:
         t = b.en(m.P)[0]; arm = m.W[:, J].sum(1); s = m.soldar(); pz = piezas(s[m.F], s.max() + 1)[s]; es = (arm > .45) & (pz == np.bincount(pz).argmax()); n0 = len(m.F)
         m.cortar(t - C["corte"], es[m.F].any(1)); t = b.en(m.P)[0]; arm = m.W[:, J].sum(1)
+        t = b.en(m.P)[0]; une(m, b, t, m.W[:, J].sum(1), C["corte"], Xm, Wm); t = b.en(m.P)[0]; arm = m.W[:, J].sum(1)
         resto = np.unique(m.F); resto = resto[(arm[resto] > .02) & (arm[resto] < .45) & (t[resto] > C["corte"] + .02)]; m.W[np.ix_(resto, J)] = 0; suma = m.W[resto].sum(1); m.W[resto[suma < .05], g.idx["chest"]] = 1; m.W[resto] /= np.maximum(m.W[resto].sum(1, keepdims=True), 1e-9)
         print(f"  corte {l}: {n0 - len(m.F)} triángulos menos; {len(resto)} puntos del costado dejan de seguir al brazo")
-    for k, (l, b, J) in enumerate(cortes):
+    for k, (l, b, J, *_) in enumerate(cortes):
         X, W, F, U, c, n = costado(g, m, l, m.W[:, J].sum(1), img, quien); base = sum(len(p) for p in P_); P_.append(X); W_.append(W); F_.append(F + base); U_.append((U * [TEX // 2 - 2, ALTO - TEX - 2] + [k * TEX // 2 + 1, TEX + 1]) / [TEX, ALTO]); col[TEX:, k * TEX // 2:(k + 1) * TEX // 2] = c
         print(f"  costado {l}: {len(F)} triángulos, {n:.0%} estaba abierto")
     m.compactar(); m.guardar(); aligera(g, m, img)
@@ -165,6 +169,18 @@ def costado(g, m, l, arm, img, quien):
     c = np.stack([ndimage.zoom(c[:, :, h], 4, order=1) for h in range(3)], -1); i, j = np.meshgrid(np.arange(ny - 1), np.arange(na - 1), indexing="ij"); v = (i * na + j).ravel(); F = np.r_[np.c_[v, v + na, v + 1], np.c_[v + 1, v + na, v + na + 1]]
     P = X.reshape(-1, 3); nor = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); F = F if (nor * D.reshape(-1, 3)[F[:, 0]]).sum() > 0 else F[:, ::-1]; U = np.stack([(A + T) / (2 * T), (Y - y0) / (y1 - y0)], -1).reshape(-1, 2)
     return P, W, F, U, c, 1 - hay.mean()
+
+
+def une(m, b, t, arm, corte, Xm, Wm):
+    """del borde del hombro cortado a la manga nueva: sin esta pieza, con el brazo en alto se veía el revés del hombro"""
+    from scipy.spatial import cKDTree
+    en = abs(t - corte) < 2e-4; F = m.F[(en[m.F].sum(1) == 2) & (arm[m.F].max(1) > .3)]; A = [(x[i], x[(i + 1) % 3]) for x in F for i in range(3) if en[x[i]] and en[x[(i + 1) % 3]]]
+    if not A: return
+    A = np.array(A); v, i = np.unique(A, return_inverse=True); i = i.reshape(-1, 2); cerca = abs(b.en(Xm)[0] - (corte + .02)) < .012; Q, WQ = Xm[cerca], Wm[cerca]; _, j = cKDTree(Q).query(m.P[v] + b.d * .02); eje = b.E + np.outer(b.en(Q[j])[0], b.d); X = Q[j] + (eje - Q[j]) * .06
+    n, h = len(v), 2 * len(i); k = m.agregar(np.r_[m.P[v], X], np.r_[m.U[v], m.U[v]], np.r_[m.W[v], WQ[j]], np.r_[np.c_[i[:, 1], i[:, 0], i[:, 0] + n], np.c_[i[:, 1], i[:, 0] + n, i[:, 1] + n]])
+    f = m.F[-h:]; P = m.P[f]; c = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); N = np.zeros((2 * n, 3))
+    for e in range(3): np.add.at(N, f[:, e] - k, c)
+    m.N[k:] = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12); print(f"  unión del hombro: {h} triángulos, mirando a la mano el {((c @ b.d) > 0).mean():.0%}")
 
 
 def aligera(g, m, img):

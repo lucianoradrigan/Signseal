@@ -21,3 +21,18 @@ Dependencias de software (PyPI): torch 2.7.1+cu128 y torchvision 0.22.1 (BSD), d
 (Apache-2.0) para TripoSG; transformers 4.35.0, omegaconf 2.3.0, einops 0.7.0, trimesh 4.0.5 y xatlas 0.0.9 para
 TripoSR; scikit-image 0.26.0, pymeshlab, numpy<2, opencv-python-headless. Todas con licencias permisivas
 (BSD/MIT/Apache), salvo pymeshlab (GPL-3.0), que es una herramienta local que no se distribuye.
+
+## Rutina R3 de avatares (2027-01-01)
+
+Autorizado por la persona en la petición de la rutina: lista A, hasta 6 GB, en `/mnt/datos/herramientas_avatares/`. Ninguna viaja con la app.
+
+| Herramienta | Versión | Licencia | Tamaño | SHA-256 | Uso |
+|---|---|---|---|---|---|
+| Video Depth Anything, código | GitHub, `vda.tar.gz` | Apache-2.0 | — | `f2b0eb6c87d81a0ea617eff017b8f73b0d88fbe20dba6599a58956cf0eb182e0` | `tools/audit/orden_video.py` |
+| Video Depth Anything Small, modelo (`vits.pth`) | revisión `256875362cff76724b920335dfb4b29dd611f66e` | Apache-2.0 | 116 440 756 B | `13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609` | igual |
+| three-mesh-bvh | 0.10.1 | MIT | 54 MB las cuatro, con sus dependencias | en `js/package-lock.json` (sha512 de npm) | prueba |
+| @gltf-transform/core, functions, extensions | 4.5.1 | MIT | (incluido arriba) | igual | prueba |
+| Poly Haven `knitted_fleece`, relieve 1K | 2027-01-01 | CC0 | 879 566 B | `85e0881b12bac9c70dc77e425b1d43f252774456e3260ea81344180105ef988d` | prueba, no se usa |
+| Poly Haven `knitted_fleece`, normales 1K | 2027-01-01 | CC0 | 1 128 139 B | `ca1f965fee9957665a78a54bfa09e2c44f4e626d38fff6238a9a214cad5bab99` | prueba, no se usa |
+
+No descargados: SAM 2.1, rtmlib, MHR; libigl para Python, por ser GPL-3.0.

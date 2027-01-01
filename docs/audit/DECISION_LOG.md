@@ -2399,6 +2399,7 @@ Escrito a las 14:01, después de medir la partida y antes de corregir nada. Ruti
 
 Escrito antes de leer los 625 clips; se probó primero con 12. **Qué:** en cada cruce, la profundidad de cada brazo a los lados del cruce según Video Depth Anything Small (Apache-2.0, en este equipo). Dos zonas: la mano izquierda con el brazo derecho y la derecha con el izquierdo.
 **Se acepta** con al menos 6 cuadros, 75 % de acuerdo y una diferencia mediana de 0,015. Si no, queda el orden de hoy y la seña se anota como dudosa. Vale para la seña entera.
+**Corrección (14:53), después de la primera medida completa:** solo cuentan los cuadros en que participa un antebrazo o un brazo. Con las manos una sobre otra (HONEST, MINUTE, SEASON, SHOES) la lectura compara palma con dedos, y ponía delante la mano de apoyo. Acepta menos clips, no más.
 **Comprobado a ojo** contra el video en REST, BABY, DAY, KITCHEN, SEAL y PAPER: coincide. TABLE no llega al mínimo y conserva el de hoy.
 **Dónde:** `public/avatars/private/i8/orden_brazos.json`, fuera de git porque sale de los videos. Solo lo mira el plan de brazos de los `_r3`; los `_r2` y los de T16 no cambian. No hizo falta SAM 2.1 ni RTMW.
 

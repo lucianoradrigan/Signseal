@@ -35,7 +35,7 @@ async function munecas() {
     // giro de la mano respecto al antebrazo, en los ejes del mundo en reposo
     const R0 = Object.fromEntries(LADOS.map((l) => [l, { la: W(`${l}LowerArm`), hd: B(`${l}Hand`).quaternion.clone().invert() }]));
     for (const s of S) {
-      const a = await palabra(cat, s), t = tramoDe(a); av.base(null); for (let i = 0; i < 6; i++) av.poner(a.poses[t.a]);
+      const a = await palabra(cat, s), t = tramoDe(a); av.ctl.fitTravel(a.poses = [...a.poses]); av.base(null); for (let i = 0; i < 6; i++) av.poner(a.poses[t.a]);
       for (let i = t.a; i < t.b; i++) {
         av.poner(a.poses[i]); if ((i - t.a) % 3) continue;
         for (const l of LADOS) { const r = R0[l].la.clone().multiply(B(`${l}Hand`).quaternion).multiply(R0[l].hd).multiply(R0[l].la.clone().invert()); filas.push([q, l, s.glosa, i, ...r.toArray().map((x) => Math.round(x * 1e5) / 1e5)]); }
