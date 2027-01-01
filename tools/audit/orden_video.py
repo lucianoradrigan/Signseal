@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 H = Path("/mnt/datos/herramientas_avatares/vda"); sys.path[:0] = [str(H / "sustitutos"), str(H / "src")]
-LADO = 392
+LADO, PASO = 392, 2   # uno de cada dos cuadros: el orden no cambia más deprisa
 
 
 def leer(video, t0, fps, n, a, b, alto):
@@ -21,7 +21,7 @@ def leer(video, t0, fps, n, a, b, alto):
     wh = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", video], capture_output=True, text=True).stdout.strip().split(",")[:2]
     w = round(int(wh[0]) * alto / int(wh[1]) / 2) * 2
     o = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0, t0 + a / fps):.4f}", "-i", video, "-frames:v", str(b - a + 1), "-vf", f"scale={w}:{alto}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
-    return np.frombuffer(o, np.uint8).reshape(-1, alto, w, 3)
+    return np.frombuffer(o, np.uint8).reshape(-1, alto, w, 3)[::PASO]
 
 
 def linea(P):
@@ -61,13 +61,20 @@ def main():
     ver = Path(sys.argv[sys.argv.index("--ver") + 1]) if "--ver" in sys.argv else None; args = [a for k, a in enumerate(sys.argv[1:], 1) if a != "--ver" and sys.argv[k - 1] != "--ver"]; E = json.load(open(args[0])); sal = Path(args[1])
     if len(args) > 2: E = [e for e in E if e["glosa"] in args[2].replace("_", " ").split(",")]
     m = VideoDepthAnything(encoder="vits", features=64, out_channels=[48, 96, 192, 384]); m.load_state_dict(torch.load(H / "vits.pth", map_location="cpu", weights_only=True)); m = m.to("cuda").eval(); R = {}
-    for e in E:
-        a, b = max(0, min(t[0] for t in e["tramos"]) - 3), min(e["n"] - 1, max(t[1] for t in e["tramos"]) + 3); F = leer(e["video"], e["t0"], e["fps"], e["n"], a, b, LADO)
+    from concurrent.futures import ThreadPoolExecutor
+
+    def traer(e):
+        a, b = max(0, min(t[0] for t in e["tramos"]) - 3), min(e["n"] - 1, max(t[1] for t in e["tramos"]) + 3); return leer(e["video"], e["t0"], e["fps"], e["n"], a, b, LADO)
+    pool = ThreadPoolExecutor(3); cola = [pool.submit(traer, e) for e in E[:6]]
+    for k, e in enumerate(E):
+        if k + 6 < len(E): cola.append(pool.submit(traer, E[k + 6]))
+        if k % 50 == 49: sal.write_text(json.dumps(R)); print(k + 1, flush=True)
+        a, b = max(0, min(t[0] for t in e["tramos"]) - 3), min(e["n"] - 1, max(t[1] for t in e["tramos"]) + 3); F = cola[k].result(); cola[k] = None
         if len(F) < 2: print("sin cuadros", e["glosa"]); continue
-        D, _ = m.infer_video_depth(F, e["fps"], input_size=LADO, device="cuda", fp32=False); S = []
+        D, _ = m.infer_video_depth(F, e["fps"] / PASO, input_size=LADO, device="cuda", fp32=False); S = []
         for t in range(len(F)):
-            c = e["cuadros"][min(a + t, e["n"] - 1)]; lo, hi = np.percentile(D[t], [5, 98]); S.append([None if (q := cuadro((D[t] - lo) / max(hi - lo, 1e-6), c, z)) is None else [round(float(x), 4) for x in q] for z in (0, 1)])
-        R[e["clave"]] = {"glosa": e["glosa"], "a": a, "n": e["n"], "tramos": e["tramos"], "z": S}
+            c = e["cuadros"][min(a + t * PASO, e["n"] - 1)]; lo, hi = np.percentile(D[t], [5, 98]); S.append([None if (q := cuadro((D[t] - lo) / max(hi - lo, 1e-6), c, z)) is None else [round(float(x), 4) for x in q] for z in (0, 1)])
+        R[e["clave"]] = {"glosa": e["glosa"], "a": a, "paso": PASO, "n": e["n"], "tramos": e["tramos"], "z": S}
         if ver:
             import cv2
             ver.mkdir(parents=True, exist_ok=True); K = np.linspace(0, len(F) - 1, 8).astype(int); fila = []

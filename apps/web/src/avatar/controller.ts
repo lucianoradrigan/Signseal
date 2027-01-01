@@ -516,8 +516,12 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   });
   /** hacia dónde dobla el codo, en el mundo, cuando lo dice el plan */
   const bendTo: Record<Side, THREE.Vector3 | null> = { left: null, right: null };
+  /** la manga de `mangas` (avatar_r3.py): con el codo doblado, la punta sale por fuera y la tela se recoge por dentro */
+  const sleeve = root.getObjectByName("sleeves") as THREE.Mesh | undefined, CREASE = { from: 15 * DEG, full: 110 * DEG };
   const bendElbows = () => {
     for (const e of elbows) {
+      const slot = sleeve?.morphTargetDictionary?.[e.s === "left" ? "elbowLeft" : "elbowRight"];
+      if (slot !== undefined) { const a = e.axis.clone().applyQuaternion(e.la.quaternion.clone().multiply(e.rest.clone().invert())).angleTo(e.axis), k = clamp((a - CREASE.from) / (CREASE.full - CREASE.from), 0, 1); sleeve!.morphTargetInfluences![slot] = k * k * (3 - 2 * k); }
       const to = bendTo[e.s];
       if (to) {   // con plan, la tela gira siempre con el plano del codo, también con el brazo casi recto: el plan ya lo lleva sin saltos
         const d = e.axis.clone().applyQuaternion(e.la.quaternion.clone().multiply(e.rest.clone().invert())), f = to.clone().applyQuaternion(wquat(e.la.parent!).invert());
@@ -594,20 +598,23 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       moveHand(side, delta, hq, turnW);
     }
     if (pose.hands && pose.hands.w > 1e-3 && !base) joinHands(pose, pose.hands);
+    if (measuring) for (const s of ["left", "right"] as Side[]) before[s].copy(wpos(B(`${s}Hand`)!));
     if (forearms && !(planned && plan && pose.plan)) clearForearms(pose);
+    if (measuring) for (const s of ["left", "right"] as Side[]) before[s].subVectors(wpos(B(`${s}Hand`)!), before[s]);
   };
   // ---------------------------------------------------------------- plan de brazos (rutina R3, armPlan.ts)
   let plan: Record<Side, ArmPlan> | null = null, crossings: Crossing[] = [];
   /** la cámara de la página, aproximada: una mano que se acerca a ella no cambia de sitio en la pantalla */
   const eye = (() => { const h = B("head"), p = B("hips"); if (!h || !p) return new THREE.Vector3(0, 1.3, 3); const a = wpos(p).y - 0.2, b = wpos(h).y + 0.28; return new THREE.Vector3(wpos(h).x, (a + b) / 2, (b - a) / 2 / Math.tan((CAMERA.fov_deg * DEG) / 2)); })();
-  const swing = new THREE.Vector3(), ax_ = new THREE.Vector3();
+  const before: Record<Side, THREE.Vector3> = { left: new THREE.Vector3(), right: new THREE.Vector3() }, swing = new THREE.Vector3(), ax_ = new THREE.Vector3();
   /** lleva cada brazo a lo que dice el plan: la muñeca avanza hacia la cámara, el codo mira adonde toca y la tela del brazo gira con él. La mano conserva su orientación */
   const followPlan = (k: number, mirrored: boolean) => {
     for (const s of ["left", "right"] as Side[]) {
       const ua = B(`${s}UpperArm`), la = B(`${s}LowerArm`), hd = B(`${s}Hand`), P = plan![mirrored ? (s === "left" ? "right" : "left") : s]; if (!ua || !la || !hd) return;
       const i = clamp(Math.floor(k), 0, P.v.length - 1), j = Math.min(i + 1, P.v.length - 1), t = clamp(k - i, 0, 1), dz = P.dz[i] + (P.dz[j] - P.dz[i]) * t, hq = wquat(hd), v = swing.lerpVectors(P.v[i], P.v[j], t).clone(); if (mirrored) v.x = -v.x;
-      const S = wpos(ua), E = wpos(la), W = wpos(hd), a = E.distanceTo(S), b = W.distanceTo(E), T = W.clone(), g = dz / Math.max(0.5, eye.z - W.z); if (dz) T.add(new THREE.Vector3((eye.x - W.x) * g, (eye.y - W.y) * g, dz));
-      const d0 = T.distanceTo(S), d = clamp(d0, Math.max(Math.abs(a - b) + 1e-4, Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow)))), a + b - 1e-4), u = T.sub(S).multiplyScalar(1 / Math.max(d0, 1e-6)); v.addScaledVector(u, -v.dot(u)); if (v.lengthSq() < 1e-8) continue; v.normalize();
+      const S = wpos(ua), E = wpos(la), W = wpos(hd), a = E.distanceTo(S), b = W.distanceTo(E), T = W.clone().add(P.off[i].clone().lerp(P.off[j], t)), near = T.distanceTo(S), g = dz / Math.max(0.5, eye.z - W.z); if (dz) T.add(new THREE.Vector3((eye.x - W.x) * g, (eye.y - W.y) * g, dz));
+      // el límite del codo no mueve una mano que ya estaba ahí
+      const d0 = T.distanceTo(S), d = clamp(d0, Math.min(near, Math.max(Math.abs(a - b) + 1e-4, Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(minElbow))))), a + b - 1e-5), u = T.sub(S).multiplyScalar(1 / Math.max(d0, 1e-6)); v.addScaledVector(u, -v.dot(u)); if (v.lengthSq() < 1e-8) continue; v.normalize();
       const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), e = S.clone().addScaledVector(u, a * ca).addScaledVector(v, a * Math.sqrt(1 - ca * ca)), w = S.clone().addScaledVector(u, d);
       // el hueso del brazo va de su reposo a su dirección por el camino más corto, sin torcerse; lo que gira la tela lo ponen los huesos de apoyo (bendElbows)
       const chest = ua.parent!, rest = wquat(chest).multiply(rt.restLocal.get(`${s}UpperArm`)!), ax = ax_.copy(la.position).normalize().applyQuaternion(rest);
@@ -703,7 +710,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     const one = (p: RigPose) => { extPose = p; api.update(0); root.updateMatrixWorld(true); }; for (let i = 0; i < 8; i++) one(poses[0]);
     for (const p of poses) {
       one(p); const f = fk(p), y = f.pos[CBI.hips][1];
-      const arm = (s: Side) => ({ S: wpos(B(`${s}UpperArm`)!), E: wpos(B(`${s}LowerArm`)!), W: wpos(B(`${s}Hand`)!), H: Array.from({ length: 21 }, (_, j) => handPoint(s, j) ?? wpos(B(`${s}Hand`)!)), dz0: arms[s] && tv(arms[s]!.on) > 0 ? 0 : eased[s].dz, up: clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1), skin: p.skin?.[s]?.w ?? 0, seen: p.seen?.[s] });
+      const arm = (s: Side) => ({ S: wpos(B(`${s}UpperArm`)!), E: wpos(B(`${s}LowerArm`)!), W: wpos(B(`${s}Hand`)!), H: Array.from({ length: 21 }, (_, j) => handPoint(s, j) ?? wpos(B(`${s}Hand`)!)), off: arms[s] && tv(arms[s]!.on) > 0 ? new THREE.Vector3() : before[s].clone(), up: clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1), skin: p.skin?.[s]?.w ?? 0, seen: p.seen?.[s] });
       F.push({ left: arm("left"), right: arm("right"), hands: p.hands?.w ?? 0, front: p.front }); chests.push(chestBone.matrixWorld.clone());
     }
     let at = -1; const r = planArms(F, { radius: armR, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
