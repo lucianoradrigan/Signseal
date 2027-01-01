@@ -114,9 +114,11 @@ def mangas(g, quien):
         a_ = np.arange(VUELTA); tapa = np.c_[n0 + a_, n0 + (a_ + 1) % VUELTA, np.full(VUELTA, n0 + VUELTA)]; q_ = P_[-1]; tapa = tapa if (np.cross(q_[tapa[0, 1]] - q_[tapa[0, 0]], q_[tapa[0, 2]] - q_[tapa[0, 0]]) @ b.d) > 0 else tapa[:, ::-1]; F_[-1] = np.r_[F_[-1], tapa + base]
         cortes.append((l, b, J, X[:12].reshape(-1, 3), W[:12].reshape(-1, W.shape[-1])))
         print(f"  manga {l}: {nr} anillos, {len(F)} triángulos; el centro de la de antes estaba en el codo a {1000 * np.hypot(*[np.interp(0, ta, c0[:, j]) for j in (0, 1)]):.0f} mm del hueso")
+    hilo(m, quien)
     for l, b, J, Xm, Wm in cortes:
         t = b.en(m.P)[0]; arm = m.W[:, J].sum(1); s = m.soldar(); pz = piezas(s[m.F], s.max() + 1)[s]; es = (arm > .45) & (pz == np.bincount(pz).argmax()); n0 = len(m.F)
         m.cortar(t - C["corte"], es[m.F].any(1)); t = b.en(m.P)[0]; arm = m.W[:, J].sum(1)
+        ajusta(m, b, arm, C["corte"], Xm)
         t = b.en(m.P)[0]; une(m, b, t, m.W[:, J].sum(1), C["corte"], Xm, Wm); t = b.en(m.P)[0]; arm = m.W[:, J].sum(1)
         resto = np.unique(m.F); resto = resto[(arm[resto] > .02) & (arm[resto] < .45) & (t[resto] > C["corte"] + .02)]; m.W[np.ix_(resto, J)] = 0; suma = m.W[resto].sum(1); m.W[resto[suma < .05], g.idx["chest"]] = 1; m.W[resto] /= np.maximum(m.W[resto].sum(1, keepdims=True), 1e-9)
         print(f"  corte {l}: {n0 - len(m.F)} triángulos menos; {len(resto)} puntos del costado dejan de seguir al brazo")
@@ -171,6 +173,25 @@ def costado(g, m, l, arm, img, quien):
     c = np.stack([ndimage.zoom(c[:, :, h], 4, order=1) for h in range(3)], -1); i, j = np.meshgrid(np.arange(ny - 1), np.arange(na - 1), indexing="ij"); v = (i * na + j).ravel(); F = np.r_[np.c_[v, v + na, v + 1], np.c_[v + 1, v + na, v + na + 1]]
     P = X.reshape(-1, 3); nor = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); F = F if (nor * D.reshape(-1, 3)[F[:, 0]]).sum() > 0 else F[:, ::-1]; U = np.stack([(A + T) / (2 * T), (Y - y0) / (y1 - y0)], -1).reshape(-1, 2)
     return P, W, F, U, c, 1 - hay.mean()
+
+
+HILO = {"mujer": ((-.30, -.205), (1.27, 1.345), (-.20, -.130))}   # un mechón de tela suelto detrás del hombro derecho de Woman, ya en los avatares de partida
+
+
+def hilo(m, quien):
+    """recoge el mechón sobre la tela de la que sale, sin abrir agujeros"""
+    from scipy.spatial import cKDTree
+    if quien not in HILO: return
+    k = np.all([(m.P[:, i] > a) & (m.P[:, i] < b) for i, (a, b) in enumerate(HILO[quien])], axis=0); i = np.flatnonzero(~k); _, j = cKDTree(m.P[i]).query(m.P[k]); m.P[k] = m.P[i[j]]; m.W[k] = m.W[i[j]]; print(f"  mechón recogido: {k.sum()} puntos")
+
+
+def ajusta(m, b, arm, corte, Xm):
+    """el borde del hombro cortado sobresalía de la manga como un volante, con picos y un hilo suelto: cerca del corte se pega a la manga, y lo que sobresale mucho, en todo el tramo"""
+    nr = len(Xm) // (VUELTA + 1); t, y, z = (x.reshape(nr, VUELTA + 1) for x in b.en(Xm)); ta = t[:, 0]; cy, cz = y[:, :-1].mean(1), z[:, :-1].mean(1); an = np.arctan2(z - cz[:, None], y - cy[:, None]); ra = np.hypot(y - cy[:, None], z - cz[:, None]); rejilla = np.linspace(-np.pi, np.pi, 73); G = np.stack([np.interp(rejilla, *(lambda o: (an[i, :-1][o], ra[i, :-1][o]))(np.argsort(an[i, :-1])), period=2 * np.pi) for i in range(nr)])
+    pt, py, pz = b.en(m.P); k = np.flatnonzero((arm > .35) & (pt > ta[0]) & (pt < corte + 1e-3)); y0, z0 = np.interp(pt[k], ta, cy), np.interp(pt[k], ta, cz); dy, dz = py[k] - y0, pz[k] - z0; r, a = np.hypot(dy, dz), np.arctan2(dz, dy)
+    from scipy import ndimage
+    e = [np.interp(pt[k], ta, np.arange(nr)), (a + np.pi) / (2 * np.pi) * 72]; R = ndimage.map_coordinates(G, e, order=1, mode="nearest"); sobra = r - R; q = np.maximum(suave((pt[k] - (corte - .06)) / .05), suave((sobra - .010) / .012)) * suave((arm[k] - .35) / .2) * (sobra > 0); nuevo = r - sobra * q
+    f = nuevo / np.maximum(r, 1e-6); m.P[k] = b.punto(pt[k], y0 + dy * f, z0 + dz * f); print(f"  borde del hombro: {(sobra * q > .001).sum()} puntos, hasta {1000 * (sobra * q).max():.0f} mm")
 
 
 def une(m, b, t, arm, corte, Xm, Wm):

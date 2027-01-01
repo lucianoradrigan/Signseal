@@ -2428,3 +2428,10 @@ Pedido de la persona. Spelling pasa de cinco pestañas a cuatro: «Practice lett
 **Qué:** solo en los `_r3`. (1) La mano que descansa delante del cuerpo se acerca por la línea de mirada lo justo para quedar delante de la ropa, 120 mm como mucho: en la pantalla de frente no se mueve. Estas señas cuentan como «corregidas» a efectos de D-I8-77, aunque no haya cruce entre brazos. (2) El plan paga por cada mano que el otro brazo tapa (`cover: 0.05`). (3) Color por vértice en las manos y tejido repetido en la ropa del tronco.
 **Costo, dicho de frente:** con (2) hay más cruces en los que algo entra >5 mm (Woman 127 → 141, Man 164 → 170) y en los que el orden cambia dentro del cruce (63 → 81 y 92 → 121) que sin él; siguen muy por debajo de los `_r2` (204/219 y 151/182).
 **Descartado:** un forro por dentro de la axila. Los materiales ya pintan las dos caras; no cambiaba nada a la vista y solo perseguía la cifra `hueco_brazo`, que queda como sale.
+
+## D-I8-82 · Lo que hoy se toca se sigue tocando (2027-01-01)
+
+**Problema:** la fidelidad completa mostró 20 combinaciones que con los `_r3` empezaban a fallar: el plan separaba en profundidad manos que se tocan o una yema apoyada en la cara (CHEESE, MATH, MONEY, ALGEBRA, ELEVATOR…), porque solo respetaba los contactos anotados en el clip.
+**Qué:** donde la pose de hoy tiene contacto, una mano solo se adelanta a la otra mientras el hueco medido entre ellas no pase de 18 mm, y una yema no se despega de la cara. Además, si con el plan el codo viaja más de 14 cm en un cuadro y hoy viaja menos, ahí vuelve hacia el de hoy. El umbral de la fidelidad no se ha tocado.
+**Resultado:** 0 combinaciones empiezan a fallar y 12 dejan de hacerlo; las 26 letras no cambian.
+**Costo:** con parte que entra más de 5 mm pasa de 141 / 170 (Woman / Man) a 160 / 186; los `_r2` están en 204 / 219. El orden cambia dentro del cruce en 96 / 142 (`_r2`: 151 / 182). Se prefiere un contacto correcto, que es parte de la seña, a un cruce más limpio.
