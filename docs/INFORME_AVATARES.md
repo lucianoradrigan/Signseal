@@ -63,7 +63,7 @@ Las 20 salen por sorteo entre las palabras en las que cambió el movimiento, no 
 | Mano fuera del cuadro | 0 → 0 | 33 → 31 |
 | Brazo que cuelga | 0 → 0 | 10 → 8 |
 | El video perdió la mano | 0 → 0 | 57 → 53 |
-| Pliegue de la manga visto por dentro | 0 → **24** | 0 → 0 |
+| Pliegue de la manga visto por dentro | 0 → **47** | 0 → 0 |
 
 La última fila **empeora** en la cuenta, pero no a la vista. Miré esas 24 señas y GROUP RATES (la única nueva en el puño) de frente, a 45° y en el zoom, en su peor cuadro. La rayita oscura entre la manga y el hombro izquierdo sale igual en los avatares de hoy, y en el zoom no se ve. No se tocó.
 En 31 de Man «fuera» casi siempre es la mano que no seña, colgando junto al cuerpo. En Man, el tronco también se ve por dentro en 3 señas; antes, en 4; en Woman, en 2 020, igual que antes.
