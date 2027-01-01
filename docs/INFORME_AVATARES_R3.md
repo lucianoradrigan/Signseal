@@ -1,5 +1,7 @@
 # Avatares `_r3`: informe de la rutina (2027-01-01)
 
+> **Después del informe:** la persona los activó el mismo día (D-I8-83). «Hoy» se refiere aquí a los `_r2`, que ahora se ven con `?realismo=2`.
+
 **Nadie que domine ASL ha revisado estos avatares.** Ninguna medida reemplaza esa mirada. Los de hoy (`_r2`) no cambian: las poses de 255 palabras, con los dos avatares, son idénticas con el código de `main`. Los nuevos se ven solo con `?realismo=3`.
 
 ## En una frase
@@ -72,7 +74,7 @@ Sirvieron Video Depth Anything Small (qué brazo va delante) y el validador de K
 
 ## Cómo verlo y volver atrás
 
-- `?realismo=3` en cualquier página muestra los nuevos; `?realismo=1`, los de hoy; `?realismo=0`, los anteriores. La web recuerda la elección.
+- Sin parámetros se ven los `_r3`; con `?realismo=2`, los `_r2`; con `?realismo=0`, los de T16. La web recuerda la elección.
 - `/dev/avatares`: 20 comparaciones nuevas a ciegas (votos aparte en `votos_r3.jsonl`); `?tanda=1`, la tanda anterior. `/dev/brazo`, para mirar un cruce de cerca.
-- Todo está en la rama `avatares-r3`, sin subir. Para descartarlo basta con no unirla. Los GLB no están en git; se rehacen con `tools/avatars/avatar_r3.py` (1,5 min).
+- Para volver a los `_r2` basta con deshacer el commit de D-I8-83. Los GLB no están en git; se rehacen con `tools/avatars/avatar_r3.py` (1,5 min).
 - Decisiones D-I8-77 a D-I8-82; cada intento, en `docs/AVATARES_ITERACIONES.md`.

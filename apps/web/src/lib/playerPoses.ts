@@ -38,13 +38,13 @@ export interface PlayerClip {
   /** contacto entre las manos de cada cuadro de `frames`, si el clip lo trae (T12) */
   hands?: (HandTouch | null)[];
 }
-/** los de T16 (D-I8-69): activos hasta D-I8-76, y todavía si faltan los de realismo. Son los que miden el banco y las aprobaciones de /review */
+/** los de T16 (D-I8-69): activos hasta D-I8-76, y todavía si faltan los `_r2` y los `_r3`. Son los que miden el banco y las aprobaciones de /review */
 export const ASL_MODELS = { woman: "/models/avatar_asl_mujer_i8.glb", man: "/models/avatar_asl_hombre_i8.glb" } as const;
 /** los de antes de D-I8-69: se ven con `?activos=antes`, para comparar o volver atrás */
 export const ASL_PREVIOUS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
-/** avatares de realismo (D-I8-72): los activos desde que la persona lo pidió (D-I8-76); `?realismo=0` vuelve a los de T16 */
+/** avatares de realismo (D-I8-72): activos entre D-I8-76 y D-I8-83, y todavía si faltan los `_r3`; se ven con `?realismo=2` */
 export const ASL_REALISM = { woman: "/models/avatar_asl_mujer_r2.glb", man: "/models/avatar_asl_hombre_r2.glb" } as const;
-/** brazos articulados y cruces (rutina R3): solo con `?realismo=3`. Activarlos lo decide la persona */
+/** brazos articulados y cruces (rutina R3): los activos desde que la persona lo pidió (D-I8-83) */
 export const ASL_ARMS = { woman: "/models/avatar_asl_mujer_r3.glb", man: "/models/avatar_asl_hombre_r3.glb" } as const;
 /** cuadros de transición entre clips, si el reproductor no recibe otros */
 export const TRANS = 8;

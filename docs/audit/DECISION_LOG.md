@@ -2435,3 +2435,21 @@ Pedido de la persona. Spelling pasa de cinco pestañas a cuatro: «Practice lett
 **Qué:** donde la pose de hoy tiene contacto, una mano solo se adelanta a la otra mientras el hueco medido entre ellas no pase de 18 mm, y una yema no se despega de la cara. Además, si con el plan el codo viaja más de 14 cm en un cuadro y hoy viaja menos, ahí vuelve hacia el de hoy. El umbral de la fidelidad no se ha tocado.
 **Resultado:** 0 combinaciones empiezan a fallar y 12 dejan de hacerlo; las 26 letras no cambian.
 **Costo:** con parte que entra más de 5 mm pasa de 141 / 170 (Woman / Man) a 160 / 186; los `_r2` están en 204 / 219. El orden cambia dentro del cruce en 96 / 142 (`_r2`: 151 / 182). Se prefiere un contacto correcto, que es parte de la seña, a un cruce más limpio.
+
+## D-I8-83 · Los `_r3` pasan a ser los activos (2027-01-01)
+
+Decisión de la persona, después de leer el informe: «si activa los nuiesvos». No hubo voto a ciegas en `/dev/avatares` ni revisión de alguien que domine ASL; el informe recomendaba esperar a las dos cosas.
+
+1. **Cambio.** Sin parámetros, todas las páginas piden los `_r3`, también Sentences. `?realismo=2` enseña los `_r2` y `?realismo=0` los de T16, con el aviso «Previous signer» y recordados en la pestaña. Si faltan los `_r3`, quedan los `_r2`; si también faltan, los de T16. Desaparece el aviso «Signer draft».
+2. **Lo que no cambia.** El banco, los estados de `FIDELIDAD.md` y `/review` siguen midiendo y enseñando los de T16 (D-I8-76, 2).
+3. **Límites aceptados.** Los de `docs/INFORME_AVATARES_R3.md`: no cumplen el criterio de D-I8-77 en entradas ni en orden, y el codo y el hombro de Woman y el hombro de Man tienen defectos a la vista.
+4. **Queda una prueba en rojo, a la vista.** E2E completa con los `_r3` por defecto: 530 pasan, 3 omitidas y 3 fallan. Dos son de tiempo con la máquina cargada: solas pasan. La barra de la sesión pasa 4 de 4 también con tres procesos; «el avatar quieto no se redibuja» falla 3 de 4 así, y los `_r2` tardan lo mismo en quedarse quietos (más de 60 s). La tercera es real: «avatar activo man: encuadre» mide 23,9 % del lienzo y D-I8-08 pide más de 25 % (`_r2`: 26,2 %). La figura y el cuadro son los mismos; faltan las mangas de tubo.
+5. **Se probó y se descartó acercar la cámara 6 cm:** daba 25,3 %, pero cortaba por abajo manos que señan en 488 palabras más de 2 021, y HELLO, la seña de esa prueba, ya roza el borde. El umbral no se ha tocado: cambiarlo lo decide la persona.
+
+## D-I8-84 · Prueba de SAM 3D Body para el orden de los brazos: cuándo se acepta (2027-01-01)
+
+Escrito antes de tener los pesos y de ver ningún resultado. La persona pidió probarlo. **Para qué:** saber qué brazo va delante en los 502 clips donde Video Depth Anything no lo deja claro (D-I8-78). Solo prepara datos: nada del modelo entra en los avatares, y los videos no salen de esta máquina.
+**Licencia:** SAM License (19-11-2025); los pesos piden aceptar compartir datos de la cuenta de Hugging Face con Meta, y eso lo hace la persona. Se usa la variante ViT-H, que no necesita además la de DINOv3.
+**Por zona se lee** con las reglas de D-I8-78 (6 cuadros, 75 % de acuerdo), y una diferencia mediana de 2 cm en lugar de 0,015, porque aquí la cercanía va en metros.
+**Se usa solo si** (1) en las zonas que Video Depth Anything dejó claras coincide en el 90 % o más, y (2) en 20 zonas dudosas sorteadas, miradas en el video antes de ver su respuesta, acierta al menos 17 de las que se distinguen a la vista (o el 85 %). Si no cumple las dos, no se cambia ningún orden.
+**Después,** las señas que cambien pasan otra vez por `cruces.ts`, `visibles.ts` y fidelidad: ninguna puede empezar a fallar.

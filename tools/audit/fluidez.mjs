@@ -2,7 +2,7 @@
 // Fluidez del reproductor con la tarjeta gráfica (I8, P-35; criterio en D-I8-65): cuerpo, zoom y video a la vez.
 //   node tools/audit/fluidez.mjs [url] [--tomas 3] [--ms 5000] [--ancho 1280 --alto 900] [--desglose] [--freno 80] [--json <salida>]
 // La url es un servidor ya abierto del build (`pnpm --filter @signseal/web preview`, por defecto http://localhost:4173). Tarda ~2 min: los casos van de uno en uno para no estorbarse.
-// --realismo: los avatares de ?realismo=1 (D-I8-72); --realismo 3: los de ?realismo=3 (rutina R3).
+// sin más, los activos (`_r3`, D-I8-83); --realismo 2: los `_r2`; --realismo 0: los de T16.
 // Un cuadro cuenta como dibujado si en él dibujaron los dos lienzos 3D. --desglose: además, cuánto tarda cada parte en el procesador y en la tarjeta
 // (en una pasada aparte, porque medirlo estorba). --freno: retrasa a propósito uno de cada 10 cuadros, para ver que la medida lo nota. Se detiene si el navegador dibuja por software o si otro programa ocupa la tarjeta.
 import { execFileSync } from "node:child_process";

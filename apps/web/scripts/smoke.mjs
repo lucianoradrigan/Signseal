@@ -27,7 +27,7 @@ async function stats(page, a, c) {
   }, [a.toString("base64"), c.toString("base64")]);
 }
 console.log(`SignSeal smoke → ${BASE}`);
-const ASL = { woman: "/models/avatar_asl_mujer_r2.glb", man: "/models/avatar_asl_hombre_r2.glb" };
+const ASL = { woman: "/models/avatar_asl_mujer_r3.glb", man: "/models/avatar_asl_hombre_r3.glb" };
 const COMIC = { woman: "/avatars/woman_comic.glb", man: "/avatars/man_comic.glb" };
 const probe = await b.newContext({ ignoreHTTPSErrors: true });
 const there = await Promise.all(Object.values(ASL).map(async (u) => { const r = await probe.request.head(BASE + u); return r.ok() && !/text\/html/.test(r.headers()["content-type"] ?? ""); }));

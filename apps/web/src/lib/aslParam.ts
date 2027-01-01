@@ -8,7 +8,7 @@ export function aslParam(k: (typeof KEYS)[number], search = location.search): st
     if (av !== null) for (const key of KEYS) keep(key, key === "avatar" ? av : av === "asl" ? u.get(key) : null);
     else {
       if (u.has("activos")) keep("activos", u.get("activos") === "antes" ? "antes" : null);
-      if (u.has("realismo")) keep("realismo", ["0", "3"].includes(u.get("realismo")!) ? u.get("realismo") : null);
+      if (u.has("realismo")) keep("realismo", ["0", "2"].includes(u.get("realismo")!) ? u.get("realismo") : null);
     }
     return sessionStorage.getItem(KEY(k));
   } catch { return u.get(k); }
