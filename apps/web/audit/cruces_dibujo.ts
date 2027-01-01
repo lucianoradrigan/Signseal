@@ -109,3 +109,32 @@ export function medirCruces(renderer: THREE.WebGLRenderer, { model, ctl, aire }:
   renderer.setRenderTarget(null); renderer.setClearColor(fondo, alfa); ctl.setBaseHand(null); for (let i = 0; i < 12; i++) ctl.update(1 / 30);
   return out;
 }
+
+export type Vista = "normal" | "bones" | "weights" | "parts" | "inside" | "through";
+const VISTAS: Vista[] = ["normal", "bones", "weights", "parts", "inside", "through"];
+/**
+ * Vistas de /dev/brazo sobre el mismo avatar: una parte por color, los pesos de la piel, el revés de la tela en magenta y lo que se mete en el otro brazo en rojo. `refresh` en cada cuadro;
+ * las penetraciones solo se recalculan si `hondo` (con la seña en pausa: recorre todos los puntos de los brazos)
+ */
+export function vistas(model: AslModel) {
+  const L = preparar(model), mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { modo: { value: 0 } },
+    vertexShader: `attribute float parte; attribute float dentro; attribute vec3 peso; flat varying float vP; varying float vI; varying vec3 vW; varying vec3 vN;\n#include <common>\n#include <skinning_pars_vertex>\n#include <morphtarget_pars_vertex>\nvoid main() { vP = parte; vI = dentro; vW = peso;\n#include <begin_vertex>\n#include <morphtarget_vertex>\n#include <skinbase_vertex>\n#include <skinning_vertex>\n#include <project_vertex>\nvN = mvPosition.xyz; }`,
+    fragmentShader: `uniform float modo; flat varying float vP; varying float vI; varying vec3 vW; varying vec3 vN; vec3 c(float p) { return p < 1.5 ? vec3(1., .75, .47) : p < 2.5 ? vec3(.9, .35, .16) : p < 3.5 ? vec3(.59, .16, .08) : p < 4.5 ? vec3(.55, .86, 1.) : p < 5.5 ? vec3(.16, .51, .9) : p < 6.5 ? vec3(.08, .2, .55) : p < 7.5 ? vec3(.72) : vec3(.6); }
+      void main() { vec3 n = normalize(cross(dFdx(vN), dFdy(vN))); float s = .45 + .55 * abs(n.z); vec3 k = modo < 2.5 ? vW : modo < 3.5 ? c(vP) : vec3(.78); if (modo > 3.5 && modo < 4.5 && !gl_FrontFacing) { gl_FragColor = vec4(1., 0., 1., 1.); return; } if (modo > 4.5) k = mix(vec3(.78), vec3(1., 0., 0.), smoothstep(.002, .006, vI)); gl_FragColor = vec4(k * s, 1.); }` });
+  const g = new THREE.Group(), color = new THREE.Color();
+  for (const o of [...L.todas]) {
+    const m = o as THREE.SkinnedMesh, si = m.geometry.getAttribute("skinIndex"), sw = m.geometry.getAttribute("skinWeight"), W = new Float32Array(3 * si.count); m.material = mat; g.add(m);
+    for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w) { color.setHSL((si.getComponent(i, k) * 0.381966) % 1, 0.8, 0.5); W[3 * i] += w * color.r; W[3 * i + 1] += w * color.g; W[3 * i + 2] += w * color.b; } }
+    m.geometry.setAttribute("peso", new THREE.BufferAttribute(W, 3)); m.geometry.setAttribute("dentro", new THREE.BufferAttribute(new Float32Array(si.count), 1));
+  }
+  const huesos = new THREE.SkeletonHelper(model.root); (huesos.material as THREE.LineBasicMaterial).depthTest = false; huesos.renderOrder = 9; let modo: Vista = "normal"; const q = v3();
+  return {
+    group: g, bones: huesos,
+    set(v: Vista) { modo = v; mat.uniforms.modo.value = VISTAS.indexOf(v); g.visible = v !== "normal" && v !== "bones"; model.root.visible = !g.visible; huesos.visible = v === "bones"; },
+    refresh(hondo: boolean) {
+      for (const m of L.todas) m.matrixWorld.copy(m.matrix.copy((m.userData.de as THREE.Mesh).matrixWorld)); if (modo !== "through" || !hondo) return;
+      const P = [null, ...[1, 2, 3, 4, 5, 6].map((p) => { const o: number[] = []; for (const { m, i } of L.puntos[p]) { m.skeleton.update(); for (const k of i) { m.getVertexPosition(k, q).applyMatrix4(m.matrixWorld); o.push(q.x, q.y, q.z); } } return new Float32Array(o); })] as Float32Array[], S = Object.fromEntries([2, 3, 5, 6].map((k) => [k, seccion(L.tubos[k]!, P[k])]));
+      for (const c of L.todas) { const m = c.userData.de as THREE.SkinnedMesh, a = c.geometry.getAttribute("parte"), d = c.geometry.getAttribute("dentro") as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { const p = a.getX(i); let x = 0; if (p >= 1 && p <= 6) { m.getVertexPosition(i, q).applyMatrix4(m.matrixWorld); for (const o of p < 4 ? [5, 6] : [2, 3]) x = Math.max(x, S[o].dentro(q.x, q.y, q.z)); } d.setX(i, x); } d.needsUpdate = true; }
+    },
+  };
+}

@@ -3,10 +3,12 @@
  *
  * Hasta los `_r2`, el codo se decidía cuadro a cuadro y nadie miraba un brazo contra el otro: se atravesaban, y el codo saltaba de una solución a otra. Aquí se mira la seña completa antes de tocarla:
  *   1. el codo sigue al de siempre, pero sin saltos: cuanto más recto está el brazo, menos se distingue hacia dónde mira y más manda la continuidad;
- *   2. en cada cruce hay un solo brazo delante, de principio a fin (`front`, o el que hoy va más adelante);
+ *   2. en cada cruce el orden es uno, de principio a fin (`front`, o el que hoy lleva). Con los brazos plegados hay dos zonas, la mano izquierda con el brazo derecho y la derecha con el izquierdo, y cada
+ *      una tiene el suyo: en TABLE cada mano pasa por delante del codo contrario;
  *   3. para que no se atraviesen, primero gira el codo alrededor de la recta hombro–muñeca y, si no basta, la mano de delante se acerca a la cámara lo que falte. Nunca se mueve de lado ni cambia
  *      de orientación o de forma, y dos manos que se tocan no se separan.
  */
+import type { ArmSeen } from "@signseal/asl-core";
 import * as THREE from "three";
 
 export type Side = "left" | "right";
@@ -14,16 +16,16 @@ export interface ArmFrame {
   /** hombro, codo y muñeca */ S: THREE.Vector3; E: THREE.Vector3; W: THREE.Vector3;
   /** los 21 puntos de la mano */ H: THREE.Vector3[];
   /** lo que ya avanzaba la muñeca para quedar delante de la ropa (m) */ dz0: number;
-  /** 0 a 1: la mano está levantada */ up: number; /** 0 a 1: toca la cara */ skin: number;
+  /** 0 a 1: la mano está levantada */ up: number; /** 0 a 1: toca la cara */ skin: number; /** el brazo en la imagen del video */ seen?: ArmSeen;
 }
-export interface PlanFrame { left: ArmFrame; right: ArmFrame; /** 0 a 1: las manos se tocan */ hands: number; /** del video: + izquierda delante, − derecha; 0, no se sabe */ front?: number }
+export interface PlanFrame { left: ArmFrame; right: ArmFrame; /** 0 a 1: las manos se tocan */ hands: number; /** del video, en la zona de la mano izquierda y en la de la derecha: + el brazo izquierdo delante, − el derecho; 0, no se sabe */ front?: [number, number] }
 export interface ArmPlan { /** hacia dónde se aparta el codo de la recta hombro–muñeca */ v: THREE.Vector3[]; /** metros que avanza la muñeca, en total */ dz: number[] }
 export interface Body { /** metros que le faltan a un punto para quedar delante de la ropa, en el cuadro `i` */ cover: ((i: number, p: THREE.Vector3) => number) | null; /** grosor del antebrazo */ radius: Record<Side, number> }
-export interface Crossing { a: number; b: number; /** + izquierda delante */ front: number; known: boolean }
+export interface Crossing { a: number; b: number; /** por zona: + el brazo izquierdo delante */ front: [number, number]; /** lo dice el video */ known: [boolean, boolean] }
 
 const DEG = Math.PI / 180, SIDES: Side[] = ["left", "right"], other = (s: Side): Side => (s === "left" ? "right" : "left"), clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-/** `smooth`: cuánto pesa la continuidad del codo (m² por rad²); `turn`: giro entre cuadros a partir del cual pesa más; `swing` y `step`: cuánto puede apartarse del de siempre en un cruce; `most`: lo más que se acerca una mano */
-export const PLAN = { smooth: 0.02, turn: 11 * DEG, swing: 70 * DEG, step: 10 * DEG, most: 0.16, ramp: 5, back: 0.35, air: 0.004 };
+/** `smooth`: cuánto pesa la continuidad del codo (m² por rad²); `turn`: giro entre cuadros a partir del cual pesa más; `swing` y `step`: cuánto puede apartarse del de siempre en un cruce; `keep` y `video`: cuánto pesan el codo de siempre y el que se ve en el video; `hide`: taparle la mano al otro brazo; `most`: lo más que se acerca una mano */
+export const PLAN = { smooth: 0.02, turn: 11 * DEG, keep: 0.25, video: 1, hide: 0.02, swing: 70 * DEG, step: 10 * DEG, most: 0.16, ramp: 5, back: 0.35, air: 0.004 };
 type Seg = [THREE.Vector3, THREE.Vector3, number, number, number, number, number];   // a, b, radio en a, radio en b, cuánto acompaña a la muñeca en a y en b, parte (0 brazo, 1 antebrazo, 2 palma, 3 dedos)
 const PALM: [number, number][] = [[0, 5], [0, 9], [0, 17]], FINGERS: [number, number][] = [[5, 6], [6, 8], [9, 10], [10, 12], [13, 14], [14, 16], [17, 18], [18, 20], [2, 4]];
 
@@ -50,7 +52,7 @@ export function cushion(x: number[], r: number): number[] {
 
 export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPlan>; crossings: Crossing[] } {
   const n = F.length, W: Record<Side, THREE.Vector3[]> = { left: F.map((f) => f.left.W.clone()), right: F.map((f) => f.right.W.clone()) }, extra: Record<Side, number[]> = { left: new Array(n).fill(0), right: new Array(n).fill(0) };
-  const base = {} as Record<Side, { e: THREE.Vector3[]; th: number[]; a: number; b: number }>, psi: Record<Side, number[]> = { left: new Array(n).fill(0), right: new Array(n).fill(0) };
+  const base = {} as Record<Side, { e: THREE.Vector3[]; th: number[]; a: number; b: number; wt: number[] }>, psi: Record<Side, number[]> = { left: new Array(n).fill(0), right: new Array(n).fill(0) };
   const u = new THREE.Vector3(), q = new THREE.Quaternion(), t1 = new THREE.Vector3();
   // 1. el codo de siempre, como ángulo alrededor de la recta hombro–muñeca, medido desde una referencia que viaja con ella
   for (const s of SIDES) {
@@ -61,7 +63,7 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
       // casi recto, el codo del video no se distingue: poco a poco manda uno que mira abajo y atrás
       const x = v.dot(r), y = v.dot(g), k = 0.0015, mix = Math.atan2(rad * rad * (y / Math.max(rad, 1e-6)) + k * Math.sin(po), rad * rad * (x / Math.max(rad, 1e-6)) + k * Math.cos(po)); last += wrap(mix - last); be.push(last); w.push(rad * rad + 4e-4);
     }
-    base[s] = { e, th: calm(be, w, PLAN.smooth, PLAN.turn), a, b };
+    base[s] = { e, th: calm(be, w, PLAN.smooth, PLAN.turn), a, b, wt: w };
   }
   const dir = (s: Side, i: number, d: THREE.Vector3, th: number, out: THREE.Vector3) => { const r = base[s].e[i]; out.copy(r).multiplyScalar(Math.cos(th)).addScaledVector(t1.crossVectors(d, r), Math.sin(th)); return out.addScaledVector(d, -out.dot(d)).normalize(); };
   const elbow = (s: Side, i: number, ps: number, out = new THREE.Vector3()) => {
@@ -72,58 +74,87 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
     const f = F[i][s], R = body.radius[s], up = W[s][i], sh = t1.copy(up).sub(f.W).clone(), H = f.H.map((p) => p.clone().add(sh)), palm = Math.max(0.05, H[0].distanceTo(H[9]));
     return [[f.S, E, 1.15 * R, 1.1 * R, 0, 0.3, 0], [E, up, 1.1 * R, 0.75 * R, 0.3, 1, 1], ...PALM.map(([x, y]): Seg => [H[x], H[y], 0.16 * palm, 0.14 * palm, 1, 1, 2]), ...FINGERS.map(([x, y]): Seg => [H[x], H[y], 0.1 * palm, 0.08 * palm, 1, 1, 3])];
   };
-  /** lo que falta (m) para que `A`, que va delante, pase sin tocar a `B`, y cuánto cede por cada metro de muñeca; visto desde la cámara */
-  const clash = (A: Seg[], B: Seg[], joined: boolean) => {
-    let worst = 0, lev = 1, over = 0, side = 0;
-    for (const x of A) for (const y of B) {
+  /** a lo largo del brazo: −1 hombro, 0 codo, 1 muñeca, 2 yemas */
+  const ALONG: [number, number][] = [[-1, 0], [0, 1], [1, 1.5], [1.5, 2]];
+  /**
+   * Visto desde la cámara: lo que a cada brazo le falta (m) para pasar por delante del otro sin tocarlo donde le toca ir delante (`fa`, zona de la mano izquierda; `fb`, la de la derecha), cuánto
+   * cede ahí por metro de muñeca, y cuántos puntos se cruzan en cada zona y a qué lado están
+   */
+  const clash = (L: Seg[], R_: Seg[], joined: boolean, fa: number, fb: number) => {
+    const o = { l: 0, r: 0, ll: 1, lr: 1, n: [0, 0], z: [0, 0] };
+    for (const x of L) for (const y of R_) {
       if (x[6] === 0 && y[6] === 0) continue; const hh = x[6] > 1 && y[6] > 1; if (hh && (joined || x[6] + y[6] > 4)) continue;   // manos que se tocan y dedos entrelazados: se dejan
-      const [a, b, r0, r1, l0, l1] = x, [c, d, s0, s1] = y, rr = Math.max(r0, r1) + Math.max(s0, s1);
+      const [a, b, r0, r1, l0, l1] = x, [c, d, s0, s1, m0, m1] = y, rr = Math.max(r0, r1) + Math.max(s0, s1);
       if (Math.min(a.x, b.x) - rr > Math.max(c.x, d.x) || Math.min(c.x, d.x) - rr > Math.max(a.x, b.x) || Math.min(a.y, b.y) - rr > Math.max(c.y, d.y) || Math.min(c.y, d.y) - rr > Math.max(a.y, b.y)) continue;
-      const ux = b.x - a.x, uy = b.y - a.y, vx = d.x - c.x, vy = d.y - c.y, wx = a.x - c.x, wy = a.y - c.y, uu = ux * ux + uy * uy || 1e-9, vv = vx * vx + vy * vy || 1e-9, det = ux * vy - uy * vx;
+      const ux = b.x - a.x, uy = b.y - a.y, vx = d.x - c.x, vy = d.y - c.y, wx = a.x - c.x, wy = a.y - c.y, uu = ux * ux + uy * uy || 1e-9, vv = vx * vx + vy * vy || 1e-9, det = ux * vy - uy * vx, px = ALONG[x[6]], py = ALONG[y[6]];
       const on = (s: number, t: number) => {
         const dx = a.x + ux * s - c.x - vx * t, dy = a.y + uy * s - c.y - vy * t, R = (r0 + (r1 - r0) * s + s0 + (s1 - s0) * t) * (hh ? 0.8 : 1) + PLAN.air, f = dx * dx + dy * dy; if (f > R * R) return;
-        const dz = a.z + (b.z - a.z) * s - c.z - (d.z - c.z) * t, miss = Math.sqrt(R * R - f) - dz; over++; side += dz; if (miss > worst) { worst = miss; lev = Math.max(0.3, l0 + (l1 - l0) * s); }
+        const dz = a.z + (b.z - a.z) * s - c.z - (d.z - c.z) * t, zone = px[0] + (px[1] - px[0]) * s >= py[0] + (py[1] - py[0]) * t ? 0 : 1, front = zone ? fb : fa, miss = Math.sqrt(R * R - f) - (front < 0 ? -dz : dz); o.n[zone]++; o.z[zone] += dz;
+        if (front > 0 && miss > o.l) { o.l = miss; o.ll = Math.max(0.3, l0 + (l1 - l0) * s); } else if (front < 0 && miss > o.r) { o.r = miss; o.lr = Math.max(0.3, m0 + (m1 - m0) * t); }
       };
       if (Math.abs(det) > 1e-9) { const s = (vx * wy - vy * wx) / det, t = (ux * wy - uy * wx) / det; if (s >= 0 && s <= 1 && t >= 0 && t <= 1) on(s, t); }
       for (const s of [0, 0.5, 1]) on(s, clamp(((wx + ux * s) * vx + (wy + uy * s) * vy) / vv, 0, 1)); for (const t of [0, 0.5, 1]) on(clamp(((c.x + vx * t - a.x) * ux + (c.y + vy * t - a.y) * uy) / uu, 0, 1), t);
     }
-    return { worst, lev, over, side };
+    return o;
   };
-  // 2. los cruces: tramos en que un brazo pasa por delante del otro, y quién va delante
-  const crossings: Crossing[] = [], E: Record<Side, THREE.Vector3[]> = { left: F.map((_, i) => elbow("left", i, 0)), right: F.map((_, i) => elbow("right", i, 0)) }; let open: (Crossing & { z: number; vid: number }) | null = null, gap = 0;
-  for (let i = 0; i < n; i++) {
-    const c = Math.min(F[i].left.up, F[i].right.up) > 0.2 ? clash(segs("left", i, E.left[i]), segs("right", i, E.right[i]), F[i].hands > 0.5) : { over: 0, side: 0 };
-    if (c.over) { if (!open || gap > 6) { open = { a: i, b: i, front: 0, known: false, z: 0, vid: 0 }; crossings.push(open); } open.b = i; open.z += c.side / c.over; open.vid += F[i].front ?? 0; gap = 0; } else gap++;
-  }
-  const sign = new Int8Array(n); for (const c of crossings as (Crossing & { z: number; vid: number })[]) { c.known = Math.abs(c.vid) > 0.5; c.front = (c.known ? c.vid : c.z) >= 0 ? 1 : -1; for (let i = c.a; i <= c.b; i++) sign[i] = c.front; }
+  /** ¿los dos antebrazos se cruzan en equis? */
+  const cross = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) => { const k = (p: THREE.Vector3, q: THREE.Vector3, r: THREE.Vector3) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); return k(a, b, c) * k(a, b, d) < 0 && k(c, d, a) * k(c, d, b) < 0; };
+  /** qué tan lejos queda el codo de donde se ve en el video (m²): la dirección del brazo y la del antebrazo en la imagen */
+  const unlike = (s: Side, i: number, el: THREE.Vector3) => { const v = F[i][s].seen; if (!v) return 0; const { a, b } = base[s], S = F[i][s].S, w = W[s][i]; return v[4] * F[i][s].up * 0.5 * (a * a * (((el.x - S.x) / a - v[0]) ** 2 + ((el.y - S.y) / a - v[1]) ** 2) + b * b * (((w.x - el.x) / b - v[2]) ** 2 + ((w.y - el.y) / b - v[3]) ** 2)); };
   const ST = Math.round(PLAN.swing / PLAN.step), NS = 2 * ST + 1, p = new THREE.Vector3();
   const trunk = (s: Side, i: number, el: THREE.Vector3) => { if (!body.cover || F[i][s].up < 0.05) return 0; let m = 0; for (let t = 0; t <= 0.8; t += 0.2) m = Math.max(m, body.cover(i, p.lerpVectors(el, W[s][i], t)) + 0.3 * body.radius[s]); return m * F[i][s].up; };
+  /** el camino más barato por la rejilla de giros del codo, cuadro a cuadro, sin dar saltos; después, entre los puntos de la rejilla */
+  const cheapest = (U: Float64Array[], ks: number): number[] => {
+    const back: Int8Array[] = []; let cost = U[0];
+    for (let i = 1; i < n; i++) { const nx = new Float64Array(NS), bk = new Int8Array(NS); for (let j = 0; j < NS; j++) { let b = Infinity; for (let l = Math.max(0, j - 2); l <= Math.min(NS - 1, j + 2); l++) { const x = cost[l] + ks * (j - l) * (j - l); if (x < b) { b = x; bk[j] = l; } } nx[j] = b + U[i][j]; } back.push(bk); cost = nx; }
+    let j = cost.indexOf(Math.min(...cost)); const path = new Array<number>(n); for (let i = n - 1; i >= 0; i--) { path[i] = j; if (i) j = back[i - 1][j]; }
+    return path.map((x, i) => { if (x <= 0 || x >= NS - 1) return (x - ST) * PLAN.step; const [l, m, r] = [U[i][x - 1], U[i][x], U[i][x + 1]], d = l - 2 * m + r; return (x - ST + (d > 1e-9 ? clamp((l - r) / (2 * d), -0.5, 0.5) : 0)) * PLAN.step; });
+  };
+  // el codo, donde lo muestra el video: los landmarks no traen profundidad, así que entre las dos soluciones manda la más cercana a la de siempre
+  for (const s of SIDES) {
+    if (!F.some((f) => f[s].seen)) continue;
+    const U = F.map((f, i) => { const c = new Float64Array(NS), r2 = base[s].wt[i], t0 = trunk(s, i, elbow(s, i, 0)); for (let j = 0; j < NS; j++) { const ps = (j - ST) * PLAN.step, el = elbow(s, i, ps), tr = Math.max(0, trunk(s, i, el) - t0); c[j] = PLAN.keep * r2 * ps * ps + PLAN.video * unlike(s, i, el) + 6 * tr * tr; } return c; });
+    const add = cheapest(U, 0.06 * PLAN.step * PLAN.step * 2); base[s].th = calm(base[s].th.map((x, i) => x + add[i]), base[s].wt, PLAN.smooth, PLAN.turn);
+  }
+  /** cuánto de la otra mano tapa un antebrazo que va delante, de 0 a 1 */
+  const hides = (s: Side, i: number, el: THREE.Vector3) => { const o = other(s), H = F[i][o].H, w = W[s][i], R = body.radius[s], dx = w.x - el.x, dy = w.y - el.y, L = dx * dx + dy * dy || 1e-9; let c = 0; for (const j of [0, 5, 9, 17, 8, 12, 16, 20]) { const t = clamp(((H[j].x - el.x) * dx + (H[j].y - el.y) * dy) / L, 0, 1); c += clamp(1.5 - Math.hypot(H[j].x - el.x - dx * t, H[j].y - el.y - dy * t) / R, 0, 1); } return c / 8; };
+  // 2. los cruces: tramos en que un brazo pasa por delante del otro, y quién va delante
+  const E: Record<Side, THREE.Vector3[]> = { left: F.map((_, i) => elbow("left", i, 0)), right: F.map((_, i) => elbow("right", i, 0)) }, fa = new Int8Array(n), fb = new Int8Array(n);
+  interface Open { a: number; b: number; z: [number, number]; vid: [number, number]; now: [number, number]; x: number; m: number } const found: Open[] = []; let open: Open | null = null, gap = 0;
+  for (let i = 0; i < n; i++) {
+    const on = Math.min(F[i].left.up, F[i].right.up) > 0.2, near = on ? clash(segs("left", i, E.left[i]), segs("right", i, E.right[i]), F[i].hands > 0.5, 1, 1) : null;
+    if (!near || !(near.n[0] + near.n[1])) { gap++; continue; }
+    if (!open || gap > 6) found.push((open = { a: i, b: i, z: [0, 0], vid: [0, 0], now: [0, 0], x: 0, m: 0 })); open.b = i; gap = 0; open.m++; if (cross(E.left[i], W.left[i], E.right[i], W.right[i])) open.x++;
+    // el orden de hoy se lee en los brazos de hoy, antes de mover los codos
+    const old = clash(segs("left", i, F[i].left.E), segs("right", i, F[i].right.E), F[i].hands > 0.5, 1, 1); for (const k of [0, 1]) { if (old.n[k]) open.now[k] += old.z[k] / old.n[k]; if (near.n[k]) open.z[k] += near.z[k] / near.n[k]; open.vid[k] += F[i].front?.[k] ?? 0; }
+  }
+  const crossings: Crossing[] = found.map((c) => {
+    if (c.x > 0.5 * c.m) { for (const v of [c.vid, c.now, c.z]) v[0] = v[1] = v[0] + v[1]; }
+    const known = c.vid.map((v) => Math.abs(v) > 0.5) as [boolean, boolean], front = [0, 1].map((k) => (known[k] ? c.vid[k] : c.now[k] || c.z[k] || (k ? -1 : 1)) >= 0 ? 1 : -1) as [number, number]; for (let i = c.a; i <= c.b; i++) { fa[i] = front[0]; fb[i] = front[1]; } return { a: c.a, b: c.b, front, known };
+  });
+  const both = (i: number, l: THREE.Vector3, r: THREE.Vector3) => clash(segs("left", i, l), segs("right", i, r), F[i].hands > 0.5, fa[i], fb[i]);
   // 3. en los cruces, el codo que deja pasar al otro brazo con el menor cambio; dos vueltas, porque cada uno depende del otro
   for (let round = 0; round < 3 && crossings.length; round++) {
     for (const s of SIDES) {
       const o = other(s), U: Float64Array[] = []; let any = false;
       for (let i = 0; i < n; i++) {
-        const c = new Float64Array(NS), r2 = base[s].a * base[s].a * 0.5, B = sign[i] ? segs(o, i, E[o][i]) : null, t0 = sign[i] ? trunk(s, i, elbow(s, i, 0)) : 0;
+        const c = new Float64Array(NS), r2 = base[s].a * base[s].a * 0.5, B = fa[i] ? E[o][i] : null, t0 = B ? trunk(s, i, elbow(s, i, 0)) : 0;
         for (let j = 0; j < NS; j++) {
           const ps = (j - ST) * PLAN.step; c[j] = r2 * ps * ps * 0.25; if (!B) { c[j] += r2 * ps * ps * 0.5; continue; }
-          const el = elbow(s, i, ps), A = segs(s, i, el), k = sign[i] > 0 === (s === "left") ? clash(A, B, F[i].hands > 0.5) : clash(B, A, F[i].hands > 0.5), tr = Math.max(0, trunk(s, i, el) - t0); c[j] += 3 * k.worst * k.worst + 6 * tr * tr; if (k.worst > 0.002) any = true;
+          const el = elbow(s, i, ps), k = s === "left" ? both(i, el, B) : both(i, B, el), tr = Math.max(0, trunk(s, i, el) - t0); c[j] += 3 * (k.l * k.l + k.r * k.r) + 6 * tr * tr + PLAN.video * 0.5 * unlike(s, i, el) + ((s === "left" ? fb[i] > 0 : fa[i] < 0) ? PLAN.hide * hides(s, i, el) : 0); if (Math.max(k.l, k.r) > 0.002) any = true;
         }
         U.push(c);
       }
       if (!any && psi[s].every((x) => x === 0)) continue;
-      const ks = 0.06 * PLAN.step * PLAN.step * 10, back: Int8Array[] = []; let cost = U[0];
-      for (let i = 1; i < n; i++) { const nx = new Float64Array(NS), bk = new Int8Array(NS); for (let j = 0; j < NS; j++) { let b = Infinity; for (let l = Math.max(0, j - 2); l <= Math.min(NS - 1, j + 2); l++) { const x = cost[l] + ks * (j - l) * (j - l); if (x < b) { b = x; bk[j] = l; } } nx[j] = b + U[i][j]; } back.push(bk); cost = nx; }
-      let j = cost.indexOf(Math.min(...cost)); const path = new Array(n); for (let i = n - 1; i >= 0; i--) { path[i] = j; if (i) j = back[i - 1][j]; }
-      // fuera de la rejilla: la parábola entre vecinos, y después suave
-      const raw = path.map((x, i) => { if (x <= 0 || x >= NS - 1) return (x - ST) * PLAN.step; const [l, m, r] = [U[i][x - 1], U[i][x], U[i][x + 1]], d = l - 2 * m + r; return (x - ST + (x === ST && !sign[i] ? 0 : d > 1e-9 ? clamp((l - r) / (2 * d), -0.5, 0.5) : 0)) * PLAN.step; });
+      const raw = cheapest(U, 0.06 * PLAN.step * PLAN.step * 10).map((x, i) => (Math.abs(x) < 1e-9 || (!fa[i] && Math.abs(x) < 0.5 * PLAN.step) ? 0 : x));
       psi[s] = raw.some((x) => Math.abs(x) > 1e-3) ? calm(raw, raw.map(() => 1), 3, 6 * DEG) : raw.map(() => 0);
       for (let i = 0; i < n; i++) E[s][i] = elbow(s, i, psi[s][i]);
     }
     // 4. lo que falte, en profundidad: la de delante se acerca; la que toca la cara no, y entonces retrocede la otra lo que la ropa permita
     const need: Record<Side, number[]> = { left: new Array(n).fill(0), right: new Array(n).fill(0) }; let miss = 0;
     for (let i = 0; i < n; i++) {
-      if (!sign[i]) continue; const f: Side = sign[i] > 0 ? "left" : "right", k = clash(segs(f, i, E[f][i]), segs(other(f), i, E[other(f)][i]), F[i].hands > 0.5); if (k.worst < 0.001) continue;
-      const g = (k.worst / k.lev) * (1 - F[i].hands); need[f][i] = Math.min(g, PLAN.most) * (1 - F[i][f].skin); miss = Math.max(miss, need[f][i]);
+      if (!fa[i]) continue; const k = both(i, E.left[i], E.right[i]);
+      for (const [f, g] of [["left", k.l / k.ll], ["right", k.r / k.lr]] as const) { if (g < 0.001) continue; need[f][i] = Math.min(g, PLAN.most) * (1 - F[i].hands) * (1 - F[i][f].skin); miss = Math.max(miss, need[f][i]); }
     }
     if (miss < 0.001) break;
     for (const s of SIDES) {
@@ -135,5 +166,5 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
     }
   }
   const out = (s: Side): ArmPlan => ({ v: F.map((f, i) => { u.copy(W[s][i]).sub(f[s].S).normalize(); return dir(s, i, u, base[s].th[i] + psi[s][i], new THREE.Vector3()); }), dz: F.map((f, i) => f[s].dz0 + extra[s][i]) });
-  return { plan: { left: out("left"), right: out("right") }, crossings: crossings.map(({ a, b, front, known }) => ({ a, b, front, known })) };
+  return { plan: { left: out("left"), right: out("right") }, crossings };
 }

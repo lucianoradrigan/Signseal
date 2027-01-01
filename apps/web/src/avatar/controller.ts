@@ -703,7 +703,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     const one = (p: RigPose) => { extPose = p; api.update(0); root.updateMatrixWorld(true); }; for (let i = 0; i < 8; i++) one(poses[0]);
     for (const p of poses) {
       one(p); const f = fk(p), y = f.pos[CBI.hips][1];
-      const arm = (s: Side) => ({ S: wpos(B(`${s}UpperArm`)!), E: wpos(B(`${s}LowerArm`)!), W: wpos(B(`${s}Hand`)!), H: Array.from({ length: 21 }, (_, j) => handPoint(s, j) ?? wpos(B(`${s}Hand`)!)), dz0: arms[s] && tv(arms[s]!.on) > 0 ? 0 : eased[s].dz, up: clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1), skin: p.skin?.[s]?.w ?? 0 });
+      const arm = (s: Side) => ({ S: wpos(B(`${s}UpperArm`)!), E: wpos(B(`${s}LowerArm`)!), W: wpos(B(`${s}Hand`)!), H: Array.from({ length: 21 }, (_, j) => handPoint(s, j) ?? wpos(B(`${s}Hand`)!)), dz0: arms[s] && tv(arms[s]!.on) > 0 ? 0 : eased[s].dz, up: clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1), skin: p.skin?.[s]?.w ?? 0, seen: p.seen?.[s] });
       F.push({ left: arm("left"), right: arm("right"), hands: p.hands?.w ?? 0, front: p.front }); chests.push(chestBone.matrixWorld.clone());
     }
     let at = -1; const r = planArms(F, { radius: armR, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });

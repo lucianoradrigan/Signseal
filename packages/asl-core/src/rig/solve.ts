@@ -5,7 +5,7 @@
  */
 import { K } from "../layout";
 import { add, basis, clamp, cross, DEG, dot, len, norm, type Q, qangle, qfromBasis, qfromTo, qinv, qmul, qrot, qaxis, qclampAngle, QI, scale, slerp, sub, type V3 } from "./math";
-import { type FaceTouch, fk, type HandTouch, type RigPose, restPose, type WristHeight } from "./fk";
+import { type ArmSeen, type FaceTouch, fk, type HandTouch, type RigPose, restPose, type WristHeight } from "./fk";
 import { BODY, BONE_INDEX as BI, BONES, EAR_WIDTH, FINGER_LM, FINGERS, HEAD_NOSE, handRest, SHOULDER_WIDTH, type Side } from "./skeleton";
 
 const FR = K * 4;
@@ -407,7 +407,7 @@ export function mirrorPose(p: RigPose): RigPose {
   }
   const touch = p.touch ? { left: p.touch.right, right: p.touch.left } : undefined;
   const flip = (s?: FaceTouch): FaceTouch | undefined => s && { ...s, at: [-s.at[0], s.at[1]] }, skin = p.skin ? { left: flip(p.skin.right), right: flip(p.skin.left) } : undefined, h = p.hands;
-  return { rot, root: [-p.root[0], p.root[1], p.root[2]], face, ...(p.plan ? { plan: { k: p.plan.k, m: !p.plan.m } } : {}), ...(p.front ? { front: -p.front } : {}), ...(touch ? { touch } : {}), ...(p.anchor ? { anchor: p.anchor } : {}), ...(skin ? { skin } : {}), ...(p.shoulder ? { shoulder: p.shoulder } : {}), ...(h ? { hands: { l: h.r, r: h.l, d: [h.d[0], -h.d[1]], w: h.w } } : {}), ...(p.high ? { high: { left: p.high.right, right: p.high.left } } : {}), ...(p.tall ? { tall: { left: p.tall.right, right: p.tall.left } } : {}) };
+  return { rot, root: [-p.root[0], p.root[1], p.root[2]], face, ...(p.plan ? { plan: { k: p.plan.k, m: !p.plan.m } } : {}), ...(p.front ? { front: [-p.front[1], -p.front[0]] as [number, number] } : {}), ...(p.seen ? { seen: { left: flipSeen(p.seen.right), right: flipSeen(p.seen.left) } } : {}), ...(touch ? { touch } : {}), ...(p.anchor ? { anchor: p.anchor } : {}), ...(skin ? { skin } : {}), ...(p.shoulder ? { shoulder: p.shoulder } : {}), ...(h ? { hands: { l: h.r, r: h.l, d: [h.d[0], -h.d[1]], w: h.w } } : {}), ...(p.high ? { high: { left: p.high.right, right: p.high.left } } : {}), ...(p.tall ? { tall: { left: p.tall.right, right: p.tall.left } } : {}) };
 }
 export const mixTouch = (a: FaceTouch | undefined, b: FaceTouch | undefined, t: number): FaceTouch | undefined =>
   (a && b ? { tips: (t < 0.5 ? a : b).tips, at: [a.at[0] + (b.at[0] - a.at[0]) * t, a.at[1] + (b.at[1] - a.at[1]) * t], w: a.w * (1 - t) + b.w * t } : a ? { ...a, w: a.w * (1 - t) } : b && { ...b, w: b.w * t });
@@ -419,12 +419,15 @@ export const mixHands = (a: HandTouch | undefined, b: HandTouch | undefined, t: 
 /** igual, para la altura de la muñeca */
 const mixHigh = (a: WristHeight | undefined, b: WristHeight | undefined, t: number): WristHeight | undefined =>
   (a && b ? { u: a.u + (b.u - a.u) * t, w: a.w * (1 - t) + b.w * t, ...(a.v && b.v ? { v: t < 0.5 ? a.v : b.v, on: !!(a.on && b.on) } : {}) } : a ? { ...a, w: a.w * (1 - t) } : b && { ...b, w: b.w * t });
+const flipSeen = (s?: ArmSeen): ArmSeen | undefined => s && [-s[0], s[1], -s[2], s[3], s[4]];
+const mixSeen = (a: ArmSeen | undefined, b: ArmSeen | undefined, t: number): ArmSeen | undefined =>
+  (a && b ? a.map((x, k) => x * (1 - t) + b[k] * t) as ArmSeen : a ? [a[0], a[1], a[2], a[3], a[4] * (1 - t)] : b && [b[0], b[1], b[2], b[3], b[4] * t]);
 export function slerpPose(a: RigPose, b: RigPose, t: number): RigPose {
   const face: Record<string, number> = {};
   for (const k of new Set([...Object.keys(a.face), ...Object.keys(b.face)])) face[k] = (a.face[k] ?? 0) * (1 - t) + (b.face[k] ?? 0) * t;
   const touch = (t < 0.5 ? a : b).touch, anchor = (a.anchor ?? 0) * (1 - t) + (b.anchor ?? 0) * t, shoulder = (a.shoulder ?? 0) * (1 - t) + (b.shoulder ?? 0) * t, skin = a.skin || b.skin ? { left: mixTouch(a.skin?.left, b.skin?.left, t), right: mixTouch(a.skin?.right, b.skin?.right, t) } : undefined, hands = mixHands(a.hands, b.hands, t), high = a.high || b.high ? { left: mixHigh(a.high?.left, b.high?.left, t), right: mixHigh(a.high?.right, b.high?.right, t) } : undefined, tall = a.tall || b.tall ? { left: mixHigh(a.tall?.left, b.tall?.left, t), right: mixHigh(a.tall?.right, b.tall?.right, t) } : undefined;
-  const plan = a.plan && b.plan && Math.abs(a.plan.k - b.plan.k) <= 1 ? { ...a.plan, k: a.plan.k + (b.plan.k - a.plan.k) * t } : (t < 0.5 ? a : b).plan, front = (a.front ?? 0) * (1 - t) + (b.front ?? 0) * t;
-  return { rot: a.rot.map((q, i) => slerp(q, b.rot[i], t)), root: [a.root[0] + (b.root[0] - a.root[0]) * t, a.root[1] + (b.root[1] - a.root[1]) * t, a.root[2] + (b.root[2] - a.root[2]) * t], face, ...(touch ? { touch } : {}), ...(anchor ? { anchor } : {}), ...(skin ? { skin } : {}), ...(shoulder ? { shoulder } : {}), ...(hands ? { hands } : {}), ...(high ? { high } : {}), ...(tall ? { tall } : {}), ...(plan ? { plan } : {}), ...(front ? { front } : {}) };
+  const plan = a.plan && b.plan && Math.abs(a.plan.k - b.plan.k) <= 1 ? { ...a.plan, k: a.plan.k + (b.plan.k - a.plan.k) * t } : (t < 0.5 ? a : b).plan, front = a.front || b.front ? [0, 1].map((k) => (a.front?.[k] ?? 0) * (1 - t) + (b.front?.[k] ?? 0) * t) as [number, number] : undefined, seen = a.seen || b.seen ? { left: mixSeen(a.seen?.left, b.seen?.left, t), right: mixSeen(a.seen?.right, b.seen?.right, t) } : undefined;
+  return { rot: a.rot.map((q, i) => slerp(q, b.rot[i], t)), root: [a.root[0] + (b.root[0] - a.root[0]) * t, a.root[1] + (b.root[1] - a.root[1]) * t, a.root[2] + (b.root[2] - a.root[2]) * t], face, ...(touch ? { touch } : {}), ...(anchor ? { anchor } : {}), ...(skin ? { skin } : {}), ...(shoulder ? { shoulder } : {}), ...(hands ? { hands } : {}), ...(high ? { high } : {}), ...(tall ? { tall } : {}), ...(plan ? { plan } : {}), ...(front ? { front } : {}), ...(seen ? { seen } : {}) };
 }
 
 /** 21 puntos de una mano del avatar (mundo) */

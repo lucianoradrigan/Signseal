@@ -511,6 +511,19 @@ export const VIDEO_STEPS: VideoSteps = { filter: false, contact: false, shapes: 
  * cuadro, con las letras de `ClipData`, si el clip lo trae (T11): sin él, el solver lo supone cuando están a menos de 0,4 palmas en una profundidad poco fiable.
  * `skin`: contacto con la cara por cuadro (`faceTrack`), que solo se usa con el paso del mismo nombre; `hands`, igual, el de una mano con la otra (`handTrack`)
  */
+/**
+ * Lo que el video muestra de cada brazo, para que el plan de los `_r3` ponga el codo donde se ve (rutina R3). Los landmarks del cuerpo casi no traen profundidad, pero en la imagen el codo sí está
+ * donde está: cada tramo va en largos suyos (el percentil 95 de lo que mide en el clip, y nunca menos de lo normal en una persona). Un codo fuera del cuadro no cuenta
+ */
+function armsSeen(ps: RigPose[], frames: Float32Array, aspect: number): void {
+  const at = (t: number, k: number): [number, number, number] | null => { const i = t * FR_ + k * 4; return frames[i] === frames[i] ? [(frames[i] - 0.5) * aspect, 0.5 - frames[i + 1], frames[i + 1]] : null; };
+  const p95 = (x: number[]) => x.sort((a, b) => a - b)[Math.floor(0.95 * (x.length - 1))] ?? 0, wide = p95(ps.flatMap((_, t) => { const l = at(t, 53), r = at(t, 54); return !l || !r ? [] : [Math.hypot(l[0] - r[0], l[1] - r[1])]; })); if (!wide) return;
+  for (const [side, sh, el, wr] of [["left", 53, 55, 57], ["right", 54, 56, 58]] as const) {
+    const U: ([number, number, number, number, number] | null)[] = ps.map((_, t) => { const S = at(t, sh), E = at(t, el), W = at(t, wr); return !S || !E || !W ? null : [E[0] - S[0], E[1] - S[1], W[0] - E[0], W[1] - E[1], Math.max(0, Math.min(1, (1.03 - E[2]) / 0.06))]; });
+    const a = Math.max(0.78 * wide, p95(U.flatMap((u) => (u ? [Math.hypot(u[0], u[1])] : [])))), b = Math.max(0.66 * wide, p95(U.flatMap((u) => (u ? [Math.hypot(u[2], u[3])] : []))));
+    U.forEach((u, t) => { if (u && u[4] > 0) (ps[t].seen ??= {})[side] = [u[0] / a, u[1] / a, u[2] / b, u[3] / b, u[4]]; });
+  }
+}
 export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps: VideoSteps = VIDEO_STEPS, shapes: Handshape[] = [], touch?: ClipData["touch"], skin?: SkinTracks, hands?: (HandTouch | null)[]): RigPose[] {
   const ps = solveSequence(frames, aspect, steps.filter || steps.soft ? 0 : undefined, !!touch), raw = steps.shapes && shapes.length ? ps.map(clonePose) : ps;
   if (touch) ps.forEach((p, t) => { for (const side of ["left", "right"] as const) { const f = TOUCH_FINGER[touch[side]?.[t] ?? "-"]; if (f) (p.touch ??= {})[side] = f; } });
@@ -527,6 +540,7 @@ export function videoPoses(frames: Float32Array, aspect = TEMPLATE_ASPECT, steps
   if (steps.entry) smoothEntry(ps, frames);
   if (steps.high) wristHeights(ps, frames, aspect);
   trunkTravel(ps, frames, aspect);
+  armsSeen(ps, frames, aspect);
   if (steps.face) for (const p of ps) p.anchor = 1;
   if (steps.skin && skin) ps.forEach((p, t) => { for (const side of ["left", "right"] as const) { const c = skin[side]?.[t]; if (c) (p.skin ??= {})[side] = c; } });
   if (steps.shoulder) for (const p of ps) if (p.skin) p.shoulder = 1;
