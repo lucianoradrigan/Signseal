@@ -24,8 +24,8 @@ export interface Body { /** metros que le faltan a un punto para quedar delante 
 export interface Crossing { a: number; b: number; /** por zona: + el brazo izquierdo delante */ front: [number, number]; /** lo dice el video */ known: [boolean, boolean] }
 
 const DEG = Math.PI / 180, SIDES: Side[] = ["left", "right"], other = (s: Side): Side => (s === "left" ? "right" : "left"), clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-/** `smooth`: cuánto pesa la continuidad del codo (m² por rad²); `turn`: giro entre cuadros a partir del cual pesa más; `swing` y `step`: cuánto puede apartarse del de siempre en un cruce; `keep` y `video`: cuánto pesan el codo de siempre y el que se ve en el video; `hide`: taparle la mano al otro brazo; `most`: lo más que se acerca una mano; `speed`: y cuánto como mucho entre dos cuadros (m) */
-export const PLAN = { smooth: 0.02, turn: 11 * DEG, keep: 0.25, video: 1, hide: 0.02, swing: 70 * DEG, step: 10 * DEG, most: 0.12, ramp: 5, speed: 0.022, air: 0.004 };
+/** `smooth`: cuánto pesa la continuidad del codo (m² por rad²); `turn`: giro entre cuadros a partir del cual pesa más; `swing` y `step`: cuánto puede apartarse del de siempre en un cruce; `keep` y `video`: cuánto pesan el codo de siempre y el que se ve en el video (`videoX`, dentro de un cruce); `hide`: taparle la mano al otro brazo; `most`: lo más que se acerca una mano; `speed`: y cuánto como mucho entre dos cuadros (m); `far`: si el orden del video pide de media más que esto, no habla de este cruce (m); `move`: cuánto cuesta acercar una mano frente a dejar que se atraviesen */
+export const PLAN = { smooth: 0.02, turn: 11 * DEG, keep: 0.25, video: 1, videoX: 30, hide: 0.02, swing: 70 * DEG, step: 10 * DEG, most: 0.12, ramp: 5, speed: 0.022, air: 0.004, far: 0.2, move: 0.06 };
 type Seg = [THREE.Vector3, THREE.Vector3, number, number, number, number, number];   // a, b, radio en a, radio en b, cuánto acompaña a la muñeca en a y en b, parte (0 brazo, 1 antebrazo, 2 palma, 3 dedos)
 const PALM: [number, number][] = [[0, 5], [0, 9], [0, 17]], FINGERS: [number, number][] = [[5, 6], [6, 8], [9, 10], [10, 12], [13, 14], [14, 16], [17, 18], [18, 20], [2, 4]];
 
@@ -95,7 +95,7 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
       const ux = b.x - a.x, uy = b.y - a.y, vx = d.x - c.x, vy = d.y - c.y, wx = a.x - c.x, wy = a.y - c.y, uu = ux * ux + uy * uy || 1e-9, vv = vx * vx + vy * vy || 1e-9, det = ux * vy - uy * vx, px = ALONG[x[6]], py = ALONG[y[6]];
       const on = (s: number, t: number) => {
         const dx = a.x + ux * s - c.x - vx * t, dy = a.y + uy * s - c.y - vy * t, R = (r0 + (r1 - r0) * s + s0 + (s1 - s0) * t) * (hh ? 0.8 : 1) + PLAN.air, f = dx * dx + dy * dy; if (f > R * R) return;
-        const dz = a.z + (b.z - a.z) * s - c.z - (d.z - c.z) * t, zone = hh ? 2 : px[0] + (px[1] - px[0]) * s >= py[0] + (py[1] - py[0]) * t ? 0 : 1, { front, known } = order[zone], g = Math.sqrt(R * R - f), at = front < 0 ? -dz : dz; let miss = g - at; o.n[zone]++; o.z[zone] += clamp(dz, -0.1, 0.1);
+        const dz = a.z + (b.z - a.z) * s - c.z - (d.z - c.z) * t, zone = hh ? 2 : px[0] + (px[1] - px[0]) * s >= py[0] + (py[1] - py[0]) * t ? 0 : 1, upper = x[6] === 0 || y[6] === 0, front = upper ? (x[6] === 0 ? -1 : 1) : order[zone].front, known = !upper && order[zone].known, g = Math.sqrt(R * R - f), at = front < 0 ? -dz : dz; let miss = g - at; o.n[zone]++; o.z[zone] += clamp(dz, -0.1, 0.1);
         // si el video no dice el orden solo se corrige lo que de verdad se atraviesa, y lo justo: una mano que apoya en la otra no se despega. Si se tocan de lado, acercarse a la cámara no las separa: ahí solo puede ceder el codo
         if (!known) { const q = apart(a, b, c, d), in3 = R - q.m; if (in3 <= 0) return; miss = Math.min(miss, in3 / Math.max(0.5, q.deep)); if (q.deep < 0.5) { o.side = Math.max(o.side, in3); return; } }
         if (front > 0 && miss > o.l) { o.l = miss; o.ll = Math.max(0.6, l0 + (l1 - l0) * s); } else if (front < 0 && miss > o.r) { o.r = miss; o.lr = Math.max(0.6, m0 + (m1 - m0) * t); }
@@ -137,10 +137,19 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
     // el orden de hoy se lee en los brazos de hoy, antes de mover los codos
     const old = clash(segs("left", i, F[i].left.E), segs("right", i, F[i].right.E), F[i].hands > 0.5, ANY); for (const k of [0, 1, 2]) { if (old.n[k]) open.now[k] += old.z[k] / old.n[k]; if (near.n[k]) open.z[k] += near.z[k] / near.n[k]; if (k < 2) open.vid[k] += F[i].front?.[k] ?? 0; }
   }
+  /** lo que faltaría con ese orden, de media en el cruce (m²) */
+  const price = (c: Open, o: Order[]) => { let x = 0, m = 0; const step = Math.max(1, Math.floor((c.b - c.a) / 10)); for (let i = c.a; i <= c.b; i += step) { const k = clash(segs("left", i, E.left[i]), segs("right", i, E.right[i]), F[i].hands > 0.5, o); x += k.l * k.l + k.r * k.r; m++; } return x / m; };
   const crossings: Crossing[] = found.map((c) => {
     if (c.x > 0.5 * c.m) { for (const v of [c.vid, c.now, c.z]) v[0] = v[1] = v[0] + v[1]; }
     const known = c.vid.map((v) => Math.abs(v) > 0.5) as [boolean, boolean], front = [0, 1].map((k) => (known[k] ? c.vid[k] : c.now[k] || c.z[k] || (k ? -1 : 1)) >= 0 ? 1 : -1) as [number, number];
-    const o: Order[] = [0, 1].map((k) => ({ front: front[k], known: known[k] })); const same = c.x > 0.5 * c.m && known[0]; o.push({ front: same ? front[0] : (c.now[2] || c.z[2]) >= 0 ? 1 : -1, known: false });   // en equis, las manos van como sus brazos; si no, el video no dice nada de ellas y quedan como hoy
+    const x = c.x > 0.5 * c.m, today = [0, 1].map((k) => ((c.now[k] || c.z[k] || (k ? -1 : 1)) >= 0 ? 1 : -1)), todayH = (c.now[2] || c.z[2]) >= 0 ? 1 : -1;
+    const build = (f: number[], kn: boolean[], h: number): Order[] => [{ front: f[0], known: kn[0] }, { front: f[1], known: kn[1] }, { front: x && kn[0] ? f[0] : h, known: false }];   // en equis, las manos van como sus brazos; si no, el video no dice nada de ellas y quedan como hoy
+    let o = build(front, known, todayH), cost = price(c, o);
+    // el orden del video es uno por clip: si aquí pide más de lo que una mano puede acercarse, no habla de este cruce y vale el de hoy
+    if ((known[0] || known[1]) && cost > PLAN.far * PLAN.far) { const t = build(today, [false, false], todayH), k = price(c, t); if (k < 0.5 * cost) { o = t; cost = k; known[0] = known[1] = false; } }
+    // lo que el video no dice queda como hoy, salvo que así se atraviesen y del otro modo no
+    if (cost > 4e-4) { let best = o, low = 0.4 * cost; for (let m = 1; m < 8; m++) { if ((m & 1 && known[0]) || (m & 2 && known[1]) || (x && (m & 1) !== ((m >> 1) & 1))) continue; const t = o.map((v, k) => (m & (1 << k) ? { ...v, front: -v.front } : v)), k = price(c, t); if (k < low) { low = k; best = t; } } o = best; }
+    front[0] = o[0].front; front[1] = o[1].front;
      for (let i = c.a; i <= c.b; i++) ord[i] = o; return { a: c.a, b: c.b, front, known };
   });
   const both = (i: number, l: THREE.Vector3, r: THREE.Vector3) => clash(segs("left", i, l), segs("right", i, r), F[i].hands > 0.5, ord[i]!);
@@ -153,7 +162,7 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
            t0 = B ? trunk(s, i, elbow(s, i, 0)) : 0;
         for (let j = 0; j < NS; j++) {
           const ps = (j - ST) * PLAN.step; c[j] = r2 * ps * ps * 0.25; if (!B) { c[j] += r2 * ps * ps * 0.5; continue; }
-          const el = elbow(s, i, ps), k = s === "left" ? both(i, el, B) : both(i, B, el), tr = Math.max(0, trunk(s, i, el) - t0); c[j] += 8 * (k.l * k.l + k.r * k.r + k.side * k.side) + 6 * tr * tr + PLAN.video * 3 * unlike(s, i, el) + ((s === "left" ? ord[i]![1].front > 0 : ord[i]![0].front < 0) ? PLAN.hide * hides(s, i, el) : 0); if (Math.max(k.l, k.r, k.side) > 0.002) any = true;
+          const el = elbow(s, i, ps), k = s === "left" ? both(i, el, B) : both(i, B, el), tr = Math.max(0, trunk(s, i, el) - t0); c[j] += 8 * (k.l * k.l + k.r * k.r + k.side * k.side) + 6 * tr * tr + PLAN.videoX * unlike(s, i, el) + ((s === "left" ? ord[i]![1].front > 0 : ord[i]![0].front < 0) ? PLAN.hide * hides(s, i, el) : 0); if (Math.max(k.l, k.r, k.side) > 0.002) any = true;
         }
         U.push(c);
       }
@@ -177,6 +186,23 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
       // el tope del brazo estirado no puede cortar el avance en seco
       for (let i = 1; i < n; i++) to[i] = Math.min(to[i], to[i - 1] + PLAN.speed); for (let i = n - 2; i >= 0; i--) to[i] = Math.min(to[i], to[i + 1] + PLAN.speed);
       for (let i = 0; i < n; i++) { extra[s][i] = to[i]; W[s][i].z = F[i][s].W.z + to[i]; E[s][i] = elbow(s, i, psi[s][i]); }
+    }
+  }
+  // 5. acercar las dos manos lo mismo no separa nada: en cada cruce queda lo menos que dé casi el mismo resultado
+  if (crossings.length && SIDES.some((s) => extra[s].some((x) => x > 0))) {
+    const keep: Record<Side, number[]> = { left: new Array(n).fill(1), right: new Array(n).fill(1) }, at = (s: Side, i: number, g: number) => { W[s][i].z = F[i][s].W.z + extra[s][i] * g; return elbow(s, i, psi[s][i]); };
+    for (const c of crossings) {
+      const step = Math.max(1, Math.floor((c.b - c.a) / 12)); let best = Infinity, bl = 1, br = 1;
+      for (const gl of [1, 0.66, 0.33, 0]) for (const gr of [1, 0.66, 0.33, 0]) {
+        let x = 0, m = 0; for (let i = c.a; i <= c.b; i += step) { const l = at("left", i, gl), r = at("right", i, gr), k = both(i, l, r); x += k.l * k.l + k.r * k.r + k.side * k.side + PLAN.move * ((extra.left[i] * gl) ** 2 + (extra.right[i] * gr) ** 2); m++; }
+        if (x / m < best - 1e-7) { best = x / m; bl = gl; br = gr; }
+      }
+      for (let i = c.a; i <= c.b; i++) { keep.left[i] = bl; keep.right[i] = br; }
+    }
+    for (const s of SIDES) {
+      const to = extra[s].map((x, i) => x * keep[s][i]), was = [...to]; for (const c of crossings) { for (let i = c.a - 1, g = keep[s][c.a]; i >= 0 && !ord[i]; i--) to[i] = Math.min(to[i], extra[s][i] * g); for (let i = c.b + 1, g = keep[s][c.b]; i < n && !ord[i]; i++) to[i] = Math.min(was[i], extra[s][i] * g); }
+      for (let i = 1; i < n; i++) to[i] = Math.min(to[i], to[i - 1] + PLAN.speed); for (let i = n - 2; i >= 0; i--) to[i] = Math.min(to[i], to[i + 1] + PLAN.speed);
+      extra[s] = to; for (let i = 0; i < n; i++) E[s][i] = at(s, i, 1);
     }
   }
   const out = (s: Side): ArmPlan => ({ v: F.map((f, i) => { u.copy(W[s][i]).sub(f[s].S).normalize(); return dir(s, i, u, base[s].th[i] + psi[s][i], new THREE.Vector3()); }), off: F.map((f) => f[s].off), dz: extra[s] });

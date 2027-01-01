@@ -2416,3 +2416,8 @@ Pedido de la persona. Spelling pasa de cinco pestañas a cuatro: «Practice lett
 **Problema:** la mano se aparta de la ropa según un mapa que se lee de la malla. Con los costados y las mangas nuevos ese mapa cambió, y 952 de 4 042 combinaciones sin cruce movían la mano más de 0,1 mm hacia la cámara (hasta 115 mm en ASL TEACHERS). Incumplía D-I8-77.
 **Qué:** los `_r3` llevan escritos en su escena el frente del tronco (`signseal_frente`) y el grosor del antebrazo (`signseal_antebrazo`) de los `_r2`, leídos con el mismo código de la app. El plan de cruces sigue usando la manga real.
 **Resultado:** 1 de 4 042 (ICE SKATING en Man, 0,2 mm).
+
+## D-I8-80 · Cuándo no manda el orden del video en un cruce (2027-01-01)
+
+**Problema:** en HUG, BEAR, BAT, EVERY NIGHT y otras, el plan acercaba las dos manos al tope de 120 mm y se seguían atravesando: perseguía un orden imposible.
+**Qué:** (1) una mano o un antebrazo que se cruza con el **brazo** contrario va siempre por delante de él; (2) el orden leído vale para el clip entero, así que si en un cruce pide de media más de 200 mm, no habla de ese cruce y queda el de hoy; (3) donde el video no dice nada queda el de hoy, salvo que así se atraviesen y del otro modo no; (4) si acercar las dos manos no separa nada, no se acercan; (5) dentro de un cruce, el codo que se ve en el video pesa 30 veces más que fuera: con menos, el antebrazo de las equis quedaba horizontal.
