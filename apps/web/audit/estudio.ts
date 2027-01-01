@@ -6,8 +6,10 @@ import * as THREE from "three";
 import type { RigPose } from "@signseal/asl-core";
 import { createAvatarController } from "@/avatar/controller";
 import { loadAslModel } from "@/avatar/load";
-import { addAslLights, applyRealism, computeFraming, HAIR_AIR, setupRenderer, tuneAslLights } from "@/avatar/scene";
+import type { BaseHandPlan } from "@/avatar/baseHand";
+import { addAslLights, applyRealism, computeFraming, HAIR_AIR, highestHand, lowestHand, setupRenderer, tuneAslLights } from "@/avatar/scene";
 import { zoomHandMeshes } from "@/avatar/zoomHand";
+import { medirCruces } from "./cruces_dibujo";
 import { contarVisibles } from "./visibles_dibujo";
 
 export interface Toma {
@@ -79,6 +81,15 @@ async function pelicula(url: string, poses: RigPose[], cada: number, W: number, 
   poses.forEach((p, i) => { ctl.setSignPose(p); ctl.update(1 / 30); if (i % cada) return; model.root.updateMatrixWorld(true); renderer.render(scene, cam); out.push(canvas.toDataURL("image/jpeg", 0.88)); });
   return out;
 }
+/** cuadros sueltos de una seña tocada entera, como en la página: con la mano base, el recorrido y el encuadre de verdad. `cerca`: acerca a los brazos */
+async function secuencia(url: string, a: { poses: RigPose[]; base: BaseHandPlan | null }, cuadros: number[], W: number, H: number, giro = 0, cerca = 1): Promise<string[]> {
+  const { scene, model, ctl } = await avatar(url), out: string[] = [], b = a.base; ctl.fitTravel(a.poses);
+  const f = computeFraming(model, W / H, giro, highestHand(model, ctl, a.poses), HAIR_AIR[url.includes("hombre") ? "man" : "woman"], lowestHand(model, ctl, a.poses)), cam = new THREE.PerspectiveCamera(f.fov / cerca, W / H, 0.01, 20); cam.position.copy(f.position); cam.lookAt(cerca > 1 ? f.target.clone().setY(f.target.y - 0.04) : f.target);
+  ctl.setBaseHand(b && { side: "left", at: b.at, shift: b.shift, palm: b.palm, shape: b.shape, dom: b.dom }); renderer.setSize(W, H, false); const van = new Set(cuadros);
+  for (let i = 0; i < 8; i++) { ctl.setSignPose(a.poses[0]); ctl.update(1 / 30); }
+  a.poses.forEach((p, i) => { if (b) ctl.setBaseProgress(i / Math.max(1, a.poses.length - 1)); ctl.setSignPose(p); ctl.update(1 / 30); if (!van.has(i)) return; model.root.updateMatrixWorld(true); renderer.render(scene, cam); out.push(canvas.toDataURL("image/jpeg", 0.9)); });
+  ctl.setBaseHand(null); for (let i = 0; i < 12; i++) ctl.update(1 / 30); return out;
+}
 /** brillo de las manos, contraste con lo que tienen alrededor y cambio de brillo de un cuadro al siguiente (D-I8-72, 6) */
 async function luz(url: string, poses: RigPose[], W: number, H: number): Promise<{ mano: number; contraste: number; cambio: number; parpadeo: number }> {
   const { scene, model, ctl } = await avatar(url), f = computeFraming(model, W / H, 0, -Infinity, HAIR_AIR[url.includes("hombre") ? "man" : "woman"]), cam = new THREE.PerspectiveCamera(f.fov, W / H, 0.01, 20); cam.position.copy(f.position); cam.lookAt(f.target);
@@ -98,5 +109,7 @@ async function luz(url: string, poses: RigPose[], W: number, H: number): Promise
 }
 /** qué se ve de cada mano y dedo en cada cuadro (D-I8-72) */
 async function visibles(url: string, a: Parameters<typeof contarVisibles>[2]): Promise<unknown> { const { model, ctl } = await avatar(url); const C = contarVisibles(renderer, { model, ctl, aire: HAIR_AIR[url.includes("hombre") ? "man" : "woman"] }, a); return a.dibujos ? a.dibujos : C; }
-declare global { interface Window { estudio?: { luz: typeof luz; visibles: typeof visibles; foto: typeof foto; pelicula: typeof pelicula; preparar: (urls: string[]) => Promise<void> } } }
-window.estudio = { luz, visibles, foto, pelicula, preparar: async (urls) => { await Promise.all(urls.map(avatar)); } };
+/** cruces de brazos (rutina R3) */
+async function cruces(url: string, a: Parameters<typeof medirCruces>[2]): Promise<unknown> { const { model, ctl } = await avatar(url); const C = medirCruces(renderer, { model, ctl, aire: HAIR_AIR[url.includes("hombre") ? "man" : "woman"] }, a); return a.dibujos ? a.dibujos : C; }
+declare global { interface Window { estudio?: { cruces: typeof cruces; secuencia: typeof secuencia; luz: typeof luz; visibles: typeof visibles; foto: typeof foto; pelicula: typeof pelicula; preparar: (urls: string[]) => Promise<void> } } }
+window.estudio = { cruces, secuencia, luz, visibles, foto, pelicula, preparar: async (urls) => { await Promise.all(urls.map(avatar)); } };

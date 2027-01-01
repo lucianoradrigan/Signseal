@@ -15,7 +15,7 @@ import {
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { aslAvailable, aslParam, type AslModels, chooseModels, type Preview } from "@/lib/aslModels";
-import { ASL_MODELS, ASL_REALISM, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, type Sequence, signRest, TRANS } from "@/lib/playerPoses";
+import { ASL_ARMS, ASL_MODELS, ASL_REALISM, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, type Sequence, signRest, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION, SIDEWAYS } from "@/lib/letters";
 import { onScreen, reducedMotion } from "@/lib/device";
 import { fade } from "@/lib/motion";
@@ -157,7 +157,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
     .filter((o) => !PRIVATE_VIEWS.has(o.v) || !!glbIds?.includes(o.v));
 
   // velocidad de cada video y duración de los clips limpios: ver lib/playerPoses.ts
-  const soft = asl.models === ASL_REALISM;
+  const soft = asl.models === ASL_REALISM || asl.models === ASL_ARMS;
   const tl = useMemo(() => sequence ?? buildSequence(clips, lib, transFrames ?? TRANS, rest, soft), [sequence, clips, lib, transFrames, rest, soft]);
   const { clips: eff, poses } = tl;
   const T = nFrames(tl.frames);
@@ -561,7 +561,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         {cur?.note && <Badge tone="amber">{cur.note}</Badge>}
         {flags && fidelity === "unreviewed" && <Badge tone="amber" data-testid="fidelity-unreviewed">Not reviewed yet</Badge>}
         {flags && fidelity === "low" && <Badge tone="coral" className="font-semibold" data-testid="fidelity-low">Low accuracy</Badge>}
-        {asl.preview && <Badge tone="amber" data-testid="avatar-preview">{asl.preview === "shown" ? "Previous signer" : "Previous signer not found"}</Badge>}
+        {asl.preview && <Badge tone="amber" data-testid="avatar-preview">{asl.preview === "draft" ? "Signer draft" : asl.preview === "shown" ? "Previous signer" : "Previous signer not found"}</Badge>}
         {!compact && loading}
       </div>
       {!practice && signer}

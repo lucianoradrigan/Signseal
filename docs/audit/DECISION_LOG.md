@@ -2355,6 +2355,46 @@ Decisión de la persona: «deja los avatares corregidos en localhost». No hubo 
 2. **Lo que sigue en los de T16.** El banco, los estados de `FIDELIDAD.md` y `/review`, que enseña esos avatares para que una aprobación sea de lo que se midió. Hoy no hay ninguna aprobación. Pasarlos a los `_r2` exige medir todo otra vez y cambiar `GLB` en `review_assets.py`.
 3. **Límites.** Los de D-I8-75: condición no cumplida entera (giro entre cuadros en unas 30 señas y pliegues de la manga). Nadie que domine ASL los ha visto.
 
+## D-I8-77 · Avatares `_r3`: brazos, cruces, mallas y texturas. Qué se mide y cuándo se acepta (2027-01-01)
+
+Escrito a las 14:01, después de medir la partida y antes de corregir nada. Rutina: `docs/RUTINA_AVATARES.md`; rama `avatares-r3`, sin subir. Los `_r3` solo se ven con `?realismo=3` y activarlos lo decide la persona.
+
+**Medidor nuevo, `cruces.ts`** (todo el diccionario, los dos avatares, uno de cada dos cuadros, 320 × 231):
+- **Cruce:** 60 píxeles o más en que coinciden los dos lados (mano o antebrazo). **Falta** una parte si se ve menos de la mitad de lo que se vería sola, por culpa de otra cosa que su propio brazo, en más de un décimo de los cuadros y 3 seguidos.
+- **Entra:** milímetros que los puntos de una parte quedan dentro de la sección de la otra, con la malla ya doblada; cuenta el tercer punto más hondo, sostenido 3 cuadros. Más de 5 mm es un defecto. Mano con mano se informa aparte: puede ser contacto.
+- **Orden:** quién va delante en cada cruce (65 % de los píxeles) y cuántas veces cambia.
+- Detecta los tres errores puestos a propósito (brazos que se atraviesan, orden invertido, manga recortada) en HEY SANTA, KITCHEN, CHRISTMAS CARD y ORNAMENT, salvo el orden de CHRISTMAS CARD en Man, donde ya de partida se cruzan a la misma profundidad.
+- `codo.ts` mide además el giro de la tela sobre su eje en el mundo: los huesos de apoyo solos no lo cuentan todo.
+
+**Partida (`_r2`, SHA b79ae10b0bd9 y 13aca2166add), 2 021 palabras:**
+
+| | Woman | Man |
+|---|---|---|
+| Palabras con cruce | 377 | 453 |
+| Entra más de 5 mm (sin mano con mano) | 204 | 219 |
+| El orden cambia dentro del cruce | 151 | 182 |
+| Falta la mano izquierda / derecha | 58 / 47 | 67 / 41 |
+| Falta el antebrazo izquierdo / derecho | 6 / 7 | 9 / 7 |
+| Revés de la manga a la vista | 530 | 8 |
+| La tela gira más de 25° entre dos cuadros | 191 | 175 |
+| Huesos de apoyo, más de 25° | 19 | 26 |
+
+**Criterios, comparados con los `_r2`** (los de la sección 10 de la rutina, sin cambios):
+
+| Qué | Se acepta si |
+|---|---|
+| Cruces | En ninguna palabra una parte entra más de 5 mm en otra durante 3 cuadros seguidos, salvo contacto real |
+| Orden | Coincide con el video en todos los cruces sin duda, y no cambia dentro del mismo cruce si el video no cambia |
+| Partes visibles | Ninguna causa empeora en manos y dedos; antebrazos y mangas mejoran |
+| Lugar de la mano | En las señas sin cruce corregido, menos de 0,1 mm. En las corregidas, menos de 3 píxeles en pantalla a tamaño normal |
+| Codo | Ninguna palabra pasa de 25° entre dos cuadros, salvo que el video lo muestre |
+| Huecos | No más palabras que en los avatares de T16 |
+| Fidelidad | Ninguna seña visible empieza a fallar; las 26 letras no cambian |
+| Fluidez | 60 cuadros por segundo con tarjeta gráfica, y no más de 10 % de trabajo extra por cuadro |
+| A la vista | Un subagente que no sabe qué cambió elige entre antes y después, en orden sorteado. Si no mejora, se revierte |
+
+**Muestras:** `tools/audit/r3_muestra.json` (seis sueltas, 40 peores y 20 apartadas, sorteadas antes de elegir las peores y sin mirar hasta el cierre), la fija de `realismo_muestra.json` y las seis oraciones.
+
 ## D-SEN-05 · Text to ASL pasa a la sección Sentences (2026-12-31)
 
 Pedido de la persona: quitar «Coming soon», porque ya hay algo más acabado. `/sentences` muestra Text to ASL (`components/TextToAsl.tsx`) con la etiqueta «Draft» y el aviso de que nadie que domine ASL lo ha revisado. Las preguntas de la prueba y la prueba a ciegas de las cejas quedan solo en `/dev/sentences`. Sin los clips de esta máquina (versión pública), lo dice y ofrece Look up. Las señas `ia_…` y `lp_…` siguen sin entrar en Words ni Look up.
