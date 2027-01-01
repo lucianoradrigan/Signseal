@@ -472,7 +472,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     });
     return d.length ? d.sort((x, y) => x - y)[Math.floor(d.length * 0.7)] : 0.035;
   };
-  const armR: Record<Side, number> = { left: thick("left"), right: thick("right") };
+  const armR: Record<Side, number> = { left: thick("left"), right: thick("right") }, kept = root.userData.signseal_antebrazo as number[] | undefined, clothR: Record<Side, number> = kept ? { left: kept[0], right: kept[1] } : armR;   // clothR: el de los `_r2`, para apartarse de la ropa lo mismo que ellos
   const clearForearms = (pose: RigPose) => {
     if (!cover) return; const f = fk(pose), y = f.pos[CBI.hips][1], q = new THREE.Vector3(), plan: Partial<Record<Side, { dz: number; phi: number; w: number }>> = {};
     for (const s of ["left", "right"] as Side[]) {
@@ -485,7 +485,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
         T.copy(W); T.z += dz; u.copy(T).sub(S); const d = clamp(u.length(), Math.abs(a - b) + 1e-4, a + b - 1e-4); u.normalize();
         v.copy(E).sub(S); v.addScaledVector(u, -v.dot(u)); if (v.lengthSq() < 1e-8) return 0; v.normalize().applyAxisAngle(u, phi);
         const ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1); e.copy(S).addScaledVector(u, a * ca).addScaledVector(v, a * Math.sqrt(1 - ca * ca));
-        let m = 0; for (let t = 0.2; t <= 1.001; t += 0.1) m = Math.max(m, (cover(q.lerpVectors(e, T, t)) + armR[s] * FOREARM.show * (1.05 - 0.35 * t)) / Math.max(t, 0.45)); return m;
+        let m = 0; for (let t = 0.2; t <= 1.001; t += 0.1) m = Math.max(m, (cover(q.lerpVectors(e, T, t)) + clothR[s] * FOREARM.show * (1.05 - 0.35 * t)) / Math.max(t, 0.45)); return m;
       };
       const push = (phi: number) => { let dz = 0; for (let k = 0; k < 4; k++) { const n = need(phi, dz); if (n < 5e-4) break; dz = Math.min(dz + n, FOREARM.most); if (dz === FOREARM.most) { dz += need(phi, dz); break; } } return dz; };
       const z0 = push(0); if (z0 < 5e-4) continue;

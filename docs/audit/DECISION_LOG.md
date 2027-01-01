@@ -2410,3 +2410,9 @@ Pedido de la persona: quitar «Coming soon», porque ya hay algo más acabado. `
 ## D-ML-20 · Practice letters y Letter speed, en una sola pestaña (2026-12-31)
 
 Pedido de la persona. Spelling pasa de cinco pestañas a cuatro: «Practice letters» lleva dentro «Accuracy» (10 letras, sosteniéndolas) y «Speed» (5, contra el reloj). Son las mismas prácticas: no cambian las direcciones (`/practice/letters` y `/practice/speed`), los límites, los tiempos guardados ni las mejores marcas. En My progress se llaman «Letters: accuracy» y «Letters: speed».
+
+## D-I8-79 · Los `_r3` heredan el mapa de la ropa de los `_r2` (2027-01-01)
+
+**Problema:** la mano se aparta de la ropa según un mapa que se lee de la malla. Con los costados y las mangas nuevos ese mapa cambió, y 952 de 4 042 combinaciones sin cruce movían la mano más de 0,1 mm hacia la cámara (hasta 115 mm en ASL TEACHERS). Incumplía D-I8-77.
+**Qué:** los `_r3` llevan escritos en su escena el frente del tronco (`signseal_frente`) y el grosor del antebrazo (`signseal_antebrazo`) de los `_r2`, leídos con el mismo código de la app. El plan de cruces sigue usando la manga real.
+**Resultado:** 1 de 4 042 (ICE SKATING en Man, 0,2 mm).

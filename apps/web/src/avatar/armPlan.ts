@@ -131,7 +131,7 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
   const E: Record<Side, THREE.Vector3[]> = { left: F.map((_, i) => elbow("left", i, 0)), right: F.map((_, i) => elbow("right", i, 0)) }, ord: (Order[] | null)[] = new Array(n).fill(null), ANY: Order[] = [0, 1, 2].map(() => ({ front: 1, known: true }));
   interface Open { a: number; b: number; z: number[]; vid: [number, number]; now: number[]; x: number; m: number } const found: Open[] = []; let open: Open | null = null, gap = 0;
   for (let i = 0; i < n; i++) {
-    const on = Math.min(F[i].left.up, F[i].right.up) > 0.2, near = on ? clash(segs("left", i, E.left[i]), segs("right", i, E.right[i]), F[i].hands > 0.5, ANY) : null;
+    const on = Math.max(F[i].left.up, F[i].right.up) > 0.2, near = on ? clash(segs("left", i, E.left[i]), segs("right", i, E.right[i]), F[i].hands > 0.5, ANY) : null;
     if (!near || !(near.n[0] + near.n[1] + near.n[2])) { gap++; continue; }
     if (!open || gap > 6) found.push((open = { a: i, b: i, z: [0, 0, 0], vid: [0, 0], now: [0, 0, 0], x: 0, m: 0 })); open.b = i; gap = 0; open.m++; if (cross(E.left[i], W.left[i], E.right[i], W.right[i])) open.x++;
     // el orden de hoy se lee en los brazos de hoy, antes de mover los codos
@@ -149,7 +149,8 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
     for (const s of SIDES) {
       const o = other(s), U: Float64Array[] = []; let any = false;
       for (let i = 0; i < n; i++) {
-        const c = new Float64Array(NS), r2 = base[s].a * base[s].a * 0.5, B = ord[i] ? E[o][i] : null, t0 = B ? trunk(s, i, elbow(s, i, 0)) : 0;
+        const c = new Float64Array(NS), r2 = base[s].a * base[s].a * 0.5, B = ord[i] && F[i][s].up > 0.2 ? E[o][i] : null,   // el brazo que cuelga no se mueve: se aparta el otro
+           t0 = B ? trunk(s, i, elbow(s, i, 0)) : 0;
         for (let j = 0; j < NS; j++) {
           const ps = (j - ST) * PLAN.step; c[j] = r2 * ps * ps * 0.25; if (!B) { c[j] += r2 * ps * ps * 0.5; continue; }
           const el = elbow(s, i, ps), k = s === "left" ? both(i, el, B) : both(i, B, el), tr = Math.max(0, trunk(s, i, el) - t0); c[j] += 8 * (k.l * k.l + k.r * k.r + k.side * k.side) + 6 * tr * tr + PLAN.video * 3 * unlike(s, i, el) + ((s === "left" ? ord[i]![1].front > 0 : ord[i]![0].front < 0) ? PLAN.hide * hides(s, i, el) : 0); if (Math.max(k.l, k.r, k.side) > 0.002) any = true;
@@ -165,7 +166,7 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
     const need: Record<Side, number[]> = { left: new Array(n).fill(0), right: new Array(n).fill(0) }; let miss = 0;
     for (let i = 0; i < n; i++) {
       if (!ord[i]) continue; const k = both(i, E.left[i], E.right[i]);
-      for (const [f, g] of [["left", k.l / k.ll], ["right", k.r / k.lr]] as const) { if (g < 0.001) continue; need[f][i] = Math.min(g, PLAN.most) * (1 - F[i].hands) * (1 - F[i][f].skin); miss = Math.max(miss, need[f][i]); }
+      for (const [f, g] of [["left", k.l / k.ll], ["right", k.r / k.lr]] as const) { if (g < 0.001) continue; need[f][i] = Math.min(g, PLAN.most) * clamp((F[i][f].up - 0.1) / 0.2, 0, 1) * (1 - F[i].hands) * (1 - F[i][f].skin); miss = Math.max(miss, need[f][i]); }
     }
     if (miss < 0.001) break;
     for (const s of SIDES) {

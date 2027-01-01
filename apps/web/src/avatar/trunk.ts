@@ -10,11 +10,11 @@ const key = (i: number, j: number) => (i + 512) * 1024 + j + 512, TRUNK = /^(hip
 export const headFront = (root: THREE.Object3D, head: THREE.Object3D, chinY: number) => frontMap(root, head, 0.008, (b) => { for (let o: THREE.Object3D | null = b; o; o = o.parent) if (o === head) return true; return b.name === "neck"; }, chinY);
 
 /** cuánto falta (m, > 0) para que un punto del mundo quede delante de la ropa; −∞ si ahí no hay tronco */
-export const trunkFront = (root: THREE.Object3D, chest: THREE.Object3D) => frontMap(root, chest, 0.015, (b) => TRUNK.test(b.name));
+export const trunkFront = (root: THREE.Object3D, chest: THREE.Object3D) => frontMap(root, chest, 0.015, (b) => TRUNK.test(b.name), -Infinity, undefined, root.userData.signseal_frente);
 interface Soft { /** arriba */ fade: number; /** cuánto retrocede en el borde mismo */ most: number }
 /** igual, pero cerca del borde de arriba la ropa retrocede poco a poco (todo, en metros): quien cruza ese borde no salta (D-I8-71) */
-export const trunkFrontSoft = (root: THREE.Object3D, chest: THREE.Object3D, soft: Soft) => frontMap(root, chest, 0.015, (b) => TRUNK.test(b.name), -Infinity, soft);
-function frontMap(root: THREE.Object3D, chest: THREE.Object3D, CELL: number, part: (b: THREE.Object3D) => boolean, minY = -Infinity, soft?: Soft): (p: THREE.Vector3) => number {
+export const trunkFrontSoft = (root: THREE.Object3D, chest: THREE.Object3D, soft: Soft) => frontMap(root, chest, 0.015, (b) => TRUNK.test(b.name), -Infinity, soft, root.userData.signseal_frente);
+function rawMap(root: THREE.Object3D, CELL: number, part: (b: THREE.Object3D) => boolean, minY = -Infinity): Map<number, number> {
   const cell = (x: number) => Math.floor(x / CELL);
   const raw = new Map<number, number>(), v = new THREE.Vector3(), put = (x: number, y: number, z: number) => { const k = key(cell(x), cell(y)); if (z > (raw.get(k) ?? -Infinity)) raw.set(k, z); };
   root.traverse((o) => {
@@ -27,6 +27,13 @@ function frontMap(root: THREE.Object3D, chest: THREE.Object3D, CELL: number, par
       for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) { v.set(0, 0, 0).addScaledVector(a, i / n).addScaledVector(b, j / n).addScaledVector(c, 1 - (i + j) / n); put(v.x, v.y, v.z); }
     }
   });
+  return raw;
+}
+/** celdas del frente del tronco, `[i, j, mm, …]`. Los `_r3` llevan escritas las de los `_r2` (`signseal_frente`): con otra manga y otros costados, la mano tiene que quedar en el mismo sitio (D-I8-79) */
+export const trunkCells = (root: THREE.Object3D): number[] => [...rawMap(root, 0.015, (b) => TRUNK.test(b.name))].flatMap(([k, z]) => [Math.floor(k / 1024) - 512, (k % 1024) - 512, Math.round(z * 1e6) / 1e3]);
+
+function frontMap(root: THREE.Object3D, chest: THREE.Object3D, CELL: number, part: (b: THREE.Object3D) => boolean, minY = -Infinity, soft?: Soft, kept?: number[]): (p: THREE.Vector3) => number {
+  const cell = (x: number) => Math.floor(x / CELL), raw = kept ? new Map<number, number>() : rawMap(root, CELL, part, minY); if (kept) for (let i = 0; i < kept.length; i += 3) raw.set(key(kept[i], kept[i + 1]), kept[i + 2] / 1e3);
   // lo más adelantado de la celda y sus vecinas: suaviza los pliegues de la ropa
   const full = (i: number, j: number) => { let z = -Infinity; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) z = Math.max(z, raw.get(key(i + a, j + b)) ?? -Infinity); return z; };
   const top = new Map<number, number>();

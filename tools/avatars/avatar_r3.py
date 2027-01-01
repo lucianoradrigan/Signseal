@@ -226,10 +226,19 @@ def agregar_mangas(g, P, W, F, U, D_, col, rel, quien):
     padre = next((n for n in j["nodes"] if yo in n.get("children", [])), None); (padre["children"] if padre else j["scenes"][0]["nodes"]).append(i)
 
 
+def heredado(quien):
+    """frente del tronco y grosor del antebrazo de los `_r2`, leídos por el mismo código de la app: la mano se aparta de la ropa lo mismo que en ellos (D-I8-79)"""
+    import json, shutil, subprocess, tempfile
+    raiz = MODELOS.parents[3]; nodo = shutil.which("node") or str(Path.home() / ".local/node/node-v24.21.0-linux-x64/bin/node")
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "r2.json"; subprocess.run([nodo, "tools/audit/cargador.mjs", "frente_r2.ts", str(f)], cwd=raiz, check=True, stdout=subprocess.DEVNULL); x = json.loads(f.read_text())[quien]
+    return {"signseal_frente": x["frente"], "signseal_antebrazo": x["antebrazo"]}
+
+
 def construir(quien, salida, sin=()):
     g = Glb(MODELOS / f"avatar_asl_{quien}_r2.glb"); hace = lambda p: p not in sin; print(f"{quien} → {salida}")
     if hace("mangas"): mangas(g, quien)
-    if hace("marca"): g.j["scenes"][g.j.get("scene", 0)].setdefault("extras", {})["signseal_brazos"] = 1
+    if hace("marca"): g.j["scenes"][g.j.get("scene", 0)].setdefault("extras", {}).update(signseal_brazos=1, **heredado(quien))
     g.guardar(salida); print("  triángulos", sum(g.j["accessors"][p["indices"]]["count"] // 3 for m in g.j["meshes"] for p in m["primitives"]), "·", round(Path(salida).stat().st_size / 1e6, 2), "MB")
 
 
