@@ -4,23 +4,11 @@
  *   ?activos=antes   los activos hasta D-I8-69, si están los dos en esta máquina; con cualquier otro valor vuelven los activos
  *   ?realismo=1      los de realismo (D-I8-72), con su luz y su movimiento: los pide la marca que llevan dentro; con cualquier otro valor vuelven los activos
  */
+import { aslParam } from "./aslParam";
 import { ASL_MODELS, ASL_PREVIOUS, ASL_REALISM } from "./playerPoses";
 
 export type AslModels = { readonly woman: string; readonly man: string };
-const KEYS = ["avatar", "model", "manobase", "activos", "realismo"] as const, KEY = (k: string) => `signseal.asl.${k}`;
-
-export function aslParam(k: (typeof KEYS)[number], search = location.search): string | null {
-  const u = new URLSearchParams(search);
-  try {
-    const av = u.get("avatar"), keep = (key: string, v: string | null) => (v === null ? sessionStorage.removeItem(KEY(key)) : sessionStorage.setItem(KEY(key), v));
-    if (av !== null) for (const key of KEYS) keep(key, key === "avatar" ? av : av === "asl" ? u.get(key) : null);
-    else {
-      if (u.has("activos")) keep("activos", u.get("activos") === "antes" ? "antes" : null);
-      if (u.has("realismo")) keep("realismo", u.get("realismo") === "1" ? "1" : null);
-    }
-    return sessionStorage.getItem(KEY(k));
-  } catch { return u.get(k); }
-}
+export { aslParam } from "./aslParam";
 
 const probes = new Map<string, Promise<boolean>>();
 /** ¿están los dos archivos? El servidor de desarrollo responde con la página de inicio cuando falta uno */

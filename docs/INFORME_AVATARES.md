@@ -31,7 +31,7 @@ Las 20 salen por sorteo entre las palabras en las que cambió el movimiento, no 
 | Recorrido de Man sobre el pecho (1,0 es el video) | 0,89 | 0,90 |
 | Señas de Man con recorrido corto (menos de 0,81) | 414 de 1 833 | 377 |
 | Barba de Man que asoma por la mano (GRASS, en píxeles) | 1 156 | 402 |
-| Codo | Se curvaba como una manguera | Dobla en la articulación (D-I8-74); en Man la mejora es menor |
+| Codo | Se curvaba como una manguera | Dobla y gira como un codo: en su plano, con la punta marcada y el antebrazo torcido a lo largo (D-I8-75) |
 | Arranque y freno | De golpe | Suaves; los cuadros de la seña no cambian |
 
 ## Un solo par de avatares
@@ -64,6 +64,8 @@ Las 20 salen por sorteo entre las palabras en las que cambió el movimiento, no 
 | Brazo que cuelga | 0 → 0 | 10 → 8 |
 | El video perdió la mano | 0 → 0 | 57 → 53 |
 | Pliegue de la manga visto por dentro | 0 → **47** | 0 → 0 |
+
+Esta tabla es anterior al codo nuevo (D-I8-75), que enseña además una esquirla de tela en unas 470 señas de Woman; sus cifras están en esa decisión.
 
 La última fila **empeora** en la cuenta, pero no a la vista. Miré esas 24 señas y GROUP RATES (la única nueva en el puño) de frente, a 45° y en el zoom, en su peor cuadro. La rayita oscura entre la manga y el hombro izquierdo sale igual en los avatares de hoy, y en el zoom no se ve. No se tocó.
 En 31 de Man «fuera» casi siempre es la mano que no seña, colgando junto al cuerpo. En Man, el tronco también se ve por dentro en 3 señas; antes, en 4; en Woman, en 2 020, igual que antes.

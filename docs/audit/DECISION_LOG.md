@@ -2334,6 +2334,19 @@ La persona lo vio en HELLO: el brazo se dobla como una manguera. Este codo estab
 4. **Descartado.** 4, 7 y 8 cm en total: a Man le sale un pico en la manga, y alisarla no lo quita. 10 cm por todos lados: el pliegue enseñaba el revés de la tela en 569 palabras de Woman y 173 de Man. 14 cm por detrás: en Man casi no se nota la mejora. Una punta añadida en el codo: más revés a la vista.
 5. **Resultado.** Fidelidad: 0 señas que se ven empiezan a fallar. Partes visibles: la condición **no se cumple al pie de la letra en Woman**. «Mano tapada por un brazo» pasa de 25 a 30 (hoy, 28) y «revés en el brazo», de 24 a 47; en Man, «dedo tapado» pasa de 51 a 53 (hoy, 53). Miré siete de esas señas de Woman (BREAKFAST, CRACKERS, CRICKET, FLAG DAY, HAPPY MOTHER'S DAY, TREE y CLOUD): las manos se ven igual y la línea del pliegue no se distingue. Se conserva por eso; decide la persona al votar.
 
+## D-I8-75 · El codo se mueve como un codo (2027-01-01)
+
+La persona lo vio en WHO con los avatares de realismo: la manga se deforma. Pidió el movimiento natural de un codo, con sus giros. Reemplaza el reparto de pesos de D-I8-74.
+
+1. **Causa.** Un codo dobla en un solo plano y el antebrazo se tuerce a lo largo. Aquí el doblez salía hasta 32° fuera de ese plano (p99) y toda la torsión (en WHO, 31 a 56°) ocurría en la articulación. Con 150° de doblez, dos huesos solos aplastan la manga. Lo mide `codo.ts`.
+2. **Cambio.** Tres huesos de apoyo por brazo (`UpperArmRoll`, `Elbow`, `LowerArmRoll`), que pone `avatar_r1.py` y mueve `bendElbows` (`controller.ts`): el brazo gira hasta que el plano del codo mira adonde va el antebrazo, el codo lleva la mitad del doblez y la torsión que queda entra poco a poco hasta la muñeca. Los huesos de siempre no cambian: las manos quedan en el mismo punto. Solo en los `_r2`, sin activar.
+3. **Condición, escrita antes de medir:** las manos no se mueven (menos de 0,1 mm); ninguna seña que se ve empieza a fallar frente a D-I8-74; las partes visibles no empeoran frente a D-I8-74, y el giro nuevo del brazo no cambia más de 25° entre dos cuadros.
+4. **Resultado.** Los `_r2` quedan con 8 cm a cada lado por detrás y 11 por dentro. Fidelidad: 0 señas empiezan a fallar. **La condición no se cumple entera:**
+   - **Giro entre cuadros:** unas 30 señas de 2 021 pasan de 25°; las peores, MOUNTAIN (113°), MUSTACHE (84°) y HOBBY (66°). En ellas el codo ya se movía de golpe (32 a 50°) y el apoyo lo amplifica. HOBBY, mirada cuadro a cuadro, se ve continua; las otras no se miraron.
+   - **Partes visibles** (todo el diccionario, con 8 y 5 cm): «revés en la manga» pasa de 3 a 469 palabras en Woman y de 0 a 68 en Man; «revés en el brazo» de Woman, de 47 a 78; «mano tapada por un brazo» de Man, de 19 a 23 (hoy, 25). Es un triángulo plegado junto a la cara interna del codo; en diez palabras miradas, del mismo tejido y casi sin verse. Con 11 cm por dentro desaparece en la muestra de Man (9 a 0, de 37 palabras) y en Woman sigue (24 a 26). La versión final solo se midió en esa muestra.
+5. **Descartado.** Limitar el giro a 40°: con el brazo tan doblado, lo que se frena en el brazo se duplica en el antebrazo (MOUNTAIN, 170°).
+6. De paso, `/?realismo=1` en la portada no se recordaba, porque la portada no carga el visor: ahora lo lee `main.tsx` (`lib/aslParam.ts`).
+
 ## D-SEN-05 · Text to ASL pasa a la sección Sentences (2026-12-31)
 
 Pedido de la persona: quitar «Coming soon», porque ya hay algo más acabado. `/sentences` muestra Text to ASL (`components/TextToAsl.tsx`) con la etiqueta «Draft» y el aviso de que nadie que domine ASL lo ha revisado. Las preguntas de la prueba y la prueba a ciegas de las cejas quedan solo en `/dev/sentences`. Sin los clips de esta máquina (versión pública), lo dice y ofrece Look up. Las señas `ia_…` y `lp_…` siguen sin entrar en Words ni Look up.

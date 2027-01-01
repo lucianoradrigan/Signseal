@@ -501,6 +501,26 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       moveHand(s, new THREE.Vector3(0, 0, x.dz), hq, 0); const ax = wpos(hd).sub(wpos(ua)).normalize(); rotW(ua, new THREE.Quaternion().setFromAxisAngle(ax, x.phi)); setWorldQ(hd, hq);
     }
   };
+  /**
+   * Codo (D-I8-75): los huesos de apoyo de los avatares de realismo (`codo`, en avatar_r1.py). Brazo, antebrazo y mano ya están en su sitio y no cambian; aquí se decide cómo los acompaña la manga.
+   * Un codo solo dobla en un plano, y el antebrazo se tuerce a lo largo, no en la articulación: el brazo gira sobre su eje hasta que ese plano mira adonde va el antebrazo (`from` a `full`: con
+   * el brazo casi recto el plano no se distingue), el codo lleva la mitad del
+   * doblez y la torsión que queda entra poco a poco hacia la muñeca
+   */
+  const ELBOW = { from: 15 * DEG, full: 60 * DEG };
+  const elbows = (["left", "right"] as Side[]).flatMap((s) => {
+    const ua = B(`${s}UpperArm`), la = B(`${s}LowerArm`), h = ["UpperArmRoll", "Elbow", "LowerArmRoll"].map((n) => root.getObjectByName(`${s}${n}`)); if (!ua || !la || h.some((x) => !x)) return [];
+    const axis = la.position.clone().normalize(), front = new THREE.Vector3(0, 0, 1).applyQuaternion(wquat(root)).applyQuaternion(rt.restW.get(`${s}UpperArm`)!.clone().invert());
+    front.addScaledVector(axis, -front.dot(axis)).normalize(); return [{ la, h: h as THREE.Object3D[], rest: rt.restLocal.get(`${s}LowerArm`)!.clone(), axis, front, side: axis.clone().cross(front) }];
+  });
+  const bendElbows = () => {
+    for (const e of elbows) {
+      const d = e.axis.clone().applyQuaternion(e.la.quaternion.clone().multiply(e.rest.clone().invert())), bend = clamp((d.angleTo(e.axis) - ELBOW.from) / (ELBOW.full - ELBOW.from), 0, 1);
+      const roll = new THREE.Quaternion().setFromAxisAngle(e.axis, Math.atan2(d.dot(e.side), d.dot(e.front)) * bend * bend * (3 - 2 * bend));
+      const fold = new THREE.Quaternion().setFromUnitVectors(e.axis, d.applyQuaternion(roll.clone().invert()));
+      e.h[0].quaternion.copy(roll); e.h[1].quaternion.copy(roll).multiply(new THREE.Quaternion().slerp(fold, 0.5)).multiply(e.rest); e.h[2].quaternion.copy(roll).multiply(fold).multiply(e.rest);
+    }
+  };
   const reachDbg: Record<Side, { dx: number; cTip?: number[]; gTip?: number[] | null; lift?: number } | null> = { left: null, right: null };
   const reach = (pose: RigPose) => {
     if (!reachOn) return;
@@ -812,6 +832,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       if (base?.dom) { root.updateMatrixWorld(true); const ds: Side = base.side === "left" ? "right" : "left", t_ = tip(ds, base.dom.finger), w_ = B(`${ds}Hand`); const nw = t_ && w_ ? t_.sub(wpos(w_)) : null;
         // suavizado: la muñeca se corrige con lo que midió la mano en el frame anterior; sin filtro, el lazo oscila
         domOff = nw && domOff && nw.distanceTo(domOff) < 0.25 ? domOff.lerp(nw, 0.15) : nw; } else domOff = null;
+      bendElbows();
       // 3. marcadores no manuales: cabeza
       const hb = B("head");
       if (hb) {

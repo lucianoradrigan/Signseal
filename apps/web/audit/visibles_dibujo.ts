@@ -23,7 +23,7 @@ const material = () => new THREE.ShaderMaterial({ side: THREE.DoubleSide, toneMa
   fragmentShader: `flat varying float vP; void main() { gl_FragColor = vec4(vP / 255.0, gl_FrontFacing ? 0.0 : 1.0, 0.0, 1.0); }` });
 const clase = (n: string): number => {
   const l = n.startsWith("left") ? 0 : n.startsWith("right") ? 1 : -1, r = n.replace(/^(left|right)/, "");
-  if (l >= 0) { if (r === "UpperArm") return 22 + 2 * l; if (r === "LowerArm") return 23 + 2 * l; const d = DEDOS.findIndex((x) => r.startsWith(x)); if (d >= 0) return 2 + d + 6 * l; if (r === "Hand") return 1 + 6 * l; }
+  if (l >= 0) { if (r.startsWith("UpperArm")) return 22 + 2 * l; if (r.startsWith("LowerArm") || r === "Elbow") return 23 + 2 * l; const d = DEDOS.findIndex((x) => r.startsWith(x)); if (d >= 0) return 2 + d + 6 * l; if (r === "Hand") return 1 + 6 * l; }
   return /^(head|jaw|leftEye|rightEye)$/.test(n) ? 21 : 20;
 };
 interface Listo { escena: THREE.Scene; manos: THREE.Object3D[]; todas: THREE.Mesh[]; destino: THREE.WebGLRenderTarget; px: Uint8Array }

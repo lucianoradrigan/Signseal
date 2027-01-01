@@ -61,6 +61,15 @@ class Glb:
     def nodo(self, nombre):
         return next(n for n in self.j["nodes"] if n.get("name") == nombre)
 
+    def hueso_igual(self, nombre, como, padre):
+        """añade un hueso en el mismo lugar y con el mismo reposo que `como`, colgado de `padre` (que es `como` o su padre); devuelve su índice en la piel"""
+        N, sk, c, p = self.j["nodes"], self.j["skins"][0], self.nodo(como), self.nodo(padre); assert len(self.j["skins"]) == 1 and nombre not in self.idx
+        n = {"name": nombre} if como == padre else {"name": nombre, **{k: c[k] for k in ("translation", "rotation", "scale") if k in c}}
+        N.append(n); p.setdefault("children", []).append(len(N) - 1); sk["joints"].append(len(N) - 1)
+        ib = self.leer(sk["inverseBindMatrices"]); self.poner(sk["inverseBindMatrices"], np.r_[ib, ib[[self.idx[como]]]])
+        self.idx[nombre] = len(self.huesos); self.huesos.append(nombre); self.cabeza[nombre] = self.cabeza[como]
+        return self.idx[nombre]
+
     def prim(self, malla, k=0):
         return self.j["meshes"][self.nodo(malla)["mesh"]]["primitives"][k]
 

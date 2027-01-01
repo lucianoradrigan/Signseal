@@ -21,3 +21,8 @@ test("?realismo=1 enseña los nuevos y se recuerda; sin él, los de hoy", async 
   await page.goto("/look-up?q=mother"); await expect.poll(() => glb.length, { timeout: 60_000 }).toBeGreaterThan(0); expect(glb.every((u) => u.includes("_i8"))).toBe(true);
   glb.length = 0; await page.goto("/look-up?q=mother&realismo=1"); await expect.poll(() => glb.some((u) => u.includes("_r2")), { timeout: 60_000 }).toBe(true); expect(glb.every((u) => u.includes("_r2"))).toBe(true);
 });
+test("?realismo=1 en la portada también se recuerda al entrar en Words", async ({ page, request }) => {
+  test.skip(!(await nuevos(request)), "sin los GLB de realismo en esta máquina"); test.setTimeout(120_000); const glb: string[] = []; page.on("request", (r) => { if (/avatar_asl_\w+\.glb/.test(r.url()) && r.method() === "GET") glb.push(r.url()); });
+  await page.goto("/?realismo=1"); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await page.goto("/words?c=question-words&w=LP:who");
+  await expect.poll(() => glb.length, { timeout: 60_000 }).toBeGreaterThan(0); expect(glb.every((u) => u.includes("_r2"))).toBe(true);
+});
