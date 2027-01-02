@@ -21,3 +21,10 @@ test("sin los clips de las oraciones lo dice y ofrece Look up", async ({ page })
   await page.route("**/avatars/private/sentences/index.json", (r) => r.fulfill({ status: 404 })); await page.goto("/sentences");
   await expect(page.getByTestId("no-takes")).toContainText("not included in this version"); await page.getByRole("link", { name: "See a phrase word by word" }).click(); await expect(page).toHaveURL(/look-up/);
 });
+
+/** docs/REVISION_ASL.md enlaza cada oración así (D-I8-89) */
+test("?text= abre la página con esa oración", async ({ page, request }) => {
+  test.skip(!/json/.test((await request.get("/avatars/private/sentences/index.json")).headers()["content-type"] ?? ""), "necesita los clips de esta máquina");
+  await page.goto(`/sentences?text=${encodeURIComponent("I don't like coffee.")}`); await expect(page.getByTestId("sentence-input")).toHaveValue("I don't like coffee.");
+  await expect.poll(async () => (await page.getByTestId("gloss").locator("li").allTextContents()).join(" ")).toMatch(/NOT LIKE COFFEE$/);
+});
