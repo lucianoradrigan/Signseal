@@ -1,6 +1,6 @@
 # Informe de la noche del 2 de enero de 2027
 
-De 01:49 a 07:56. Nada se activó, se subió ni cambió de estado. Todo está en dos ramas locales: `avatares-r4` (los `_r4b`) y `noche-revision` (lo demás).
+De 01:49 a 07:51. Nada se activó, se subió ni cambió de estado. Todo está en dos ramas locales: `avatares-r4` (los `_r4b`) y `noche-revision` (lo demás).
 
 ## Qué mejoró
 
