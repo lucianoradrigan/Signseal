@@ -5,14 +5,14 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { cargarAvatar } from "../../audit/avatar";
 import { cargarCatalogo, palabra } from "../../audit/catalogo";
-import { ASL_MODELS } from "../lib/playerPoses";
 import { trunkFront } from "./trunk";
 
 /** El antebrazo no desaparece dentro del cuerpo (D-I8-70). Con los avatares y los clips privados; sin ellos se omite. */
-const PUB = path.resolve(__dirname, "../../public"), hay = existsSync(path.join(PUB, ASL_MODELS.man)) && existsSync(path.join(PUB, "avatars/private/i8/activos.json"));
+const T16 = { woman: "models/avatar_asl_mujer_i8.glb", man: "models/avatar_asl_hombre_i8.glb" };   // los de después llevan el plan de brazos
+const PUB = path.resolve(__dirname, "../../public"), hay = existsSync(path.join(PUB, T16.man)) && existsSync(path.join(PUB, "avatars/private/i8/activos.json"));
 describe.skipIf(!hay)("antebrazos delante de la ropa", () => {
   it.each(["woman", "man"] as const)("SON y CANOEING, %s: tapado sin el arreglo, a la vista con él, y la mano avanza menos de 15 cm", async (q) => {
-    const cat = await cargarCatalogo(), av = await cargarAvatar(path.join(PUB, ASL_MODELS[q])), w = (b: string) => av.model.bones.get(b)!.getWorldPosition(new THREE.Vector3()), front = trunkFront(av.root, av.model.bones.get("chest")!), R = av.ctl.forearmSize;
+    const cat = await cargarCatalogo(), av = await cargarAvatar(path.join(PUB, T16[q])), w = (b: string) => av.model.bones.get(b)!.getWorldPosition(new THREE.Vector3()), front = trunkFront(av.root, av.model.bones.get("chest")!), R = av.ctl.forearmSize;
     expect(R.left).toBeGreaterThan(0.03); expect(R.left).toBeLessThan(0.07);
     for (const g of ["son", "canoeing"]) {
       const a = await palabra(cat, cat.signs.find((s) => s.glosa === g)!), hondo = [0, 0], W: THREE.Vector3[][] = [[], []];

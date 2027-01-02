@@ -33,7 +33,7 @@ export const avatarOf = (s: PlayerSeen | null): AvatarId | null => (s?.glb && (s
 /** qué avatar se ve, por su archivo, para decirlo siempre en la página (D-I8-89) */
 export const signerOf = (url: string): { set: string; file: string } => {
   const file = url.split("/").pop()!.split("?")[0], v = /_(i8|r\d\w*)\.glb$/.exec(file)?.[1];
-  return { file, set: !/^avatar_asl_/.test(file) ? "Public" : v === "i8" ? "Measured" : v === "r3" ? "App" : v ? `Draft ${v}` : "Older" };
+  return { file, set: !/^avatar_asl_/.test(file) ? "Public" : v === "r4b" ? "App" : v === "r3" ? "Previous" : v ? `Older ${v}` : "Older" };
 };
 export interface Frames { from: number; to: number }
 /** en pausa, el cuadro que se ve; en marcha, la seña entera */

@@ -19,7 +19,7 @@ test.beforeEach(async ({ page, request, avatars }) => {
   test.info().annotations.push({ type: "glb-ajeno", description: "lo comprueba afterEach" });
   glb = new Set(); page.on("request", (r) => { const u = new URL(r.url()).pathname; if (r.method() === "GET" && u.endsWith(".glb")) glb.add(u); });
 });
-test.afterEach(() => { expect([...glb].filter((u) => !/^\/models\/avatar_asl_(mujer|hombre)_r3\.glb$/.test(u))).toEqual([]); });
+test.afterEach(() => { expect([...glb].filter((u) => !/^\/models\/avatar_asl_(mujer|hombre)_r4b\.glb$/.test(u))).toEqual([]); });
 
 test("las seis oraciones: estados, glosa y palabra en curso según el cuadro", async ({ page }) => {
   test.slow(); const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));

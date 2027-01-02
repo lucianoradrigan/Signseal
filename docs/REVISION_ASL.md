@@ -6,9 +6,9 @@ Son 100 señas y 20 oraciones. Están en orden: primero las que más se usan y m
 
 1. Abre SignSeal (`pnpm dev`) y entra al enlace de cada fila. Mira a Woman y a Man.
 2. Contesta la pregunta con sí, no o "depende". Si está mal, di qué cambiarías.
-3. Para dejarlo guardado, usa `/review` (guía en `docs/GUIA_SUPERVISION.md`). Ahora deja elegir los avatares:
-   - **App signers:** los que ve cualquiera en la app. Aquí se pueden pedir correcciones.
-   - **Measured signers:** los que mide el banco. Solo aquí se puede aprobar.
+3. Para dejarlo guardado, usa `/review` (guía en `docs/GUIA_SUPERVISION.md`). Deja elegir los avatares:
+   - **App signers:** los que ve cualquiera en la app. Aquí se aprueba o se pide una corrección.
+   - **Previous signers:** los de antes, para comparar. Aquí solo se pide una corrección.
    - La página dice siempre cuáles se ven.
 
 **El estado** viene de medidas automáticas. *Roja*: alguna falló. *Amarilla*: ninguna falló, pero nadie la ha confirmado.

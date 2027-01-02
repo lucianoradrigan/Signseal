@@ -48,8 +48,8 @@ export const savedKey = () => sessionStorage.getItem(KEY) ?? "";
 export const savedWho = () => { const w = read<Pick<Session, "author" | "fluent">>(localStorage, WHO); return w && AUTHOR.test(w.author) && typeof w.fluent === "boolean" ? w : null; };
 export const saveSession = (s: Session) => { sessionStorage.setItem(KEY, s.key); localStorage.setItem(WHO, JSON.stringify({ author: s.author, fluent: s.fluent })); };
 export const forgetKey = () => sessionStorage.removeItem(KEY);
-export type Signers = "measured" | "active";
+export type Signers = "active" | "previous";
 /** dónde quedó, para seguir la próxima vez */
-export interface Place { kind: ReviewItem["kind"]; id?: string; filter: string; shortcuts: boolean; /** qué avatares se miran: los que mide el banco, o los que enseña la app (D-I8-89) */ signers: Signers }
+export interface Place { kind: ReviewItem["kind"]; id?: string; filter: string; shortcuts: boolean; /** qué avatares se miran: los activos, que son los que mide el banco, o los de antes (D-I8-92) */ signers: Signers }
 export const savedPlace = (): Partial<Place> => read<Partial<Place>>(localStorage, PLACE) ?? {};
 export const savePlace = (p: Partial<Place>) => localStorage.setItem(PLACE, JSON.stringify({ ...savedPlace(), ...p }));

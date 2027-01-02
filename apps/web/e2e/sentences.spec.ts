@@ -13,7 +13,7 @@ test("Sentences enseña Text to ASL, sin «Coming soon» ni las preguntas de la 
   for (const t of ["answers", "blind"]) await expect(page.getByTestId(t)).toHaveCount(0);
   await quieta(page); expect((await new AxeBuilder({ page }).include('[data-testid="text-to-asl"]').analyze()).violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 }); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  if (avatars === "activos") expect(glb.filter((u) => !/\/models\/avatar_asl_(mujer|hombre)_r3\.glb$/.test(u))).toEqual([]);
+  if (avatars === "activos") expect(glb.filter((u) => !/\/models\/avatar_asl_(mujer|hombre)_r4b\.glb$/.test(u))).toEqual([]);
   expect(errors).toEqual([]);
 });
 

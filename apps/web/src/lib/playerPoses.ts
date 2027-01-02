@@ -38,18 +38,20 @@ export interface PlayerClip {
   /** contacto entre las manos de cada cuadro de `frames`, si el clip lo trae (T12) */
   hands?: (HandTouch | null)[];
 }
-/** los de T16 (D-I8-69): activos hasta D-I8-76, y todavía si faltan los `_r2` y los `_r3`. Son los que miden el banco y las aprobaciones de /review */
+/** los de T16 (D-I8-69): activos hasta D-I8-76, y todavía si faltan los de después; se ven con `?realismo=0` */
 export const ASL_MODELS = { woman: "/models/avatar_asl_mujer_i8.glb", man: "/models/avatar_asl_hombre_i8.glb" } as const;
 /** los de antes de D-I8-69: se ven con `?activos=antes`, para comparar o volver atrás */
 export const ASL_PREVIOUS = { woman: "/models/avatar_asl_mujer.glb", man: "/models/avatar_asl_hombre.glb" } as const;
-/** avatares de realismo (D-I8-72): activos entre D-I8-76 y D-I8-83, y todavía si faltan los `_r3`; se ven con `?realismo=2` */
+/** avatares de realismo (D-I8-72): activos entre D-I8-76 y D-I8-83, y todavía si faltan los de después; se ven con `?realismo=2` */
 export const ASL_REALISM = { woman: "/models/avatar_asl_mujer_r2.glb", man: "/models/avatar_asl_hombre_r2.glb" } as const;
-/** brazos articulados y cruces (rutina R3): los activos desde que la persona lo pidió (D-I8-83) */
+/** brazos articulados y cruces (rutina R3): activos entre D-I8-83 y D-I8-91; se ven con `?realismo=3` */
 export const ASL_ARMS = { woman: "/models/avatar_asl_mujer_r3.glb", man: "/models/avatar_asl_hombre_r3.glb" } as const;
 /** codo y hombro de Woman, y mangas que ceden donde chocan (D-I8-86): sin activar, solo con `?realismo=4` */
 export const ASL_SLEEVES = { woman: "/models/avatar_asl_mujer_r4.glb", man: "/models/avatar_asl_hombre_r4.glb" } as const;
-/** los `_r4` con sus retrocesos corregidos (D-I8-87): sin activar, solo con `?realismo=4b` */
+/** los `_r4` con sus retrocesos corregidos (D-I8-87): los activos desde que la persona lo pidió (D-I8-91) */
 export const ASL_SLEEVES_B = { woman: "/models/avatar_asl_mujer_r4b.glb", man: "/models/avatar_asl_hombre_r4b.glb" } as const;
+/** los que enseña la app, los que mide el banco y los que se aprueban en /review: los mismos (D-I8-91 y D-I8-92) */
+export const ASL_ACTIVE = ASL_SLEEVES_B;
 /** cuadros de transición entre clips, si el reproductor no recibe otros */
 export const TRANS = 8;
 

@@ -7,30 +7,34 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { trunkTravel, type RigPose } from "@signseal/asl-core";
 import { addAslLights, applyRealism, lowestHand } from "@/avatar/scene";
 import { avatarVotes, tally } from "../../avatarVotes";
-import { ASL_ARMS, ASL_MODELS, ASL_REALISM, ASL_SLEEVES, ASL_SLEEVES_B, softJoin } from "./playerPoses";
+import { ASL_ACTIVE, ASL_ARMS, ASL_MODELS, ASL_REALISM, ASL_SLEEVES, softJoin } from "./playerPoses";
 
 const giro = (g: number): RigPose => { const a = (g * Math.PI) / 360; return { rot: [[Math.sin(a), 0, 0, Math.cos(a)], [0, 0, 0, 1]], root: [0, 0, 0], face: {} } as unknown as RigPose; };
 const raiz = (extras: object) => { const r = new THREE.Group(); Object.assign(r.userData, extras); return r; };
 
-describe("avatares de realismo: los `_r3` son los activos desde D-I8-83", () => {
+describe("avatares de realismo: los `_r4b` son los activos desde D-I8-91", () => {
   afterEach(() => vi.unstubAllGlobals());
   it("las oraciones usan el mismo par, y sus copias con ?realismo=0", async () => {
-    for (const [url, par] of [["/dev/sentences", "_r3"], ["/dev/sentences?realismo=2", "_r2"], ["/dev/sentences?realismo=0", "_piloto"]]) { const m = new Map<string, string>(); vi.resetModules(); vi.stubGlobal("location", new URL(url, "http://localhost")); vi.stubGlobal("sessionStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }); expect(Object.values((await import("./pilot")).pilotSigners()).every((u) => u.includes(par))).toBe(true); }
+    for (const [url, par] of [["/dev/sentences", "_r4b"], ["/dev/sentences?realismo=3", "_r3"], ["/dev/sentences?realismo=2", "_r2"], ["/dev/sentences?realismo=0", "_piloto"]]) { const m = new Map<string, string>(); vi.resetModules(); vi.stubGlobal("location", new URL(url, "http://localhost")); vi.stubGlobal("sessionStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }); expect(Object.values((await import("./pilot")).pilotSigners()).every((u) => u.includes(par))).toBe(true); }
   });
-  const elegir = async (url: string, hay = /_r[23]/) => {
+  const elegir = async (url: string, hay = /_r(2|3|4b?)\.glb/) => {
     const m = new Map<string, string>(); vi.resetModules(); vi.stubGlobal("location", new URL(url, "http://localhost")); vi.stubGlobal("sessionStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
     vi.stubGlobal("fetch", vi.fn((u: string) => Promise.resolve(new Response("", { headers: { "content-type": hay.test(u) || !/_r[234]/.test(u) ? "model/gltf-binary" : "text/html" } }))));
     return (await import("./aslModels")).chooseModels();
   };
-  it("sin parámetro, los `_r3`; con ?realismo=2, los `_r2`, y con ?realismo=0, los de T16, y se dice; si faltan, los anteriores que haya", async () => {
-    for (const u of ["/words", "/words?realismo=1", "/words?realismo=3"]) expect(await elegir(u)).toEqual({ models: ASL_ARMS, preview: null });
+  it("sin parámetro, los `_r4b`; con ?realismo=3, 2 y 0, los de antes, y se dice; si faltan, los anteriores que haya", async () => {
+    for (const u of ["/words", "/words?realismo=1", "/words?realismo=4b"]) expect(await elegir(u)).toEqual({ models: ASL_ACTIVE, preview: null });
+    expect(await elegir("/words?realismo=3")).toEqual({ models: ASL_ARMS, preview: "shown" });
     expect(await elegir("/words?realismo=2")).toEqual({ models: ASL_REALISM, preview: "shown" });
     expect(await elegir("/words?realismo=0")).toEqual({ models: ASL_MODELS, preview: "shown" });
-    // los `_r4` no están activos: solo con ?realismo=4, y si faltan se dice y quedan los de hoy
-    expect(await elegir("/words?realismo=4b", /_r[234]/)).toEqual({ models: ASL_SLEEVES_B, preview: "shown" }); expect(await elegir("/words?realismo=4b")).toEqual({ models: ASL_ARMS, preview: "missing" });
-    expect(await elegir("/words?realismo=4", /_r[234]/)).toEqual({ models: ASL_SLEEVES, preview: "shown" }); expect(await elegir("/words", /_r[234]/)).toEqual({ models: ASL_ARMS, preview: null }); expect(await elegir("/words?realismo=4")).toEqual({ models: ASL_ARMS, preview: "missing" });
-    expect(await elegir("/words", /_r2/)).toEqual({ models: ASL_REALISM, preview: null });
-    expect(await elegir("/words", /^$/)).toEqual({ models: ASL_MODELS, preview: null }); expect(await elegir("/words?realismo=2", /_r3/)).toEqual({ models: ASL_MODELS, preview: "missing" });
+    // los `_r4` nunca se activaron: solo con ?realismo=4
+    expect(await elegir("/words?realismo=4")).toEqual({ models: ASL_SLEEVES, preview: "shown" });
+    // lo que se pidió no está: quedan los de hoy, y se dice
+    expect(await elegir("/words?realismo=3", /_r4b/)).toEqual({ models: ASL_ACTIVE, preview: "missing" }); expect(await elegir("/words?realismo=4", /_r(3|4b)/)).toEqual({ models: ASL_ACTIVE, preview: "missing" });
+    expect(await elegir("/words?realismo=2", /_r(3|4b)/)).toEqual({ models: ASL_MODELS, preview: "missing" });
+    // faltan los activos: los anteriores que haya, del más nuevo al más viejo, y no es una vista previa
+    expect(await elegir("/words", /_r[23]/)).toEqual({ models: ASL_ARMS, preview: null }); expect(await elegir("/words", /_r2/)).toEqual({ models: ASL_REALISM, preview: null });
+    expect(await elegir("/words", /^$/)).toEqual({ models: ASL_MODELS, preview: null });
   });
   it("sin la marca del GLB no hay sombra ni cambia la luz; con ella, una sola luz la da y las manos no la reciben", () => {
     const r = { shadowMap: { enabled: false }, capabilities: { getMaxAnisotropy: () => 16 } } as unknown as THREE.WebGLRenderer, g = addAslLights(new THREE.Scene()), foto = () => g.children.map((l) => [(l as THREE.Light).intensity, l.castShadow]), antes = foto();

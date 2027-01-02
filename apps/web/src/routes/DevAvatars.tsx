@@ -1,6 +1,6 @@
 /**
  * /dev/avatares (solo en desarrollo y fuera del menú; D-I8-72): los avatares de hoy y los de realismo, lado a lado, al azar y sin decir cuál es cuál, con el video de la
- * seña. La tanda es la de la rutina R3 (los activos contra los `_r3`); con `?tanda=1`, la primera (los de T16 contra los activos). Con `?comparar=r4&word=…&avatar=woman|man`, los `_r3` y los `_r4` (D-I8-86) rotulados y sin votar. Un solo reloj para los tres. El voto se añade a un archivo local; ahí sí queda escrito qué lado era cada uno.
+ * seña. La tanda es la de la rutina R3 (los `_r2` contra los `_r3`); con `?tanda=1`, la primera (los de T16 contra los `_r2`). Con `?comparar=r4&word=…&avatar=woman|man`, los `_r3` y los `_r4` (D-I8-86) rotulados y sin votar. Un solo reloj para los tres. El voto se añade a un archivo local; ahí sí queda escrito qué lado era cada uno.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -60,7 +60,7 @@ const ASKED = ["grapes", "laundry room", "penalty", "hug", "bat", "stage", "rock
 const pick = <T,>(name: string, all: readonly T[], now: T, set: (x: T) => void, text: (x: T) => string) => <div className={GROUP} role="group" aria-label={name}>{all.map((x) => <button key={String(x)} type="button" className={segment(x === now)} aria-pressed={x === now} onClick={() => set(x)}>{text(x)}</button>)}</div>;
 /** `_r3` y los nuevos (`?comparar=r4` o `r4b`; `todos`, los tres), rotulados, con el video al lado */
 function Compare({ which }: { which: string }) {
-  const shown = [["r3 (current)", ASL_ARMS], ...(which !== "r4b" ? [["r4 (new)", ASL_SLEEVES]] : []), ...(which !== "r4" ? [["r4b (new)", ASL_SLEEVES_B]] : [])] as [string, Record<Who, string>][];
+  const shown = [["r3 (previous)", ASL_ARMS], ...(which !== "r4b" ? [["r4 (draft)", ASL_SLEEVES]] : []), ...(which !== "r4" ? [["r4b (current)", ASL_SLEEVES_B]] : [])] as [string, Record<Who, string>][];
   const q = new URLSearchParams(location.search), plat = usePlatformSigns(), lib = useQuery({ queryKey: ["clip-lib"], queryFn: loadClipLib, staleTime: Infinity }).data;
   const [word, setWord] = useState((q.get("word") ?? ASKED[0]).toLowerCase()), [who, setWho] = useState<Who>(q.get("avatar") === "man" ? "man" : "woman"), [speed, setSpeed] = useState(0.5), [playing, setPlaying] = useState(true), [look, setLook] = useState<Look>("body"), [angle, setAngle] = useState(0), clock = useRef<Shared>({ t: 0, playing: true, speed: 0.5, look: "body", angle: 0, seq: null, soft: null }), draw = useRef<DrawVideo | null>(null), bar = useRef<HTMLInputElement>(null);
   const data = useQuery({ queryKey: ["dev-compare", word], enabled: !!plat && !!lib, staleTime: Infinity, retry: false, queryFn: async () => { const sign = plat!.all.find((s) => s.glosa.toLowerCase() === word); if (!sign) throw new Error(`"${word}" is not in the dictionary`); const clips = [await signClip(sign, plat!.byId.get(sign.sign_id), "")], soft = buildSequence(clips, lib!, undefined, undefined, true); return { soft, reference: await findReference(soft, clips, lib!) }; } });
@@ -68,7 +68,7 @@ function Compare({ which }: { which: string }) {
   useEffect(() => { const u = new URL(location.href); u.searchParams.set("word", word); u.searchParams.set("avatar", who); history.replaceState(history.state, "", u); }, [word, who]);
   useEffect(() => { let raf = 0, last = performance.now(); const tick = (now: number) => { raf = requestAnimationFrame(tick); const s = clock.current, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)), n = s.soft?.poses.length ?? 0; last = now; if (!n) return; if (s.playing) s.t = (s.t + dt * FPS * s.speed) % Math.max(1, n - 1); draw.current?.(s.t, false); if (bar.current) bar.current.value = String(s.t / Math.max(1, n - 1)); }; raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, []);
   return <div className="space-y-4" data-testid="dev-compare" data-word={word} data-frames={data.data?.soft.poses.length ?? 0}>
-    <h1 className="text-2xl font-bold text-brand-950">Current signer and the new one: {word}</h1>
+    <h1 className="text-2xl font-bold text-brand-950">Previous signer and the current one: {word}</h1>
     <label className="block text-sm font-semibold text-ink">Sign <select value={word} onChange={(e) => setWord(e.target.value)} className="ml-2 rounded-xl border border-line bg-white px-3 py-2 font-normal">{[...new Set([word, ...ASKED])].map((w) => <option key={w}>{w}</option>)}</select></label>
     {data.error && <Notice tone="amber">{data.error instanceof Error ? data.error.message : "This sign could not load."}</Notice>}
     <div className={`grid gap-4 md:grid-cols-2 2xl:-mx-40 ${shown.length > 2 ? "2xl:grid-cols-4" : "2xl:grid-cols-3"}`}>{shown.map(([label, set]) => <Signer key={label + who} after url={set[who]} who={who} clock={clock} label={label} />)}<div>{data.data?.reference ? <ReferenceVideo reference={data.data.reference} draw={draw} /> : data.data && <Notice tone="amber">There is no reference video for this sign on this computer.</Notice>}</div></div>
