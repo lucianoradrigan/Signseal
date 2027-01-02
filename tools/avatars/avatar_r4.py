@@ -1,6 +1,8 @@
 """Avatares `_r4` (D-I8-86): parte de los `_r3` y escribe `avatar_asl_{mujer,hombre}_r4.glb`. No toca ninguno de los anteriores. Sin activar: la página solo los pide con `?realismo=4`.
 
-  /home/seven/asl/.venv/bin/python tools/avatars/avatar_r4.py [mujer|hombre] [--sin paso,paso] [--salida /ruta/prueba.glb]
+  /home/seven/asl/.venv/bin/python tools/avatars/avatar_r4.py [mujer|hombre] [--b] [--sin paso,paso] [--salida /ruta/prueba.glb]
+
+--b escribe los `_r4b` (D-I8-87): la misma malla con la marca 2; la página solo los pide con `?realismo=4b`.
 
 Pasos (--sin los apaga):
   hombro    solo Woman. El borde cortado del hombro tenía otros pesos que la manga que lleva debajo: al mover el brazo se levantaba con picos. Cerca del corte toma los pesos y el sitio de la manga
@@ -74,18 +76,18 @@ def codo(g, quien):
     o = io.BytesIO(); Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)).save(o, "JPEG", quality=90, subsampling=2, optimize=True); g.trozos[g.j["images"][g.j["textures"][i]["source"]]["bufferView"]] = o.getvalue()
 
 
-def construir(quien, salida, sin=()):
+def construir(quien, salida, sin=(), marca=1):
     g = Glb(MODELOS / f"avatar_asl_{quien}_r3.glb"); print(f"{quien} → {salida}")
     for p, f in (("hombro", hombro), ("pelo", pelo), ("codo", codo)):
         if quien == "mujer" and p not in sin: f(g, quien)
-    if "marca" not in sin: g.j["scenes"][g.j.get("scene", 0)].setdefault("extras", {})["signseal_mangas"] = 1
+    if "marca" not in sin: g.j["scenes"][g.j.get("scene", 0)].setdefault("extras", {})["signseal_mangas"] = marca
     salida = Path(salida); salida.unlink(missing_ok=True); g.guardar(salida); print("  ", round(salida.stat().st_size / 1e6, 2), "MB")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("quien", nargs="?", choices=["mujer", "hombre"]); ap.add_argument("--sin", default=""); ap.add_argument("--salida")
+    ap.add_argument("quien", nargs="?", choices=["mujer", "hombre"]); ap.add_argument("--b", action="store_true"); ap.add_argument("--sin", default=""); ap.add_argument("--salida")
     A = ap.parse_args(); sin = [x for x in A.sin.split(",") if x]; assert set(sin) <= set(PASOS), f"pasos: {PASOS}"
     for q in [A.quien] if A.quien else ["mujer", "hombre"]:
-        s = Path(A.salida) if A.salida else MODELOS / f"avatar_asl_{q}_r4.glb"; assert s.name.endswith("_r4.glb") or MODELOS not in s.resolve().parents, "en models/ solo se escriben los *_r4.glb"
-        construir(q, s, sin)
+        s = Path(A.salida) if A.salida else MODELOS / f"avatar_asl_{q}_r4{'b' if A.b else ''}.glb"; assert s.name.endswith("_r4b.glb" if A.b else "_r4.glb") or MODELOS not in s.resolve().parents, "en models/ solo se escriben los *_r4.glb"
+        construir(q, s, sin, 2 if A.b else 1)

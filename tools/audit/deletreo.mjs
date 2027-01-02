@@ -12,7 +12,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 const RAIZ = path.resolve(import.meta.dirname, "../.."), correr = promisify(execFile), args = process.argv.slice(2);
-const ANTES = process.env.SIGNSEAL_AVATARES === "antes", I8 = ANTES ? "" : /^r[234]$/.test(process.env.SIGNSEAL_AVATARES ?? "") ? `_${process.env.SIGNSEAL_AVATARES}` : "_i8";
+const ANTES = process.env.SIGNSEAL_AVATARES === "antes", I8 = ANTES ? "" : /^r([234]|4b)$/.test(process.env.SIGNSEAL_AVATARES ?? "") ? `_${process.env.SIGNSEAL_AVATARES}` : "_i8";
 const lista = args.includes("--palabras") ? args[args.indexOf("--palabras") + 1].toUpperCase() : "";
 const LIM = { buenos: 3, salto: 0.5, ritmo: 0.05, doble: 0.25, reflejo: 5 }, ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const tmp = mkdtempSync(path.join(tmpdir(), "signseal-deletreo-")), max = (x) => Math.max(...x), min = (x) => Math.min(...x);

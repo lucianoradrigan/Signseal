@@ -10,6 +10,8 @@ import * as THREE from "three";
 type Side = "left" | "right";
 /** `air`: hueco entre las dos telas (m); `hand`: el que queda con la piel; `thin`: lo más que se aplasta, en partes de su grosor; `cuff`: lo mismo junto a la muñeca, que no cede; `soft`: en cuántos metros recupera la tela su forma alrededor del golpe; `edge`: y junto a lo que no cede; `reach`: a qué distancia de los ejes se empieza a mirar (m) */
 export const SQUASH = { air: 0.0015, hand: 0.002, thin: 0.3, cuff: 0.5, soft: 0.045, edge: 0.025, reach: 0.17 } as const;
+/** lo que cambia en los `_r4b` (D-I8-87): `lean`, cuánto más cede la manga que va detrás; `deep`, con cuántos metros de diferencia entre los dos ejes ya va claramente detrás; `bite`, lo más que una mano hunde la tela, en partes de su distancia al eje; si la mano pasa por detrás de la manga, nada: la manga la tapa */
+export const GENTLE = { lean: 0.35, deep: 0.03, bite: 0.55 } as const;
 /** un tramo con radio distinto en cada punta */
 export interface Limb { a: THREE.Vector3; b: THREE.Vector3; ra: number; rb: number }
 const near = { u: 0, d: 0 };
@@ -28,14 +30,14 @@ export function ratio(arm: Limb[], x: number, y: number, z: number) {
  */
 const NU = 48, NA = 48, TAU = 2 * Math.PI;
 export class Skin {
-  readonly r = new Float32Array(2 * NU * NA); any = false; private e = [0, 1].map(() => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]); private len = [1, 1]; private arm: Limb[] = []; private w = new THREE.Vector3();
+  readonly r = new Float32Array(2 * NU * NA); any = false; /** 0 a 1, por tramo: la mano pasa por detrás de la manga, vista desde la cámara */ readonly behind = [0, 0]; private e = [0, 1].map(() => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]); private len = [1, 1]; private arm: Limb[] = []; private w = new THREE.Vector3();
   reset(arm: Limb[]) { this.arm = arm; this.any = false; this.r.fill(Infinity); arm.forEach((l, k) => { const [x, y, z] = this.e[k]; z.subVectors(l.b, l.a); this.len[k] = Math.max(1e-6, z.length()); z.normalize(); x.set(0, 0, 1).addScaledVector(z, -z.z); if (x.lengthSq() < 1e-4) x.set(1, 0, 0).addScaledVector(z, -z.x); x.normalize(); y.crossVectors(z, x); }); }
   /** altura (0 a 1), ángulo y distancia de un punto respecto de un tramo */
   private polar(k: number, p: THREE.Vector3) { const w = this.w.subVectors(p, this.arm[k].a), [x, y, z] = this.e[k], c = w.dot(x), d = w.dot(y); return [w.dot(z) / this.len[k], Math.atan2(d, c), Math.hypot(c, d)]; }
   /** los puntos de la mano; `mid`, su centro */
   add(pts: Float32Array, count: number, mid: THREE.Vector3) {
     const p = new THREE.Vector3(); for (let k = 0; k < this.arm.length; k++) {
-      const [, am] = this.polar(k, mid), L = this.len[k], du = 0.005 / L;
+      const [mu, am] = this.polar(k, mid), l = this.arm[k], az = l.a.z + (l.b.z - l.a.z) * Math.min(1, Math.max(0, mu)); this.behind[k] = Math.min(1, Math.max(0, (az - mid.z - 0.05) / GENTLE.deep)); const L = this.len[k], du = 0.005 / L;
       for (let i = 0; i < count; i++) {
         const [u, g, r] = this.polar(k, p.fromArray(pts, 3 * i)); if (u < -0.05 || u > 1.05 || r > 0.075 || Math.cos(g - am) < 0) continue; this.any = true;
         const da = Math.min(0.6, 0.005 / Math.max(r, 0.006)), u0 = Math.max(0, Math.floor((u - du) * NU)), u1 = Math.min(NU - 1, Math.floor((u + du) * NU)), a0 = Math.floor(((g - da) / TAU) * NA), a1 = Math.floor(((g + da) / TAU) * NA);
@@ -47,7 +49,7 @@ export class Skin {
   limit(k: number, p: THREE.Vector3) { const [u, g] = this.polar(k, p), b = Math.floor(u * NU), a = ((Math.floor((g / TAU) * NA) % NA) + NA) % NA; return b < 0 || b >= NU ? Infinity : this.r[(k * NU + b) * NA + a]; }
 }
 /** cuánto de su distancia al eje puede conservar un punto de la manga `own` sin entrar en el otro brazo: 1, toda; nunca menos de `thin` de su grosor. `foot` recibe el punto de su eje */
-export function keeps(p: THREE.Vector3, own: Limb[], other: Limb[], skin: Skin, foot: THREE.Vector3, wrist: number = SQUASH.cuff, fore?: number): number {
+export function keeps(p: THREE.Vector3, own: Limb[], other: Limb[], skin: Skin, foot: THREE.Vector3, wrist: number = SQUASH.cuff, fore?: number, gentle = false): number {
   let n = 0, u = 0, best = Infinity; for (let k = 0; k < own.length; k++) { const c = closest(own[k], p.x, p.y, p.z); if (fore === undefined ? c.d < best : k === (fore > 0.5 ? 1 : 0)) { best = c.d; n = k; u = c.u; } } const l = own[n]; foot.lerpVectors(l.a, l.b, u);
   // en el codo, entre los dos ejes, poco a poco: con el brazo muy doblado, dos puntos vecinos no pueden ceder hacia lados opuestos
   if (fore !== undefined && fore > 0.02 && fore < 0.98) { const o = own[1 - n], c = closest(o, p.x, p.y, p.z), w = n ? 1 - fore : fore; foot.x += (o.a.x + (o.b.x - o.a.x) * c.u - foot.x) * w; foot.y += (o.a.y + (o.b.y - o.a.y) * c.u - foot.y) * w; foot.z += (o.a.z + (o.b.z - o.a.z) * c.u - foot.z) * w; best = p.distanceTo(foot); }
@@ -55,9 +57,11 @@ export function keeps(p: THREE.Vector3, own: Limb[], other: Limb[], skin: Skin, 
   const loose = Math.min(1, Math.max(0, (best - 0.065) / 0.045)); if (loose >= 1) return 1;
   const dx = p.x - foot.x, dy = p.y - foot.y, dz = p.z - foot.z, e = n === own.length - 1 ? Math.min(1, Math.max(0, (u - 0.84) / 0.13)) : 0, floor = Math.min(1, Math.max((SQUASH.thin * (l.ra + (l.rb - l.ra) * u)) / Math.max(1e-6, best), wrist * e * e * (3 - 2 * e))); let out = 1;
   // el otro brazo: la superficie en que las dos distancias, cada una en su grosor, se igualan
-  const arm = (t: number) => { const x = foot.x + dx * t, y = foot.y + dy * t, z = foot.z + dz * t; return ratio(own, x, y, z) > ratio(other, x, y, z) - SQUASH.air / other[0].ra; };
-  if (ratio(other, p.x, p.y, p.z) < 1.25 && arm(1)) { let lo = floor, hi = 1; if (!arm(lo)) for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (arm(m)) hi = m; else lo = m; } out = lo; }
-  if (skin.any) out = Math.min(out, Math.max(floor, (skin.limit(n, p) - SQUASH.hand) / Math.max(1e-6, best)));
+  // la cámara está hacia +z: cede más la tela del brazo que pasa por detrás, que es la que no se ve
+  let lean = 1; if (gentle) { let m = Infinity, z = 0; for (const o of other) { const c = closest(o, foot.x, foot.y, foot.z); if (c.d < m) { m = c.d; z = o.a.z + (o.b.z - o.a.z) * c.u; } } lean = 1 + GENTLE.lean * Math.min(1, Math.max(-1, (foot.z - z) / GENTLE.deep)); }
+  const arm = (t: number) => { const x = foot.x + dx * t, y = foot.y + dy * t, z = foot.z + dz * t; return ratio(own, x, y, z) > ratio(other, x, y, z) * lean - SQUASH.air / other[0].ra; };
+  if (ratio(other, p.x, p.y, p.z) < (gentle ? 1.7 : 1.25) && arm(1)) { let lo = floor, hi = 1; if (!arm(lo)) for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (arm(m)) hi = m; else lo = m; } out = lo; }
+  if (skin.any) out = Math.min(out, Math.max(gentle ? Math.max(floor, GENTLE.bite + (1 - GENTLE.bite) * skin.behind[n]) : floor, (skin.limit(n, p) - SQUASH.hand) / Math.max(1e-6, best)));
   return Math.max(out, loose);
 }
 
@@ -72,7 +76,7 @@ export function cover(foot: THREE.Vector3, p: THREE.Vector3, pos: ArrayLike<numb
 }
 
 /** deja lista la malla `sleeves`; lo que devuelve se llama en cada cuadro, con los huesos ya en su sitio */
-export function createSquash(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh | undefined, hands: Record<Side, THREE.SkinnedMesh | undefined>, bone: (n: string) => THREE.Object3D | undefined) {
+export function createSquash(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh | undefined, hands: Record<Side, THREE.SkinnedMesh | undefined>, bone: (n: string) => THREE.Object3D | undefined, gentle = false) {
   const c = new THREE.Vector3(), v = new THREE.Vector3();
   const at = (k: string) => { const b = bone(k); return b ? new THREE.Vector3().setFromMatrixPosition(b.matrixWorld) : null; };
   /** una malla que cede: la manga entera; del cuerpo, los puños; y de la mano, el muñón que va dentro de la manga (`stump`), para que la piel no asome por la tela hundida */
@@ -105,7 +109,7 @@ export function createSquash(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh
       moved.fill(0);
       for (let i = 0; i < n; i++) {
         skinned(i, v); const own = side[i] ? Q : L, other = side[i] ? L : Q, by = side[i] ? sr : sl;
-        const k = weld[i] === i && free[i] ? keeps(v, own, other, by, ft, part === "stump" ? 1 : SQUASH.cuff, fore[i]) : 1; K[i] = k; foot[3 * i] = ft.x; foot[3 * i + 1] = ft.y; foot[3 * i + 2] = ft.z; W[3 * i] = v.x; W[3 * i + 1] = v.y; W[3 * i + 2] = v.z;
+        const k = weld[i] === i && free[i] ? keeps(v, own, other, by, ft, part === "stump" ? 1 : SQUASH.cuff, fore[i], gentle) : 1; K[i] = k; foot[3 * i] = ft.x; foot[3 * i + 1] = ft.y; foot[3 * i + 2] = ft.z; W[3 * i] = v.x; W[3 * i + 1] = v.y; W[3 * i + 2] = v.z;
       }
       under?.();
       // la tela no hace un escalón: alrededor del golpe recupera su forma poco a poco

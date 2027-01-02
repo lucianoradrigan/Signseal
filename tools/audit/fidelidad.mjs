@@ -26,7 +26,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 
 const RAIZ = path.resolve(import.meta.dirname, "../.."), OUT = path.join(import.meta.dirname, "out"), PUB = path.join(RAIZ, "apps/web/public");
-const ANTES = process.env.SIGNSEAL_AVATARES === "antes", GLB = Object.fromEntries([["woman", "mujer"], ["man", "hombre"]].map(([q, n]) => [q, `models/avatar_asl_${n}${ANTES ? "" : /^r[234]$/.test(process.env.SIGNSEAL_AVATARES ?? "") ? `_${process.env.SIGNSEAL_AVATARES}` : "_i8"}.glb`]));
+const ANTES = process.env.SIGNSEAL_AVATARES === "antes", GLB = Object.fromEntries([["woman", "mujer"], ["man", "hombre"]].map(([q, n]) => [q, `models/avatar_asl_${n}${ANTES ? "" : /^r([234]|4b)$/.test(process.env.SIGNSEAL_AVATARES ?? "") ? `_${process.env.SIGNSEAL_AVATARES}` : "_i8"}.glb`]));
 const AVATAR = ["woman", "man"], LETRAS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 const { values: o } = parseArgs({ args: process.argv.slice(2).filter((x) => x !== "--"), options: { letra: { type: "string" }, palabra: { type: "string" }, todo: { type: "boolean" }, nuevas: { type: "boolean" }, autoprueba: { type: "boolean" }, contraste: { type: "boolean" },
   geometria: { type: "boolean" }, laminas: { type: "boolean" }, "sin-laminas": { type: "boolean" }, json: { type: "string" }, tira: { type: "string", default: "0" }, procesos: { type: "string", default: "6" } } });

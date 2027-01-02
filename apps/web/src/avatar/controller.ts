@@ -519,8 +519,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   const bendTo: Record<Side, THREE.Vector3 | null> = { left: null, right: null };
   /** la manga de `mangas` (avatar_r3.py): con el codo doblado, la punta sale por fuera y la tela se recoge por dentro */
   const sleeve = root.getObjectByName("sleeves") as THREE.Mesh | undefined, CREASE = { from: 15 * DEG, full: 110 * DEG };
-  /** las mangas ceden donde chocan (D-I8-86): solo con la marca de los `_r4` */
-  const squash = root.userData.signseal_mangas === 1 && (sleeve as THREE.SkinnedMesh | undefined)?.isSkinnedMesh ? createSquash(sleeve as THREE.SkinnedMesh, root.getObjectByName("body") as THREE.SkinnedMesh | undefined, { left: root.getObjectByName("hand_left") as THREE.SkinnedMesh, right: root.getObjectByName("hand_right") as THREE.SkinnedMesh }, B) : null;
+  /** las mangas ceden donde chocan (D-I8-86): solo con la marca de los `_r4`; con 2, los `_r4b` (D-I8-87) */
+  const mangas = (root.userData.signseal_mangas as number | undefined) ?? 0, squash = mangas > 0 && (sleeve as THREE.SkinnedMesh | undefined)?.isSkinnedMesh ? createSquash(sleeve as THREE.SkinnedMesh, root.getObjectByName("body") as THREE.SkinnedMesh | undefined, { left: root.getObjectByName("hand_left") as THREE.SkinnedMesh, right: root.getObjectByName("hand_right") as THREE.SkinnedMesh }, B, mangas === 2) : null;
   const bendElbows = () => {
     for (const e of elbows) {
       const slot = sleeve?.morphTargetDictionary?.[e.s === "left" ? "elbowLeft" : "elbowRight"];
@@ -716,7 +716,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const arm = (s: Side) => ({ S: wpos(B(`${s}UpperArm`)!), E: wpos(B(`${s}LowerArm`)!), W: wpos(B(`${s}Hand`)!), H: Array.from({ length: 21 }, (_, j) => handPoint(s, j) ?? wpos(B(`${s}Hand`)!)), off: arms[s] && tv(arms[s]!.on) > 0 ? new THREE.Vector3() : before[s].clone(), up: clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1), skin: p.skin?.[s]?.w ?? 0, face: faceSkin ? Math.min(Infinity, ...(Object.keys(SEG) as FingerName[]).map((k) => { const t = tip(s, k); if (!t) return Infinity; const hb = wpos(B("head")!), d = Math.hypot(hb.x - t.x, hb.y - t.y) || 1, z = [0, 0.015].map((g) => faceSkin.front(t.clone().setX(t.x + ((hb.x - t.x) / d) * g).setY(t.y + ((hb.y - t.y) / d) * g))).filter(Number.isFinite); return Math.min(Infinity, ...z.map(Math.abs)); })) : undefined, seen: p.seen?.[s] });
       F.push({ left: arm("left"), right: arm("right"), hands: p.hands?.w ?? 0, front: p.front }); chests.push(chestBone.matrixWorld.clone());
     }
-    let at = -1; const r = planArms(F, { radius: armR, soft: !!squash, eye, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
+    let at = -1; const r = planArms(F, { radius: armR, soft: squash ? mangas : 0, eye, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
     plan = r.plan; crossings = r.crossings; measuring = false; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 });
     poses.forEach((p, k) => { poses[k] = { ...p, plan: { k } }; });
   };

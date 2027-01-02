@@ -48,6 +48,8 @@ export const ASL_REALISM = { woman: "/models/avatar_asl_mujer_r2.glb", man: "/mo
 export const ASL_ARMS = { woman: "/models/avatar_asl_mujer_r3.glb", man: "/models/avatar_asl_hombre_r3.glb" } as const;
 /** codo y hombro de Woman, y mangas que ceden donde chocan (D-I8-86): sin activar, solo con `?realismo=4` */
 export const ASL_SLEEVES = { woman: "/models/avatar_asl_mujer_r4.glb", man: "/models/avatar_asl_hombre_r4.glb" } as const;
+/** los `_r4` con sus retrocesos corregidos (D-I8-87): sin activar, solo con `?realismo=4b` */
+export const ASL_SLEEVES_B = { woman: "/models/avatar_asl_mujer_r4b.glb", man: "/models/avatar_asl_hombre_r4b.glb" } as const;
 /** cuadros de transición entre clips, si el reproductor no recibe otros */
 export const TRANS = 8;
 
