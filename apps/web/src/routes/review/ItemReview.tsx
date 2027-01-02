@@ -4,24 +4,25 @@ import { ArrowLeft, ArrowRight, Check, CircleHelp, PenLine } from "lucide-react"
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { ReviewContext } from "@signseal/contracts";
 import { type PlayerSeen, SignPlayer } from "@/components/SignPlayer";
-import { Button } from "@/components/ui/button";
+import { Button, GROUP, segment } from "@/components/ui/button";
 import { Badge, Notice } from "@/components/ui/card";
 import { spellTiming } from "@/lib/clips";
 import type { AlphaEntry } from "@/lib/clips";
 import { wantsRealism } from "@/lib/aslModels";
 import { ASL_MODELS, type ClipLib, isStillLetter } from "@/lib/playerPoses";
 import { useSettings } from "@/store/settings";
-import { ApiError, type AvatarId, type Card, type Overview, type ReviewApi, type Session } from "./api";
+import { ApiError, type AvatarId, type Card, type Overview, type ReviewApi, savedPlace, savePlace, type Session, type Signers } from "./api";
 import { CorrectionForm } from "./CorrectionForm";
 import { Draft, type Fields, keptFor } from "./draft";
 import { AVATAR_LABEL, keyOf, nameOf, STATE_LABEL, type Target } from "./queue";
 import { type CardActions, ReviewCard } from "./ReviewCard";
-import { avatarOf, context, glbSha, isServed, load } from "./seen";
+import { avatarOf, context, glbSha, isServed, load, signerOf } from "./seen";
 
 /** aquí se aprueba el avatar que mide el banco y cuya huella conoce la API: todavía los de T16 (D-I8-76) */
 const MEASURED = wantsRealism() ? ASL_MODELS : undefined;
 
 export interface ItemHandle { correct: () => void; correction: () => void; notSure: () => void; other: () => void }
+const SIGNERS = [["measured", "Measured signers"], ["active", "App signers"]] as const;
 const NAME: Record<AvatarId, string> = { woman: "Woman", man: "Man" }, EMPTY = { part: null, hand: null, severity: null } as const;
 interface Props { target: Target; session: Session; api: ReviewApi; overview: Overview; alpha: AlphaEntry[]; lib: ClipLib; pkg: string; onNext?: () => void; onPrevious?: () => void; onLocked: () => void; ref: React.Ref<ItemHandle> }
 
@@ -31,6 +32,8 @@ export function ItemReview({ target, session, api, overview, alpha, lib, pkg, on
   const clip = useQuery({ queryKey: ["review", "clip", key], queryFn: () => load(target, { alpha, lib, pkg }), staleTime: Infinity, retry: false });
   const cards = useQuery({ queryKey: ["review", "cards", key], queryFn: () => api.of(target), retry: false });
   const [seen, setSeen] = useState<PlayerSeen | null>(null), [glb, setGlb] = useState<{ url: string; sha: string } | null>(null), [message, setMessage] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  // los que enseña la app se pueden mirar y corregir, pero una aprobación es de los que mide el banco: las fichas ya guardadas no cambian (D-I8-89)
+  const [signers, setSigners] = useState<Signers>(() => (MEASURED && savedPlace().signers === "active" ? "active" : "measured")), active = signers === "active", look = (s: Signers) => { if (s === signers) return; setSigners(s); setSeen(null); setMessage(""); savePlace({ signers: s }); };
   const correctionButton = useRef<HTMLButtonElement>(null), title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     setGlb(null); const url = seen?.glb; if (!url) return;
@@ -48,7 +51,7 @@ export function ItemReview({ target, session, api, overview, alpha, lib, pkg, on
   // ---- lo que se está viendo
   const avatar = avatarOf(seen), ctx = (): ReviewContext | null => (seen && glb && clip.data && avatar ? context(seen, clip.data, glb.sha) : null), ready = !!(seen?.glb && glb && clip.data && avatar);
   const current = ready && isServed(context(seen, clip.data, glb!.sha, null), served, overview.avatars);
-  const outdated = ready && !current && !!served;
+  const outdated = ready && !current && !!served && !active, shown = seen?.glb ? signerOf(seen.glb) : null;
   const mine = cards.data ?? [], blocking = mine.filter((r) => r.verdict === "needs_correction" && r.status !== "resolved" && (r.context.avatar === avatar || r.context.avatar === null));
 
   // ---- la corrección abierta
@@ -81,11 +84,11 @@ export function ItemReview({ target, session, api, overview, alpha, lib, pkg, on
     } catch (e) { setError(`Not saved. ${failed(e)}`); } finally { setBusy(false); }
   };
   const approved = !!avatar && served?.avatars[avatar] === "approved" && mine.some((r) => r.verdict === "correct" && r.current && r.context.avatar === avatar && (r.fluent || !session.fluent));
-  const why = !ready ? "Wait until the signer has loaded." : outdated ? "" : !served ? "The review server does not know this sign." : blocking.length ? "A correction is still open, so it cannot be approved yet." : "";
+  const why = !ready ? "Wait until the signer has loaded." : outdated ? "" : active ? "You can ask for corrections here. To approve, switch to the measured signers." : !served ? "The review server does not know this sign." : blocking.length ? "A correction is still open, so it cannot be approved yet." : "";
   const canApprove = current && !blocking.length && !approved && !busy;
   const correct = () => { if (canApprove) void judge("correct"); };
   const correction = () => { const c = ctx(); if (!c) return; setMessage(""); setError(""); if (draft?.fields.verdict === "needs_correction") return; void draft?.flush(); start({ verdict: "needs_correction", text: "", ...EMPTY, fluent: null, context: c }); };
-  const notSure = () => { if (ready && !busy) void judge("not_sure"); };
+  const notSure = () => { if (ready && !busy && !active) void judge("not_sure"); };
   const other = () => setView(avatar === "man" ? "woman" : "man");
   useImperativeHandle(ref, () => ({ correct, correction, notSure, other }));
 
@@ -97,7 +100,7 @@ export function ItemReview({ target, session, api, overview, alpha, lib, pkg, on
   // primero lo que espera a la persona; la ficha que se está editando sale en el formulario
   const order = useMemo(() => { const w = (r: Card) => (r.status === "question" || r.status === "ready_for_re_review" ? 0 : r.status && r.status !== "resolved" ? 1 : 2); return [...(cards.data ?? [])].sort((a, b) => w(a) - w(b) || (a.created_at < b.created_at ? 1 : -1)); }, [cards.data]);
   const waiting = order.filter((r) => r.status === "question" || r.status === "ready_for_re_review"), rest = order.filter((r) => !waiting.includes(r) && r.id !== draft?.id);
-  const stale = !ready ? "Wait until the signer has loaded." : outdated ? "Reload the page first: the sign on screen is not the latest one." : null;
+  const stale = !ready ? "Wait until the signer has loaded." : outdated ? "Reload the page first: the sign on screen is not the latest one." : active ? "Switch to the measured signers first." : null;
   const otherAvatar: AvatarId = avatar === "man" ? "woman" : "man", half = served && served.avatars[otherAvatar] !== "approved" && avatar && served.avatars[avatar] === "approved";
   const card = (r: Card) => <ReviewCard key={r.id} r={r} author={session.author} stale={stale} on={on} />;
   return (
@@ -111,13 +114,17 @@ export function ItemReview({ target, session, api, overview, alpha, lib, pkg, on
         <Badge tone={served?.state === "approved" ? "moss" : served?.state === "waiting_for_reviewer" || served?.state === "expired" ? "coral" : "teal"}>{STATE_LABEL[served?.state ?? "not_reviewed"]}</Badge>
         {served && (["woman", "man"] as const).map((a) => <span key={a} className="text-muted">{NAME[a]}: {AVATAR_LABEL[served.avatars[a]]}</span>)}
       </div>
+      <div className="flex flex-wrap items-center gap-3 text-sm" data-testid="review-signers">
+        {MEASURED && <div role="group" aria-label="Which signers to look at" className={GROUP}>{SIGNERS.map(([k, l]) => <button key={k} type="button" aria-pressed={signers === k} onClick={() => look(k)} className={segment(signers === k)} data-testid={`signers-${k}`}>{l}</button>)}</div>}
+        <p role="status" data-testid="signer-shown" data-set={shown?.set}>{shown && avatar ? <>You are looking at <strong>{NAME[avatar]}, {shown.set}</strong> <span className="text-muted">({shown.file})</span></> : "Loading the signer…"}</p>
+      </div>
       {outdated && <Notice role="alert" tone="amber" className="flex flex-wrap items-center gap-3" data-testid="outdated"><span className="flex-1">What you see is not the version being served now, so it cannot be approved. It may have changed since you opened this page.</span><Button variant="outline" onClick={() => location.reload()}>Reload</Button></Notice>}
       {waiting.length > 0 && <section aria-label="Waiting for you" className="space-y-3"><h3 className="text-heading">Waiting for you</h3>{waiting.map(card)}</section>}
       <div className="space-y-2" role="group" aria-label={`Is ${nameOf(target)} correct${avatar ? ` with ${NAME[avatar]}` : ""}?`}>
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={correct} disabled={!canApprove} aria-describedby="verdict-why" data-testid="verdict-correct"><Check aria-hidden className="h-5 w-5" />{approved ? "Approved" : "Correct"}</Button>
           <Button variant="outline" ref={correctionButton} onClick={correction} disabled={!ready} aria-expanded={draft?.fields.verdict === "needs_correction"} data-testid="verdict-correction"><PenLine aria-hidden className="h-5 w-5" />Needs correction</Button>
-          <Button variant="outline" onClick={notSure} disabled={!ready || busy} data-testid="verdict-not-sure"><CircleHelp aria-hidden className="h-5 w-5" />Not sure</Button>
+          <Button variant="outline" onClick={notSure} disabled={!ready || busy || active} data-testid="verdict-not-sure"><CircleHelp aria-hidden className="h-5 w-5" />Not sure</Button>
           <p id="verdict-why" className="text-sm text-muted" data-testid="verdict-why">{why || (avatar ? `Your answer is about ${NAME[avatar]}.` : "")}</p>
         </div>
         <p role="status" className="font-medium text-ok-700" data-testid="review-message">{message}</p>
@@ -126,7 +133,7 @@ export function ItemReview({ target, session, api, overview, alpha, lib, pkg, on
       </div>
       {draft && <CorrectionForm draft={draft} now={ctx} onClose={close} onDiscard={() => { const d = draft; void d.discard().then(close).catch(() => {}); }} />}
       {clip.isError ? <Notice role="alert" tone="rose">This sign could not be loaded: {String(clip.error)}</Notice>
-        : clip.data ? <SignPlayer clips={clip.data.clips} mirrored={mirrored} handZoom handOnly={target.kind === "letter"} rest={!isStillLetter(clip.data.clips[0])} transFrames={target.kind === "letter" ? spellTiming(1).trans : undefined} onSeen={setSeen} flags={false} signers={MEASURED} />
+        : clip.data ? <SignPlayer key={signers} clips={clip.data.clips} mirrored={mirrored} handZoom handOnly={target.kind === "letter"} rest={!isStillLetter(clip.data.clips[0])} transFrames={target.kind === "letter" ? spellTiming(1).trans : undefined} onSeen={setSeen} flags={false} signers={active ? undefined : MEASURED} />
           : <p role="status">Loading the sign…</p>}
       {cards.isError && <Notice role="alert" tone="rose">The reviews of this sign could not be loaded. {String(cards.error.message)}</Notice>}
       {rest.length > 0 && <section aria-label="Reviews of this sign" className="space-y-3"><h3 className="text-heading">Reviews of this sign</h3>{rest.map(card)}</section>}

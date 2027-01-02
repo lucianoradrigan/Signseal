@@ -30,6 +30,11 @@ export async function load(t: Target, o: { alpha: AlphaEntry[]; lib: ClipLib; pk
 export const glbSha = async (url: string) => { const r = await fetch(url, { cache: "force-cache" }); if (!r.ok) throw new Error(url); return sha256(await r.arrayBuffer()); };
 
 export const avatarOf = (s: PlayerSeen | null): AvatarId | null => (s?.glb && (s.avatar === "woman" || s.avatar === "man") ? s.avatar : null);
+/** qué avatar se ve, por su archivo, para decirlo siempre en la página (D-I8-89) */
+export const signerOf = (url: string): { set: string; file: string } => {
+  const file = url.split("/").pop()!.split("?")[0], v = /_(i8|r\d\w*)\.glb$/.exec(file)?.[1];
+  return { file, set: !/^avatar_asl_/.test(file) ? "Public" : v === "i8" ? "Measured" : v === "r3" ? "App" : v ? `Draft ${v}` : "Older" };
+};
 export interface Frames { from: number; to: number }
 /** en pausa, el cuadro que se ve; en marcha, la seña entera */
 export const context = (s: PlayerSeen | null, l: Loaded | undefined, glb: string | null, frames: Frames | null = s && !s.playing ? { from: s.frame(), to: s.frame() } : null): ReviewContext => ({

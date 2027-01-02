@@ -194,6 +194,20 @@ test("lo que firma la página es lo que sirve la API, en letras y en palabras de
   for (const id of new Set(ids)) { expect(items.some((x) => x.id === id), id).toBe(true); await page.goto(`/review?k=sign&id=${encodeURIComponent(id)}`); if (await item(page).getAttribute("data-item") !== `sign ${id}`) continue; await shown(page, `sign ${id}`); await expect(item(page), id).toHaveAttribute("data-current", "1"); }
 });
 
+test("se eligen los avatares de la app, siempre dice cuáles se ven, y una aprobación guardada no cambia (D-I8-89)", async ({ page, request }) => {
+  test.info().annotations.push({ type: "glb-ajeno", description: "pide los activos y los que mide el banco a propósito" });
+  for (const f of ["mujer_i8", "mujer_r3"]) test.skip(!(await request.head(`/models/avatar_asl_${f}.glb`)).headers()["content-type"]?.includes("gltf"), "faltan esos GLB");
+  const cual = page.getByTestId("signer-shown"), estado = async () => ((await (await request.get(`${API}/items`, { headers: headers() })).json()) as { items: { kind: string; id: string; avatars: Record<string, string> }[] }).items.find((x) => x.kind === "letter" && x.id === "L")!.avatars.woman;
+  await open(page, "/review?k=letter&id=L"); await shown(page, "letter L"); await expect(cual).toHaveAttribute("data-set", "Measured"); await expect(cual).toContainText("avatar_asl_mujer_i8.glb");
+  await page.getByTestId("verdict-correct").click(); await expect(page.getByTestId("review-message")).toContainText("Saved: correct with Woman"); expect(await estado()).toBe("approved");
+  await page.getByTestId("signers-active").click(); await expect(cual).toHaveAttribute("data-set", "App", { timeout: 60_000 }); await expect(cual).toContainText("avatar_asl_mujer_r3.glb"); await expect(item(page)).toHaveAttribute("data-ready", "1", { timeout: 60_000 });
+  await expect(page.getByTestId("outdated")).toHaveCount(0); await expect(page.getByTestId("verdict-correct")).toBeDisabled(); await expect(page.getByTestId("verdict-not-sure")).toBeDisabled(); await expect(page.getByTestId("verdict-correction")).toBeEnabled();
+  await expect(page.getByTestId("verdict-why")).toContainText("switch to the measured signers"); expect(await estado()).toBe("approved");
+  // la elección se recuerda al pasar a otra seña; al volver, se puede aprobar otra vez
+  await page.goto("/review?k=letter&id=O"); await shown(page, "letter O"); await expect(cual).toHaveAttribute("data-set", "App");
+  await page.getByTestId("signers-measured").click(); await expect(cual).toHaveAttribute("data-set", "Measured", { timeout: 60_000 }); await expect(page.getByTestId("verdict-correct")).toBeEnabled({ timeout: 60_000 });
+});
+
 // los anteriores (D-I8-69) tampoco: la app sirve los activos, y una aprobación es de lo que se sirve
 for (const [cual, pide, hace_falta] of [["públicos", "avatar=legacy", "mujer_i8"], ["anteriores", "activos=antes", "mujer"]] as const) test(`con los avatares ${cual} se puede mirar, pero no aprobar`, async ({ page, request }) => {
   test.info().annotations.push({ type: "glb-ajeno", description: `pide los ${cual} a propósito` });
