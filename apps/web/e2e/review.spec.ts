@@ -228,6 +228,8 @@ test("accesibilidad: cada pantalla del modo, también en un teléfono", async ({
   await page.getByTestId("kind-sign").click(); await axe(page, "lista de palabras"); await page.getByTestId("kind-letter").click();
   await page.setViewportSize({ width: 390, height: 844 }); await page.reload(); await shown(page, "letter H"); await axe(page, "teléfono");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), "sin desplazamiento horizontal").toBeLessThanOrEqual(0);
-  for (const el of await page.getByTestId("review-desk").locator("button:visible, select:visible, summary:visible").all()) { if (await el.evaluate((e) => !!e.closest('[data-testid="sign-player"]'))) continue; const b = (await el.boundingBox())!; expect(Math.min(b.width, b.height), (await el.textContent()) ?? "").toBeGreaterThanOrEqual(44); }
+  // todos en una sola consulta: uno por uno eran más de cien y, sin tarjeta gráfica, con los avatares activos cada una tarda 1,4 s (D-I8-92)
+  const controles = await page.getByTestId("review-desk").locator("button:visible, select:visible, summary:visible").evaluateAll((es) => es.filter((e) => !e.closest('[data-testid="sign-player"]')).map((e) => { const b = e.getBoundingClientRect(); return { lado: Math.min(b.width, b.height), texto: e.textContent ?? "" }; }));
+  expect(controles.length).toBeGreaterThan(30); for (const c of controles) expect(c.lado, c.texto).toBeGreaterThanOrEqual(44);
   await page.getByRole("button", { name: "Change", exact: true }).click(); await expect(page.getByTestId("review-gate")).toBeVisible(); await axe(page, "cambiar quién revisa");
 });

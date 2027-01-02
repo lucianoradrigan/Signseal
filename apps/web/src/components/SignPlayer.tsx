@@ -86,13 +86,14 @@ export function useAslAvatars(): boolean {
  * queda en su sitio, para mostrar una sola sin que el brazo vaya y venga).
  * `practice` (junto a la cámara): a la vista quedan reproducir, la velocidad y las vistas de la mano; lo demás, en "More controls". El lienzo se
  * ajusta al alto de la ventana.
+ * `quiet`: con la imagen quieta deja de dibujar, como en la práctica, y sin cambiar nada más (`/review`, D-I8-92).
  * `hold` (Numbers): segundos que sostiene cada seña al terminarla, con el mismo reloj, antes de pasar a la siguiente o de bajar el brazo. `rate`: la velocidad la
  * elige la página, y aquí no sale su selector. `noVideo`: sin "Reference video" (en un juego, el video dice la respuesta).
  * `palmTurn` (en la práctica): cuánto se gira la vista "Front" de la mano, en radianes, para enseñarla como tiene que verla la cámara de la persona.
  * `sequence` (piloto de Sentences): poses ya armadas, con su cara; `clips` son los suyos. Añade repetir, lento y acercar la cara.
  * `onSeen`: avisa cada vez que cambia lo que se ve (modo supervisión). `flags`: false quita los avisos de fidelidad, que ahí condicionarían el juicio.
  */
-export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, hold = 0, rate, noVideo = false, palmTurn = 0, onBusy, sequence, signers }: { sequence?: Sequence; /** otros GLB, solo para el piloto de Text to ASL */ signers?: AslModels; clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; hold?: number; rate?: number; noVideo?: boolean; palmTurn?: number; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
+export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 0, compact = false, practice = false, quiet = false, transFrames, rest = true, handZoom = false, handOnly = false, seekClip, flags = true, hold = 0, rate, noVideo = false, palmTurn = 0, onBusy, sequence, signers }: { sequence?: Sequence; /** otros GLB, solo para el piloto de Text to ASL */ signers?: AslModels; clips: PlayerClip[]; mirrored: boolean; onClip?: (i: number) => void; onSeen?: (s: PlayerSeen) => void; className?: string; slow?: number; compact?: boolean; practice?: boolean; quiet?: boolean; transFrames?: number; rest?: boolean; handZoom?: boolean; handOnly?: boolean; seekClip?: { i: number; n: number }; flags?: boolean; hold?: number; rate?: number; noVideo?: boolean; palmTurn?: number; /** true mientras carga el avatar: la página se traba y no conviene empezar a contar */ onBusy?: (b: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const handHost = useRef<HTMLDivElement>(null);
   const view = useSettings((s) => s.avatarView);
@@ -394,7 +395,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         }
         if (!(s.t >= 0)) s.t = 0; if (s.t > T - 1) s.t = Math.max(0, T - 1);
         let body = true, close = true, lived = dt;
-        if (practice) {
+        if (practice || quiet) {
           const seen = [s.t, s.view, s.mirror, s.hand, s.focus, glb, drawVideo.current];
           const moved = controls.update() || seen.some((x, i) => i !== 3 && x !== before[i]), angle = seen[3] !== before[3];
           // si solo cambió la vista de la mano, bastan un par de cuadros de su recuadro
@@ -403,8 +404,8 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           else calm += lived = viewOnly ? dt : Math.max(dt, Math.min(CALM / 2, wait / 1000));
           before = seen;
           if (calm > CALM) return;
-          if (late < LATE.frames) late = wait > LATE.ms ? late + 1 : 0;
-          else if (handR && moved) { turn = !turn; body = turn; close = !turn; }
+          if (practice && late < LATE.frames) late = wait > LATE.ms ? late + 1 : 0;
+          else if (practice && handR && moved) { turn = !turn; body = turn; close = !turn; }
         }
         const i0 = Math.min(Math.max(0, T - 1), Math.floor(s.t)), i1 = Math.min(T - 1, i0 + 1), wgt = Math.max(0, s.t - i0);
         const v = s.view, isImg = v === "skeleton" || v === "classic", useGlb = isGlbView(v) && glb?.id === v;

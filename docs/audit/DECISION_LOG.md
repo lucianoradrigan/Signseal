@@ -2638,6 +2638,7 @@ Hasta hoy el banco, los estados y las aprobaciones eran de los avatares de T16, 
 
 - **Autoprueba, «mano que salta un cuadro»:** el error plantado movía sobre todo el codo, y desde los `_r3` el plan de brazos lo suaviza (0 de 11 con `_r3` y `_r4b`; 9 de 11 con los de T16). Ahora la mano cae al reposo un cuadro y vuelve, como cuando la lectura la pierde: 21 de 21 en los dos avatares. El límite (90 %) y la medida son los mismos. Autoprueba completa: 26 de 26.
 - **`seguidas.ts`:** dos oraciones a la vez compartían el plan de brazos y podía salir un giro falso (137° en EVERY DAY; bien medido, 19°). En la página no pasa: cada carga tiene su controlador.
+- **`/review` sin tarjeta gráfica:** los activos cuestan más de dibujar que los de T16 (223 ms por dibujo contra 53, sin tarjeta). La prueba de accesibilidad en teléfono hacía más de cien consultas, una por botón, y se le acababan los 300 s. Ahora mide los mismos botones, con el mismo mínimo de 44 px, en una sola consulta. Además, `/review` ya no redibuja una imagen quieta: `SignPlayer` tiene `quiet`, que usa la misma espera que la práctica. **Pendiente:** las demás páginas (Words, Spelling, Sentences) siguen redibujándola en pausa.
 
 **Medido otra vez con los activos** (2021 palabras, 26 letras). Cambian 38 señas de las que se ven, autorizadas por la persona; ninguna pasa a VERDE ni VALIDADA:
 

@@ -133,7 +133,7 @@ export function ItemReview({ target, session, api, overview, alpha, lib, pkg, on
       </div>
       {draft && <CorrectionForm draft={draft} now={ctx} onClose={close} onDiscard={() => { const d = draft; void d.discard().then(close).catch(() => {}); }} />}
       {clip.isError ? <Notice role="alert" tone="rose">This sign could not be loaded: {String(clip.error)}</Notice>
-        : clip.data ? <SignPlayer key={signers} clips={clip.data.clips} mirrored={mirrored} handZoom handOnly={target.kind === "letter"} rest={!isStillLetter(clip.data.clips[0])} transFrames={target.kind === "letter" ? spellTiming(1).trans : undefined} onSeen={setSeen} flags={false} signers={previous ? ASL_ARMS : ACTIVE} />
+        : clip.data ? <SignPlayer key={signers} clips={clip.data.clips} mirrored={mirrored} quiet handZoom handOnly={target.kind === "letter"} rest={!isStillLetter(clip.data.clips[0])} transFrames={target.kind === "letter" ? spellTiming(1).trans : undefined} onSeen={setSeen} flags={false} signers={previous ? ASL_ARMS : ACTIVE} />
           : <p role="status">Loading the sign…</p>}
       {cards.isError && <Notice role="alert" tone="rose">The reviews of this sign could not be loaded. {String(cards.error.message)}</Notice>}
       {rest.length > 0 && <section aria-label="Reviews of this sign" className="space-y-3"><h3 className="text-heading">Reviews of this sign</h3>{rest.map(card)}</section>}
