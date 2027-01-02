@@ -1,5 +1,5 @@
 /** Errores conocidos que el banco tiene que detectar (T05). Se introducen en las poses o en los landmarks; nunca en un archivo. */
-import { applyHandshape, BONE_INDEX, rigMath, type RigPose } from "@signseal/asl-core";
+import { applyHandshape, BONE_INDEX, fk, idlePose, rigMath, type RigPose } from "@signseal/asl-core";
 import type { Lado } from "./geom";
 
 type Q = RigPose["rot"][number];
@@ -27,8 +27,8 @@ export const dedosCruzados = (ps: RigPose[], g = 14, lado: Lado = "right") => {
 export const pinzaAbierta = (ps: RigPose[], g = 0.5, lado: Lado = "right") => ps.map((p) => ({ ...girar(p, Object.fromEntries(["Proximal", "Intermediate", "Distal"].map((s) => [`${lado}Index${s}`, (q: Q) => rigMath.slerp(q, [0, 0, 0, 1] as unknown as Q, g)]))), touch: undefined }));
 /** las dos manos con los dedos largos estirados (`g` = 0) o cerrados (`g` = 80), en cada articulación: en toda palabra medible una de las dos contradice al video (D-I8-52) */
 export const dedosIguales = (ps: RigPose[], g: number) => ps.map((p) => { const o = { ...p, rot: p.rot.slice(), touch: undefined }; for (const lado of ["left", "right"] as const) applyHandshape(o, lado, { fingers: { Index: [g, 0, g, g], Middle: [g, 0, g, g], Ring: [g, 0, g, g], Little: [g, 0, g, g] } as never, thumb: [40, 0, 40, 30, 30] }); return { ...o, touch: undefined }; });
-/** en el cuadro `t`, y solo en ese, el brazo aparece `g` grados más arriba: la mano salta y vuelve (D-I8-52) */
-export const brazoQueSalta = (ps: RigPose[], t: number, g = 40, lado: Lado = "right") => ps.map((p, i) => (i === t ? girar(p, { [`${lado}UpperArm`]: (q) => rigMath.qmul(rigMath.qaxis([0, 0, 1], (lado === "right" ? -g : g) * rigMath.DEG), q) }) : p));
+/** en el cuadro `t`, y solo en ese, la mano más alta cae al reposo y vuelve, como cuando la lectura la pierde (D-I8-52 y D-I8-92) */
+export const manoQueCae = (ps: RigPose[], t: number) => { const f = fk(ps[t]), lado: Lado = f.pos[BONE_INDEX.leftHand][1] > f.pos[BONE_INDEX.rightHand][1] ? "left" : "right", R = idlePose(); return ps.map((p, i) => (i === t ? girar({ ...p, touch: undefined, skin: undefined, hands: undefined }, Object.fromEntries(["Shoulder", "UpperArm", "LowerArm", "Hand"].filter((b) => `${lado}${b}` in BONE_INDEX).map((b) => [`${lado}${b}`, () => R.rot[BONE_INDEX[`${lado}${b}` as keyof typeof BONE_INDEX]]]))) : p)); };
 /** el brazo que cuelga se dobla por el codo y la mano queda a la altura del pecho (D-I8-52) */
 export const brazoLevantado = (ps: RigPose[], lado: Lado = "left") => ps.map((p) => girar(p, { [`${lado}LowerArm`]: () => rigMath.qaxis([0, 1, 0], (lado === "right" ? 130 : -130) * rigMath.DEG) }));
 /** el brazo baja hacia atrás y la mano queda dentro del tronco, como en BASIC (T06) */

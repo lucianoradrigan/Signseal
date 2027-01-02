@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { englishToAsl } from "@/lib/englishToAsl";
 import { loadLifeprint, withLifeprint } from "@/lib/lifeprint";
 import { finder, loadTakes, unitsOf } from "@/lib/pilot";
-import { ASL_ARMS } from "@/lib/playerPoses";
+import { ASL_MODELS } from "@/lib/playerPoses";
 import { buildSentence } from "@/lib/sentence";
 import { cargarAvatar } from "./avatar";
 import { cargarCatalogo, QUIENES, WEB } from "./catalogo";
@@ -20,7 +20,7 @@ const CADA = +(process.env.CADA ?? 3), W = 210, H = 189, G = 180 / Math.PI;
 export default async function ([carpeta, lista, desde = "0", n = "999"]: string[]) {
   const dir = path.join(SALIDA, "seguidas", carpeta); mkdirSync(dir, { recursive: true });
   const F = readFileSync(lista, "utf8").split("\n").map((x) => x.trim()).filter(Boolean).slice(+desde, +desde + +n), cat = await cargarCatalogo(), takes = await loadTakes(), plat = withLifeprint(cat.signs.filter((x) => !x.sign_id.startsWith("LP:")), await loadLifeprint()), find = finder(plat, takes);
-  const av = await Promise.all(QUIENES.map((q) => cargarAvatar(path.join(WEB, "public", ASL_ARMS[q])))), est = await abrirEstudio(2, true), cola = [...F.entries()];
+  const av = await Promise.all(QUIENES.map((q) => cargarAvatar(path.join(WEB, "public", ASL_MODELS[q])))), est = await abrirEstudio(2, true), cola = [...F.entries()];
   try {
     await Promise.all(est.ps.map(async (pg) => {
       for (let x = cola.shift(); x; x = cola.shift()) {
@@ -34,8 +34,8 @@ export default async function ([carpeta, lista, desde = "0", n = "999"]: string[
           await a.ctl.fitTravel(P); for (let i = 0; i < 8; i++) { a.ctl.setSignPose(P[0]); a.ctl.update(1 / 30); }
           P.forEach((p, t) => { a.ctl.setSignPose(p); a.ctl.update(1 / 30); a.model.root.updateMatrixWorld(true); const hoy = ["left", "right"].map((l) => [B(`${l}Hand`).getWorldPosition(new THREE.Vector3()), B(`${l}UpperArm`).getWorldQuaternion(new THREE.Quaternion())] as [THREE.Vector3, THREE.Quaternion]); if (antes) hoy.forEach(([h, u], l) => { M.push({ d: h.distanceTo(antes![l][0]) * 100, t, que: `mano ${"ID"[l]}` }, { d: u.angleTo(antes![l][1]) * G, t, que: `brazo ${"ID"[l]}` }); }); antes = hoy; });
           const top = (r: RegExp) => M.filter((m) => r.test(m.que)).sort((x, y) => y.d - x.d)[0], tm = top(/mano/), tb = top(/brazo/);
-          const X = await pg.evaluate(([u, y]) => window.estudio!.cruces(u as string, y as never), [ASL_ARMS[q], { poses: P, base: null, cuadros: C }] as const) as Cuadro[], mm = PARES.slice(0, 5).map((nom, i) => ({ nom, v: 0, t: 0, i })); X.forEach((c, i) => mm.forEach((m) => { if (c.mm[m.i] > m.v) { m.v = c.mm[m.i]; m.t = C[i]; } })); const peor = mm.sort((x, y) => y.v - x.v)[0];
-          const imgs = await pg.evaluate(([u, y, c, w, h]) => window.estudio!.secuencia(u as string, y as never, c as number[], w as number, h as number), [ASL_ARMS[q], { poses: P, base: null }, C, W, H] as const) as string[];
+          const X = await pg.evaluate(([u, y]) => window.estudio!.cruces(u as string, y as never), [ASL_MODELS[q], { poses: P, base: null, cuadros: C }] as const) as Cuadro[], mm = PARES.slice(0, 5).map((nom, i) => ({ nom, v: 0, t: 0, i })); X.forEach((c, i) => mm.forEach((m) => { if (c.mm[m.i] > m.v) { m.v = c.mm[m.i]; m.t = C[i]; } })); const peor = mm.sort((x, y) => y.v - x.v)[0];
+          const imgs = await pg.evaluate(([u, y, c, w, h]) => window.estudio!.secuencia(u as string, y as never, c as number[], w as number, h as number), [ASL_MODELS[q], { poses: P, base: null }, C, W, H] as const) as string[];
           imgs.forEach((u, i) => writeFileSync(path.join(dir, `${id}_${q}_${String(i).padStart(3, "0")}.jpg`), Buffer.from(u.slice(u.indexOf(",") + 1), "base64")));
           out[q] = { mano: { ...tm, en: rot(tm.t) }, brazo: { ...tb, en: rot(tb.t) }, entra: { ...peor, en: rot(peor.t) } };
         }

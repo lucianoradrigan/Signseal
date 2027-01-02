@@ -13,7 +13,7 @@
 //   --laminas      con --todo, también S3 (tarda y ocupa ~0,5 MB por seña)      --sin-laminas  con --letra o --palabra
 //   --tira <n>     lámina larga de una palabra: n instantes seguidos, en dos archivos (cuerpo y mano)
 //   SIGNSEAL_AVATARES=antes  mide los avatares anteriores a D-I8-69; escribe en tools/audit/out/t15, nunca en docs/audit
-//   SIGNSEAL_AVATARES=r2|r3  mide los de realismo (D-I8-72) o los de la rutina R3; solo con --json
+//   SIGNSEAL_AVATARES=i8|r2|r3|r4  mide otros anteriores; con --todo escribe en tools/audit/out/<cuáles>. Sin él, los activos (D-I8-92)
 //   SIGNSEAL_ACTIVOS=<ruta>  mide con otro manifiesto, sin tocar el que usa la app (T10)
 //   --json <ruta>  dónde escribir el resultado                                  --procesos <n> por defecto 6
 //
@@ -24,9 +24,9 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { CARPETA, CUALES, GLB, SON_ACTIVOS } from "./avatares.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "../.."), OUT = path.join(import.meta.dirname, "out"), PUB = path.join(RAIZ, "apps/web/public");
-const ANTES = process.env.SIGNSEAL_AVATARES === "antes", GLB = Object.fromEntries([["woman", "mujer"], ["man", "hombre"]].map(([q, n]) => [q, `models/avatar_asl_${n}${ANTES ? "" : /^r([234]|4b)$/.test(process.env.SIGNSEAL_AVATARES ?? "") ? `_${process.env.SIGNSEAL_AVATARES}` : "_i8"}.glb`]));
 const AVATAR = ["woman", "man"], LETRAS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 const { values: o } = parseArgs({ args: process.argv.slice(2).filter((x) => x !== "--"), options: { letra: { type: "string" }, palabra: { type: "string" }, todo: { type: "boolean" }, nuevas: { type: "boolean" }, autoprueba: { type: "boolean" }, contraste: { type: "boolean" },
   geometria: { type: "boolean" }, laminas: { type: "boolean" }, "sin-laminas": { type: "boolean" }, json: { type: "string" }, tira: { type: "string", default: "0" }, procesos: { type: "string", default: "6" } } });
@@ -124,7 +124,7 @@ try {
     const antes = previas.length || previasP.length ? (await Promise.all(Array.from({ length: Q }, (_, i) => encargar({ modo: "medir", sinI8: true, laminas: false, letras: i ? [] : previas, palabras: previasP.filter((_, k) => k % Q === i) })))).flatMap((x) => x.senas).sort(orden) : [];
     if (senas.length <= 8) senas.forEach(detalle); else resumen(senas);
     const faltan = partes.flatMap((x) => x.faltan); if (faltan.length) { console.error(`\nNo están en el diccionario visible: ${faltan.join(", ")}`); codigo = 1; }
-    const f = path.resolve(o.json ?? (o.todo ? ANTES ? path.join(OUT, "t15/fidelidad.json") : path.join(RAIZ, "docs/audit/fidelidad_medida.json") : path.join(OUT, "ultima.json")));
+    const f = path.resolve(o.json ?? (o.todo ? path.join(RAIZ, SON_ACTIVOS ? "docs/audit" : CARPETA, CUALES === "antes" ? "fidelidad.json" : "fidelidad_medida.json") : path.join(OUT, "ultima.json")));
     if (antes.length <= 40) for (const x of antes) { const y = senas.find((z) => z.id === x.id) ?? senas.find((z) => z.glosa === x.glosa), k = (s) => AVATAR.map((q) => [...s.avatares[q].s1, ...s.avatares[q].s2].filter((r) => r.ok === false).map((r) => r.id).join(" ") || "ninguna").join(" / "); console.log(`${x.glosa} fallas (woman / man): antes ${k(x)} → ahora ${k(y)}`); }
     if (senas.length) { guardar(f, senas, antes); console.log(`\n${senas.length} señas en ${segundos()} · ${ruta(f)}${laminas ? ` · láminas en ${ruta(path.join(OUT, "laminas"))}` : ""}`); }
   }

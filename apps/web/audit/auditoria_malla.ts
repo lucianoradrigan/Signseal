@@ -22,14 +22,14 @@ import type { HandViewName } from "@/lib/handView";
 import { ASL_MODELS } from "@/lib/playerPoses";
 import { articulaciones } from "./articulaciones";
 import { type AvatarNode, cargarAvatar, leerGlb, sha256 } from "./avatar";
-import { ANTERIORES, cargarCatalogo, type Catalogo, glb, letra, palabra, QUIENES, WEB } from "./catalogo";
+import { ANTERIORES, cargarCatalogo, CUALES, type Catalogo, glb, letra, palabra, QUIENES, WEB } from "./catalogo";
 import type { Camara, FotoMalla, TomaMalla } from "./estudio_malla";
 import { topologia } from "./geometria";
 import { tramoDe } from "./medir";
 import { ATRAVIESA, atraviesa, Mano, U1 } from "./rasgos";
 import type { Lado } from "./geom";
 
-const RAIZ = path.join(WEB, "../.."), OUT = path.join(RAIZ, "tools/audit/out", ANTERIORES ? "t15" : "t16"), PY = process.env.ASL_PY ?? "/home/seven/asl/.venv/bin/python";
+const RAIZ = path.join(WEB, "../.."), OUT = path.join(RAIZ, "tools/audit/out", ANTERIORES ? "t15" : CUALES === "i8" ? "t16" : CUALES), PY = process.env.ASL_PY ?? "/home/seven/asl/.venv/bin/python";
 const ABC = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"], VISTAS: HandViewName[] = ["front", "side", "palm", "back"], NOMBRE = { woman: "Woman", man: "Man" } as Record<string, string>;
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
@@ -248,7 +248,7 @@ async function resumen() {
       asimetria: { huesos_sobre_2pc: m.asimetria.length, mayor: Math.max(0, ...m.asimetria.map((x) => x.dif)) },
     };
   };
-  const sale = `docs/audit/avatares_${ANTERIORES ? "t15" : "t16"}.json`; writeFileSync(path.join(RAIZ, sale), `${JSON.stringify({ que: ANTERIORES ? "T15, D-I8-66: los avatares anteriores a D-I8-69. Lo escribe `SIGNSEAL_AVATARES=antes node tools/audit/cargador.mjs auditoria_malla.ts resumen`" : "T16, D-I8-67: los activos desde D-I8-69. Lo escribe `node tools/audit/cargador.mjs auditoria_malla.ts resumen`", woman: uno("woman"), man: uno("man"), ...(!ANTERIORES ? { contra_el_activo: lee("comparar.json") } : { reparto_del_giro: lee("giro.json") }), cara: lee("cara.json"), autoprueba: lee("autoprueba.json") }, null, 1)}\n`); console.log(sale);
+  const sale = `docs/audit/avatares_${ANTERIORES ? "t15" : CUALES === "i8" ? "t16" : CUALES}.json`; writeFileSync(path.join(RAIZ, sale), `${JSON.stringify({ que: ANTERIORES ? "T15, D-I8-66: los avatares anteriores a D-I8-69. Lo escribe `SIGNSEAL_AVATARES=antes node tools/audit/cargador.mjs auditoria_malla.ts resumen`" : `${CUALES === "i8" ? "T16, D-I8-67" : CUALES}. Lo escribe \`SIGNSEAL_AVATARES=${CUALES} node tools/audit/cargador.mjs auditoria_malla.ts resumen\``, woman: uno("woman"), man: uno("man"), ...(!ANTERIORES ? { contra_el_activo: lee("comparar.json") } : { reparto_del_giro: lee("giro.json") }), cara: lee("cara.json"), autoprueba: lee("autoprueba.json") }, null, 1)}\n`); console.log(sale);
 }
 
 async function autoprueba() {

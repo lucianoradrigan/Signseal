@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { applyHandshape, type HandLib, letterPose, type RigPose } from "@signseal/asl-core";
+import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { type AvatarNode, cargarAvatar } from "./avatar";
 import { glb, hayPrivados, PUBLICO } from "./catalogo";
@@ -30,10 +31,12 @@ describe.each(casos)("errores conocidos en el avatar %s", (_, archivo) => {
   it("F: pulgar e índice sin tocarse", () => { expect(fallas("F", [F])).not.toContain("toca_12"); expect(nuevas("F", F, pinzaAbierta([F]))).toContain("toca_12"); });
   it.each(["B", "F"])("%s: mano espejada", (L) => { const p = L === "B" ? B : F; expect(fallas(L, [p])).not.toContain("palma"); expect(nuevas(L, p, manoEspejada([p]))).toContain("palma"); });
   it("la mano metida en el cuerpo se nota, y delante del cuerpo no", () => {
-    av.sostener(B); expect(av.enTronco("right")).toBe(0); expect(av.enTronco("left")).toBe(0);
-    av.ctl.setForearms(false);   // el error se mide tal cual: el avatar ya saca del cuerpo el brazo (D-I8-71)
-    av.sostener(manoEnElCuerpo([B])[0]); expect(av.enTronco("right")).toBeGreaterThanOrEqual(0.5); expect(av.enTronco("left")).toBe(0);
-    const dentro = av.enTronco("right"); av.ctl.setForearms(true); av.sostener(manoEnElCuerpo([B])[0]); expect(av.enTronco("right")).toBeLessThan(dentro / 2);
+    const quieto = av.model.bones.get("rightUpperArm")!.position.clone(); av.sostener(B); expect(av.enTronco("right")).toBe(0); expect(av.enTronco("left")).toBe(0);
+    // el error se planta después de lo que corrige el avatar, que ya saca del cuerpo el brazo (D-I8-71) y la mano (D-I8-72): el brazo entero, 15 cm hacia dentro
+    const sola = () => { av.ctl.setForearms(true); av.sostener(manoEnElCuerpo([B])[0]); return av.enTronco("right"); }, corregida = sola();
+    av.ctl.setForearms(false); av.sostener(manoEnElCuerpo([B])[0]); const brazo = av.model.bones.get("rightUpperArm")!, en = brazo.getWorldPosition(new THREE.Vector3()); en.z -= 0.15; brazo.position.copy(brazo.parent!.worldToLocal(en)); av.root.updateMatrixWorld(true);
+    const dentro = av.enTronco("right"); expect(dentro).toBeGreaterThanOrEqual(0.5); expect(av.enTronco("left")).toBe(0); expect(corregida).toBeLessThan(dentro / 2);
+    brazo.position.copy(quieto); av.ctl.setForearms(true);
   });
   it("la malla tiene las dos manos, y ningún peso mal sumado", () => {
     expect(av.malla("left").tris.length).toBeGreaterThan(200); expect(av.malla("right").tris.length).toBeGreaterThan(200);

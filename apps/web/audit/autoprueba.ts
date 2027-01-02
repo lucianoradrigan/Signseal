@@ -7,7 +7,7 @@ import type { RigPose } from "@signseal/asl-core";
 import type { AvatarNode } from "./avatar";
 import { cargarAvatar } from "./avatar";
 import { type Animacion, buscar, cargarCatalogo, type Catalogo, glb, letra, palabra, type Quien, QUIENES } from "./catalogo";
-import { brazoLevantado, brazoQueSalta, dedosCruzados, dedosIguales, desfasar, landmarksEspejados, manoEspejada, pinzaAbierta } from "./errores";
+import { brazoLevantado, dedosCruzados, dedosIguales, desfasar, landmarksEspejados, manoEspejada, manoQueCae, pinzaAbierta } from "./errores";
 import { type P3 } from "./geom";
 import { medirLetra, medirPalabra, medirSerie, recorrer, serieDe, tramoDe } from "./medir";
 import { compararLetra, serieAvatar, U2 } from "./proyeccion";
@@ -71,7 +71,7 @@ export async function autoprueba(quienes: readonly Quien[] = QUIENES): Promise<C
       const mide = async (poses: RigPose[], id: string) => { const m = await medirPalabra(av, con(a, poses) as typeof a, null); return dar([...m.s1, ...m.s2], id); };
       if (dar(antes.s1, "dedos").ok !== null) { nG++; const [x, y] = [await mide(dedosIguales(a.poses, 0), "dedos"), await mide(dedosIguales(a.poses, 80), "dedos")]; if (x.ok === false || y.ok === false) okG++; else noG.push(`${s.glosa} (${x.valor} y ${y.valor})`); }
       const v0 = dar(antes.s2, "salto"), b0 = dar(antes.s2, "brazo_de_mas"), { serie } = serieDe(a, a.ref);
-      if (v0.ok) { nS++; const x = await mide(brazoQueSalta(a.poses, Math.round((tr.a + tr.b) / 2)), "salto"); if (x.ok === false) okS++; else noS.push(`${s.glosa} (${v0.valor} → ${x.valor})`); }
+      if (v0.ok) { nS++; const x = await mide(manoQueCae(a.poses, Math.round((tr.a + tr.b) / 2)), "salto"); if (x.ok === false) okS++; else noS.push(`${s.glosa} (${v0.valor} → ${x.valor})`); }
       if (b0.ok && serie.brazo && !serie.brazo.left.some(Boolean)) { nB++; const x = await mide(brazoLevantado(a.poses), "brazo_de_mas"); if (x.ok === false) okB++; else noB.push(`${s.glosa} (${b0.valor} → ${x.valor})`); }
     }
     pon("palabras contra sí mismas", { ok: propias > 0 && !noP.length && peorP < 0.01, detalle: `${propias} palabras; error p90 máximo ${peorP} palmas; con fallas: ${noP.join(", ") || "ninguna"}` });

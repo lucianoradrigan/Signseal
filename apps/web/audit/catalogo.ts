@@ -9,7 +9,7 @@ import { type HandLib, nFrames, type RigPose, TEMPLATE_ASPECT, VIDEO_STEPS, type
 import { armadaPlan, type BaseHandPlan } from "@/avatar/baseHand";
 import { type AlphaEntry, atPlayerSpeed, letterClip, signClip } from "@/lib/clips";
 import { loadLifeprint, LP_PREFIX, type LpEntry, withLifeprint } from "@/lib/lifeprint";
-import { ASL_ARMS, ASL_MODELS, ASL_PREVIOUS, ASL_REALISM, ASL_SLEEVES, ASL_SLEEVES_B, buildPoses, clipKey, type ClipLib, effectiveClips, hasCleanClip, isI8, loadClipLib, type PlayerClip } from "@/lib/playerPoses";
+import { ASL_ACTIVE, ASL_ARMS, ASL_MODELS, ASL_PREVIOUS, ASL_REALISM, ASL_SLEEVES, buildPoses, clipKey, type ClipLib, effectiveClips, hasCleanClip, isI8, loadClipLib, type PlayerClip } from "@/lib/playerPoses";
 import { decodeF16, type Sign } from "@/lib/signs";
 import { DATOS, type Entrada, original, type Referencia, refPalabra, refPlantilla } from "./referencia";
 
@@ -17,15 +17,14 @@ const PKG = "modelos-v1.0.1";
 export const WEB = process.env.SIGNSEAL_WEB ?? process.cwd();
 export const PUBLICO = path.join(WEB, "public");
 export const RELEASE = process.env.SIGNSEAL_MODELS_DIR ?? path.join(DATOS, "release", PKG);
-/** SIGNSEAL_AVATARES=antes: el banco mide y dibuja los avatares anteriores a D-I8-69, sin cambiar los que usa la app */
-export const ANTERIORES = process.env.SIGNSEAL_AVATARES === "antes";
-if (ANTERIORES) Object.assign(ASL_MODELS, ASL_PREVIOUS);
-/** SIGNSEAL_AVATARES=r2: los de realismo (D-I8-72) */
-if (process.env.SIGNSEAL_AVATARES === "r2") Object.assign(ASL_MODELS, ASL_REALISM);
-/** SIGNSEAL_AVATARES=r3: brazos y cruces */
-if (process.env.SIGNSEAL_AVATARES === "r3") Object.assign(ASL_MODELS, ASL_ARMS);
-if (process.env.SIGNSEAL_AVATARES === "r4") Object.assign(ASL_MODELS, ASL_SLEEVES);
-if (process.env.SIGNSEAL_AVATARES === "r4b") Object.assign(ASL_MODELS, ASL_SLEEVES_B);
+/** Qué avatares mide y dibuja el banco, sin cambiar los que usa la app: los activos (D-I8-92), o los que pida SIGNSEAL_AVATARES: `antes` (anteriores a D-I8-69), `i8` (T16), `r2`, `r3`, `r4`. La misma lista, en tools/audit/avatares.mjs */
+const PARES = { antes: ASL_PREVIOUS, i8: { ...ASL_MODELS }, r2: ASL_REALISM, r3: ASL_ARMS, r4: ASL_SLEEVES, r4b: ASL_ACTIVE };
+export const CUALES = (process.env.SIGNSEAL_AVATARES || "r4b") as keyof typeof PARES;
+if (!PARES[CUALES]) throw new Error(`SIGNSEAL_AVATARES=${CUALES}: no existen esos avatares`);
+Object.assign(ASL_MODELS, PARES[CUALES]);
+export const ANTERIORES = CUALES === "antes";
+/** desde los `_r2`, el paso entre señas es suave (D-I8-72) */
+export const SUAVE = CUALES !== "antes" && CUALES !== "i8";
 export type Quien = keyof typeof ASL_MODELS;
 export const QUIENES = Object.keys(ASL_MODELS) as Quien[];
 export const glb = (q: Quien) => path.join(PUBLICO, ASL_MODELS[q]);
@@ -74,7 +73,7 @@ export interface Animacion { id: string; /** id del diccionario, el que conoce M
 const corto = (d: string | NodeJS.ArrayBufferView) => createHash("sha256").update(d).digest("hex").slice(0, 12);
 
 function animar(cat: Catalogo, c: PlayerClip) {
-  const clips = effectiveClips([c], cat.lib), poses = buildPoses(clips, cat.lib, undefined, undefined, /^r([234]|4b)$/.test(process.env.SIGNSEAL_AVATARES ?? ""));
+  const clips = effectiveClips([c], cat.lib), poses = buildPoses(clips, cat.lib, undefined, undefined, SUAVE);
   const limpio = hasCleanClip(cat.lib, c) && cat.lib.clips[clipKey(c)].n > 1;
   return { clip: clips[0], poses, mezcla: limpio || c.kind === "letter" ? 0 : Math.min(7, Math.floor(poses.length / 4)), base: c.kind === "sign" ? armadaPlan(c.label, poses) : null };
 }

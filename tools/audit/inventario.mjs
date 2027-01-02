@@ -81,7 +81,7 @@ const letras = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((L) => {
 
 const cuenta = (xs, f) => Object.fromEntries([...xs.reduce((m, x) => m.set(String(f(x)), (m.get(String(f(x))) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]));
 const rep = visibles.map((s) => s.glosa.toLowerCase()).filter((g, i, a) => a.indexOf(g) !== i);
-const activos = Object.fromEntries(["models/avatar_asl_mujer_i8.glb", "models/avatar_asl_hombre_i8.glb", "avatars/clips.json", "avatars/private/letras/clips.json", ...[...new Set([...Object.values(letrasI8), ...Object.values(palabrasI8)])].map((f) => `avatars/private/i8/${f}`),
+const activos = Object.fromEntries(["models/avatar_asl_mujer_r4b.glb", "models/avatar_asl_hombre_r4b.glb", "avatars/clips.json", "avatars/private/letras/clips.json", ...[...new Set([...Object.values(letrasI8), ...Object.values(palabrasI8)])].map((f) => `avatars/private/i8/${f}`),
   "avatars/private/lifeprint/index.json", "avatars/private/lhts/index.json"].map((f) => [f, existsSync(path.join(PUB, f)) ? sha(path.join(PUB, f)) : null]));
 const resumen = {
   letras: letras.length, letras_por_fuente: cuenta(letras, (x) => x.fuente), letras_iguales_a_las_publicas: letras.filter((x) => x.igual_a_publica).map((x) => x.letra),

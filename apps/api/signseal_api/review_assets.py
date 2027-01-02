@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-GLB = {"woman": "models/avatar_asl_mujer_i8.glb", "man": "models/avatar_asl_hombre_i8.glb"}
+GLB = {"woman": "models/avatar_asl_mujer_r4b.glb", "man": "models/avatar_asl_hombre_r4b.glb"}  # los activos (D-I8-92)
 # lo que cambia cómo se ve un mismo .f16, en el orden en que se escribe para el hash
 PLAYBACK = ("fps", "aspect", "touch", "steps", "skin", "hands")
 

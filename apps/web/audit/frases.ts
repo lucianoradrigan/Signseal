@@ -9,14 +9,14 @@ import type { RigPose } from "@signseal/asl-core";
 import { englishToAsl } from "@/lib/englishToAsl";
 import { loadLifeprint, withLifeprint } from "@/lib/lifeprint";
 import { finder, loadTakes, PILOT_SIGNERS, unitsOf } from "@/lib/pilot";
-import { ASL_ARMS, ASL_REALISM, ASL_SLEEVES, ASL_SLEEVES_B } from "@/lib/playerPoses";
+import { ASL_MODELS } from "@/lib/playerPoses";
 import { buildSentence } from "@/lib/sentence";
 import { type AvatarNode, cargarAvatar } from "./avatar";
-import { cargarCatalogo, glb, QUIENES } from "./catalogo";
+import { cargarCatalogo, CUALES, glb, QUIENES } from "./catalogo";
 import type { Toma } from "./estudio";
 import { abrirEstudio, SALIDA } from "./laminas";
 
-const N = 12, W = 200, H = 190, SIGNERS = process.env.SIGNSEAL_AVATARES === "r4b" ? ASL_SLEEVES_B : process.env.SIGNSEAL_AVATARES === "r4" ? ASL_SLEEVES : process.env.SIGNSEAL_AVATARES === "r3" ? ASL_ARMS : process.env.SIGNSEAL_AVATARES === "r2" ? ASL_REALISM : PILOT_SIGNERS;   // SIGNSEAL_AVATARES=r2: con el par único (D-I8-73)
+const N = 12, W = 200, H = 190, SIGNERS = CUALES === "i8" ? PILOT_SIGNERS : ASL_MODELS;   // con los de T16, las copias con cejas (D-SEN-03)
 const punta = (a: AvatarNode, p: RigPose) => { for (let i = 0; i < 8; i++) { a.ctl.setSignPose(p); a.ctl.update(1 / 30); } a.model.root.updateMatrixWorld(true); const P = (n: string) => a.model.bones.get(n)!.getWorldPosition(new THREE.Vector3()), h = a.model.bones.get("head")!; return ["rightHand", "rightThumbDistal", "rightIndexDistal", "rightMiddleDistal"].map((n) => h.worldToLocal(P(n))); };
 export default async function ([carpeta, ...textos]: string[]) {
   const dir = path.join(SALIDA, "frases", carpeta); mkdirSync(dir, { recursive: true });
