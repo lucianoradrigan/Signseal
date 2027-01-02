@@ -2518,3 +2518,42 @@ Pedido de la persona, en este orden: a) codo y hombro de Woman; b) cruces muy ce
 - ONE DAY, WHALE y AFFECTION de Man: sin diferencias que se noten en los cuadros mirados.
 
 Los `_r4` no están activados, ni aprobados por la persona, ni subidos.
+
+## D-I8-87 · Avatares `_r4b`, sin activar: los `_r4` con sus defectos corregidos y el orden de los brazos que confirma el video (2027-01-02)
+
+**Qué cambia frente a los `_r4`**
+- **Un arreglo de cruce no puede meter un tirón.** El plan de brazos descarta la solución que gira más el codo que la primera, y prueba entradas más suaves. TOGETHER (26° → 23°) y MEMORIAL DAY (28° → 25°) de Man vuelven a los valores de los `_r3`.
+- **La manga que pasa por detrás cede más que la de delante, y una mano hunde la tela como mucho un 58 %** (`GENTLE` en `squash.ts`). Sin eso, OVERSLEEP y WORSE de Man parecían mordidas.
+- **Seis señas van como en los `_r3`** (`PLAIN` en `playerPoses.ts`): DAUGHTER en los dos; ARTICHOKE y POISON de Man; TRIGONOMETRY, PENCIL BOX y HEDGEHOG de Woman. Vuelven también sus cifras de cruce. Solo cuenta con la seña sola, no dentro de una oración, y la clave es el archivo del clip.
+
+**Cruces mirados con el video, cuadro a cuadro**
+| Resultado | Señas |
+|---|---|
+| El video confirma el orden nuevo | UNIVERSITY, AFFECTION, HAPPY INDEPENDENCE DAY, RESCUE, PRESIDENTS DAY y LIBERTY (Man); PAPER, WEEKEND, FLAG DAY, MUSIC y PASSOVER (Woman) |
+| No lo confirma: vuelve al de los `_r3` | BREAKFAST, SUNSET y MACHINE CL (Woman) y FLAG DAY (Man), por el plan; las seis de arriba, por excepción |
+| Se ven iguales en los tres | ENGLISH, SHEEP, ROCK, SLEIGH y EAT BREAKFAST (Man: el medidor marca otro orden; a la vista no se distingue) |
+
+**Lo que no se arregló**
+- **JUNGLE (Woman):** 3 intentos sin acierto. Queda una rendija mínima en el borde del hombro (6 cuadros). Lo que la cerraba empeoraba LAUNDRY ROOM o MOUNTAIN.
+- **PENALTY (Woman):** 119,9 mm contra 116,9 de los `_r3`. Es el hombro del cuerpo, que no cede. A la vista se ve limpio.
+- **STAGE y WORSE (Man):** la tela se sigue hundiendo, con el borde más limpio.
+
+**Diccionario entero, `_r3` / `_r4` / `_r4b`**
+| | Woman | Man |
+|---|---|---|
+| Una parte entra más de 5 mm | 160 / 84 / 89 | 186 / 119 / 128 |
+| … más de 20 mm | 101 / 28 / 31 | 133 / 48 / 52 |
+| … más de 40 mm | 16 / 4 / 5 | 60 / 12 / 16 |
+| El orden cambia dentro del cruce | 96 / 90 / 91 | 142 / 141 / 139 |
+| Falta una mano | 80 / 78 / 78 | 91 / 83 / 83 |
+| Se ve el revés de la manga | 172 / 10 / 10 | 7 / 7 / 7 |
+| Hueco en el brazo | 190 / 13 / 13 | 13 / 13 / 13 |
+| Tirón del codo de más de 25° | 153 / 153 / 153 | 135 / 137 / 136 |
+
+Fidelidad con el video: 924 combinaciones de palabra y avatar con alguna falla en las tres versiones, y ninguna empieza a fallar. Letras: 0.
+
+Todo lo que empeora, por poco que sea, está en `docs/audit/r4b_diccionario.md`.
+
+**Descartado:** que solo cediera la manga de atrás (sin mejora a la vista); un límite de acercamiento distinto en la axila; quitar el paso `hombro` de Woman.
+
+Los `_r4b` no están activados ni aprobados por la persona. Se comparan en `/dev/avatares?comparar=r4b`.
