@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { trunkTravel, type RigPose } from "@signseal/asl-core";
 import { addAslLights, applyRealism, lowestHand } from "@/avatar/scene";
 import { avatarVotes, tally } from "../../avatarVotes";
-import { ASL_ARMS, ASL_MODELS, ASL_REALISM, softJoin } from "./playerPoses";
+import { ASL_ARMS, ASL_MODELS, ASL_REALISM, ASL_SLEEVES, softJoin } from "./playerPoses";
 
 const giro = (g: number): RigPose => { const a = (g * Math.PI) / 360; return { rot: [[Math.sin(a), 0, 0, Math.cos(a)], [0, 0, 0, 1]], root: [0, 0, 0], face: {} } as unknown as RigPose; };
 const raiz = (extras: object) => { const r = new THREE.Group(); Object.assign(r.userData, extras); return r; };
@@ -19,13 +19,15 @@ describe("avatares de realismo: los `_r3` son los activos desde D-I8-83", () => 
   });
   const elegir = async (url: string, hay = /_r[23]/) => {
     const m = new Map<string, string>(); vi.resetModules(); vi.stubGlobal("location", new URL(url, "http://localhost")); vi.stubGlobal("sessionStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
-    vi.stubGlobal("fetch", vi.fn((u: string) => Promise.resolve(new Response("", { headers: { "content-type": hay.test(u) || !/_r[23]/.test(u) ? "model/gltf-binary" : "text/html" } }))));
+    vi.stubGlobal("fetch", vi.fn((u: string) => Promise.resolve(new Response("", { headers: { "content-type": hay.test(u) || !/_r[234]/.test(u) ? "model/gltf-binary" : "text/html" } }))));
     return (await import("./aslModels")).chooseModels();
   };
   it("sin parámetro, los `_r3`; con ?realismo=2, los `_r2`, y con ?realismo=0, los de T16, y se dice; si faltan, los anteriores que haya", async () => {
     for (const u of ["/words", "/words?realismo=1", "/words?realismo=3"]) expect(await elegir(u)).toEqual({ models: ASL_ARMS, preview: null });
     expect(await elegir("/words?realismo=2")).toEqual({ models: ASL_REALISM, preview: "shown" });
     expect(await elegir("/words?realismo=0")).toEqual({ models: ASL_MODELS, preview: "shown" });
+    // los `_r4` no están activos: solo con ?realismo=4, y si faltan se dice y quedan los de hoy
+    expect(await elegir("/words?realismo=4", /_r[234]/)).toEqual({ models: ASL_SLEEVES, preview: "shown" }); expect(await elegir("/words", /_r[234]/)).toEqual({ models: ASL_ARMS, preview: null }); expect(await elegir("/words?realismo=4")).toEqual({ models: ASL_ARMS, preview: "missing" });
     expect(await elegir("/words", /_r2/)).toEqual({ models: ASL_REALISM, preview: null });
     expect(await elegir("/words", /^$/)).toEqual({ models: ASL_MODELS, preview: null }); expect(await elegir("/words?realismo=2", /_r3/)).toEqual({ models: ASL_MODELS, preview: "missing" });
   });

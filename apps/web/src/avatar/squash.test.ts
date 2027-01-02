@@ -1,0 +1,31 @@
+import * as THREE from "three";
+import { describe, expect, it } from "vitest";
+import { cover, keeps, type Limb, ratio, Skin, SQUASH } from "./squash";
+
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), R = 0.045;
+const arm = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3): Limb[] => [{ a, b, ra: R, rb: R }, { a: b, b: c, ra: R, rb: R }];
+/** puntos de la tela de un antebrazo, antes de ceder */
+const tube = (l: Limb) => { const d = l.b.clone().sub(l.a), z = d.clone().normalize(), x = V(0, 0, 1).addScaledVector(z, -z.z).normalize(), y = z.clone().cross(x), o: THREE.Vector3[] = []; for (let u = 0.02; u < 1; u += 0.04) for (let k = 0; k < 24; k++) { const g = (k / 24) * 2 * Math.PI; o.push(l.a.clone().addScaledVector(d, u).addScaledVector(x, R * Math.cos(g)).addScaledVector(y, R * Math.sin(g))); } return o; };
+const give = (p: THREE.Vector3, own: Limb[], other: Limb[], skin = new Skin()) => { const f = V(0, 0, 0), k = keeps(p, own, other, skin, f); return { k, p: f.clone().add(p.clone().sub(f).multiplyScalar(k)) }; };
+
+describe("mangas que ceden", () => {
+  // dos antebrazos en equis, con los ejes a 5 cm: las telas, de 4,5 cm, se meten 4 cm una en otra
+  const A = arm(V(0.3, -0.3, 0), V(0.15, -0.15, 0), V(-0.15, 0.15, 0)), B = arm(V(-0.3, -0.3, 0.05), V(-0.15, -0.15, 0.05), V(0.15, 0.15, 0.05));
+  it("en un cruce, cada tela queda en su lado", () => {
+    let gave = 0; for (const [own, other] of [[A, B], [B, A]] as const) for (const p of tube(own[1])) { const { k, p: q } = give(p, own, other); if (k < 1) gave++; expect(ratio(own, q.x, q.y, q.z)).toBeLessThanOrEqual(ratio(other, q.x, q.y, q.z) + 1e-3); }
+    expect(gave).toBeGreaterThan(20);
+  });
+  it("los brazos separados no cambian", () => { const far = arm(V(-0.3, -0.3, 0.12), V(-0.15, -0.15, 0.12), V(0.15, 0.15, 0.12)); for (const p of tube(A[1])) expect(give(p, A, far).k).toBe(1); });
+  it("nunca se aplasta más de lo previsto", () => { const on = arm(V(-0.3, -0.3, 0), V(-0.15, -0.15, 0), V(0.15, 0.15, 0)); for (const p of tube(A[1])) expect(give(p, A, on).k).toBeGreaterThanOrEqual(SQUASH.thin - 1e-6); });
+  it("bajo un dedo metido en la tela, la tela queda por debajo; la espalda del brazo no se mueve", () => {
+    const far = arm(V(5, 0, 0), V(5, 1, 0), V(5, 2, 0)), own = arm(V(0, -0.3, 0), V(0, 0, 0), V(0, 0.3, 0)), pts: number[] = []; for (let x = -0.03; x <= 0.03; x += 0.002) for (let y = 0.14; y <= 0.16; y += 0.002) pts.push(x, y, 0.025);
+    const s = new Skin(); s.reset(own); s.add(Float32Array.from(pts), pts.length / 3, V(0, 0.15, 0.06)); expect(s.any).toBe(true);
+    const front = give(V(0, 0.15, R), own, far, s), back = give(V(0, 0.15, -R), own, far, s), away = give(V(0, 0.25, R), own, far, s); expect(front.p.z).toBeLessThanOrEqual(0.025 - SQUASH.hand + 1e-4); expect(front.p.z).toBeGreaterThan(0.01); expect(back.k).toBe(1); expect(away.k).toBe(1);
+  });
+  it("encuentra la tela que cubre a otra, también si sus puntos no coinciden", () => {
+    // un puño de 22 lados, y la capa de dentro girada medio paso
+    const pos: number[] = [], tris: number[] = [], N = 22; for (const z of [0, 0.02]) for (let k = 0; k < N; k++) pos.push(0.044 * Math.cos((k / N) * 2 * Math.PI), 0.044 * Math.sin((k / N) * 2 * Math.PI), z); for (let k = 0; k < N; k++) { const a = k, b = (k + 1) % N; tris.push(a, b, a + N, b, b + N, a + N); }
+    for (let k = 0; k < N; k++) { const g = ((k + 0.5) / N) * 2 * Math.PI, h = cover(V(0, 0, 0.01), V(0.041 * Math.cos(g), 0.041 * Math.sin(g), 0.01), pos, tris, 0.0415, 0.07); expect(h.t).toBeGreaterThanOrEqual(0); expect(h.r).toBeGreaterThan(0.043); expect([0, 1, 2].map((q) => tris[h.t + q] % N)).toContain(k); }
+    expect(cover(V(0, 0, 0.05), V(0.041, 0, 0.05), pos, tris, 0.0415, 0.07).t).toBe(-1);
+  });
+});

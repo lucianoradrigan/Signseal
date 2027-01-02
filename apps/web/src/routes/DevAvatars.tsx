@@ -1,6 +1,6 @@
 /**
  * /dev/avatares (solo en desarrollo y fuera del menú; D-I8-72): los avatares de hoy y los de realismo, lado a lado, al azar y sin decir cuál es cuál, con el video de la
- * seña. La tanda es la de la rutina R3 (los activos contra los `_r3`); con `?tanda=1`, la primera (los de T16 contra los activos). Un solo reloj para los tres. El voto se añade a un archivo local; ahí sí queda escrito qué lado era cada uno.
+ * seña. La tanda es la de la rutina R3 (los activos contra los `_r3`); con `?tanda=1`, la primera (los de T16 contra los activos). Con `?comparar=r4&word=…&avatar=woman|man`, los `_r3` y los `_r4` (D-I8-86) rotulados y sin votar. Un solo reloj para los tres. El voto se añade a un archivo local; ahí sí queda escrito qué lado era cada uno.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +12,7 @@ import { Button, CHOSEN, GROUP, segment } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
 import { signClip } from "@/lib/clips";
 import { usePlatformSigns } from "@/lib/lifeprint";
-import { ASL_ARMS, ASL_MODELS, ASL_REALISM, buildSequence, loadClipLib, type Sequence } from "@/lib/playerPoses";
+import { ASL_ARMS, ASL_MODELS, ASL_REALISM, ASL_SLEEVES, buildSequence, loadClipLib, type Sequence } from "@/lib/playerPoses";
 import { findReference } from "@/lib/referenceVideo";
 
 type Who = "woman" | "man"; type Version = "before" | "after"; type Look = "body" | "hands" | "face";
@@ -55,7 +55,29 @@ function Signer({ after, url, who, clock, label }: { after: boolean; url: string
   return <figure><div ref={host} role="img" aria-label={`3D signer, version ${label}`} data-testid={`signer-${label}`} data-state={state} className="aspect-[1/0.95] w-full overflow-hidden rounded-2xl border border-line bg-white" /><figcaption className="mt-1 text-center font-semibold text-brand-950">{label}{state !== "ready" && <span className="font-normal text-muted"> · {state}</span>}</figcaption></figure>;
 }
 
-export default function DevAvatars() {
+/** las palabras de D-I8-86: lo que pidió la persona, y alguna que no debía cambiar */
+const ASKED = ["grapes", "laundry room", "penalty", "hug", "bat", "stage", "rock", "sky", "money", "crocodile", "motivated", "earn", "table", "hello", "school"];
+const pick = <T,>(name: string, all: readonly T[], now: T, set: (x: T) => void, text: (x: T) => string) => <div className={GROUP} role="group" aria-label={name}>{all.map((x) => <button key={String(x)} type="button" className={segment(x === now)} aria-pressed={x === now} onClick={() => set(x)}>{text(x)}</button>)}</div>;
+/** `_r3` y `_r4`, rotulados, con el video al lado */
+function Compare() {
+  const q = new URLSearchParams(location.search), plat = usePlatformSigns(), lib = useQuery({ queryKey: ["clip-lib"], queryFn: loadClipLib, staleTime: Infinity }).data;
+  const [word, setWord] = useState((q.get("word") ?? ASKED[0]).toLowerCase()), [who, setWho] = useState<Who>(q.get("avatar") === "man" ? "man" : "woman"), [speed, setSpeed] = useState(0.5), [playing, setPlaying] = useState(true), [look, setLook] = useState<Look>("body"), [angle, setAngle] = useState(0), clock = useRef<Shared>({ t: 0, playing: true, speed: 0.5, look: "body", angle: 0, seq: null, soft: null }), draw = useRef<DrawVideo | null>(null), bar = useRef<HTMLInputElement>(null);
+  const data = useQuery({ queryKey: ["dev-compare", word], enabled: !!plat && !!lib, staleTime: Infinity, retry: false, queryFn: async () => { const sign = plat!.all.find((s) => s.glosa.toLowerCase() === word); if (!sign) throw new Error(`"${word}" is not in the dictionary`); const clips = [await signClip(sign, plat!.byId.get(sign.sign_id), "")], soft = buildSequence(clips, lib!, undefined, undefined, true); return { soft, reference: await findReference(soft, clips, lib!) }; } });
+  Object.assign(clock.current, { playing, speed, look, angle }); useEffect(() => { clock.current.seq = clock.current.soft = data.data?.soft ?? null; clock.current.t = 0; }, [data.data]);
+  useEffect(() => { const u = new URL(location.href); u.searchParams.set("word", word); u.searchParams.set("avatar", who); history.replaceState(history.state, "", u); }, [word, who]);
+  useEffect(() => { let raf = 0, last = performance.now(); const tick = (now: number) => { raf = requestAnimationFrame(tick); const s = clock.current, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)), n = s.soft?.poses.length ?? 0; last = now; if (!n) return; if (s.playing) s.t = (s.t + dt * FPS * s.speed) % Math.max(1, n - 1); draw.current?.(s.t, false); if (bar.current) bar.current.value = String(s.t / Math.max(1, n - 1)); }; raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, []);
+  return <div className="space-y-4" data-testid="dev-compare" data-word={word}>
+    <h1 className="text-2xl font-bold text-brand-950">Current signer and the new one: {word}</h1>
+    <label className="block text-sm font-semibold text-ink">Sign <select value={word} onChange={(e) => setWord(e.target.value)} className="ml-2 rounded-xl border border-line bg-white px-3 py-2 font-normal">{[...new Set([word, ...ASKED])].map((w) => <option key={w}>{w}</option>)}</select></label>
+    {data.error && <Notice tone="amber">{data.error instanceof Error ? data.error.message : "This sign could not load."}</Notice>}
+    <div className="grid gap-4 md:grid-cols-2 2xl:-mx-40 2xl:grid-cols-3"><Signer key={`r3${who}`} after url={ASL_ARMS[who]} who={who} clock={clock} label="r3 (current)" /><Signer key={`r4${who}`} after url={ASL_SLEEVES[who]} who={who} clock={clock} label="r4 (new)" /><div>{data.data?.reference ? <ReferenceVideo reference={data.data.reference} draw={draw} /> : data.data && <Notice tone="amber">There is no reference video for this sign on this computer.</Notice>}</div></div>
+    <Card className="flex flex-wrap items-center gap-3"><Button variant="ghost" className={playing ? "" : CHOSEN} onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</Button>{pick("Signer", ["woman", "man"] as const, who, setWho, (x) => x[0].toUpperCase() + x.slice(1))}{pick("Speed", SPEEDS, speed, setSpeed, (x) => `${x}×`)}{pick("Zoom", ["body", "hands", "face"] as const, look, setLook, (x) => x[0].toUpperCase() + x.slice(1))}{pick("Angle", ANGLES, angle, setAngle, (x) => (x ? `${x}°` : "Front"))}
+      <input ref={bar} type="range" min={0} max={1} step={0.001} defaultValue={0} aria-label="Moment of the sign" className="min-w-40 flex-1" onInput={(e) => { setPlaying(false); clock.current.t = +e.currentTarget.value * Math.max(1, (clock.current.soft?.poses.length ?? 1) - 1); }} /></Card>
+  </div>;
+}
+
+export default function DevAvatars() { return new URLSearchParams(location.search).get("comparar") === "r4" ? <Compare /> : <Vote />; }
+function Vote() {
   const plat = usePlatformSigns(), lib = useQuery({ queryKey: ["clip-lib"], queryFn: loadClipLib, staleTime: Infinity }).data;
   // las 20 comparaciones de la tanda, en orden al azar; cada vez se sortea qué versión va a la izquierda. Las ya votadas no vuelven a salir; las saltadas, al final
   const deal = (n: number) => ({ n, left: (coin() ? "before" : "after") as Version });
@@ -81,7 +103,6 @@ export default function DevAvatars() {
     setNote(""); setSaved(`Saved in ${((await r.json()) as { file: string }).file}`); await qc.invalidateQueries({ queryKey: ["dev-avatares-votes"] }); setRound((x) => deal(x.n + 1));
   };
   const url = (v: Version) => MODELS[v][who], right: Version = round.left === "after" ? "before" : "after";
-  const pick = <T,>(name: string, all: readonly T[], now: T, set: (x: T) => void, text: (x: T) => string) => <div className={GROUP} role="group" aria-label={name}>{all.map((x) => <button key={String(x)} type="button" className={segment(x === now)} aria-pressed={x === now} onClick={() => set(x)}>{text(x)}</button>)}</div>;
   if (past.error) return <Notice tone="amber">{past.error.message}</Notice>;
   if (past.data && !now) { const r = past.data.result!; return <Card className="space-y-2" data-testid="vote-result"><h1 className="text-2xl font-bold text-brand-950">All {PAIRS.length} comparisons are done. Thank you!</h1><p>New signer preferred: <strong>{r.after}</strong>. Current signer preferred: <strong>{r.before}</strong>. Same: <strong>{r.same}</strong>.</p><p>{past.data.propose ? "The rule is met: the new signers can be proposed. Nothing changes until you decide." : "The rule is not met: the current signers stay."} Rule: new preferred in at least {ROUND.regla.nueva_al_menos}, and current preferred in at most {ROUND.regla.anterior_como_mucho}.</p></Card>; }
   return (

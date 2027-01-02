@@ -2462,3 +2462,53 @@ Escrito antes de tener los pesos y de ver ningún resultado. La persona pidió p
 **Comprobado rompiéndola:** con la cámara 5 % más lejos solo en Man `_r3`, fallan su límite (22,2 %) y las cuatro comparaciones; con 5 % en todos, fallan los tres límites de Man y las dos comparaciones con los valores fijos. La cámara quedó como estaba.
 **En la app** solo se añadió, en desarrollo y con `?debug=1`, dejar a mano la cámara que dibuja el cuerpo (`__signsealView`); no llega a la versión construida.
 **E2E completa (3 procesos, 44 min), sobre el código final y sin nada más en la máquina:** 536 pasan, 0 fallan y 6 se omiten (5 son las de encuadre en `legacy-ui`, donde no hay avatares nuevos). En una corrida anterior, con otras medidas a la vez, 4 agotaron el tiempo de espera (`practica_movimiento:90`, `practica_distribucion:154` en dos tamaños y `pn_numeros:77`); solas pasaron. Con esto queda resuelto el rojo que anotaba D-I8-83.
+
+## D-I8-86 · Avatares `_r4`, sin activar: codo y hombro de Woman, mangas que ceden y cruces que empeoraron (2027-01-01)
+
+Pedido de la persona, en este orden: a) codo y hombro de Woman; b) cruces muy cerrados deformando la manga, no solo moviendo el brazo; c) las 25 combinaciones que con los `_r2` no se atravesaban y con los `_r3` sí. «Nada que hoy esté bien puede empeorar.» Los `_r4` solo se ven con `?realismo=4`.
+
+**Criterios, escritos antes de medir el diccionario completo** (`_r4` contra `_r3`, las mismas poses y el mismo medidor):
+1. **Cruces** (`cruces.ts`). Ninguna palabra que hoy entra 5 mm o menos puede pasar de 5, y ninguna que hoy pasa puede empeorar más de 3 mm. Vale para la medida de siempre y para la nueva.
+2. **Medida nueva, `fino`:** la de siempre compara con la sección media de la manga, en celdas de 30° por 2,5 cm, y no ve el hueco que deja un dedo. `fino` mide contra los triángulos de la tela. Se dan las dos; la antigua no se quita.
+3. **Lo que se ve** (`visibles.ts`, y el orden de los brazos en `cruces.ts`): ninguna mano ni antebrazo que hoy se ve puede empezar a faltar, y el orden no cambia en más palabras que hoy.
+4. **Codo** (`codo.ts`): ni más saltos ni más tela torcida que los `_r3`.
+5. **Fidelidad** con los 4 042: 0 fallas nuevas.
+6. **Las 25** de c): cada una a 5 mm o menos, o no peor que con los `_r2`. Las que no lo cumplan se nombran.
+7. A la vista, de frente y a 45°, en las palabras que nombró la persona y en una muestra.
+
+**Qué se hizo**
+- **Woman (`tools/avatars/avatar_r4.py`, parte de `_r3`):** codo con más punta, pliegues y franjas finas en lugar de la franja crema; el borde del hombro sigue a la manga; fuera el pelo metido en la ropa, que era el pico negro del hombro; fuera los triángulos estirados de la axila, solo desde 7 cm bajo el hombro.
+- **Mangas que ceden (`src/avatar/squash.ts`), en los dos avatares:** en cada cuadro, la tela que choca se hunde hasta la superficie del otro brazo o de la otra mano. No mueve huesos. Solo con los GLB que llevan `signseal_mangas`.
+- **Plan de brazos (`armPlan.ts`, paso 6c), solo con esos GLB:** donde ceder no basta, busca un giro de codo o algo más de profundidad que no tape más las manos, no meta el brazo en la ropa y no separe lo que se toca.
+
+**Resultados, diccionario completo (4 042 combinaciones de seña y avatar), `_r4` contra `_r3`**
+
+| Criterio | `_r3` | `_r4` | ¿Cumple? |
+|---|---|---|---|
+| 1. Entran más de 5 mm, medida de siempre | 346 | 203 | sí: 0 empeoran |
+| 2. Entran más de 5 mm, `fino` | 352 | 157 | sí: 0 empeoran |
+| 3. Falta mano izquierda / derecha | 93 / 86 | 85 / 82 | sí: 0 nuevas |
+| 3. Cruces en que el orden cambia, Woman / Man | 96 / 142 | 90 / 141 | sí en total; 7 son nuevas (abajo) |
+| 3. Revés de la tela en el brazo (`hueco_brazo`) | 203 | 26 | 1 nueva: JUNGLE, Woman |
+| 4. Saltos del codo de más de 25° | 288 | 290 | **no: 2 más** |
+| 4. Tela torcida más de 25° | 105 | 105 | sí |
+| 5. Fidelidad, fallas nuevas | – | 0 | sí |
+| 6. Las 25 | 25 | 21 resueltas con `fino`, 17 con la de siempre | nombradas abajo |
+
+- **Criterio 4, no cumplido en dos señas de Man:** TOGETHER (23° → 26°) y MEMORIAL DAY (25° → 28°). Se probó un tope al tirón del codo: arreglaba MEMORIAL DAY, no TOGETHER, y devolvía choques a OVERSLEEP (27 → 48 mm), PENALTY (14 → 30) y BOW TIE de Woman (0 → 13). Se descartó.
+- **Orden de los brazos:** cambia dentro del cruce en UNIVERSITY, ARTICHOKE, DAUGHTER (los dos), TRIGONOMETRY, PENCIL BOX y POISON; deja de cambiar en otras 14. ENGLISH, HEDGEHOG, DAUGHTER y FLAG DAY se miraron junto al video: el brazo de delante es el mismo que con los `_r3`.
+- **Las que quedan de las 25** (de siempre / `fino`, mm): ROCK Man 13,3 / 14,8; MOTIVATED Man 11,3 / 11,5 y Woman 10,6 / 8,5; CROCODILE Woman 6,7 / 6,8. Solo en la de siempre, todas de Man: MOVIE 11, SKY 6,5, MEDICAL 6,4, PICTURE 5,7.
+- **Lo pedido en b)** (`fino`, mm): HUG 42 → 8,5 y 48,9 → 7,8; BAT 45,5 → 5,7 y 50 → 23,8; STAGE 38,7 → 14,1 y 49,8 → 42,5; PENALTY de Man 45 → 9,3. **PENALTY de Woman sigue en 99,3** (la de siempre, 116,9 → 119,9): es la zona del hombro del cuerpo, que no cede.
+- **Siguen mal, todas de Man y por encima de 40 mm:** ONE DAY, FLAG DAY, EAT BREAKFAST, LABOR DAY, BREAKFAST, HEDGEHOG, FIREFIGHTER, LOVE, STAGE, NATIONAL GUARD, SUNSET; y ONE DAY y OVERSLEEP de Woman.
+
+**Errores propios que corrigió la medida**
+- El banco comparaba los `_r4` sin la unión suave entre señas (`/^r[23]$/`): de ahí salían los falsos empeoramientos de ORNAMENTS y SPIDER.
+- El puño tiene dos capas a unos 3–5 mm. Si cada una se hunde hasta su límite, acaban en la misma superficie y se ve el revés: 27 combinaciones. Ahora lo que va debajo cede al menos lo mismo que lo que lo cubre: 0.
+
+**App, en la rama (2027-01-02)**
+- Typecheck: 0 errores. Pruebas web (vitest): pasan.
+- E2E completa, 542 pruebas en dos mitades a la vez: 534 pasan, 6 omitidas (las mismas que en `main`: `legacy-ui`) y 2 fallan, las dos de `review.spec.ts`, porque en la carpeta aparte no estaba el entorno de Python de la API (`ENOENT`). Con ese entorno enlazado se repitió el archivo entero, solo: 10 de 10.
+- Los tiempos de `docs/rendimiento*.json` que escribió esa corrida no se guardan: se midieron con las dos mitades a la vez.
+- Build local y build publicable: salida 0. El publicable solo lleva los cuatro GLB públicos.
+
+Los `_r4` no están activados, ni aprobados por la persona, ni subidos.

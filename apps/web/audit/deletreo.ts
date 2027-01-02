@@ -26,7 +26,7 @@ const r3 = (x: number) => Math.round(x * 1000) / 1000;
 export interface Deletreo { palabra: string; ritmo: number; poses: RigPose[]; segs: TimelineSegment[]; slide: [number, number, number][]; room: [number, number, number][]; clips: PlayerClip[] }
 /** lo que el reproductor arma para una palabra en Spelling */
 export function armar(cat: Catalogo, palabra: string, ritmo: number): Deletreo {
-  const s = buildSequence(spellClips(palabra, cat.alpha, ritmo), cat.lib, spellTiming(ritmo).trans, undefined, /^r[23]$/.test(process.env.SIGNSEAL_AVATARES ?? ""));
+  const s = buildSequence(spellClips(palabra, cat.alpha, ritmo), cat.lib, spellTiming(ritmo).trans, undefined, /^r[234]$/.test(process.env.SIGNSEAL_AVATARES ?? ""));
   return { palabra, ritmo, poses: s.poses, segs: s.segments, slide: s.slide, room: s.room, clips: s.clips };
 }
 

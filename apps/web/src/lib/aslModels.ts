@@ -4,10 +4,11 @@
  *   ?activos=antes   los activos hasta D-I8-69, si están los dos en esta máquina; con cualquier otro valor vuelven los activos
  *   ?realismo=0      los de T16, de antes de D-I8-76
  *   ?realismo=2      los `_r2`, activos entre D-I8-76 y D-I8-83
+ *   ?realismo=4      los `_r4` (D-I8-86): codo y hombro de Woman, mangas que ceden. Sin activar: solo se ven así
  * Con cualquier otro valor vuelven los activos: los `_r3` (brazos y cruces, D-I8-83); si no están en esta máquina, los `_r2`, y si tampoco, los de T16
  */
 import { aslParam } from "./aslParam";
-import { ASL_ARMS, ASL_MODELS, ASL_PREVIOUS, ASL_REALISM } from "./playerPoses";
+import { ASL_ARMS, ASL_MODELS, ASL_PREVIOUS, ASL_REALISM, ASL_SLEEVES } from "./playerPoses";
 
 export type AslModels = { readonly woman: string; readonly man: string };
 export { aslParam } from "./aslParam";
@@ -29,6 +30,7 @@ export type Preview = null | "shown" | "missing";
 export async function chooseModels(): Promise<{ models: AslModels; preview: Preview }> {
   const before = aslParam("activos") === "antes", r = aslParam("realismo");
   const today = r === "0" ? ASL_MODELS : r !== "2" && (await present(ASL_ARMS)) ? ASL_ARMS : (await present(ASL_REALISM)) ? ASL_REALISM : ASL_MODELS;
+  if (r === "4" && !before) return (await present(ASL_SLEEVES)) ? { models: ASL_SLEEVES, preview: "shown" } : { models: today, preview: "missing" };
   if (before) return (await present(ASL_PREVIOUS)) ? { models: ASL_PREVIOUS, preview: "shown" } : { models: today, preview: "missing" };
   return { models: today, preview: r === "0" ? "shown" : r === "2" ? (today === ASL_REALISM ? "shown" : "missing") : null };
 }
