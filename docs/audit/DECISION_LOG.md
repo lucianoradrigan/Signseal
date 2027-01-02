@@ -2511,4 +2511,10 @@ Pedido de la persona, en este orden: a) codo y hombro de Woman; b) cruces muy ce
 - Los tiempos de `docs/rendimiento*.json` que escribió esa corrida no se guardan: se midieron con las dos mitades a la vez.
 - Build local y build publicable: salida 0. El publicable solo lleva los cuatro GLB públicos.
 
+**Revisión a la vista que faltaba (2027-01-02)**, `_r3`, `_r4` y video en el mismo momento, de frente, de 3 a 5 cuadros por seña:
+- El orden de los brazos (UNIVERSITY, ARTICHOKE, POISON, ROCK y SLEIGH de Man; TRIGONOMETRY, PENCIL BOX y SHEEP de Woman) se ve igual que con los `_r3`.
+- **LIBERTY de Man sí cambia a la vista**, unos instantes al empezar: con los `_r3` la manga derecha se tragaba la muñeca izquierda; con los `_r4` la muñeca izquierda va delante, como en el video. La punta de la manga derecha queda hundida.
+- **OVERSLEEP de Man, defecto nuevo:** al pasar la mano junto al codo izquierdo, la manga se hunde tanto que parece mordida. A cambio se ve el pulgar, que con los `_r3` quedaba dentro de la tela. El medidor lo da por mejor porque no mira la forma de la tela.
+- ONE DAY, WHALE y AFFECTION de Man: sin diferencias que se noten en los cuadros mirados.
+
 Los `_r4` no están activados, ni aprobados por la persona, ni subidos.
