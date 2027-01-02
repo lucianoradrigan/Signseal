@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { Page } from "@playwright/test";
 import { conVista, expect, glbDe, hayActivos, test } from "./avatars";
 import { aLaVista, cover, seek, stats } from "./pixels";
 
@@ -75,27 +76,54 @@ test("si el GLB no carga: mensaje claro, Retry y sin cambiar de figura", async (
   await expect(page.getByTestId("avatar-error")).toHaveCount(0);
 });
 
-/** Encuadre de los avatares activos (especificación camera_asl): 12 % de aire sobre el pelo y la cabeza en el tercio superior;
- * Man, además, ocupa > 25 % del lienzo, el criterio de I6 (D-I8-08). Siempre en el mismo cuadro: la mitad de la seña de ejemplo. */
-for (const view of ["woman", "man"] as const) {
-  test(`avatar activo ${view}: encuadre`, async ({ page, request, avatars }) => {
+/** la app, parada a la mitad de la seña de ejemplo. `version`: lo que va tras la ruta para pedir unos avatares u otros */
+async function aMedia(page: Page, version: string) {
+  await page.goto(`/look-up${version}`); const player = page.getByTestId("sign-player");
+  await expect(player).toHaveAttribute("data-avatar", "ready", { timeout: 90_000 });
+  await page.getByTestId("play").click();
+  await expect(player).toHaveAttribute("data-playing", "0");
+  await seek(page, Math.round(Number(await page.getByRole("slider", { name: "Position" }).getAttribute("max")) / 2));
+  const canvas = player.locator("canvas");
+  await aLaVista(canvas); await page.waitForTimeout(800); return canvas;
+}
+/** Encuadre (especificación camera_asl): 12 % de aire sobre el pelo y la cabeza en el tercio superior. Man, además, ocupa más de un mínimo del lienzo (D-I8-08): 25 % con los
+ * `_r2` y los de T16; 23 % con los `_r3`, que ya no llevan mangas de tubo (D-I8-85). Siempre en el mismo cuadro: la mitad de la seña de ejemplo. */
+const ENCUADRE = [["woman", "activo", "?avatar=asl", null], ["man", "activo", "?avatar=asl", 0.23], ["man", "_r2", "?realismo=2", 0.25], ["man", "de T16", "?realismo=0", 0.25]] as const;
+for (const [view, cual, version, minimo] of ENCUADRE) {
+  test(`avatar ${cual} ${view}: encuadre`, async ({ page, request, avatars }) => {
     test.skip(avatars === "legacy" || !(await hayActivos(request)), "el encuadre es el de los avatares nuevos");
-    const errors: string[] = [];
+    const errors: string[] = [], glb: string[] = []; page.on("request", (r) => { if (r.method() === "GET" && r.url().endsWith(".glb")) glb.push(r.url()); });
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     await conVista(page, view);
-    await page.goto("/look-up?avatar=asl");
-    const player = page.getByTestId("sign-player");
-    await expect(player).toHaveAttribute("data-avatar", "ready", { timeout: 90_000 });
-    await page.getByTestId("play").click();
-    await expect(player).toHaveAttribute("data-playing", "0");
-    await seek(page, Math.round(Number(await page.getByRole("slider", { name: "Position" }).getAttribute("max")) / 2));
-    const canvas = player.locator("canvas");
-    await aLaVista(canvas); await page.waitForTimeout(800);
-    const c = await cover(page, canvas);
-    console.log(`[avatar_visible] encuadre ${view} ${JSON.stringify(c)}`);
+    const c = await cover(page, await aMedia(page, version));
+    console.log(`[avatar_visible] encuadre ${view} ${cual} ${JSON.stringify(c)}`);
+    expect(glb.at(-1)).toContain(cual === "activo" ? "_r3.glb" : cual === "_r2" ? "_r2.glb" : "_i8.glb");
     expect(c.top, "aire sobre el pelo: 12 % ± 2").toBeGreaterThan(0.1);
     expect(c.top, "aire sobre el pelo: 12 % ± 2").toBeLessThan(0.14);
-    if (view === "man") expect(c.fg, "el avatar ocupa > 25 % del lienzo").toBeGreaterThan(0.25);
+    if (minimo) expect(c.fg, `el avatar ocupa > ${minimo * 100} % del lienzo`).toBeGreaterThan(minimo);
     expect(errors).toEqual([]);
   });
 }
+
+/** D-I8-85: el encuadre de Man sin contar la ropa. Ancho entre las articulaciones de los hombros y alto de la cabeza (los puntos de la malla que solo mueve ella), en fracción del
+ * lienzo, proyectados con la cámara que acaba de dibujar. `MAN_R2`: los de los `_r2` el 2027-01-01; fijos, para que mover la cámara de todos a la vez también se note */
+const MAN_R2 = { hombros: 0.20503, cabeza: 0.35345 };
+const medidas = (page: Page) => page.evaluate(() => {
+  type V = { x: number; y: number; clone: () => V; applyMatrix4: (m: unknown) => V; project: (c: unknown) => V; setFromMatrixPosition: (m: unknown) => V };
+  type O = { name: string; isBone?: boolean; isSkinnedMesh?: boolean; parent: O | null; matrixWorld: unknown; skeleton: { bones: O[] }; geometry: { getAttribute: (n: string) => { count: number; getComponent: (i: number, k: number) => number } }; getVertexPosition: (i: number, v: V) => V; traverse: (f: (o: O) => void) => void; updateMatrixWorld: (f: boolean) => void };
+  const { camera, root } = (window as unknown as { __signsealView: { camera: { position: V }; root: O } }).__signsealView, B = new Map<string, O>(); root.updateMatrixWorld(true); root.traverse((o) => { if (o.isBone) B.set(o.name, o); });
+  const hombro = (s: string) => camera.position.clone().setFromMatrixPosition(B.get(`${s}UpperArm`)!.matrixWorld).project(camera), a = hombro("left"), b = hombro("right"), suya = (o: O | null): boolean => !!o && (o.name === "head" || suya(o.parent));
+  let y0 = 9, y1 = -9, n = 0;
+  root.traverse((m) => { if (!m.isSkinnedMesh || /_(outline|zoom)$/.test(m.name)) return; const de = m.skeleton.bones.map(suya), si = m.geometry.getAttribute("skinIndex"), sw = m.geometry.getAttribute("skinWeight");
+    for (let i = 0; i < si.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (de[si.getComponent(i, k)]) w += sw.getComponent(i, k); if (w < 0.99) continue; const { y } = m.getVertexPosition(i, camera.position.clone()).applyMatrix4(m.matrixWorld).project(camera); y0 = Math.min(y0, y); y1 = Math.max(y1, y); n++; } });
+  return { hombros: Math.abs(a.x - b.x) / 2, cabeza: (y1 - y0) / 2, puntos: n };
+});
+test("avatar man _r3: hombros y cabeza, del mismo tamaño en pantalla que con los _r2", async ({ page, request, avatars }) => {
+  test.skip(avatars === "legacy" || !(await hayActivos(request)), "el encuadre es el de los avatares nuevos"); await conVista(page, "man"); const glb: string[] = []; page.on("request", (r) => { if (r.method() === "GET" && r.url().endsWith(".glb")) glb.push(r.url()); });
+  await aMedia(page, "?debug=1&realismo=2"); const r2 = await medidas(page); expect(glb.at(-1)).toContain("hombre_r2.glb"); await aMedia(page, "?debug=1&realismo=3"); const r3 = await medidas(page); expect(glb.at(-1)).toContain("hombre_r3.glb");
+  console.log(`[avatar_visible] sin ropa: _r2 ${JSON.stringify(r2)} · _r3 ${JSON.stringify(r3)}`); expect(r3.puntos).toBeGreaterThan(1000);
+  for (const k of ["hombros", "cabeza"] as const) {
+    expect.soft(Math.abs(r3[k] / r2[k] - 1), `${k}: _r3 contra _r2, 1 %`).toBeLessThan(0.01);
+    expect.soft(Math.abs(r3[k] / MAN_R2[k] - 1), `${k}: _r3 contra lo medido en los _r2, 1 %`).toBeLessThan(0.01);
+  }
+});

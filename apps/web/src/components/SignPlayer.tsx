@@ -442,6 +442,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           }
         }
         controls.update(); if (body) renderer.render(scene, camera);
+        if (import.meta.env.DEV && dbg && body) (window as unknown as { __signsealView?: unknown }).__signsealView = { camera, root: glbRoot };   // ?debug=1: `avatar_visible.spec.ts` mide el encuadre con esta cámara
         drawVideo.current?.(s.t, s.mirror);             // el mismo instante, en el mismo dibujo
         if (handR && zoomer && handCam && posed && close) {
           const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end), clip = seg?.clip ?? eff.length - 1, swap = (x: Side): Side => (s.mirror ? (x === "left" ? "right" : "left") : x);

@@ -2453,3 +2453,12 @@ Escrito antes de tener los pesos y de ver ningún resultado. La persona pidió p
 **Por zona se lee** con las reglas de D-I8-78 (6 cuadros, 75 % de acuerdo), y una diferencia mediana de 2 cm en lugar de 0,015, porque aquí la cercanía va en metros.
 **Se usa solo si** (1) en las zonas que Video Depth Anything dejó claras coincide en el 90 % o más, y (2) en 20 zonas dudosas sorteadas, miradas en el video antes de ver su respuesta, acierta al menos 17 de las que se distinguen a la vista (o el 85 %). Si no cumple las dos, no se cambia ningún orden.
 **Después,** las señas que cambien pasan otra vez por `cruces.ts`, `visibles.ts` y fidelidad: ninguna puede empezar a fallar.
+
+## D-I8-85 · Man `_r3` ocupa más de 23 % del lienzo, y una prueba de encuadre que no cuenta la ropa (2027-01-01)
+
+**Decisión de la persona**, con estas condiciones: solo para Man `_r3`; los `_r2` y los de T16 siguen en 25 %; sin cambiar la cámara, el avatar ni ningún otro límite.
+**Motivo:** el 25 % de D-I8-08 se fijó con las mangas de tubo. Con los `_r3` las mangas son más delgadas y Man ocupa 23,9 % (`_r2` 26,2 %, T16 25,5 %) con la misma figura y el mismo cuadro. Acercar la cámara para cumplirlo cortaba manos en 488 palabras (D-I8-83, 5).
+**Prueba nueva,** en `e2e/avatar_visible.spec.ts`: el ancho entre las articulaciones de los hombros y el alto de la cabeza, proyectados con la cámara que dibuja, no se apartan más de 1 % de los de los `_r2`. Se comparan con los `_r2` cargados en el momento y con sus valores fijos (0,2050 y 0,3534 del lienzo): sin los fijos, mover la cámara de todos a la vez no se notaría. Hoy son idénticos. El encuadre de Man se mide ahora también en los `_r2` y los de T16.
+**Comprobado rompiéndola:** con la cámara 5 % más lejos solo en Man `_r3`, fallan su límite (22,2 %) y las cuatro comparaciones; con 5 % en todos, fallan los tres límites de Man y las dos comparaciones con los valores fijos. La cámara quedó como estaba.
+**En la app** solo se añadió, en desarrollo y con `?debug=1`, dejar a mano la cámara que dibuja el cuerpo (`__signsealView`); no llega a la versión construida.
+**E2E completa (3 procesos, 44 min), sobre el código final y sin nada más en la máquina:** 536 pasan, 0 fallan y 6 se omiten (5 son las de encuadre en `legacy-ui`, donde no hay avatares nuevos). En una corrida anterior, con otras medidas a la vez, 4 agotaron el tiempo de espera (`practica_movimiento:90`, `practica_distribucion:154` en dos tamaños y `pn_numeros:77`); solas pasaron. Con esto queda resuelto el rojo que anotaba D-I8-83.
