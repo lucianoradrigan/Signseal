@@ -20,12 +20,12 @@ export interface ArmFrame {
 }
 export interface PlanFrame { left: ArmFrame; right: ArmFrame; /** 0 a 1: las manos se tocan */ hands: number; /** del video, en la zona de la mano izquierda y en la de la derecha: + el brazo izquierdo delante, − el derecho; 0, no se sabe */ front?: [number, number] }
 export interface ArmPlan { /** hacia dónde se aparta el codo de la recta hombro–muñeca */ v: THREE.Vector3[]; /** lo que se aparta la muñeca por la ropa, igual que siempre */ off: THREE.Vector3[]; /** y lo que además se acerca a la cámara en los cruces (m) */ dz: number[] }
-export interface Body { /** metros que le faltan a un punto para quedar delante de la ropa, en el cuadro `i` */ cover: ((i: number, p: THREE.Vector3) => number) | null; /** grosor del antebrazo */ radius: Record<Side, number>; /** dónde está la cámara: la mano se acerca por su línea de mirada, así que en la pantalla no se mueve */ eye?: THREE.Vector3 }
+export interface Body { /** metros que le faltan a un punto para quedar delante de la ropa, en el cuadro `i` */ cover: ((i: number, p: THREE.Vector3) => number) | null; /** grosor del antebrazo */ radius: Record<Side, number>; /** dónde está la cámara: la mano se acerca por su línea de mirada, así que en la pantalla no se mueve */ eye?: THREE.Vector3; /** la tela de las mangas cede (D-I8-86): hay un último repaso de lo que no puede ceder. 2: los `_r4b`, que además no cambian el orden ni añaden tirones (D-I8-87) */ soft?: number }
 export interface Crossing { a: number; b: number; /** por zona: + el brazo izquierdo delante */ front: [number, number]; /** lo dice el video */ known: [boolean, boolean] }
 
 const DEG = Math.PI / 180, SIDES: Side[] = ["left", "right"], other = (s: Side): Side => (s === "left" ? "right" : "left"), clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-/** `smooth`: cuánto pesa la continuidad del codo (m² por rad²); `turn`: giro entre cuadros a partir del cual pesa más; `swing` y `step`: cuánto puede apartarse del de siempre en un cruce; `keep` y `video`: cuánto pesan el codo de siempre y el que se ve en el video (`videoX`, dentro de un cruce); `hide`: taparle la mano al otro brazo; `most`: lo más que se acerca una mano; `speed`: y cuánto como mucho entre dos cuadros (m); `far`: si el orden del video pide de media más que esto, no habla de este cruce (m); `move`: cuánto cuesta acercar una mano frente a dejar que se atraviesen; `cover`: tapar las manos; `lap`: hasta qué altura (0 a 1) una mano descansa en el regazo; `touch`: por debajo de este hueco (m) hoy hay contacto, y el plan no lo deja pasar de `loose`; en la cara, el doble, porque ahí solo se mide en profundidad; `still`: cuadros que una mano pasa en el regazo para decir que descansa; `leap`: lo que puede viajar el codo en un cuadro si hoy viaja menos (m) */
-export const PLAN = { smooth: 0.02, turn: 11 * DEG, keep: 0.25, video: 1, videoX: 30, hide: 0.1, swing: 70 * DEG, step: 10 * DEG, most: 0.12, ramp: 5, speed: 0.022, air: 0.004, far: 0.2, move: 0.06, cover: 0.05, lap: 0.15, touch: 0.03, loose: 0.018, still: 12, leap: 0.14 };
+/** `smooth`: cuánto pesa la continuidad del codo (m² por rad²); `turn`: giro entre cuadros a partir del cual pesa más; `swing` y `step`: cuánto puede apartarse del de siempre en un cruce; `keep` y `video`: cuánto pesan el codo de siempre y el que se ve en el video (`videoX`, dentro de un cruce); `hide`: taparle la mano al otro brazo; `most`: lo más que se acerca una mano; `speed`: y cuánto como mucho entre dos cuadros (m); `far`: si el orden del video pide de media más que esto, no habla de este cruce (m); `move`: cuánto cuesta acercar una mano frente a dejar que se atraviesen; `cover`: tapar las manos; `lap`: hasta qué altura (0 a 1) una mano descansa en el regazo; `touch`: por debajo de este hueco (m) hoy hay contacto, y el plan no lo deja pasar de `loose`; en la cara, el doble, porque ahí solo se mide en profundidad; `still`: cuadros que una mano pasa en el regazo para decir que descansa; `leap`: lo que puede viajar el codo en un cuadro si hoy viaja menos (m); `astray`: lo que un arreglo puede alejar el codo del video (m²); `tug`: giro del codo entre dos cuadros que un arreglo no puede pasar si antes no se pasaba */
+export const PLAN = { smooth: 0.02, turn: 11 * DEG, keep: 0.25, video: 1, videoX: 30, hide: 0.1, swing: 70 * DEG, step: 10 * DEG, most: 0.12, ramp: 5, speed: 0.022, air: 0.004, far: 0.2, move: 0.06, cover: 0.05, lap: 0.15, touch: 0.03, loose: 0.018, still: 12, leap: 0.14, astray: 0.006, tug: 10 * DEG };
 type Seg = [THREE.Vector3, THREE.Vector3, number, number, number, number, number];   // a, b, radio en a, radio en b, cuánto acompaña a la muñeca en a y en b, parte (0 brazo, 1 antebrazo, 2 palma, 3 dedos)
 const PALM: [number, number][] = [[0, 5], [0, 9], [0, 17]], FINGERS: [number, number][] = [[5, 6], [6, 8], [9, 10], [10, 12], [13, 14], [14, 16], [17, 18], [18, 20], [2, 4]];
 
@@ -33,7 +33,7 @@ const PALM: [number, number][] = [[0, 5], [0, 9], [0, 17]], FINGERS: [number, nu
 const apart = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) => {
   const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, wx = d.x - c.x, wy = d.y - c.y, wz = d.z - c.z, rx = a.x - c.x, ry = a.y - c.y, rz = a.z - c.z, A = ux * ux + uy * uy + uz * uz, E = wx * wx + wy * wy + wz * wz, F = wx * rx + wy * ry + wz * rz, C = ux * rx + uy * ry + uz * rz, H = ux * wx + uy * wy + uz * wz, den = A * E - H * H;
   let s = den > 1e-12 ? clamp((H * F - C * E) / den, 0, 1) : 0, t = (H * s + F) / Math.max(E, 1e-12); if (t < 0) { t = 0; s = clamp(-C / Math.max(A, 1e-12), 0, 1); } else if (t > 1) { t = 1; s = clamp((H - C) / Math.max(A, 1e-12), 0, 1); }
-  const z = rz + uz * s - wz * t, m = Math.hypot(rx + ux * s - wx * t, ry + uy * s - wy * t, z); return { m, deep: m > 1e-4 ? Math.abs(z) / m : 1 };
+  const z = rz + uz * s - wz * t, m = Math.hypot(rx + ux * s - wx * t, ry + uy * s - wy * t, z); return { m, deep: m > 1e-4 ? Math.abs(z) / m : 1, s, t };
 };
 /** menor recorrido entre dos ángulos */
 const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
@@ -252,6 +252,52 @@ const open = new THREE.Vector3(), open2 = new THREE.Vector3(), hand = (S: Seg[])
   for (const s of SIDES) for (let it = 0; it < 10; it++) {
     for (let i = 0; i < n; i++) E[s][i] = elbow(s, i, psi[s][i]); const hit = F.map((_, i) => (i && E[s][i].distanceTo(E[s][i - 1]) > Math.max(PLAN.leap, F[i][s].E.distanceTo(F[i - 1][s].E)) ? 1 : 0)); if (!hit.some((x) => x > 0)) break;
     const g = cushion(hit, 8); psi[s] = psi[s].map((x, i) => (g[i] ? x + wrap(asNow(s, i) - x) * 0.3 * g[i] : x));
+  }
+  // 6c. con mangas que ceden, lo que queda es lo que no puede ceder: una mano dentro de la otra muñeca, o dos ejes demasiado juntos. En cada cruce, un giro del codo, algo más de profundidad o parte de los brazos de siempre, lo que menos deje. Nunca si tapa más las manos, mete el brazo en la ropa o separa lo que se toca
+  if (body.soft && crossings.length) {
+    /** lo que entra contando solo lo duro (m), y lo que entra contando la tela */
+    const hard = (L: Seg[], R_: Seg[]) => {
+      let h = 0, c = 0; const thick = (x: Seg, s: number, cloth: boolean) => x[6] === 0 ? (cloth ? 1.15 : 0.35) * body.radius.left : x[6] === 1 ? (cloth ? (1.1 - 0.15 * s) * body.radius.left : s > 0.75 ? 0.014 + (0.016 * (s - 0.75)) / 0.25 : 0.014) : x[6] === 2 ? 0.026 - 0.012 * s : 0.009;
+      for (const x of L) for (const y of R_) { if (x[6] > 1 && y[6] > 1) continue; const q = apart(x[0], x[1], y[0], y[1]); h = Math.max(h, thick(x, q.s, false) + thick(y, q.t, false) - q.m); c = Math.max(c, thick(x, q.s, true) + thick(y, q.t, true) - q.m); } return [h, c];
+    };
+    /** los `_r4b` (D-I8-87): un arreglo no aleja el codo de donde lo muestra el video, no deshace el cruce, no invierte qué mano va delante ni añade cambios, y no mete tirones */
+    const strict = body.soft === 2;
+    const was = { psi: { left: [...psi.left], right: [...psi.right] }, extra: { left: [...extra.left], right: [...extra.right] } }; type Try = Record<Side, { now: number; turn: number; dz: number }>;
+    /** por cuadro, si la muñeca se puede acercar: no si toca la cara o la otra mano, ni si cuelga */
+    const free = F.map((f, i) => { if (!ord[i] || f.hands > 0.2) return 0; const L = segs0("left", i).filter((x) => x[6] > 1), R_ = segs0("right", i).filter((x) => x[6] > 1); let g = Infinity; for (const x of L) for (const y of R_) g = Math.min(g, apart(x[0], x[1], y[0], y[1]).m - x[2] - y[2]); return g < PLAN.touch ? 0 : 1; });
+    const can = (s: Side, i: number) => (free[i] && (F[i][s].face ?? Infinity) > 2 * PLAN.touch ? clamp((F[i][s].up - 0.1) / 0.2, 0, 1) * (1 - F[i][s].skin) : 0);
+    const reach = (s: Side, i: number, dz: number) => { const S = F[i][s].S, w = F[i][s].W, full = (base[s].a + base[s].b) * 0.995, flat = Math.hypot(w.x - S.x, w.y - S.y); return Math.max(was.extra[s][i], Math.min(dz, S.z + Math.sqrt(Math.max(0, full * full - flat * flat)) - w.z)); };
+    const psiAt = (s: Side, i: number, t: Try[Side], w: number) => was.psi[s][i] + (t.now ? wrap(asNow(s, i) - was.psi[s][i]) * t.now * w : 0) + t.turn * w, dzAt = (s: Side, i: number, t: Try[Side], w: number) => { const x = was.extra[s][i]; return t.dz > 0 ? reach(s, i, x + t.dz * w * can(s, i)) : Math.max(0, x + t.dz * w); };
+    const picks: { c: Crossing; t: Try }[] = [];
+    for (const c of crossings) {
+      const step = Math.max(1, Math.floor((c.b - c.a) / 24)), none = (): Try => ({ left: { now: 0, turn: 0, dz: 0 }, right: { now: 0, turn: 0, dz: 0 } });
+      const score = (t: Try) => {
+        const H: number[] = [], C: number[] = [], Z3 = [0, 0, 0], last = [0, 0, 0]; let hid = 0, away = 0, cloth = 0, m = 0, flips = 0, met = 0; for (let i = c.a; i <= c.b; i += step) { const el = SIDES.map((s) => { put(s, i, dzAt(s, i, t[s], 1)); return elbow(s, i, psiAt(s, i, t[s], 1)); }), a = segs("left", i, el[0]), b = segs("right", i, el[1]), [h, k] = hard(a, b); if (strict) { const o = clash(a, b, F[i].hands > 0.5, ANY); if (o.n[0] + o.n[1] + o.n[2]) met++; for (const z of [0, 1, 2]) if (o.n[z]) { const d = o.z[z] / o.n[z]; Z3[z] += d; const g = d > 0.004 ? 1 : d < -0.004 ? -1 : 0; if (g && last[z] && g !== last[z]) flips++; if (g) last[z] = g; } } H.push(h); C.push(k); hid += covered(i, a, b); SIDES.forEach((s, k2) => { away += unlike(s, i, el[k2]); cloth = Math.max(cloth, trunk(s, i, el[k2])); }); m++; }
+        const top = (v: number[]) => Math.max(0, v.sort((x, y) => y - x)[Math.min(1, v.length - 1)]); return { z: Z3, turns: flips, met, h: top(H), c: top(C), hid: hid / m, away: away / m, cloth, move: SIDES.reduce((x, s) => x + 0.004 * t[s].now + 0.01 * Math.abs(t[s].turn) + 0.06 * Math.abs(t[s].dz), 0) };
+      };
+      const first = score(none()); if (first.h < 0.003) continue; let best = first, t = none(); const cost = (x: typeof first) => x.h + 0.15 * x.c + x.move + 0.5 * Math.max(0, x.away - first.away);
+      for (let round = 0; round < 2; round++) for (const s of SIDES) for (const [k, V] of [["dz", [-0.03, 0, 0.02, 0.04, 0.06]], ["turn", [-0.7, -0.35, 0, 0.35, 0.7]], ["now", [0, 0.5, 1]]] as const) for (const v of V) {
+        if (t[s][k] === v) continue; const u2: Try = { left: { ...t.left }, right: { ...t.right } }; u2[s][k] = v; const x = score(u2); if (x.hid > first.hid + 0.01 || x.cloth > first.cloth + 0.006) continue;
+        if (strict && (x.away > first.away + PLAN.astray || x.met < 0.8 * first.met || x.turns > first.turns + 1)) continue; if (cost(x) < cost(best) - 0.001) { best = x; t = u2; }
+      }
+      if (cost(best) < cost(first) - 0.003) picks.push({ c, t });
+    }
+    for (const s of SIDES) {
+      let P2 = [...was.psi[s]], Z = [...was.extra[s]], moved = false; const th = base[s].th, tug = (P: number[]) => { const C = calm(P, P.map(() => 1), 0.5, PLAN.turn); let m = 0; for (let i = 1; i < n; i++) { const a = Math.abs(th[i] + C[i] - th[i - 1] - C[i - 1]), b = Math.abs(th[i] + was.psi[s][i] - th[i - 1] - was.psi[s][i - 1]); m = Math.max(m, a - Math.max(b, PLAN.tug)); } return m; };
+      // lo mismo con el brazo ya puesto: acercar la mano también mueve el codo
+      const bend = (P: number[], X: number[]) => { const A: number[] = [0], u = new THREE.Vector3(), v = new THREE.Vector3(), pu = new THREE.Vector3(), pv = new THREE.Vector3(); for (let i = 0; i < n; i++) { put(s, i, X[i]); const el = elbow(s, i, P[i]); u.copy(el).sub(F[i][s].S); v.copy(F[i][s].W).setZ(F[i][s].W.z + X[i]).sub(el); if (i) A.push(Math.max(u.angleTo(pu), v.angleTo(pv))); pu.copy(u); pv.copy(v); } return A; }, had = strict && picks.length ? bend(was.psi[s], was.extra[s]) : [];
+      const ease = (X: number[]) => { const Y = [...X]; for (let i = 1; i < n; i++) Y[i] = Math.min(Y[i], Y[i - 1] + PLAN.speed); for (let i = n - 2; i >= 0; i--) Y[i] = Math.min(Y[i], Y[i + 1] + PLAN.speed); return Y; };
+      const jerk = (P: number[], X: number[]) => bend(calm(P, P.map(() => 1), 0.5, PLAN.turn), ease(X)).reduce((m, a, i) => Math.max(m, a - Math.max(had[i - 1] ?? 0, had[i], had[i + 1] ?? 0, 1.6 * PLAN.tug)), 0);
+      for (const { c, t } of picks) {
+        const q2 = t[s]; if (!q2.now && !q2.turn && !q2.dz) continue;
+        for (const [R, k] of strict ? [[8, 1], [14, 1], [14, 0.6], [14, 0.3]] : [[8, 1]]) {
+          const P3 = [...P2], Z3 = [...Z]; for (let i = Math.max(0, c.a - R); i <= Math.min(n - 1, c.b + R); i++) { const d = Math.max(c.a - i, i - c.b, 0); if (d && ord[i]) continue; const w = (1 - d / (R + 1)) * k; P3[i] = psiAt(s, i, q2, w); Z3[i] = dzAt(s, i, q2, w); }
+          if (strict && (tug(P3) > 0.5 * DEG || jerk(P3, Z3) > 0.5 * DEG)) continue; P2 = P3; Z = Z3; moved = true; break;
+        }
+      }
+      if (moved) { psi[s] = calm(P2, P2.map(() => 1), 0.5, PLAN.turn); extra[s] = ease(Z); }
+      for (let i = 0; i < n; i++) { put(s, i, extra[s][i]); E[s][i] = elbow(s, i, psi[s][i]); }
+    }
   }
   // 7. la mano que descansa en el regazo no queda metida en la ropa: se acerca por la línea de mirada, así que en la pantalla no se mueve
   if (body.cover) for (const s of SIDES) {

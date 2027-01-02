@@ -15,7 +15,7 @@ import {
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { aslAvailable, aslParam, type AslModels, chooseModels, type Preview } from "@/lib/aslModels";
-import { ASL_ARMS, ASL_MODELS, ASL_REALISM, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, type Sequence, signRest, TRANS } from "@/lib/playerPoses";
+import { ASL_ARMS, ASL_MODELS, ASL_REALISM, ASL_SLEEVES, ASL_SLEEVES_B, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, type Sequence, signRest, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION, SIDEWAYS } from "@/lib/letters";
 import { onScreen, reducedMotion } from "@/lib/device";
 import { fade } from "@/lib/motion";
@@ -157,7 +157,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
     .filter((o) => !PRIVATE_VIEWS.has(o.v) || !!glbIds?.includes(o.v));
 
   // velocidad de cada video y duración de los clips limpios: ver lib/playerPoses.ts
-  const soft = asl.models === ASL_REALISM || asl.models === ASL_ARMS;
+  const soft = asl.models === ASL_REALISM || asl.models === ASL_ARMS || asl.models === ASL_SLEEVES || asl.models === ASL_SLEEVES_B;
   const tl = useMemo(() => sequence ?? buildSequence(clips, lib, transFrames ?? TRANS, rest, soft), [sequence, clips, lib, transFrames, rest, soft]);
   const { clips: eff, poses } = tl;
   const T = nFrames(tl.frames);

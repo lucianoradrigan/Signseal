@@ -11,11 +11,11 @@ import { Button, GROUP, segment } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
 import { signClip } from "@/lib/clips";
 import { usePlatformSigns } from "@/lib/lifeprint";
-import { ASL_ARMS, ASL_MODELS, ASL_REALISM, buildSequence, loadClipLib } from "@/lib/playerPoses";
+import { ASL_ARMS, ASL_MODELS, ASL_REALISM, ASL_SLEEVES, ASL_SLEEVES_B, buildSequence, loadClipLib } from "@/lib/playerPoses";
 import { findReference } from "@/lib/referenceVideo";
 import type { RigPose } from "@signseal/asl-core";
 
-type Who = "woman" | "man"; const SETS = { T16: ASL_MODELS, R2: ASL_REALISM, R3: ASL_ARMS } as const; type Version = keyof typeof SETS;
+type Who = "woman" | "man"; const SETS = { T16: ASL_MODELS, R2: ASL_REALISM, R3: ASL_ARMS, R4: ASL_SLEEVES, R4b: ASL_SLEEVES_B } as const; type Version = keyof typeof SETS;
 const VIEWS: [Vista, string][] = [["normal", "Normal"], ["bones", "Bones"], ["weights", "Weights"], ["parts", "Parts"], ["inside", "Inside out"], ["through", "Going through"]], ANGLES = [-90, -45, 0, 45, 90];
 interface Shared { t: number; playing: boolean; angle: number; view: Vista; poses: RigPose[] | null }
 

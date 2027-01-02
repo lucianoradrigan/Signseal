@@ -27,6 +27,10 @@ describe("plan de brazos (rutina R3, D-I8-77)", () => {
   it("sin dato del video conserva un solo orden durante todo el cruce", () => {
     const { crossings } = planArms(fold(40, 0.1), body); expect(crossings).toHaveLength(1); expect(crossings[0].known).toEqual([false, false]);
   });
+  it("en los `_r4b` ningún arreglo de un cruce mete un tirón que no estaba (D-I8-87)", () => {
+    const old = planArms(fold(40, 0.1, [1, 1]), body), now = planArms(fold(40, 0.1, [1, 1]), { ...body, soft: 2 }); expect(now.crossings).toHaveLength(1); expect(now.crossings[0].front).toEqual([1, 1]);
+    for (const s of ["left", "right"] as const) expect(turn(now.plan[s].v)).toBeLessThanOrEqual(Math.max(turn(old.plan[s].v), 1.6 * PLAN.tug) + 0.02);
+  });
   it("ni el codo ni la mano dan saltos", () => {
     const { plan } = planArms(fold(40, 0.1, [1, 1]), body);
     for (const s of ["left", "right"] as const) { expect(turn(plan[s].v)).toBeLessThan((25 * Math.PI) / 180); plan[s].dz.slice(1).forEach((z, i) => expect(Math.abs(z - plan[s].dz[i])).toBeLessThan(0.03)); }

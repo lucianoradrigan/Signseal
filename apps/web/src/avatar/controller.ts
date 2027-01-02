@@ -13,6 +13,7 @@ import * as THREE from "three";
 import { BONE_INDEX as CBI, FACE_MAP, type FaceTouch, fk, type HandTouch, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, TRUNK_LOW, type RigPose } from "@signseal/asl-core";
 import { makeRetarget } from "./retarget";
 import { type ArmPlan, type Crossing, planArms, type PlanFrame } from "./armPlan";
+import { createSquash } from "./squash";
 import { headFront, trunkFront, trunkFrontSoft } from "./trunk";
 import { ARKIT_52, arkitAliases, CAMERA, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
 
@@ -518,6 +519,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   const bendTo: Record<Side, THREE.Vector3 | null> = { left: null, right: null };
   /** la manga de `mangas` (avatar_r3.py): con el codo doblado, la punta sale por fuera y la tela se recoge por dentro */
   const sleeve = root.getObjectByName("sleeves") as THREE.Mesh | undefined, CREASE = { from: 15 * DEG, full: 110 * DEG };
+  /** las mangas ceden donde chocan (D-I8-86): solo con la marca de los `_r4`; con 2, los `_r4b` (D-I8-87) */
+  const mangas = (root.userData.signseal_mangas as number | undefined) ?? 0, squash = mangas > 0 && (sleeve as THREE.SkinnedMesh | undefined)?.isSkinnedMesh ? createSquash(sleeve as THREE.SkinnedMesh, root.getObjectByName("body") as THREE.SkinnedMesh | undefined, { left: root.getObjectByName("hand_left") as THREE.SkinnedMesh, right: root.getObjectByName("hand_right") as THREE.SkinnedMesh }, B, mangas === 2) : null;
   const bendElbows = () => {
     for (const e of elbows) {
       const slot = sleeve?.morphTargetDictionary?.[e.s === "left" ? "elbowLeft" : "elbowRight"];
@@ -703,7 +706,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     // se vuelve a medir: si con lo añadido alguna se pasa del video, se añade menos
     if (travel.size) for (const [k, H] of recorre()) { const g = travel.get(k); if (!g) continue; travel.set(k, g * Math.min(1, ...H.map((h, i) => { const h0 = Math.hypot(antes.get(k)![i].ax, antes.get(k)![i].ay), h1 = Math.hypot(h.ax, h.ay); return h1 > REALISM.aim * h.V ? clamp((REALISM.aim * h.V - h0) / Math.max(1e-6, h1 - h0), 0, 1) : 1; }))); }
   };
-  let measuring = false;
+  let measuring = false, plain = false;   // `plain`: esta seña va con la manga firme y los brazos de los `_r3` (PLAIN, en playerPoses.ts)
+  const who = root.userData.signseal_quien as "woman" | "man" | undefined;
   /** el plan de brazos de estas poses: se tocan una vez con la cuenta de siempre, se mira la seña entera y se numeran para poder seguirlo */
   const planClip = (poses: RigPose[]) => {
     const F: PlanFrame[] = [], chests: THREE.Matrix4[] = []; if (!chestBone) return; measuring = true; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 });
@@ -713,7 +717,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const arm = (s: Side) => ({ S: wpos(B(`${s}UpperArm`)!), E: wpos(B(`${s}LowerArm`)!), W: wpos(B(`${s}Hand`)!), H: Array.from({ length: 21 }, (_, j) => handPoint(s, j) ?? wpos(B(`${s}Hand`)!)), off: arms[s] && tv(arms[s]!.on) > 0 ? new THREE.Vector3() : before[s].clone(), up: clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1), skin: p.skin?.[s]?.w ?? 0, face: faceSkin ? Math.min(Infinity, ...(Object.keys(SEG) as FingerName[]).map((k) => { const t = tip(s, k); if (!t) return Infinity; const hb = wpos(B("head")!), d = Math.hypot(hb.x - t.x, hb.y - t.y) || 1, z = [0, 0.015].map((g) => faceSkin.front(t.clone().setX(t.x + ((hb.x - t.x) / d) * g).setY(t.y + ((hb.y - t.y) / d) * g))).filter(Number.isFinite); return Math.min(Infinity, ...z.map(Math.abs)); })) : undefined, seen: p.seen?.[s] });
       F.push({ left: arm("left"), right: arm("right"), hands: p.hands?.w ?? 0, front: p.front }); chests.push(chestBone.matrixWorld.clone());
     }
-    let at = -1; const r = planArms(F, { radius: armR, eye, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
+    let at = -1; const r = planArms(F, { radius: armR, soft: squash && !plain ? mangas : 0, eye, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
     plan = r.plan; crossings = r.crossings; measuring = false; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 });
     poses.forEach((p, k) => { poses[k] = { ...p, plan: { k } }; });
   };
@@ -824,7 +828,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     setIdle(on: boolean) { idleOn = on; },
     /** mide el recorrido de estas poses y ajusta el que se añade (D-I8-72). Una vez por seña o lista de señas; sin la marca del GLB no hace nada */
     fitTravel(poses: RigPose[]) {
-      travel.clear(); plan = null; crossings = []; if (!real) return;
+      travel.clear(); plan = null; crossings = []; if (!real) return; plain = !!who && poses.filter((p) => p.plain?.includes(who)).length > 0.8 * poses.length;
       const tall = poses.some((p) => p.tall), arms_ = planned && poses.length > 1; if (tall) fitHeight(poses); if (arms_) planClip(poses); if (tall || arms_) extPose = null;
     },
     /** los antebrazos pasan por delante de la ropa (D-I8-70) */
@@ -917,7 +921,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
         for (const [inf, j] of s) inf[j] = clamp(v, 0, 1);
       }
       for (const [k, n] of [...nmm]) if (n.to === 0 && n.t >= n.dur) nmm.delete(k);
-      root.updateMatrixWorld(true);
+      root.updateMatrixWorld(true); if (squash && !measuring) { if (plain) squash.rest(); else squash.update(); }
     },
     /** valor actual de un blendshape (primera malla que lo tiene) */
     blendshape(name: string) { const s = slots.get(name); return s ? s[0][0][s[0][1]] : undefined; },

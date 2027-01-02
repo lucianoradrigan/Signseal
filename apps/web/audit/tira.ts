@@ -7,14 +7,14 @@ import { execFile } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import { ASL_ARMS, ASL_MODELS, ASL_REALISM } from "@/lib/playerPoses";
+import { ASL_ARMS, ASL_MODELS, ASL_REALISM, ASL_SLEEVES, ASL_SLEEVES_B } from "@/lib/playerPoses";
 import { buscar, cargarCatalogo, palabra, reloj, WEB } from "./catalogo";
 import { abrirEstudio } from "./laminas";
 import { tramoDe } from "./medir";
 
 const correr = promisify(execFile), N = +(process.env.N ?? 12), W = +(process.env.LADO ?? 230), H = Math.round(W * 0.9);
 export default async function ([dir, versiones, quienes, giros, ...P]: string[]) {
-  mkdirSync(dir, { recursive: true }); const cat = await cargarCatalogo(), URLS = { hoy: ASL_MODELS, r2: ASL_REALISM, r3: ASL_ARMS } as const, est = await abrirEstudio(Math.min(4, P.length), !process.env.SIN_GPU), cola = [...P];
+  mkdirSync(dir, { recursive: true }); const cat = await cargarCatalogo(), URLS = { hoy: ASL_MODELS, r2: ASL_REALISM, r3: ASL_ARMS, r4: ASL_SLEEVES, r4b: ASL_SLEEVES_B } as const, est = await abrirEstudio(Math.min(4, P.length), !process.env.SIN_GPU), cola = [...P];
   try {
     await Promise.all(est.ps.map(async (pg) => {
       for (let x = cola.shift(); x; x = cola.shift()) {

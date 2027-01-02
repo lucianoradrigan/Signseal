@@ -9,7 +9,7 @@ import { type HandLib, nFrames, type RigPose, TEMPLATE_ASPECT, VIDEO_STEPS, type
 import { armadaPlan, type BaseHandPlan } from "@/avatar/baseHand";
 import { type AlphaEntry, atPlayerSpeed, letterClip, signClip } from "@/lib/clips";
 import { loadLifeprint, LP_PREFIX, type LpEntry, withLifeprint } from "@/lib/lifeprint";
-import { ASL_ARMS, ASL_MODELS, ASL_PREVIOUS, ASL_REALISM, buildPoses, clipKey, type ClipLib, effectiveClips, hasCleanClip, isI8, loadClipLib, type PlayerClip } from "@/lib/playerPoses";
+import { ASL_ARMS, ASL_MODELS, ASL_PREVIOUS, ASL_REALISM, ASL_SLEEVES, ASL_SLEEVES_B, buildPoses, clipKey, type ClipLib, effectiveClips, hasCleanClip, isI8, loadClipLib, type PlayerClip } from "@/lib/playerPoses";
 import { decodeF16, type Sign } from "@/lib/signs";
 import { DATOS, type Entrada, original, type Referencia, refPalabra, refPlantilla } from "./referencia";
 
@@ -24,6 +24,8 @@ if (ANTERIORES) Object.assign(ASL_MODELS, ASL_PREVIOUS);
 if (process.env.SIGNSEAL_AVATARES === "r2") Object.assign(ASL_MODELS, ASL_REALISM);
 /** SIGNSEAL_AVATARES=r3: brazos y cruces */
 if (process.env.SIGNSEAL_AVATARES === "r3") Object.assign(ASL_MODELS, ASL_ARMS);
+if (process.env.SIGNSEAL_AVATARES === "r4") Object.assign(ASL_MODELS, ASL_SLEEVES);
+if (process.env.SIGNSEAL_AVATARES === "r4b") Object.assign(ASL_MODELS, ASL_SLEEVES_B);
 export type Quien = keyof typeof ASL_MODELS;
 export const QUIENES = Object.keys(ASL_MODELS) as Quien[];
 export const glb = (q: Quien) => path.join(PUBLICO, ASL_MODELS[q]);
@@ -72,7 +74,7 @@ export interface Animacion { id: string; /** id del diccionario, el que conoce M
 const corto = (d: string | NodeJS.ArrayBufferView) => createHash("sha256").update(d).digest("hex").slice(0, 12);
 
 function animar(cat: Catalogo, c: PlayerClip) {
-  const clips = effectiveClips([c], cat.lib), poses = buildPoses(clips, cat.lib, undefined, undefined, /^r[23]$/.test(process.env.SIGNSEAL_AVATARES ?? ""));
+  const clips = effectiveClips([c], cat.lib), poses = buildPoses(clips, cat.lib, undefined, undefined, /^r([234]|4b)$/.test(process.env.SIGNSEAL_AVATARES ?? ""));
   const limpio = hasCleanClip(cat.lib, c) && cat.lib.clips[clipKey(c)].n > 1;
   return { clip: clips[0], poses, mezcla: limpio || c.kind === "letter" ? 0 : Math.min(7, Math.floor(poses.length / 4)), base: c.kind === "sign" ? armadaPlan(c.label, poses) : null };
 }

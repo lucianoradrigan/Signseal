@@ -46,6 +46,10 @@ export const ASL_PREVIOUS = { woman: "/models/avatar_asl_mujer.glb", man: "/mode
 export const ASL_REALISM = { woman: "/models/avatar_asl_mujer_r2.glb", man: "/models/avatar_asl_hombre_r2.glb" } as const;
 /** brazos articulados y cruces (rutina R3): los activos desde que la persona lo pidió (D-I8-83) */
 export const ASL_ARMS = { woman: "/models/avatar_asl_mujer_r3.glb", man: "/models/avatar_asl_hombre_r3.glb" } as const;
+/** codo y hombro de Woman, y mangas que ceden donde chocan (D-I8-86): sin activar, solo con `?realismo=4` */
+export const ASL_SLEEVES = { woman: "/models/avatar_asl_mujer_r4.glb", man: "/models/avatar_asl_hombre_r4.glb" } as const;
+/** los `_r4` con sus retrocesos corregidos (D-I8-87): sin activar, solo con `?realismo=4b` */
+export const ASL_SLEEVES_B = { woman: "/models/avatar_asl_mujer_r4b.glb", man: "/models/avatar_asl_hombre_r4b.glb" } as const;
 /** cuadros de transición entre clips, si el reproductor no recibe otros */
 export const TRANS = 8;
 
@@ -53,6 +57,14 @@ export const TRANS = 8;
 export const REST = 20;
 
 /** `i8`: letras que salen de la versión nueva elegida en el manifiesto (su estado de fidelidad es otro) */
+/**
+ * Cruces en que la manga que cede cambia qué brazo se ve delante y el video no lo confirma, mirado cuadro a cuadro (D-I8-87): ahí los `_r4b` van como los `_r3`.
+ * La clave es el archivo: si la palabra cambia de clip, hay que volver a mirarla. Solo cuenta con la seña sola, no dentro de una oración.
+ */
+export const PLAIN: Record<string, readonly ("woman" | "man")[]> = {
+  "dic_nueva_aJNVHWJ9xaE_02220_2_aj1_84bbbf06.f16": ["woman", "man"], "lwMt78485CE_00420_aj4.f16": ["man"], "T7vA84Lcju8_01020_aj.f16": ["woman"],
+  "-wPg5aiJuEA_02970_aj.f16": ["woman"], "zht0ia5Vq1U_01840_aj4.f16": ["man"], "-h9BC591arU_01710.f16": ["woman"],
+};
 export interface ClipLib extends ClipFile { i8?: string[]; /** formas asignadas y revisadas, por id de clip (paso `shapes` de `videoPoses`) */ shapes?: Record<string, Handshape[]>; /** por archivo de clip: qué brazo va delante en el video, en cada zona del cruce (`RigPose.front`; D-I8-78). Solo lo mira el plan de los `_r3` */ arms?: Record<string, [number, number]> }
 type Leer = (u: string) => Promise<unknown>;
 /**
@@ -187,6 +199,7 @@ function sequencePoses(clips: PlayerClip[], lib: ClipLib | null, trans: number, 
     const ps = videoPoses(c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT), c.steps && { ...VIDEO_STEPS, ...c.steps }, lib?.shapes?.[c.id ?? ""], c.touch, c.skin, c.hands);
     armsSeen(ps, c.frames, c.aspect ?? (c.kind === "letter" ? 1 : TEMPLATE_ASPECT));   // solo lo mira el plan de brazos de los `_r3`
     const front = c.file && lib?.arms?.[c.file.split("/").at(-1)!]; if (front) for (const p of ps) p.front = front;
+    const plain = c.file && PLAIN[c.file.split("/").at(-1)!]; if (plain) for (const p of ps) p.plain = plain;
     const ds = c.folds ? ps.map((p, t) => foldFingers(p, c.folds!, t)) : ps;
     return c.brows ? ds.map((p, t) => lowerBrows(p, c.brows![Math.min(t, c.brows!.length - 1)] ?? 0)) : ds;
   });
