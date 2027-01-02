@@ -12,8 +12,9 @@
 | 03:02 | B | Versión final medida en el diccionario entero. Frente a los _r3, solo PENALTY (Woman) entra más. Tabla en `docs/audit/r4b_diccionario.md` y decisión D-I8-87, en `avatares-r4` |
 | 03:45 | C y D | C: pausa al abrir un cruce de 0,9–2,6 s a 0,13–0,18 s con tarjeta; quieto en 1,9 s como mucho. D: brazo ocioso, seis tramos y palabra destacada |
 | 06:17 | C | Arreglada la espera de quedarse quieto con el equipo cargado; tanda final de noche-revision en marcha |
+| 07:56 | Cierre | Comprobaciones finales sin fallos en las dos ramas (E2E: 527 en noche-revision y 525 en avatares-r4). Informe en docs/INFORME_NOCHE.md |
 
-**Siguiente paso exacto:** al acabar cierre.sh de noche, corre solo el de signseal_r4 (salidas en salidas/cierre_noche y cierre_r4); después docs/INFORME_NOCHE.md (borrador en trabajo_avatares/informe.md), commit, quitar .venv de signseal_r4 y abrir 5173, 5174 y 8787
+**Siguiente paso exacto:** ninguno: la rutina terminó. Lo que falta lo decide la persona (docs/INFORME_NOCHE.md, «Qué decides tú»)
 
 ## A. Qué ocupa el disco
 La lista se mostró a la persona; no se guarda aquí porque este repositorio es público.
