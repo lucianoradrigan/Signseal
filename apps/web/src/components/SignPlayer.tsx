@@ -366,7 +366,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));
       };
 
-      let raf = 0, last = performance.now(), lastUi = 0, idleT = 0, drawnOnce = false;
+      let raf = 0, last = performance.now(), lastUi = 0, shownClip = -1, idleT = 0, drawnOnce = false;
       for (const c of [renderer, handR]) c?.domElement.addEventListener("webglcontextrestored", () => { calm = 0; });
       const t0 = performance.now();
       const loop = (now: number) => {
@@ -475,7 +475,9 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           }
         }
         if (useGlb && !drawnOnce) { drawnOnce = true; setPainted(true); }
-        if (now - lastUi > 100) { lastUi = now; setT(s.t); const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg) setClipIdx(seg.clip); }
+        // el número va a 10 por segundo; la seña, en cuanto cambia, para que la palabra destacada no llegue tarde (D-I8-90)
+        const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg && seg.clip !== shownClip) setClipIdx((shownClip = seg.clip));
+        if (now - lastUi > 100) { lastUi = now; setT(s.t); }
         } catch (e) {
           // un frame malo no debe parar la animación: se informa una vez y el bucle sigue
           if (!loopErr) { loopErr = true; console.error("[signseal] player frame error:", e); }

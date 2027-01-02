@@ -2484,3 +2484,31 @@ Sin tarjeta gráfica, LOVE y HUG quedan 0,02–0,03 s sobre los 0,2 s pedidos. E
 
 **El movimiento no cambia:** en 192 señas (66 con cruce, 16 590 cuadros), la posición de todos los huesos es idéntica antes y después.
 
+## D-I8-89 · `/review` deja elegir entre los avatares medidos y los de la app (2027-01-02, rutina nocturna)
+
+La página de revisión mostraba solo los avatares de T16, que son los que mide el banco. Ahora tiene dos botones: **Measured signers** (los de antes, y los que salen al abrir) y **App signers** (los activos, `ASL_ARMS`). Siempre dice cuáles se ven. Con los de la app se puede pedir una corrección, pero no aprobar: una aprobación vale para lo que se midió, y la caducidad de las fichas (versión del clip y de los avatares) no cambia.
+
+**El banco con los activos**, en un informe aparte y sin cambiar ningún estado: cambiarían 42 señas (38 visibles). 37 pasarían de roja a amarilla, casi todas porque el recorrido de Man entra en el margen, y GEOMETRY de amarilla a roja (recorrido 1,211 en Woman). La lista está en `docs/REVISION_ASL.md`.
+
+**Enlace a una oración:** `/sentences?text=…` abre la página con esa oración escrita.
+
+## D-I8-90 · Oraciones: el brazo que no seña no se asoma, y seis señas se hacen una vez (2027-01-02, rutina nocturna)
+
+Se miraron 30 oraciones en tiras de cuadros seguidos, en Woman y Man, con los avatares activos (`apps/web/audit/seguidas.ts`, `tools/audit/seguidas_lamina.py`).
+
+**Corregido:**
+
+1. *El brazo que no seña.* Cada clip lo trae a su altura, y al cambiar de seña se asomaba o caía 10–11 cm en un cuadro (I/ME, FOR, THINK, PLEASE). `restArm` lo deja en el reposo si en todo el tramo su muñeca no sube más de 15 cm. En las señas de estas oraciones no hay casos dudosos: el que no participa llega a 13 cm y el que sí pasa de 22.
+2. *Tramos* (`CUTS`). BIG y COFFEE incluían un salto de 22 y 18 cm; TEXAS, MORNING y TEACHER repetían o terminaban a medio camino. Ahora se hacen una vez.
+3. *La palabra destacada* podía llegar hasta 0,1 s tarde: cambia en el mismo cuadro que la seña.
+
+El mayor salto de mano en un cuadro, Woman / Man: BIG 22 / 24 → 6 / 7 cm; COFFEE 18 / 17 → 11 / 11 cm (ya es la bajada final); I/ME 10 / 11 → 7 / 7 cm. Las reglas de gramática no cambian.
+
+**Sigue mal:**
+
+- DOCTOR: su clip salta cada pocos cuadros. Se probaron seis tramos y el mejor deja 17 cm (antes 23–25). Hay que volver a capturarlo.
+- PHONE baja de la oreja muy rápido al final (18 cm en un cuadro), igual que antes.
+- HE/SHE/IT y WE apuntan abajo y afuera, igual que antes.
+- En BREAD (oración 29) la mano entra en el antebrazo 2 cm más que antes (Woman 22 → 43 mm, Man 34 → 54 mm), y en SCHOOL (18, Man) de 14 a 20 mm. En las tiras se ven iguales.
+- TEACHER y LOVE llegan algo más rápido (de 9–10 a 11–12 cm por cuadro), porque el otro brazo sale desde más abajo.
+

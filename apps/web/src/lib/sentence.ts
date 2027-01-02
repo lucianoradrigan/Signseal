@@ -21,6 +21,8 @@ export const CUTS: Record<string, [number, number]> = {
   "past.f16": [12, 34], "dic_I10d1IjxGAI_02470_1b8c9cd3.f16": [28, 50], "_c--P6VRTUo_01930_aj.f16": [14, 26], "go_aj.f16": [7, 20], "-Gk6b7U96sY_01110.f16": [12, 36], "eTCYpOGGQOw_05830_aj.f16": [36, 63],
   "QoySQAHuXw4_02660_aj4.f16": [7, 46], "learn_aj4.f16": [12, 39], "dic_nueva_TLGGDWCSe2Q_01910_22_aj1_dfa002aa.f16": [18, 44], "0FcwzMq4iWg_01690_aj.f16": [54, 76], "name_aj.f16": [7, 22], "aJNVHWJ9xaE_03600_aj.f16": [44, 74],
   "nIKi8ZfwOgI_03210_aj9.f16": [62, 90], "you.f16": [12, 30], "my.f16": [21, 38], "we.f16": [12, 58], "he_she_it.f16": [12, 20], "your.f16": [10, 32], "not.f16": [21, 44], "can.f16": [11, 27],
+  // doctor, big, texas, morning, teacher y coffee: dos repeticiones, un salto dentro del clip o un final a medio camino (D-I8-90)
+  "dic_2r35__fFKQA_01650_29b8de60.f16": [50, 59], "ia_big.f16": [10, 33], "uVV3Hupfz3U_03500_aj11.f16": [6, 30], "dic_nueva_02KLnAH2bVs_05630_2_aj1_77e549b9.f16": [38, 62], "2r35__fFKQA_05850_aj13.f16": [1, 36], "lC_DCrDJSeQ_06310_aj3.f16": [4, 52],
 };
 export const cutOf = (c: PlayerClip): [number, number] | undefined => CUTS[c.file?.split("/").at(-1) ?? ""];
 
@@ -57,6 +59,17 @@ export function calmHead(p: RigPose, idle: RigPose, k = CALM_HEAD): RigPose {
   const nk = BONE_INDEX.neck, back = rigMath.qmul(fk(idle).wq[nk], rigMath.qinv(fk(p).wq[nk]));
   return turnNeck(p, rigMath.slerp([0, 0, 0, 1], back, k));
 }
+/** hasta dónde sube la muñeca de un brazo que no seña, sobre su reposo (m). En 80 señas, el que no participa llega a 0,13 y el que sí pasa de 0,22 (D-I8-90) */
+const IDLE_ARM = 0.15;
+/** el brazo que no seña se queda en el reposo todo el tramo: cada clip lo trae a su altura, y al cambiar de seña se asomaba o caía de golpe */
+export function restArm(ps: RigPose[], idle: RigPose): RigPose[] {
+  const up = (p: RigPose, s: (typeof SIDES)[number]) => { const f = fk(p).pos; return f[BONE_INDEX[`${s}Hand`]][1] - f[BONE_INDEX.hips][1]; }, low = (s: (typeof SIDES)[number]) => Math.max(...ps.map((p) => up(p, s))) - up(idle, s) < IDLE_ARM, still = SIDES.filter(low);
+  if (still.length !== 1) return ps; const own = BONES.map((b, i) => (b.name.startsWith(still[0]) ? i : -1)).filter((i) => i >= 0);
+  return ps.map((p) => { const q = clonePose(p); for (const i of own) q.rot[i] = [...idle.rot[i]];
+    // tampoco vale lo que el video decía de ese brazo
+    const off = { [still[0]]: undefined }; return { ...q, ...(q.touch && { touch: { ...q.touch, ...off } }), ...(q.skin && { skin: { ...q.skin, ...off } }), ...(q.high && { high: { ...q.high, ...off } }), ...(q.tall && { tall: { ...q.tall, ...off } }), ...(q.seen && { seen: { ...q.seen, ...off } }) };
+  });
+}
 function turnNeck(p: RigPose, turn: ReturnType<typeof rigMath.qaxis>): RigPose {
   const q = clonePose(p), nk = BONE_INDEX.neck, A = fk(p), par = A.wq[BONES[nk].parent], { qmul, qinv, qrot, sub, add, scale, len } = rigMath;
   q.rot[nk] = qmul(qinv(par), qmul(turn, A.wq[nk]));
@@ -90,7 +103,7 @@ export function buildSentence(units: Unit[], lib: ClipLib | null, marks: Mark[],
     const tail = parts.at(-1)!, extra = last ? (hold ? RHYTHM.hold : 4) : topicEnd.has(k) ? RHYTHM.topic : 0;
     if (extra) { const f = new Float32Array(tail.fr.length + extra * FR), end = tail.fr.subarray(tail.fr.length - FR); f.set(tail.fr); for (let i = 0; i < extra; i++) f.set(end, tail.fr.length + i * FR); tail.ps = [...tail.ps, ...Array.from({ length: extra }, () => tail.ps.at(-1)!)]; tail.fr = f as Frames; clips[clips.length - 1] = { ...clips.at(-1)!, frames: tail.fr }; }
   });
-  if (idle) for (const x of parts) x.ps = x.ps.map((p) => calmHead(p, idle));
+  if (idle) for (const x of parts) x.ps = restArm(x.ps.map((p) => calmHead(p, idle)), idle);
   const poses: RigPose[] = [], frames: Float32Array[] = [], segments: Sequence["segments"] = [], span: [number, number][] = units.map(() => [Infinity, 0]);
   const mix = (a: RigPose | null, b: RigPose, n: number, f: Float32Array, clip: number, down = false) => { const start = poses.length; for (let i = 1; i <= n; i++) { const w = smooth(i / (n + 1)); poses.push(a ? (down ? slerpPose(b, a, w) : slerpPose(a, b, w)) : b); frames.push(f); } if (n) segments.push({ start, end: poses.length, clip, transition: true }); };
   parts.forEach((x, i) => {
