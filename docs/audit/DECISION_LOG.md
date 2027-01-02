@@ -2480,7 +2480,7 @@ Escrito antes de tener los pesos y de ver ningún resultado. La persona pidió p
 
 Sin tarjeta gráfica, LOVE y HUG quedan 0,02–0,03 s sobre los 0,2 s pedidos. En modo desarrollo la pausa es mayor (0,3–0,5 s), porque React calcula dos veces las poses.
 
-**Quedarse quieto en la práctica:** 1,9 s al abrir sin tarjeta y 0,6 s con ella; 0,1–0,2 s al cambiar la vista de la mano. Está lejos de 5 s: no se tocó, y tampoco la espera de las pruebas.
+**Quedarse quieto en la práctica:** 2,1 s al abrir sin tarjeta y 0,5 s con ella; 0,1–0,2 s al cambiar la vista de la mano. Está lejos de 5 s. Pero con la máquina muy cargada nunca quedaba un segundo entero sin dibujar, y eso hacía fallar `practica_movimiento:90`. La causa: cada dibujo sumaba como mucho 0,1 s de quietud, así que hacían falta 9 por lentos que fueran, y la vista de la mano cambia sola cada 2 s. Ahora, con la imagen sin cambios, cuenta el tiempo real y el avatar avanza lo mismo, para no congelarse a medio gesto; al cambiar solo la vista siguen siendo dos dibujos. Esa prueba, repetida 8 veces: con 3 a la vez (como en la E2E), de 0 a 8 que pasan; con 8 a la vez, de 0 de 16 a 8 de 16. Las esperas de las pruebas no se tocaron.
 
 **En la práctica, el dibujo no se reparte.** La primera versión lo hacía en todas partes, y la E2E pasó de 1 a 6 esperas agotadas en `practica_distribucion` y `practica_movimiento`: la carga, más larga, se pisaba con la cuenta atrás y el reconocimiento. Junto a la cámara (`practice`) vuelve a ir como antes; solo el plan de brazos va por trozos. Con eso, los dos archivos pasan enteros (62 de 62).
 

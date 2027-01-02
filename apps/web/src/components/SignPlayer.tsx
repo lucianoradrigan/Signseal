@@ -256,7 +256,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       el.appendChild(renderer.domElement);
       // junto a la cámara (`practice`), el avatar le deja la máquina al motor (D-ML-11). Quieto no se redibuja: `calm`, segundos desde el último
       // cambio. Y si presentar los dos lienzos a la vez toma demasiado (`late`, cuadros seguidos), se turnan: la página se bloquea la mitad cada vez
-      let calm = 0, late = 0, turn = false, before: unknown[] = [];
+      let calm = 0, viewOnly = false, late = 0, turn = false, before: unknown[] = [];
       // zoom de manos: segundo lienzo con la misma escena y su propia cámara (avatar/handCamera.ts)
       let handR: InstanceType<typeof THREE.WebGLRenderer> | null = null, handSize: ResizeObserver | null = null, handAspect = 1;
       const zoomer = zoomCam?.createHandCamera() ?? null, handCam = zoomer?.camera ?? null;
@@ -393,12 +393,14 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           if (s.t >= T - 1 && !(s.wait > 0)) { if (s.step || !s.loop) { s.t = T - 1; s.playing = false; setPlaying(false); } else { s.t = 0; s.lap?.(); } }
         }
         if (!(s.t >= 0)) s.t = 0; if (s.t > T - 1) s.t = Math.max(0, T - 1);
-        let body = true, close = true;
+        let body = true, close = true, lived = dt;
         if (practice) {
           const seen = [s.t, s.view, s.mirror, s.hand, s.focus, glb, drawVideo.current];
           const moved = controls.update() || seen.some((x, i) => i !== 3 && x !== before[i]), angle = seen[3] !== before[3];
           // si solo cambió la vista de la mano, bastan un par de cuadros de su recuadro
-          if (!moved && angle && calm > CALM) { calm = CALM - 0.15; body = false; } else calm = moved || angle ? 0 : calm + dt;
+          if (!moved && angle && calm > CALM) { calm = CALM - 0.15; body = false; viewOnly = true; } else if (moved || angle) { calm = 0; viewOnly = false; }
+          // con la imagen quieta cuenta el tiempo real, no 0,1 s por dibujo: en un equipo lento hacían falta 9 dibujos lentos para parar (D-I8-88)
+          else calm += lived = viewOnly ? dt : Math.max(dt, Math.min(CALM / 2, wait / 1000));
           before = seen;
           if (calm > CALM) return;
           if (late < LATE.frames) late = wait > LATE.ms ? late + 1 : 0;
@@ -420,7 +422,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
               if (b !== lastBase || s.mirror !== lastMirror) { glb!.base(b, s.mirror); lastBase = b; lastMirror = s.mirror; }
               if (b?.dom && seg) glb!.baseU?.((s.t - seg.start) / Math.max(1, seg.end - seg.start - 1));
             }
-            if (useGlb) { glb!.idle?.(s.playing); glb!.apply(glb!.tick ? p : withIdle(p, idleT)); glb!.tick?.(dt); } else rig.update(p, (now - t0) / 1000, still);
+            if (useGlb) { glb!.idle?.(s.playing); glb!.apply(glb!.tick ? p : withIdle(p, idleT)); for (let left = lived; left > 0 || left === lived; left -= 0.1) glb!.tick?.(Math.min(0.1, left)); } else rig.update(p, (now - t0) / 1000, still);
             // acercar a manos o cara: la cámara sigue el punto (manos activas o nariz) a distancia corta
             if (s.focus !== "body") {
               const tgt = new THREE.Vector3();
