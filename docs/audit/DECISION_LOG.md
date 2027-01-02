@@ -2482,6 +2482,8 @@ Sin tarjeta gráfica, LOVE y HUG quedan 0,02–0,03 s sobre los 0,2 s pedidos. E
 
 **Quedarse quieto en la práctica:** 1,9 s al abrir sin tarjeta y 0,6 s con ella; 0,1–0,2 s al cambiar la vista de la mano. Está lejos de 5 s: no se tocó, y tampoco la espera de las pruebas.
 
+**En la práctica, el dibujo no se reparte.** La primera versión lo hacía en todas partes, y la E2E pasó de 1 a 6 esperas agotadas en `practica_distribucion` y `practica_movimiento`: la carga, más larga, se pisaba con la cuenta atrás y el reconocimiento. Junto a la cámara (`practice`) vuelve a ir como antes; solo el plan de brazos va por trozos. Con eso, los dos archivos pasan enteros (62 de 62).
+
 **El movimiento no cambia:** en 192 señas (66 con cruce, 16 590 cuadros), la posición de todos los huesos es idéntica antes y después.
 
 ## D-I8-89 · `/review` deja elegir entre los avatares medidos y los de la app (2027-01-02, rutina nocturna)
