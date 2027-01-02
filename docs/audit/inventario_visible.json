@@ -1,7 +1,7 @@
 {
 "activos": {
- "models/avatar_asl_mujer_i8.glb": "a546ead9322609afa860ad68682d510a3927b0136148620e17d3739fc5464458",
- "models/avatar_asl_hombre_i8.glb": "7e718d22a88211d5eda92420949026e0c21f820c5b63769fe473488c5a4ab801",
+ "models/avatar_asl_mujer_r4b.glb": "e559f6fe3ff5f509315d039a4e847dd05270e077ff84674d816035013705b13b",
+ "models/avatar_asl_hombre_r4b.glb": "2ee1407dbf4ea580bf3875e0b391775ec04f9ec9a864ce06807e628b101db9ad",
  "avatars/clips.json": "faaaf192ad1f8ca2c1f75fa30cde6251746ad46e92228358061ddf02961b8f7a",
  "avatars/private/letras/clips.json": "31e3dc99fe032a673ddb398c53dcf3eb3c800e560daf5b379fd0eca7568757d0",
  "avatars/private/i8/letras/clips_i8.json": "9750baa2a87d742594cd0a2edfbc099c91c01c81b153342eb6ad9308052e9519",

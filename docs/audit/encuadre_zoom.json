@@ -1,40 +1,40 @@
 {
  "criterio": "D-I8-61: todas las yemas y la muñeca dentro (peor ≤ 1) en el 100 % de los cuadros",
  "camara": "T17",
- "senas": 2003,
- "cuadros": 64347120,
+ "senas": 2073,
+ "cuadros": 65265660,
  "fuera": 0,
  "por_vista": {
   "back": {
-   "cuadros": 12869424,
+   "cuadros": 13053132,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9254,
-   "donde": "LP:shark man back 0.65 0× cuadro 54"
+   "donde": "LP:shark man back 0.93 0× cuadro 54"
   },
   "front": {
-   "cuadros": 12869424,
+   "cuadros": 13053132,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9252,
-   "donde": "LP:skirt man front 0.65 0× cuadro 38"
+   "donde": "LP:skirt man front 0.65 0.25× cuadro 38"
   },
   "palm": {
-   "cuadros": 12869424,
+   "cuadros": 13053132,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9261,
    "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
   },
   "side": {
-   "cuadros": 12869424,
+   "cuadros": 13053132,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9252,
    "donde": "LP:sky man side 1.2 0× cuadro 28"
   },
   "top": {
-   "cuadros": 12869424,
+   "cuadros": 13053132,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9249,
@@ -43,28 +43,28 @@
  },
  "por_velocidad": {
   "0.25×": {
-   "cuadros": 41659770,
+   "cuadros": 42252750,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.926,
    "donde": "LP:skirt man palm 1.2 0.25× cuadro 37.625"
   },
   "1.5×": {
-   "cuadros": 6967290,
+   "cuadros": 7067070,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9261,
    "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
   },
   "1×": {
-   "cuadros": 10460010,
+   "cuadros": 10609830,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.926,
    "donde": "LP:skirt man palm 1.2 1× cuadro 38"
   },
   "en pausa": {
-   "cuadros": 5260050,
+   "cuadros": 5336010,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9258,
@@ -73,21 +73,21 @@
  },
  "por_forma": {
   "0.65": {
-   "cuadros": 21449040,
+   "cuadros": 21755220,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9258,
    "donde": "LP:skirt man palm 0.65 1.5× cuadro 39"
   },
   "0.93": {
-   "cuadros": 21449040,
+   "cuadros": 21755220,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9259,
    "donde": "LP:skirt man palm 0.93 1.5× cuadro 38.25"
   },
   "1.2": {
-   "cuadros": 21449040,
+   "cuadros": 21755220,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9261,
@@ -100,7 +100,7 @@
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.8502,
-   "donde": "letter_U man back 1.2 0.25× cuadro 0.125"
+   "donde": "letter_U man back 0.93 0× cuadro 4"
   },
   "letra woman": {
    "cuadros": 548370,
@@ -110,14 +110,14 @@
    "donde": "letter_J woman side 0.93 1.5× cuadro 12"
   },
   "palabra man": {
-   "cuadros": 31625190,
+   "cuadros": 32084460,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9261,
    "donde": "LP:skirt man palm 1.2 1.5× cuadro 38.25"
   },
   "palabra woman": {
-   "cuadros": 31625190,
+   "cuadros": 32084460,
    "fuera": 0,
    "senas_con_alguno": 0,
    "peor": 0.9251,
@@ -126,8 +126,8 @@
  },
  "eje_grados": 0,
  "trazo": {
-  "J woman": 0.5088,
-  "J woman zurda": 0.5092,
+  "J woman": 0.5087,
+  "J woman zurda": 0.5091,
   "Z woman": 0.7361,
   "Z woman zurda": 0.7379,
   "J man": 0.6237,
@@ -135,46 +135,45 @@
   "Z man": 0.7601,
   "Z man zurda": 0.7672
  },
- "alto_que_ocupa": 0.4376,
+ "alto_que_ocupa": 0.4373,
  "manos": {
-  "una": 642,
+  "una": 712,
   "dos": 1309,
-  "en_asllex": 855,
-  "coinciden": 715,
+  "en_asllex": 856,
+  "coinciden": 719,
   "una_aqui_dos_alli": [
-   "LP:germany",
-   "LP:cabinet",
+   "LP:past",
    "LP:sweatshirt",
    "LP:thin",
-   "LP:past",
+   "LP:beard",
+   "LP:glasses",
    "LP:full",
    "LP:pregnant",
    "LP:truck",
-   "LP:beard",
-   "LP:glasses",
-   "LP:judge",
    "LP:adult",
-   "LP:march",
-   "LP:step",
+   "LP:judge",
    "LP:none",
    "LP:area",
+   "LP:march",
+   "LP:step",
    "LP:park",
    "LP:fish",
    "LP:person",
+   "LP:weather",
+   "LP:cemetery",
    "LP:donkey",
    "LP:heart",
    "LP:pen",
    "LP:sit",
-   "LP:weather",
-   "LP:cemetery",
+   "LP:junior",
    "LP:suit",
    "LP:giraffe",
-   "LP:junior",
-   "LP:what",
+   "LP:germany",
+   "LP:cabinet",
    "LP:earring",
    "LP:mischievous",
    "LP:trip"
   ],
-  "dos_aqui_una_alli": 108
+  "dos_aqui_una_alli": 106
  }
 }

@@ -1,19 +1,33 @@
 {
  "banco": {
-  "generado": "2026-12-23",
-  "commit": "4434d0f",
+  "generado": "2027-01-02",
+  "commit": "a2a5729+cambios",
   "umbrales": "congelados (D-I8-13)",
   "avatares": {
    "woman": {
-    "archivo": "models/avatar_asl_mujer.glb",
-    "sha256": "660a4cf79e52a27413db373688ebc03d7a96118d9f2104c1ba2afe8ce9423587"
+    "archivo": "models/avatar_asl_mujer_r4b.glb",
+    "sha256": "e559f6fe3ff5f509315d039a4e847dd05270e077ff84674d816035013705b13b"
    },
    "man": {
-    "archivo": "models/avatar_asl_hombre.glb",
-    "sha256": "53e16950ee3fe0abe2cbf4f5fa1b9de73be48725c5e92feda7400f37c7a4a26a"
+    "archivo": "models/avatar_asl_hombre_r4b.glb",
+    "sha256": "2ee1407dbf4ea580bf3875e0b391775ec04f9ec9a864ce06807e628b101db9ad"
    }
   },
-  "letras_privadas_sha256": "31e3dc99fe032a673ddb398c53dcf3eb3c800e560daf5b379fd0eca7568757d0"
+  "letras_privadas_sha256": "31e3dc99fe032a673ddb398c53dcf3eb3c800e560daf5b379fd0eca7568757d0",
+  "letras_i8": {
+   "activas": "ABDEFGHIJKLMNOPQRSTUVWXYZ",
+   "archivos": {
+    "letras/clips_i8.json": "9750baa2a87d742594cd0a2edfbc099c91c01c81b153342eb6ad9308052e9519"
+   }
+  },
+  "palabras_i8": {
+   "activas": 1687,
+   "archivos": {
+    "palabras/ajustadas.json": "56d667d7cd526d9c5d1726069c1fa92556c2e07a8f67207924f71a06160b48e6",
+    "palabras/indice.json": "39e8fa4dd2843bcd964a1d685e9d871fae474ffe55a13c8817553e181850ad08",
+    "palabras/ajustadas_antes.json": "f6875549b5fc5c9d9c10b524a8229f8f0e2688f240dfd774af2605484701ea46"
+   }
+  }
  },
  "controles": [
   {
@@ -26,25 +40,25 @@
    "control": "B con dedos cruzados",
    "avatar": "woman",
    "ok": true,
-   "detalle": "orden_23 0.333 → -0.076 (≥ 0.05); fallas nuevas: orden_23"
+   "detalle": "orden_23 0.115 → -0.284 (≥ 0.05); fallas nuevas: juntos_23, juntos_34, orden_23, juntos_34_d40, juntos_23_i40, juntos_34_i40, atraviesa"
   },
   {
    "control": "F abierta",
    "avatar": "woman",
    "ok": true,
-   "detalle": "toca_12 0.01 → 0.376 (≤ 0.05); fallas nuevas: toca_12"
+   "detalle": "toca_12 0.005 → 0.671 (≤ 0.05); fallas nuevas: toca_12"
   },
   {
    "control": "B espejada",
    "avatar": "woman",
    "ok": true,
-   "detalle": "palma 0.94 → -0.94 (≥ 0.6); fallas nuevas: palma"
+   "detalle": "palma 0.998 → -0.998 (≥ 0.6); fallas nuevas: palma"
   },
   {
    "control": "F espejada",
    "avatar": "woman",
    "ok": true,
-   "detalle": "palma 0.856 → -0.856 (≥ 0.6); fallas nuevas: palma"
+   "detalle": "palma 0.903 → -0.903 (≥ 0.6); fallas nuevas: palma"
   },
   {
    "control": "palabras contra sí mismas",
@@ -56,13 +70,31 @@
    "control": "desfase de 5 cuadros",
    "avatar": "woman",
    "ok": true,
-   "detalle": "cambia 5 ± 1 en 20 de 20 medibles (4 no medibles); no: ninguna"
+   "detalle": "cambia 5 ± 1 en 21 de 21 medibles (3 no medibles); no: ninguna"
   },
   {
    "control": "mano espejada en palabras",
    "avatar": "woman",
    "ok": true,
    "detalle": "palma falla en 22 de 22 que antes pasaban; no: ninguna"
+  },
+  {
+   "control": "puño y mano abierta",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "dedos falla con uno de los dos en 23 de 23 medibles; no: ninguna"
+  },
+  {
+   "control": "mano que salta un cuadro",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "salto falla en 21 de 21 que antes pasaban; no: ninguna"
+  },
+  {
+   "control": "brazo que el video no muestra",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "brazo_de_mas falla en 7 de 7 con ese brazo fuera del video; no: ninguna"
   },
   {
    "control": "letras contra sí mismas",
@@ -74,25 +106,25 @@
    "control": "B con dedos cruzados",
    "avatar": "man",
    "ok": true,
-   "detalle": "orden_23 0.332 → -0.077 (≥ 0.05); fallas nuevas: orden_23"
+   "detalle": "orden_23 0.115 → -0.286 (≥ 0.05); fallas nuevas: juntos_23, juntos_34, orden_23, juntos_34_d40, juntos_23_i40, juntos_34_i40, atraviesa"
   },
   {
    "control": "F abierta",
    "avatar": "man",
    "ok": true,
-   "detalle": "toca_12 0.005 → 0.376 (≤ 0.05); fallas nuevas: toca_12"
+   "detalle": "toca_12 0.003 → 0.672 (≤ 0.05); fallas nuevas: toca_12"
   },
   {
    "control": "B espejada",
    "avatar": "man",
    "ok": true,
-   "detalle": "palma 0.94 → -0.94 (≥ 0.6); fallas nuevas: palma"
+   "detalle": "palma 0.998 → -0.998 (≥ 0.6); fallas nuevas: palma"
   },
   {
    "control": "F espejada",
    "avatar": "man",
    "ok": true,
-   "detalle": "palma 0.856 → -0.856 (≥ 0.6); fallas nuevas: palma"
+   "detalle": "palma 0.903 → -0.903 (≥ 0.6); fallas nuevas: palma"
   },
   {
    "control": "palabras contra sí mismas",
@@ -104,13 +136,55 @@
    "control": "desfase de 5 cuadros",
    "avatar": "man",
    "ok": true,
-   "detalle": "cambia 5 ± 1 en 20 de 20 medibles (4 no medibles); no: ninguna"
+   "detalle": "cambia 5 ± 1 en 21 de 21 medibles (3 no medibles); no: ninguna"
   },
   {
    "control": "mano espejada en palabras",
    "avatar": "man",
    "ok": true,
    "detalle": "palma falla en 22 de 22 que antes pasaban; no: ninguna"
+  },
+  {
+   "control": "puño y mano abierta",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "dedos falla con uno de los dos en 23 de 23 medibles; no: ninguna"
+  },
+  {
+   "control": "mano que salta un cuadro",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "salto falla en 21 de 21 que antes pasaban; no: ninguna"
+  },
+  {
+   "control": "mano en otra zona del cuerpo",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "zona falla en 24 de 24 con la mano 0,85 más abajo; no: ninguna"
+  },
+  {
+   "control": "mano en otra zona del cuerpo",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "zona falla en 23 de 24 con la mano 0,85 más abajo; no: grandfather (0.041)"
+  },
+  {
+   "control": "mano en otra zona, según el video",
+   "avatar": "woman",
+   "ok": true,
+   "detalle": "zona_video falla en 24 de 24 con la mano 0,85 más abajo; no: ninguna"
+  },
+  {
+   "control": "mano en otra zona, según el video",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "zona_video falla en 24 de 24 con la mano 0,85 más abajo; no: ninguna"
+  },
+  {
+   "control": "brazo que el video no muestra",
+   "avatar": "man",
+   "ok": true,
+   "detalle": "brazo_de_mas falla en 7 de 7 con ese brazo fuera del video; no: ninguna"
   }
  ]
 }

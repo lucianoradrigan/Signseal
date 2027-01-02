@@ -2609,3 +2609,63 @@ El mayor salto de mano en un cuadro, Woman / Man: BIG 22 / 24 → 6 / 7 cm; COFF
 - En BREAD (oración 29) la mano entra en el antebrazo 2 cm más que antes (Woman 22 → 43 mm, Man 34 → 54 mm), y en SCHOOL (18, Man) de 14 a 20 mm. En las tiras se ven iguales.
 - TEACHER y LOVE llegan algo más rápido (de 9–10 a 11–12 cm por cuadro), porque el otro brazo sale desde más abajo.
 
+## D-I8-91 · Los `_r4b` pasan a ser los activos, unidos con la apertura por trozos (2027-01-02)
+
+Pedido de la persona: unir `avatares-r4` y `noche-revision`, comprobar que unir no cambia nada, y activar los `_r4b`.
+
+**Unión.** Las dos ramas cambiaban `armPlan.ts` y `controller.ts`. Se conservan las dos cosas: `planSteps` y `fitSteps` llevan también la tela que cede (`soft`) y la excepción de seis señas (`plain`). El repaso de cruces de los `_r4b` (paso 6c) no cedía el turno: ahora lo cede en cada prueba y en cada entrada.
+
+**Qué se ve:** sin parámetro, los `_r4b`. `?realismo=3`, los `_r3`; `?realismo=2` y `?realismo=0`, igual que antes; `?realismo=4`, los `_r4`. Si faltan los activos, los `_r3`, los `_r2` o los de T16. Las oraciones usan el mismo par.
+
+**Comprobado que unir no cambia nada**, en todo el diccionario, con los mismos `_r4b`:
+
+| Medida | Valores | Distintos |
+|---|---|---|
+| Fidelidad (26 letras, 2021 palabras y sus versiones anteriores) | 3688 | 0 |
+| Codo y tela (giro, tirón, dirección) | 12 126 | 0 |
+| Cruces | 4042 | 1, de 0,01, que no se repite al volver a medirlo |
+| Partes visibles | 4042 | 0; en 3 cambió cuál es el peor cuadro, y al volver a medir es el mismo |
+
+El codo depende un poco de la seña que se midió antes (hasta 1,8°): para comparar hay que repartir las palabras igual.
+
+## D-I8-92 · El banco y `/review` pasan a los avatares activos (2027-01-02)
+
+Hasta hoy el banco, los estados y las aprobaciones eran de los avatares de T16, y la app enseñaba otros. Ahora son los mismos: los `_r4b`.
+
+- **Banco:** sin `SIGNSEAL_AVATARES` mide los activos; los demás (`antes`, `i8`, `r2`, `r3`, `r4`) se piden por su nombre y escriben fuera de `docs/audit`. Los umbrales no cambian.
+- **`/review`:** abre con los de la app, que se pueden aprobar. El segundo botón enseña los `_r3`, solo para comparar y pedir correcciones. Siempre dice cuáles se ven. No había ninguna aprobación guardada, así que ninguna caduca.
+- **Prueba de «la mano metida en el cuerpo»** (`errores.test.ts`): desde los `_r2` el avatar saca la mano por sí mismo, y el error plantado en la pose ya no llegaba entero al detector (24 % y 33 % de los puntos, con un mínimo de 50 %). Ahora se planta después de esa corrección. El límite es el mismo.
+
+- **Autoprueba, «mano que salta un cuadro»:** el error plantado movía sobre todo el codo, y desde los `_r3` el plan de brazos lo suaviza (0 de 11 con `_r3` y `_r4b`; 9 de 11 con los de T16). Ahora la mano cae al reposo un cuadro y vuelve, como cuando la lectura la pierde: 21 de 21 en los dos avatares. El límite (90 %) y la medida son los mismos. Autoprueba completa: 26 de 26.
+- **`seguidas.ts`:** dos oraciones a la vez compartían el plan de brazos y podía salir un giro falso (137° en EVERY DAY; bien medido, 19°). En la página no pasa: cada carga tiene su controlador.
+
+**Medido otra vez con los activos** (2021 palabras, 26 letras). Cambian 38 señas de las que se ven, autorizadas por la persona; ninguna pasa a VERDE ni VALIDADA:
+
+- De ROJA a AMARILLA (37): accent, adopt, agent marker, athlete, best friend, biologist, blouse, break, broken, cheap, cookies, death, dozen, eight dollars, four dollars, give, healthy, honor, late, live, loyal, married, me, next month, pain throat, pantry, please, pride, resurrection, retail, run, six dollars, store, thermometer, three fifty dollars, tie, wrestling.
+- De AMARILLA a ROJA (1): geometry, por el tamaño del recorrido (Woman, de 1,209 a 1,211 veces el del video; límite 1,21).
+- Solo en la versión anterior, que no se ve: trinity, a ROJA.
+
+Deletreo y encuadre del zoom: las mismas cifras que con los avatares anteriores.
+
+## D-I8-93 · Abrir una seña con los `_r4b` no para la página (2027-01-02)
+
+Al repetir la pausa de LOVE, HUG y PENALTY con los `_r4b` salió mucho peor que con los `_r3` (D-I8-88 se midió con ellos). No lo trajo la unión: eran tres cuentas de la tela, hechas de un golpe.
+
+1. *La preparación de las mangas* (`createSquash`) se hacía entera al crear el avatar. Ahora `squashSteps` la reparte, y `SignPlayer` la pide dentro de `fitSteps` (`later`). Usa los huesos como estaban al crear el avatar.
+2. *El encuadre y la altura de la mano* recalculaban la tela en cada pose, aunque solo leen huesos. `update(dt, true)` se la salta.
+3. *Los pasos 6 y 6c del plan* hacían cada intento completo sin ceder el turno. Ahora lo ceden en cada cuadro.
+
+Pausa más larga, mediana de tres, procesador 4 veces más lento, versión compilada (ms):
+
+| | `_r3`, anoche | `_r4b`, antes | `_r4b`, ahora |
+|---|---|---|---|
+| LOVE, Woman / Man, con tarjeta | 131 / 159 | 1044 / 942 | 137 / 182 |
+| HUG | 131 / 162 | 588 / 614 | 140 / 162 |
+| PENALTY | 182 / 185 | 597 / 622 | 200 / 189 |
+| LOVE, sin tarjeta | 219 / 218 | 981 / 840 | 222 / 179 |
+| HUG | 231 / 227 | 588 / 600 | 234 / 231 |
+| PENALTY | 177 / 194 | 595 / 598 | 215 / 204 |
+
+Lo que queda es abrir el contexto gráfico, igual que antes.
+
+**No cambia lo que se ve:** huesos, piel y sombras salen bit a bit iguales antes y después en una de cada diez señas del diccionario con los dos avatares (406 de 406), y los 12 126 valores de codo y tela también. Una prueba nueva (`squash.test.ts`) exige que por trozos dé lo mismo que de un golpe.

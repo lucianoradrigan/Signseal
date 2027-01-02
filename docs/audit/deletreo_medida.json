@@ -1,5 +1,5 @@
 {
- "commit": "449b733+cambios",
+ "commit": "059bffa+cambios",
  "criterios": "D-I8-19",
  "limites": {
   "buenos": 3,
@@ -9,8 +9,8 @@
   "reflejo": 5
  },
  "archivos": {
-  "woman": "a546ead9322609afa860ad68682d510a3927b0136148620e17d3739fc5464458",
-  "man": "7e718d22a88211d5eda92420949026e0c21f820c5b63769fe473488c5a4ab801",
+  "woman": "e559f6fe3ff5f509315d039a4e847dd05270e077ff84674d816035013705b13b",
+  "man": "2ee1407dbf4ea580bf3875e0b391775ec04f9ec9a864ce06807e628b101db9ad",
   "letras_i8": "9750baa2a87d742594cd0a2edfbc099c91c01c81b153342eb6ad9308052e9519",
   "letras": "31e3dc99fe032a673ddb398c53dcf3eb3c800e560daf5b379fd0eca7568757d0"
  },
