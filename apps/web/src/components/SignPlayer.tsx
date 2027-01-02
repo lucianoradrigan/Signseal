@@ -324,7 +324,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
               const wanted = () => !disposed && mine === asked;
               // junto a la cámara no se reparte: la carga se alargaba hasta pisar la cuenta atrás y el reconocimiento. Solo el plan de brazos, que en las letras no hay
               const rest = practice ? async () => {} : breathe; await rest(); const armR = forearmsOf(model); await rest(); if (!wanted()) { releaseModel(model.root); return; }
-              const ctl = createAvatarController(model, { armR });
+              const ctl = createAvatarController(model, { armR, later: true });
               // antes de ponerlo en la escena y por trozos: con un cruce de brazos la página se paraba hasta 2 s (D-I8-88)
               await rest(); if (!(await inSteps(ctl.fitSteps(poses), wanted))) { releaseModel(model.root); return; }
               const top = aslScene.highestHand(model, ctl, poses); await rest(); const low = aslScene.lowestHand(model, ctl, poses); await rest(); if (!wanted()) { releaseModel(model.root); return; }

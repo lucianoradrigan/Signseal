@@ -241,11 +241,12 @@ const open = new THREE.Vector3(), open2 = new THREE.Vector3(), hand = (S: Seg[])
   /** el giro que deja el codo donde está hoy */
   const asNow = (s: Side, i: number) => { const v = F[i][s].E.clone().sub(F[i][s].S), d = F[i][s].W.clone().sub(F[i][s].S).normalize(), e = base[s].e[i]; v.addScaledVector(d, -v.dot(d)); return v.lengthSq() < 1e-5 ? 0 : wrap(Math.atan2(v.dot(t1.crossVectors(d, e)), v.dot(e)) - base[s].th[i]); };
   // 6. salvaguarda: si con los brazos de hoy no se atraviesan y con el plan sí, ese cruce queda como hoy
-  const back = crossings.filter((c) => {
+  const back: Crossing[] = []; for (const c of crossings) if (yield* worse(c)) back.push(c);
+  function* worse(c: Crossing): Generator<void, boolean, void> {
     const now: number[] = [], then: number[] = []; let h0 = 0, h1 = 0;
-    for (let i = c.a; i <= c.b; i++) { const l = segs("left", i, E.left[i]), r = segs("right", i, E.right[i]); then.push(sunk(l, r)); h1 += covered(i, l, r); for (const s of SIDES) put(s, i, 0); const l0 = segs("left", i, F[i].left.E), r0 = segs("right", i, F[i].right.E); now.push(sunk(l0, r0)); h0 += covered(i, l0, r0); for (const s of SIDES) put(s, i, extra[s][i]); }
+    for (let i = c.a; i <= c.b; i++) { yield; const l = segs("left", i, E.left[i]), r = segs("right", i, E.right[i]); then.push(sunk(l, r)); h1 += covered(i, l, r); for (const s of SIDES) put(s, i, 0); const l0 = segs("left", i, F[i].left.E), r0 = segs("right", i, F[i].right.E); now.push(sunk(l0, r0)); h0 += covered(i, l0, r0); for (const s of SIDES) put(s, i, extra[s][i]); }
     const top = (v: number[]) => v.sort((a, b) => b - a)[Math.min(2, v.length - 1)], a = top(now), b = top(then); if (a < 0.02 && (h1 - h0) / now.length > 0.05) return true; return b > a + 0.008 && (a < 0.012 || b > 1.3 * a);   // el tercero: los choques breves también se ven
-  });
+  }
   if (back.length) for (const s of SIDES) {
     const g = new Array<number>(n).fill(0); for (const c of back) for (let i = Math.max(0, c.a - 8); i <= Math.min(n - 1, c.b + 8); i++) { const d = Math.max(c.a - i, i - c.b, 0); if (!d || !ord[i]) g[i] = Math.max(g[i], 1 - d / 9); }
     const mine = psi[s].map((x, i) => (g[i] ? x + wrap(asNow(s, i) - x) * g[i] : x));
@@ -274,13 +275,13 @@ const open = new THREE.Vector3(), open2 = new THREE.Vector3(), hand = (S: Seg[])
     const picks: { c: Crossing; t: Try }[] = [];
     for (const c of crossings) {
       const step = Math.max(1, Math.floor((c.b - c.a) / 24)), none = (): Try => ({ left: { now: 0, turn: 0, dz: 0 }, right: { now: 0, turn: 0, dz: 0 } });
-      const score = (t: Try) => {
-        const H: number[] = [], C: number[] = [], Z3 = [0, 0, 0], last = [0, 0, 0]; let hid = 0, away = 0, cloth = 0, m = 0, flips = 0, met = 0; for (let i = c.a; i <= c.b; i += step) { const el = SIDES.map((s) => { put(s, i, dzAt(s, i, t[s], 1)); return elbow(s, i, psiAt(s, i, t[s], 1)); }), a = segs("left", i, el[0]), b = segs("right", i, el[1]), [h, k] = hard(a, b); if (strict) { const o = clash(a, b, F[i].hands > 0.5, ANY); if (o.n[0] + o.n[1] + o.n[2]) met++; for (const z of [0, 1, 2]) if (o.n[z]) { const d = o.z[z] / o.n[z]; Z3[z] += d; const g = d > 0.004 ? 1 : d < -0.004 ? -1 : 0; if (g && last[z] && g !== last[z]) flips++; if (g) last[z] = g; } } H.push(h); C.push(k); hid += covered(i, a, b); SIDES.forEach((s, k2) => { away += unlike(s, i, el[k2]); cloth = Math.max(cloth, trunk(s, i, el[k2])); }); m++; }
+      const score = function* (t: Try): Generator<void, { z: number[]; turns: number; met: number; h: number; c: number; hid: number; away: number; cloth: number; move: number }, void> {
+        const H: number[] = [], C: number[] = [], Z3 = [0, 0, 0], last = [0, 0, 0]; let hid = 0, away = 0, cloth = 0, m = 0, flips = 0, met = 0; for (let i = c.a; i <= c.b; i += step) { yield; const el = SIDES.map((s) => { put(s, i, dzAt(s, i, t[s], 1)); return elbow(s, i, psiAt(s, i, t[s], 1)); }), a = segs("left", i, el[0]), b = segs("right", i, el[1]), [h, k] = hard(a, b); if (strict) { const o = clash(a, b, F[i].hands > 0.5, ANY); if (o.n[0] + o.n[1] + o.n[2]) met++; for (const z of [0, 1, 2]) if (o.n[z]) { const d = o.z[z] / o.n[z]; Z3[z] += d; const g = d > 0.004 ? 1 : d < -0.004 ? -1 : 0; if (g && last[z] && g !== last[z]) flips++; if (g) last[z] = g; } } H.push(h); C.push(k); hid += covered(i, a, b); SIDES.forEach((s, k2) => { away += unlike(s, i, el[k2]); cloth = Math.max(cloth, trunk(s, i, el[k2])); }); m++; }
         const top = (v: number[]) => Math.max(0, v.sort((x, y) => y - x)[Math.min(1, v.length - 1)]); return { z: Z3, turns: flips, met, h: top(H), c: top(C), hid: hid / m, away: away / m, cloth, move: SIDES.reduce((x, s) => x + 0.004 * t[s].now + 0.01 * Math.abs(t[s].turn) + 0.06 * Math.abs(t[s].dz), 0) };
       };
-      const first = score(none()); if (first.h < 0.003) continue; let best = first, t = none(); const cost = (x: typeof first) => x.h + 0.15 * x.c + x.move + 0.5 * Math.max(0, x.away - first.away);
+      const first = yield* score(none()); if (first.h < 0.003) continue; let best = first, t = none(); const cost = (x: typeof first) => x.h + 0.15 * x.c + x.move + 0.5 * Math.max(0, x.away - first.away);
       for (let round = 0; round < 2; round++) for (const s of SIDES) for (const [k, V] of [["dz", [-0.03, 0, 0.02, 0.04, 0.06]], ["turn", [-0.7, -0.35, 0, 0.35, 0.7]], ["now", [0, 0.5, 1]]] as const) for (const v of V) {
-        if (t[s][k] === v) continue; yield; const u2: Try = { left: { ...t.left }, right: { ...t.right } }; u2[s][k] = v; const x = score(u2); if (x.hid > first.hid + 0.01 || x.cloth > first.cloth + 0.006) continue;
+        if (t[s][k] === v) continue; const u2: Try = { left: { ...t.left }, right: { ...t.right } }; u2[s][k] = v; const x = yield* score(u2); if (x.hid > first.hid + 0.01 || x.cloth > first.cloth + 0.006) continue;
         if (strict && (x.away > first.away + PLAN.astray || x.met < 0.8 * first.met || x.turns > first.turns + 1)) continue; if (cost(x) < cost(best) - 0.001) { best = x; t = u2; }
       }
       if (cost(best) < cost(first) - 0.003) picks.push({ c, t });
@@ -288,14 +289,14 @@ const open = new THREE.Vector3(), open2 = new THREE.Vector3(), hand = (S: Seg[])
     for (const s of SIDES) {
       let P2 = [...was.psi[s]], Z = [...was.extra[s]], moved = false; const th = base[s].th, tug = (P: number[]) => { const C = calm(P, P.map(() => 1), 0.5, PLAN.turn); let m = 0; for (let i = 1; i < n; i++) { const a = Math.abs(th[i] + C[i] - th[i - 1] - C[i - 1]), b = Math.abs(th[i] + was.psi[s][i] - th[i - 1] - was.psi[s][i - 1]); m = Math.max(m, a - Math.max(b, PLAN.tug)); } return m; };
       // lo mismo con el brazo ya puesto: acercar la mano también mueve el codo
-      const bend = (P: number[], X: number[]) => { const A: number[] = [0], u = new THREE.Vector3(), v = new THREE.Vector3(), pu = new THREE.Vector3(), pv = new THREE.Vector3(); for (let i = 0; i < n; i++) { put(s, i, X[i]); const el = elbow(s, i, P[i]); u.copy(el).sub(F[i][s].S); v.copy(F[i][s].W).setZ(F[i][s].W.z + X[i]).sub(el); if (i) A.push(Math.max(u.angleTo(pu), v.angleTo(pv))); pu.copy(u); pv.copy(v); } return A; }, had = strict && picks.length ? bend(was.psi[s], was.extra[s]) : [];
+      const bend = function* (P: number[], X: number[]): Generator<void, number[], void> { const A: number[] = [0], u = new THREE.Vector3(), v = new THREE.Vector3(), pu = new THREE.Vector3(), pv = new THREE.Vector3(); for (let i = 0; i < n; i++) { if (i % 16 === 15) yield; put(s, i, X[i]); const el = elbow(s, i, P[i]); u.copy(el).sub(F[i][s].S); v.copy(F[i][s].W).setZ(F[i][s].W.z + X[i]).sub(el); if (i) A.push(Math.max(u.angleTo(pu), v.angleTo(pv))); pu.copy(u); pv.copy(v); } return A; }, had = strict && picks.length ? yield* bend(was.psi[s], was.extra[s]) : [];
       const ease = (X: number[]) => { const Y = [...X]; for (let i = 1; i < n; i++) Y[i] = Math.min(Y[i], Y[i - 1] + PLAN.speed); for (let i = n - 2; i >= 0; i--) Y[i] = Math.min(Y[i], Y[i + 1] + PLAN.speed); return Y; };
-      const jerk = (P: number[], X: number[]) => bend(calm(P, P.map(() => 1), 0.5, PLAN.turn), ease(X)).reduce((m, a, i) => Math.max(m, a - Math.max(had[i - 1] ?? 0, had[i], had[i + 1] ?? 0, 1.6 * PLAN.tug)), 0);
+      const jerk = function* (P: number[], X: number[]): Generator<void, number, void> { return (yield* bend(calm(P, P.map(() => 1), 0.5, PLAN.turn), ease(X))).reduce((m, a, i) => Math.max(m, a - Math.max(had[i - 1] ?? 0, had[i], had[i + 1] ?? 0, 1.6 * PLAN.tug)), 0); };
       for (const { c, t } of picks) {
         const q2 = t[s]; if (!q2.now && !q2.turn && !q2.dz) continue;
         for (const [R, k] of strict ? [[8, 1], [14, 1], [14, 0.6], [14, 0.3]] : [[8, 1]]) {
           yield; const P3 = [...P2], Z3 = [...Z]; for (let i = Math.max(0, c.a - R); i <= Math.min(n - 1, c.b + R); i++) { const d = Math.max(c.a - i, i - c.b, 0); if (d && ord[i]) continue; const w = (1 - d / (R + 1)) * k; P3[i] = psiAt(s, i, q2, w); Z3[i] = dzAt(s, i, q2, w); }
-          if (strict && (tug(P3) > 0.5 * DEG || jerk(P3, Z3) > 0.5 * DEG)) continue; P2 = P3; Z = Z3; moved = true; break;
+          if (strict && (tug(P3) > 0.5 * DEG || (yield* jerk(P3, Z3)) > 0.5 * DEG)) continue; P2 = P3; Z = Z3; moved = true; break;
         }
       }
       if (moved) { psi[s] = calm(P2, P2.map(() => 1), 0.5, PLAN.turn); extra[s] = ease(Z); }

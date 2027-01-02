@@ -134,7 +134,7 @@ export function highestHand(model: AslModel, ctl: Pick<AvatarController, "setSig
   const v = new THREE.Vector3();
   let top = -Infinity;
   for (let i = 0; i < poses.length; i += 3) {
-    ctl.setSignPose(poses[i]); ctl.update(0);
+    ctl.setSignPose(poses[i]); ctl.update(0, true);
     for (const b of tips) top = Math.max(top, b.getWorldPosition(v).y);
   }
   return top + 0.03;                                           // del último hueso a la punta del dedo
@@ -147,7 +147,7 @@ export function lowestHand(model: AslModel, ctl: Pick<AvatarController, "setSign
   if (model.root.userData.signseal_realismo !== 1) return Infinity;
   const v = new THREE.Vector3(), P = (n: string) => model.bones.get(n)!.getWorldPosition(v).clone(); let low = Infinity;
   for (let i = 0; i < poses.length; i += 3) {
-    ctl.setSignPose(poses[i]); ctl.update(0);
+    ctl.setSignPose(poses[i]); ctl.update(0, true);
     for (const s of ["left", "right"]) { const S = P(`${s}UpperArm`), E = P(`${s}LowerArm`), W = P(`${s}Hand`); if (S.distanceTo(W) < 0.93 * (S.distanceTo(E) + E.distanceTo(W))) for (const f of ["Hand", "ThumbDistal", "MiddleDistal", "LittleDistal"]) low = Math.min(low, P(`${s}${f}`).y); }
   }
   return low - 0.045;

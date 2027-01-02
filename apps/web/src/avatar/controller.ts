@@ -13,7 +13,7 @@ import * as THREE from "three";
 import { BONE_INDEX as CBI, FACE_MAP, type FaceTouch, fk, type HandTouch, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, TRUNK_LOW, type RigPose } from "@signseal/asl-core";
 import { makeRetarget } from "./retarget";
 import { type ArmPlan, type Crossing, planSteps, type PlanFrame } from "./armPlan";
-import { createSquash } from "./squash";
+import { type Squash, squashSteps } from "./squash";
 import { headFront, trunkFront, trunkFrontSoft } from "./trunk";
 import { ARKIT_52, arkitAliases, CAMERA, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
 
@@ -21,7 +21,7 @@ export type Side = "left" | "right";
 export interface AslModel { root: THREE.Object3D; bones: Map<string, THREE.Bone>; meshes: THREE.Mesh[]; clips: THREE.AnimationClip[]; missingBones: string[] }
 /** mano dominante de una seña armada sobre la mano base: forma, dedo que toca, palma y número de toques */
 export interface BaseDom { shape: string | HandAngles; finger: FingerName; palm: "up" | "down"; taps: number }
-export interface ControllerOpts { armR?: Record<Side, number>; log?: (msg: string) => void; random?: () => number; /** sin corrección de alcance (I7) */ noReach?: boolean }
+export interface ControllerOpts { armR?: Record<Side, number>; log?: (msg: string) => void; random?: () => number; /** sin corrección de alcance (I7) */ noReach?: boolean; /** las mangas se preparan en `fitSteps`, por trozos, y no al crear el avatar (D-I8-93) */ later?: boolean }
 
 const DEG = Math.PI / 180;
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -526,7 +526,14 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   /** la manga de `mangas` (avatar_r3.py): con el codo doblado, la punta sale por fuera y la tela se recoge por dentro */
   const sleeve = root.getObjectByName("sleeves") as THREE.Mesh | undefined, CREASE = { from: 15 * DEG, full: 110 * DEG };
   /** las mangas ceden donde chocan (D-I8-86): solo con la marca de los `_r4`; con 2, los `_r4b` (D-I8-87) */
-  const mangas = (root.userData.signseal_mangas as number | undefined) ?? 0, squash = mangas > 0 && (sleeve as THREE.SkinnedMesh | undefined)?.isSkinnedMesh ? createSquash(sleeve as THREE.SkinnedMesh, root.getObjectByName("body") as THREE.SkinnedMesh | undefined, { left: root.getObjectByName("hand_left") as THREE.SkinnedMesh, right: root.getObjectByName("hand_right") as THREE.SkinnedMesh }, B, mangas === 2) : null;
+  const mangas = (root.userData.signseal_mangas as number | undefined) ?? 0, making = mangas > 0 && (sleeve as THREE.SkinnedMesh | undefined)?.isSkinnedMesh ? squashSteps(sleeve as THREE.SkinnedMesh, root.getObjectByName("body") as THREE.SkinnedMesh | undefined, { left: root.getObjectByName("hand_left") as THREE.SkinnedMesh, right: root.getObjectByName("hand_right") as THREE.SkinnedMesh }, B, mangas === 2) : null;
+  let squash: Squash | null = null;
+  /** los huesos y los pliegues como están ahora, que es como los necesita la preparación de las mangas, aunque se termine después (D-I8-93) */
+  const bind = making ? (() => { const w: [THREE.Object3D, THREE.Matrix4, number[] | undefined][] = []; root.traverse((o) => w.push([o, o.matrixWorld.clone(), (o as THREE.Mesh).morphTargetInfluences?.slice()])); return w; })() : [];
+  const asBound = () => { const now = bind.map(([o, m, f]) => { const x = o.matrixWorld.clone(), g = (o as THREE.Mesh).morphTargetInfluences, y = g?.slice(); o.matrixWorld.copy(m); f?.forEach((v, k) => { g![k] = v; }); return [o, x, y] as const; }); return () => { for (const [o, x, y] of now) { o.matrixWorld.copy(x); y?.forEach((v, k) => { (o as THREE.Mesh).morphTargetInfluences![k] = v; }); } }; };
+  const sew = function* (): Generator<void, void, void> { if (!making || squash) return; const undo = asBound(); for (;;) { const r = making.next(); if (r.done) { squash ??= r.value ?? null; break; } yield; } undo(); };
+  const sewn = () => { if (making && !squash) { const g = sew(); while (!g.next().done); } return squash; };
+  if (!opts.later) sewn();
   const bendElbows = () => {
     for (const e of elbows) {
       const slot = sleeve?.morphTargetDictionary?.[e.s === "left" ? "elbowLeft" : "elbowRight"];
@@ -698,7 +705,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     const recorre = function* () {
       const R = new Map<string, Record<Side, [number, number][]>>();
       for (const p of poses) {
-        if (!p.tall?.left?.on && !p.tall?.right?.on) continue; yield; extPose = p; api.update(0); root.updateMatrixWorld(true); const L = wpos(l), D = wpos(r), W = L.distanceTo(D), c = L.add(D).multiplyScalar(0.5);
+        if (!p.tall?.left?.on && !p.tall?.right?.on) continue; yield; extPose = p; api.update(0, true); root.updateMatrixWorld(true); const L = wpos(l), D = wpos(r), W = L.distanceTo(D), c = L.add(D).multiplyScalar(0.5);
         for (const s of ["left", "right"] as Side[]) { const t = p.tall[s]; if (!t?.v || !t.on) continue; const k = `${t.v}`, h = wpos(B(`${s}Hand`)!); if (!R.has(k)) R.set(k, { left: [], right: [] }); R.get(k)![s].push([(h.x - c.x) / W, (h.y - c.y) / W]); }
       }
       return new Map([...R].map(([k, m]) => {
@@ -723,7 +730,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
       const arm = (s: Side) => ({ S: wpos(B(`${s}UpperArm`)!), E: wpos(B(`${s}LowerArm`)!), W: wpos(B(`${s}Hand`)!), H: Array.from({ length: 21 }, (_, j) => handPoint(s, j) ?? wpos(B(`${s}Hand`)!)), off: arms[s] && tv(arms[s]!.on) > 0 ? new THREE.Vector3() : before[s].clone(), up: clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1), skin: p.skin?.[s]?.w ?? 0, face: faceSkin ? Math.min(Infinity, ...(Object.keys(SEG) as FingerName[]).map((k) => { const t = tip(s, k); if (!t) return Infinity; const hb = wpos(B("head")!), d = Math.hypot(hb.x - t.x, hb.y - t.y) || 1, z = [0, 0.015].map((g) => faceSkin.front(t.clone().setX(t.x + ((hb.x - t.x) / d) * g).setY(t.y + ((hb.y - t.y) / d) * g))).filter(Number.isFinite); return Math.min(Infinity, ...z.map(Math.abs)); })) : undefined, seen: p.seen?.[s] });
       F.push({ left: arm("left"), right: arm("right"), hands: p.hands?.w ?? 0, front: p.front }); chests.push(chestBone.matrixWorld.clone());
     }
-    let at = -1; const r = yield* planSteps(F, { radius: armR, soft: squash && !plain ? mangas : 0, eye, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
+    let at = -1; const r = yield* planSteps(F, { radius: armR, soft: making && !plain ? mangas : 0, eye, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
     plan = r.plan; crossings = r.crossings; measuring = false; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 });
     poses.forEach((p, k) => { poses[k] = { ...p, plan: { k } }; });
   };
@@ -836,7 +843,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     fitTravel(poses: RigPose[]) { const g = api.fitSteps(poses); while (!g.next().done); },
     /** lo mismo en pasos cortos, para no parar la página al abrir una seña (D-I8-88): hasta el último no se usa este avatar */
     *fitSteps(poses: RigPose[]): Generator<void, void, void> {
-      travel.clear(); plan = null; crossings = []; if (!real) return; plain = !!who && poses.filter((p) => p.plain?.includes(who)).length > 0.8 * poses.length;
+      yield* sew(); travel.clear(); plan = null; crossings = []; if (!real) return; plain = !!who && poses.filter((p) => p.plain?.includes(who)).length > 0.8 * poses.length;
       const tall = poses.some((p) => p.tall), arms_ = planned && poses.length > 1; if (tall) yield* fitHeight(poses); if (arms_) yield* planClip(poses); if (tall || arms_) extPose = null;
     },
     /** los antebrazos pasan por delante de la ropa (D-I8-70) */
@@ -845,8 +852,8 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     get crossings() { return crossings; },
     get forearmSize() { return armR; },
     get idleWeight() { return idleW; },
-    /** avanza `dt` segundos y escribe huesos y blendshapes */
-    update(dt: number) {
+    /** avanza `dt` segundos y escribe huesos y blendshapes. `bare`: solo los huesos, sin calcular cómo cede la tela, para quien mide y no dibuja (D-I8-93) */
+    update(dt: number, bare = false) {
       dt = clamp(dt, 0, 0.1); clock += dt; lapse = measuring ? 1 / 30 : dt;
       for (const k of [...timers]) if (clock >= k.at) { timers.splice(timers.indexOf(k), 1); k.fn(); }
       for (const k of nmm.values()) k.t += dt;
@@ -929,7 +936,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
         for (const [inf, j] of s) inf[j] = clamp(v, 0, 1);
       }
       for (const [k, n] of [...nmm]) if (n.to === 0 && n.t >= n.dur) nmm.delete(k);
-      root.updateMatrixWorld(true); if (squash && !measuring) { if (plain) squash.rest(); else squash.update(); }
+      root.updateMatrixWorld(true); if (making && !measuring && !bare) { const q = sewn()!; if (plain) q.rest(); else q.update(); }
     },
     /** valor actual de un blendshape (primera malla que lo tiene) */
     blendshape(name: string) { const s = slots.get(name); return s ? s[0][0][s[0][1]] : undefined; },

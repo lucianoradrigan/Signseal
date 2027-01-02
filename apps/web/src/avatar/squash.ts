@@ -75,24 +75,35 @@ export function cover(foot: THREE.Vector3, p: THREE.Vector3, pos: ArrayLike<numb
   return o;
 }
 
+type Hands = Record<Side, THREE.SkinnedMesh | undefined>;
+type Bone = (n: string) => THREE.Object3D | undefined;
+export interface Squash { /** la tela como está sin ceder */ rest: () => number; /** devuelve cuántos puntos de las mangas cedieron */ update: () => number }
 /** deja lista la malla `sleeves`; lo que devuelve se llama en cada cuadro, con los huesos ya en su sitio */
-export function createSquash(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh | undefined, hands: Record<Side, THREE.SkinnedMesh | undefined>, bone: (n: string) => THREE.Object3D | undefined, gentle = false) {
+export function createSquash(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh | undefined, hands: Hands, bone: Bone, gentle = false): Squash { const g = squashSteps(sleeves, body, hands, bone, gentle); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+/** lo mismo en pasos cortos (D-I8-93): de un golpe paraba la página hasta 1 s en un equipo lento. Todos los pasos necesitan los huesos como estaban en el primero */
+export function squashSteps(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh | undefined, hands: Hands, bone: Bone, gentle = false): Generator<void, Squash, void> {
+  // geometría propia: dos avatares de la misma página no comparten la deformación
+  for (const m of new Set([sleeves, body, hands.left, hands.right])) if (m) m.geometry = m.geometry.clone();
+  return prepare(sleeves, body, hands, bone, gentle);
+}
+/** puntos de la malla por paso */
+const BLOCK = 128;
+function* prepare(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh | undefined, hands: Hands, bone: Bone, gentle: boolean): Generator<void, Squash, void> {
   const c = new THREE.Vector3(), v = new THREE.Vector3();
   const at = (k: string) => { const b = bone(k); return b ? new THREE.Vector3().setFromMatrixPosition(b.matrixWorld) : null; };
   /** una malla que cede: la manga entera; del cuerpo, los puños; y de la mano, el muñón que va dentro de la manga (`stump`), para que la piel no asome por la tela hundida */
-  const layer = (mesh: THREE.SkinnedMesh, part: "sleeve" | "cuff" | "stump") => {
-    // geometría propia: dos avatares de la misma página no comparten la deformación
-    const g = (mesh.geometry = mesh.geometry.clone()), P = g.getAttribute("position") as THREE.BufferAttribute, N = g.getAttribute("normal") as THREE.BufferAttribute, P0 = P.clone(), N0 = N.clone(), n = P.count, F = g.getIndex()!;
+  const layer = function* (mesh: THREE.SkinnedMesh, part: "sleeve" | "cuff" | "stump") {
+    const g = mesh.geometry, P = g.getAttribute("position") as THREE.BufferAttribute, N = g.getAttribute("normal") as THREE.BufferAttribute, P0 = P.clone(), N0 = N.clone(), n = P.count, F = g.getIndex()!;
     P.setUsage(THREE.DynamicDrawUsage); N.setUsage(THREE.DynamicDrawUsage);
     const si = g.getAttribute("skinIndex"), sw = g.getAttribute("skinWeight"), names = mesh.skeleton.bones.map((b) => b.name), side = new Uint8Array(n), free = new Uint8Array(n).fill(1), fore = new Float32Array(n), weld = new Uint32Array(n), seen = new Map<string, number>();
     for (let i = 0; i < n; i++) {
-      let l = 0; for (let k = 0; k < 4; k++) { const b = names[si.getComponent(i, k)] ?? ""; l += sw.getComponent(i, k) * (b.startsWith("left") ? 1 : b.startsWith("right") ? -1 : 0); } side[i] = l >= 0 ? 0 : 1; { let a = 0, b = 0; for (let k = 0; k < 4; k++) { const q = names[si.getComponent(i, k)] ?? "", w = sw.getComponent(i, k); if (/UpperArm|Shoulder/.test(q)) a += w; else if (/LowerArm|Hand/.test(q)) b += w; else if (/Elbow/.test(q)) { a += w / 2; b += w / 2; } } const x = a + b > 0 ? b / (a + b) : 0; fore[i] = x * x * (3 - 2 * x); }
+      if (i % BLOCK === 0) yield; let l = 0; for (let k = 0; k < 4; k++) { const b = names[si.getComponent(i, k)] ?? ""; l += sw.getComponent(i, k) * (b.startsWith("left") ? 1 : b.startsWith("right") ? -1 : 0); } side[i] = l >= 0 ? 0 : 1; { let a = 0, b = 0; for (let k = 0; k < 4; k++) { const q = names[si.getComponent(i, k)] ?? "", w = sw.getComponent(i, k); if (/UpperArm|Shoulder/.test(q)) a += w; else if (/LowerArm|Hand/.test(q)) b += w; else if (/Elbow/.test(q)) { a += w / 2; b += w / 2; } } const x = a + b > 0 ? b / (a + b) : 0; fore[i] = x * x * (3 - 2 * x); }
       if (part === "sleeve") { let w = 0; for (let k = 0; k < 4; k++) if (/Arm|Elbow/.test(names[si.getComponent(i, k)] ?? "")) w += sw.getComponent(i, k); free[i] = w > 0.6 ? 1 : 0; } else {   // el costado, que también va en la manga, no cede
        let w = 0; for (let k = 0; k < 4; k++) if (/LowerArm|Elbow/.test(names[si.getComponent(i, k)] ?? "")) w += sw.getComponent(i, k); free[i] = w > 0.02 ? 1 : 0; } const key = [P0.getX(i), P0.getY(i), P0.getZ(i)].map((x) => Math.round(x * 1e5)).join(); if (!seen.has(key)) seen.set(key, i); weld[i] = seen.get(key)!;
     }
     const W = new Float32Array(3 * n), A = new Float32Array(3 * n), moved = new Uint8Array(n), K = new Float32Array(n), foot = new Float32Array(3 * n), ft = new THREE.Vector3(), e = new THREE.Vector3(), M = new THREE.Matrix4(), T = new THREE.Matrix4(), R = new THREE.Matrix3(), mn = g.morphAttributes.normal, mp = g.morphAttributes.position; let dirty = false;
     // vecinos por arista, con las costuras juntas: por ahí se reparte la caída
-    const edges = (() => { const s = new Set<number>(), o: number[] = []; for (let t = 0; t < F.count; t += 3) for (let k = 0; k < 3; k++) { const a = weld[F.getX(t + k)], b = weld[F.getX(t + ((k + 1) % 3))], q = Math.min(a, b) * n + Math.max(a, b); if (a !== b && !s.has(q)) { s.add(q); o.push(Math.min(a, b), Math.max(a, b)); } } return Uint32Array.from(o); })();
+    const edges = yield* (function* () { const s = new Set<number>(), o: number[] = []; for (let t = 0; t < F.count; t += 3) { if (t % (3 * BLOCK) === 0) yield; for (let k = 0; k < 3; k++) { const a = weld[F.getX(t + k)], b = weld[F.getX(t + ((k + 1) % 3))], q = Math.min(a, b) * n + Math.max(a, b); if (a !== b && !s.has(q)) { s.add(q); o.push(Math.min(a, b), Math.max(a, b)); } } } return Uint32Array.from(o); })();
     /** lleva al reposo un desplazamiento del mundo. Donde la piel está muy doblada la matriz casi no se puede invertir: se amortigua, para que un punto no salga disparado */
     const back = (m: THREE.Matrix4, d: THREE.Vector3) => { const a = new THREE.Matrix3().setFromMatrix4(m), t = a.clone().transpose(), q = t.clone().multiply(a), o = q.elements; o[0] += 0.02; o[4] += 0.02; o[8] += 0.02; return d.applyMatrix3(t).applyMatrix3(q.invert()); };
     /** matriz de la piel de un punto, en el mundo */
@@ -100,9 +111,9 @@ export function createSquash(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh
     const morphed = (base: THREE.BufferAttribute, by: (THREE.BufferAttribute | THREE.InterleavedBufferAttribute)[] | undefined, i: number, sign: 1 | -1, o: THREE.Vector3) => { if (base) o.add(e.fromBufferAttribute(base, i)); by?.forEach((m, k) => { const w = mesh.morphTargetInfluences?.[k] ?? 0; if (w) o.addScaledVector(e.fromBufferAttribute(m, i), sign * w); }); return o; };
     const skinned = (i: number, o: THREE.Vector3) => morphed(P0, mp, i, 1, o.set(0, 0, 0)).applyMatrix4(skin(i));
     // cuánto puede ceder cada punto según lo lejos que esté, en el reposo, de lo que no cede: junto al borde, nada. Sin esto la tela se rompe en picos
-    const hold = (() => { const d = new Float32Array(n).fill(Infinity); for (let i = 0; i < n; i++) if (!free[i]) d[weld[i]] = 0; for (let any = true, it = 0; any && it < 60; it++) { any = false; for (let q = 0; q < edges.length; q += 2) { const a = edges[q], b = edges[q + 1], g = Math.hypot(P0.getX(a) - P0.getX(b), P0.getY(a) - P0.getY(b), P0.getZ(a) - P0.getZ(b)); if (d[a] > d[b] + g) { d[a] = d[b] + g; any = true; } else if (d[b] > d[a] + g) { d[b] = d[a] + g; any = true; } } } const o = d.map((x) => Math.max(0, 1 - x / SQUASH.edge)), sides = (["left", "right"] as Side[]).map((s) => [at(`${s}UpperArm`), at(`${s}LowerArm`)]);
+    const hold = yield* (function* () { const d = new Float32Array(n).fill(Infinity); for (let i = 0; i < n; i++) if (!free[i]) d[weld[i]] = 0; for (let any = true, it = 0; any && it < 60; it++) { yield; any = false; for (let q = 0; q < edges.length; q += 2) { const a = edges[q], b = edges[q + 1], g = Math.hypot(P0.getX(a) - P0.getX(b), P0.getY(a) - P0.getY(b), P0.getZ(a) - P0.getZ(b)); if (d[a] > d[b] + g) { d[a] = d[b] + g; any = true; } else if (d[b] > d[a] + g) { d[b] = d[a] + g; any = true; } } } const o = d.map((x) => Math.max(0, 1 - x / SQUASH.edge)), sides = (["left", "right"] as Side[]).map((s) => [at(`${s}UpperArm`), at(`${s}LowerArm`)]);
       // hacia el hombro la tela ya es del cuerpo: del tercio del brazo hacia arriba no cede
-      for (let i = 0; i < n; i++) { const [S, E] = sides[side[i]]; if (weld[i] !== i || !free[i] || !S || !E) continue; skinned(i, ft); const { u } = closest({ a: S, b: E, ra: 0, rb: 0 }, ft.x, ft.y, ft.z), x = Math.min(1, Math.max(0, (0.52 - u) / 0.24)); o[i] = Math.max(o[i], x * x * (3 - 2 * x)); } return o; })();
+      for (let i = 0; i < n; i++) { if (i % BLOCK === 0) yield; const [S, E] = sides[side[i]]; if (weld[i] !== i || !free[i] || !S || !E) continue; skinned(i, ft); const { u } = closest({ a: S, b: E, ra: 0, rb: 0 }, ft.x, ft.y, ft.z), x = Math.min(1, Math.max(0, (0.52 - u) / 0.24)); o[i] = Math.max(o[i], x * x * (3 - 2 * x)); } return o; })();
     const restore = () => { if (!dirty) return 0; (P.array as Float32Array).set(P0.array); (N.array as Float32Array).set(N0.array); P.needsUpdate = N.needsUpdate = true; dirty = false; return 0; };
     /** cuánto cede cada punto; `under`, lo que se cambia antes de repartir la caída */
     const solve = (L: Limb[], Q: Limb[], sl: Skin, sr: Skin, under?: () => void) => {
@@ -134,13 +145,14 @@ export function createSquash(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh
     };
     return { n, side, skinned, restore, solve, apply, K, weld, free, tris: (s: number) => { const o: number[] = []; for (let t = 0; t < F.count; t += 3) { const q = [0, 1, 2].map((k) => weld[F.getX(t + k)]); if (q.every((i) => free[i] && side[i] === s)) o.push(...q); } return o; } };
   };
-  const cloth = layer(sleeves, "sleeve");
+  const cloth = yield* layer(sleeves, "sleeve");
   // grosor de cada manga en el reposo: al pie del hombro, en el codo y en la muñeca
-  const radii = (["left", "right"] as Side[]).map((s, k) => {
+  const radii: number[][] = []; for (const [k, s] of (["left", "right"] as Side[]).entries()) radii.push(yield* girth(s, k));
+  function* girth(s: Side, k: number): Generator<void, number[], void> {
     const S = at(`${s}UpperArm`), E = at(`${s}LowerArm`), H = at(`${s}Hand`), D: number[][] = [[], [], []]; if (!S || !E || !H) return [0.055, 0.05, 0.042];
-    for (let i = 0; i < cloth.n; i++) { if (cloth.side[i] !== k) continue; cloth.skinned(i, v); for (const [l, j] of [[{ a: S, b: E, ra: 0, rb: 0 }, 0], [{ a: E, b: H, ra: 0, rb: 0 }, 1]] as const) { const { u, d } = closest(l, v.x, v.y, v.z); if (d > 0.09) continue; if (!j && u > 0.5 && u < 0.75) D[0].push(d); if (j && u > 0.02 && u < 0.3) D[1].push(d); if (j && u > 0.7 && u < 0.98) D[2].push(d); } }
+    for (let i = 0; i < cloth.n; i++) { if (i % BLOCK === 0) yield; if (cloth.side[i] !== k) continue; cloth.skinned(i, v); for (const [l, j] of [[{ a: S, b: E, ra: 0, rb: 0 }, 0], [{ a: E, b: H, ra: 0, rb: 0 }, 1]] as const) { const { u, d } = closest(l, v.x, v.y, v.z); if (d > 0.09) continue; if (!j && u > 0.5 && u < 0.75) D[0].push(d); if (j && u > 0.02 && u < 0.3) D[1].push(d); if (j && u > 0.7 && u < 0.98) D[2].push(d); } }
     return D.map((d, j) => (d.length ? d.sort((a, b) => a - b)[Math.floor(d.length / 2)] : [0.055, 0.05, 0.042][j]));
-  });
+  }
   const limbs = (s: Side): Limb[] | null => { const S = at(`${s}UpperArm`), E = at(`${s}LowerArm`), H = at(`${s}Hand`); if (!S || !E || !H) return null; const [r0, r1, r2] = radii[s === "left" ? 0 : 1]; return [{ a: S, b: E, ra: r0, rb: r1 }, { a: E, b: H, ra: r1, rb: r2 }]; };
   /** de cada mano, los puntos que lleva la mano (el muñón del antebrazo va dentro de la manga) y su piel */
   const palms = (["left", "right"] as Side[]).map((s) => {
@@ -153,20 +165,19 @@ export function createSquash(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh
     q.I.forEach((i, k) => q.m.getVertexPosition(i, c).applyMatrix4(q.m.matrixWorld).toArray(q.P, 3 * k)); q.skin.add(q.P, q.I.length, mid); return q.skin;
   };
   const none = new Skin();
-  const cuff = body && layer(body, "cuff"), stumps = (["left", "right"] as Side[]).map((s) => (hands[s] ? layer(hands[s]!, "stump") : null)), layers = [cloth, ...(cuff ? [cuff] : []), ...stumps.filter((l) => l !== null)], restore = () => { for (const l of layers) l.restore(); return 0; };
+  yield; const cuff = body && (yield* layer(body, "cuff")), stumps = [hands.left && (yield* layer(hands.left, "stump")), hands.right && (yield* layer(hands.right, "stump"))].map((l) => l ?? null), layers = [cloth, ...(cuff ? [cuff] : []), ...stumps.filter((l) => l !== null)], restore = () => { for (const l of layers) l.restore(); return 0; };
   // el orden de las capas en la muñeca, medido en el reposo: punta de la manga, revés del puño y puño. Si cada una parara en su límite, todas quedarían en la misma superficie y se vería el revés (D-I8-86)
   type Layer = NonNullable<typeof cuff>; interface Over { i: number; by: number[]; of: Layer }
   const lids: { l: Layer; on: Over[] }[] = [];
-  if (cuff) [0, 1].forEach((s) => {
-    const arm = limbs(s ? "right" : "left"); if (!arm) return; const rest = (l: Layer) => { const o = new Float32Array(3 * l.n); for (let i = 0; i < l.n; i++) l.skinned(i, v).toArray(o, 3 * i); return o; }, axis = (p: THREE.Vector3) => { const { u } = closest(arm[1], p.x, p.y, p.z); return c.lerpVectors(arm[1].a, arm[1].b, u); };
-    const P = rest(cuff), T = cuff.tris(s), p = new THREE.Vector3(); if (!T.length) return;
-    for (const l of [cloth, cuff]) { const Z = l === cuff ? P : rest(l), on: Over[] = []; for (let i = 0; i < l.n; i++) { if (l.weld[i] !== i || !l.free[i] || l.side[i] !== s) continue; p.fromArray(Z, 3 * i); const f = axis(p), r = p.distanceTo(f); if (r > 0.07) continue; const h = cover(f, p, P, T, r + 5e-4, 0.07); if (h.t >= 0) on.push({ i, by: [0, 1, 2].map((k) => T[h.t + k]), of: cuff }); } lids.push({ l, on }); }
-  });
+  if (cuff) for (const s of [0, 1]) {
+    const arm = limbs(s ? "right" : "left"); if (!arm) continue; const rest = function* (l: Layer) { const o = new Float32Array(3 * l.n); for (let i = 0; i < l.n; i++) { if (i % BLOCK === 0) yield; l.skinned(i, v).toArray(o, 3 * i); } return o; }, axis = (p: THREE.Vector3) => { const { u } = closest(arm[1], p.x, p.y, p.z); return c.lerpVectors(arm[1].a, arm[1].b, u); };
+    const P = yield* rest(cuff), T = cuff.tris(s), p = new THREE.Vector3(); if (!T.length) continue;
+    for (const l of [cloth, cuff]) { const Z = l === cuff ? P : yield* rest(l), on: Over[] = []; for (let i = 0; i < l.n; i++) { if (l.weld[i] !== i || !l.free[i] || l.side[i] !== s) continue; p.fromArray(Z, 3 * i); const f = axis(p), r = p.distanceTo(f); if (r > 0.07) continue; yield; const h = cover(f, p, P, T, r + 5e-4, 0.07); if (h.t >= 0) on.push({ i, by: [0, 1, 2].map((k) => T[h.t + k]), of: cuff }); } lids.push({ l, on }); }
+  }
   /** lo que va debajo del puño cede al menos lo que él */
   const tuck = (l: Layer) => { for (const x of lids) if (x.l === l) for (const { i, by, of } of x.on) l.K[i] = Math.min(l.K[i], ...by.map((k) => of.K[k])); };
   return {
-    /** devuelve cuántos puntos de las mangas cedieron */
-    /** la tela como está sin ceder */ rest: restore,
+    rest: restore,
     update(): number {
       const L = limbs("left"), Q = limbs("right"); if (!L || !Q) return restore();
       let d = Infinity; for (const a of L) for (const b of Q) for (let k = 0; k <= 4; k++) { c.lerpVectors(b.a, b.b, k / 4); d = Math.min(d, closest(a, c.x, c.y, c.z).d); }
