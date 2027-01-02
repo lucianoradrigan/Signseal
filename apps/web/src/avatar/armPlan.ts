@@ -56,7 +56,10 @@ export function cushion(x: number[], r: number): number[] {
   return m.map((_, i) => g.reduce((a, w, j) => a + w * m[clamp(i + j - r, 0, n - 1)], 0) / t);
 }
 
-export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPlan>; crossings: Crossing[] } {
+export function planArms(F: PlanFrame[], body: Body): Planned { const g = planSteps(F, body); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+export interface Planned { plan: Record<Side, ArmPlan>; crossings: Crossing[] }
+/** la misma cuenta en pasos cortos: quien la pide puede dejar respirar a la página entre uno y otro (D-I8-88) */
+export function* planSteps(F: PlanFrame[], body: Body): Generator<void, Planned, void> {
   const n = F.length, W: Record<Side, THREE.Vector3[]> = { left: F.map((f) => f.left.W.clone()), right: F.map((f) => f.right.W.clone()) }, extra: Record<Side, number[]> = { left: new Array(n).fill(0), right: new Array(n).fill(0) };
   const base = {} as Record<Side, { e: THREE.Vector3[]; th: number[]; a: number; b: number; wt: number[] }>, psi: Record<Side, number[]> = { left: new Array(n).fill(0), right: new Array(n).fill(0) };
   /** la muñeca acercada `dz` a la cámara por la línea de mirada, lo mismo que hace `followPlan` */
@@ -135,7 +138,7 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
   // el codo, donde lo muestra el video: los landmarks no traen profundidad, así que entre las dos soluciones manda la más cercana a la de siempre
   for (const s of SIDES) {
     if (!F.some((f) => f[s].seen)) continue;
-    const U = F.map((f, i) => { const c = new Float64Array(NS), r2 = base[s].wt[i], t0 = trunk(s, i, elbow(s, i, 0)); for (let j = 0; j < NS; j++) { const ps = (j - ST) * PLAN.step, el = elbow(s, i, ps), tr = Math.max(0, trunk(s, i, el) - t0); c[j] = PLAN.keep * r2 * ps * ps + PLAN.video * unlike(s, i, el) + 6 * tr * tr; } return c; });
+    const U: Float64Array[] = []; for (let i = 0; i < n; i++) { const c = new Float64Array(NS), r2 = base[s].wt[i], t0 = trunk(s, i, elbow(s, i, 0)); for (let j = 0; j < NS; j++) { const ps = (j - ST) * PLAN.step, el = elbow(s, i, ps), tr = Math.max(0, trunk(s, i, el) - t0); c[j] = PLAN.keep * r2 * ps * ps + PLAN.video * unlike(s, i, el) + 6 * tr * tr; } U.push(c); yield; }
     const add = cheapest(U, 0.06 * PLAN.step * PLAN.step * 2); base[s].th = calm(base[s].th.map((x, i) => x + add[i]), base[s].wt, PLAN.smooth, PLAN.turn);
   }
   /** cuánto de la otra mano tapa un antebrazo que va delante, de 0 a 1 */
@@ -144,7 +147,7 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
   const E: Record<Side, THREE.Vector3[]> = { left: F.map((_, i) => elbow("left", i, 0)), right: F.map((_, i) => elbow("right", i, 0)) }, ord: (Order[] | null)[] = new Array(n).fill(null), ANY: Order[] = [0, 1, 2].map(() => ({ front: 1, known: true }));
   interface Open { a: number; b: number; z: number[]; vid: [number, number]; now: number[]; x: number; m: number } const found: Open[] = []; let open: Open | null = null, gap = 0;
   for (let i = 0; i < n; i++) {
-    const on = Math.max(F[i].left.up, F[i].right.up) > 0.2, near = on ? clash(segs("left", i, E.left[i]), segs("right", i, E.right[i]), F[i].hands > 0.5, ANY) : null;
+    yield; const on = Math.max(F[i].left.up, F[i].right.up) > 0.2, near = on ? clash(segs("left", i, E.left[i]), segs("right", i, E.right[i]), F[i].hands > 0.5, ANY) : null;
     if (!near || !(near.n[0] + near.n[1] + near.n[2])) { gap++; continue; }
     if (!open || gap > 6) found.push((open = { a: i, b: i, z: [0, 0, 0], vid: [0, 0], now: [0, 0, 0], x: 0, m: 0 })); open.b = i; gap = 0; open.m++; if (cross(E.left[i], W.left[i], E.right[i], W.right[i])) open.x++;
     // el orden de hoy se lee en los brazos de hoy, antes de mover los codos
@@ -177,7 +180,7 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
           const ps = (j - ST) * PLAN.step; c[j] = r2 * ps * ps * 0.25; if (!B) { c[j] += r2 * ps * ps * 0.5; continue; }
           const el = elbow(s, i, ps), k = s === "left" ? both(i, el, B) : both(i, B, el), tr = Math.max(0, trunk(s, i, el) - t0); c[j] += 8 * (k.l * k.l + k.r * k.r + k.side * k.side) + 200 * tr * tr + PLAN.videoX * unlike(s, i, el) + ((s === "left" ? ord[i]![1].front > 0 : ord[i]![0].front < 0) ? PLAN.hide * hides(s, i, el) : 0); if (Math.max(k.l, k.r, k.side) > 0.002) any = true;
         }
-        U.push(c);
+        U.push(c); yield;
       }
       if (!any && psi[s].every((x) => x === 0)) continue;
       const raw = cheapest(U, 0.06 * PLAN.step * PLAN.step * 10).map((x, i) => (Math.abs(x) < 1e-9 || (!ord[i] && Math.abs(x) < 0.5 * PLAN.step) ? 0 : x));
@@ -208,7 +211,7 @@ export function planArms(F: PlanFrame[], body: Body): { plan: Record<Side, ArmPl
       const step = Math.max(1, Math.floor((c.b - c.a) / 24)); let best = Infinity, bl = 1, br = 1;
       for (const gl of [1, 0.66, 0.33, 0]) for (const gr of [1, 0.66, 0.33, 0]) {
         let x = 0, m = 0, worst = 0, hid = 0; for (let i = c.a; i <= c.b; i += step) { const l = at("left", i, gl), r = at("right", i, gr), k = both(i, l, r), d = sunk(segs("left", i, l), segs("right", i, r)); worst = Math.max(worst, d); hid += covered(i, segs("left", i, l), segs("right", i, r)); x += k.l * k.l + k.r * k.r + k.side * k.side + swap(k, ord[i]!) + PLAN.move * ((extra.left[i] * gl) ** 2 + (extra.right[i] * gr) ** 2); m++; }
-        x = x / m + worst * worst + PLAN.cover * (hid / m); if (x < best - 1e-7) { best = x; bl = gl; br = gr; }
+        yield; x = x / m + worst * worst + PLAN.cover * (hid / m); if (x < best - 1e-7) { best = x; bl = gl; br = gr; }
       }
       for (let i = c.a; i <= c.b; i++) { keep.left[i] = bl; keep.right[i] = br; }
     }
@@ -224,10 +227,10 @@ const open = new THREE.Vector3(), open2 = new THREE.Vector3(), hand = (S: Seg[])
     /** hueco entre las dos manos con la izquierda `d` metros más cerca de la cámara que hoy respecto de la otra */
     const gapAt = (L: Seg[], R_: Seg[], d: number) => { let m = Infinity; for (const [a, b, r0] of L) { open.copy(a).setZ(a.z + d); open2.copy(b).setZ(b.z + d); for (const [c, e, q0] of R_) m = Math.min(m, apart(open, open2, c, e).m - r0 - q0); } return m; };
     /** lo que una mano puede adelantarse a la otra sin que dejen de tocarse: [la izquierda, la derecha] */
-    const lead = F.map((_, i): [number, number] => {
+    const reach = (i: number): [number, number] => {
       if (!ord[i] || Math.abs(extra.left[i] - extra.right[i]) < 1e-3) return [Infinity, Infinity]; const L = hand(segs0("left", i)), R_ = hand(segs0("right", i)); if (gapAt(L, R_, 0) >= PLAN.touch) return [Infinity, Infinity];
       const most = (k: number) => { let d = 0; while (d < PLAN.most && gapAt(L, R_, k * (d + 0.006)) < PLAN.loose) d += 0.006; return d; }; return [most(1), most(-1)];
-    });
+    }, lead: [number, number][] = []; for (let i = 0; i < n; i++) { lead.push(reach(i)); yield; }
     const room = (g: number, t = PLAN.touch) => (g < t ? Math.max(0, PLAN.loose - g) : Infinity);
     for (let it = 0; it < 4; it++) {
       for (let i = 0; i < n; i++) { for (const s of SIDES) extra[s][i] = Math.min(extra[s][i], room(F[i][s].face ?? Infinity, 2 * PLAN.touch)); const [kl, kr] = lead[i], l = extra.left[i], r = extra.right[i]; extra.left[i] = Math.min(l, r + kl); extra.right[i] = Math.min(r, l + kr); }

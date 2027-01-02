@@ -15,6 +15,7 @@ import {
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { aslAvailable, aslParam, type AslModels, chooseModels, type Preview } from "@/lib/aslModels";
+import { breathe, inSteps } from "@/lib/inSteps";
 import { ASL_ARMS, ASL_MODELS, ASL_REALISM, ASL_SLEEVES, ASL_SLEEVES_B, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, type Sequence, signRest, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION, SIDEWAYS } from "@/lib/letters";
 import { onScreen, reducedMotion } from "@/lib/device";
@@ -255,7 +256,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
       el.appendChild(renderer.domElement);
       // junto a la cámara (`practice`), el avatar le deja la máquina al motor (D-ML-11). Quieto no se redibuja: `calm`, segundos desde el último
       // cambio. Y si presentar los dos lienzos a la vez toma demasiado (`late`, cuadros seguidos), se turnan: la página se bloquea la mitad cada vez
-      let calm = 0, late = 0, turn = false, before: unknown[] = [];
+      let calm = 0, viewOnly = false, late = 0, turn = false, before: unknown[] = [];
       // zoom de manos: segundo lienzo con la misma escena y su propia cámara (avatar/handCamera.ts)
       let handR: InstanceType<typeof THREE.WebGLRenderer> | null = null, handSize: ResizeObserver | null = null, handAspect = 1;
       const zoomer = zoomCam?.createHandCamera() ?? null, handCam = zoomer?.camera ?? null;
@@ -317,14 +318,20 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           try {
             if (aslScene) {
               const { loadAslModel } = await import("@/avatar/load");
-              const { createAvatarController } = await import("@/avatar/controller");
+              const { createAvatarController, forearmsOf } = await import("@/avatar/controller");
               const model = await loadAslModel(renderer, asl.models[v === "man" ? "man" : "woman"], (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
               if (disposed || mine !== asked) { releaseModel(model.root); return; }
-              const ctl = createAvatarController(model);
+              const wanted = () => !disposed && mine === asked;
+              // junto a la cámara no se reparte: la carga se alargaba hasta pisar la cuenta atrás y el reconocimiento. Solo el plan de brazos, que en las letras no hay
+              const rest = practice ? async () => {} : breathe; await rest(); const armR = forearmsOf(model); await rest(); if (!wanted()) { releaseModel(model.root); return; }
+              const ctl = createAvatarController(model, { armR });
+              // antes de ponerlo en la escena y por trozos: con un cruce de brazos la página se paraba hasta 2 s (D-I8-88)
+              await rest(); if (!(await inSteps(ctl.fitSteps(poses), wanted))) { releaseModel(model.root); return; }
+              const top = aslScene.highestHand(model, ctl, poses); await rest(); const low = aslScene.lowestHand(model, ctl, poses); await rest(); if (!wanted()) { releaseModel(model.root); return; }
               if (dbg) (window as unknown as { __aslCtl?: unknown }).__aslCtl = ctl;   // diagnóstico (?debug=1)
               releaseModel(glbRoot.children[0]); glbRoot.add(model.root); if (lights) { aslScene.tuneAslLights(lights, model.root); aslScene.applyRealism([renderer, handR], lights, model.root); }
-              ctl.fitTravel(poses);
-              const f = aslScene.computeFraming(model, w / h, 0, aslScene.highestHand(model, ctl, poses), aslScene.HAIR_AIR[v === "man" ? "man" : "woman"], aslScene.lowestHand(model, ctl, poses));
+              if (!practice) glbRoot.visible = false; if (!practice && !(await aslScene.warmUp([renderer, handR], model.root, scene, camera, async () => { await breathe(); return wanted(); }))) return;
+              const f = aslScene.computeFraming(model, w / h, 0, top, aslScene.HAIR_AIR[v === "man" ? "man" : "woman"], low);
               camera.fov = f.fov; camera.updateProjectionMatrix(); camera.position.copy(f.position); controls.target.copy(f.target);
               presets.rig = { pos: f.position.clone(), target: f.target.clone() }; if (turned) respin(turned);
               glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), idle: (on) => ctl.setIdle(on), id: v,
@@ -361,7 +368,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
         camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));
       };
 
-      let raf = 0, last = performance.now(), lastUi = 0, idleT = 0, drawnOnce = false;
+      let raf = 0, last = performance.now(), lastUi = 0, shownClip = -1, idleT = 0, drawnOnce = false;
       for (const c of [renderer, handR]) c?.domElement.addEventListener("webglcontextrestored", () => { calm = 0; });
       const t0 = performance.now();
       const loop = (now: number) => {
@@ -386,12 +393,14 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           if (s.t >= T - 1 && !(s.wait > 0)) { if (s.step || !s.loop) { s.t = T - 1; s.playing = false; setPlaying(false); } else { s.t = 0; s.lap?.(); } }
         }
         if (!(s.t >= 0)) s.t = 0; if (s.t > T - 1) s.t = Math.max(0, T - 1);
-        let body = true, close = true;
+        let body = true, close = true, lived = dt;
         if (practice) {
           const seen = [s.t, s.view, s.mirror, s.hand, s.focus, glb, drawVideo.current];
           const moved = controls.update() || seen.some((x, i) => i !== 3 && x !== before[i]), angle = seen[3] !== before[3];
           // si solo cambió la vista de la mano, bastan un par de cuadros de su recuadro
-          if (!moved && angle && calm > CALM) { calm = CALM - 0.15; body = false; } else calm = moved || angle ? 0 : calm + dt;
+          if (!moved && angle && calm > CALM) { calm = CALM - 0.15; body = false; viewOnly = true; } else if (moved || angle) { calm = 0; viewOnly = false; }
+          // con la imagen quieta cuenta el tiempo real, no 0,1 s por dibujo: en un equipo lento hacían falta 9 dibujos lentos para parar (D-I8-88)
+          else calm += lived = viewOnly ? dt : Math.max(dt, Math.min(CALM / 2, wait / 1000));
           before = seen;
           if (calm > CALM) return;
           if (late < LATE.frames) late = wait > LATE.ms ? late + 1 : 0;
@@ -413,7 +422,7 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
               if (b !== lastBase || s.mirror !== lastMirror) { glb!.base(b, s.mirror); lastBase = b; lastMirror = s.mirror; }
               if (b?.dom && seg) glb!.baseU?.((s.t - seg.start) / Math.max(1, seg.end - seg.start - 1));
             }
-            if (useGlb) { glb!.idle?.(s.playing); glb!.apply(glb!.tick ? p : withIdle(p, idleT)); glb!.tick?.(dt); } else rig.update(p, (now - t0) / 1000, still);
+            if (useGlb) { glb!.idle?.(s.playing); glb!.apply(glb!.tick ? p : withIdle(p, idleT)); for (let left = lived; left > 0 || left === lived; left -= 0.1) glb!.tick?.(Math.min(0.1, left)); } else rig.update(p, (now - t0) / 1000, still);
             // acercar a manos o cara: la cámara sigue el punto (manos activas o nariz) a distancia corta
             if (s.focus !== "body") {
               const tgt = new THREE.Vector3();
@@ -470,7 +479,9 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           }
         }
         if (useGlb && !drawnOnce) { drawnOnce = true; setPainted(true); }
-        if (now - lastUi > 100) { lastUi = now; setT(s.t); const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg) setClipIdx(seg.clip); }
+        // el número va a 10 por segundo; la seña, en cuanto cambia, para que la palabra destacada no llegue tarde (D-I8-90)
+        const seg = tl.segments.find((g) => s.t >= g.start && s.t < g.end); if (seg && seg.clip !== shownClip) setClipIdx((shownClip = seg.clip));
+        if (now - lastUi > 100) { lastUi = now; setT(s.t); }
         } catch (e) {
           // un frame malo no debe parar la animación: se informa una vez y el bucle sigue
           if (!loopErr) { loopErr = true; console.error("[signseal] player frame error:", e); }

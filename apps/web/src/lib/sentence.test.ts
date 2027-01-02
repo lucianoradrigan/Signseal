@@ -1,6 +1,6 @@
 import { BONE_INDEX, BONES, fk, FR, type Frames, idlePose, rigMath, type RigPose, solveArm } from "@signseal/asl-core";
 import { describe, expect, it } from "vitest";
-import { applyMarks, browsOnly, buildSentence, calmHead, markWeight, RHYTHM, strokeOf, turnHead } from "./sentence";
+import { applyMarks, browsOnly, buildSentence, calmHead, markWeight, restArm, RHYTHM, strokeOf, turnHead } from "./sentence";
 import type { PlayerClip } from "./playerPoses";
 
 const at = (p: RigPose, n: string) => fk(p).pos[BONE_INDEX[n]], dist = (a: number[], b: number[]) => Math.hypot(...a.map((x, i) => x - b[i]));
@@ -34,6 +34,11 @@ describe("girar la cabeza", () => {
 describe("unir señas", () => {
   const subeYBaja = Array.from({ length: 40 }, (_, t) => { const k = Math.max(0, Math.min(1, t / 10, (39 - t) / 10)), p = idlePose(), h = at(p, "rightHand"); solveArm(p, "right", [h[0], h[1] + 0.4 * k, h[2] + 0.25 * k], [-0.3, -1, 0]); return p; });
   it("recorta la subida y la bajada de las manos", () => { const [a, b] = strokeOf(subeYBaja, at(idlePose(), "rightHand")[1]); expect(a).toBeGreaterThan(5); expect(a).toBeLessThan(12); expect(b).toBeGreaterThan(28); expect(b).toBeLessThan(36); });
+  it("el brazo que no seña se queda en el reposo todo el tramo, y el que sí seña no se toca", () => {
+    const idle = idlePose(), h = at(idle, "leftHand"), con = (alto: number) => subeYBaja.map((p, t) => { const q = { ...p, rot: p.rot.map((r) => [...r] as typeof r) }, k = Math.min(1, t / 20); solveArm(q, "left", [h[0], h[1] + alto * k, h[2] + 0.1 * k], [0.3, -1, 0]); return q; });
+    const asoma = restArm(con(0.1), idle); asoma.forEach((p, i) => { expect(dist(at(p, "leftHand"), h)).toBeLessThan(1e-6); expect(dist(at(p, "rightHand"), at(subeYBaja[i], "rightHand"))).toBeLessThan(1e-6); });
+    const ayuda = con(0.3); expect(restArm(ayuda, idle)).toBe(ayuda);
+  });
   const clip = (label: string): PlayerClip => ({ label, kind: "sign", id: label, frames: new Float32Array(30 * FR).fill(NaN) as Frames, aspect: 1, fps: 30 });
   it("tramos seguidos, un cuadro por pose, y la última seña de una pregunta se sostiene", () => {
     const q = (hold: boolean) => buildSentence([{ clips: [clip("a")], cut: [5, 20] }, { clips: [clip("b")], cut: [5, 25] }], null, [{ preset: "nmm_yes_no_question", from: 0, to: 1 }], hold), { sequence: s, unit, marks } = q(true);

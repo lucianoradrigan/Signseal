@@ -60,6 +60,27 @@ export function applyRealism(renderers: (THREE.WebGLRenderer | null)[], g: THREE
   });
 }
 
+/** dibuja solo `only` en un píxel del lienzo: deja listas sus formas y su sombra sin que se vea */
+function onePixel(r: THREE.WebGLRenderer, root: THREE.Object3D, all: THREE.Mesh[], only: THREE.Mesh[], scene: THREE.Scene, camera: THREE.Camera) {
+  const was = all.map((m) => [m.layers.mask, m.frustumCulled] as const), box = r.getScissor(new THREE.Vector4()), test = r.getScissorTest(), auto = r.shadowMap.autoUpdate, top = root.parent, seen = top?.visible;
+  all.forEach((m) => { if (only.includes(m)) m.frustumCulled = false; else m.layers.disableAll(); }); if (top) top.visible = true;
+  r.shadowMap.autoUpdate = only.some((m) => m.castShadow); r.setScissor(0, 0, 1, 1); r.setScissorTest(true);
+  try { r.render(scene, camera); } finally { all.forEach((m, i) => { m.layers.mask = was[i][0]; m.frustumCulled = was[i][1]; }); if (top) top.visible = seen!; r.shadowMap.autoUpdate = auto; r.setScissor(box); r.setScissorTest(test); }
+}
+
+/** prepara sombreadores y texturas antes del primer dibujo, una cosa cada vez: todo junto paraba la página más de medio segundo (D-I8-88). `pause` deja pasar lo pendiente y dice si sigue haciendo falta */
+export async function warmUp(renderers: (THREE.WebGLRenderer | null)[], root: THREE.Object3D, scene: THREE.Scene, camera: THREE.Camera, pause: () => Promise<boolean>): Promise<boolean> {
+  const maps = new Set<THREE.Texture>(), meshes: THREE.Mesh[] = [];
+  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) meshes.push(m); if (m.isMesh) for (const x of [m.material].flat()) for (const t of Object.values(x)) if (t instanceof THREE.Texture) maps.add(t); });
+  for (const r of renderers) {
+    if (!r) continue; await r.compileAsync(root, camera, scene); if (!(await pause())) return false;
+    for (const t of maps) { r.initTexture(t); if (!(await pause())) return false; }
+    // las formas de la cara y la sombra de las manos solo se preparan al dibujar: se dibujan en un píxel que no se nota
+    for (const ms of [...meshes.filter((m) => m.morphTargetInfluences?.length).map((m) => [m]), meshes.filter((m) => m.castShadow)]) { if (ms.length) onePixel(r, root, meshes, ms, scene, camera); if (!(await pause())) return false; }
+  }
+  return true;
+}
+
 /** aire sobre el pelo, en fracción del alto del cuadro. Man lleva menos: con 12 % ocupaba el 25,1 % del lienzo y D-I8-08 pide más de 25 % (P-29, T14) */
 export const HAIR_AIR = { woman: 0.12, man: 0.11 } as const;
 

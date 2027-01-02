@@ -35,10 +35,13 @@ const FACE: Record<Preset, string> = {
   nmm_yes_no_question: "Question: eyebrows up, head slightly forward", nmm_wh_question: "Question: eyebrows down, head tilted", nmm_negation: "Negative: the head shakes", nmm_conditional: "Condition: eyebrows up, head tilted", nmm_topic: "Topic: eyebrows up",
 };
 
+/** `?text=`: la oración con que se abre la página, para enlazar una desde la lista de revisión (docs/REVISION_ASL.md) */
+const asked = () => new URLSearchParams(location.search).get("text")?.slice(0, MAX_CHARS) || PILOT[0].text;
+
 export function TextToAsl({ title, tests }: { title: string; tests?: (x: { s?: AslSentence; take?: Take; compared: boolean }) => ReactNode }) {
   const plat = usePlatformSigns(), alpha = useDatos<AlphaEntry[]>("alfabeto.json").data;
   const takes = useQuery({ queryKey: ["sentence-takes"], queryFn: loadTakes, staleTime: Infinity }).data, lib = useQuery({ queryKey: ["clip-lib"], queryFn: loadClipLib, staleTime: Infinity }).data;
-  const [draft, setDraft] = useState<string>(PILOT[0].text), [text, setText] = useState<string>(PILOT[0].text), [pick, setPick] = useState(0), [compare, setCompare] = useState(false), [clip, setClip] = useState(0);
+  const [draft, setDraft] = useState<string>(asked), [text, setText] = useState<string>(() => asked().trim()), [pick, setPick] = useState(0), [compare, setCompare] = useState(false), [clip, setClip] = useState(0);
   const mirrored = useSettings((s) => s.dominantHand) === "left";
   const { sentences, cut } = useMemo(() => (plat && takes ? translate(text, finder(plat, takes)) : { sentences: [], cut: false }), [text, plat, takes]);
   const s = sentences[Math.min(pick, sentences.length - 1)] as AslSentence | undefined;

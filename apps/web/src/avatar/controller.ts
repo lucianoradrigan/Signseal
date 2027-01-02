@@ -12,7 +12,7 @@
 import * as THREE from "three";
 import { BONE_INDEX as CBI, FACE_MAP, type FaceTouch, fk, type HandTouch, HEAD_NOSE, restPose, SHOULDER_WIDTH, solveSequence, TEMPLATE_ASPECT, TRUNK_LOW, type RigPose } from "@signseal/asl-core";
 import { makeRetarget } from "./retarget";
-import { type ArmPlan, type Crossing, planArms, type PlanFrame } from "./armPlan";
+import { type ArmPlan, type Crossing, planSteps, type PlanFrame } from "./armPlan";
 import { createSquash } from "./squash";
 import { headFront, trunkFront, trunkFrontSoft } from "./trunk";
 import { ARKIT_52, arkitAliases, CAMERA, HAND_SHAPES, LIMITS, parseHeadMotion, PRESETS, REQUIRED_BONES, toArkit, type FingerName, type HandAngles } from "./spec";
@@ -21,7 +21,7 @@ export type Side = "left" | "right";
 export interface AslModel { root: THREE.Object3D; bones: Map<string, THREE.Bone>; meshes: THREE.Mesh[]; clips: THREE.AnimationClip[]; missingBones: string[] }
 /** mano dominante de una seña armada sobre la mano base: forma, dedo que toca, palma y número de toques */
 export interface BaseDom { shape: string | HandAngles; finger: FingerName; palm: "up" | "down"; taps: number }
-export interface ControllerOpts { log?: (msg: string) => void; random?: () => number; /** sin corrección de alcance (I7) */ noReach?: boolean }
+export interface ControllerOpts { armR?: Record<Side, number>; log?: (msg: string) => void; random?: () => number; /** sin corrección de alcance (I7) */ noReach?: boolean }
 
 const DEG = Math.PI / 180;
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -78,6 +78,21 @@ const SOLID = ["ThumbProximal", "ThumbDistal", "IndexIntermediate", "MiddleInter
 /** a esta distancia (m del contrato) entre dos puntos cualesquiera, las manos van juntas */
 const TOGETHER = { near: 0.12, far: 0.22, at: ["Hand", "IndexProximal", "LittleProximal", "ThumbTip", "IndexTip", "MiddleTip", "LittleTip"] };
 export const REALISM = { travel: 1, spare: 0.03, room: 0.04, most: 0.2, aim: 0.96 };
+
+/** grosor de cada antebrazo sin contar la ropa del tronco (m), con el avatar recién cargado. Recorre toda la malla: el reproductor lo pide aparte para no parar la página (D-I8-88) */
+export function forearmsOf(model: AslModel): Record<Side, number> {
+  const B = (n: string) => model.bones.get(n), wpos = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3()); model.root.updateMatrixWorld(true);
+  const thick = (side: Side): number => {
+    const la = B(`${side}LowerArm`), hd = B(`${side}Hand`); if (!la || !hd) return 0;
+    const a = wpos(la), ax = wpos(hd).sub(a), L = ax.length(), d: number[] = [], v = new THREE.Vector3(), tr = /^(hips|spine|chest|upperChest)$/; ax.normalize();
+    model.root.traverse((m) => {
+      const sm = m as THREE.SkinnedMesh; if (!sm.isSkinnedMesh) return; const bs = sm.skeleton.bones, si = sm.geometry.getAttribute("skinIndex"), sw = sm.geometry.getAttribute("skinWeight"); if (!si || !sw) return;
+      for (let i = 0; i < si.count; i++) { let w = 0; for (let j = 0; j < 4; j++) if (tr.test(bs[si.getComponent(i, j)]?.name ?? "")) w += sw.getComponent(i, j); if (w > 0.1) continue; sm.getVertexPosition(i, v).applyMatrix4(sm.matrixWorld).sub(a); const u = v.dot(ax), r = v.addScaledVector(ax, -u).length(); if (u > 0.3 * L && u < 0.9 * L && r < 0.09) d.push(r); }
+    });
+    return d.length ? d.sort((x, y) => x - y)[Math.floor(d.length * 0.7)] : 0.035;
+  };
+  return { left: thick("left"), right: thick("right") };
+}
 
 export function createAvatarController(model: AslModel, opts: ControllerOpts = {}) {
   const log = opts.log ?? ((m: string) => console.warn(`[avatar] ${m}`));
@@ -464,16 +479,7 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   // Mientras el codo ya va rápido (de `calm` a `fast` m/s) no cambia: se sumaría a ese movimiento (D-I8-71)
   const eased: Record<Side, { dz: number; phi: number; at: THREE.Vector3 | null; free: number }> = { left: { dz: 0, phi: 0, at: null, free: 1 }, right: { dz: 0, phi: 0, at: null, free: 1 } }; let lapse = 0;
   let forearms = true; const cover = chestBone ? trunkFrontSoft(root, chestBone, FOREARM) : null;
-  const thick = (side: Side): number => {
-    const la = B(`${side}LowerArm`), hd = B(`${side}Hand`); if (!la || !hd) return 0;
-    const a = wpos(la), ax = wpos(hd).sub(a), L = ax.length(), d: number[] = [], v = new THREE.Vector3(), tr = /^(hips|spine|chest|upperChest)$/; ax.normalize();
-    root.traverse((m) => {
-      const sm = m as THREE.SkinnedMesh; if (!sm.isSkinnedMesh) return; const bs = sm.skeleton.bones, si = sm.geometry.getAttribute("skinIndex"), sw = sm.geometry.getAttribute("skinWeight"); if (!si || !sw) return;
-      for (let i = 0; i < si.count; i++) { let w = 0; for (let j = 0; j < 4; j++) if (tr.test(bs[si.getComponent(i, j)]?.name ?? "")) w += sw.getComponent(i, j); if (w > 0.1) continue; sm.getVertexPosition(i, v).applyMatrix4(sm.matrixWorld).sub(a); const u = v.dot(ax), r = v.addScaledVector(ax, -u).length(); if (u > 0.3 * L && u < 0.9 * L && r < 0.09) d.push(r); }
-    });
-    return d.length ? d.sort((x, y) => x - y)[Math.floor(d.length * 0.7)] : 0.035;
-  };
-  const armR: Record<Side, number> = { left: thick("left"), right: thick("right") }, kept = root.userData.signseal_antebrazo as number[] | undefined, clothR: Record<Side, number> = kept ? { left: kept[0], right: kept[1] } : armR;   // clothR: el de los `_r2`, para apartarse de la ropa lo mismo que ellos
+  const armR = opts.armR ?? forearmsOf(model), kept = root.userData.signseal_antebrazo as number[] | undefined, clothR: Record<Side, number> = kept ? { left: kept[0], right: kept[1] } : armR;   // clothR: el de los `_r2`, para apartarse de la ropa lo mismo que ellos
   const clearForearms = (pose: RigPose) => {
     if (!cover) return; const f = fk(pose), y = f.pos[CBI.hips][1], q = new THREE.Vector3(), plan: Partial<Record<Side, { dz: number; phi: number; w: number }>> = {};
     for (const s of ["left", "right"] as Side[]) {
@@ -686,13 +692,13 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
   const signActive = () => !!seq || !!clipDone || !!extPose || (["left", "right"] as Side[]).some((s) => (arms[s] && arms[s]!.on.to > 0) || (hands[s] && hands[s]!.on.to > 0));
 
   /** el recorrido vertical de D-I8-72: lo que cada avatar recorre de verdad en la seña y lo que se le añade */
-  const fitHeight = (poses: RigPose[]) => {
+  const fitHeight = function* (poses: RigPose[]): Generator<void, void, void> {
     const l = B("leftUpperArm")!, r = B("rightUpperArm")!, rango = (v: number[]) => { v.sort((a, b) => a - b); return v[Math.floor(0.95 * (v.length - 1))] - v[Math.floor(0.05 * (v.length - 1))]; };
     /** recorrido de cada mano, a lo ancho y a lo alto, en anchos de hombro, junto al del video */
-    const recorre = () => {
+    const recorre = function* () {
       const R = new Map<string, Record<Side, [number, number][]>>();
       for (const p of poses) {
-        if (!p.tall?.left?.on && !p.tall?.right?.on) continue; extPose = p; api.update(0); root.updateMatrixWorld(true); const L = wpos(l), D = wpos(r), W = L.distanceTo(D), c = L.add(D).multiplyScalar(0.5);
+        if (!p.tall?.left?.on && !p.tall?.right?.on) continue; yield; extPose = p; api.update(0); root.updateMatrixWorld(true); const L = wpos(l), D = wpos(r), W = L.distanceTo(D), c = L.add(D).multiplyScalar(0.5);
         for (const s of ["left", "right"] as Side[]) { const t = p.tall[s]; if (!t?.v || !t.on) continue; const k = `${t.v}`, h = wpos(B(`${s}Hand`)!); if (!R.has(k)) R.set(k, { left: [], right: [] }); R.get(k)![s].push([(h.x - c.x) / W, (h.y - c.y) / W]); }
       }
       return new Map([...R].map(([k, m]) => {
@@ -700,24 +706,24 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
         return [k, (["left", "right"] as Side[]).flatMap((s, i) => { const x = m[s], o = v.length > 2 ? 2 * i : 0; return x.length > 5 ? [{ ax: rango(x.map((q) => q[0])), ay: rango(x.map((q) => q[1])), V: Math.hypot(v[o], v[o + 1]), vy: Math.max(v[o + 1], 0.05) }] : []; })] as const;
       }));
     };
-    const antes = recorre();
+    const antes = yield* recorre();
     // solo la altura que falta: el ancho perdido no se compensa con altura. Si van juntas, la corrección es la misma para las dos: la menor, para que ninguna se pase
     for (const [k, H] of antes) { const g = Math.min(...H.map(({ ax, ay, V, vy }) => (Math.hypot(ax, ay) < (REALISM.aim - REALISM.spare) * V ? clamp((Math.min(vy, Math.sqrt(Math.max(0, (REALISM.aim * V) ** 2 - ax * ax))) - ay) / vy, 0, REALISM.most) : 0))); if (H.length && g > 0) travel.set(k, g * REALISM.travel); }
     // se vuelve a medir: si con lo añadido alguna se pasa del video, se añade menos
-    if (travel.size) for (const [k, H] of recorre()) { const g = travel.get(k); if (!g) continue; travel.set(k, g * Math.min(1, ...H.map((h, i) => { const h0 = Math.hypot(antes.get(k)![i].ax, antes.get(k)![i].ay), h1 = Math.hypot(h.ax, h.ay); return h1 > REALISM.aim * h.V ? clamp((REALISM.aim * h.V - h0) / Math.max(1e-6, h1 - h0), 0, 1) : 1; }))); }
+    if (travel.size) for (const [k, H] of yield* recorre()) { const g = travel.get(k); if (!g) continue; travel.set(k, g * Math.min(1, ...H.map((h, i) => { const h0 = Math.hypot(antes.get(k)![i].ax, antes.get(k)![i].ay), h1 = Math.hypot(h.ax, h.ay); return h1 > REALISM.aim * h.V ? clamp((REALISM.aim * h.V - h0) / Math.max(1e-6, h1 - h0), 0, 1) : 1; }))); }
   };
   let measuring = false, plain = false;   // `plain`: esta seña va con la manga firme y los brazos de los `_r3` (PLAIN, en playerPoses.ts)
   const who = root.userData.signseal_quien as "woman" | "man" | undefined;
   /** el plan de brazos de estas poses: se tocan una vez con la cuenta de siempre, se mira la seña entera y se numeran para poder seguirlo */
-  const planClip = (poses: RigPose[]) => {
+  const planClip = function* (poses: RigPose[]): Generator<void, void, void> {
     const F: PlanFrame[] = [], chests: THREE.Matrix4[] = []; if (!chestBone) return; measuring = true; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 });
     const one = (p: RigPose) => { extPose = p; api.update(0); root.updateMatrixWorld(true); }; for (let i = 0; i < 8; i++) one(poses[0]);
     for (const p of poses) {
-      one(p); const f = fk(p), y = f.pos[CBI.hips][1];
+      yield; one(p); const f = fk(p), y = f.pos[CBI.hips][1];
       const arm = (s: Side) => ({ S: wpos(B(`${s}UpperArm`)!), E: wpos(B(`${s}LowerArm`)!), W: wpos(B(`${s}Hand`)!), H: Array.from({ length: 21 }, (_, j) => handPoint(s, j) ?? wpos(B(`${s}Hand`)!)), off: arms[s] && tv(arms[s]!.on) > 0 ? new THREE.Vector3() : before[s].clone(), up: clamp((f.pos[CBI[`${s}Hand`]][1] - y - 0.04) / 0.07, 0, 1), skin: p.skin?.[s]?.w ?? 0, face: faceSkin ? Math.min(Infinity, ...(Object.keys(SEG) as FingerName[]).map((k) => { const t = tip(s, k); if (!t) return Infinity; const hb = wpos(B("head")!), d = Math.hypot(hb.x - t.x, hb.y - t.y) || 1, z = [0, 0.015].map((g) => faceSkin.front(t.clone().setX(t.x + ((hb.x - t.x) / d) * g).setY(t.y + ((hb.y - t.y) / d) * g))).filter(Number.isFinite); return Math.min(Infinity, ...z.map(Math.abs)); })) : undefined, seen: p.seen?.[s] });
       F.push({ left: arm("left"), right: arm("right"), hands: p.hands?.w ?? 0, front: p.front }); chests.push(chestBone.matrixWorld.clone());
     }
-    let at = -1; const r = planArms(F, { radius: armR, soft: squash && !plain ? mangas : 0, eye, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
+    let at = -1; const r = yield* planSteps(F, { radius: armR, soft: squash && !plain ? mangas : 0, eye, cover: cover && ((i, q) => { if (i !== at) { chestBone.matrixWorld.copy(chests[i]); at = i; } return cover(q); }) });
     plan = r.plan; crossings = r.crossings; measuring = false; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 });
     poses.forEach((p, k) => { poses[k] = { ...p, plan: { k } }; });
   };
@@ -827,9 +833,11 @@ export function createAvatarController(model: AslModel, opts: ControllerOpts = {
     setSignPose(p: RigPose | null) { extPose = p; },
     setIdle(on: boolean) { idleOn = on; },
     /** mide el recorrido de estas poses y ajusta el que se añade (D-I8-72). Una vez por seña o lista de señas; sin la marca del GLB no hace nada */
-    fitTravel(poses: RigPose[]) {
+    fitTravel(poses: RigPose[]) { const g = api.fitSteps(poses); while (!g.next().done); },
+    /** lo mismo en pasos cortos, para no parar la página al abrir una seña (D-I8-88): hasta el último no se usa este avatar */
+    *fitSteps(poses: RigPose[]): Generator<void, void, void> {
       travel.clear(); plan = null; crossings = []; if (!real) return; plain = !!who && poses.filter((p) => p.plain?.includes(who)).length > 0.8 * poses.length;
-      const tall = poses.some((p) => p.tall), arms_ = planned && poses.length > 1; if (tall) fitHeight(poses); if (arms_) planClip(poses); if (tall || arms_) extPose = null;
+      const tall = poses.some((p) => p.tall), arms_ = planned && poses.length > 1; if (tall) yield* fitHeight(poses); if (arms_) yield* planClip(poses); if (tall || arms_) extPose = null;
     },
     /** los antebrazos pasan por delante de la ropa (D-I8-70) */
     setForearms(on: boolean) { forearms = on; for (const s of ["left", "right"] as Side[]) Object.assign(eased[s], { dz: 0, phi: 0, at: null, free: 1 }); },
