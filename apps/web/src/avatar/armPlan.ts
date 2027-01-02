@@ -280,7 +280,7 @@ const open = new THREE.Vector3(), open2 = new THREE.Vector3(), hand = (S: Seg[])
       };
       const first = score(none()); if (first.h < 0.003) continue; let best = first, t = none(); const cost = (x: typeof first) => x.h + 0.15 * x.c + x.move + 0.5 * Math.max(0, x.away - first.away);
       for (let round = 0; round < 2; round++) for (const s of SIDES) for (const [k, V] of [["dz", [-0.03, 0, 0.02, 0.04, 0.06]], ["turn", [-0.7, -0.35, 0, 0.35, 0.7]], ["now", [0, 0.5, 1]]] as const) for (const v of V) {
-        if (t[s][k] === v) continue; const u2: Try = { left: { ...t.left }, right: { ...t.right } }; u2[s][k] = v; const x = score(u2); if (x.hid > first.hid + 0.01 || x.cloth > first.cloth + 0.006) continue;
+        if (t[s][k] === v) continue; yield; const u2: Try = { left: { ...t.left }, right: { ...t.right } }; u2[s][k] = v; const x = score(u2); if (x.hid > first.hid + 0.01 || x.cloth > first.cloth + 0.006) continue;
         if (strict && (x.away > first.away + PLAN.astray || x.met < 0.8 * first.met || x.turns > first.turns + 1)) continue; if (cost(x) < cost(best) - 0.001) { best = x; t = u2; }
       }
       if (cost(best) < cost(first) - 0.003) picks.push({ c, t });
@@ -294,7 +294,7 @@ const open = new THREE.Vector3(), open2 = new THREE.Vector3(), hand = (S: Seg[])
       for (const { c, t } of picks) {
         const q2 = t[s]; if (!q2.now && !q2.turn && !q2.dz) continue;
         for (const [R, k] of strict ? [[8, 1], [14, 1], [14, 0.6], [14, 0.3]] : [[8, 1]]) {
-          const P3 = [...P2], Z3 = [...Z]; for (let i = Math.max(0, c.a - R); i <= Math.min(n - 1, c.b + R); i++) { const d = Math.max(c.a - i, i - c.b, 0); if (d && ord[i]) continue; const w = (1 - d / (R + 1)) * k; P3[i] = psiAt(s, i, q2, w); Z3[i] = dzAt(s, i, q2, w); }
+          yield; const P3 = [...P2], Z3 = [...Z]; for (let i = Math.max(0, c.a - R); i <= Math.min(n - 1, c.b + R); i++) { const d = Math.max(c.a - i, i - c.b, 0); if (d && ord[i]) continue; const w = (1 - d / (R + 1)) * k; P3[i] = psiAt(s, i, q2, w); Z3[i] = dzAt(s, i, q2, w); }
           if (strict && (tug(P3) > 0.5 * DEG || jerk(P3, Z3) > 0.5 * DEG)) continue; P2 = P3; Z = Z3; moved = true; break;
         }
       }
