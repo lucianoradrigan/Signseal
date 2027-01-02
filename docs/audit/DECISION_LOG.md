@@ -2462,3 +2462,25 @@ Escrito antes de tener los pesos y de ver ningún resultado. La persona pidió p
 **Comprobado rompiéndola:** con la cámara 5 % más lejos solo en Man `_r3`, fallan su límite (22,2 %) y las cuatro comparaciones; con 5 % en todos, fallan los tres límites de Man y las dos comparaciones con los valores fijos. La cámara quedó como estaba.
 **En la app** solo se añadió, en desarrollo y con `?debug=1`, dejar a mano la cámara que dibuja el cuerpo (`__signsealView`); no llega a la versión construida.
 **E2E completa (3 procesos, 44 min), sobre el código final y sin nada más en la máquina:** 536 pasan, 0 fallan y 6 se omiten (5 son las de encuadre en `legacy-ui`, donde no hay avatares nuevos). En una corrida anterior, con otras medidas a la vez, 4 agotaron el tiempo de espera (`practica_movimiento:90`, `practica_distribucion:154` en dos tamaños y `pn_numeros:77`); solas pasaron. Con esto queda resuelto el rojo que anotaba D-I8-83.
+
+## D-I8-88 · La página no se para al abrir una seña con cruce (2027-01-02, rutina nocturna)
+
+**Qué pasaba.** Al abrir una seña, el plan de brazos (`planArms`), la lectura de la malla y el primer dibujo (sombreadores, texturas, formas de la cara y sombra) iban seguidos, en una sola tarea. La página no respondía mientras tanto.
+
+**Qué se hizo.** La misma cuenta, en pasos cortos: `planSteps` y `fitSteps` ceden el turno cada 12 ms (`lib/inSteps.ts`), `forearmsOf` va aparte y `warmUp` (`avatar/scene.ts`) prepara el dibujo de una cosa en una. El total no es menor: mientras tanto se lee "Loading signer…".
+
+**Medido** con `tools/audit/quieto.mjs`, versión compilada, procesador frenado 4 veces, mediana de 3. La tarea más larga entre pedir la seña y verla:
+
+| | LOVE | HUG | PENALTY |
+|---|---|---|---|
+| Woman, con tarjeta | 1127 → 130 ms | 856 → 129 ms | 2587 → 184 ms |
+| Man, con tarjeta | 1218 → 154 ms | 955 → 155 ms | 2616 → 181 ms |
+| Woman, sin tarjeta | 1989 → 219 ms | 1971 → 230 ms | 2622 → 191 ms |
+| Man, sin tarjeta | 2043 → 219 ms | 2057 → 223 ms | 2593 → 179 ms |
+
+Sin tarjeta gráfica, LOVE y HUG quedan 0,02–0,03 s sobre los 0,2 s pedidos. En modo desarrollo la pausa es mayor (0,3–0,5 s), porque React calcula dos veces las poses.
+
+**Quedarse quieto en la práctica:** 1,9 s al abrir sin tarjeta y 0,6 s con ella; 0,1–0,2 s al cambiar la vista de la mano. Está lejos de 5 s: no se tocó, y tampoco la espera de las pruebas.
+
+**El movimiento no cambia:** en 192 señas (66 con cruce, 16 590 cuadros), la posición de todos los huesos es idéntica antes y después.
+

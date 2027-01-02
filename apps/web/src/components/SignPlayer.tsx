@@ -15,6 +15,7 @@ import {
   TEMPLATE_ASPECT, type WatchHints,
 } from "@signseal/asl-core";
 import { aslAvailable, aslParam, type AslModels, chooseModels, type Preview } from "@/lib/aslModels";
+import { breathe, inSteps } from "@/lib/inSteps";
 import { ASL_ARMS, ASL_MODELS, ASL_REALISM, buildSequence, clipKey, type ClipLib, handFollow, hasCleanClip, isI8, isStillLetter, loadClipLib, type PlayerClip, type Sequence, signRest, TRANS } from "@/lib/playerPoses";
 import { LETTER_MOTION, SIDEWAYS } from "@/lib/letters";
 import { onScreen, reducedMotion } from "@/lib/device";
@@ -317,14 +318,18 @@ export function SignPlayer({ clips, mirrored, onClip, onSeen, className, slow = 
           try {
             if (aslScene) {
               const { loadAslModel } = await import("@/avatar/load");
-              const { createAvatarController } = await import("@/avatar/controller");
+              const { createAvatarController, forearmsOf } = await import("@/avatar/controller");
               const model = await loadAslModel(renderer, asl.models[v === "man" ? "man" : "woman"], (f) => setStatus(`Loading signer… ${Math.round(f * 100)}%`));
               if (disposed || mine !== asked) { releaseModel(model.root); return; }
-              const ctl = createAvatarController(model);
+              const wanted = () => !disposed && mine === asked; await breathe(); const armR = forearmsOf(model); await breathe(); if (!wanted()) { releaseModel(model.root); return; }
+              const ctl = createAvatarController(model, { armR });
+              // antes de ponerlo en la escena y por trozos: con un cruce de brazos la página se paraba hasta 2 s (D-I8-88)
+              await breathe(); if (!(await inSteps(ctl.fitSteps(poses), wanted))) { releaseModel(model.root); return; }
+              const top = aslScene.highestHand(model, ctl, poses); await breathe(); const low = aslScene.lowestHand(model, ctl, poses); await breathe(); if (!wanted()) { releaseModel(model.root); return; }
               if (dbg) (window as unknown as { __aslCtl?: unknown }).__aslCtl = ctl;   // diagnóstico (?debug=1)
               releaseModel(glbRoot.children[0]); glbRoot.add(model.root); if (lights) { aslScene.tuneAslLights(lights, model.root); aslScene.applyRealism([renderer, handR], lights, model.root); }
-              ctl.fitTravel(poses);
-              const f = aslScene.computeFraming(model, w / h, 0, aslScene.highestHand(model, ctl, poses), aslScene.HAIR_AIR[v === "man" ? "man" : "woman"], aslScene.lowestHand(model, ctl, poses));
+              glbRoot.visible = false; if (!(await aslScene.warmUp([renderer, handR], model.root, scene, camera, async () => { await breathe(); return wanted(); }))) return;
+              const f = aslScene.computeFraming(model, w / h, 0, top, aslScene.HAIR_AIR[v === "man" ? "man" : "woman"], low);
               camera.fov = f.fov; camera.updateProjectionMatrix(); camera.position.copy(f.position); controls.target.copy(f.target);
               presets.rig = { pos: f.position.clone(), target: f.target.clone() }; if (turned) respin(turned);
               glb = { apply: (p) => ctl.setSignPose(p), tick: (d) => ctl.update(d), idle: (on) => ctl.setIdle(on), id: v,
