@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { cover, keeps, type Limb, ratio, Skin, SQUASH } from "./squash";
+import { cover, GENTLE, keeps, type Limb, ratio, Skin, SQUASH } from "./squash";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), R = 0.045;
 const arm = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3): Limb[] => [{ a, b, ra: R, rb: R }, { a: b, b: c, ra: R, rb: R }];
@@ -21,6 +21,14 @@ describe("mangas que ceden", () => {
     const far = arm(V(5, 0, 0), V(5, 1, 0), V(5, 2, 0)), own = arm(V(0, -0.3, 0), V(0, 0, 0), V(0, 0.3, 0)), pts: number[] = []; for (let x = -0.03; x <= 0.03; x += 0.002) for (let y = 0.14; y <= 0.16; y += 0.002) pts.push(x, y, 0.025);
     const s = new Skin(); s.reset(own); s.add(Float32Array.from(pts), pts.length / 3, V(0, 0.15, 0.06)); expect(s.any).toBe(true);
     const front = give(V(0, 0.15, R), own, far, s), back = give(V(0, 0.15, -R), own, far, s), away = give(V(0, 0.25, R), own, far, s); expect(front.p.z).toBeLessThanOrEqual(0.025 - SQUASH.hand + 1e-4); expect(front.p.z).toBeGreaterThan(0.01); expect(back.k).toBe(1); expect(away.k).toBe(1);
+  });
+  describe("con la regla de los `_r4b` (D-I8-87)", () => {
+    const soft = (p: THREE.Vector3, own: Limb[], other: Limb[], skin = new Skin()) => keeps(p, own, other, skin, V(0, 0, 0), SQUASH.cuff, undefined, true);
+    it("cede más la manga que pasa por detrás", () => { const sum = (own: Limb[], other: Limb[]) => tube(own[1]).reduce((s, p) => s + 1 - soft(p, own, other), 0), old = (own: Limb[], other: Limb[]) => tube(own[1]).reduce((s, p) => s + 1 - give(p, own, other).k, 0); expect(sum(A, B)).toBeGreaterThan(sum(B, A)); expect(sum(A, B)).toBeGreaterThan(old(A, B)); });
+    it("una mano no hunde la tela más de lo previsto", () => {
+      const far = arm(V(5, 0, 0), V(5, 1, 0), V(5, 2, 0)), own = arm(V(0, -0.3, 0), V(0, 0, 0), V(0, 0.3, 0)), pts: number[] = []; for (let x = -0.03; x <= 0.03; x += 0.002) for (let y = 0.14; y <= 0.16; y += 0.002) pts.push(x, y, 0.005);
+      const s = new Skin(); s.reset(own); s.add(Float32Array.from(pts), pts.length / 3, V(0, 0.15, 0.06)); const k = soft(V(0, 0.15, R), own, far, s); expect(k).toBeGreaterThanOrEqual(GENTLE.bite - 1e-6); expect(k).toBeLessThan(1); expect(give(V(0, 0.15, R), own, far, s).k).toBeLessThan(GENTLE.bite);
+    });
   });
   it("encuentra la tela que cubre a otra, también si sus puntos no coinciden", () => {
     // un puño de 22 lados, y la capa de dentro girada medio paso

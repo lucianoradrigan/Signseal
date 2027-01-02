@@ -80,7 +80,7 @@ def construir(quien, salida, sin=(), marca=1):
     g = Glb(MODELOS / f"avatar_asl_{quien}_r3.glb"); print(f"{quien} → {salida}")
     for p, f in (("hombro", hombro), ("pelo", pelo), ("codo", codo)):
         if quien == "mujer" and p not in sin: f(g, quien)
-    if "marca" not in sin: g.j["scenes"][g.j.get("scene", 0)].setdefault("extras", {})["signseal_mangas"] = marca
+    if "marca" not in sin: g.j["scenes"][g.j.get("scene", 0)].setdefault("extras", {}).update({"signseal_mangas": marca, **({"signseal_quien": {"mujer": "woman", "hombre": "man"}[quien]} if marca == 2 else {})})
     salida = Path(salida); salida.unlink(missing_ok=True); g.guardar(salida); print("  ", round(salida.stat().st_size / 1e6, 2), "MB")
 
 

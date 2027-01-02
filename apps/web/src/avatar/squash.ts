@@ -11,7 +11,7 @@ type Side = "left" | "right";
 /** `air`: hueco entre las dos telas (m); `hand`: el que queda con la piel; `thin`: lo más que se aplasta, en partes de su grosor; `cuff`: lo mismo junto a la muñeca, que no cede; `soft`: en cuántos metros recupera la tela su forma alrededor del golpe; `edge`: y junto a lo que no cede; `reach`: a qué distancia de los ejes se empieza a mirar (m) */
 export const SQUASH = { air: 0.0015, hand: 0.002, thin: 0.3, cuff: 0.5, soft: 0.045, edge: 0.025, reach: 0.17 } as const;
 /** lo que cambia en los `_r4b` (D-I8-87): `lean`, cuánto más cede la manga que va detrás; `deep`, con cuántos metros de diferencia entre los dos ejes ya va claramente detrás; `bite`, lo más que una mano hunde la tela, en partes de su distancia al eje; si la mano pasa por detrás de la manga, nada: la manga la tapa */
-export const GENTLE = { lean: 0.35, deep: 0.03, bite: 0.55 } as const;
+export const GENTLE = { lean: 0.35, deep: 0.03, bite: 0.42 } as const;
 /** un tramo con radio distinto en cada punta */
 export interface Limb { a: THREE.Vector3; b: THREE.Vector3; ra: number; rb: number }
 const near = { u: 0, d: 0 };
@@ -166,6 +166,7 @@ export function createSquash(sleeves: THREE.SkinnedMesh, body: THREE.SkinnedMesh
   const tuck = (l: Layer) => { for (const x of lids) if (x.l === l) for (const { i, by, of } of x.on) l.K[i] = Math.min(l.K[i], ...by.map((k) => of.K[k])); };
   return {
     /** devuelve cuántos puntos de las mangas cedieron */
+    /** la tela como está sin ceder */ rest: restore,
     update(): number {
       const L = limbs("left"), Q = limbs("right"); if (!L || !Q) return restore();
       let d = Infinity; for (const a of L) for (const b of Q) for (let k = 0; k <= 4; k++) { c.lerpVectors(b.a, b.b, k / 4); d = Math.min(d, closest(a, c.x, c.y, c.z).d); }
